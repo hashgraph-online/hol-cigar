@@ -32,6 +32,8 @@ def test_ranked_broker_negotiates_and_preserves_legacy_default():
                 client.compile({**request, "selection_policy": "ranked"})
             return
         legacy = client.compile({"query": "query", "max_blocks": 1})
+        explicit_legacy = client.compile({"query": "query", "max_blocks": 1, "selection_policy": "legacy"})
+        assert explicit_legacy["context"]["snapshot"] == legacy["context"]["snapshot"]
         ranked = client.compile({**request, "selection_policy": "ranked"})
         assert legacy["context"]["snapshot"]["blocks"][0]["citations"][0]["node_id"] == "second"
         assert ranked["context"]["snapshot"]["blocks"][0]["citations"][0]["node_id"] == "first"

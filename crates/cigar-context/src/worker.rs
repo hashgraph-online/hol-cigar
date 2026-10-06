@@ -1,9 +1,8 @@
 //! Versioned, bounded stdio bridge. One caller-owned graph/cache per process.
 use cigar_context::{
     AnswerDraft, AnswerPolicy, ClaimReview, ContextDelta, ContextError, ContextGraph,
-    ContextPrompt, ContextRequest, ContextSnapshot, ContextView, ContextViewHandle,
-    ContextViewSpec, ContextViews, Document, EdgeKind, GraphLimits, O200kTokenizer,
-    TokenCacheLimits, TokenCounter,
+    ContextPrompt, ContextSnapshot, ContextView, ContextViewHandle, ContextViewSpec, ContextViews,
+    Document, EdgeKind, GraphLimits, O200kTokenizer, TokenCacheLimits, TokenCounter,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -57,17 +56,17 @@ enum Command {
         kind: EdgeKind,
     },
     Compile {
-        request: ContextRequest,
+        request: cigar_context::ContextSelectionRequest,
     },
     Explain {
-        request: ContextRequest,
+        request: cigar_context::ContextSelectionRequest,
         snapshot: ContextSnapshot,
     },
     ReviewKeys {
         draft: AnswerDraft,
     },
     CheckAnswer {
-        request: ContextRequest,
+        request: cigar_context::ContextSelectionRequest,
         draft: AnswerDraft,
         reviews: Vec<ClaimReview>,
         #[serde(default)]
@@ -116,7 +115,7 @@ enum Command {
     },
     CompileView {
         view: ContextViewHandle,
-        request: ContextRequest,
+        request: cigar_context::ContextSelectionRequest,
     },
     ExplainView {
         view: ContextViewHandle,
@@ -195,9 +194,9 @@ impl Session {
             Command::Link { from, to, kind } => Ok(json!(self.graph.link(&from, &to, kind)?)),
             Command::Unlink { from, to, kind } => Ok(json!(self.graph.unlink(&from, &to, kind)?)),
             Command::Compile { request } => {
-                self.rendered(self.graph.compile(&request, &self.tokenizer)?)
+                self.rendered(self.graph.compile_selection(&request, &self.tokenizer)?)
             }
-            Command::Explain { request, snapshot } => Ok(json!(self.graph.explain(
+            Command::Explain { request, snapshot } => Ok(json!(self.graph.explain_selection(
                 &request,
                 &snapshot,
                 &self.tokenizer
@@ -208,7 +207,7 @@ impl Session {
                 draft,
                 reviews,
                 policy,
-            } => Ok(json!(self.graph.check_answer(
+            } => Ok(json!(self.graph.check_answer_selection(
                 &request,
                 &draft,
                 &reviews,
@@ -262,9 +261,9 @@ impl Session {
             Command::DefineView { spec } => Ok(json!(self.views.define(spec)?)),
             Command::RevokeView { view_id } => Ok(json!(self.views.revoke(&view_id))),
             Command::CompileView { view, request } => {
-                let context = self
-                    .views
-                    .compile(&self.graph, &view, &request, &self.tokenizer)?;
+                let context =
+                    self.views
+                        .compile_selection(&self.graph, &view, &request, &self.tokenizer)?;
                 Ok(json!({"rendered": context.snapshot().render(), "context": context}))
             }
             Command::ExplainView { view, context } => Ok(json!(self.views.explain(

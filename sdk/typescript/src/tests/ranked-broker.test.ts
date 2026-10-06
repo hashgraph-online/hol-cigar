@@ -13,6 +13,8 @@ test("ranked broker negotiates without changing default selection or authority",
     await assert.rejects(client.compile(request),error=>error instanceof LocalBrokerError && error.code==="IncompatibleWorker");return;
   }
   const legacy=await client.compile({query:"query",max_blocks:1});
+  const explicitLegacy=await client.compile({query:"query",max_blocks:1,selection_policy:"legacy"});
+  assert.deepEqual(explicitLegacy.context.snapshot,legacy.context.snapshot);
   const ranked=await client.compile(request);
   assert.equal(legacy.context.snapshot.blocks[0]?.citations[0]?.node_id,"second");
   assert.equal(ranked.context.snapshot.blocks[0]?.citations[0]?.node_id,"first");

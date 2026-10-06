@@ -25,7 +25,9 @@ pub use answer::{
 pub use explain::{SelectionExplanation, SelectionSignal, SelectionStep};
 pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
 pub use prompt::ContextPrompt;
-pub use select::{ContextRequest, ExcerptMode, SelectionPolicy, SelectionStats};
+pub use select::{
+    ContextRequest, ContextSelectionRequest, ExcerptMode, SelectionPolicy, SelectionStats,
+};
 pub use snapshot::{Citation, ContextDelta, ContextSnapshot, EvidenceBlock};
 #[cfg(feature = "bpe")]
 pub use tokenizer::O200kTokenizer;

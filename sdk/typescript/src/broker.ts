@@ -372,13 +372,16 @@ export class LocalContextClient {
     return [...this.#capabilities];
   }
   async compile(request: LocalContextRequest, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerContext> {
-    if (request?.selection_policy !== "ranked") return this.call({op: "compile", request}, options);
+    if (request?.selection_policy !== "ranked") {
+      if (request?.selection_policy === "legacy") { const {selection_policy: _, ...legacy} = request; return this.call({op: "compile", request: legacy}, options); }
+      return this.call({op: "compile", request}, options);
+    }
     const deadline = performance.now() + (options.timeoutMs ?? this.#timeoutMs);
     if (!this.#capabilities) await this.capabilities(options);
     if (!this.#capabilities?.includes("selection_policy.ranked.v1")) throw new LocalBrokerError("IncompatibleWorker");
     const remaining = deadline - performance.now();
     if (remaining <= 0) throw new LocalBrokerError("Timeout");
-    return this.call({op: "compile", request}, {...options, timeoutMs: remaining});
+    return this.call({op: "compile_selection", request}, {...options, timeoutMs: remaining});
   }
   /** Compile for one application scope. Cleanup does not mask an application error.
    * When the body succeeds, failed cleanup is surfaced to the caller. */

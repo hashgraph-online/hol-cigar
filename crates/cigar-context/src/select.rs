@@ -29,7 +29,7 @@ pub enum SelectionPolicy {
 }
 
 impl SelectionPolicy {
-    fn is_legacy(&self) -> bool {
+    pub(crate) fn is_legacy(&self) -> bool {
         *self == Self::Legacy
     }
 }
@@ -51,9 +51,6 @@ pub struct ContextRequest {
     /// Optional ranked IDs from an application-supplied semantic retriever. Every ID is still
     /// filtered by `allowed`. Rank, not an incompatible model similarity scale, supplies the gain.
     pub semantic_candidates: Vec<String>,
-    /// Opt-in root ordering; omitted serialization preserves legacy request identity.
-    #[serde(skip_serializing_if = "SelectionPolicy::is_legacy")]
-    pub selection_policy: SelectionPolicy,
     /// Application policy revision; changing it invalidates delta reuse.
     pub policy_revision: String,
     /// Maximum candidate roots retained after lexical lookup and graph expansion.
@@ -77,7 +74,6 @@ impl Default for ContextRequest {
             required: BTreeSet::new(),
             allowed: None,
             semantic_candidates: Vec::new(),
-            selection_policy: SelectionPolicy::Legacy,
             policy_revision: "local-owner.v1".to_owned(),
             max_candidates: 256,
             max_blocks: 16,
@@ -85,6 +81,92 @@ impl Default for ContextRequest {
             evidence_per_term: 1,
             excerpt_mode: ExcerptMode::Full,
         }
+    }
+}
+
+/// Versioned selection envelope. The legacy public request retains every original field.
+#[derive(Clone)]
+pub struct ContextSelectionRequest {
+    /// Unchanged legacy query and authority bounds.
+    pub request: ContextRequest,
+    /// Independently negotiated root ordering.
+    pub selection_policy: SelectionPolicy,
+}
+
+impl From<ContextRequest> for ContextSelectionRequest {
+    fn from(request: ContextRequest) -> Self {
+        Self {
+            request,
+            selection_policy: SelectionPolicy::Legacy,
+        }
+    }
+}
+
+impl std::ops::Deref for ContextSelectionRequest {
+    type Target = ContextRequest;
+    fn deref(&self) -> &Self::Target {
+        &self.request
+    }
+}
+
+impl std::ops::DerefMut for ContextSelectionRequest {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.request
+    }
+}
+
+impl Serialize for ContextSelectionRequest {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.selection_policy.is_legacy() {
+            return self.request.serialize(serializer);
+        }
+        let mut value = serde_json::to_value(&self.request).map_err(serde::ser::Error::custom)?;
+        if !self.selection_policy.is_legacy() {
+            value.as_object_mut().expect("request object").insert(
+                "selection_policy".into(),
+                serde_json::to_value(self.selection_policy).map_err(serde::ser::Error::custom)?,
+            );
+        }
+        value.serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for ContextSelectionRequest {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct UniqueObject;
+        impl<'de> serde::de::Visitor<'de> for UniqueObject {
+            type Value = serde_json::Value;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("selection request object with unique fields")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<Self::Value, A::Error> {
+                let mut object = serde_json::Map::new();
+                while let Some((key, value)) = map.next_entry::<String, serde_json::Value>()? {
+                    if object.insert(key, value).is_some() {
+                        return Err(serde::de::Error::custom("duplicate request field"));
+                    }
+                }
+                Ok(serde_json::Value::Object(object))
+            }
+        }
+        let mut value = deserializer.deserialize_map(UniqueObject)?;
+        let object = value
+            .as_object_mut()
+            .ok_or_else(|| serde::de::Error::custom("request object required"))?;
+        let selection_policy = object
+            .remove("selection_policy")
+            .map(serde_json::from_value)
+            .transpose()
+            .map_err(serde::de::Error::custom)?
+            .unwrap_or_default();
+        let request = serde_json::from_value(value).map_err(serde::de::Error::custom)?;
+        Ok(Self {
+            request,
+            selection_policy,
+        })
     }
 }
 
@@ -260,6 +342,15 @@ impl ContextGraph {
         request: &ContextRequest,
         tokenizer: &impl TokenCounter,
     ) -> Result<ContextSnapshot, ContextError> {
+        self.compile_selection(&request.clone().into(), tokenizer)
+    }
+
+    /// Compile an explicitly versioned selection policy without changing legacy request types.
+    pub fn compile_selection(
+        &self,
+        request: &ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<ContextSnapshot, ContextError> {
         self.compile_traced(request, tokenizer, None)
     }
 
@@ -269,6 +360,16 @@ impl ContextGraph {
     pub fn explain(
         &self,
         request: &ContextRequest,
+        snapshot: &ContextSnapshot,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<SelectionExplanation, ContextError> {
+        self.explain_selection(&request.clone().into(), snapshot, tokenizer)
+    }
+
+    /// Explain an exact snapshot under its explicitly chosen selection policy.
+    pub fn explain_selection(
+        &self,
+        request: &ContextSelectionRequest,
         snapshot: &ContextSnapshot,
         tokenizer: &impl TokenCounter,
     ) -> Result<SelectionExplanation, ContextError> {
@@ -282,7 +383,7 @@ impl ContextGraph {
 
     pub(crate) fn compile_traced(
         &self,
-        request: &ContextRequest,
+        request: &ContextSelectionRequest,
         tokenizer: &impl TokenCounter,
         mut trace: Option<&mut Vec<SelectionStep>>,
     ) -> Result<ContextSnapshot, ContextError> {

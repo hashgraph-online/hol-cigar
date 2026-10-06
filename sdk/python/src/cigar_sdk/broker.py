@@ -665,6 +665,10 @@ class LocalContextClient:
     def compile(
         self, request: LocalContextRequest, *, timeout: float | None = None, cancel_event: threading.Event | None = None
     ) -> LocalBrokerContext:
+        if isinstance(request, dict) and request.get("selection_policy") == "legacy":
+            request = cast(
+                LocalContextRequest, {key: value for key, value in request.items() if key != "selection_policy"}
+            )
         if isinstance(request, dict) and request.get("selection_policy") == "ranked":
             if timeout is not None and (
                 type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
@@ -681,7 +685,16 @@ class LocalContextClient:
                 raise LocalBrokerError("Timeout") from None
         return cast(
             LocalBrokerContext,
-            self._call({"op": "compile", "request": request}, timeout=timeout, cancel_event=cancel_event),
+            self._call(
+                {
+                    "op": "compile_selection"
+                    if isinstance(request, dict) and request.get("selection_policy") == "ranked"
+                    else "compile",
+                    "request": request,
+                },
+                timeout=timeout,
+                cancel_event=cancel_event,
+            ),
         )
 
     def capabilities(self, *, timeout: float | None = None, cancel_event: threading.Event | None = None) -> list[str]:

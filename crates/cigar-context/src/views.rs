@@ -1,8 +1,8 @@
 //! Host-scoped views over one graph/index. No scheduler, authentication service or new effect journal.
 use crate::{
     AnswerAssessment, AnswerDraft, AnswerPolicy, ClaimReview, ContextError, ContextGraph,
-    ContextRequest, ContextSnapshot, Document, SelectionExplanation, SelectionStep, SourceUpdate,
-    TokenCounter, digest,
+    ContextRequest, ContextSelectionRequest, ContextSnapshot, Document, SelectionExplanation,
+    SelectionStep, SourceUpdate, TokenCounter, digest,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -44,7 +44,7 @@ pub struct ContextViewHandle {
 pub struct ContextView {
     id: String,
     view: ContextViewHandle,
-    request: ContextRequest,
+    request: ContextSelectionRequest,
     scope_id: String,
     snapshot: ContextSnapshot,
 }
@@ -173,6 +173,28 @@ impl ContextViews {
         tokenizer: &impl TokenCounter,
         authority: Option<&str>,
     ) -> Result<ContextView, ContextError> {
+        self.compile_selection_bound(graph, handle, &request.clone().into(), tokenizer, authority)
+    }
+
+    /// Compile with an explicitly negotiated selection policy and unchanged scope authority.
+    pub fn compile_selection(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        request: &ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<ContextView, ContextError> {
+        self.compile_selection_bound(graph, handle, request, tokenizer, None)
+    }
+
+    pub(crate) fn compile_selection_bound(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        request: &ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
+        authority: Option<&str>,
+    ) -> Result<ContextView, ContextError> {
         self.compile_traced(graph, handle, request, tokenizer, authority, None)
     }
 
@@ -181,7 +203,7 @@ impl ContextViews {
         &self,
         graph: &ContextGraph,
         handle: &ContextViewHandle,
-        request: &ContextRequest,
+        request: &ContextSelectionRequest,
         tokenizer: &impl TokenCounter,
         authority: Option<&str>,
         trace: Option<&mut Vec<SelectionStep>>,
@@ -192,7 +214,10 @@ impl ContextViews {
         if let Some(authority) = authority {
             scope_id = digest("cigar.context-view-authority.v1", &(&scope_id, authority))?;
         }
-        let scoped = scoped_request(request, &scope_id, &authorized);
+        let scoped = ContextSelectionRequest {
+            request: scoped_request(request, &scope_id, &authorized),
+            selection_policy: request.selection_policy,
+        };
         let snapshot = graph.compile_traced(&scoped, tokenizer, trace)?;
         let mut context = ContextView {
             id: String::new(),

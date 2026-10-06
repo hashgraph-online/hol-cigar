@@ -373,6 +373,16 @@ impl ContextBroker {
         request: &ContextRequest,
         tokenizer: &impl TokenCounter,
     ) -> Result<BrokerContext, BrokerError> {
+        self.compile_selection(credential, &request.clone().into(), tokenizer)
+    }
+
+    /// Compile an independently negotiated selection policy with current broker authority.
+    pub fn compile_selection(
+        &mut self,
+        credential: &BrokerCredential,
+        request: &crate::ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<BrokerContext, BrokerError> {
         self.prune();
         let (owner, grant) = self.authorize(credential)?;
         if request.max_tokens > grant.spec.limits.max_tokens
@@ -392,7 +402,7 @@ impl ContextBroker {
             "cigar.broker-source-authority.v1",
             &(&self.epoch, &versions),
         )?;
-        let context = self.views.compile_bound(
+        let context = self.views.compile_selection_bound(
             &self.graph,
             &grant.handle,
             request,

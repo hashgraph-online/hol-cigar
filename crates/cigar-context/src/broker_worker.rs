@@ -649,6 +649,9 @@ fn execute_agent(
         AgentCommand::Compile { request } => {
             Ok(json!(broker.compile(credential, &request, tokenizer)?))
         }
+        AgentCommand::CompileSelection { request } => Ok(json!(
+            broker.compile_selection(credential, &request, tokenizer)?
+        )),
         AgentCommand::Revalidate { ticket } => {
             broker.revalidate(credential, &ticket, tokenizer)?;
             Ok(Value::Null)

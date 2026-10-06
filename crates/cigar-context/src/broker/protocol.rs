@@ -10,8 +10,8 @@ use super::{
     SourceRevision, SourceTransaction,
 };
 use crate::{
-    AnswerDraft, AnswerPolicy, ClaimReview, ContextError, ContextRequest, Document, EdgeKind,
-    GraphLimits, TokenCacheLimits,
+    AnswerDraft, AnswerPolicy, ClaimReview, ContextError, Document, EdgeKind, GraphLimits,
+    TokenCacheLimits,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -310,7 +310,12 @@ pub enum AgentCommand {
     /// Compile within the server-selected view. Caller `allowed` only narrows it.
     Compile {
         /// Ordinary context request; caller policy cannot override the host's policy.
-        request: ContextRequest,
+        request: crate::ContextRequest,
+    },
+    /// Explicit independently versioned selection policy, requiring negotiated support.
+    CompileSelection {
+        /// Legacy query fields plus the chosen selection policy.
+        request: crate::ContextSelectionRequest,
     },
     /// Revalidate a current own ticket.
     Revalidate {
