@@ -1,0 +1,283 @@
+"""Frozen paired Node retention diagnostics; never endurance qualification."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import random
+import shutil
+import subprocess
+import sys
+from typing import Any
+
+MODES = ("idle", "cycle", "reconnect")
+HARNESSES = (
+    "node_memory_compare.py",
+    "node_memory.py",
+    "node_resources.mjs",
+    "broker_load_actor.mjs",
+    "broker_load.py",
+    "broker_storage.py",
+    "shared_views.py",
+    "broker_load.v1.json",
+)
+
+
+def digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def source_closure(directory: Path) -> dict[str, Any]:
+    files = {
+        str(path.relative_to(directory)): digest(path)
+        for path in sorted(directory.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    }
+    if not files or len(files) > 10000:
+        raise ValueError("bounded selected SDK closure required")
+    return {
+        "directory": str(directory),
+        "files": files,
+        "sha256": hashlib.sha256(
+            json.dumps(files, sort_keys=True).encode()
+        ).hexdigest(),
+    }
+
+
+def write(path: Path, value: Any) -> None:
+    with path.open("x", encoding="utf8") as stream:
+        json.dump(value, stream, sort_keys=True, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
+def summarize(path: Path, mode: str) -> dict[str, Any]:
+    """Descriptive windows and natural extrema; samples are not independent units."""
+    if path.stat().st_size > 64 * 1024 * 1024:
+        raise ValueError("bounded diagnostic observations required")
+    samples = []
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        if row.get("status") != "ok" or type(row.get("resources")) is not dict:
+            raise ValueError("failed resource observation")
+        samples.append({"elapsed_seconds": row["elapsed_seconds"], **row["resources"]})
+    if len(samples) < 4 or any(
+        sample.get("schema") != "cigar.node-resources.v1" for sample in samples
+    ):
+        raise ValueError("missing bounded resource observations")
+    pids = {sample["pid"] for sample in samples}
+    if len(pids) != 1 or any(
+        sample["harness"] != {"tickets": 0, "contexts": 0, "rendered_bytes": 0}
+        for sample in samples
+    ):
+        raise ValueError("process replacement or retained harness evidence")
+    elapsed = [sample["elapsed_seconds"] for sample in samples]
+    if any(b <= a for a, b in zip(elapsed, elapsed[1:])):
+        raise ValueError("nonmonotonic observations")
+    quarter = max(1, len(samples) // 4)
+    import statistics
+
+    metrics = {}
+    for key in ("rss", "heapUsed", "heapTotal", "external", "arrayBuffers"):
+        values = [sample["memory_bytes"][key] for sample in samples]
+        metrics[key] = {
+            "initial_bytes": values[0],
+            "final_bytes": values[-1],
+            "min_bytes": min(values),
+            "max_bytes": max(values),
+            "early_quarter_median_bytes": statistics.median(values[:quarter]),
+            "late_quarter_median_bytes": statistics.median(values[-quarter:]),
+        }
+    return {
+        "samples": len(samples),
+        "elapsed_seconds": elapsed[-1],
+        "pid": next(iter(pids)),
+        "successful_cycles": 0 if mode == "idle" else len(samples) - 1,
+        "metrics": metrics,
+        "resource_names": sorted(
+            {name for sample in samples for name in sample["active_resources"]}
+        ),
+        "resource_maxima": {
+            name: max(sample["active_resources"].get(name, 0) for sample in samples)
+            for name in sorted(
+                {name for sample in samples for name in sample["active_resources"]}
+            )
+        },
+        "natural_heap_decreases": sum(
+            b["memory_bytes"]["heapUsed"] < a["memory_bytes"]["heapUsed"]
+            for a, b in zip(samples, samples[1:])
+        ),
+        "independent_samples": False,
+        "root_cause_confirmed": False,
+        "release_qualified": False,
+    }
+
+
+def run(args: argparse.Namespace) -> None:
+    if (
+        not 5 <= args.duration <= 1800
+        or not 0.01 <= args.interval <= 1
+        or not 0 <= args.seed <= 2**32 - 1
+    ):
+        raise ValueError("bounded diagnostic registration required")
+    for path in (
+        args.node,
+        args.worker,
+        args.python_sdk,
+        args.reference_sdk,
+        args.candidate_sdk,
+        args.output,
+    ):
+        if not path.is_absolute():
+            raise ValueError("absolute input/output paths required")
+    args.output.mkdir(parents=True, exist_ok=False)
+    harness = args.output / "harness"
+    harness.mkdir()
+    for name in HARNESSES:
+        shutil.copy2(Path(__file__).with_name(name), harness / name)
+    worker = args.output / "cigar-context-worker"
+    shutil.copy2(args.worker, worker)
+    python_sdk = args.output / "python-sdk"
+    python_sdk.mkdir()
+    shutil.copytree(
+        args.python_sdk / "cigar_sdk",
+        python_sdk / "cigar_sdk",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
+    node_sdks = {}
+    for variant, selected in (
+        ("reference", args.reference_sdk),
+        ("candidate", args.candidate_sdk),
+    ):
+        package = args.output / ("node-" + variant)
+        package.mkdir()
+        shutil.copytree(selected, package / "dist")
+        # The selected compiled module closure and exact package identity are bound.
+        # Native assets are excluded here because every call uses the same explicit worker.
+        shutil.copy2(selected.parent / "package.json", package / "package.json")
+        node_sdks[variant] = package / "dist"
+    order = [(variant, mode) for variant in node_sdks for mode in MODES]
+    random.Random(args.seed).shuffle(order)
+    plan = {
+        "schema": "cigar.node-memory-comparison.v1",
+        "purpose": "development",
+        "release_qualified": False,
+        "duration_seconds": args.duration,
+        "interval_seconds": args.interval,
+        "seed": args.seed,
+        "order": order,
+        "node": {"path": str(args.node), "sha256": digest(args.node)},
+        "python": {"path": sys.executable, "sha256": digest(Path(sys.executable))},
+        "worker": {"path": str(worker), "sha256": digest(worker)},
+        "host_sdk": source_closure(python_sdk / "cigar_sdk"),
+        "node_sdks": {
+            name: source_closure(path.parent) for name, path in node_sdks.items()
+        },
+        "harness": {name: digest(harness / name) for name in HARNESSES},
+        "forced_gc": False,
+        "profiler": False,
+        "process_replacement_within_treatment": False,
+        "scope": "same worker/Node/host SDK/fixture; six fresh diagnostic processes, not endurance",
+        "cadence": "one resource RPC per cycle plus registered sleep; actual call counts differ with SDK latency",
+        "reconnect": "reconfigure same grant then compile/forget; not grant churn; each RPC already reconnects",
+        "archive_install_verified": False,
+        "isolated_host": False,
+        "inference": "natural resource/extrema/descriptive windows only; no independent-sample CI or root cause from RSS",
+    }
+    write(args.output / "plan.json", plan)
+    observations = []
+    for ordinal, (variant, mode) in enumerate(order):
+        study = args.output / f"{ordinal}-{variant}-{mode}"
+        command = [
+            sys.executable,
+            str(harness / "node_memory.py"),
+            "--node",
+            str(args.node),
+            "--node-sdk",
+            str(node_sdks[variant]),
+            "--python-sdk",
+            str(python_sdk),
+            "--worker",
+            str(worker),
+            "--output",
+            str(study),
+            "--mode",
+            mode,
+            "--duration",
+            str(args.duration),
+            "--interval",
+            str(args.interval),
+        ]
+        with (
+            (args.output / f"{ordinal}-stdout.log").open("xb") as stdout,
+            (args.output / f"{ordinal}-stderr.log").open("xb") as stderr,
+        ):
+            try:
+                process = subprocess.run(
+                    command, stdout=stdout, stderr=stderr, timeout=args.duration + 120
+                )
+                status = "ok" if process.returncode == 0 else "error"
+            except subprocess.TimeoutExpired:
+                status = "unknown"
+        observation: dict[str, Any] = {
+            "ordinal": ordinal,
+            "variant": variant,
+            "mode": mode,
+            "status": status,
+            "command": command,
+            "mutation_retry": False,
+        }
+        if status == "ok":
+            observation["summary"] = summarize(study / "observations.jsonl", mode)
+            observation["observations_sha256"] = digest(study / "observations.jsonl")
+        observations.append(observation)
+        write(args.output / f"{ordinal}-receipt.json", observation)
+        print(f"finished {variant} {mode}: {status}", flush=True)
+    stable = (
+        digest(worker) == plan["worker"]["sha256"]
+        and digest(args.node) == plan["node"]["sha256"]
+    )
+    stable = stable and source_closure(python_sdk / "cigar_sdk") == plan["host_sdk"]
+    stable = stable and all(
+        source_closure(path.parent) == plan["node_sdks"][name]
+        for name, path in node_sdks.items()
+    )
+    stable = stable and all(
+        digest(harness / name) == plan["harness"][name] for name in HARNESSES
+    )
+    write(
+        args.output / "result.json",
+        {
+            "schema": "cigar.node-memory-comparison-result.v1",
+            "observations": observations,
+            "inputs_stable": stable,
+            "all_primary_treatments_completed": all(
+                row["status"] == "ok" for row in observations
+            ),
+            "root_cause_confirmed": False,
+            "release_qualified": False,
+        },
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in (
+        "node",
+        "worker",
+        "python-sdk",
+        "reference-sdk",
+        "candidate-sdk",
+        "output",
+    ):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--duration", type=float, default=120)
+    parser.add_argument("--interval", type=float, default=0.01)
+    parser.add_argument("--seed", type=int, default=1501)
+    run(parser.parse_args())
+
+
+if __name__ == "__main__":
+    main()

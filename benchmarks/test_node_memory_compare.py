@@ -1,0 +1,86 @@
+"""Check bounded diagnostic projection without treating samples as cohorts."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from node_memory_compare import summarize
+
+
+def sample(index):
+    return {
+        "status": "ok",
+        "elapsed_seconds": index * 0.1,
+        "resources": {
+            "schema": "cigar.node-resources.v1",
+            "pid": 42,
+            "harness": {"tickets": 0, "contexts": 0, "rendered_bytes": 0},
+            "memory_bytes": {
+                "rss": 100 + index,
+                "heapUsed": 20 + index % 2,
+                "heapTotal": 50,
+                "external": 30,
+                "arrayBuffers": 10,
+            },
+            "active_resources": {"PipeWrap": 2},
+        },
+    }
+
+
+class NodeComparisonTests(unittest.TestCase):
+    def project(self, rows, mode="cycle"):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "observations.jsonl"
+            path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+            return summarize(path, mode)
+
+    def test_natural_extrema_and_actual_cycles(self):
+        result = self.project([sample(index) for index in range(8)])
+        self.assertEqual(result["successful_cycles"], 7)
+        self.assertEqual(result["natural_heap_decreases"], 3)
+        self.assertEqual(result["metrics"]["rss"]["max_bytes"], 107)
+        self.assertEqual(result["resource_maxima"], {"PipeWrap": 2})
+        self.assertFalse(result["root_cause_confirmed"])
+        self.assertFalse(result["independent_samples"])
+        self.assertFalse(result["release_qualified"])
+
+    def test_idle_never_claims_cycles(self):
+        self.assertEqual(
+            self.project([sample(index) for index in range(4)], "idle")[
+                "successful_cycles"
+            ],
+            0,
+        )
+
+    def test_process_replacement_rejected(self):
+        rows = [sample(index) for index in range(4)]
+        rows[-1]["resources"]["pid"] = 43
+        with self.assertRaises(ValueError):
+            self.project(rows)
+
+    def test_retained_context_rejected(self):
+        rows = [sample(index) for index in range(4)]
+        rows[-1]["resources"]["harness"]["contexts"] = 1
+        with self.assertRaises(ValueError):
+            self.project(rows)
+
+    def test_missing_or_failed_samples_rejected(self):
+        with self.assertRaises(ValueError):
+            self.project([sample(0)])
+        rows = [sample(index) for index in range(4)]
+        rows[-1]["status"] = "error"
+        with self.assertRaises(ValueError):
+            self.project(rows)
+
+    def test_clock_regression_rejected(self):
+        rows = [sample(index) for index in range(4)]
+        rows[-1]["elapsed_seconds"] = 0.0
+        with self.assertRaises(ValueError):
+            self.project(rows)
+
+
+if __name__ == "__main__":
+    unittest.main()
