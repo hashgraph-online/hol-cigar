@@ -481,14 +481,81 @@ bind the preparation. Registration SHA256
 `750949388ee39b5c2efcaf0017bc232008d6beb98bf893599dd4d54ca894d0af`
 is a frozen preparation artifact. SDK/runtime bytes are unchanged.
 
-Execution remains unavailable until paired actors, per-ACK copy/ledger integration,
-independent native birth/RSS collection, a registered actual-pressure controller,
+Callable paired actors and per-ACK copy/ledger functions are source-qualified
+below. Execution remains unavailable until their supervised acceptance controller,
+independent native birth/RSS collection, registered actual-pressure control,
 isolated-host admission and exact final-candidate artifact eligibility are
 implemented and qualified. Preparation sets neither release nor performance
 qualification. All ten packages' numerical, physical, platform, 72h/24h endurance,
 held-out, human and final 0.15 artifact gates remain mandatory. The next work is
 functional actor/observer/controller integration, not additional toy cohorts.
 
-Before larger actor integration, align the registration writer with the verifier's
-4 MiB manifest cap. The qualified 768,654-byte artifact fits both existing bounds;
-larger SDK inventories must not yield a successful but unverifiable preparation.
+The registration writer now shares the verifier's 4 MiB manifest cap. The earlier
+768,654-byte preparation artifact remains preserved.
+
+
+## Paired actor and per-ACK observer functions (execution unavailable)
+
+`durable_acceptance_actor.py` and `.mjs` now implement the SDK calls behind
+`run_case`/`runCase`: two source seeds and three directed/symmetric edge operations,
+38 registered replacements or deltas, four separate restricted readers per
+measured mutation, and fresh recovery with equal-version old-CAS, retargeted grant
+and old-ticket refusals. These are callable functions for a supervised controller;
+the standalone entrypoints and public acceptance profile still refuse execution
+without the missing functional hooks. No acceptance actors ran in this checkpoint.
+
+A decoded mutation ACK is recorded immediately, before revision observation,
+native counters, read drain or copies. Later observer failure keeps that ACK
+known but accounting-ineligible and halts the sequence. Every started reader is
+settled and retained even when mutation observation fails; the mutation error
+remains primary. Decoded refusals and pretransfer failures are errors, while
+uncertain Transport/Timeout dispositions are unknown. Neither is retried or
+entered into accounting. Compile timing ends when the SDK returns; validation and
+ticket cleanup have a separate end. Successful reopen timing is recorded before
+supplemental authority checks. Actual overlap is required without padded delays.
+
+`durable_acceptance_protocol.py` reloads registered file-bound recipes and derives
+full expectations from their original intents. Compact envelopes/configurations
+stay below 16 KiB, including the 10k fixture. Captures run this protocol in a
+separate Python process, never opening SQLite on the live native owner in the
+host actor. Before each public Ledger pair, both previous and current copies are
+reopened and checked against saved successful helper records, expected-file bytes
+and identities, complete DB identities, hashes, lengths and retention counters.
+A case-level failure latch forbids subsequent observations. Per-pair Ledger
+instances do not by themselves claim a persistent whole-case ledger.
+
+The registered schedule expects seeded sequence 6, consecutive updates 7–44 and
+nonprimary Resume 45, with journal limit 3. Setup is excluded from primary byte
+accounting; warmups are accounted but not performance samples. These counters are
+schedule expectations for the future acceptance execution, not measurements from
+this checkpoint. Full copied state retains nonempty relations and ownership;
+stdout uses compact document digests/citation witnesses rather than repeated full
+contexts. Trusted helper outputs are bounded after completion with a 120-second
+child deadline, not a hard during-write file cap. Helper wall time is retained;
+total observer/cache effects still require measurement and isolation.
+
+Integration source02 ran 21 new focused methods plus one affected preparation
+method: all 22 passed with zero skips, and scoped lint passed. Its overall false
+receipt is retained because strict typing found one optional-owner lambda issue.
+Only an equivalent recovered-owner alias/reference changed. Source03 passes
+E4/E7/E9/F lint, strict actor/protocol typing with imported legacy modules skipped,
+and Node syntax; the 22 methods were not replayed. Tests execute actual paired
+actor functions against strict fake SDK contracts and owned closed SQLite
+fixtures. They do not launch installed SDK/native workers or establish performance.
+Source01 remains unexecuted after a transitive harness omission was found.
+
+Source02 result `e015348dc3df36a0676d711428218c1dcf78f609099ce6dbef7d8991cde7477d`
+and source03 result `e955b9c4623f4f1429cf169fe8f8deac4c7c73fe9d0bd629322ff35ab44036e1`
+retain the raw checks. Root static audit03
+`c1a2a05ad36302297b96abf6bc31b37765dc0b245ced40fb368ad9a4201feaa1`
+rechecks all 1,760 input bindings and three terminal command/log records.
+Independent saved-copy integration
+`b209f720c91c175a43bbd081cb4b397dd8ae409ec99685bd38264e9de1a1a19e`
+validates eight immutable historical native03 seeded/metadata snapshots across
+schema 1/3, sequences 6/7 and anchors 3/4. These are zero new native samples.
+
+The actual pressure adapter, independent native OS birth/RSS collector, supervised
+controller, isolated host and exact final-artifact admission remain missing.
+All ten packages' numerical, physical, platform, full 72h/24h endurance, held-out,
+human and final 0.15 gates stay mandatory. No 2× latency, 80% write reduction,
+acceptance performance or release qualification follows from this source work.

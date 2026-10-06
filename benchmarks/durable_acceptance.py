@@ -28,6 +28,13 @@ SOURCES = (
     "durable_acceptance_fixture.py",
     "durable_update_evidence.py",
     "durable_update_producer.py",
+    "durable_acceptance_protocol.py",
+    "durable_acceptance_actor.py",
+    "durable_acceptance_actor.mjs",
+    "durable_logical_write_evidence.py",
+    "durable_update_snapshot.py",
+    "store_state_evidence.py",
+    "durable_update_ownership.py",
 )
 MISSING = (
     "paired-actors",
@@ -352,7 +359,7 @@ def prepare(bindings_path: Path, output: Path, seed: int = 1500) -> dict[str, An
             "generated_files": files,
             "missing_execution_components": list(MISSING),
         }
-        write(output / "registration.json", manifest)
+        write(output / "registration.json", manifest, maximum=4 * 1024 * 1024)
         result.update(preparation_complete=True, case_count=256, paired_cohorts=128)
     except Exception as error:
         result["error_class"] = type(error).__name__
