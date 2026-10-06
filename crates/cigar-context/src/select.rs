@@ -308,6 +308,14 @@ struct Root<'a> {
     declarations: usize,
 }
 
+type PreparedRoot<'a> = (
+    Root<'a>,
+    BTreeSet<String>,
+    Vec<EvidenceBlock>,
+    usize,
+    BTreeMap<String, BTreeSet<String>>,
+);
+
 #[derive(Default)]
 struct Witnesses {
     sources: BTreeSet<String>,
@@ -745,6 +753,7 @@ impl ContextGraph {
             .collect::<BTreeSet<_>>();
         // Build and tokenize root closures once. Coverage changes only utility, not source bytes.
         let mut prepared = Vec::new();
+        let mut pending_roots = VecDeque::new();
         for root in roots {
             if selected.contains(root.id) {
                 if let Some(values) = decisions.as_deref_mut() {
@@ -752,53 +761,53 @@ impl ContextGraph {
                 }
                 continue;
             }
-            match self.hard_closure(root.id, request) {
-                Ok(closure) => {
-                    let excerpt_root = (request.excerpt_mode == ExcerptMode::QueryWindows
-                        && closure.len() == 1
-                        && !hard_nodes.contains(root.id))
-                    .then_some(root.id);
-                    let values =
-                        self.blocks_for(&closure, &BTreeSet::new(), &terms, excerpt_root)?;
-                    let cost = tokenizer.count(&crate::snapshot::render(&values))?.max(1);
-                    let retained = if excerpt_root.is_none() {
-                        closure
-                            .iter()
-                            .filter_map(|id| {
-                                self.documents.get(id).map(|node| {
-                                    (
-                                        id.clone(),
-                                        terms
-                                            .iter()
-                                            .filter(|term| node.terms.contains_key(*term))
-                                            .cloned()
-                                            .collect::<BTreeSet<_>>(),
-                                    )
-                                })
-                            })
-                            .collect()
-                    } else {
-                        self.retained_terms(&values, &terms)
-                    };
-                    prepared.push((root, closure, values, cost, retained));
-                }
-                Err(ContextError::RequiredUnavailable) => {
-                    unavailable += 1;
-                    if let Some(values) = decisions.as_deref_mut() {
-                        values.insert(root.id.to_owned(), RankedDisposition::MissingDependency);
-                    }
-                }
-                Err(ContextError::LimitExceeded) => {
-                    limit_rejected += 1;
-                    if let Some(values) = decisions.as_deref_mut() {
-                        values.insert(root.id.to_owned(), RankedDisposition::CandidateLimit);
-                    }
-                }
+            if ranked {
+                pending_roots.push_back(root);
+                continue;
+            }
+            match self.prepare_root(root, request, &terms, &hard_nodes, tokenizer) {
+                Ok(value) => prepared.push(value),
+                Err(ContextError::RequiredUnavailable) => unavailable += 1,
+                Err(ContextError::LimitExceeded) => limit_rejected += 1,
                 Err(error) => return Err(error),
             }
         }
-        let candidate_count = prepared.len() + unavailable + limit_rejected;
-        while !prepared.is_empty() && (ranked || blocks.len() < request.max_blocks) {
+        let candidate_count = prepared.len() + pending_roots.len() + unavailable + limit_rejected;
+        while (!prepared.is_empty() || !pending_roots.is_empty())
+            && (ranked || blocks.len() < request.max_blocks)
+        {
+            // Ranked decisions need only the next root's closure. Retain at most
+            // one prepared closure rather than every supplied root's copied evidence.
+            if ranked {
+                let Some(root) = pending_roots.pop_front() else {
+                    break;
+                };
+                if selected.contains(root.id) {
+                    if let Some(values) = decisions.as_deref_mut() {
+                        values.insert(root.id.to_owned(), RankedDisposition::Covered);
+                    }
+                    continue;
+                }
+                let root_id = root.id;
+                match self.prepare_root(root, request, &terms, &hard_nodes, tokenizer) {
+                    Ok(value) => prepared.push(value),
+                    Err(ContextError::RequiredUnavailable) => {
+                        unavailable += 1;
+                        if let Some(values) = decisions.as_deref_mut() {
+                            values.insert(root_id.to_owned(), RankedDisposition::MissingDependency);
+                        }
+                        continue;
+                    }
+                    Err(ContextError::LimitExceeded) => {
+                        limit_rejected += 1;
+                        if let Some(values) = decisions.as_deref_mut() {
+                            values.insert(root_id.to_owned(), RankedDisposition::CandidateLimit);
+                        }
+                        continue;
+                    }
+                    Err(error) => return Err(error),
+                }
+            }
             let retained_selected = self.retained_terms(&blocks, &terms);
             let covered_declarations = selected
                 .iter()
@@ -972,6 +981,43 @@ impl ContextGraph {
         )?;
         snapshot.verify(tokenizer)?;
         Ok(snapshot)
+    }
+
+    fn prepare_root<'a>(
+        &'a self,
+        root: Root<'a>,
+        request: &ContextRequest,
+        terms: &BTreeSet<String>,
+        hard_nodes: &BTreeSet<String>,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<PreparedRoot<'a>, ContextError> {
+        let closure = self.hard_closure(root.id, request)?;
+        let excerpt_root = (request.excerpt_mode == ExcerptMode::QueryWindows
+            && closure.len() == 1
+            && !hard_nodes.contains(root.id))
+        .then_some(root.id);
+        let values = self.blocks_for(&closure, &BTreeSet::new(), terms, excerpt_root)?;
+        let cost = tokenizer.count(&crate::snapshot::render(&values))?.max(1);
+        let retained = if excerpt_root.is_none() {
+            closure
+                .iter()
+                .filter_map(|id| {
+                    self.documents.get(id).map(|node| {
+                        (
+                            id.clone(),
+                            terms
+                                .iter()
+                                .filter(|term| node.terms.contains_key(*term))
+                                .cloned()
+                                .collect::<BTreeSet<_>>(),
+                        )
+                    })
+                })
+                .collect()
+        } else {
+            self.retained_terms(&values, terms)
+        };
+        Ok((root, closure, values, cost, retained))
     }
 
     fn hard_closure(

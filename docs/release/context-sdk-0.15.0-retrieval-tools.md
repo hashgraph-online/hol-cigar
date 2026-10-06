@@ -70,7 +70,9 @@ existing `InvalidInput` contract rather than being silently removed.
 Dispositions are `selected`, `covered` (mandatory or earlier closure already included
 that root), `missing_dependency`, `candidate_limit`, and `budget` (token or physical
 block ceiling). Optional ranked roots that cannot fit are skipped while subsequent
-roots are considered. Same-text roots can add original citations to an existing
+roots are considered. Ranked preparation retains one root closure at a time; its
+ordered pending roots reference existing graph IDs. The public `max_candidates`
+meaning remains a root bound, with existing hard-closure limits also enforced. Same-text roots can add original citations to an existing
 physical block even at the block ceiling, subject to exact rendered token accounting.
 The legacy packing loop and explanation schema are unchanged. Native Debug output
 reports counts/dispositions rather than root IDs.

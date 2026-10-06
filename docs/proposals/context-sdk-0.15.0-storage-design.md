@@ -105,3 +105,19 @@ reported separately. Residual time covers receipt work, path verification and
 other uninstrumented overhead; it must not be discarded. Checkpoint/receipt bytes
 are logical serialized payload sizes, not physical write counts or proof of an
 80% reduction. Physical filesystem/SQLite write measurements remain separate.
+
+## Row commit phase accounting
+
+Row diagnostics now add `unattributed_us`: total commit-path time minus the
+non-overlapping row encoding/hash, SQLite statements and durable commit times,
+using saturating integer arithmetic for rounded microseconds. It includes work
+outside those phases such as protected-path verification and in-memory metadata
+updates; it is not evidence of a particular I/O bottleneck. The additive SDK field
+is optional for older development workers. `application_bytes` and `receipt_bytes`
+remain logical application payload, not physical disk traffic. Physical-write
+qualification needs a separately identified operating-system measurement witness.
+
+`ranked-streaming-native-01/followup-result.json` binds full source-bound native
+checks; paired storage/rank regression checks are in
+`ranked-streaming-sdk-01/result.json`. These are local correctness checks and do
+not qualify latency, write amplification, platform or endurance gates.

@@ -66,6 +66,7 @@ class LocalBrokerRowCommitDiagnostics(TypedDict):
     document_rows_updated: int
     receipt_bytes: int
     total_commit_path_us: int
+    unattributed_us: NotRequired[int]
 
 
 class LocalBrokerStorageDiagnostics(TypedDict):

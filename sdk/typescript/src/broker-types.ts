@@ -61,7 +61,7 @@ export type LocalBrokerStorageDiagnostics = Readonly<{
     checkpoint_hash_us: number; sqlite_statements_us: number; durable_commit_us: number;
     checkpoint_bytes: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us: number}> |
     Readonly<{row_encode_and_hash_us: number; sqlite_statements_us: number; durable_commit_us: number;
-      application_bytes: number; source_rows_updated: number; document_rows_updated: number; receipt_bytes: number; total_commit_path_us: number}> | null;
+      application_bytes: number; source_rows_updated: number; document_rows_updated: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us?: number}> | null;
 }>;
 export type LocalBrokerOptions = Readonly<{
   workerPath?: string; timeoutMs?: number; maxPending?: number;

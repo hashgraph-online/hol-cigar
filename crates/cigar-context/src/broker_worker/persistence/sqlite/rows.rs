@@ -466,8 +466,12 @@ impl Rows {
         self.head = head;
         self.sources = sources;
         self.documents = documents;
+        let total_us = super::super::super::micros(start.elapsed());
+        let attributed_us = encoding_us
+            .saturating_add(statements_us)
+            .saturating_add(commit_us);
         self.last_commit = Some(
-            serde_json::json!({"row_encode_and_hash_us":encoding_us,"sqlite_statements_us":statements_us,"durable_commit_us":commit_us,"application_bytes":application_bytes,"source_rows_updated":updates.len(),"document_rows_updated":document_updates.len(),"receipt_bytes":body.len(),"total_commit_path_us":super::super::super::micros(start.elapsed())}),
+            serde_json::json!({"row_encode_and_hash_us":encoding_us,"sqlite_statements_us":statements_us,"durable_commit_us":commit_us,"application_bytes":application_bytes,"source_rows_updated":updates.len(),"document_rows_updated":document_updates.len(),"receipt_bytes":body.len(),"total_commit_path_us":total_us,"unattributed_us":total_us.saturating_sub(attributed_us)}),
         );
         Ok(())
     }
