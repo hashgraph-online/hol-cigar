@@ -544,3 +544,41 @@ goal's status accurate across turns and compactions.
   remain unchanged; these new sources are not packaged final 0.15 artifacts.
   All ten numerical, physical/pressure, supported-platform, 72h/24h endurance,
   held-out evaluation, human usability and final-artifact gates remain mandatory.
+
+- **Independent compact-copy closed-file comparison, source checkpoint.** The
+  SDK-free `compact_copy_evidence.verify(request)` API and isolated CLI admit five
+  fixed private roles before reads: source/output `broker.sqlite3`,
+  `expected.json`, output `manifest.json` and original `compact-cli.json`.
+  Canonical paths, owned regular mode-0600 single-link files, exact identities,
+  decimal-string wide integers, bounds and absent sidecars are checked before
+  and after comparison. The original six-field CLI wrapper is consumed without
+  resealing its inner proof. Existing decoder checks plus independent ordered
+  typed cells preserve full raw clocks/epochs/BLOBs/receipts; manifest, schema,
+  expected permanent state, semantic digest mapping and actual page/file
+  statistics are verified. The Rust host-checkpoint canonicalization mapping is
+  source-grounded, not executed native parity.
+
+  Sorted-key semantic projection also requires final parity against the exact
+  resolved serde feature set/build profile; feature unification can change Value
+  ordering. Actual manifest/result digest and global document order comparisons
+  remain mandatory, with digest mismatches refused rather than alternative
+  serialization profiles accepted.
+
+  Source01 plan `29b993386ad3c50d07fc125264101d80e0fd952dce672015d04a0eb1a3112eae`
+  runs 18 distinct new synthetic methods, benchmark Ruff and strict new-module
+  typing; all pass with no skips or CIGAR native workers. Result
+  `fc1976b626829c0216df78dcfcc6741712a6255ce37535b5f598cc9542e057e7`, root audit
+  `87ccbee1a0d67f29f6da3242ec3b97eca157a9425ee5b019955203a97ca5cbbc` and terminal
+  `e02ba23ce9314601e3624427d2545a97ae14ad82d0144bcc94d06b1bfaec8bcd`
+  bind 7,395 stable inputs, four source/frozen pairs, two selectors and original
+  session 75845 terminal zero. No unaffected suite was replayed.
+
+  This is closed-file comparison only: no proof VACUUM executed, no historical
+  operation source-preservation proof, physical-write or authentication claim,
+  numerical acceptance or release qualification. Limits are 1 GiB database,
+  512 MiB decoder/expectation, four million cells, 4 GiB proof bodies and at most
+  300 seconds; hard total process deadlines require the external bounded
+  collector. Existing v2 schedule and v3 rules retain their original meanings.
+  Actual compaction producer/controller integration, native full-cell/receipt
+  parity and complete moved-work/RSS cost are next, with all ten full numerical,
+  physical, platform, endurance, held-out, human and exact-artifact gates pending.

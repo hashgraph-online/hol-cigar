@@ -881,3 +881,74 @@ the new source is neither packaged nor qualified as final 0.15 artifacts.
 Actual matched compaction phases, moved-work cost, physical/pressure/performance,
 Windows and all supported-platform evidence, full 72h/24h endurance, evaluation,
 human usability and exact final artifacts remain mandatory across all ten packages.
+
+## Independent closed compact-copy comparison
+
+`benchmarks/compact_copy_evidence.py` provides an SDK-free `verify(request)` API
+and a separate offline CLI for retained closed files:
+
+```sh
+python -I -B benchmarks/compact_copy_evidence.py /absolute/compact-request.json /absolute/new-comparison.json
+```
+
+The closed request schema is `cigar.compact-copy-evidence-request.v1`, with
+`input_profile: owned-closed-copies.v1`, mode, domain, five input descriptors and
+four limits. Source and output databases each use the basename `broker.sqlite3`
+in different directories; the other roles are `expected.json`, `manifest.json`
+in the output directory, and the retained original `compact-cli.json` report.
+Each descriptor binds its canonical absolute path and full observed file identity.
+Files must be owned regular files with mode 0600 and one link. All descriptors
+are admitted before content reads; aliases, symlinks, unsafe roles, FIFOs and
+WAL/SHM/rollback sidecars are refused. Device, inode and nanosecond timestamps
+use canonical decimal strings under `decimal-string.v1`; size and mode remain
+plain bounded integers. File identities describe the verifier's inputs and are
+checked again after decoding, rather than authenticating the historical operation.
+The result destination must be a fresh JSON file and is created exclusively;
+refusals retain fixed error codes without exposing arbitrary exception messages.
+
+The verifier consumes the original six-field `cigar.store-compact-cli.v1`
+wrapper, its closed inner result, the backup manifest and independently supplied
+permanent-state expectation. SQL queries target only retained closed copies.
+The existing decoder checks exact schemas, canonical state bodies, journal hashes
+and checked-receipt consistency. The new comparison independently encodes the
+Rust protocol's ordered unnormalized typed cells, including exact TEXT/BLOB
+bytes, clocks, authority epochs and receipt bodies. It checks schema metadata,
+user/application versions, source/output cell equality, manifest bindings, page
+counts, zero output freelist and file/page arithmetic. Its semantic digest
+normalizes the pinned host-checkpoint fields and sorts sources by source and
+documents globally by id before recursive JSON object-key ordering. This mapping
+is grounded in Rust source; parity with an executed native compact operation
+has not been established.
+
+The sorted-key projection assumes the inspected serde JSON Value ordering.
+Feature unification can change that ordering in a different Rust build profile.
+Native parity therefore requires exact resolved serde features/build-profile
+bindings and comparison with actual manifest/result digests, including global
+document order. A mismatch is refused; the verifier does not silently accept
+multiple serialization profiles.
+
+Limits are at most 1 GiB per database, 512 MiB for decoder/expectation payloads,
+four million cells, 4 GiB of typed-cell bodies and 300 seconds. Hash loops and
+SQLite progress checks observe the deadline; Python validation is checked after
+it returns, so an external bounded collector is still required for a hard total
+process deadline. The profile is narrower than the native operation's file limits.
+Successful results are `verified-closed-copy-evidence`, with compaction performed,
+historical source preservation, native parity, OS worker termination, quiescence
+authentication, publisher authentication, physical I/O, acceptance and release
+qualification explicitly false. A plain copy of an already compact database can
+pass: cell/page equality does not establish that VACUUM ran.
+
+`compact-copy-independent-source-checks-01` passes 18 distinct new synthetic
+closed-SQLite methods, scoped benchmark Ruff and strict typing of the new verifier.
+No old decoder or SDK suites were replayed, and no CIGAR native worker ran.
+Result `fc1976b626829c0216df78dcfcc6741712a6255ce37535b5f598cc9542e057e7`
+and root raw audit
+`87ccbee1a0d67f29f6da3242ec3b97eca157a9425ee5b019955203a97ca5cbbc`
+bind 7,395 unchanged inputs, four source/frozen pairs and original session 75845
+terminal zero. The tests include typed vectors, both layouts, canonical ordering,
+receipt/body/schema corruption, identity drift, pre-open FIFO refusal, proof/page
+tampering and post-SQL sidecars. The earlier v2 schedule and v3 rule registration
+remain unchanged. Actual compact-copy producer/controller integration, native
+full-cell/receipt parity, moved-work cost and RSS remain next requirements;
+numerical, physical, supported-platform, endurance, evaluation, human and exact
+final-artifact gates remain mandatory across all ten packages.
