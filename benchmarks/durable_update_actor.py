@@ -41,9 +41,10 @@ def main():
         "updates": [],
         "reads": [],
         "restore": None,
+        "snapshots": [],
         "peak_rss_bytes": None,
         "sdk_loaded_from": str(Path(cigar_sdk.__file__).resolve()),
-        "phase_actions": "labels-only: maintenance/storage-pressure witnesses pending",
+        "phase_actions": "bounded journal pruning/full edge-free state snapshots; pressure unexercised",
     }
     origin = time.perf_counter_ns()
 
@@ -55,7 +56,11 @@ def main():
         "worker_path": config["worker"],
         "timeout": 120,
         "graph": {"max_documents": len(config["documents"]) + 1},
-        "storage": {"directory": config["directory"], "create_directory": True},
+        "storage": {
+            "directory": config["directory"],
+            "create_directory": True,
+            "max_journal_records": config["max_journal_records"],
+        },
     }
     if candidate:
         options["storage_mode"] = "sqlite-rows.v1"
@@ -160,6 +165,60 @@ def main():
             "finished_ns": finished,
         }
 
+    def capture(label):
+        snapshot_config = {
+            "database": str(Path(config["directory"]) / "broker.sqlite3"),
+            "output": str(Path(config["output"]) / ("snapshot-" + label)),
+            "label": label,
+            "expected": config["phase_expectations"][label],
+            "quiescence": {
+                "primary_status": "ok",
+                "reads_drained": True,
+                "proofs_drained": True,
+                "next_mutation_blocked": True,
+            },
+        }
+        prefix = Path(config["output"]) / ("snapshot-helper-" + label)
+        prefix.with_suffix(".config.json").write_text(
+            json.dumps(snapshot_config) + "\n"
+        )
+        # The helper has no subprocesses. subprocess.run kills/waits its own
+        # original child on timeout; it never signals a reaped process group.
+        try:
+            with (
+                prefix.with_suffix(".stdout").open("xb") as stdout,
+                prefix.with_suffix(".stderr").open("xb") as stderr,
+            ):
+                result = subprocess.run(
+                    [config["snapshot_python"], "-I", "-B", config["snapshot_helper"]],
+                    input=json.dumps(snapshot_config).encode(),
+                    stdout=stdout,
+                    stderr=stderr,
+                    timeout=120,
+                    check=False,
+                )
+        except Exception as error:
+            prefix.with_suffix(".failure.json").write_text(
+                json.dumps(
+                    {"error": type(error).__name__, "primary_mutation_retry": False}
+                )
+                + "\n"
+            )
+            raise
+        stdout_path, stderr_path = (
+            prefix.with_suffix(".stdout"),
+            prefix.with_suffix(".stderr"),
+        )
+        if (
+            stdout_path.stat().st_size > 128 * 1024
+            or stderr_path.stat().st_size > 128 * 1024
+        ):
+            raise AssertionError("snapshot output exceeded bound")
+        record = json.loads(stdout_path.read_bytes())
+        raw["snapshots"].append(record)
+        if result.returncode or record["status"] != "verified-development-evidence":
+            raise AssertionError("independent snapshot refused")
+
     try:
         broker = LocalContextBroker(domain, **options)
         broker.replace_source(
@@ -250,6 +309,10 @@ def main():
             if status != "ok":
                 raw["error_code"] = "PrimaryMutation" + status.title()
                 break
+            if any(read["status"] != "ok" for read in raw["reads"]):
+                raise AssertionError(
+                    "read or ticket cleanup failed; snapshot forbidden"
+                )
             documents.update(
                 {document["id"]: document for document in intent["upserts"]}
             )
@@ -268,6 +331,8 @@ def main():
                     "unattributed": commit.get("unattributed_us"),
                 }
             observation["evidence"] = evidence(broker, verifier)
+            if intent["index"] in (13, 25, 37):
+                capture(intent["phase"])
         if (
             len(raw["updates"]) == len(config["intents"])
             and raw["updates"][-1]["status"] == "ok"
@@ -321,7 +386,14 @@ def main():
     finally:
         pool.shutdown(wait=True)
         if broker is not None:
-            broker.close()
+            try:
+                broker.close()
+                if not broker.cleanup_complete:
+                    raw["cleanup_error"] = "OwnerCleanupIncomplete"
+                elif raw.get("error_code") is None and raw["restore"] is not None:
+                    capture("restored-closed")
+            except Exception as error:
+                raw["final_snapshot_or_cleanup_error"] = type(error).__name__
     print(json.dumps(raw, separators=(",", ":"), allow_nan=False), flush=True)
 
 

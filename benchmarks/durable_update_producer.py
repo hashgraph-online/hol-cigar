@@ -16,7 +16,7 @@ import platform
 import re
 import subprocess
 import time
-from typing import Any
+from typing import Any, cast
 
 from durable_update_evidence import (
     DURABILITY,
@@ -30,6 +30,7 @@ from durable_update_evidence import (
     validate_plan,
     validate_row,
 )
+from durable_update_snapshot import expectation, retention
 
 MAX_PROOF = 64 * 1024 * 1024
 
@@ -99,7 +100,7 @@ def intents(
         "development schedule outside bound",
     )
     changed = max(1, len(documents) // 100)
-    result = []
+    result: list[dict[str, Any]] = []
     for index in range(2 + 3 * updates):
         source = "small" if workload == "small-source" else "corpus"
         upserts = (
@@ -351,7 +352,7 @@ def project(
         "peak_rss_bytes": raw.get("peak_rss_bytes"),
         "proof_sha256": proof_hash,
     }
-    return validate_row(row, plan)
+    return cast(dict[str, Any], validate_row(row, plan))
 
 
 def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None:
@@ -445,6 +446,8 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
         "durable_update_evidence.py",
         "durable_update_actor.py",
         "durable_update_actor.mjs",
+        "durable_update_snapshot.py",
+        "store_state_evidence.py",
     )
     for name in sources:
         (frozen / name).write_bytes(Path(__file__).with_name(name).read_bytes())
@@ -465,6 +468,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
         )
     )
     rows = []
+    snapshot_proofs: dict[str, dict[str, Any]] = {}
     with (output / "observations.jsonl").open("xb") as journal:
         for cell in schedule(plan):
             first = first_variant(plan, cell)
@@ -482,12 +486,27 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                     "documents": fixture(count),
                     "intents": intents(fixture(count), workload, 12),
                     "output": str(study),
+                    "snapshot_python": bindings["python"],
+                    "snapshot_helper": str(frozen / "durable_update_snapshot.py"),
+                    "max_journal_records": 3,
+                    "phase_expectations": {
+                        label: expectation(
+                            fixture(count), intents(fixture(count), workload, 12)[:end]
+                        )
+                        for label, end in (
+                            ("steady", 14),
+                            ("maintenance", 26),
+                            ("storage-pressure", 38),
+                            ("restored-closed", 38),
+                        )
+                    },
                 }
                 actor = frozen / (
                     "durable_update_actor.py"
                     if runtime == "python"
                     else "durable_update_actor.mjs"
                 )
+                (study / "actor-config.json").write_bytes(encoded(config))
                 command = [bindings[runtime], str(actor)]
                 with (
                     (study / "stderr.log").open("xb") as error_log,
@@ -546,6 +565,32 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                             "restore": None,
                         }
                 try:
+                    records = raw.get("snapshots", [])
+                    try:
+                        retention(records)
+                        snapshot_proofs[study.name] = {
+                            "retention_verified": True,
+                            "snapshots": records,
+                            "error": None,
+                        }
+                    except (ValueError, KeyError, TypeError, IndexError) as error:
+                        snapshot_proofs[study.name] = {
+                            "retention_verified": False,
+                            "snapshots": records,
+                            "error": str(error)
+                            if isinstance(error, ValueError)
+                            else type(error).__name__,
+                        }
+                    snapshot_proofs[study.name]["actor_failure_codes"] = {
+                        key: raw[key]
+                        for key in (
+                            "error_code",
+                            "cleanup_error",
+                            "snapshot_error",
+                            "final_snapshot_or_cleanup_error",
+                        )
+                        if key in raw
+                    }
                     if raw["updates"]:
                         expected_entry = Path(config["sdk"]) / (
                             "cigar_sdk/__init__.py"
@@ -654,6 +699,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
         diagnostic_only=True,
         archive_install_verified=False,
         development_integrity=integrity,
+        independent_snapshot_proofs=snapshot_proofs,
     )
     (output / "result.json").write_bytes(encoded(result))
 

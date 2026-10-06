@@ -1,6 +1,6 @@
 /** Private synthetic-only Node host actor; no credentials in output/argv. */
 import {createHash} from "node:crypto";
-import {readFileSync, realpathSync} from "node:fs";
+import {readFileSync, realpathSync, writeFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {pathToFileURL} from "node:url";
 import {join} from "node:path";
@@ -13,14 +13,14 @@ const {LocalContextBroker, LocalContextClient, LocalBrokerConnection, LocalBroke
 const birth = execFileSync("/bin/ps", ["-p", String(process.pid), "-o", "lstart="], {encoding:"utf8"}).trim();
 if (!birth) throw Error("OS birth identity unavailable");
 const raw = {process_identity:`${process.pid}:${createHash("sha256").update(birth).digest("hex")}`,
-  updates:[], reads:[], restore:null, peak_rss_bytes:null, sdk_loaded_from:entry,
-  phase_actions:"labels-only: maintenance/storage-pressure witnesses pending"};
+  updates:[], reads:[], restore:null, snapshots:[], peak_rss_bytes:null, sdk_loaded_from:entry,
+  phase_actions:"bounded journal pruning/full edge-free state snapshots; pressure unexercised"};
 const origin = process.hrtime.bigint();
 const now = () => Number(process.hrtime.bigint() - origin);
 const candidate = config.variant === "candidate";
 const options = {workerPath:config.worker, timeoutMs:120000,
   graph:{max_documents:config.documents.length + 1},
-  storage:{directory:config.directory, create_directory:true}, ...(candidate ? {storageMode:"sqlite-rows.v1"} : {})};
+  storage:{directory:config.directory, create_directory:true, max_journal_records:config.max_journal_records}, ...(candidate ? {storageMode:"sqlite-rows.v1"} : {})};
 const domain = "durable-fixture";
 const provenance = {authority:"durable-fixture", upstream_revision:"initial", observed_at_ms:1,
   valid_until_ms:null, origin:"host", derived_from:[]};
@@ -29,6 +29,27 @@ let broker;
 const grant = (owner, id) => owner.grant({id, allowed_sources:["corpus", "small"], policy_revision:"fixture"},
   {limits:{max_proposal_documents:Math.min(256, config.documents.length + 1)}});
 const statusFor = error => error instanceof LocalBrokerError && error.dispatched !== false && ["Transport", "Timeout"].includes(error.code) ? "unknown" : "error";
+function capture(label) {
+  const snapshotConfig = {database:join(config.directory, "broker.sqlite3"),
+    output:join(config.output, `snapshot-${label}`), label, expected:config.phase_expectations[label],
+    quiescence:{primary_status:"ok", reads_drained:true, proofs_drained:true, next_mutation_blocked:true}};
+  const prefix = join(config.output, `snapshot-helper-${label}`);
+  writeFileSync(`${prefix}.config.json`, JSON.stringify(snapshotConfig)+"\n", {flag:"wx"});
+  let bytes;
+  try {
+    bytes = execFileSync(config.snapshot_python, ["-I", "-B", config.snapshot_helper], {
+      input:JSON.stringify(snapshotConfig), timeout:120000, maxBuffer:128*1024,
+      encoding:"utf8", env:{...process.env, PYTHONDONTWRITEBYTECODE:"1"}});
+    writeFileSync(`${prefix}.stdout`, bytes, {flag:"wx"});
+  } catch (error) {
+    writeFileSync(`${prefix}.stdout`, error.stdout ?? "", {flag:"wx"});
+    writeFileSync(`${prefix}.stderr`, error.stderr ?? "", {flag:"wx"});
+    writeFileSync(`${prefix}.failure.json`, JSON.stringify({error:error.constructor.name, primary_mutation_retry:false})+"\n", {flag:"wx"});
+    throw error;
+  }
+  const record = JSON.parse(bytes); raw.snapshots.push(record);
+  if (record.status !== "verified-development-evidence") throw Error("independent snapshot refused");
+}
 
 async function evidence(owner, client) {
   const observed = [];
@@ -94,6 +115,7 @@ try {
       phase_us:{mutation_and_index:null, encode_and_hash:null, sqlite_statements:null, durable_commit:null, unattributed:null}};
     raw.updates.push(observation);
     if (status !== "ok") { raw.error_code = `PrimaryMutation${status[0].toUpperCase()}${status.slice(1)}`; break; }
+    if (raw.reads.some(read => read.status !== "ok")) throw Error("read or ticket cleanup failed; snapshot forbidden");
     for (const document of intent.upserts) documents.set(document.id, document);
     if (candidate) {
       const diagnostics = await broker.storageDiagnostics();
@@ -106,6 +128,7 @@ try {
         durable_commit:commit.durable_commit_us, unattributed:commit.unattributed_us ?? null};
     }
     observation.evidence = await evidence(broker, verifier);
+    if ([13, 25, 37].includes(intent.index)) capture(intent.phase);
   }
   if (raw.updates.length === config.intents.length && raw.updates.at(-1).status === "ok") {
     const oldContext = await verifier.compile({query:"", required:[config.documents.at(-1).id], max_tokens:512});
@@ -126,5 +149,13 @@ try {
     catch (error) { restored.old_ticket_refused = error instanceof LocalBrokerError && error.code === "AccessDenied"; }
   }
 } catch (error) { raw.error_code = `Actor${error instanceof LocalBrokerError ? error.code : error.constructor.name}`; }
-finally { if (broker) await broker.close(); }
+finally {
+  if (broker) {
+    try {
+      // Both selected SDKs await their actual native child's close event.
+      await broker.close();
+      if (!raw.error_code && raw.restore) capture("restored-closed");
+    } catch (error) { raw.cleanup_error = error.constructor.name; }
+  }
+}
 process.stdout.write(JSON.stringify(raw) + "\n");

@@ -163,3 +163,33 @@ binds 12 exact receipts, the four SDK runtime Git bodies, new and preserved
 archive identities, all 483 installed files, base journeys and the three
 separate installed test windows. It retains the failed first build and all
 qualification limits.
+
+The current installed SDKs also pass the real-worker compatibility matrix in
+`installed-315617-native-compatibility-02`: 75 Python and 44 Node cases for each
+worker (238 executions, zero skips/failures). The candidate uses default bundled
+`fbaa3e17…`; the published 0.14 worker uses an explicit trusted `6b58a647…`
+override. This includes four actual decoded-outcome/close checks per worker,
+alongside existing native and synthetic cases. Independent audit02 (SHA256
+`2094e8ab7438e6dd6a06ffeb2f4b3c47abe0c132ac8478e859bb68ae306df38d`)
+checks all four raw logs, 2,707 frozen inputs, 483 installed files, four core
+Python import origins per worker and
+the control's equality to its original signed-release wheel member. No fresh
+signature verification was performed.
+Node imports are frozen installed imports; this window does not repeat the
+separate public-origin assertion retained in the capability study.
+
+The unexecuted first preparation is retained as a failure: a reused path variable
+wrote plan JSON to the source lockfile. The exact changed body was preserved,
+then only `pnpm-lock.yaml` was restored from HEAD (SHA256
+`e676c77ac83987d2245721a67cb8d159678e15c6ae23a4e02ebe46bc8f84f304`).
+The successor uses a new study and consumer application directory; the source
+and all installed package bytes are unchanged. This is Darwin ARM64 DEV 0.14
+compatibility evidence, with every final release gate still pending.
+
+The next durability observer extension is source-qualified only. Its separate
+closed-fixture window passed 57 methods; source04 passes established benchmark
+lint, strict helper/producer types and Node actor syntax, with audit04 verifying
+1,165 bindings. Earlier expanded-lint and typing failures remain retained.
+Neither these checks nor the installed compatibility matrix qualifies native
+phase snapshots, coordinator descendant cleanup, actual storage pressure or
+numerical write/latency benefits. See the [producer guide](context-sdk-0.15.0-durable-producer.md).
