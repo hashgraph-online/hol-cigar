@@ -696,16 +696,33 @@ def main() -> None:
     parser.add_argument("--bindings", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--profile", choices=("edge-free", "nonempty-graph"), default="edge-free"
+        "--profile",
+        choices=("edge-free", "nonempty-graph", "durable-acceptance"),
+        default="edge-free",
     )
     parser.add_argument("--counts", type=int, nargs="+", default=[100])
     parser.add_argument("--seed", type=int, default=1500)
+    parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     require(
         args.bindings.is_absolute() and args.output.is_absolute(),
         "absolute paths required",
     )
-    if args.profile == "nonempty-graph":
+    require(
+        not args.prepare_only or args.profile == "durable-acceptance",
+        "prepare-only requires durable-acceptance profile",
+    )
+    if args.profile == "durable-acceptance":
+        require(
+            args.counts == [100],
+            "acceptance profile registers all four counts; --counts is not an override",
+        )
+        from durable_acceptance import execute, prepare
+
+        (prepare if args.prepare_only else execute)(
+            args.bindings, args.output, args.seed
+        )
+    elif args.profile == "nonempty-graph":
         require(
             args.counts == [100] and args.seed == 1500,
             "graph profile uses fixed schedule; counts/seed apply only to edge-free",

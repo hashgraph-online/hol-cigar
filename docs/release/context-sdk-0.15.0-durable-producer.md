@@ -418,3 +418,77 @@ Next required implementation is scalable matched acceptance production with
 and byte evidence. Actual pressure, numerical read/restore/RSS benefits, physical
 and platform qualification, 72h/24h endurance, held-out and human trials remain
 mandatory. No further toy trace qualifies those gates.
+
+
+## Scalable acceptance preparation (execution unavailable)
+
+The new separate profile prepares the required matrix without launching actors:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python benchmarks/durable_update_producer.py --profile durable-acceptance --prepare-only --bindings /absolute/bindings.json --output /absolute/new-registration
+```
+
+Preparation fixes counts at 100/1k/5k/10k, Python/Node, small-source/one-percent,
+eight paired cohorts per cell and both variants: 128 seeded, randomized pairs and
+256 **planned case registrations**, not executed actors. Existing default run
+behavior and the separately qualified graph/trace profiles remain unchanged.
+Calling this profile without `--prepare-only` explicitly refuses execution.
+
+Eight corpus JSONL files, canonical recipes and normalized intent files are shared
+by bound references. Each case carries compact paths/hashes and an expected-state
+recipe, not duplicated full fixtures or repeated full context. Thirty-eight
+intents include two warmups and twelve updates per steady/maintenance/pressure
+phase. These phase names are planned labels, not pressure witnesses. Derived
+permanent states retain nonempty requires/supports/symmetric contradiction edges,
+source versions, provenance, Unicode/CRLF documents and edge ownership. They come
+from original recipes/intents, never observed SDK outputs. The environment hash
+is explicitly a planned input-inventory binding, not isolated hardware evidence.
+
+Admission rejects noncanonical/symlink paths, reused output, output inside source
+or selected SDK roots, duplicate/extra binding fields, loose numeric aliases,
+changed SDK membership and forged file/case references. Verification reconstructs
+all 256 ordered unique cases and canonical config/expected-recipe bodies from the
+seeded reducer schedule. SDK roots are bounded to 10,000 files, 20,000 traversal
+entries and 1 GiB expanded bytes each. Ordinary SDK/generated files retain the
+128 MiB cap; only executable-runtime identities use the separately validated
+512 MiB cap. Case configs are limited to 16 KiB. An editable registration is a
+self-consistency record, not worker authentication or publisher attestation.
+
+Fifteen distinct targeted methods passed. Source02 has fourteen passing methods
+and lint but remains overall false from one missing list annotation. Source03
+passes static checks after that type-only annotation without repeating fourteen
+methods. Source04 passes one new scaled runtime-bound regression plus three
+justified affected inventory/preparation reruns, lint and strict typing of the
+two new modules. Untyped tests and imported modules are not claimed strict typed.
+Unexecuted source01 and its duplicate-case admission hold remain preserved.
+
+Root validation01 independently matched 312 conditional full recipe states
+(eight recipes × 39 indices), then failed before registration output when the
+actual 244,989,616-byte Node executable exceeded the ordinary cap. That failed
+receipt stays false; unchanged fixture/oracle proof is carried without replay.
+Fresh root validation02 produces and verifies the actual offline 256-case
+registration against real selected SDK bytes: 540 generated files, largest case
+config 2,160 bytes, full SDK memberships 68/125/1,112/364 including existing caches.
+No SDK/native actors, sockets, builds or performance cohorts were executed.
+
+Source04 result SHA256
+`d683d35b33608b7d3906cb52ab9da33f1495686fd68088f11f6b27e998c616d9`,
+root raw audit
+`5bf28136355e69db440435db964b16e0a5d7d9a559c73cd35797a6c48592fca5`,
+and offline validation02
+`f728406d5eb60f38b46e43fc6ad29450847a2c10a9401135bc4c29d634739a74`
+bind the preparation. Registration SHA256
+`750949388ee39b5c2efcaf0017bc232008d6beb98bf893599dd4d54ca894d0af`
+is a frozen preparation artifact. SDK/runtime bytes are unchanged.
+
+Execution remains unavailable until paired actors, per-ACK copy/ledger integration,
+independent native birth/RSS collection, a registered actual-pressure controller,
+isolated-host admission and exact final-candidate artifact eligibility are
+implemented and qualified. Preparation sets neither release nor performance
+qualification. All ten packages' numerical, physical, platform, 72h/24h endurance,
+held-out, human and final 0.15 artifact gates remain mandatory. The next work is
+functional actor/observer/controller integration, not additional toy cohorts.
+
+Before larger actor integration, align the registration writer with the verifier's
+4 MiB manifest cap. The qualified 768,654-byte artifact fits both existing bounds;
+larger SDK inventories must not yield a successful but unverifiable preparation.
