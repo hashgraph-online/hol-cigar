@@ -47,7 +47,7 @@ BASE_LIMIT = 8 * 1024 * 1024
 
 def reseal(database: Path, case: str, registered_at_ms: int) -> None:
     """Only synthetic single-source fixture copies; never repair a user store."""
-    require(case in CASES and case != "live", "FixtureCase")
+    require(case in (*CASES, "bounded-cap") and case != "live", "FixtureCase")
     sidecar_identities(database)
     with closing(sqlite3.connect(database, timeout=0)) as connection:
         state, detail = read_state(connection)
@@ -81,6 +81,8 @@ def reseal(database: Path, case: str, registered_at_ms: int) -> None:
         )
         if case == "zero-cap":
             source["remaining_ms"] = 0
+        elif case == "bounded-cap":
+            source["remaining_ms"] = 180_000
         elif case == "elapsed-cap":
             source["remaining_ms"] = 1
             source_capture["captured_at_ms"] = registered_at_ms - 1000
