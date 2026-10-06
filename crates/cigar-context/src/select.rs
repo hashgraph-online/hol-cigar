@@ -34,6 +34,53 @@ impl SelectionPolicy {
     }
 }
 
+/// Explicit model allocation for observational preflight; no provider request is made.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelBudget {
+    /// Entire application-selected model allowance, including all declared reserves.
+    pub model_allowance: usize,
+    /// Separately reserved answer tokens; do not also include them in request reserve.
+    #[serde(default)]
+    pub answer_reserve: usize,
+    /// Separately reserved tool tokens; do not also include them in request reserve.
+    #[serde(default)]
+    pub tool_reserve: usize,
+}
+
+/// Exact required-closure rendering within the current authorized view, without a ticket.
+#[derive(Clone, Debug, Serialize)]
+pub struct BudgetPreflight {
+    /// Independently versioned observational report.
+    pub schema: &'static str,
+    /// Exact algorithm/vocabulary identity used for required rendered evidence.
+    pub tokenizer: String,
+    /// Entire model allowance supplied by the application.
+    pub model_allowance: usize,
+    /// Explicit answer reserve.
+    pub answer_reserve: usize,
+    /// Explicit tool reserve.
+    pub tool_reserve: usize,
+    /// Existing request reserve, for other framing/history/system overhead.
+    pub other_reserve: usize,
+    /// Effective evidence budget after both the request and model ceilings/reserves.
+    pub evidence_allowance: usize,
+    /// Exact token count of full required closure including rendered citation framing.
+    pub required_closure_tokens: usize,
+    /// Physical coalesced blocks in that required closure.
+    pub required_closure_blocks: usize,
+    /// Exact minimum context allowance for that closure and positive-budget engine contract.
+    pub minimum_context_allowance: usize,
+    /// Exact minimum model allowance including each explicitly declared reserve once.
+    pub minimum_model_allowance: usize,
+    /// Whether the required closure satisfies the configured physical block ceiling.
+    pub block_limit_satisfied: bool,
+    /// Whether token and block ceilings permit the required closure at this instant.
+    pub required_fits: bool,
+    /// Always false: preflight neither reserves nor checks ticket/retention admission capacity.
+    pub admission_checked: bool,
+}
+
 /// A bounded query against one local graph. Authorization is supplied by the owning application.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -216,6 +263,76 @@ struct Witnesses {
 }
 
 impl ContextGraph {
+    /// Count complete mandatory evidence without selecting optional roots or creating authority.
+    /// This exact token minimum does not promise future ticket/retention admission capacity.
+    pub fn preflight_budget(
+        &self,
+        request: &ContextSelectionRequest,
+        budget: ModelBudget,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<BudgetPreflight, ContextError> {
+        const MAX_ALLOWANCE: usize = 16_777_216;
+        if !(1..=MAX_ALLOWANCE).contains(&request.max_tokens)
+            || !(1..=MAX_ALLOWANCE).contains(&budget.model_allowance)
+            || request.reserve_tokens > MAX_ALLOWANCE
+            || budget.answer_reserve > MAX_ALLOWANCE
+            || budget.tool_reserve > MAX_ALLOWANCE
+        {
+            return Err(ContextError::InvalidInput);
+        }
+        // Validate the unchanged request vocabulary while allowing a report for insufficient
+        // declared tokens. Token insufficiency is reported, never silently dropped evidence.
+        let mut validated = request.request.clone();
+        validated.max_tokens = MAX_ALLOWANCE;
+        validated.reserve_tokens = 0;
+        validate(&validated, tokenizer)?;
+        let terms = query_terms(&request.query);
+        if terms.len() > 64 {
+            return Err(ContextError::LimitExceeded);
+        }
+        let mut selected = BTreeSet::new();
+        let mut blocks = Vec::new();
+        for id in &request.required {
+            let closure = self.hard_closure(id, request)?;
+            if selected.union(&closure).count() > request.max_candidates {
+                return Err(ContextError::LimitExceeded);
+            }
+            let additions = self.blocks_for(&closure, &selected, &terms, None)?;
+            append_coalesced(&mut blocks, additions);
+            selected.extend(closure);
+        }
+        let tokens = tokenizer.count(&crate::snapshot::render(&blocks))?;
+        let reserves = request.reserve_tokens + budget.answer_reserve + budget.tool_reserve;
+        let allowance = request
+            .max_tokens
+            .saturating_sub(request.reserve_tokens)
+            .min(budget.model_allowance.saturating_sub(reserves));
+        let positive_tokens = tokens.max(1);
+        let minimum_context = positive_tokens
+            .checked_add(request.reserve_tokens)
+            .ok_or(ContextError::LimitExceeded)?;
+        let minimum_model = positive_tokens
+            .checked_add(reserves)
+            .ok_or(ContextError::LimitExceeded)?;
+        let block_limit_satisfied = blocks.len() <= request.max_blocks;
+        Ok(BudgetPreflight {
+            schema: "cigar.budget-preflight.v1",
+            tokenizer: tokenizer.identity().to_owned(),
+            model_allowance: budget.model_allowance,
+            answer_reserve: budget.answer_reserve,
+            tool_reserve: budget.tool_reserve,
+            other_reserve: request.reserve_tokens,
+            evidence_allowance: allowance,
+            required_closure_tokens: tokens,
+            required_closure_blocks: blocks.len(),
+            minimum_context_allowance: minimum_context,
+            minimum_model_allowance: minimum_model,
+            block_limit_satisfied,
+            required_fits: allowance > 0 && tokens <= allowance && block_limit_satisfied,
+            admission_checked: false,
+        })
+    }
+
     fn scored_roots<'a>(
         &'a self,
         request: &ContextRequest,

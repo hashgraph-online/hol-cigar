@@ -44,6 +44,8 @@ from cigar_sdk.broker_types import (
     LocalBrokerStorageOptions,
     LocalBrokerSubmission,
     LocalBrokerTransportLimits,
+    LocalBudgetPreflight,
+    LocalModelBudget,
 )
 from cigar_sdk.context import _WorkerChannel
 from cigar_sdk.context_types import (
@@ -889,6 +891,41 @@ class LocalContextClient:
                     "request": request,
                 },
                 timeout=timeout,
+                cancel_event=cancel_event,
+            ),
+        )
+
+    def preflight_budget(
+        self,
+        request: LocalContextRequest,
+        budget: LocalModelBudget,
+        *,
+        timeout: float | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> LocalBudgetPreflight:
+        """Observe mandatory evidence size; never allocates a ticket or reserves admission."""
+        if not isinstance(request, dict) or not isinstance(budget, dict):
+            raise LocalBrokerError("InvalidInput", dispatched=False)
+        if timeout is not None and (
+            type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+        ):
+            raise LocalBrokerError("InvalidInput")
+        deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+        if self._capabilities is None:
+            self.capabilities(timeout=timeout, cancel_event=cancel_event)
+        if self._capabilities is None or "budget_preflight.v1" not in self._capabilities:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+        if request.get("selection_policy") == "ranked" and "selection_policy.ranked.v1" not in self._capabilities:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+        try:
+            remaining = _remaining(deadline)
+        except TimeoutError:
+            raise LocalBrokerError("Timeout", dispatched=False) from None
+        return cast(
+            LocalBudgetPreflight,
+            self._call(
+                {"op": "preflight_budget", "request": request, "budget": budget},
+                timeout=remaining,
                 cancel_event=cancel_event,
             ),
         )

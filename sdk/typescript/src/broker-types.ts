@@ -3,6 +3,16 @@ import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContex
 export interface LocalBrokerPressureCounter {
   readonly limit: number; readonly used: number; readonly peak: number; readonly denied: number;
 }
+export interface LocalModelBudget {
+  readonly model_allowance: number; readonly answer_reserve?: number; readonly tool_reserve?: number;
+}
+export interface LocalBudgetPreflight {
+  readonly schema: "cigar.budget-preflight.v1"; readonly tokenizer:string;
+  readonly model_allowance:number; readonly answer_reserve:number; readonly tool_reserve:number; readonly other_reserve:number;
+  readonly evidence_allowance:number; readonly required_closure_tokens:number; readonly required_closure_blocks:number;
+  readonly minimum_context_allowance:number; readonly minimum_model_allowance:number;
+  readonly block_limit_satisfied:boolean; readonly required_fits:boolean; readonly admission_checked:false;
+}
 /** Private aggregate host accounting; logical retained bytes, not process RSS. */
 export interface LocalBrokerPressureDiagnostics {
   readonly schema: "cigar.pressure-diagnostics.v1";

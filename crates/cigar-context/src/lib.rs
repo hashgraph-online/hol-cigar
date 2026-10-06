@@ -26,7 +26,8 @@ pub use explain::{SelectionExplanation, SelectionSignal, SelectionStep};
 pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
 pub use prompt::ContextPrompt;
 pub use select::{
-    ContextRequest, ContextSelectionRequest, ExcerptMode, SelectionPolicy, SelectionStats,
+    BudgetPreflight, ContextRequest, ContextSelectionRequest, ExcerptMode, ModelBudget,
+    SelectionPolicy, SelectionStats,
 };
 pub use snapshot::{Citation, ContextDelta, ContextSnapshot, EvidenceBlock};
 #[cfg(feature = "bpe")]

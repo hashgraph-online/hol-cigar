@@ -187,6 +187,25 @@ impl ContextViews {
         self.compile_selection_bound(graph, handle, request, tokenizer, None)
     }
 
+    /// Observe exact mandatory rendering in the current authorized view, without a snapshot/ticket.
+    pub fn preflight_budget(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        request: &ContextSelectionRequest,
+        budget: crate::ModelBudget,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::BudgetPreflight, ContextError> {
+        let entry = self.entry(handle)?;
+        let authorized = authorized_nodes(graph, &entry.spec);
+        let scope = scope_id(graph, entry, &authorized)?;
+        let scoped = ContextSelectionRequest {
+            request: scoped_request(request, &scope, &authorized),
+            selection_policy: request.selection_policy,
+        };
+        graph.preflight_budget(&scoped, budget, tokenizer)
+    }
+
     pub(crate) fn compile_selection_bound(
         &self,
         graph: &ContextGraph,

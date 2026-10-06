@@ -39,6 +39,10 @@
       "types": "./dist/ingestion.d.ts",
       "import": "./dist/ingestion.js"
     },
+    "./retrieval": {
+      "types": "./dist/retrieval.d.ts",
+      "import": "./dist/retrieval.js"
+    },
     "./telemetry": {
       "types": "./dist/telemetry.d.ts",
       "import": "./dist/telemetry.js"

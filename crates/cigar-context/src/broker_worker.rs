@@ -289,6 +289,7 @@ impl Runtime {
             "source_delta.v1",
             "source_delta_receipts.v1",
             "pressure_diagnostics.v1",
+            "budget_preflight.v1",
         ]
         .into_iter()
         .chain(
@@ -781,6 +782,9 @@ fn execute_agent(
         }
         AgentCommand::CompileSelection { request } => Ok(json!(
             broker.compile_selection(credential, &request, tokenizer)?
+        )),
+        AgentCommand::PreflightBudget { request, budget } => Ok(json!(
+            broker.preflight_budget(credential, &request, budget, tokenizer)?
         )),
         AgentCommand::Revalidate { ticket } => {
             broker.revalidate(credential, &ticket, tokenizer)?;

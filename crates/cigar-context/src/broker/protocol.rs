@@ -388,6 +388,13 @@ pub enum AgentCommand {
         /// Legacy query fields plus the chosen selection policy.
         request: crate::ContextSelectionRequest,
     },
+    /// Read an exact mandatory token minimum without retaining a context/ticket.
+    PreflightBudget {
+        /// Exact scoped request; optional roots are not admitted by preflight.
+        request: crate::ContextSelectionRequest,
+        /// Explicit model/answer/tool allocation supplied by the application.
+        budget: crate::ModelBudget,
+    },
     /// Revalidate a current own ticket.
     Revalidate {
         /// Own ticket ID.

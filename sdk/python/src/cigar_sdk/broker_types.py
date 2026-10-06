@@ -66,6 +66,29 @@ class LocalBrokerPressureCounter(TypedDict):
     denied: int
 
 
+class LocalModelBudget(TypedDict):
+    model_allowance: int
+    answer_reserve: NotRequired[int]
+    tool_reserve: NotRequired[int]
+
+
+class LocalBudgetPreflight(TypedDict):
+    schema: Literal["cigar.budget-preflight.v1"]
+    tokenizer: str
+    model_allowance: int
+    answer_reserve: int
+    tool_reserve: int
+    other_reserve: int
+    evidence_allowance: int
+    required_closure_tokens: int
+    required_closure_blocks: int
+    minimum_context_allowance: int
+    minimum_model_allowance: int
+    block_limit_satisfied: bool
+    required_fits: bool
+    admission_checked: Literal[False]
+
+
 class LocalBrokerPressureDiagnostics(TypedDict):
     """Private host-only fixed-cardinality counters; logical accounting, not process RSS."""
 

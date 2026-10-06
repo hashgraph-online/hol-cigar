@@ -19,6 +19,7 @@ import type {
   LocalBrokerStorageDiagnostics,
   LocalBrokerPressureDiagnostics,
   LocalBrokerSourceDeltaIdentity, LocalBrokerSourceDeltaStatus,
+  LocalModelBudget, LocalBudgetPreflight,
 } from "./broker-types.js";
 
 const PROTOCOL = "cigar.context-broker.v1";
@@ -445,6 +446,20 @@ export class LocalContextClient {
     await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})));
   }
 
+  async preflightBudget(request:LocalContextRequest,budget:LocalModelBudget,options:LocalBrokerCallOptions={}):Promise<LocalBudgetPreflight> {
+    if (!record(request) || !record(budget)) throw new LocalBrokerError("InvalidInput",false);
+    const timeout = options.timeoutMs ?? this.#timeoutMs;
+    if (typeof timeout !== "number" || !Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000)
+      throw new LocalBrokerError("InvalidInput",false);
+    const deadline = performance.now()+timeout;
+    if (!this.#capabilities) await this.capabilities(options);
+    if (!this.#capabilities?.includes("budget_preflight.v1") ||
+      (request.selection_policy === "ranked" && !this.#capabilities.includes("selection_policy.ranked.v1")))
+      throw new LocalBrokerError("IncompatibleWorker",false);
+    const remaining = deadline-performance.now();
+    if (remaining <= 0) throw new LocalBrokerError("Timeout",false);
+    return this.call({op:"preflight_budget",request,budget},{...options,timeoutMs:remaining});
+  }
   async capabilities(options: LocalBrokerCallOptions = {}): Promise<readonly string[]> {
     let value: unknown;
     try { value = await this.call({op: "capabilities"}, options); }

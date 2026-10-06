@@ -174,7 +174,7 @@ impl ContextBroker {
         credential: &BrokerCredential,
     ) -> Result<&'static [&'static str], BrokerError> {
         self.authorize(credential)?;
-        Ok(&["selection_policy.ranked.v1"])
+        Ok(&["selection_policy.ranked.v1", "budget_preflight.v1"])
     }
 
     /// Define/replace one agent. A successful replacement removes all prior tickets/proposals.
@@ -451,6 +451,24 @@ impl ContextBroker {
             return Err(BrokerError::AccessDenied);
         }
         Ok(self.revision(source))
+    }
+
+    /// Observe mandatory token requirements under current scope, without retaining a ticket.
+    pub fn preflight_budget(
+        &self,
+        credential: &BrokerCredential,
+        request: &crate::ContextSelectionRequest,
+        budget: crate::ModelBudget,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::BudgetPreflight, BrokerError> {
+        let (_, grant) = self.authorize(credential)?;
+        if request.max_tokens > grant.spec.limits.max_tokens {
+            return Err(BrokerError::Quota);
+        }
+        self.validate_scope(grant)?;
+        Ok(self
+            .views
+            .preflight_budget(&self.graph, &grant.handle, request, budget, tokenizer)?)
     }
 
     /// Compile the server-owned view, with a bounded owner-bound ticket for later revalidation.

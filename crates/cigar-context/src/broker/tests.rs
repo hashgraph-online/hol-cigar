@@ -2,7 +2,8 @@
 
 use super::*;
 use crate::{
-    AnswerClaim, AnswerDecision, ClaimIssue, ClaimVerdict, ContextViewSpec, Utf8ByteCounter,
+    AnswerClaim, AnswerDecision, ClaimIssue, ClaimVerdict, ContextError, ContextViewSpec,
+    Utf8ByteCounter,
 };
 
 pub(super) fn broker() -> ContextBroker {
@@ -150,6 +151,147 @@ fn request() -> ContextRequest {
         query: "meaningful evidence".into(),
         ..ContextRequest::default()
     }
+}
+
+#[test]
+fn budget_preflight_computes_exact_closure_minimum_without_ticket_or_admission_promise() {
+    let mut broker = broker();
+    ingest(
+        &mut broker,
+        "root-source",
+        "root",
+        "meaningful evidence root",
+    );
+    ingest(
+        &mut broker,
+        "dependency-source",
+        "dependency",
+        "full hard dependency",
+    );
+    let expected = BTreeMap::from([(
+        "root-source".into(),
+        broker.host_source_revision("root-source").unwrap(),
+    )]);
+    broker
+        .host_set_edge("root", "dependency", EdgeKind::Requires, true, &expected)
+        .unwrap();
+    let mut grant = spec("reader", &["root-source", "dependency-source"], &[]);
+    grant.limits.max_tickets = 1;
+    let credential = broker.host_grant(grant).unwrap();
+    let mut requested = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            required: BTreeSet::from(["root".into()]),
+            reserve_tokens: 20,
+            ..request()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let mut budget = crate::ModelBudget {
+        model_allowance: 4096,
+        answer_reserve: 100,
+        tool_reserve: 50,
+    };
+    let before = broker.host_pressure();
+    let report = broker
+        .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+        .unwrap();
+    assert!(report.required_fits && !report.admission_checked);
+    assert_eq!(report.required_closure_blocks, 2);
+    assert_eq!(
+        report.minimum_context_allowance,
+        report.required_closure_tokens + 20
+    );
+    assert_eq!(
+        report.minimum_model_allowance,
+        report.required_closure_tokens + 170
+    );
+    assert_eq!(broker.host_pressure(), before);
+    budget.model_allowance = report.minimum_model_allowance - 1;
+    assert!(
+        !broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    budget.model_allowance += 1;
+    assert!(
+        broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    requested.max_blocks = 1;
+    let blocked = broker
+        .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+        .unwrap();
+    assert!(!blocked.block_limit_satisfied && !blocked.required_fits);
+    assert_eq!(
+        blocked.required_closure_tokens,
+        report.required_closure_tokens
+    );
+    requested.max_blocks = 16;
+    requested.max_tokens = report.minimum_context_allowance - 1;
+    assert!(
+        !broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    assert!(matches!(
+        broker.compile_selection(&credential, &requested, &Utf8ByteCounter),
+        Err(BrokerError::Context(ContextError::BudgetUnsatisfiable))
+    ));
+    requested.max_tokens += 1;
+    let compiled = broker
+        .compile_selection(&credential, &requested, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        compiled.context.snapshot().stats().rendered_tokens,
+        report.required_closure_tokens
+    );
+    // Current ticket capacity is exhausted, but preflight reports evidence size without creating
+    // authority or falsely claiming capacity is reserved.
+    assert!(
+        broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    assert!(matches!(
+        broker.compile_selection(&credential, &requested, &Utf8ByteCounter),
+        Err(BrokerError::Quota)
+    ));
+}
+
+#[test]
+fn budget_preflight_does_not_reveal_denied_or_unknown_required_ids() {
+    let mut broker = broker();
+    ingest(&mut broker, "shared", "allowed", "public evidence");
+    ingest(&mut broker, "private", "PRIVATE_ID", "SECRET evidence");
+    let credential = broker.host_grant(spec("reader", &["shared"], &[])).unwrap();
+    let budget = crate::ModelBudget {
+        model_allowance: 4096,
+        answer_reserve: 0,
+        tool_reserve: 0,
+    };
+    for id in ["PRIVATE_ID", "UNKNOWN_ID"] {
+        let requested = ContextRequest {
+            required: BTreeSet::from([id.into()]),
+            ..request()
+        }
+        .into();
+        assert!(matches!(
+            broker.preflight_budget(&credential, &requested, budget, &Utf8ByteCounter),
+            Err(BrokerError::Context(ContextError::RequiredUnavailable))
+        ));
+    }
+    let requested = request().into();
+    let report = broker
+        .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(report.required_closure_tokens, 0);
+    assert_eq!(report.minimum_context_allowance, 1);
+    assert_eq!(broker.host_pressure()["tickets"], 0);
 }
 
 #[test]
