@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import hmac
 import json
@@ -54,6 +55,45 @@ def ingest(broker, source, node, text):
     return broker.replace_source(
         source, broker.source_revision(source), [{"id": node, "source": source, "text": text}], provenance()
     )
+
+
+def test_scoped_context_releases_on_success_and_application_failure(broker):
+    ingest(broker, "docs", "fact", "Scoped evidence.")
+    client = LocalContextClient(grant(broker, "scoped-agent", ["docs"]))
+    for fail in (False, True):
+        ticket = None
+        try:
+            with client.scoped_context({"query": "evidence", "required": ["fact"]}) as value:
+                ticket = value["ticket"]
+                client.revalidate(ticket)
+                if fail:
+                    raise RuntimeError("application failure")
+        except RuntimeError:
+            assert fail
+        with pytest.raises(LocalBrokerError):
+            client.revalidate(ticket)
+    assert client.diagnostics()["cleanup_failures"] == 0
+    assert client.diagnostics()["pending"] == 0
+
+
+def test_scoped_context_reports_unavailable_cleanup_without_masking_primary_error():
+    client = LocalContextClient(LocalBrokerConnection(1, "a" * 64, "b" * 64))
+    primary = RuntimeError("private application text")
+    with (
+        patch.object(client, "compile", return_value={"ticket": "private-ticket"}),
+        patch.object(client, "forget_ticket", side_effect=LocalBrokerError("Expired")),
+    ):
+        with pytest.raises(RuntimeError) as caught:
+            with client.scoped_context({"query": "private query"}):
+                raise primary
+        assert caught.value is primary
+        with pytest.raises(LocalBrokerError, match="Expired"):
+            with client.scoped_context({"query": "private query"}):
+                pass
+    diagnostics = client.diagnostics()
+    assert diagnostics["cleanup_failures"] == 2
+    assert diagnostics["last_cleanup_code"] == "Expired"
+    assert "private" not in json.dumps(diagnostics)
 
 
 def execution_fixture(broker):
@@ -371,6 +411,64 @@ def test_deadline_bounds_incomplete_handshake():
     thread.join(5)
     assert not errors and not thread.is_alive()
     assert caught.value.code == "Timeout" and caught.value.dispatched is False
+
+
+@pytest.mark.parametrize("dispatched", [False, True])
+def test_cancellation_has_explicit_dispatch_class_and_bounded_cleanup(dispatched):
+    cancel = threading.Event()
+    commands = []
+
+    def fake(stream):
+        if dispatched:
+            commands.append(authenticated_command(stream))
+        else:
+            stream.recv(1024)
+        cancel.set()
+        assert stream.recv(1024) == b""
+
+    port, thread, errors = fake_peer(fake)
+    client = LocalContextClient(LocalBrokerConnection(port, "e" * 64, "a" * 64))
+    with pytest.raises(LocalBrokerError) as caught:
+        client.propose_source("once", "docs", {"epoch": "e" * 64, "version": "0"}, [], cancel_event=cancel)
+    thread.join(5)
+    assert not thread.is_alive() and not errors
+    assert caught.value.code == "Cancelled"
+    assert caught.value.dispatched is (None if dispatched else False)
+    assert len(commands) == int(dispatched)
+    assert client.diagnostics()["pending"] == 0
+    with pytest.raises(LocalBrokerError) as prior:
+        client.compile({"query": "private"}, cancel_event=cancel)
+    assert prior.value.code == "Cancelled" and prior.value.dispatched is False
+
+
+@pytest.mark.parametrize("phase", ["before", "connect", "ready"])
+def test_cancellation_connect_race_never_authenticates_or_dispatches(phase):
+    cancel = threading.Event()
+    client = LocalContextClient(LocalBrokerConnection(12345, "e" * 64, "a" * 64))
+    with patch("cigar_sdk.broker.socket.socket") as factory, patch("cigar_sdk.broker.select.select") as wait:
+        stream = factory.return_value.__enter__.return_value
+        if phase == "before":
+            cancel.set()
+
+        def connect(_address):
+            if phase == "connect":
+                cancel.set()
+            return errno.EINPROGRESS
+
+        def ready(*_args):
+            cancel.set()
+            return [], [stream], []
+
+        stream.connect_ex.side_effect = connect
+        stream.getsockopt.return_value = 0
+        wait.side_effect = ready
+        with patch.object(client, "_authenticate") as authenticate, pytest.raises(LocalBrokerError) as caught:
+            client.compile({"query": "private"}, cancel_event=cancel)
+        authenticate.assert_not_called()
+        stream.sendall.assert_not_called()
+        stream.send.assert_not_called()
+    assert caught.value.code == "Cancelled" and caught.value.dispatched is False
+    assert client.diagnostics()["pending"] == 0
 
 
 def test_invalid_local_requests_do_not_consume_grants_or_kill_other_clients(broker):

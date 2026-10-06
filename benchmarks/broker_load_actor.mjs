@@ -2,6 +2,7 @@
 import {createHash} from "node:crypto";
 import {isAbsolute} from "node:path";
 import {pathToFileURL} from "node:url";
+import {resourceSample} from "./node_resources.mjs";
 
 const [sdkFile]=process.argv.slice(2);
 if (!sdkFile || !isAbsolute(sdkFile) || process.argv.length!==3) throw new Error("explicit compiled SDK required");
@@ -99,6 +100,9 @@ class Actor {
   }
   async command(command) {
     switch(command.op) {
+      case "resources": return {status:"ok",resources:resourceSample({tickets:this.retained.size,
+        contexts:this.contexts.size,rendered_bytes:[...this.contexts.values()].reduce(
+          (total,context)=>total+Buffer.byteLength(context.rendered),0)})};
       case "verify_documents": {
         const documents=command.documents,digests=[];
         if(!Array.isArray(documents) || !documents.length || documents.length>4096) throw new Error("unregistered verification size");

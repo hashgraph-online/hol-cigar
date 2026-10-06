@@ -17,6 +17,38 @@ const code = (expected: string) => (error: unknown): boolean => error instanceof
 const ingest = async (broker: LocalContextBroker, source: string, id: string, text: string) =>
   broker.replaceSource(source, await broker.sourceRevision(source), [{id, source, text}], provenance());
 
+test("scoped context releases tickets on success and application failure", async () => {
+  await using broker = await LocalContextBroker.create("scoped-context",options());
+  await ingest(broker,"docs","fact","Scoped evidence.");
+  const client = new LocalContextClient(await broker.grant({id:"scoped-agent",allowed_sources:["docs"],policy_revision:"one"}));
+  for (const fail of [false,true]) {
+    let ticket = "";
+    const action = client.withContext({query:"evidence",required:["fact"]},async context => {
+      ticket=context.ticket;
+      await client.revalidate(ticket);
+      if (fail) throw new Error("application failure");
+      return 42;
+    });
+    if (fail) await assert.rejects(action,/application failure/);
+    else assert.equal(await action,42);
+    await assert.rejects(client.revalidate(ticket));
+  }
+  assert.equal(client.diagnostics().cleanup_failures,0);
+  assert.equal(client.diagnostics().pending,0);
+});
+
+test("scoped cleanup reports failure and preserves the primary exception",async()=>{
+  const client = new LocalContextClient(new LocalBrokerConnection(1,"a".repeat(64),"b".repeat(64)));
+  client.compile = async()=>({ticket:"private-ticket"} as LocalBrokerContext);
+  client.forgetTicket = async()=>{throw new LocalBrokerError("Expired");};
+  const primary = new Error("private application text");
+  await assert.rejects(client.withContext({query:"private query"},()=>{throw primary;}),error=>error===primary);
+  await assert.rejects(client.withContext({query:"private query"},()=>42),code("Expired"));
+  assert.equal(client.diagnostics().cleanup_failures,2);
+  assert.equal(client.diagnostics().last_cleanup_code,"Expired");
+  assert.ok(!JSON.stringify(client.diagnostics()).includes("private"));
+});
+
 async function executionFixture(broker: LocalContextBroker) {
   await ingest(broker,"docs","fact","Retry at most three times.");
   const client = new LocalContextClient(await broker.grant({id:"execution-agent",allowed_sources:["docs"],policy_revision:"one"}));
@@ -179,9 +211,10 @@ test("an impersonating broker receives no credential secret or context",{timeout
   assert.equal(Buffer.concat(observed).length,0);
 });
 
-for (const failure of ["lost", "oversized", "duplicate", "partial-prefix", "unsafe-timing", "fragmented-success"] as const)
+for (const failure of ["lost", "oversized", "duplicate", "partial-prefix", "unsafe-timing", "fragmented-success", "abort"] as const)
 test(`authenticated ${failure} response preserves outcome and never retries`,{timeout:10_000},async()=>{
   let connections = 0, commands = 0;
+  const controller = new AbortController();
   const server = createServer(socket=>{
     connections++;
     let incoming = Buffer.alloc(0), stage = 0, transcript = "";
@@ -215,6 +248,7 @@ test(`authenticated ${failure} response preserves outcome and never retries`,{ti
           commands++;
           assert.equal((frame.command as Record<string,unknown>).op,failure === "fragmented-success" ? "source_revision" : "propose_source");
           if (failure === "lost") socket.end();
+          else if (failure === "abort") controller.abort("PRIVATE_CANCEL_REASON");
           else if (failure === "oversized") {
             const prefix=Buffer.alloc(4);prefix.writeUInt32BE(8*1024*1024+1);socket.write(prefix);
           } else if (failure === "partial-prefix") socket.write(Buffer.from([0]));
@@ -234,11 +268,27 @@ test(`authenticated ${failure} response preserves outcome and never retries`,{ti
   try {
     const client = new LocalContextClient(new LocalBrokerConnection(address.port,"e".repeat(64),"a".repeat(64)),{timeoutMs:300});
     if (failure === "fragmented-success") assert.deepEqual(await client.sourceRevision("docs"),{epoch:"e".repeat(64),version:"0"});
-    else await assert.rejects(client.proposeSource("once","docs",{epoch:"e".repeat(64),version:"0"},[]),
+    else await assert.rejects(client.proposeSource("once","docs",{epoch:"e".repeat(64),version:"0"},[],{signal:controller.signal}),
         error=>error instanceof LocalBrokerError && error.dispatched===null &&
-          error.code===(failure === "partial-prefix" ? "Timeout" : "Transport"));
+          error.code===(failure === "partial-prefix" ? "Timeout" : failure === "abort" ? "Cancelled" : "Transport"));
   } finally { const closed=once(server,"close");server.close();await closed; }
   assert.equal(connections,1);assert.equal(commands,1);
+});
+
+test("caller abort before authentication has a definite undispatched outcome",async()=>{
+  const server=createServer(socket=>{socket.on("data",()=>undefined);socket.on("error",()=>undefined);});
+  server.listen(0,"127.0.0.1");await once(server,"listening");
+  const address=server.address();assert.ok(address && typeof address!=="string");
+  const client=new LocalContextClient(new LocalBrokerConnection(address.port,"e".repeat(64),"a".repeat(64)));
+  const controller=new AbortController();
+  try {
+    const waiting=assert.rejects(client.compile({query:"private"},{signal:controller.signal}),
+      error=>error instanceof LocalBrokerError && error.code==="Cancelled" && error.dispatched===false);
+    await once(server,"connection");controller.abort("private reason");await waiting;
+    assert.equal(client.diagnostics().pending,0);
+    await assert.rejects(client.compile({query:"private"},{signal:controller.signal}),
+      error=>error instanceof LocalBrokerError && error.code==="Cancelled" && error.dispatched===false);
+  } finally {const closed=once(server,"close");server.close();await closed;}
 });
 
 test("incomplete authentication obeys the total deadline and local concurrency bound",{timeout:10_000},async()=>{

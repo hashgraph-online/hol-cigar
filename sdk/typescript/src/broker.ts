@@ -32,6 +32,19 @@ export class LocalBrokerError extends LocalContextError {
   }
 }
 
+/** A caller abort stops local waiting, not a dispatched server mutation. */
+export interface LocalBrokerCallOptions {
+  readonly signal?: AbortSignal;
+  readonly timeoutMs?: number;
+}
+export interface LocalBrokerCallDiagnostic {
+  readonly operation: string;
+  readonly outcome: string;
+  readonly total_ms: number;
+  readonly queue_us: number | null;
+  readonly service_us: number | null;
+}
+
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -47,7 +60,7 @@ function parse(text: string): unknown {
   }) as unknown;
 }
 function decode(bytes: Buffer): unknown { return parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes)); }
-function reply(text: string, id: number): WorkerReply {
+function reply(text: string, id: number, timing?: (queue: number, service: number) => void): WorkerReply {
   const value = parse(text);
   if (!record(value) || !keys(value, ["protocol", "id", "outcome", "timing"]) ||
       value.protocol !== PROTOCOL || value.id !== id || !record(value.timing) ||
@@ -55,6 +68,7 @@ function reply(text: string, id: number): WorkerReply {
       Object.values(value.timing).some(n => typeof n !== "number" || !Number.isSafeInteger(n) || n < 0)) throw new Error();
   const outcome = value.outcome;
   if (!record(outcome)) throw new Error();
+  timing?.(value.timing.queue_us as number, value.timing.service_us as number);
   if (outcome.status === "ok" && keys(outcome, ["status", "result"])) return {ok: true, result: outcome.result};
   if (!keys(outcome, ["status", "error", "dispatched"]) || outcome.status !== "error" ||
       typeof outcome.error !== "string" || !ERRORS.has(outcome.error) || typeof outcome.dispatched !== "boolean") throw new Error();
@@ -234,6 +248,9 @@ export class LocalContextClient {
   readonly #waitMs: number;
   readonly #maxPending: number;
   #pending = 0;
+  #cleanupFailures = 0;
+  #lastCleanupCode: string | null = null;
+  #lastCall: LocalBrokerCallDiagnostic | null = null;
   constructor(connection: LocalBrokerConnection, options: Readonly<{
     timeoutMs?: number; queueTimeoutMs?: number; maxPending?: number;
   }> = {}) {
@@ -247,12 +264,20 @@ export class LocalContextClient {
     this.#connection = connection.export();
   }
 
-  private async call<T>(command: Record<string, unknown>): Promise<T> {
+  private async call<T>(command: Record<string, unknown>, options: LocalBrokerCallOptions = {}): Promise<T> {
+    const timeout = options.timeoutMs ?? this.#timeoutMs;
+    if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000 ||
+        (options.signal !== undefined && !(options.signal instanceof AbortSignal))) throw new LocalBrokerError("InvalidInput");
+    if (options.signal?.aborted) throw new LocalBrokerError("Cancelled");
     if (this.#pending >= this.#maxPending) throw new LocalBrokerError("Busy");
     this.#pending++;
-    const deadline = performance.now() + this.#timeoutMs;
+    const started = performance.now();
+    let outcome = "ok", queue: number | null = null, service: number | null = null;
+    const deadline = performance.now() + timeout;
     let sent = false;
     let timedOut = false;
+    let cancelled = false;
+    let abort: (() => void) | undefined;
     let socket: Socket | undefined;
     let timer: NodeJS.Timeout | undefined;
     try {
@@ -272,6 +297,9 @@ export class LocalContextClient {
       // also handles its own error; the outer catch exposes only a content-free SDK error.
       peer.on("error", () => undefined);
       peer.setNoDelay(true);
+      abort = () => { cancelled = true; peer.destroy(new LocalBrokerError("Cancelled", sent ? null : false)); };
+      options.signal?.addEventListener("abort", abort, {once: true});
+      if (options.signal?.aborted) { abort(); throw new LocalBrokerError("Cancelled"); }
       timer = setTimeout(() => { timedOut = true; peer.destroy(new LocalBrokerError("Timeout", sent ? null : false)); }, remaining);
       const connected = once(peer, "connect");
       peer.connect({host: "127.0.0.1", port: this.#connection.port, family: 4});
@@ -280,14 +308,23 @@ export class LocalContextClient {
       sent = true;
       await writeFrame(peer, frame);
       const bytes = await readFrame(peer, MAX_RESPONSE);
-      const result = reply(new TextDecoder("utf-8", {fatal: true}).decode(bytes), 1);
+      const result = reply(new TextDecoder("utf-8", {fatal: true}).decode(bytes), 1,
+        (queueUs, serviceUs) => { queue = queueUs; service = serviceUs; });
       if (!result.ok) throw result.error;
       return result.result as T;
     } catch (error) {
+      outcome = cancelled ? "Cancelled" : timedOut ? "Timeout" : asBrokerError(error, sent ? null : false).code;
+      if (cancelled) throw new LocalBrokerError("Cancelled", sent ? null : false);
       if (timedOut) throw new LocalBrokerError("Timeout", sent ? null : false);
       throw asBrokerError(error, sent ? null : false);
     }
-    finally { if (timer) clearTimeout(timer); socket?.destroy(); this.#pending--; }
+    finally {
+      if (timer) clearTimeout(timer);
+      if (abort) options.signal?.removeEventListener("abort", abort);
+      socket?.destroy(); this.#pending--;
+      this.#lastCall = {operation: command.op as string, outcome, total_ms: performance.now() - started,
+        queue_us: queue, service_us: service};
+    }
   }
 
   private async authenticate(socket: Socket): Promise<void> {
@@ -307,21 +344,45 @@ export class LocalContextClient {
     await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})));
   }
 
-  compile(request: LocalContextRequest): Promise<LocalBrokerContext> { return this.call({op: "compile", request}); }
-  /** Explain own selected evidence after current grant, provenance and ticket checks. */
-  explain(ticket: string): Promise<LocalSelectionExplanation> { return this.call({op: "explain", ticket}); }
-  async revalidate(ticket: string): Promise<void> { await this.call({op: "revalidate", ticket}); }
-  citations(ticket: string, nodeId: string): Promise<readonly LocalCitation[]> { return this.call({op: "citations", ticket, node_id: nodeId}); }
-  sourceRevision(source: string): Promise<LocalBrokerSourceRevision> { return this.call({op: "source_revision", source}); }
-  proposeSource(requestKey: string, source: string, expected: LocalBrokerSourceRevision,
-    documents: readonly LocalDocument[]): Promise<LocalBrokerProposalStatus> {
-    return this.call({op: "propose_source", request_key: requestKey, source, expected, documents});
+  compile(request: LocalContextRequest, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerContext> { return this.call({op: "compile", request}, options); }
+  /** Compile for one application scope. Cleanup does not mask an application error.
+   * When the body succeeds, failed cleanup is surfaced to the caller. */
+  async withContext<T>(request: LocalContextRequest, body: (context: LocalBrokerContext) => T | Promise<T>,
+    options: LocalBrokerCallOptions = {}): Promise<T> {
+    const context = await this.compile(request, options);
+    let failed = false;
+    try { return await body(context); }
+    catch (error) { failed = true; throw error; }
+    finally {
+      try { await this.forgetTicket(context.ticket, {timeoutMs: Math.min(this.#timeoutMs, 30_000)}); }
+      catch (error) {
+        this.#cleanupFailures = Math.min(Number.MAX_SAFE_INTEGER, this.#cleanupFailures + 1);
+        this.#lastCleanupCode = asBrokerError(error, null).code;
+        if (!failed) throw error;
+      }
+    }
   }
-  proposalStatus(requestKey: string): Promise<LocalBrokerProposalStatus> { return this.call({op: "proposal_status", request_key: requestKey}); }
-  async forgetProposal(requestKey: string): Promise<void> { await this.call({op: "forget_proposal", request_key: requestKey}); }
-  async forgetTicket(ticket: string): Promise<void> { await this.call({op: "forget_ticket", ticket}); }
-  async submitAnswer(ticket: string, draft: LocalAnswerDraft): Promise<string> {
-    return (await this.call<{submission_id: string}>({op: "submit_answer", ticket, draft})).submission_id;
+  /** Fixed-size, content-free local lifecycle state. No ticket or credential material. */
+  diagnostics(): Readonly<{schema: "cigar.client-lifecycle.v1"; pending: number; max_pending: number;
+    cleanup_failures: number; last_cleanup_code: string | null; last_call: LocalBrokerCallDiagnostic | null}> {
+    return {schema: "cigar.client-lifecycle.v1", pending: this.#pending, max_pending: this.#maxPending,
+      cleanup_failures: this.#cleanupFailures, last_cleanup_code: this.#lastCleanupCode,
+      last_call: this.#lastCall === null ? null : {...this.#lastCall}};
+  }
+  /** Explain own selected evidence after current grant, provenance and ticket checks. */
+  explain(ticket: string, options: LocalBrokerCallOptions = {}): Promise<LocalSelectionExplanation> { return this.call({op: "explain", ticket}, options); }
+  async revalidate(ticket: string, options: LocalBrokerCallOptions = {}): Promise<void> { await this.call({op: "revalidate", ticket}, options); }
+  citations(ticket: string, nodeId: string, options: LocalBrokerCallOptions = {}): Promise<readonly LocalCitation[]> { return this.call({op: "citations", ticket, node_id: nodeId}, options); }
+  sourceRevision(source: string, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerSourceRevision> { return this.call({op: "source_revision", source}, options); }
+  proposeSource(requestKey: string, source: string, expected: LocalBrokerSourceRevision,
+    documents: readonly LocalDocument[], options: LocalBrokerCallOptions = {}): Promise<LocalBrokerProposalStatus> {
+    return this.call({op: "propose_source", request_key: requestKey, source, expected, documents}, options);
+  }
+  proposalStatus(requestKey: string, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerProposalStatus> { return this.call({op: "proposal_status", request_key: requestKey}, options); }
+  async forgetProposal(requestKey: string, options: LocalBrokerCallOptions = {}): Promise<void> { await this.call({op: "forget_proposal", request_key: requestKey}, options); }
+  async forgetTicket(ticket: string, options: LocalBrokerCallOptions = {}): Promise<void> { await this.call({op: "forget_ticket", ticket}, options); }
+  async submitAnswer(ticket: string, draft: LocalAnswerDraft, options: LocalBrokerCallOptions = {}): Promise<string> {
+    return (await this.call<{submission_id: string}>({op: "submit_answer", ticket, draft}, options)).submission_id;
   }
 }
 

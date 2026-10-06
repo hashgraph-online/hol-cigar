@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import copy
+import errno
 import hashlib
 import hmac
 import json
 import math
 import os
 import secrets
+import select
 import socket
 import threading
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self, cast
@@ -110,7 +113,7 @@ def _strict_loads(frame: bytes) -> Any:
     return json.loads(frame.decode("utf-8"), object_pairs_hook=members, parse_constant=nonfinite)
 
 
-def _result(reply: Any, request_id: int) -> Any:
+def _result(reply: Any, request_id: int, timing_sink: dict[str, int] | None = None) -> Any:
     if (
         not isinstance(reply, dict)
         or set(reply) != {"protocol", "id", "outcome", "timing"}
@@ -127,6 +130,8 @@ def _result(reply: Any, request_id: int) -> Any:
     outcome = reply["outcome"]
     if not isinstance(outcome, dict):
         raise ValueError
+    if timing_sink is not None:
+        timing_sink.update(timing)
     if outcome.get("status") == "ok" and set(outcome) == {"status", "result"}:
         return outcome["result"]
     if (
@@ -518,14 +523,37 @@ class LocalContextClient:
         self._queue_timeout = queue_timeout_ms
         self._owner_pid = os.getpid()
         self._slots = threading.BoundedSemaphore(max_pending)
+        self._max_pending = max_pending
+        self._diagnostic_lock = threading.Lock()
+        self._pending = 0
+        self._cleanup_failures = 0
+        self._last_cleanup_code: str | None = None
+        self._last_call: dict[str, Any] | None = None
 
-    def _call(self, command: dict[str, Any]) -> Any:
+    def _call(
+        self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> Any:
+        call_timeout = self._timeout if timeout is None else timeout
+        if (
+            type(call_timeout) not in {int, float}
+            or not math.isfinite(call_timeout)
+            or not 0 < call_timeout <= 300
+            or (cancel_event is not None and not isinstance(cancel_event, threading.Event))
+        ):
+            raise LocalBrokerError("InvalidInput")
+        if cancel_event is not None and cancel_event.is_set():
+            raise LocalBrokerError("Cancelled")
         if os.getpid() != self._owner_pid:
             raise LocalBrokerError("ForkedProcess")
         if not self._slots.acquire(blocking=False):
             raise LocalBrokerError("Busy")
+        with self._diagnostic_lock:
+            self._pending += 1
         sent = False
-        deadline = time.monotonic() + self._timeout
+        started = time.perf_counter()
+        outcome = "ok"
+        timing: dict[str, int] = {}
+        deadline = time.monotonic() + call_timeout
         try:
             try:
                 frame = json.dumps(
@@ -541,30 +569,55 @@ class LocalContextClient:
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as stream:
                 stream.settimeout(_remaining(deadline))
                 stream.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-                stream.connect(("127.0.0.1", self._connection.port))
-                self._authenticate(stream, deadline)
+                if cancel_event is None:
+                    stream.connect(("127.0.0.1", self._connection.port))
+                else:
+                    _connect(stream, self._connection.port, deadline, cancel_event)
+                self._authenticate(stream, deadline, cancel_event)
+                if cancel_event is not None and cancel_event.is_set():
+                    raise LocalBrokerError("Cancelled")
                 # Mark uncertain before sending any command bytes, including a partial prefix.
                 sent = True
-                _send(stream, frame, deadline)
-                return _result(_strict_loads(_read(stream, _MAX_RESPONSE, deadline)), 1)
-        except LocalBrokerError:
+                _send(stream, frame, deadline, cancel_event)
+                return _result(_strict_loads(_read(stream, _MAX_RESPONSE, deadline, cancel_event)), 1, timing)
+        except LocalBrokerError as error:
+            outcome = error.code
+            if error.code == "Cancelled":
+                raise LocalBrokerError("Cancelled", dispatched=None if sent else False) from None
             raise
         except TimeoutError:
+            outcome = "Cancelled" if cancel_event is not None and cancel_event.is_set() else "Timeout"
+            if outcome == "Cancelled":
+                raise LocalBrokerError("Cancelled", dispatched=None if sent else False) from None
             raise LocalBrokerError("Timeout", dispatched=None if sent else False) from None
         except (OSError, ValueError, TypeError, KeyError, UnicodeError, RecursionError):  # fmt: skip
+            outcome = "Cancelled" if cancel_event is not None and cancel_event.is_set() else "Transport"
+            if outcome == "Cancelled":
+                raise LocalBrokerError("Cancelled", dispatched=None if sent else False) from None
             raise LocalBrokerError("Transport", dispatched=None if sent else False) from None
         finally:
+            with self._diagnostic_lock:
+                self._pending -= 1
+                self._last_call = {
+                    "operation": command["op"],
+                    "outcome": outcome,
+                    "total_ms": (time.perf_counter() - started) * 1000,
+                    "queue_us": timing.get("queue_us"),
+                    "service_us": timing.get("service_us"),
+                }
             self._slots.release()
 
-    def _authenticate(self, stream: socket.socket, deadline: float) -> None:
+    def _authenticate(
+        self, stream: socket.socket, deadline: float, cancel_event: threading.Event | None = None
+    ) -> None:
         connection = self._connection
         grant = hashlib.sha256(
             b"cigar.broker-grant-id.v1\0" + connection.epoch.encode() + connection.secret.encode()
         ).hexdigest()
         nonce = secrets.token_hex(32)
         hello = {"protocol": _PROTOCOL, "epoch": connection.epoch, "grant_id": grant, "nonce": nonce}
-        _send(stream, json.dumps(hello, separators=(",", ":")).encode(), deadline)
-        server = _strict_loads(_read(stream, _MAX_HANDSHAKE, deadline))
+        _send(stream, json.dumps(hello, separators=(",", ":")).encode(), deadline, cancel_event)
+        server = _strict_loads(_read(stream, _MAX_HANDSHAKE, deadline, cancel_event))
         if (
             not isinstance(server, dict)
             or set(server) != {"protocol", "epoch", "grant_id", "client_nonce", "server_nonce", "proof"}
@@ -582,26 +635,100 @@ class LocalContextClient:
         if not hmac.compare_digest(expected, server["proof"]):
             raise LocalBrokerError("Authentication")
         proof = hmac.digest(key, b"cigar.broker-client-proof.v1\0" + transcript, "sha256").hex()
-        _send(stream, json.dumps({"protocol": _PROTOCOL, "proof": proof}, separators=(",", ":")).encode(), deadline)
+        _send(
+            stream,
+            json.dumps({"protocol": _PROTOCOL, "proof": proof}, separators=(",", ":")).encode(),
+            deadline,
+            cancel_event,
+        )
 
-    def compile(self, request: LocalContextRequest) -> LocalBrokerContext:
-        return cast(LocalBrokerContext, self._call({"op": "compile", "request": request}))
+    def compile(
+        self, request: LocalContextRequest, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> LocalBrokerContext:
+        return cast(
+            LocalBrokerContext,
+            self._call({"op": "compile", "request": request}, timeout=timeout, cancel_event=cancel_event),
+        )
 
-    def revalidate(self, ticket: str) -> None:
-        self._call({"op": "revalidate", "ticket": ticket})
+    @contextmanager
+    def scoped_context(
+        self, request: LocalContextRequest, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> Iterator[LocalBrokerContext]:
+        """Release the compiled ticket on exit, preserving an application exception.
 
-    def explain(self, ticket: str) -> LocalSelectionExplanation:
+        Cleanup failure is recorded without content; on successful body exit it is raised.
+        Broker retention bounds cleanup that is unavailable after revocation or shutdown.
+        """
+        context = self.compile(request, timeout=timeout, cancel_event=cancel_event)
+        failed = False
+        try:
+            yield context
+        except BaseException:
+            failed = True
+            raise
+        finally:
+            try:
+                self.forget_ticket(context["ticket"], timeout=min(self._timeout, 30.0))
+            except Exception as error:
+                with self._diagnostic_lock:
+                    self._cleanup_failures = min(9_007_199_254_740_991, self._cleanup_failures + 1)
+                    self._last_cleanup_code = error.code if isinstance(error, LocalBrokerError) else "Transport"
+                if not failed:
+                    raise
+
+    def diagnostics(self) -> dict[str, Any]:
+        """Fixed-size, content-free local lifecycle state; no raw tickets or credentials."""
+        with self._diagnostic_lock:
+            return {
+                "schema": "cigar.client-lifecycle.v1",
+                "pending": self._pending,
+                "max_pending": self._max_pending,
+                "cleanup_failures": self._cleanup_failures,
+                "last_cleanup_code": self._last_cleanup_code,
+                "last_call": None if self._last_call is None else dict(self._last_call),
+            }
+
+    def revalidate(
+        self, ticket: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> None:
+        self._call({"op": "revalidate", "ticket": ticket}, timeout=timeout, cancel_event=cancel_event)
+
+    def explain(
+        self, ticket: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> LocalSelectionExplanation:
         """Explain own selected evidence after current grant, provenance and ticket checks."""
-        return cast(LocalSelectionExplanation, self._call({"op": "explain", "ticket": ticket}))
+        return cast(
+            LocalSelectionExplanation,
+            self._call({"op": "explain", "ticket": ticket}, timeout=timeout, cancel_event=cancel_event),
+        )
 
-    def citations(self, ticket: str, node_id: str) -> list[LocalCitation]:
-        return cast(list[LocalCitation], self._call({"op": "citations", "ticket": ticket, "node_id": node_id}))
+    def citations(
+        self, ticket: str, node_id: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> list[LocalCitation]:
+        return cast(
+            list[LocalCitation],
+            self._call(
+                {"op": "citations", "ticket": ticket, "node_id": node_id}, timeout=timeout, cancel_event=cancel_event
+            ),
+        )
 
-    def source_revision(self, source: str) -> LocalBrokerSourceRevision:
-        return cast(LocalBrokerSourceRevision, self._call({"op": "source_revision", "source": source}))
+    def source_revision(
+        self, source: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> LocalBrokerSourceRevision:
+        return cast(
+            LocalBrokerSourceRevision,
+            self._call({"op": "source_revision", "source": source}, timeout=timeout, cancel_event=cancel_event),
+        )
 
     def propose_source(
-        self, request_key: str, source: str, expected: LocalBrokerSourceRevision, documents: list[LocalDocument]
+        self,
+        request_key: str,
+        source: str,
+        expected: LocalBrokerSourceRevision,
+        documents: list[LocalDocument],
+        *,
+        timeout: float | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> LocalBrokerProposalStatus:
         return cast(
             LocalBrokerProposalStatus,
@@ -612,21 +739,46 @@ class LocalContextClient:
                     "source": source,
                     "expected": expected,
                     "documents": documents,
-                }
+                },
+                timeout=timeout,
+                cancel_event=cancel_event,
             ),
         )
 
-    def proposal_status(self, request_key: str) -> LocalBrokerProposalStatus:
-        return cast(LocalBrokerProposalStatus, self._call({"op": "proposal_status", "request_key": request_key}))
+    def proposal_status(
+        self, request_key: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> LocalBrokerProposalStatus:
+        return cast(
+            LocalBrokerProposalStatus,
+            self._call(
+                {"op": "proposal_status", "request_key": request_key}, timeout=timeout, cancel_event=cancel_event
+            ),
+        )
 
-    def forget_proposal(self, request_key: str) -> None:
-        self._call({"op": "forget_proposal", "request_key": request_key})
+    def forget_proposal(
+        self, request_key: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> None:
+        self._call({"op": "forget_proposal", "request_key": request_key}, timeout=timeout, cancel_event=cancel_event)
 
-    def forget_ticket(self, ticket: str) -> None:
-        self._call({"op": "forget_ticket", "ticket": ticket})
+    def forget_ticket(
+        self, ticket: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> None:
+        self._call({"op": "forget_ticket", "ticket": ticket}, timeout=timeout, cancel_event=cancel_event)
 
-    def submit_answer(self, ticket: str, draft: LocalAnswerDraft) -> str:
-        return cast(str, self._call({"op": "submit_answer", "ticket": ticket, "draft": draft})["submission_id"])
+    def submit_answer(
+        self,
+        ticket: str,
+        draft: LocalAnswerDraft,
+        *,
+        timeout: float | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> str:
+        return cast(
+            str,
+            self._call(
+                {"op": "submit_answer", "ticket": ticket, "draft": draft}, timeout=timeout, cancel_event=cancel_event
+            )["submission_id"],
+        )
 
 
 def _remaining(deadline: float) -> float:
@@ -636,19 +788,60 @@ def _remaining(deadline: float) -> float:
     return remaining
 
 
-def _send(stream: socket.socket, frame: bytes, deadline: float) -> None:
-    stream.settimeout(_remaining(deadline))
-    stream.sendall(len(frame).to_bytes(4, "big") + frame)
+def _poll_timeout(deadline: float, cancel_event: threading.Event | None) -> float:
+    if cancel_event is not None and cancel_event.is_set():
+        raise LocalBrokerError("Cancelled")
+    remaining = _remaining(deadline)
+    return remaining if cancel_event is None else min(remaining, 0.01)
 
 
-def _read(stream: socket.socket, limit: int, deadline: float) -> bytes:
+def _connect(stream: socket.socket, port: int, deadline: float, cancel_event: threading.Event) -> None:
+    _poll_timeout(deadline, cancel_event)
+    stream.setblocking(False)
+    status = stream.connect_ex(("127.0.0.1", port))
+    if status not in {0, errno.EINPROGRESS, errno.EWOULDBLOCK, errno.EALREADY, 10035, 10036, 10037}:
+        raise OSError(status, "connect failed")
+    while status:
+        _, ready, errors = select.select([], [stream], [stream], _poll_timeout(deadline, cancel_event))
+        if ready or errors:
+            status = stream.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
+            if status:
+                raise OSError(status, "connect failed")
+    _poll_timeout(deadline, cancel_event)
+    stream.setblocking(True)
+
+
+def _send(stream: socket.socket, frame: bytes, deadline: float, cancel_event: threading.Event | None = None) -> None:
+    if cancel_event is None:
+        stream.settimeout(_remaining(deadline))
+        stream.sendall(len(frame).to_bytes(4, "big") + frame)
+        return
+    view = memoryview(len(frame).to_bytes(4, "big") + frame)
+    offset = 0
+    while offset < len(view):
+        stream.settimeout(_poll_timeout(deadline, cancel_event))
+        try:
+            count = stream.send(view[offset:])
+        except TimeoutError:
+            continue
+        if count == 0:
+            raise OSError("closed stream")
+        offset += count
+
+
+def _read(stream: socket.socket, limit: int, deadline: float, cancel_event: threading.Event | None = None) -> bytes:
     def exact(length: int) -> bytearray:
         data = bytearray(length)
         view = memoryview(data)
         read = 0
         while read < length:
-            stream.settimeout(_remaining(deadline))
-            count = stream.recv_into(view[read:])
+            stream.settimeout(_poll_timeout(deadline, cancel_event))
+            try:
+                count = stream.recv_into(view[read:])
+            except TimeoutError:
+                if cancel_event is None:
+                    raise
+                continue
             if count == 0:
                 raise OSError
             read += count

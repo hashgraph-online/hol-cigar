@@ -33,16 +33,16 @@ implemented, locally verified, platform qualified and release qualified.
 
 | ID | Required outcome | Initial status |
 | --- | --- | --- |
-| 01 | Diagnose Node RSS growth; correct demonstrated retention problems and qualify bounded operation | Pending |
-| 02 | Separate 72-hour uninterrupted and 24-hour recovery studies; Linux/macOS endurance and explicit Windows/platform coverage | Pending |
-| 03 | Scoped context lifetime helpers, cancellation/deadline semantics and bounded overload handling in Python and Node | Pending |
+| 01 | Diagnose Node RSS growth; correct demonstrated retention problems and qualify bounded operation | Partial implementation: bounded content-free actor resource sampler and diagnostic driver; five-second smoke verified. Root cause and memory qualification pending. |
+| 02 | Separate 72-hour uninterrupted and 24-hour recovery studies; Linux/macOS endurance and explicit Windows/platform coverage | Partial implementation/local verification: independent process-journal reducer, 12 tests passed (96eb7fb2). Producer integration and every real endurance/platform run pending. |
+| 03 | Scoped context lifetime helpers, cancellation/deadline semantics and bounded overload handling in Python and Node | Partial implementation/local verification: paired scoped helpers, cancellation and per-call deadline options; native/hostile-peer tests. Expanded queue/shutdown races and application concurrency helper pending. |
 | 04 | Opt-in rank-preserving selection and budget diagnostics with independently measured held-out benefit | Pending |
 | 05 | Incremental durable storage, explicit migration and verified backup/restore tooling | Pending |
 | 06 | Revision-checked source deltas, reconciliation receipts and ingestion/freshness recipes | Pending |
-| 07 | Bounded content-free diagnostics, doctor improvements and optional OpenTelemetry adapter | Pending |
+| 07 | Bounded content-free diagnostics, doctor improvements and optional OpenTelemetry adapter | Partial implementation: fixed-size pending/cleanup and validated last-call queue/service/total timing diagnostics. Admission diagnostics, doctor, optional exporter and overhead qualification pending. |
 | 08 | Modular PROV-O/Turtle and documented JSON interoperability with authorization/redaction tests | Pending |
 | 09 | Three working reference applications, paired SDK examples and independent task evaluation | Pending |
-| 10 | Compatibility, version negotiation, upgrade documentation and exact distribution qualification | Pending |
+| 10 | Compatibility, version negotiation, upgrade documentation and exact distribution qualification | Baseline inventory underway: signed published archives differ from original soak installs in native metadata. Exact installation and post-tag source inventory retained; feature/platform/distribution qualification pending. |
 
 ## First implementation sequence
 
@@ -120,3 +120,30 @@ goal's status accurate across turns and compactions.
 - Initialized the release branch from current upstream main and copied the full
   release plan with working references. No 0.15.0 runtime change or new
   qualification result is claimed by this initialization.
+- First development milestone: Node actor samples RSS, V8 heap, external and
+  ArrayBuffer bytes plus active resource counts and harness-retained objects.
+  `benchmarks/node_memory.py` runs bounded diagnostics with explicit input hashes,
+  no forced GC/profiling/replacement and streaming observations. The five-second
+  `node-memory-cycle-smoke-01` run is a harness check only, not memory evidence.
+- Added paired scoped context helpers and restricted-client per-call cancellation
+  and deadlines. Cleanup preserves an application failure; unsuccessful cleanup
+  is counted without retaining ticket/content. Python uses bounded polling for
+  optional cancellation, without monitor threads; Node removes abort listeners.
+  Dispatch uncertainty remains explicit and no retry is introduced.
+- `baseline-inventory-01/inventory.json` retains a failed exact-file comparison:
+  original soak installation native metadata differs from signed published
+  archives. Published wheel SHA-256 `67db05c6cef91de2e6ce2f4049ac0a049af1c51720dec62b8be0aebc516e273f`
+  and npm archive SHA-256 `1bf08c9e31e3f3841583a5ef34a2702e92182b4e02deb70c589e6869245a1ab7`
+  are the new compatibility controls. Fresh extraction is the next action.
+- Fresh signed-archive extraction `published-baseline-01` and
+  `baseline-inventory-02` now match all 55 Python and 172 Node archive files.
+  `lifecycle-tests-01` retains exact commands and raw output: 51 Python and 26
+  Node broker tests passed against that worker, with TypeScript compile, Python
+  lint/mypy and resource sampler verification. See the
+  [development contract](context-sdk-0.15.0-lifecycle-development.md).
+- Root independently implemented process-journal qualification reduction in
+  96eb7fb2; see [its contract](context-sdk-0.15.0-endurance-evidence.md).
+  Its 12 passing synthetic tests do not qualify a broker or an endurance run.
+- This host has unrelated active VM/image-building work. Acceptance performance
+  and endurance are reserved for dedicated hosts; only correctness tests and
+  explicitly labeled low-cadence diagnostic harness checks have run here.
