@@ -541,11 +541,13 @@ class LocalContextClient:
             or (cancel_event is not None and not isinstance(cancel_event, threading.Event))
         ):
             raise LocalBrokerError("InvalidInput")
-        if cancel_event is not None and cancel_event.is_set():
-            raise LocalBrokerError("Cancelled")
         if os.getpid() != self._owner_pid:
             raise LocalBrokerError("ForkedProcess")
+        if cancel_event is not None and cancel_event.is_set():
+            self._admission(command, "Cancelled")
+            raise LocalBrokerError("Cancelled")
         if not self._slots.acquire(blocking=False):
+            self._admission(command, "Busy")
             raise LocalBrokerError("Busy")
         with self._diagnostic_lock:
             self._pending += 1
@@ -606,6 +608,16 @@ class LocalContextClient:
                     "service_us": timing.get("service_us"),
                 }
             self._slots.release()
+
+    def _admission(self, command: dict[str, Any], outcome: str) -> None:
+        with self._diagnostic_lock:
+            self._last_call = {
+                "operation": command["op"],
+                "outcome": outcome,
+                "total_ms": 0,
+                "queue_us": None,
+                "service_us": None,
+            }
 
     def _authenticate(
         self, stream: socket.socket, deadline: float, cancel_event: threading.Event | None = None

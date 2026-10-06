@@ -268,8 +268,8 @@ export class LocalContextClient {
     const timeout = options.timeoutMs ?? this.#timeoutMs;
     if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000 ||
         (options.signal !== undefined && !(options.signal instanceof AbortSignal))) throw new LocalBrokerError("InvalidInput");
-    if (options.signal?.aborted) throw new LocalBrokerError("Cancelled");
-    if (this.#pending >= this.#maxPending) throw new LocalBrokerError("Busy");
+    if (options.signal?.aborted) throw this.admission(command, "Cancelled");
+    if (this.#pending >= this.#maxPending) throw this.admission(command, "Busy");
     this.#pending++;
     const started = performance.now();
     let outcome = "ok", queue: number | null = null, service: number | null = null;
@@ -325,6 +325,11 @@ export class LocalContextClient {
       this.#lastCall = {operation: command.op as string, outcome, total_ms: performance.now() - started,
         queue_us: queue, service_us: service};
     }
+  }
+
+  private admission(command: Record<string, unknown>, outcome: string): LocalBrokerError {
+    this.#lastCall = {operation: command.op as string, outcome, total_ms: 0, queue_us: null, service_us: null};
+    return new LocalBrokerError(outcome);
   }
 
   private async authenticate(socket: Socket): Promise<void> {

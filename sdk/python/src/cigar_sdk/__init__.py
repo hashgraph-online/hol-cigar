@@ -40,6 +40,7 @@ if TYPE_CHECKING:
         LocalBrokerTransportLimits,
     )
     from cigar_sdk.client import AsyncCigarClient, BearerTokenProvider, CigarClient
+    from cigar_sdk.concurrency import bounded_map
     from cigar_sdk.context import (
         LOCAL_CONTEXT_CORE_VERSION,
         LOCAL_CONTEXT_PROTOCOL,
@@ -131,6 +132,7 @@ CONTEXT_ABI: Final = "cigar.context.v1"
 _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
     name: (module, None if name == "models" else name)
     for module, names in (
+        ("cigar_sdk.concurrency", "bounded_map"),
         (
             "cigar_sdk.context_types",
             "LocalSelectionExplanation LocalSelectionSignal LocalSelectionStep",
@@ -319,6 +321,7 @@ __all__ = [
     "WorkflowSessionError",
     "WorkflowSessionErrorCode",
     "apply_context_delta",
+    "bounded_map",
     "bundle_id",
     "create_idempotency_key",
     "delta_digest",

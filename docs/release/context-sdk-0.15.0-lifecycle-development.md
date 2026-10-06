@@ -35,9 +35,18 @@ Explicit `compile` and ticket ownership remain available.
 a saturating cleanup-failure count, the last content-free cleanup error class,
 and one last-call record with operation/outcome classes, total milliseconds and
 validated broker queue/service microseconds. Missing broker timing is null.
-There is no unbounded call history. These values do not replace worker/store
-resource telemetry. Admission failures before acquiring a slot, doctor output,
-exporters and their overhead/cardinality qualification remain subsequent work.
+There is no unbounded call history. Local Busy and pre-cancelled admission are
+recorded with zero local duration and no server timing. These values do not
+replace worker/store resource telemetry. Doctor output, exporters and their
+overhead/cardinality qualification remain subsequent work.
+
+`bounded_map(items, task, concurrency=1)` in Python and
+`boundedMap(items, task, concurrency=1)` in Node yield ordered results while
+admitting at most the requested number of tasks, between one and 128. Input and
+results are streamed rather than accumulated. Started tasks own their deadlines
+and cancellation; exiting the mapper waits for them and never retries them.
+Python may cancel work that has not started. This helper does not prove external
+work was undone and cannot make an arbitrary application callback terminate.
 
 Development evidence lives outside source under
 `CIGAR/releases/cigar-0.15.0-development/`:
@@ -54,5 +63,8 @@ Development evidence lives outside source under
 
 The baseline worker hash is
 `6b58a6470d45cd5c1389b612923c23d6170d9f117300359f5e5bbdff04366279`.
-Local tools are Python 3.14.7 and Node 24.19.0. The original soak Node runtime
-must still be recovered and sampled separately; its prior RSS trend is unexplained.
+Local tools are Python 3.14.7 and Node 24.19.0. `/usr/local/bin/node` matches the
+original soak executable SHA-256
+`1f08f0e5b8d9a0136c6219f4cea4d3b4fb8ffa4d96e0ff64869ce0dda6dd6a35`.
+The prior RSS trend remains unexplained; a five-second harness check cannot
+establish reproduction or a plateau.

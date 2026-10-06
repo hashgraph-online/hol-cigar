@@ -476,6 +476,7 @@ def test_invalid_local_requests_do_not_consume_grants_or_kill_other_clients(brok
     client = LocalContextClient(connection, max_pending=1)
     with client._slots, pytest.raises(LocalBrokerError, match="Busy"):
         client.compile({"query": "evidence"})
+    assert client.diagnostics()["last_call"]["outcome"] == "Busy"
     for value in [float("nan"), object(), "\ud800"]:
         with pytest.raises(LocalBrokerError, match="InvalidInput"):
             client.compile({"query": value})

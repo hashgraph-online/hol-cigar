@@ -301,6 +301,7 @@ test("incomplete authentication obeys the total deadline and local concurrency b
     const pending=assert.rejects(client.sourceRevision("docs"),
       error=>error instanceof LocalBrokerError && error.code==="Timeout" && error.dispatched===false);
     await assert.rejects(client.sourceRevision("docs"),code("Busy"));
+    assert.equal(client.diagnostics().last_call?.outcome,"Busy");
     await pending;
   } finally {const closed=once(server,"close");server.close();await closed;}
   assert.equal(connections,1);
