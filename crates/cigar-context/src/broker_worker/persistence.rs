@@ -50,6 +50,17 @@ pub(super) struct Event {
 }
 
 impl Persistence {
+    pub(super) fn compact_copy(bytes: &[u8]) -> Result<serde_json::Value, BrokerError> {
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        {
+            sqlite::maintenance::compact_copy(bytes)
+        }
+        #[cfg(not(all(feature = "broker-persistence", any(unix, windows))))]
+        {
+            let _ = bytes;
+            Err(BrokerError::Unavailable)
+        }
+    }
     pub(super) fn maintenance(bytes: &[u8]) -> Result<serde_json::Value, BrokerError> {
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
         {

@@ -12,6 +12,9 @@ pub(super) struct PrivatePath {
 }
 
 impl PrivatePath {
+    pub(super) fn retained_hash_file(&self) -> Result<File, BrokerError> {
+        self.file.try_clone().map_err(unavailable)
+    }
     pub(super) fn existing(options: &BrokerStorageOptions) -> Result<Self, BrokerError> {
         if options.create_directory {
             return Err(BrokerError::InvalidInput);

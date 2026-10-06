@@ -22,6 +22,13 @@ pub(crate) struct Rows {
 }
 
 impl Rows {
+    #[cfg(windows)]
+    pub(super) fn retained_hash_file(&self) -> Result<std::fs::File, BrokerError> {
+        self.path.retained_hash_file()
+    }
+    pub(super) fn offline_connection_ref(&self) -> &Connection {
+        &self.connection
+    }
     pub(crate) fn mutation_receipt(
         &self,
         identity: &cigar_context::broker::SourceDeltaIdentity,

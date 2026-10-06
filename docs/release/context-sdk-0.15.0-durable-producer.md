@@ -792,3 +792,92 @@ the actual isolated numerical matrix, physical/platform qualification, full
 72-hour/24-hour endurance, held-out evaluation, human usability and exact final
 0.15 artifacts remain mandatory across all ten packages. No release or benefit
 claim follows from these source checks.
+
+
+## Offline compact-copy (source-qualified; native qualification pending)
+
+The native source and paired `cigar-store` CLI sources now implement opt-in
+`storage.compact-copy.v1` for both `sqlite-checkpoint.v1` and `sqlite-rows.v1`.
+This operation is separate from the unchanged verify/backup/restore/migrate
+request, result and backup-manifest schemas. A capability preflight and the copy
+share one monotonic deadline. An explicit missing/unsupported capability refuses
+before copy effects; malformed metadata and preflight transport/timeout failures
+retain their distinct error and cleanup disposition with copy not started.
+
+The new closed protocols are `cigar.storage-compact-capabilities.v1`,
+`cigar.storage-compact-request.v1` and `cigar.storage-compact-result.v1`;
+CLI reports use `cigar.store-compact-cli.v1`. The request binds the required
+capability, storage layout, domain, source, NEW destination and finite timeout,
+cell and proof limits. Both CLIs validate the submitted limits against the reply,
+require positive page counts and zero output freelist, and permit zero bytes
+saved. Help documents the compact-only `--max-cells` and `--max-proof-bytes`.
+The operation never activates an output or retries an uncertain copy.
+
+The implementation keeps the original read-only/query-only transaction and
+owner lock while a separate read-only SQLite connection executes `VACUUM INTO`
+a precreated protected empty database in an exclusively NEW private directory.
+Original and target loaders validate their bounded schema, state and full journal
+chain. A streaming typed-cell proof compares exact logical schema, metadata,
+source/document BLOBs and journal cells, including unnormalized clocks, authority,
+TTL and receipt bytes. Physical SQLite root-page addresses are excluded from this
+logical-cell stream; normalized semantic evidence is an additional check.
+The source and verified target remain guarded through manifest emission.
+
+Retained raw descriptors are rewound for hashing and copying. Their enclosing
+fields release the SQLite Owner before the raw descriptor, including the legacy
+maintenance paths. This addresses the [Linux process-associated lock rule](https://man7.org/linux/man-pages/man2/fcntl_locking.2.html)
+that closing any descriptor for the inode releases that process's record locks;
+[Rust field drop order](https://doc.rust-lang.org/reference/destructors.html)
+supports the guard ordering. These references explain source reasoning, not
+executed Darwin, Linux or Windows exclusion proof. Windows reuses a clone of the
+original pinned private-path handle; its behavior remains unqualified.
+
+Final checks rehash the source and target after the last boundary, verify the
+retained marker bytes and identity, and enforce bounded manifest serialization,
+page/file-length arithmetic, output pages no greater than source pages and an
+empty output freelist. Unix files and the containing directory are synced.
+Windows flushes the retained file; directory and hardware durability semantics
+remain unqualified. The output uses the existing backup manifest for explicit restore and fresh authority;
+interrupted or uncertain outputs remain retained and rejected until verified.
+These are implemented checks, not evidence of an executed compaction or power-loss
+scenario. No universal reduction or physical-write claim follows.
+
+Source02 passed all 29 Python cases: eight new mocked contracts and 21 directly
+affected legacy reply/admission cases. It then retained four E501 and four B023
+fixture diagnostics. Source03 fixes only byte-identical literal splits and
+loop-local bindings, reruns three affected methods and carries the other 26;
+full SDK Ruff policy and strict CLI typing pass. Its private TypeScript emission
+failed on missing frozen protobuf/telemetry dependency aliases. Source01 remains
+unexecuted because its proposed narrow benchmark lint policy was inappropriate
+for SDK changes. Original failures, terminals and partial emitted files remain.
+
+Harness-only source04 binds the existing pinned dependencies, passes private
+strict TypeScript emission, all nine Node contracts with zero skips, and seven
+isolated stdin Rust formatting checks. The distinct Python union remains 29.
+Source04 result `fecee0dc4d8c11fbac48d34430ee5153ac60e4285040257d9a43fa90cbf55631`
+and independent root audit
+`b74d1a70ab9c6514caf90dd3b42794d58b857ae5d13be57b544651d934317050`
+bind 9,877 stable inputs and original session 86686 terminal zero. Root design
+review `1e649fc8da7ca84a07d0b893e33eb2009daa5f75bb35d53e335b735039a84edb`
+and source02/03 audits retain the design and failure history.
+
+Source05 adds final Unix marker checks for the current owner UID, exact mode
+0600 and one link, with chmod/hardlink refusal variants in the existing native
+tamper draft. Its single isolated compact.rs formatting check passes; SDK checks
+and the other six Rust targets carry forward without replay. Source05 result
+`36536aa31f0ab10cf13b1dc6b579e926e082f1adbcbf19d4edcb3e8f9a113b43`
+and root raw audit
+`fe078bddda5e9ab1940c6944db0f547c3b455c3e3e0629d7b0780c86ae3cb786`
+bind 10,948 stable inputs and original session 88530 terminal zero. This checks
+Rust syntax/formatting only; the new permission/link refusal variants are unexecuted.
+
+All eight main native regression drafts and their ignored independent-child
+helper remain UNEXECUTED. They cover both layouts, growth/deletion, zero savings,
+exact receipts/freshness, independent owner exclusion and final source/target/
+marker tampering. Rust formatting establishes syntax only: Rust name/type checks,
+a native build, real SQL compaction and independent full-state/receipt replay are
+pending. Existing installed SDK 315617/fbaa and signed 0.14 controls are unchanged;
+the new source is neither packaged nor qualified as final 0.15 artifacts.
+Actual matched compaction phases, moved-work cost, physical/pressure/performance,
+Windows and all supported-platform evidence, full 72h/24h endurance, evaluation,
+human usability and exact final artifacts remain mandatory across all ten packages.

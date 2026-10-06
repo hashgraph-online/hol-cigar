@@ -22,6 +22,22 @@ use persistence::Persistence;
 
 /// One bounded offline maintenance request on private stdio. Never starts an agent listener.
 pub(super) fn maintenance() -> std::io::Result<()> {
+    offline_request(false)
+}
+
+pub(super) fn compact_copy() -> std::io::Result<()> {
+    offline_request(true)
+}
+
+pub(super) fn compact_capabilities() -> std::io::Result<()> {
+    serde_json::to_writer(
+        std::io::stdout().lock(),
+        &json!({"schema":"cigar.storage-compact-capabilities.v1","capability":"storage.compact-copy.v1","supported":cfg!(all(feature="broker-persistence", any(unix,windows)))}),
+    )?;
+    Ok(())
+}
+
+fn offline_request(compact: bool) -> std::io::Result<()> {
     let mut bytes = Vec::new();
     std::io::stdin()
         .lock()
@@ -30,7 +46,11 @@ pub(super) fn maintenance() -> std::io::Result<()> {
     let outcome = if bytes.len() > 65536 {
         Err(BrokerError::Quota)
     } else {
-        Persistence::maintenance(&bytes)
+        if compact {
+            Persistence::compact_copy(&bytes)
+        } else {
+            Persistence::maintenance(&bytes)
+        }
     };
     let reply = match outcome {
         Ok(result) => json!({"ok":true,"result":result}),
@@ -296,6 +316,10 @@ impl Runtime {
         .into_iter()
         .chain(
             std::iter::once("storage.sqlite-rows.v1")
+                .filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows)))),
+        )
+        .chain(
+            std::iter::once("storage.compact-copy.v1")
                 .filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows)))),
         )
         .collect();

@@ -403,6 +403,14 @@ fn run(input: &mut impl BufRead, output: &mut impl Write) -> std::io::Result<()>
 fn main() -> std::io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     #[cfg(feature = "broker")]
+    if args.as_slice() == ["--broker-compact-capabilities"] {
+        return broker_worker::compact_capabilities();
+    }
+    #[cfg(feature = "broker")]
+    if args.as_slice() == ["--broker-compact-copy"] {
+        return broker_worker::compact_copy();
+    }
+    #[cfg(feature = "broker")]
     if args.as_slice() == ["--broker-maintenance"] {
         return broker_worker::maintenance();
     }

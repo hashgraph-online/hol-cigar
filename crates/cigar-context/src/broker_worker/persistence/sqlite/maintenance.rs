@@ -3,10 +3,18 @@ use super::*;
 use cigar_context::broker::protocol::GraphOptions;
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 #[cfg(unix)]
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
+use std::time::Instant;
+
+mod compact;
+
+pub(crate) fn compact_copy(bytes: &[u8]) -> Result<serde_json::Value, BrokerError> {
+    let request = serde_json::from_slice(bytes).map_err(|_| BrokerError::InvalidInput)?;
+    compact::execute(request)
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -47,6 +55,29 @@ enum Owner {
     Rows(rows::Rows),
 }
 impl Owner {
+    fn retained_hash_file(&self) -> Result<File, BrokerError> {
+        #[cfg(unix)]
+        {
+            OpenOptions::new()
+                .read(true)
+                .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+                .open(self.database())
+                .map_err(|_| BrokerError::Unavailable)
+        }
+        #[cfg(windows)]
+        {
+            match self {
+                Self::Checkpoint(store) => store.path.retained_hash_file(),
+                Self::Rows(store) => store.retained_hash_file(),
+            }
+        }
+    }
+    fn connection(&self) -> &Connection {
+        match self {
+            Self::Checkpoint(store) => &store.connection,
+            Self::Rows(store) => store.offline_connection_ref(),
+        }
+    }
     fn database(&self) -> &Path {
         match self {
             Self::Checkpoint(store) => &store.path.database,
@@ -59,6 +90,84 @@ impl Owner {
             Self::Rows(store) => store.verify_path(),
         }
     }
+}
+
+// Fields drop in declaration order, so raw descriptors cannot release process-associated
+// Unix SQLite locks while an Owner/BEGIN still needs to protect its database.
+struct FileOwner {
+    owner: Owner,
+    raw: File,
+}
+
+impl FileOwner {
+    fn new(owner: Owner) -> Result<Self, BrokerError> {
+        let raw = owner.retained_hash_file()?;
+        let guard = Self { owner, raw };
+        guard.verify()?;
+        Ok(guard)
+    }
+    fn database(&self) -> &Path {
+        self.owner.database()
+    }
+    fn connection(&self) -> &Connection {
+        self.owner.connection()
+    }
+    fn verify(&self) -> Result<(), BrokerError> {
+        self.owner.verify()?;
+        let actual = self.raw.metadata().map_err(|_| BrokerError::Unavailable)?;
+        let path =
+            std::fs::symlink_metadata(self.database()).map_err(|_| BrokerError::Unavailable)?;
+        #[cfg(unix)]
+        if actual.dev() != path.dev()
+            || actual.ino() != path.ino()
+            || !actual.is_file()
+            || actual.uid() != rustix::process::geteuid().as_raw()
+            || actual.mode() & 0o7777 != 0o600
+            || actual.nlink() != 1
+        {
+            return Err(BrokerError::Unavailable);
+        }
+        if actual.len() != path.len() {
+            return Err(BrokerError::Unavailable);
+        }
+        Ok(())
+    }
+    fn hash(&mut self, bound: usize, at: Option<Instant>) -> Result<String, BrokerError> {
+        self.verify()?;
+        retained_hash(&mut self.raw, bound, at)
+    }
+}
+
+fn retained_hash(
+    file: &mut File,
+    bound: usize,
+    at: Option<Instant>,
+) -> Result<String, BrokerError> {
+    if file.metadata().map_err(|_| BrokerError::Unavailable)?.len() > bound as u64 {
+        return Err(BrokerError::Quota);
+    }
+    file.seek(SeekFrom::Start(0))
+        .map_err(|_| BrokerError::Unavailable)?;
+    let mut digest = Sha256::new();
+    let mut buffer = [0_u8; 65536];
+    let mut total = 0_usize;
+    loop {
+        if at.is_some_and(|deadline| Instant::now() >= deadline) {
+            return Err(BrokerError::Unavailable);
+        }
+        let count = file
+            .read(&mut buffer)
+            .map_err(|_| BrokerError::Unavailable)?;
+        if count == 0 {
+            break;
+        }
+        total = total
+            .checked_add(count)
+            .filter(|n| *n <= bound)
+            .ok_or(BrokerError::Quota)?;
+        digest.update(buffer.get(..count).ok_or_else(integrity)?);
+    }
+    Ok(hex_bytes(&digest.finalize()))
 }
 
 fn open(
@@ -122,10 +231,7 @@ fn protected_open(path: &Path, write_new: bool) -> Result<File, BrokerError> {
     #[cfg(unix)]
     {
         let mut options = OpenOptions::new();
-        options
-            .read(!write_new)
-            .write(write_new)
-            .create_new(write_new);
+        options.read(true).write(write_new).create_new(write_new);
         #[cfg(unix)]
         {
             options
@@ -172,7 +278,11 @@ fn file_hash(path: &Path, bound: usize) -> Result<String, BrokerError> {
     Ok(hex_bytes(&digest.finalize()))
 }
 
-fn verify_manifest(request: &Request, database: &Path, identity: &str) -> Result<(), BrokerError> {
+fn verify_manifest(
+    request: &Request,
+    owner: &mut FileOwner,
+    identity: &str,
+) -> Result<(), BrokerError> {
     let mut bytes = Vec::new();
     protected_open(&request.source.directory.join("manifest.json"), false)?
         .take(65537)
@@ -192,7 +302,7 @@ fn verify_manifest(request: &Request, database: &Path, identity: &str) -> Result
         || manifest.domain != request.domain
         || manifest.evidence_sha256 != identity
         || manifest.required_capabilities != [capability]
-        || manifest.database_sha256 != file_hash(database, request.source.max_database_bytes)?
+        || manifest.database_sha256 != owner.hash(request.source.max_database_bytes, None)?
     {
         return Err(integrity());
     }
@@ -218,10 +328,16 @@ fn execute_with_hook(
         request.retention,
         request.source.clone(),
     )?;
+    let mut owner = FileOwner::new(owner)?;
+    let source_hash = owner.hash(request.source.max_database_bytes, None)?;
     let identity = evidence(&broker, request.source.max_checkpoint_bytes)?;
     owner.verify()?;
     boundary(0);
     if matches!(request.operation, Operation::Verify) {
+        owner.verify()?;
+        if source_hash != owner.hash(request.source.max_database_bytes, None)? {
+            return Err(integrity());
+        }
         if request.destination.is_some() {
             return Err(BrokerError::InvalidInput);
         }
@@ -233,7 +349,7 @@ fn execute_with_hook(
         request.operation,
         Operation::Restore | Operation::MigrateToRows
     ) {
-        verify_manifest(&request, owner.database(), &identity)?;
+        verify_manifest(&request, &mut owner, &identity)?;
     }
     if matches!(request.operation, Operation::MigrateToRows)
         && request.mode != "sqlite-checkpoint.v1"
@@ -271,7 +387,11 @@ fn execute_with_hook(
         if !created {
             return Err(BrokerError::InvalidInput);
         }
-        let mut input = protected_open(owner.database(), false)?;
+        owner
+            .raw
+            .seek(SeekFrom::Start(0))
+            .map_err(|_| BrokerError::Unavailable)?;
+        let input = &mut owner.raw;
         let mut output_options = OpenOptions::new();
         output_options.write(true);
         #[cfg(unix)]
@@ -288,7 +408,7 @@ fn execute_with_hook(
             return Err(BrokerError::Quota);
         }
         if std::io::copy(
-            &mut std::io::Read::by_ref(&mut input).take(destination.max_database_bytes as u64 + 1),
+            &mut std::io::Read::by_ref(input).take(destination.max_database_bytes as u64 + 1),
             &mut output,
         )
         .map_err(|_| BrokerError::Unavailable)?
@@ -311,6 +431,7 @@ fn execute_with_hook(
         request.retention,
         verify_options,
     )?;
+    let mut copy_owner = FileOwner::new(copy_owner)?;
     if evidence(&copy, destination.max_checkpoint_bytes)? != identity {
         return Err(integrity());
     }
@@ -319,7 +440,7 @@ fn execute_with_hook(
         schema: "cigar.storage-backup.v1".into(),
         mode: mode.into(),
         domain: request.domain,
-        database_sha256: file_hash(copy_owner.database(), destination.max_database_bytes)?,
+        database_sha256: copy_owner.hash(destination.max_database_bytes, None)?,
         evidence_sha256: identity.clone(),
         required_capabilities: vec![if mode == "sqlite-rows.v1" {
             "storage.sqlite-rows.v1".into()
@@ -343,6 +464,11 @@ fn execute_with_hook(
         .map_err(|_| BrokerError::Unavailable)?;
     copy_owner.verify()?;
     boundary(3);
+    if source_hash != owner.hash(request.source.max_database_bytes, None)?
+        || manifest.database_sha256 != copy_owner.hash(destination.max_database_bytes, None)?
+    {
+        return Err(integrity());
+    }
     Ok(
         serde_json::json!({"schema":"cigar.storage-maintenance.v1","mode":mode,"verified":true,"evidence_sha256":identity,"source_modified":false,"activation":"explicit","failed_output_policy":"retain and reject until verified"}),
     )
@@ -355,8 +481,170 @@ mod tests {
     use cigar_context::ContextViewSpec;
     use cigar_context::broker::{AgentGrantSpec, AgentLimits, SourceOrigin, SourceProvenance};
     use cigar_context::{ContextRequest, Document, Utf8ByteCounter};
+    use std::path::PathBuf;
 
-    fn request(
+    /// Draft native test: an independent process must fail only with ownership refusal.
+    pub(super) fn probe_owner(path: &Path, mode: &str, excluded: bool) {
+        let witness_root = tempfile::tempdir().unwrap();
+        let witness = witness_root.path().join("executed.json");
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "broker_worker::persistence::sqlite::maintenance::tests::independent_owner_probe",
+                "--ignored",
+                "--nocapture",
+            ])
+            .env("CIGAR_TEST_OWNER_WITNESS", &witness)
+            .env("CIGAR_TEST_OWNER_PATH", path)
+            .env("CIGAR_TEST_OWNER_MODE", mode)
+            .env(
+                "CIGAR_TEST_OWNER_EXCLUDED",
+                if excluded { "1" } else { "0" },
+            )
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::inherit())
+            .stderr(std::process::Stdio::inherit())
+            .spawn()
+            .unwrap();
+        let limit = Instant::now() + Duration::from_secs(5);
+        loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                assert!(status.success(), "independent ownership probe failed");
+                let bytes = std::fs::read(&witness).unwrap();
+                assert!(bytes.len() <= 1024);
+                let actual: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+                assert_eq!(
+                    actual,
+                    serde_json::json!({"mode":mode,"excluded":excluded,"executed":true})
+                );
+                break;
+            }
+            if Instant::now() >= limit {
+                child.kill().unwrap();
+                let status = child.wait().unwrap();
+                panic!("independent ownership probe timed out: {status}");
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    #[test]
+    fn original_maintenance_retains_independent_owner_exclusion() {
+        let root = tempfile::tempdir().unwrap();
+        let (_, store) = original(root.path());
+        drop(store);
+        execute_with_hook(
+            request(
+                "verify",
+                root.path(),
+                "source",
+                None,
+                "sqlite-checkpoint.v1",
+            ),
+            |_| {
+                probe_owner(&root.path().join("source"), "sqlite-checkpoint.v1", true);
+            },
+        )
+        .unwrap();
+        for (operation, source, destination, source_mode, target_mode) in [
+            (
+                "backup",
+                "source",
+                "backup",
+                "sqlite-checkpoint.v1",
+                "sqlite-checkpoint.v1",
+            ),
+            (
+                "restore",
+                "backup",
+                "restored",
+                "sqlite-checkpoint.v1",
+                "sqlite-checkpoint.v1",
+            ),
+            (
+                "migrate-to-rows",
+                "backup",
+                "rows",
+                "sqlite-checkpoint.v1",
+                "sqlite-rows.v1",
+            ),
+        ] {
+            execute_with_hook(
+                request(
+                    operation,
+                    root.path(),
+                    source,
+                    Some(destination),
+                    source_mode,
+                ),
+                |stage| {
+                    probe_owner(&root.path().join(source), source_mode, true);
+                    if stage >= 2 {
+                        probe_owner(&root.path().join(destination), target_mode, true);
+                    }
+                },
+            )
+            .unwrap();
+        }
+        // Successful opens persist Resume: defer until all manifest consumers complete.
+        for (name, mode) in [
+            ("backup", "sqlite-checkpoint.v1"),
+            ("restored", "sqlite-checkpoint.v1"),
+            ("rows", "sqlite-rows.v1"),
+        ] {
+            probe_owner(&root.path().join(name), mode, false);
+        }
+        probe_owner(&root.path().join("source"), "sqlite-checkpoint.v1", false);
+    }
+
+    #[test]
+    #[ignore = "invoked only as a bounded independent ownership probe"]
+    fn independent_owner_probe() {
+        let path = PathBuf::from(std::env::var_os("CIGAR_TEST_OWNER_PATH").unwrap());
+        let mode = std::env::var("CIGAR_TEST_OWNER_MODE").unwrap();
+        let excluded = std::env::var("CIGAR_TEST_OWNER_EXCLUDED").unwrap() == "1";
+        let result = match mode.as_str() {
+            "sqlite-checkpoint.v1" => Store::open(
+                "offline".into(),
+                GraphLimits::default(),
+                BrokerLimits::default(),
+                BrokerStorageOptions::new(path),
+            )
+            .map(|_| ()),
+            "sqlite-rows.v1" => rows::Rows::open(
+                "offline".into(),
+                GraphLimits::default(),
+                BrokerLimits::default(),
+                BrokerStorageOptions::new(path),
+            )
+            .map(|_| ()),
+            _ => panic!("unregistered owner layout"),
+        };
+        if excluded {
+            assert!(matches!(result, Err(BrokerError::Unavailable)));
+        } else {
+            assert!(
+                result.is_ok(),
+                "correct-layout owner must open after release"
+            );
+        }
+        let witness = PathBuf::from(std::env::var_os("CIGAR_TEST_OWNER_WITNESS").unwrap());
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(witness)
+            .unwrap();
+        file.write_all(
+            &serde_json::to_vec(
+                &serde_json::json!({"mode":mode,"excluded":excluded,"executed":true}),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        file.sync_all().unwrap();
+    }
+
+    pub(super) fn request(
         operation: &str,
         root: &Path,
         source: &str,
@@ -366,7 +654,7 @@ mod tests {
         serde_json::from_value(serde_json::json!({"operation":operation,"domain":"offline","mode":mode,"source":{"directory":root.join(source)},"destination":destination.map(|name| serde_json::json!({"directory":root.join(name),"create_directory":true}))})).unwrap()
     }
 
-    fn original(root: &Path) -> (ContextBroker, Store) {
+    pub(super) fn original(root: &Path) -> (ContextBroker, Store) {
         let mut options = BrokerStorageOptions::new(root.join("source"));
         options.create_directory = true;
         let (mut broker, mut store, _) = Store::open(

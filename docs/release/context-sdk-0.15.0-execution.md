@@ -488,3 +488,59 @@ goal's status accurate across turns and compactions.
   benefit or release-readiness claim follows. Actual compaction is the next
   substantive implementation design, preserving the offline source-owner lock,
   private-path and complete unnormalized state/receipt contracts.
+
+
+- **Offline compact-copy source checkpoint.** Native and paired Python/Node
+  operator sources implement the separate opt-in `storage.compact-copy.v1`
+  capability and closed capability/request/result protocols for both SQLite
+  layouts. Preflight and copy share a finite deadline; unsupported metadata
+  refuses before effects, while I/O failures preserve their actual code and
+  stopped disposition. Output is an exclusively NEW private directory, never
+  automatically activated. Existing maintenance and backup-manifest schemas
+  remain unchanged.
+
+  The source keeps its original read-only/query-only transaction and Owner lock.
+  A separate read-only SQLite connection performs VACUUM INTO the protected empty
+  target. Bounded exact typed logical cells, full journal/state validation,
+  source/target/marker final hashes and page/freelist/file statistics precede a
+  synced backup manifest. Owner-first retained raw descriptors also repair the
+  original maintenance hash/copy lifetimes. Zero savings is legitimate; neither
+  logical proof bytes nor file-size change establishes physical writes.
+
+  Source01 is unexecuted: its proposed benchmark lint override did not match SDK
+  policy. Source02 passes 29 distinct Python cases (eight new, 21 legacy), then
+  retains four long-line and four loop-binding diagnostics. Source03's test-only
+  repairs rerun three affected cases, carrying 26, and pass full SDK Ruff and
+  strict CLI typing; missing frozen protobuf/telemetry aliases then fail private
+  TypeScript emission. Source04 changes only the dependency projection and passes
+  strict private TypeScript emission, nine Node contracts with zero skips, and
+  seven isolated Rust syntax/format checks. No old broad suite was replayed.
+
+  Source04 result
+  `fecee0dc4d8c11fbac48d34430ee5153ac60e4285040257d9a43fa90cbf55631`
+  and independent root raw audit
+  `b74d1a70ab9c6514caf90dd3b42794d58b857ae5d13be57b544651d934317050`
+  verify 9,877 stable inputs and original session 86686 terminal zero.
+  Source02 audit `f30a8016cc950e9421d193220ef663ef73acb15203ee80ada57ab4dc25024fcf`
+  and source03 audit `0dd47d3d40f42a413f5f8d745244b1ea415d31248c87cf7515af9b06765878e5`
+  retain both false windows and all raw dispositions. Preparation formatter
+  receipts and root design review remain separate from qualification.
+
+  The final Unix marker check now requires the current owner UID, mode 0600 and
+  one link. Source05 passes only the isolated compact.rs syntax/format check;
+  all SDK checks and six other Rust targets carry forward without replay. Result
+  `36536aa31f0ab10cf13b1dc6b579e926e082f1adbcbf19d4edcb3e8f9a113b43`
+  and root audit
+  `fe078bddda5e9ab1940c6944db0f547c3b455c3e3e0629d7b0780c86ae3cb786`
+  bind 10,948 stable inputs and original session 88530 terminal zero. Chmod and
+  hardlink refusal variants remain in the existing unexecuted native tamper draft.
+  Unix file and directory sync are implemented; Windows flushes the retained
+  file, with directory and hardware durability semantics unqualified.
+
+  All eight main native tests and the ignored independent-process owner probe
+  are unexecuted. Rust name/type/build, real SQL/full-cell/receipt/freshness and
+  owner-exclusion evidence, Windows/platform behavior and actual compaction phase
+  cost remain pending. Installed SDK 315617/fbaa and original signed 0.14 bytes
+  remain unchanged; these new sources are not packaged final 0.15 artifacts.
+  All ten numerical, physical/pressure, supported-platform, 72h/24h endurance,
+  held-out evaluation, human usability and final-artifact gates remain mandatory.
