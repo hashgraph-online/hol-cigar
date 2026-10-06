@@ -80,6 +80,8 @@ class LocalTelemetryBuffer:
         self._pid = os.getpid()
         self._sequence = 0
         self._dropped = 0
+        self._capture_closed = False
+        self._capture_failures = 0
         self._consumer: object | None = None
 
     def _claim_consumer(self, token: object) -> None:
@@ -112,38 +114,62 @@ class LocalTelemetryBuffer:
     ) -> None:
         """Never accepts payloads, tickets, labels or arbitrary attributes."""
         self._owner()
-        valid = (
-            type(total_ms) in {int, float}
-            and 0 <= total_ms <= 86_400_000
-            and math.isfinite(total_ms)
-            and (queue_us is None or _integer(queue_us))
-            and (service_us is None or _integer(service_us))
-            and _integer(pending, 128)
-            and type(operation) is str
-            and type(outcome) is str
-            and type(dispatch) is str
-            and dispatch in _DISPATCH
-        )
         with self._lock:
+            previous_length = len(self._events)
             if self._sequence < _MAX:
                 self._sequence += 1
             else:
-                valid = False
-            if not valid or len(self._events) == self._capacity:
                 self._dropped = min(_MAX, self._dropped + 1)
                 return
-            self._events.append(
-                {
-                    "sequence": self._sequence,
-                    "operation": operation if operation in _OPERATIONS else "other",
-                    "outcome": _OUTCOME_CODES.get(outcome, "other"),
-                    "dispatch": dispatch,
-                    "total_ms": total_ms,
-                    "queue_us": queue_us,
-                    "service_us": service_us,
-                    "pending": pending,
-                }
-            )
+            if self._capture_closed or previous_length == self._capacity:
+                self._dropped = min(_MAX, self._dropped + 1)
+                return
+            try:
+                valid = (
+                    type(total_ms) in {int, float}
+                    and 0 <= total_ms <= 86_400_000
+                    and math.isfinite(total_ms)
+                    and (queue_us is None or _integer(queue_us))
+                    and (service_us is None or _integer(service_us))
+                    and _integer(pending, 128)
+                    and type(operation) is str
+                    and type(outcome) is str
+                    and type(dispatch) is str
+                    and dispatch in _DISPATCH
+                )
+                if not valid:
+                    self._dropped = min(_MAX, self._dropped + 1)
+                    return
+                self._events.append(
+                    {
+                        "sequence": self._sequence,
+                        "operation": operation if operation in _OPERATIONS else "other",
+                        "outcome": _OUTCOME_CODES.get(outcome, "other"),
+                        "dispatch": dispatch,
+                        "total_ms": total_ms,
+                        "queue_us": queue_us,
+                        "service_us": service_us,
+                        "pending": pending,
+                    }
+                )
+            except Exception:
+                # The short lock keeps a failed append from reaching a consumer.
+                # Preserve older events; retain neither input nor exception text.
+                if len(self._events) > previous_length:
+                    self._events.pop()
+                self._dropped = min(_MAX, self._dropped + 1)
+                self._capture_failures = min(_MAX, self._capture_failures + 1)
+                self._capture_closed = True
+
+    def capture_diagnostics(self) -> dict[str, Any]:
+        """Fixed-size capture fault state, separate from the stable buffer/batch schema."""
+        self._owner()
+        with self._lock:
+            return {
+                "schema": "cigar.telemetry-capture.v1",
+                "circuit_open": self._capture_closed,
+                "capture_failures": self._capture_failures,
+            }
 
     def diagnostics(self) -> dict[str, Any]:
         self._owner()

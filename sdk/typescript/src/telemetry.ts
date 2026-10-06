@@ -31,6 +31,7 @@ export class LocalTelemetryBuffer {
   readonly #capacity: number;
   readonly #events: (LocalTelemetryEvent | undefined)[];
   #head = 0; #length = 0; #sequence = 0; #dropped = 0;
+  #captureClosed = false; #captureFailures = 0;
   #consumer:symbol|undefined;
   /** Internal exclusive consumer lease; no exporter callback enters this buffer. */
   claimConsumer(token:symbol):void {
@@ -43,19 +44,32 @@ export class LocalTelemetryBuffer {
     this.#capacity = capacity; this.#events = new Array<LocalTelemetryEvent | undefined>(capacity);
   }
   record(event: LocalTelemetryObservation): void {
-    const valid = typeof event.total_ms === "number" && Number.isFinite(event.total_ms) &&
-      event.total_ms >= 0 && event.total_ms <= 86_400_000 &&
-      (event.queue_us === null || integer(event.queue_us)) && (event.service_us === null || integer(event.service_us)) &&
-      integer(event.pending, 128) && typeof event.operation === "string" && typeof event.outcome === "string" &&
-      DISPATCH.has(event.dispatch);
     const exhausted = this.#sequence === MAX;
     if (!exhausted) this.#sequence++;
-    if (!valid || exhausted || this.#length === this.#capacity) {this.#dropped = Math.min(MAX, this.#dropped + 1); return;}
-    // Construct a closed object rather than spreading potentially private input properties.
-    this.#events[(this.#head + this.#length) % this.#capacity] = Object.freeze({sequence: this.#sequence,
-      operation: OPERATIONS.has(event.operation) ? event.operation : "other", outcome: CODES.get(event.outcome) ?? "other",
-      dispatch: event.dispatch, total_ms: event.total_ms, queue_us: event.queue_us, service_us: event.service_us, pending: event.pending});
-    this.#length++;
+    if (exhausted || this.#captureClosed || this.#length === this.#capacity) {
+      this.#dropped = Math.min(MAX, this.#dropped + 1); return;
+    }
+    try {
+      const valid = typeof event.total_ms === "number" && Number.isFinite(event.total_ms) &&
+        event.total_ms >= 0 && event.total_ms <= 86_400_000 &&
+        (event.queue_us === null || integer(event.queue_us)) && (event.service_us === null || integer(event.service_us)) &&
+        integer(event.pending, 128) && typeof event.operation === "string" && typeof event.outcome === "string" &&
+        DISPATCH.has(event.dispatch);
+      if (!valid) {this.#dropped = Math.min(MAX, this.#dropped + 1); return;}
+      // Prepare completely before publishing a ring slot; no partially constructed event.
+      const prepared = Object.freeze({sequence: this.#sequence,
+        operation: OPERATIONS.has(event.operation) ? event.operation : "other", outcome: CODES.get(event.outcome) ?? "other",
+        dispatch: event.dispatch, total_ms: event.total_ms, queue_us: event.queue_us, service_us: event.service_us, pending: event.pending});
+      this.#events[(this.#head + this.#length) % this.#capacity] = prepared;
+      this.#length++;
+    } catch {
+      this.#dropped = Math.min(MAX, this.#dropped + 1);
+      this.#captureFailures = Math.min(MAX, this.#captureFailures + 1); this.#captureClosed = true;
+    }
+  }
+  /** Fixed capture fault state, separate from the stable buffer/batch schema. */
+  captureDiagnostics(): Readonly<{schema:"cigar.telemetry-capture.v1"; circuit_open:boolean; capture_failures:number}> {
+    return {schema:"cigar.telemetry-capture.v1",circuit_open:this.#captureClosed,capture_failures:this.#captureFailures};
   }
   diagnostics(): Readonly<{schema:"cigar.telemetry-buffer.v1"; capacity:number; queued:number; observed:number; dropped:number}> {
     return {schema:"cigar.telemetry-buffer.v1",capacity:this.#capacity,queued:this.#length,observed:this.#sequence,dropped:this.#dropped};

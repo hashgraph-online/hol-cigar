@@ -4,8 +4,10 @@ The development candidate exposes a bounded operation buffer and an optional
 OpenTelemetry Meter bridge in both SDKs. Applications can observe overload,
 deadline, cancellation and native outcome classes without collecting evidence
 text or agent identity. This is partial package 07 implementation; release
-qualification still requires native pressure counters, doctor checks, supported
-platform checks and the registered overhead measurement. The optional
+qualification still requires supported-platform checks, final installed artifacts
+and the registered overhead measurement. Source-level native pressure counters
+and read-only doctor checks are documented in the
+[pressure guide](context-sdk-0.15.0-pressure-diagnostics.md). The optional
 [isolated consumer](context-sdk-0.15.0-telemetry-isolation.md) supplies the bounded
 single-flight transport and watchdog.
 
@@ -51,6 +53,41 @@ count. Draining releases stored references. No callbacks, timers, background
 jobs, Meter calls or network exports run inside a broker operation. Disabled
 telemetry creates no buffer. Existing lifecycle diagnostics keep their original
 schema and remain a last-call snapshot.
+
+### Capture faults and uncertainty
+
+An unexpected ordinary record failure opens a permanent buffer capture circuit.
+The failed observation consumes its sequence and increments the cumulative drop
+count. Older queued events remain drainable. Python rolls back a failed append
+while holding its short buffer lock; Node finishes preparing an event before
+publishing its ring slot. Subsequent observations increment the drop count without
+attempting event construction again. Invalid numeric input, full buffers and
+sequence exhaustion remain ordinary drops and do not open this fault circuit.
+
+`buffer.capture_diagnostics()` / `buffer.captureDiagnostics()` expose the fixed
+`cigar.telemetry-capture.v1` state: `circuit_open` and `capture_failures`. Known
+fault drops use the existing batch drop field and reach the drop metric through
+the existing Meter bridge. No failure strings or event payloads are retained.
+Create a new buffer and stream/bridge to resume capture; the circuit does not reset
+automatically or replay an observation.
+
+A failure escaping the SDK hook can occur after the event was already retained.
+The client preserves that uncertainty instead of inventing a buffer drop or
+counting a possibly retained event twice. The separate
+`client.telemetry_diagnostics()` / `client.telemetryDiagnostics()` getter returns
+`cigar.client-telemetry.v1`, with `enabled`, `hook_circuit_open`, saturating
+`unconfirmed_captures` and `suppressed` counters. The hook stops making further
+record attempts once its circuit opens; subsequent terminal-call observations are
+counted as suppressed. Already started captures in concurrent Python calls may
+still finish or fail. The counters describe observation attempts, not unique
+native operations or delivered metrics.
+
+Read both capture and hook state: the buffer circuit and the client hook circuit
+are distinct. Hook counters remain local diagnostics and do not become speculative
+drop measurements in the batch. Native success, native failures, cancellations,
+queue slots and dispatch uncertainty retain their original behavior. Existing
+buffer, batch and lifecycle diagnostic schemas are unchanged. Telemetry faults
+do not authorize a native operation retry or external effect.
 
 For custom consumer IPC, keep at most one batch in flight. Send the next only after the
 consumer acknowledges or fails the previous batch; keep capturing in the bounded
@@ -145,13 +182,27 @@ redaction, real SDK metric aggregation, native success/error/admission capture,
 failing/async Meter circuits and an isolated blocking consumer. Initial compile,
 fixture and style failures remain in attempts 01 and 02 with dispositions.
 
+`telemetry-capture-tests-03/result.json` binds the subsequent fault-accounting
+implementation and imported telemetry/isolation source to 58 passing Python
+tests, 50 passing Node tests, TypeScript compilation, Ruff and mypy. Faults before
+and after a Python append, Node event preparation failure, shared-buffer capture
+concurrency, fixed counters, fork guards and before/after-retention hook failures
+are exercised. Native success, cancelled admission and an acknowledged source
+proposal retain their results despite capture faults; no native retry occurs.
+Known capture drops reach the Meter drop counter once. The existing exporter
+isolation, actual in-memory OpenTelemetry SDK interop and redaction tests also
+pass. The first attempt's test-wrapper compile failure and all raw logs remain
+retained; it skipped Node execution after compilation failed.
+
 These are local source checks on macOS ARM64 against a preserved candidate
 worker; they do not qualify final distributions or supported-platform behavior.
 The same evidence directory retains 69 passing Python and 37 passing Node
 broker, ingestion, persistence and ranked-selection regressions. Package 07
 now includes locally verified isolated transport/watchdog and fixed resource
 metadata, documented separately. Native active-ticket/staging/store/recovery
-observations, internal capture-fault drop accounting, read-only doctor
-improvements, enabled-versus-disabled overhead below 5% under registered
+observations and read-only doctor improvements now have separate source-level
+checks in the pressure guide. Capture faults now have bounded, paired handling
+and separate unknown-hook accounting; their focused verification is retained
+in the release-development evidence. Enabled-versus-disabled overhead below 5% under registered
 workloads and exact-distribution/platform qualification remain required. None of these gates is
 waived by the local checks.

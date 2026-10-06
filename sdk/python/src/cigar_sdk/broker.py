@@ -684,6 +684,9 @@ class LocalContextClient:
         self._diagnostic_lock = threading.Lock()
         self._pending = 0
         self._cleanup_failures = 0
+        self._telemetry_hook_closed = False
+        self._telemetry_unconfirmed = 0
+        self._telemetry_suppressed = 0
         self._last_cleanup_code: str | None = None
         self._last_call: dict[str, Any] | None = None
         self._capabilities: list[str] | None = None
@@ -794,12 +797,31 @@ class LocalContextClient:
 
     def _record_telemetry(self, diagnostic: dict[str, Any], dispatch: str, pending: int) -> None:
         if self._telemetry is not None:
+            with self._diagnostic_lock:
+                if self._telemetry_hook_closed:
+                    self._telemetry_suppressed = min(9_007_199_254_740_991, self._telemetry_suppressed + 1)
+                    return
             # No user callback, Meter, exporter or serialization on this path.
             try:
                 LocalTelemetryBuffer.record(self._telemetry, **diagnostic, dispatch=dispatch, pending=pending)
             except Exception:
-                # Instrumentation must preserve the original operation result/error.
-                pass
+                # May have retained an event before failing: never guess or count it twice.
+                with self._diagnostic_lock:
+                    self._telemetry_unconfirmed = min(9_007_199_254_740_991, self._telemetry_unconfirmed + 1)
+                    self._telemetry_hook_closed = True
+
+    def telemetry_diagnostics(self) -> dict[str, Any]:
+        """Fixed hook-fault counters. Unknown capture is separate from known buffer drops."""
+        if os.getpid() != self._owner_pid:
+            raise LocalBrokerError("ForkedProcess")
+        with self._diagnostic_lock:
+            return {
+                "schema": "cigar.client-telemetry.v1",
+                "enabled": self._telemetry is not None,
+                "hook_circuit_open": self._telemetry_hook_closed,
+                "unconfirmed_captures": self._telemetry_unconfirmed,
+                "suppressed": self._telemetry_suppressed,
+            }
 
     def _authenticate(
         self, stream: socket.socket, deadline: float, cancel_event: threading.Event | None = None

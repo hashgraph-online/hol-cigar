@@ -310,6 +310,7 @@ export class LocalContextClient {
   readonly #maxPending: number;
   #pending = 0;
   #cleanupFailures = 0;
+  #telemetryHookClosed = false; #telemetryUnconfirmed = 0; #telemetrySuppressed = 0;
   #lastCleanupCode: string | null = null;
   #lastCall: LocalBrokerCallDiagnostic | null = null;
   #capabilities: readonly string[] | undefined;
@@ -409,9 +410,22 @@ export class LocalContextClient {
 
   private recordTelemetry(dispatch: "not_sent" | "unknown" | "completed"): void {
     if (this.#telemetry && this.#lastCall) {
+      if (this.#telemetryHookClosed) {
+        this.#telemetrySuppressed = Math.min(Number.MAX_SAFE_INTEGER,this.#telemetrySuppressed+1);return;
+      }
       try {LocalTelemetryBuffer.prototype.record.call(this.#telemetry, {...this.#lastCall,dispatch,pending:this.#pending});}
-      catch { /* Instrumentation preserves the original operation result/error. */ }
+      catch {
+        // May have retained the event: preserve uncertainty instead of counting twice.
+        this.#telemetryUnconfirmed = Math.min(Number.MAX_SAFE_INTEGER,this.#telemetryUnconfirmed+1);
+        this.#telemetryHookClosed = true;
+      }
     }
+  }
+  /** Fixed hook fault counters, separate from known buffer drops and stable lifecycle schema. */
+  telemetryDiagnostics(): Readonly<{schema:"cigar.client-telemetry.v1";enabled:boolean;hook_circuit_open:boolean;
+    unconfirmed_captures:number;suppressed:number}> {
+    return {schema:"cigar.client-telemetry.v1",enabled:this.#telemetry!==undefined,hook_circuit_open:this.#telemetryHookClosed,
+      unconfirmed_captures:this.#telemetryUnconfirmed,suppressed:this.#telemetrySuppressed};
   }
 
   private async authenticate(socket: Socket): Promise<void> {
