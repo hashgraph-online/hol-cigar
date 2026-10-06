@@ -30,6 +30,8 @@ def main() -> int:
         "owner_closed": False,
     }
     broker = None
+    attempted_index = None
+    mutation_entered = False
     try:
         options: dict[str, Any] = {
             "worker_path": config["worker"],
@@ -47,6 +49,8 @@ def main() -> int:
         for index, operation in enumerate(
             config["operations"] if config["mode"] == "populate" else []
         ):
+            attempted_index = index
+            mutation_entered = False
             before = {
                 name: broker.source_revision(name) for name in operation["before"]
             }
@@ -66,6 +70,7 @@ def main() -> int:
                     }
                     for dep in provenance["derived_from"]
                 ]
+                mutation_entered = True
                 reply = broker.replace_source(
                     operation["source"],
                     before[operation["source"]],
@@ -74,6 +79,7 @@ def main() -> int:
                 )
                 revisions = {operation["source"]: reply["revision"]}
             else:
+                mutation_entered = True
                 revisions = broker.set_edge(
                     operation["from"],
                     operation["to"],
@@ -96,6 +102,15 @@ def main() -> int:
         result["status"] = "ok"
     except Exception as error:
         result["error_code"] = getattr(error, "code", type(error).__name__)
+        if config.get("capture_mutation_failure") is True and mutation_entered:
+            result["operations"].append(
+                {
+                    "index": attempted_index,
+                    "error_code": result["error_code"],
+                    "error_class": type(error).__name__,
+                    "dispatched": getattr(error, "dispatched", "missing"),
+                }
+            )
     finally:
         if broker is not None:
             try:
