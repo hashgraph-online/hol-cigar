@@ -1,4 +1,14 @@
-import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContextLimits, LocalDocument, LocalViewAssessment, LocalViewContext } from "./context-types.js";
+import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContextLimits, LocalDocument, LocalSelectionExplanation, LocalViewAssessment, LocalViewContext } from "./context-types.js";
+
+export interface LocalRankedCandidateDisposition {
+  readonly root_id:string;
+  readonly disposition:"selected"|"covered"|"missing_dependency"|"candidate_limit"|"budget";
+}
+export interface LocalRankedExplanation {
+  readonly schema:"cigar.ranked-explanation.v1";
+  readonly selection:LocalSelectionExplanation;
+  readonly candidates:readonly LocalRankedCandidateDisposition[];
+}
 
 export interface LocalBrokerPressureCounter {
   readonly limit: number; readonly used: number; readonly peak: number; readonly denied: number;

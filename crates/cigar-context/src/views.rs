@@ -356,6 +356,47 @@ impl ContextViews {
         )
     }
 
+    /// Explain authorized supplied ranked roots after current whole-scope validation.
+    pub fn explain_ranked(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        context: &ContextView,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::RankedExplanation, ContextError> {
+        self.explain_ranked_bound(graph, handle, context, tokenizer, None)
+    }
+
+    pub(crate) fn explain_ranked_bound(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        context: &ContextView,
+        tokenizer: &impl TokenCounter,
+        authority: Option<&str>,
+    ) -> Result<crate::RankedExplanation, ContextError> {
+        self.revalidate_bound(graph, handle, context, tokenizer, authority)?;
+        let entry = self.entry(handle)?;
+        let authorized = authorized_nodes(graph, &entry.spec);
+        let scoped = ContextSelectionRequest {
+            request: scoped_request(&context.request, &context.scope_id, &authorized),
+            selection_policy: context.request.selection_policy,
+        };
+        // Full snapshots include graph revision; allowed out-of-scope writes can
+        // preserve the original view evidence. Revalidation above verifies that
+        // evidence before observing the current exact selector replay.
+        let current = graph.compile_selection(&scoped, tokenizer)?;
+        let mut report = graph.explain_ranked(&scoped, &current, tokenizer)?;
+        report.selection = SelectionExplanation::new(
+            &context.snapshot,
+            &context.request,
+            graph.revision(),
+            tokenizer,
+            report.selection.steps,
+        )?;
+        Ok(report)
+    }
+
     #[allow(clippy::too_many_arguments)] // Current-state checks plus an optional trace observer.
     fn revalidate_traced(
         &self,

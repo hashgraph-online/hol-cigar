@@ -290,6 +290,7 @@ impl Runtime {
             "source_delta_receipts.v1",
             "pressure_diagnostics.v1",
             "budget_preflight.v1",
+            "ranked_explanation.v1",
         ]
         .into_iter()
         .chain(
@@ -793,6 +794,9 @@ fn execute_agent(
         AgentCommand::Explain { ticket } => {
             Ok(json!(broker.explain(credential, &ticket, tokenizer)?))
         }
+        AgentCommand::ExplainRanked { ticket } => Ok(json!(
+            broker.explain_ranked(credential, &ticket, tokenizer)?
+        )),
         AgentCommand::Citations { ticket, node_id } => Ok(json!(
             broker.citations(credential, &ticket, &node_id, tokenizer)?
         )),

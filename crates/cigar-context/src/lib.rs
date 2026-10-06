@@ -27,7 +27,8 @@ pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
 pub use prompt::ContextPrompt;
 pub use select::{
     BudgetPreflight, ContextRequest, ContextSelectionRequest, ExcerptMode, ModelBudget,
-    SelectionPolicy, SelectionStats,
+    RankedCandidateDisposition, RankedDisposition, RankedExplanation, SelectionPolicy,
+    SelectionStats,
 };
 pub use snapshot::{Citation, ContextDelta, ContextSnapshot, EvidenceBlock};
 #[cfg(feature = "bpe")]

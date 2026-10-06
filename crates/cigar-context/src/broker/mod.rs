@@ -174,7 +174,11 @@ impl ContextBroker {
         credential: &BrokerCredential,
     ) -> Result<&'static [&'static str], BrokerError> {
         self.authorize(credential)?;
-        Ok(&["selection_policy.ranked.v1", "budget_preflight.v1"])
+        Ok(&[
+            "selection_policy.ranked.v1",
+            "budget_preflight.v1",
+            "ranked_explanation.v1",
+        ])
     }
 
     /// Define/replace one agent. A successful replacement removes all prior tickets/proposals.
@@ -571,6 +575,24 @@ impl ContextBroker {
         let (owner, _) = self.authorize(credential)?;
         let (ticket, grant, authority) = self.ticket_authority(&owner, ticket)?;
         Ok(self.views.explain_bound(
+            &self.graph,
+            &grant.handle,
+            &ticket.context,
+            tokenizer,
+            Some(&authority),
+        )?)
+    }
+
+    /// Observe supplied ranked-root dispositions after current own-ticket validation.
+    pub fn explain_ranked(
+        &self,
+        credential: &BrokerCredential,
+        ticket: &str,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::RankedExplanation, BrokerError> {
+        let (owner, _) = self.authorize(credential)?;
+        let (ticket, grant, authority) = self.ticket_authority(&owner, ticket)?;
+        Ok(self.views.explain_ranked_bound(
             &self.graph,
             &grant.handle,
             &ticket.context,

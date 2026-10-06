@@ -57,10 +57,38 @@ Limits: 100,000 input documents, 4,096 allowed sources, 8,192 UTF-8 query bytes,
 1–128 ASCII graphic characters. Errors contain no input content. Only query-term
 counts and full document lengths are retained, bounded by these limits.
 
+## Authorized ranked dispositions
+
+Python broker clients expose `explain_ranked(ticket)` and Node `explainRanked(ticket)`
+after negotiating `ranked_explanation.v1`. The separate `cigar.ranked-explanation.v1`
+report embeds the unchanged selected-step explanation and adds authorized supplied
+roots in input order. It observes actual selector decisions rather than inferring
+omissions from a final snapshot. Unknown and denied supplied roots are both absent;
+missing dependency identities are never reported. Duplicate supplied IDs retain the
+existing `InvalidInput` contract rather than being silently removed.
+
+Dispositions are `selected`, `covered` (mandatory or earlier closure already included
+that root), `missing_dependency`, `candidate_limit`, and `budget` (token or physical
+block ceiling). Optional ranked roots that cannot fit are skipped while subsequent
+roots are considered. Same-text roots can add original citations to an existing
+physical block even at the block ceiling, subject to exact rendered token accounting.
+The legacy packing loop and explanation schema are unchanged. Native Debug output
+reports counts/dispositions rather than root IDs.
+
+Only current own ranked tickets can be explained. Full view evidence, grant,
+provenance, expiry and source lineage are revalidated first. An unrelated private
+source write can preserve the original view; an authorized source revision change
+invalidates the whole ticket with `Stale`. This implementation does not invent a
+per-document `superseded` status from absence or disclose newer source contents.
+Revoked socket authentication closes before dispatch (SDK `Transport`, dispatched
+false); direct native authority checks return `AccessDenied`. Failed observation
+never triggers a compile or mutation retry. Ordinary legacy tickets fail explicitly.
+
 ## Remaining mandatory retrieval work
 
-Authorized omission diagnostics and a source-revision-bound external vector/hybrid
-rank contract remain pending. Independent final labels must stay separate from
-selector tuning. The preregistered four-method/three-budget, three-domain clustered
-evaluation in `../proposals/context-sdk-0.15.0-retrieval-protocol.md`, runtime/token/
-citation/closure checks and all held-out acceptance gates remain mandatory.
+A source-revision-bound external vector/hybrid rank contract and standalone local/
+view SDK observation methods remain pending. Independent final labels must stay
+separate from selector tuning. The preregistered four-method/three-budget,
+three-domain clustered evaluation in
+`../proposals/context-sdk-0.15.0-retrieval-protocol.md`, runtime/token/citation/closure
+checks and all held-out acceptance gates remain mandatory.

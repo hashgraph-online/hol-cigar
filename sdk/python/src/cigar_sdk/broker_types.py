@@ -7,9 +7,25 @@ from cigar_sdk.context_types import (
     LocalAnswerPolicy,
     LocalClaimReview,
     LocalDocument,
+    LocalSelectionExplanation,
     LocalViewAssessment,
     LocalViewContext,
 )
+
+
+class LocalRankedCandidateDisposition(TypedDict):
+    """Known authorized supplied root; dependency identities are never returned."""
+
+    root_id: str
+    disposition: Literal["selected", "covered", "missing_dependency", "candidate_limit", "budget"]
+
+
+class LocalRankedExplanation(TypedDict):
+    """Separate snapshot-bound ranked observation preserving the legacy schema."""
+
+    schema: Literal["cigar.ranked-explanation.v1"]
+    selection: LocalSelectionExplanation
+    candidates: list[LocalRankedCandidateDisposition]
 
 
 class LocalBrokerStorageOptions(TypedDict):

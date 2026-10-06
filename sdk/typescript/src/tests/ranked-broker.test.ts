@@ -19,7 +19,12 @@ test("ranked broker negotiates without changing default selection or authority",
   assert.equal(legacy.context.snapshot.blocks[0]?.citations[0]?.node_id,"second");
   assert.equal(ranked.context.snapshot.blocks[0]?.citations[0]?.node_id,"first");
   assert.equal((await client.explain(ranked.ticket)).steps[0]?.root_id,"first");
+  const report=await client.explainRanked(ranked.ticket);
+  assert.equal(report.schema,"cigar.ranked-explanation.v1");
+  assert.equal(report.selection.snapshot_id,ranked.context.snapshot.id);
+  assert.deepEqual(report.candidates,[{root_id:"first",disposition:"selected"},{root_id:"second",disposition:"budget"}]);
   assert.ok((await client.capabilities()).includes("selection_policy.ranked.v1"));
   await broker.revoke("ranked-agent");
+  await assert.rejects(client.explainRanked(ranked.ticket),error=>error instanceof LocalBrokerError && error.code==="Transport" && error.dispatched===false);
   await assert.rejects(client.compile(request));
 });

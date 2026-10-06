@@ -34,6 +34,58 @@ impl SelectionPolicy {
     }
 }
 
+/// Actual disposition of a known, authorized supplied root during ranked packing.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RankedDisposition {
+    /// This root added evidence at its supplied priority.
+    Selected,
+    /// Its evidence was already included through required/earlier hard closure.
+    Covered,
+    /// The full hard closure could not be obtained in this authorized view.
+    MissingDependency,
+    /// The full hard closure exceeded the configured candidate bound.
+    CandidateLimit,
+    /// The proposed rendering exceeded token or physical block allowance.
+    Budget,
+}
+
+/// Authorized supplied root and its packing disposition; unknown/denied roots are suppressed.
+#[derive(Clone, Serialize)]
+pub struct RankedCandidateDisposition {
+    /// Known authorized root ID supplied by the application.
+    pub root_id: String,
+    /// Actual packing decision; does not disclose missing dependency identities.
+    pub disposition: RankedDisposition,
+}
+
+/// Separate ranked report preserving the legacy explanation schema.
+#[derive(Clone, Serialize)]
+pub struct RankedExplanation {
+    /// Independently versioned report profile.
+    pub schema: &'static str,
+    /// Exact snapshot-bound existing selection explanation.
+    pub selection: SelectionExplanation,
+    /// Known authorized supplied roots in input order, bounded by request validation.
+    pub candidates: Vec<RankedCandidateDisposition>,
+}
+
+impl std::fmt::Debug for RankedCandidateDisposition {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RankedCandidateDisposition")
+            .field("disposition", &self.disposition)
+            .finish_non_exhaustive()
+    }
+}
+
+impl std::fmt::Debug for RankedExplanation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RankedExplanation")
+            .field("candidates", &self.candidates.len())
+            .finish_non_exhaustive()
+    }
+}
+
 /// Explicit model allocation for observational preflight; no provider request is made.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -503,7 +555,59 @@ impl ContextGraph {
         &self,
         request: &ContextSelectionRequest,
         tokenizer: &impl TokenCounter,
+        trace: Option<&mut Vec<SelectionStep>>,
+    ) -> Result<ContextSnapshot, ContextError> {
+        self.compile_observed(request, tokenizer, trace, None)
+    }
+
+    /// Explain ranked packing only after verifying the exact current snapshot.
+    /// Unknown and denied supplied IDs are both omitted from this report.
+    pub fn explain_ranked(
+        &self,
+        request: &ContextSelectionRequest,
+        snapshot: &ContextSnapshot,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<RankedExplanation, ContextError> {
+        if request.selection_policy != SelectionPolicy::Ranked {
+            return Err(ContextError::InvalidInput);
+        }
+        let mut steps = Vec::new();
+        let mut decisions = BTreeMap::new();
+        let current =
+            self.compile_observed(request, tokenizer, Some(&mut steps), Some(&mut decisions))?;
+        if snapshot != &current {
+            return Err(ContextError::BaseMismatch);
+        }
+        Ok(RankedExplanation {
+            schema: "cigar.ranked-explanation.v1",
+            selection: SelectionExplanation::new(
+                snapshot,
+                request,
+                self.revision(),
+                tokenizer,
+                steps,
+            )?,
+            candidates: request
+                .semantic_candidates
+                .iter()
+                .filter_map(|id| {
+                    decisions
+                        .get(id)
+                        .map(|disposition| RankedCandidateDisposition {
+                            root_id: id.clone(),
+                            disposition: *disposition,
+                        })
+                })
+                .collect(),
+        })
+    }
+
+    fn compile_observed(
+        &self,
+        request: &ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
         mut trace: Option<&mut Vec<SelectionStep>>,
+        mut decisions: Option<&mut BTreeMap<String, RankedDisposition>>,
     ) -> Result<ContextSnapshot, ContextError> {
         validate(request, tokenizer)?;
         let available = request.max_tokens - request.reserve_tokens;
@@ -643,6 +747,9 @@ impl ContextGraph {
         let mut prepared = Vec::new();
         for root in roots {
             if selected.contains(root.id) {
+                if let Some(values) = decisions.as_deref_mut() {
+                    values.insert(root.id.to_owned(), RankedDisposition::Covered);
+                }
                 continue;
             }
             match self.hard_closure(root.id, request) {
@@ -675,13 +782,23 @@ impl ContextGraph {
                     };
                     prepared.push((root, closure, values, cost, retained));
                 }
-                Err(ContextError::RequiredUnavailable) => unavailable += 1,
-                Err(ContextError::LimitExceeded) => limit_rejected += 1,
+                Err(ContextError::RequiredUnavailable) => {
+                    unavailable += 1;
+                    if let Some(values) = decisions.as_deref_mut() {
+                        values.insert(root.id.to_owned(), RankedDisposition::MissingDependency);
+                    }
+                }
+                Err(ContextError::LimitExceeded) => {
+                    limit_rejected += 1;
+                    if let Some(values) = decisions.as_deref_mut() {
+                        values.insert(root.id.to_owned(), RankedDisposition::CandidateLimit);
+                    }
+                }
                 Err(error) => return Err(error),
             }
         }
         let candidate_count = prepared.len() + unavailable + limit_rejected;
-        while !prepared.is_empty() && blocks.len() < request.max_blocks {
+        while !prepared.is_empty() && (ranked || blocks.len() < request.max_blocks) {
             let retained_selected = self.retained_terms(&blocks, &terms);
             let covered_declarations = selected
                 .iter()
@@ -777,6 +894,9 @@ impl ContextGraph {
                 || tokenizer.count(&crate::snapshot::render(&proposed))? > available
             {
                 budget_rejected += 1;
+                if let Some(values) = decisions.as_deref_mut() {
+                    values.insert(root.id.to_owned(), RankedDisposition::Budget);
+                }
                 continue;
             }
             if let Some(steps) = trace.as_deref_mut() {
@@ -804,8 +924,18 @@ impl ContextGraph {
                 });
             }
             blocks = proposed;
+            if let Some(values) = decisions.as_deref_mut() {
+                values.insert(root.id.to_owned(), RankedDisposition::Selected);
+            }
             selected.extend(closure);
             self.add_coverage(&blocks, &terms, &mut coverage);
+        }
+        if let Some(values) = decisions {
+            for (root, closure, _, _, _) in &prepared {
+                if closure.is_subset(&selected) {
+                    values.insert(root.id.to_owned(), RankedDisposition::Covered);
+                }
+            }
         }
         let tokens = tokenizer.count(&crate::snapshot::render(&blocks))?;
         let stats = SelectionStats {

@@ -46,6 +46,7 @@ from cigar_sdk.broker_types import (
     LocalBrokerTransportLimits,
     LocalBudgetPreflight,
     LocalModelBudget,
+    LocalRankedExplanation,
 )
 from cigar_sdk.context import _WorkerChannel
 from cigar_sdk.context_types import (
@@ -999,6 +1000,28 @@ class LocalContextClient:
         return cast(
             LocalSelectionExplanation,
             self._call({"op": "explain", "ticket": ticket}, timeout=timeout, cancel_event=cancel_event),
+        )
+
+    def explain_ranked(
+        self, ticket: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> LocalRankedExplanation:
+        """Observe authorized supplied roots after current own-ticket validation."""
+        if timeout is not None and (
+            type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+        ):
+            raise LocalBrokerError("InvalidInput", dispatched=False)
+        deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+        if self._capabilities is None:
+            self.capabilities(timeout=timeout, cancel_event=cancel_event)
+        if self._capabilities is None or "ranked_explanation.v1" not in self._capabilities:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+        try:
+            remaining = _remaining(deadline)
+        except TimeoutError:
+            raise LocalBrokerError("Timeout", dispatched=False) from None
+        return cast(
+            LocalRankedExplanation,
+            self._call({"op": "explain_ranked", "ticket": ticket}, timeout=remaining, cancel_event=cancel_event),
         )
 
     def citations(

@@ -38,7 +38,17 @@ def test_ranked_broker_negotiates_and_preserves_legacy_default():
         assert legacy["context"]["snapshot"]["blocks"][0]["citations"][0]["node_id"] == "second"
         assert ranked["context"]["snapshot"]["blocks"][0]["citations"][0]["node_id"] == "first"
         assert client.explain(ranked["ticket"])["steps"][0]["root_id"] == "first"
+        report = client.explain_ranked(ranked["ticket"])
+        assert report["schema"] == "cigar.ranked-explanation.v1"
+        assert report["selection"]["snapshot_id"] == ranked["context"]["snapshot"]["id"]
+        assert report["candidates"] == [
+            {"root_id": "first", "disposition": "selected"},
+            {"root_id": "second", "disposition": "budget"},
+        ]
         assert "selection_policy.ranked.v1" in client.capabilities()
         broker.revoke("ranked-agent")
+        with pytest.raises(LocalBrokerError, match="Transport") as revoked:
+            client.explain_ranked(ranked["ticket"])
+        assert revoked.value.dispatched is False
         with pytest.raises(LocalBrokerError):
             client.compile({**request, "selection_policy": "ranked"})

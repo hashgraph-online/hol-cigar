@@ -405,6 +405,11 @@ pub enum AgentCommand {
         /// Own current ticket ID.
         ticket: String,
     },
+    /// Current own-ticket ranked dispositions; denied/unknown roots are suppressed.
+    ExplainRanked {
+        /// Own current ranked ticket ID.
+        ticket: String,
+    },
     /// Resolve an exact selected node only after current authority validation.
     Citations {
         /// Own ticket ID.

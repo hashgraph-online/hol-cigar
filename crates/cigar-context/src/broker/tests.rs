@@ -154,6 +154,205 @@ fn request() -> ContextRequest {
 }
 
 #[test]
+fn ranked_dispositions_preserve_coalesced_citations_and_suppress_private_candidates() {
+    let mut broker = broker();
+    ingest(&mut broker, "docs", "first", "exact original evidence");
+    ingest(&mut broker, "docs-two", "same", "exact original evidence");
+    ingest(
+        &mut broker,
+        "large",
+        "too-large",
+        &"oversized evidence ".repeat(200),
+    );
+    ingest(&mut broker, "needs", "missing-closure", "visible root");
+    ingest(&mut broker, "private", "PRIVATE_ID", "SECRET evidence");
+    broker
+        .graph
+        .link("missing-closure", "PRIVATE_ID", EdgeKind::Requires)
+        .unwrap();
+    let request = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            query: "evidence".into(),
+            semantic_candidates: vec![
+                "first".into(),
+                "same".into(),
+                "too-large".into(),
+                "missing-closure".into(),
+                "PRIVATE_ID".into(),
+                "unknown".into(),
+            ],
+            allowed: Some(BTreeSet::from([
+                "first".into(),
+                "same".into(),
+                "too-large".into(),
+                "missing-closure".into(),
+            ])),
+            max_tokens: 512,
+            max_blocks: 1,
+            ..ContextRequest::default()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let snapshot = broker
+        .graph
+        .compile_selection(&request, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(snapshot.blocks().len(), 1);
+    assert_eq!(snapshot.blocks()[0].citations.len(), 2);
+    let report = broker
+        .graph
+        .explain_ranked(&request, &snapshot, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        report
+            .candidates
+            .iter()
+            .map(|c| (c.root_id.as_str(), c.disposition))
+            .collect::<Vec<_>>(),
+        vec![
+            ("first", crate::RankedDisposition::Selected),
+            ("same", crate::RankedDisposition::Selected),
+            ("too-large", crate::RankedDisposition::Budget),
+            (
+                "missing-closure",
+                crate::RankedDisposition::MissingDependency
+            ),
+        ]
+    );
+    let bytes = serde_json::to_string(&report).unwrap();
+    assert!(
+        !bytes.contains("PRIVATE_ID") && !bytes.contains("unknown") && !bytes.contains("SECRET")
+    );
+    let mut other = request.clone();
+    other.request.semantic_candidates.retain(|id| id != "same");
+    let substituted = broker
+        .graph
+        .compile_selection(&other, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        broker
+            .graph
+            .explain_ranked(&request, &substituted, &Utf8ByteCounter)
+            .unwrap_err(),
+        ContextError::BaseMismatch
+    );
+    let mut duplicate = request.clone();
+    duplicate.request.semantic_candidates.push("first".into());
+    assert_eq!(
+        broker
+            .graph
+            .compile_selection(&duplicate, &Utf8ByteCounter)
+            .unwrap_err(),
+        ContextError::InvalidInput
+    );
+    let credential = broker
+        .host_grant(spec(
+            "rank-reader",
+            &["docs", "docs-two", "large", "needs"],
+            &[],
+        ))
+        .unwrap();
+    let compiled = broker
+        .compile_selection(&credential, &request, &Utf8ByteCounter)
+        .unwrap();
+    let first_report = broker
+        .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(first_report.candidates.len(), 4);
+    ingest(
+        &mut broker,
+        "unrelated-private",
+        "private-two",
+        "unseen changed bytes",
+    );
+    let after = broker
+        .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        first_report.selection.snapshot_id,
+        after.selection.snapshot_id
+    );
+    assert_ne!(
+        first_report.selection.checked_graph_revision,
+        after.selection.checked_graph_revision
+    );
+    let legacy = broker
+        .compile(
+            &credential,
+            &ContextRequest {
+                query: "evidence".into(),
+                ..ContextRequest::default()
+            },
+            &Utf8ByteCounter,
+        )
+        .unwrap();
+    assert_eq!(
+        broker
+            .explain_ranked(&credential, &legacy.ticket, &Utf8ByteCounter)
+            .unwrap_err(),
+        BrokerError::Context(ContextError::InvalidInput)
+    );
+    ingest(&mut broker, "docs", "first", "new authorized revision");
+    assert_eq!(
+        broker
+            .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+            .unwrap_err(),
+        BrokerError::Stale
+    );
+    assert!(broker.host_revoke("rank-reader"));
+    assert_eq!(
+        broker
+            .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+            .unwrap_err(),
+        BrokerError::AccessDenied
+    );
+    broker
+        .graph
+        .link("first", "same", EdgeKind::Requires)
+        .unwrap();
+    let limited = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            query: "evidence".into(),
+            semantic_candidates: vec!["first".into()],
+            allowed: Some(BTreeSet::from(["first".into(), "same".into()])),
+            max_candidates: 1,
+            max_blocks: 1,
+            ..ContextRequest::default()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let empty = broker
+        .graph
+        .compile_selection(&limited, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        broker
+            .graph
+            .explain_ranked(&limited, &empty, &Utf8ByteCounter)
+            .unwrap()
+            .candidates[0]
+            .disposition,
+        crate::RankedDisposition::CandidateLimit
+    );
+    let mut required = request.clone();
+    required.request.max_blocks = 2;
+    required.request.required.insert("first".into());
+    let mandatory = broker
+        .graph
+        .compile_selection(&required, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        broker
+            .graph
+            .explain_ranked(&required, &mandatory, &Utf8ByteCounter)
+            .unwrap()
+            .candidates[0]
+            .disposition,
+        crate::RankedDisposition::Covered
+    );
+}
+
+#[test]
 fn budget_preflight_computes_exact_closure_minimum_without_ticket_or_admission_promise() {
     let mut broker = broker();
     ingest(
