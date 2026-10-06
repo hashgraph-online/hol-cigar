@@ -451,6 +451,12 @@ export class LocalContextClient {
     await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})));
   }
 
+  private negotiationOptions(deadline: number, options: LocalBrokerCallOptions): LocalBrokerCallOptions {
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) throw new LocalBrokerError("Timeout", false);
+    return {...options, timeoutMs: remaining};
+  }
+
   private validateBeforeNegotiation(command: Record<string, unknown>, deadline: number, options: LocalBrokerCallOptions): void {
     if (options.signal !== undefined && !(options.signal instanceof AbortSignal)) throw new LocalBrokerError("InvalidInput");
     if (options.signal?.aborted) throw this.admission(command, "Cancelled");
@@ -474,7 +480,7 @@ export class LocalContextClient {
       throw new LocalBrokerError("InvalidInput",false);
     const deadline = performance.now()+timeout;
     this.validateBeforeNegotiation({op:"preflight_budget",request,budget}, deadline, options);
-    if (!this.#capabilities) await this.capabilities({...options, timeoutMs: deadline-performance.now()});
+    if (!this.#capabilities) await this.capabilities(this.negotiationOptions(deadline, options));
     if (!this.#capabilities?.includes("budget_preflight.v1") ||
       (Object.getOwnPropertyDescriptor(request,"selection_policy")?.value === "ranked" && !this.#capabilities.includes("selection_policy.ranked.v1")))
       throw new LocalBrokerError("IncompatibleWorker",false);
@@ -491,7 +497,7 @@ export class LocalContextClient {
     if (typeof timeout!=="number"||!Number.isFinite(timeout)||timeout<=0||timeout>300_000) throw new LocalBrokerError("InvalidInput",false);
     const deadline=performance.now()+timeout;
     this.validateBeforeNegotiation({op:"compile_ranked_checked",request,expected}, deadline, options);
-    if (!this.#capabilities) await this.capabilities({...options,timeoutMs:deadline-performance.now()});
+    if (!this.#capabilities) await this.capabilities(this.negotiationOptions(deadline, options));
     if (!this.#capabilities?.includes("compile_ranked_checked.v1")) throw new LocalBrokerError("IncompatibleWorker",false);
     const remaining=deadline-performance.now();
     if (remaining<=0) throw new LocalBrokerError("Timeout",false);
@@ -525,7 +531,7 @@ export class LocalContextClient {
     const timeout = options.timeoutMs ?? this.#timeoutMs;
     if (typeof timeout !== "number" || !Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000) throw new LocalBrokerError("InvalidInput");
     this.validateBeforeNegotiation({op:"compile_selection",request}, deadline, options);
-    if (!this.#capabilities) await this.capabilities({...options,timeoutMs:deadline-performance.now()});
+    if (!this.#capabilities) await this.capabilities(this.negotiationOptions(deadline, options));
     if (!this.#capabilities?.includes("selection_policy.ranked.v1")) throw new LocalBrokerError("IncompatibleWorker");
     const remaining = deadline - performance.now();
     if (remaining <= 0) throw new LocalBrokerError("Timeout");

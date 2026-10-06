@@ -7,6 +7,18 @@ from cigar_sdk._json_frame import FrameEncodingError, encode_frame
 
 
 class JsonFrameTests(unittest.TestCase):
+    def test_deadline_expires_between_validation_and_negotiation(self) -> None:
+        client = LocalContextClient(LocalBrokerConnection(1, "e" * 64, "a" * 64))
+        with (
+            patch("cigar_sdk.broker._remaining", side_effect=TimeoutError),
+            patch.object(client, "capabilities") as capability,
+        ):
+            with self.assertRaises(LocalBrokerError) as raised:
+                client.compile({"selection_policy": "ranked", "query": "x"})
+            self.assertEqual(raised.exception.code, "Timeout")
+            self.assertFalse(raised.exception.dispatched)
+            capability.assert_not_called()
+
     def test_negotiation_unknown_is_preserved_without_retry(self) -> None:
         client = LocalContextClient(LocalBrokerConnection(1, "e" * 64, "a" * 64))
         unknown = LocalBrokerError("Transport", dispatched=None)

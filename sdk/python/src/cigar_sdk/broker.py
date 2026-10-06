@@ -870,6 +870,13 @@ class LocalContextClient:
             cancel_event,
         )
 
+    @staticmethod
+    def _negotiation_remaining(deadline: float) -> float:
+        try:
+            return _remaining(deadline)
+        except TimeoutError:
+            raise LocalBrokerError("Timeout", dispatched=False) from None
+
     def _validate_before_negotiation(
         self, command: dict[str, Any], deadline: float, cancel_event: threading.Event | None
     ) -> None:
@@ -913,7 +920,7 @@ class LocalContextClient:
             deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
             self._validate_before_negotiation({"op": "compile_selection", "request": request}, deadline, cancel_event)
             if self._capabilities is None:
-                self.capabilities(timeout=_remaining(deadline), cancel_event=cancel_event)
+                self.capabilities(timeout=self._negotiation_remaining(deadline), cancel_event=cancel_event)
             if self._capabilities is None or "selection_policy.ranked.v1" not in self._capabilities:
                 raise LocalBrokerError("IncompatibleWorker")
             try:
@@ -959,7 +966,7 @@ class LocalContextClient:
             {"op": "compile_ranked_checked", "request": request, "expected": expected}, deadline, cancel_event
         )
         if self._capabilities is None:
-            self.capabilities(timeout=_remaining(deadline), cancel_event=cancel_event)
+            self.capabilities(timeout=self._negotiation_remaining(deadline), cancel_event=cancel_event)
         if self._capabilities is None or "compile_ranked_checked.v1" not in self._capabilities:
             raise LocalBrokerError("IncompatibleWorker", dispatched=False)
         try:
@@ -995,7 +1002,7 @@ class LocalContextClient:
             {"op": "preflight_budget", "request": request, "budget": budget}, deadline, cancel_event
         )
         if self._capabilities is None:
-            self.capabilities(timeout=_remaining(deadline), cancel_event=cancel_event)
+            self.capabilities(timeout=self._negotiation_remaining(deadline), cancel_event=cancel_event)
         if self._capabilities is None or "budget_preflight.v1" not in self._capabilities:
             raise LocalBrokerError("IncompatibleWorker", dispatched=False)
         if request.get("selection_policy") == "ranked" and "selection_policy.ranked.v1" not in self._capabilities:

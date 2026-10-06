@@ -13,6 +13,23 @@ test("unknown negotiation outcome is preserved without retry or capability infer
   assert.equal(unknown.dispatched,null);
 });
 
+test("deadline expiry after validation refuses negotiation as Timeout", async () => {
+  const client = new LocalContextClient(new LocalBrokerConnection(1,"e".repeat(64),"a".repeat(64)));
+  let now = 0, calls = 0;
+  const original = Object.getOwnPropertyDescriptor(performance,"now");
+  Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
+  Object.assign(client,{validateBeforeNegotiation(){now=2;}});
+  client.capabilities = async () => {calls++; return [];};
+  try {
+    await assert.rejects(client.compile({selection_policy:"ranked",query:"x"},{timeoutMs:1}),
+      error=>error instanceof LocalBrokerError && error.code==="Timeout" && error.dispatched===false);
+    assert.equal(calls,0);
+  } finally {
+    if (original) Object.defineProperty(performance,"now",original);
+    else Reflect.deleteProperty(performance,"now");
+  }
+});
+
 test("wire preserves JSON key order, shared aliases, escapes and sparse arrays", () => {
   const shared = [null, true, false, 1, -0, "😀\n\t\"\\\ud800"];
   const value = {a:shared,b:shared,"2":"two","1":"one",empty:{},sparse:[undefined,,2]};
