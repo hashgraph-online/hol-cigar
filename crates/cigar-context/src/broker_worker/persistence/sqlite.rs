@@ -20,6 +20,8 @@ mod path;
 mod path;
 use path::PrivatePath;
 
+pub(super) mod rows;
+
 const META: &str = "CREATE TABLE broker_meta (id INTEGER PRIMARY KEY CHECK(id=1), sequence INTEGER NOT NULL, anchor_sequence INTEGER NOT NULL, anchor_digest TEXT NOT NULL, head_digest TEXT NOT NULL, checkpoint_digest TEXT NOT NULL, checkpoint BLOB NOT NULL) STRICT";
 const JOURNAL: &str = "CREATE TABLE broker_journal (sequence INTEGER PRIMARY KEY, previous TEXT NOT NULL, digest TEXT NOT NULL, checkpoint_digest TEXT NOT NULL, event BLOB NOT NULL) STRICT";
 const APPLICATION_ID: i64 = 0x4349_4742;

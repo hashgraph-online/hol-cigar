@@ -37,10 +37,10 @@ implemented, locally verified, platform qualified and release qualified.
 | 02 | Separate 72-hour uninterrupted and 24-hour recovery studies; Linux/macOS endurance and explicit Windows/platform coverage | Partial implementation/local verification: independent process-journal reducer, 12 tests passed (96eb7fb2). Producer integration and every real endurance/platform run pending. |
 | 03 | Scoped context lifetime helpers, cancellation/deadline semantics and bounded overload handling in Python and Node | Partial implementation/local verification: paired scoped helpers, cancellation/deadlines and bounded lazy application concurrency; native/hostile-peer tests. Expanded queue/shutdown races and lifecycle qualification pending. |
 | 04 | Opt-in rank-preserving selection and budget diagnostics with independently measured held-out benefit | Development candidate/local verification: negotiated ranked selection in native, restricted broker and local graph/view SDKs; closure/authority/order tests pass. Rust ContextRequest fields and default wire bytes restored through a separate selection envelope, retained in private view revalidation; native suite and paired ranked SDK/type/lint checks passed (ranked-compatibility-tests-02). Independent scorer/protocol 0bd1e84d passed 14 tests and lint. Budget tools, lexical adapter, independently authored held-out evaluation and exact-distribution compatibility pending. |
-| 05 | Incremental durable storage, explicit migration and verified backup/restore tooling | Partial implementation: negotiated host-only phase diagnostics, paired SDK tests and bounded debug phase study; row-store prototype chosen provisionally. Comparative spike, incremental storage, migration/backup/restore and qualification pending. |
+| 05 | Incremental durable storage, explicit migration and verified backup/restore tooling | Partial implementation/local verification: opt-in source-row SQLite schema 2 with paired SDK mode checks, atomic-boundary/corruption/quota tests, fresh-epoch/mixed-lineage/expiry/tombstone recovery; full native suite, 74 Python/42 Node broker checks and types/lint pass (storage-rows-tests-01). Bounded row/log layout and native phase diagnostics retained, not performance qualification. Document-granular 1% updates, explicit migration/backup/restore, process-kill/pressure/platform and exact-artifact benefit gates remain mandatory. |
 | 06 | Revision-checked source deltas, reconciliation receipts and ingestion/freshness recipes | Pending |
 | 07 | Bounded content-free diagnostics, doctor improvements and optional OpenTelemetry adapter | Partial implementation: fixed-size pending/cleanup, local Busy/pre-cancel admission and validated last-call queue/service/total timing diagnostics. Doctor, optional exporter and overhead qualification pending. |
-| 08 | Modular PROV-O/Turtle and documented JSON interoperability with authorization/redaction tests | Pending |
+| 08 | Modular PROV-O/Turtle and documented JSON interoperability with authorization/redaction tests | Partial implementation/local verification (00373335): modular paired adapters, strict untrusted PROV-JSON profile, authorized citations/explicit host lineage, shared vectors, independent parser/readback and authority/redaction checks. 34 Python/33 Node tests plus lint/types pass (prov-adapters-tests-01). Final clean-installed distribution/platform qualification pending. |
 | 09 | Three working reference applications, paired SDK examples and independent task evaluation | Pending |
 | 10 | Compatibility, version negotiation, upgrade documentation and exact distribution qualification | Baseline inventory underway: signed published archives differ from original soak installs in native metadata. Exact installation and post-tag source inventory retained; feature/platform/distribution qualification pending. |
 
@@ -164,3 +164,21 @@ goal's status accurate across turns and compactions.
   source closures. Reconfiguration reuses the same host-authorized grant and
   checks outcomes, avoiding grant churn as a confounder. The original smoke's
   incomplete host identity remains attached to that prior diagnostic record.
+- Root's optional PROV adapters committed as 00373335, with 34 Python/33 Node
+  tests, independent parser/readback and types/lint passed. See the
+  [PROV mapping contract](context-sdk-0.15.0-prov.md). These are local checks
+  against the published worker, not new-distribution qualification.
+- Source-row storage development milestone: explicit `InitRows` and
+  `storage.sqlite-rows.v1`, protected SQLite schema 2 and atomic source/relation/
+  receipt updates. Legacy options/store stay unchanged. `storage-rows-tests-01`
+  retains full native and paired broker regression logs; row codec tests retain
+  independent per-row expiry and epoch bounds, stale lineage and dangling owners.
+  Unwind boundary injections establish transaction behavior, not process-kill or
+  power-loss guarantees. Offline recovery tooling and document-granular updates
+  remain required before qualification.
+- `storage-layout-spike-01` independently replays bounded keyed-row and
+  four-entry delta-log layouts using a clearly labeled synthetic stand-in codec.
+  `storage-rows-debug-01` records native 100/1,000-document phase observations;
+  affected-source serialization stays small in this small-source fixture, while
+  sync retains material fixed cost. Neither study is a passed release speed,
+  physical-write or full 1% update gate.

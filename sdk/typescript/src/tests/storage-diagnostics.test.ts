@@ -26,6 +26,7 @@ for(const durable of [false,true]) test(`negotiated storage diagnostics are cont
       assert.ok(report.last_commit);
       assert.equal(Object.keys(report.last_commit).length,9);
       for(const value of Object.values(report.last_commit)) assert.ok(Number.isSafeInteger(value) && value>=0);
+      assert.ok("checkpoint_bytes" in report.last_commit);
       assert.ok(report.last_commit.checkpoint_bytes>0 && report.last_commit.receipt_bytes>0);
     } else assert.equal(report.last_commit,null);
     assert.ok(!JSON.stringify(report).toLowerCase().includes("private"));

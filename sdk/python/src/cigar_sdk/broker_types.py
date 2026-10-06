@@ -23,7 +23,7 @@ class LocalBrokerStorageOptions(TypedDict):
 
 
 class LocalBrokerStorageStatus(TypedDict):
-    mode: Literal["memory", "sqlite-checkpoint.v1"]
+    mode: Literal["memory", "sqlite-checkpoint.v1", "sqlite-rows.v1"]
     restored: bool
 
 
@@ -41,11 +41,21 @@ class LocalBrokerCommitDiagnostics(TypedDict):
     unattributed_us: int
 
 
+class LocalBrokerRowCommitDiagnostics(TypedDict):
+    row_encode_and_hash_us: int
+    sqlite_statements_us: int
+    durable_commit_us: int
+    application_bytes: int
+    source_rows_updated: int
+    receipt_bytes: int
+    total_commit_path_us: int
+
+
 class LocalBrokerStorageDiagnostics(TypedDict):
     schema: Literal["cigar.storage-diagnostics.v1"]
-    mode: Literal["memory", "sqlite-checkpoint.v1"]
+    mode: Literal["memory", "sqlite-checkpoint.v1", "sqlite-rows.v1"]
     mutation_and_index_us: int
-    last_commit: LocalBrokerCommitDiagnostics | None
+    last_commit: LocalBrokerCommitDiagnostics | LocalBrokerRowCommitDiagnostics | None
 
 
 class LocalBrokerLimits(TypedDict, total=False):

@@ -159,6 +159,25 @@ pub enum HostCommand {
         #[serde(default)]
         storage: Option<super::BrokerStorageOptions>,
     },
+    /// Explicit source-row store initialization; legacy Init never migrates or changes mode.
+    InitRows {
+        /// Host-owned privacy domain.
+        domain: String,
+        /// Native graph/cache limits.
+        #[serde(default)]
+        graph: GraphOptions,
+        /// Broker retention limits.
+        #[serde(default)]
+        retention: BrokerLimits,
+        /// Queue limits.
+        #[serde(default)]
+        queues: QueueLimits,
+        /// Transport limits.
+        #[serde(default)]
+        transport: TransportLimits,
+        /// Required explicit protected store; no memory fallback.
+        storage: super::BrokerStorageOptions,
+    },
     /// Issue/replace one agent's authority and queue allowance.
     Grant {
         /// Host-owned view, lease and resource bounds.

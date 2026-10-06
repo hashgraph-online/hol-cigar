@@ -1,6 +1,6 @@
 # Incremental storage design decision
 
-Status: development decision for a row-store prototype; no durable-update release
+Status: development source-row implementation; no durable-update release
 gate has passed. The compatibility checkpoint store remains supported.
 
 The first phase diagnostic (`storage-phases-debug-01`) used the newly instrumented
@@ -33,8 +33,41 @@ bounded replay/compaction policy and periodic full checkpoint costs. Those costs
 would move work into maintenance and require compaction crash/pressure coverage.
 The current diagnostic identifies full-image work as an avoidable cost and gives
 no reason to prefer that additional maintenance path. This is a design rationale,
-not a measured claim that a row store beats an implemented delta-log alternative.
-The short comparative spike and 5,000/10,000-document measurements are still due.
+not a release claim that a row store beats a fully qualified delta-log alternative.
+
+The bounded `storage-layout-spike-01` now compares keyed source rows against an
+eight-update replay log that checkpoints every four updates. The stand-in codec
+uses synthetic source/document payloads, not native recovery authority. At
+101/1,001 documents, both layouts independently reconstruct identical terminal
+state after every transaction. Rows bind 808 bytes across the eight small-source
+updates; the log binds 40,324/394,924 bytes including its two full checkpoints.
+This diagnostic supports avoiding periodic corpus rewrites for this fixture; it
+does not settle different compaction schedules, large within-source changes,
+physical writes or native latency. The native 5,000/10,000-document and 1% update
+qualification measurements remain due.
+
+The opt-in native `sqlite-rows.v1` mode stores affected source images plus a
+relation/ownership envelope and bounded receipt chain in one SQLite transaction.
+It retains only source hashes/lengths, not a complete encoded corpus, in its
+store object. The legacy public storage options and `Init` remain unchanged;
+`InitRows` explicitly requests schema 2 and never opens schema 1 or falls back to
+memory. Python uses `storage_mode="sqlite-rows.v1"`; Node uses
+`storageMode: "sqlite-rows.v1"` alongside the required private storage directory.
+The worker confirms `storage.sqlite-rows.v1` and the exact requested mode.
+
+Native diagnostics in `storage-rows-debug-01` observe 1,048 logical source,
+relation and receipt bytes per small update at both 101 and 1,001 documents,
+with median row encoding/hash times 141/142 microseconds. Durable synchronization
+still dominates this debug shared-host fixture. These are diagnostic observations,
+not a matched release comparison or a passed speed/write gate.
+
+Current granularity is a source image. A one-document change inside a large
+source still serializes that source; document-granular persistence coordinated
+with the source-delta API remains mandatory for the intended 1% update workload.
+The global relationship envelope is also serialized at each commit. Offline
+migration/backup/restore tooling, process-kill/pressure coverage and exact artifact
+qualification are still pending. Do not activate this development format as a
+qualified replacement for the original store.
 
 Expiry must not be extended when untouched rows span several commits: retain a
 per-row capture time/monotonic remaining cap and check wall-clock rollback on

@@ -106,11 +106,12 @@ export class LocalContextBroker implements AsyncDisposable {
   private constructor(options: LocalBrokerOptions) { this.#channel = new WorkerChannel(options, ["--broker"], reply); }
 
   static async create(domain: string, options: LocalBrokerOptions = {}): Promise<LocalContextBroker> {
+    if (options.storageMode !== undefined && options.storageMode !== "sqlite-checkpoint.v1" && options.storageMode !== "sqlite-rows.v1" || options.storageMode === "sqlite-rows.v1" && options.storage === undefined) throw new LocalBrokerError("InvalidInput");
     let broker: LocalContextBroker;
     try { broker = new LocalContextBroker(options); }
     catch (error) { throw asBrokerError(error, false); }
     try {
-      const hello = await broker.call<unknown>({op: "init", domain, graph: options.graph ?? {},
+      const hello = await broker.call<unknown>({op: options.storageMode === "sqlite-rows.v1" ? "init_rows" : "init", domain, graph: options.graph ?? {},
         retention: options.retention ?? {}, queues: options.queues ?? {}, transport: options.transport ?? {},
         ...(options.storage === undefined ? {} : {storage: options.storage})});
       if (!record(hello) || hello.protocol !== PROTOCOL || hello.core_version !== LOCAL_CONTEXT_CORE_VERSION ||
@@ -124,7 +125,8 @@ export class LocalContextBroker implements AsyncDisposable {
       }
       broker.#hello = structuredClone(hello) as LocalBrokerCapabilities;
       if (options.storage !== undefined && (!record(hello.storage) || !keys(hello.storage, ["mode", "restored"]) ||
-          hello.storage.mode !== "sqlite-checkpoint.v1" || typeof hello.storage.restored !== "boolean")) {
+          hello.storage.mode !== (options.storageMode ?? "sqlite-checkpoint.v1") || typeof hello.storage.restored !== "boolean" ||
+          options.storageMode === "sqlite-rows.v1" && !hello.capabilities.includes("storage.sqlite-rows.v1"))) {
         throw new LocalBrokerError("IncompatibleWorker", null);
       }
       return broker;

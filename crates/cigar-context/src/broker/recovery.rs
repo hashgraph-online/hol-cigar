@@ -27,6 +27,29 @@ struct SourceImage {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+struct SourceRow {
+    schema: String,
+    domain: String,
+    prior_epoch: String,
+    captured_at_ms: u64,
+    source: SourceImage,
+    documents: Vec<Document>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RelationRow {
+    schema: String,
+    domain: String,
+    prior_epoch: String,
+    captured_at_ms: u64,
+    graph_revision: u64,
+    edges: BTreeMap<String, BTreeSet<(EdgeKind, String)>>,
+    edge_owners: BTreeMap<String, String>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct State {
     domain: String,
     prior_epoch: String,
@@ -94,6 +117,167 @@ impl BrokerCheckpoint {
 }
 
 impl ContextBroker {
+    /// Capture only one admitted source, including withdrawal state and its freshness cap.
+    /// Private evidence bytes require an atomic, integrity-checked storage owner.
+    pub fn host_source_image(
+        &self,
+        source: &str,
+        max_bytes: usize,
+    ) -> Result<Vec<u8>, BrokerError> {
+        valid_bound(max_bytes)?;
+        let record = self.sources.get(source).ok_or(BrokerError::AccessDenied)?;
+        self.graph
+            .sources
+            .get(source)
+            .into_iter()
+            .flatten()
+            .filter_map(|id| self.graph.documents.get(id))
+            .try_fold(0_usize, |bytes, node| {
+                bytes
+                    .checked_add(node.document.text.len())
+                    .filter(|total| *total <= max_bytes)
+                    .ok_or(BrokerError::Quota)
+            })?;
+        let instant = Instant::now();
+        let row = SourceRow {
+            schema: "cigar.broker-source-row.v1".into(),
+            domain: self.graph.domain.clone(),
+            prior_epoch: self.epoch.clone(),
+            captured_at_ms: unix_ms()?,
+            source: SourceImage {
+                source: source.into(),
+                version: record.version,
+                provenance: record.provenance.clone(),
+                remaining_ms: record.expires.map(|expiry| {
+                    u64::try_from(expiry.saturating_duration_since(instant).as_millis())
+                        .unwrap_or(u64::MAX)
+                }),
+            },
+            documents: self
+                .graph
+                .sources
+                .get(source)
+                .into_iter()
+                .flatten()
+                .filter_map(|id| {
+                    self.graph
+                        .documents
+                        .get(id)
+                        .map(|node| node.document.clone())
+                })
+                .collect(),
+        };
+        bounded_encode(&row, max_bytes)
+    }
+
+    /// Capture the global relationship/ownership envelope, excluding source text and authority.
+    pub fn host_relation_image(&self, max_bytes: usize) -> Result<Vec<u8>, BrokerError> {
+        valid_bound(max_bytes)?;
+        bounded_encode(
+            &RelationRow {
+                schema: "cigar.broker-relation-row.v1".into(),
+                domain: self.graph.domain.clone(),
+                prior_epoch: self.epoch.clone(),
+                captured_at_ms: unix_ms()?,
+                graph_revision: self.graph.revision,
+                edges: self.graph.edges.clone(),
+                edge_owners: self
+                    .edge_nodes
+                    .iter()
+                    .map(|(id, node)| (id.clone(), node.source.clone()))
+                    .collect(),
+            },
+            max_bytes,
+        )
+    }
+
+    /// Restore independently captured source rows under one verified relation envelope.
+    /// Every row has its own epoch and monotonic expiry cap; old authority is never restored.
+    pub fn from_images(
+        domain: impl Into<String>,
+        graph_limits: GraphLimits,
+        limits: BrokerLimits,
+        relation: &[u8],
+        rows: &BTreeMap<String, Vec<u8>>,
+        max_bytes: usize,
+    ) -> Result<Self, BrokerError> {
+        valid_bound(max_bytes)?;
+        let total = rows.values().try_fold(relation.len(), |total, row| {
+            total
+                .checked_add(row.len())
+                .filter(|total| *total <= max_bytes)
+                .ok_or(BrokerError::Quota)
+        })?;
+        if total > max_bytes || rows.len() > limits.max_sources {
+            return Err(BrokerError::Quota);
+        }
+        let relation_bytes = relation;
+        let relation: RelationRow =
+            serde_json::from_slice(relation_bytes).map_err(|_| integrity())?;
+        let valid_epoch = |value: &str| {
+            value.len() == 64
+                && value
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        };
+        if relation.schema != "cigar.broker-relation-row.v1"
+            || !valid_epoch(&relation.prior_epoch)
+            || bounded_encode(&relation, max_bytes)? != relation_bytes
+        {
+            return Err(integrity());
+        }
+        let now = unix_ms()?;
+        if now < relation.captured_at_ms {
+            return Err(BrokerError::Stale);
+        }
+        let mut state = State {
+            domain: relation.domain,
+            prior_epoch: relation.prior_epoch,
+            captured_at_ms: now,
+            graph_revision: relation.graph_revision,
+            sources: Vec::new(),
+            documents: Vec::new(),
+            edges: relation.edges,
+            edge_owners: relation.edge_owners,
+        };
+        for (source, bytes) in rows {
+            let mut row: SourceRow = serde_json::from_slice(bytes).map_err(|_| integrity())?;
+            if row.schema != "cigar.broker-source-row.v1"
+                || row.domain != state.domain
+                || &row.source.source != source
+                || !valid_epoch(&row.prior_epoch)
+                || bounded_encode(&row, max_bytes)? != *bytes
+                || row.documents.iter().any(|doc| &doc.source != source)
+            {
+                return Err(integrity());
+            }
+            let elapsed = now
+                .checked_sub(row.captured_at_ms)
+                .ok_or(BrokerError::Stale)?;
+            row.source.remaining_ms = row
+                .source
+                .remaining_ms
+                .map(|remaining| remaining.saturating_sub(elapsed));
+            for input in &mut row.source.provenance.derived_from {
+                if input.revision.epoch != row.prior_epoch {
+                    return Err(integrity());
+                }
+                input.revision.epoch.clone_from(&state.prior_epoch);
+            }
+            state.sources.push(row.source);
+            state.documents.extend(row.documents);
+        }
+        let checkpoint = BrokerCheckpoint {
+            envelope: Envelope {
+                schema: SCHEMA.into(),
+                sha256: checkpoint_digest(&state)?,
+                state,
+            },
+        };
+        measure(&checkpoint.envelope, max_bytes)?;
+        Self::from_checkpoint(domain, graph_limits, limits, &checkpoint)
+    }
+
     /// Capture current evidence and its freshness bounds. This is an explicit in-memory
     /// checkpoint, not a durable commit; credentials and all transient authority are excluded.
     pub fn host_checkpoint(&self, max_bytes: usize) -> Result<BrokerCheckpoint, BrokerError> {

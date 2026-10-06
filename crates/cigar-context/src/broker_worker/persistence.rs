@@ -16,6 +16,8 @@ pub(super) struct Persistence {
     last_mutation_and_index_us: u64,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
     store: Option<sqlite::Store>,
+    #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+    rows: Option<sqlite::rows::Rows>,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
@@ -56,6 +58,7 @@ impl Persistence {
                         active: true,
                         last_mutation_and_index_us: 0,
                         store: Some(store),
+                        rows: None,
                     },
                     restored,
                 ));
@@ -74,20 +77,61 @@ impl Persistence {
         ))
     }
 
-    pub(super) fn active(&self) -> bool {
-        self.active
+    pub(super) fn open_rows(
+        domain: String,
+        graph: GraphLimits,
+        limits: BrokerLimits,
+        options: BrokerStorageOptions,
+    ) -> Result<(ContextBroker, Self, bool), BrokerError> {
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        {
+            let (broker, rows, restored) =
+                sqlite::rows::Rows::open(domain, graph, limits, options)?;
+            Ok((
+                broker,
+                Self {
+                    active: true,
+                    last_mutation_and_index_us: 0,
+                    store: None,
+                    rows: Some(rows),
+                },
+                restored,
+            ))
+        }
+        #[cfg(not(all(feature = "broker-persistence", any(unix, windows))))]
+        {
+            let _ = (domain, graph, limits, options);
+            Err(BrokerError::Unavailable)
+        }
+    }
+
+    pub(super) fn mode(&self) -> &'static str {
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        if self.rows.is_some() {
+            return "sqlite-rows.v1";
+        }
+        if self.active {
+            "sqlite-checkpoint.v1"
+        } else {
+            "memory"
+        }
     }
 
     pub(super) fn diagnostics(&self) -> serde_json::Value {
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
         let last_commit = self
-            .store
+            .rows
             .as_ref()
-            .map_or(serde_json::Value::Null, sqlite::Store::diagnostics);
+            .map(sqlite::rows::Rows::diagnostics)
+            .unwrap_or_else(|| {
+                self.store
+                    .as_ref()
+                    .map_or(serde_json::Value::Null, sqlite::Store::diagnostics)
+            });
         #[cfg(not(all(feature = "broker-persistence", any(unix, windows))))]
         let last_commit = serde_json::Value::Null;
         serde_json::json!({"schema":"cigar.storage-diagnostics.v1",
-            "mode": if self.active {"sqlite-checkpoint.v1"} else {"memory"},
+            "mode": self.mode(),
             "mutation_and_index_us":self.last_mutation_and_index_us,
             "last_commit":last_commit})
     }
@@ -145,6 +189,12 @@ impl Persistence {
             event
                 .resulting
                 .insert(source.clone(), broker.host_source_revision(source)?);
+        }
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        if let Some(rows) = &mut self.rows {
+            rows.commit(broker, &event)?;
+            self.last_mutation_and_index_us = mutation_and_index_us;
+            return Ok(());
         }
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
         if let Some(store) = &mut self.store {

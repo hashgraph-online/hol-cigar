@@ -47,6 +47,7 @@ def run(args):
         "native_source": source_closure(Path(__file__).resolve().parents[1] / "crates/cigar-context/src"),
         "harness_sha256": file_hash(Path(__file__)),
         "build_profile": args.build_profile,
+        "storage_mode": args.storage_mode,
         "python_sdk": source_closure(args.python_sdk / "cigar_sdk"),
         "python": sys.version,
         "platform": platform.platform(),
@@ -66,6 +67,7 @@ def run(args):
                     "directory": str(args.output / f"store-{count}"),
                     "create_directory": True,
                 },
+                **({"storage_mode": args.storage_mode} if args.storage_mode != "sqlite-checkpoint.v1" else {}),
             ) as broker:
                 if (
                     "storage_diagnostics.v1"
@@ -129,6 +131,7 @@ def main():
     parser.add_argument("--worker", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build-profile", choices=("debug", "release"), required=True)
+    parser.add_argument("--storage-mode", choices=("sqlite-checkpoint.v1", "sqlite-rows.v1"), default="sqlite-checkpoint.v1")
     parser.add_argument("--counts", nargs="+", type=int, default=[100, 1000])
     parser.add_argument("--samples", type=int, default=5)
     args = parser.parse_args()

@@ -8,6 +8,147 @@ use crate::{AnswerClaim, AnswerDraft, ContextRequest, ContextViewSpec, Utf8ByteC
 const LIMIT: usize = 1024 * 1024;
 const DOMAIN: &str = "private-recovery-domain";
 
+fn restore_rows(
+    original: &ContextBroker,
+    rows: &BTreeMap<String, Vec<u8>>,
+) -> Result<ContextBroker, BrokerError> {
+    ContextBroker::from_images(
+        DOMAIN,
+        GraphLimits::default(),
+        BrokerLimits::default(),
+        &original.host_relation_image(LIMIT)?,
+        rows,
+        LIMIT,
+    )
+}
+
+#[test]
+fn independent_source_rows_rebind_mixed_epochs_without_reviving_stale_lineage() {
+    let mut original = broker();
+    ingest(&mut original, "input", "one", "input evidence");
+    let mut derived = provenance();
+    derived.derived_from.push(crate::broker::SourceDependency {
+        source: "input".into(),
+        revision: original.host_source_revision("input").unwrap(),
+    });
+    original
+        .host_replace_source(
+            "derived",
+            &original.host_source_revision("derived").unwrap(),
+            vec![Document::new("two", "derived", "derived evidence")],
+            derived,
+        )
+        .unwrap();
+    let mut rows = BTreeMap::from([
+        (
+            "input".into(),
+            original.host_source_image("input", LIMIT).unwrap(),
+        ),
+        (
+            "derived".into(),
+            original.host_source_image("derived", LIMIT).unwrap(),
+        ),
+    ]);
+    let mut first = restore_rows(&original, &rows).unwrap();
+    let fresh = grant(&mut first, "agent", &["derived"]);
+    assert!(
+        context(&mut first, &fresh)
+            .rendered
+            .contains("derived evidence")
+    );
+    ingest(&mut first, "input", "one", "updated input");
+    rows.insert(
+        "input".into(),
+        first.host_source_image("input", LIMIT).unwrap(),
+    );
+    let mut second = restore_rows(&first, &rows).unwrap();
+    assert_eq!(
+        second.host_provenance("derived").unwrap().derived_from[0]
+            .revision
+            .epoch,
+        second.epoch()
+    );
+    let fresh = grant(&mut second, "agent", &["derived"]);
+    assert!(matches!(
+        second.compile(&fresh, &ContextRequest::default(), &Utf8ByteCounter),
+        Err(BrokerError::Stale)
+    ));
+}
+
+#[test]
+fn source_row_freshness_cap_and_clock_rollback_are_not_restarted() {
+    let mut original = broker();
+    let now = unix_ms().unwrap();
+    let mut metadata = provenance();
+    metadata.observed_at_ms = now - 1;
+    metadata.valid_until_ms = Some(now + 60_000);
+    original
+        .host_replace_source(
+            "expiring",
+            &original.host_source_revision("expiring").unwrap(),
+            vec![Document::new("one", "expiring", "expired evidence")],
+            metadata,
+        )
+        .unwrap();
+    let bytes = original.host_source_image("expiring", LIMIT).unwrap();
+    let mut row: SourceRow = serde_json::from_slice(&bytes).unwrap();
+    row.source.remaining_ms = Some(1);
+    row.captured_at_ms = now - 1000;
+    let rows = BTreeMap::from([("expiring".into(), bounded_encode(&row, LIMIT).unwrap())]);
+    let mut restored = restore_rows(&original, &rows).unwrap();
+    let credential = grant(&mut restored, "agent", &["expiring"]);
+    assert!(matches!(
+        restored.compile(&credential, &ContextRequest::default(), &Utf8ByteCounter),
+        Err(BrokerError::Stale)
+    ));
+    row.captured_at_ms = unix_ms().unwrap() + 60_000;
+    assert!(matches!(
+        restore_rows(
+            &original,
+            &BTreeMap::from([("expiring".into(), bounded_encode(&row, LIMIT).unwrap())])
+        ),
+        Err(BrokerError::Stale)
+    ));
+}
+
+#[test]
+fn row_restore_preserves_withdrawal_tombstones_and_dangling_owners() {
+    let mut original = broker();
+    ingest(&mut original, "left", "a", "left");
+    ingest(&mut original, "right", "b", "right");
+    let expected = BTreeMap::from([(
+        "left".into(),
+        original.host_source_revision("left").unwrap(),
+    )]);
+    original
+        .host_set_edge("a", "b", EdgeKind::Requires, true, &expected)
+        .unwrap();
+    original
+        .host_replace_source(
+            "left",
+            &original.host_source_revision("left").unwrap(),
+            Vec::new(),
+            provenance(),
+        )
+        .unwrap();
+    let rows = ["left", "right"]
+        .into_iter()
+        .map(|source| {
+            (
+                source.into(),
+                original.host_source_image(source, LIMIT).unwrap(),
+            )
+        })
+        .collect();
+    let restored = restore_rows(&original, &rows).unwrap();
+    assert_eq!(restored.edge_nodes["a"].source, "left");
+    assert_eq!(
+        restored.host_source_revision("left").unwrap().version,
+        original.host_source_revision("left").unwrap().version
+    );
+    assert!(!restored.graph.documents.contains_key("a"));
+}
+
 fn broker() -> ContextBroker {
     ContextBroker::new(DOMAIN, GraphLimits::default(), BrokerLimits::default()).unwrap()
 }

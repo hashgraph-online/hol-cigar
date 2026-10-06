@@ -181,24 +181,48 @@ struct Runtime {
 
 impl Runtime {
     fn start(command: HostCommand) -> Result<(Self, Value), ErrorCode> {
-        let HostCommand::Init {
-            domain,
-            graph,
-            retention,
-            queues,
-            transport,
-            storage,
-        } = command
-        else {
-            return Err(ErrorCode::InvalidInput);
+        let (domain, graph, retention, queues, transport, storage, rows) = match command {
+            HostCommand::Init {
+                domain,
+                graph,
+                retention,
+                queues,
+                transport,
+                storage,
+            } => (domain, graph, retention, queues, transport, storage, false),
+            HostCommand::InitRows {
+                domain,
+                graph,
+                retention,
+                queues,
+                transport,
+                storage,
+            } => (
+                domain,
+                graph,
+                retention,
+                queues,
+                transport,
+                Some(storage),
+                true,
+            ),
+            _ => return Err(ErrorCode::InvalidInput),
         };
         transport.validate().map_err(ErrorCode::from)?;
         if retention.max_agents != queues.max_agents {
             return Err(ErrorCode::InvalidInput);
         }
-        let (broker, persistence, restored) =
+        let (broker, persistence, restored) = if rows {
+            Persistence::open_rows(
+                domain,
+                graph.graph_limits(),
+                retention,
+                storage.ok_or(ErrorCode::InvalidInput)?,
+            )
+        } else {
             Persistence::open(domain, graph.graph_limits(), retention, storage)
-                .map_err(ErrorCode::from)?;
+        }
+        .map_err(ErrorCode::from)?;
         let tokenizer = O200kTokenizer::with_cache_limits(graph.cache_limits())
             .map_err(|error| ErrorCode::from(BrokerError::from(error)))?;
         let scheduler = BrokerScheduler::new(broker.epoch(), queues).map_err(ErrorCode::from)?;
@@ -206,6 +230,11 @@ impl Runtime {
         let listener =
             TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| ErrorCode::Unavailable)?;
         let address = listener.local_addr().map_err(|_| ErrorCode::Unavailable)?;
+        let capabilities: Vec<_> = ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
+            "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
+            "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
+            "source_batches.v1", "storage_diagnostics.v1", "agent_capabilities.v1", "selection_policy.ranked.v1"]
+            .into_iter().chain(std::iter::once("storage.sqlite-rows.v1").filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows))))).collect();
         let hello = json!({
             "protocol": BROKER_PROTOCOL, "core_version": env!("CARGO_PKG_VERSION"),
             "epoch": broker.epoch(), "host": "127.0.0.1", "port": address.port(),
@@ -213,12 +242,9 @@ impl Runtime {
             "max_response_bytes": MAX_AGENT_RESPONSE,
             "host_max_frame_bytes": MAX_HOST_FRAME, "host_max_response_bytes": MAX_HOST_RESPONSE,
             "execution": "single-owner-fair-dispatch", "requires_hol_services": false,
-            "capabilities": ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
-                "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
-                "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
-                "source_batches.v1", "storage_diagnostics.v1", "agent_capabilities.v1", "selection_policy.ranked.v1"],
+            "capabilities": capabilities,
             "transport_limits": transport,
-            "storage": {"mode": if persistence.active() { "sqlite-checkpoint.v1" } else { "memory" },
+            "storage": {"mode": persistence.mode(),
                 "restored": restored},
         });
         let shared = Arc::new(Shared {
@@ -499,9 +525,9 @@ fn execute_host(
     command: HostCommand,
 ) -> Result<Value, BrokerError> {
     match command {
-        HostCommand::Init { .. } | HostCommand::StorageDiagnostics {} => {
-            Err(BrokerError::InvalidInput)
-        }
+        HostCommand::Init { .. }
+        | HostCommand::InitRows { .. }
+        | HostCommand::StorageDiagnostics {} => Err(BrokerError::InvalidInput),
         HostCommand::Grant {
             spec,
             queue: limits,

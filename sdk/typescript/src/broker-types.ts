@@ -21,20 +21,23 @@ export type LocalBrokerAgentQueueLimits = Readonly<Partial<{max_jobs: number; ma
 export type LocalBrokerStorageOptions = Readonly<{
   directory: string; create_directory?: boolean; max_checkpoint_bytes?: number; max_database_bytes?: number; max_journal_records?: number;
 }>;
-export type LocalBrokerStorageStatus = Readonly<{mode: "memory" | "sqlite-checkpoint.v1"; restored: boolean}>;
+export type LocalBrokerStorageStatus = Readonly<{mode: "memory" | "sqlite-checkpoint.v1" | "sqlite-rows.v1"; restored: boolean}>;
 /** Logical payload bytes, not physical disk writes. Durability time includes SQLite sync. */
 export type LocalBrokerStorageDiagnostics = Readonly<{
-  schema: "cigar.storage-diagnostics.v1"; mode: "memory" | "sqlite-checkpoint.v1";
+  schema: "cigar.storage-diagnostics.v1"; mode: "memory" | "sqlite-checkpoint.v1" | "sqlite-rows.v1";
   mutation_and_index_us: number;
   last_commit: Readonly<{checkpoint_capture_us: number; checkpoint_encode_us: number;
     checkpoint_hash_us: number; sqlite_statements_us: number; durable_commit_us: number;
-    checkpoint_bytes: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us: number}> | null;
+    checkpoint_bytes: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us: number}> |
+    Readonly<{row_encode_and_hash_us: number; sqlite_statements_us: number; durable_commit_us: number;
+      application_bytes: number; source_rows_updated: number; receipt_bytes: number; total_commit_path_us: number}> | null;
 }>;
 export type LocalBrokerOptions = Readonly<{
   workerPath?: string; timeoutMs?: number; maxPending?: number;
   graph?: LocalContextLimits; retention?: LocalBrokerLimits; queues?: LocalBrokerQueueLimits;
   transport?: LocalBrokerTransportLimits;
   storage?: LocalBrokerStorageOptions;
+  storageMode?: "sqlite-checkpoint.v1" | "sqlite-rows.v1";
 }>;
 /** Sensitive export for protected IPC. Never log or put in argv/environment. */
 export type LocalBrokerConnectionConfig = Readonly<{

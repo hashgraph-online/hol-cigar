@@ -18,7 +18,7 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Self, cast
+from typing import Any, Literal, Self, cast
 
 from cigar_sdk.broker_types import (
     LocalBrokerAgentLimits,
@@ -200,7 +200,12 @@ class LocalContextBroker(_WorkerChannel):
         queues: LocalBrokerQueueLimits | None = None,
         transport: LocalBrokerTransportLimits | None = None,
         storage: LocalBrokerStorageOptions | None = None,
+        storage_mode: Literal["sqlite-checkpoint.v1", "sqlite-rows.v1"] = "sqlite-checkpoint.v1",
     ) -> None:
+        if storage_mode not in {"sqlite-checkpoint.v1", "sqlite-rows.v1"} or (
+            storage_mode == "sqlite-rows.v1" and storage is None
+        ):
+            raise LocalBrokerError("InvalidInput")
         try:
             super().__init__(worker_path, timeout, ("--broker",))
         except LocalContextError as error:
@@ -208,7 +213,7 @@ class LocalContextBroker(_WorkerChannel):
         try:
             hello = self._call(
                 {
-                    "op": "init",
+                    "op": "init_rows" if storage_mode == "sqlite-rows.v1" else "init",
                     "domain": domain,
                     "graph": graph or {},
                     "retention": retention or {},
@@ -246,9 +251,11 @@ class LocalContextBroker(_WorkerChannel):
                 if (
                     not isinstance(stored, dict)
                     or set(stored) != {"mode", "restored"}
-                    or stored["mode"] != "sqlite-checkpoint.v1"
+                    or stored["mode"] != storage_mode
                     or type(stored["restored"]) is not bool
                 ):
+                    raise LocalBrokerError("IncompatibleWorker", dispatched=None)
+                if storage_mode == "sqlite-rows.v1" and "storage.sqlite-rows.v1" not in features:
                     raise LocalBrokerError("IncompatibleWorker", dispatched=None)
         except BaseException:
             self.close()
