@@ -56,7 +56,7 @@ passing pure tests per runtime. The outside-sandbox matrix uses the same source
 hashes; neither receipt is final artifact/platform/release qualification.
 
 Final source-bound `capability-negotiation-regressions-03` passes 73 Python and
-41 Node tests against each exact native worker, with no skips. Its receipt
+42 Node tests against each exact native worker, with no skips. Its receipt
 SHA256 is `4fcd1bfd8f37c02cfecf483f36fa278506c937c5d7075bf6bbd15d20731139ea`;
 all 273 production, test and emitted-code bindings remain stable, and lint,
 types and diff checks pass. Earlier full matrices01/02 retain stale known-host
