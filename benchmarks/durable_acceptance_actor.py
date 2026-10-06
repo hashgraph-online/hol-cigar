@@ -25,6 +25,10 @@ def error_witness(error: Exception) -> dict[str, Any]:
     return {"outcome": outcome, "error_class": type(error).__name__, "code": known_code, "dispatched": disposition}
 
 
+def maintenance_readers(owner: Any, sdk: Any, documents: list[dict[str, Any]]) -> list[Any]:
+    return [sdk.LocalContextClient(owner.grant({"id": f"maintenance-reader-{index}", "allowed_sources": [document["source"]], "policy_revision": "acceptance-v1"}, limits={"max_proposal_documents": 8}), timeout=120) for index, document in enumerate(documents)]
+
+
 class Capture:
     """Trusted bound protocol child, with a case-terminal observation failure latch.
 
@@ -37,15 +41,27 @@ class Capture:
         self.admitted = admitted
         self.next_applied = 0
         self.failure: str | None = None
+        self.maintenance_stage = 0
+
+    def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path) -> Any:
+        return subprocess.run([self.admitted["snapshot_python"], "-I", "-B", str(Path(__file__).with_name("durable_acceptance_protocol.py")), "--observe"], input=body, stdout=stdout, stderr=stderr, timeout=120, check=False)
 
     def __call__(self, owner: Any, label: str, applied: int, counter: int | None) -> dict[str, Any]:
         if self.failure is not None:
             raise ValueError("ObservationCaseTerminal")
         try:
             restored = label == "restored-closed"
-            if type(applied) is not int or not 0 <= applied <= 38 or label != ("restored-closed" if restored else "seeded" if applied == 0 else f"ack-{applied:02d}") or applied != (38 if restored else self.next_applied) or (restored and self.next_applied != 39):
+            maintenance = self.admitted.get("schedule_profile") == "checkpoint-maintenance-resume.v2" and label in ("maintenance-before", "maintenance-after")
+            if maintenance:
+                if applied != 14 or self.next_applied != 15 or self.maintenance_stage != (0 if label == "maintenance-before" else 1):
+                    raise ValueError("ObservationMaintenanceContinuity")
+            elif type(applied) is not int or not 0 <= applied <= 38 or label != ("restored-closed" if restored else "seeded" if applied == 0 else f"ack-{applied:02d}") or applied != (38 if restored else self.next_applied) or (restored and self.next_applied != 39):
                 raise ValueError("ObservationCaseContinuity")
-            request = {"registered_case": self.admitted["registered_case"], "registered_case_binding": self.admitted["registered_case_binding"], "output": self.admitted["output"], "database": str(Path(self.admitted["output"]) / "store/broker.sqlite3"), "label": label, "applied": applied, "outcome": "ok", "reads_drained": True, "native_application_bytes": counter}
+            if self.admitted.get("schedule_profile") == "checkpoint-maintenance-resume.v2" and applied > 14 and not restored and self.maintenance_stage != 2:
+                raise ValueError("ObservationMaintenanceBridgeMissing")
+            request = {"registered_case": self.admitted["registered_case"], "registered_case_binding": self.admitted["registered_case_binding"], "output": self.admitted["output"], "database": str(Path(self.admitted.get("store_directory", str(Path(self.admitted["output"]) / "store"))) / "broker.sqlite3"), "label": label, "applied": applied, "outcome": "ok", "reads_drained": True, "native_application_bytes": counter}
+            if "execution" in self.admitted:
+                request["execution_registration"] = self.admitted["execution"]["execution_registration"]
             body = encoded(request)
             if len(body) > 16 * 1024:
                 raise ValueError("CompactObservationRequestRequired")
@@ -54,7 +70,7 @@ class Capture:
                 stream.write(body)
             started = time.monotonic_ns()
             with prefix.with_suffix(".stdout").open("xb") as stdout, prefix.with_suffix(".stderr").open("xb") as stderr:
-                result = subprocess.run([self.admitted["snapshot_python"], "-I", "-B", str(Path(__file__).with_name("durable_acceptance_protocol.py")), "--observe"], input=body, stdout=stdout, stderr=stderr, timeout=120, check=False)
+                result = self.run_protocol(body, stdout, stderr, prefix)
             if result.returncode != 0:
                 raise ValueError("SeparateObservationProcessFailed")
             if prefix.with_suffix(".stdout").stat().st_size > 4 * 1024 * 1024 or prefix.with_suffix(".stderr").stat().st_size > 128 * 1024:
@@ -64,7 +80,9 @@ class Capture:
             if observed["snapshot"] != saved or observed["label"] != label:
                 raise ValueError("SeparateObservationRecordFidelity")
             observed["observer_elapsed_ns"] = str(time.monotonic_ns() - started)
-            if not restored:
+            if maintenance:
+                self.maintenance_stage += 1
+            elif not restored:
                 self.next_applied += 1
             return observed
         except Exception as error:
@@ -87,11 +105,11 @@ def seed(owner: Any, value: dict[str, Any], domain: str) -> None:
         raise ValueError("SeedVersionMismatch")
 
 
-def mutate(owner: Any, variant: str, planned: dict[str, Any], raw: dict[str, Any], clock: Callable[[], int] = time.monotonic_ns) -> dict[str, Any]:
+def mutate(owner: Any, variant: str, planned: dict[str, Any], raw: dict[str, Any], clock: Callable[[], int] = time.monotonic_ns, *, revision: Any | None = None) -> dict[str, Any]:
     if variant not in ("reference", "candidate"):
         raise ValueError("ExplicitActorVariantRequired")
     intent = planned["intent"]
-    revision = owner.source_revision(intent["source"])
+    revision = owner.source_revision(intent["source"]) if revision is None else revision
     if revision["version"] != str(intent["before"]):
         raise ValueError("MutationPreconditionMismatch")
     witness = {"index": intent["index"], "phase": intent["phase"], "source": intent["source"], "outcome": "pending", "started_ns": str(clock()), "finished_ns": None, "accounting_eligible": False}
@@ -146,7 +164,9 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
         raise ValueError("FunctionalAcceptanceHooksRequired")
     case, value = admitted["config"], admitted["recipe"]
     domain = case["domain"]
-    options = {"worker_path": case["worker"]["path"], "timeout": 120, "graph": {"max_documents": case["documents"] + 1}, "storage": {"directory": str(Path(admitted["output"]) / "store"), "create_directory": True, "max_journal_records": 3}}
+    options = {"worker_path": case["worker"]["path"], "timeout": 120, "graph": {"max_documents": case["documents"] + 1}, "storage": {"directory": admitted.get("store_directory", str(Path(admitted["output"]) / "store")), "create_directory": True, "max_journal_records": 3}}
+    if "execution" in admitted:
+        options["storage"]["max_database_bytes"] = admitted["execution"]["store_max_database_bytes"]
     if case["variant"] == "candidate":
         options["storage_mode"] = "sqlite-rows.v1"
     raw: dict[str, Any] = {"status": "error", "updates": [], "reads": [], "snapshots": [], "phase_actions": [], "restore": None, "primary_mutation_retry": False, "release_qualified": False, "performance_qualified": False}
@@ -169,16 +189,33 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
                 phase = planned["intent"]["phase"]
                 if index in (2, 14, 26):
                     stage = "phase-" + phase
-                    action = hooks["phase"](phase, owner)
+                    if "execution" in admitted and phase == "maintenance":
+                        from durable_acceptance_controller import python_maintenance
+                        action_record: dict[str, Any] = {}
+                        raw["phase_actions"].append(action_record)
+                        handoff = python_maintenance(owner, sdk, domain, options, value, capture, action_record)
+                        owner = handoff.owner
+                        for client in clients:
+                            client.close()
+                        clients = maintenance_readers(owner, sdk, selected)
+                        action = handoff.action
+                    else:
+                        action = hooks["phase"](phase, owner)
                     if action.get("status") != "verified" or action.get("phase") != phase:
                         raise ValueError("ActualPhaseActionRequired")
-                    raw["phase_actions"].append(action)
+                    if not ("execution" in admitted and phase == "maintenance"):
+                        raw["phase_actions"].append(action)
                 stage = f"mutation-{index}"
+                revision = owner.source_revision(planned["intent"]["source"])
+                if revision["version"] != str(planned["intent"]["before"]):
+                    raise ValueError("MutationPreconditionMismatch")
+                if "execution" in admitted and phase == "pressure":
+                    hooks["phase"]("pressure-check", owner)
                 futures = [] if index < 2 else [pool.submit(read, client, document) for client, document in zip(clients, selected, strict=True)]
                 mutation_failure = None
                 witness = None
                 try:
-                    witness = mutate(owner, case["variant"], planned, raw)
+                    witness = mutate(owner, case["variant"], planned, raw, revision=revision)
                 except Exception as error:
                     mutation_failure = error
                 # Drain every started reader even when transfer/revision observation fails.
@@ -204,6 +241,10 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
                     raise ValueError("MutationWitnessMissing")
                 overlap = sum(int(record["started_ns"]) < int(witness["finished_ns"]) and int(record["finished_ns"]) > int(witness["started_ns"]) for record in drained)
                 witness["read_overlap_count"] = overlap
+                for record in raw["reads"]:
+                    if record["update_index"] == index and record["status"] == "ok":
+                        record["overlaps_primary"] = int(record["started_ns"]) < int(witness["finished_ns"]) and int(record["finished_ns"]) > int(witness["started_ns"])
+                        record["sampling_class"] = "measured-overlap" if record["overlaps_primary"] else "nonoverlap-supplemental"
                 if index >= 2 and overlap == 0:
                     raise ValueError("ActualReadOverlapNotObserved")
                 stage = f"counter-{index}"
@@ -215,6 +256,8 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
                 stage = f"snapshot-{index}"
                 raw["snapshots"].append(capture(owner, f"ack-{index + 1:02d}", index + 1, counter))
                 witness["accounting_eligible"] = True
+                if "execution" in admitted and phase == "pressure":
+                    witness["pressure_after"] = hooks["phase"]("pressure-check", owner)
         stage = "restore"
         old_revision = owner.source_revision(value["target_source"])
         old = owner.grant({"id": "old-reader", "allowed_sources": ["small", "corpus"], "policy_revision": "acceptance-v1"}, limits={"max_proposal_documents": 8})
@@ -260,9 +303,11 @@ def main() -> None:
     if len(payload) > 16 * 1024:
         raise ValueError("ActorInputBound")
     envelope = decode(payload, maximum=16 * 1024)
-    admit(envelope)
-    # No default fake collectors/controllers, no full acceptance execution yet.
-    raise ValueError("FunctionalAcceptanceHooksUnavailable")
+    admitted = admit(envelope)
+    if "execution" not in admitted:
+        raise ValueError("FunctionalAcceptanceHooksUnavailable")
+    from durable_acceptance_controller import run_python_actor
+    sys.stdout.buffer.write(encoded(run_python_actor(admitted)))
 
 
 if __name__ == "__main__":

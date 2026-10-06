@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import ast
 from pathlib import Path
 from typing import Any, cast
 
@@ -23,7 +24,7 @@ MAX_FILE = 128 * 1024 * 1024
 MAX_RUNTIME_FILE = 512 * 1024 * 1024
 MAX_SDK_FILES = 10000
 MAX_SDK_BYTES = 1024 * 1024 * 1024
-SOURCES = (
+SOURCES: tuple[str, ...] = (
     "durable_acceptance.py",
     "durable_acceptance_fixture.py",
     "durable_update_evidence.py",
@@ -35,7 +36,41 @@ SOURCES = (
     "durable_update_snapshot.py",
     "store_state_evidence.py",
     "durable_update_ownership.py",
+    "durable_acceptance_controller.py",
+    "durable_acceptance_resources.py",
+    "durable_acceptance_phases.py",
 )
+
+
+def source_names(initial: tuple[str, ...]) -> tuple[str, ...]:
+    """Freeze all checkout-peer imports, including the unchanged OS observer."""
+    root = Path(__file__).resolve().parent
+    pending, seen = list(initial), set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        path = root / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
+            raise ValueError("BoundedPreparationSourceRequired")
+        seen.add(name)
+        if len(seen) > 128:
+            raise ValueError("PreparationSourceClosureBound")
+        if path.suffix != ".py":
+            continue
+        for node in ast.walk(ast.parse(path.read_bytes())):
+            candidates = []
+            if isinstance(node, ast.Import):
+                candidates = [alias.name.split(".")[0] + ".py" for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                candidates = [node.module.split(".")[0] + ".py"]
+            elif isinstance(node, ast.Constant) and type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs")):
+                candidates = [node.value]
+            pending.extend(candidate for candidate in candidates if (root / candidate).exists())
+    return tuple(sorted(seen))
+
+
+SOURCES = source_names(SOURCES)
 MISSING = (
     "paired-actors",
     "per-ACK-copy-ledger-integration",

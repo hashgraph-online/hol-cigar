@@ -482,27 +482,28 @@ bind the preparation. Registration SHA256
 is a frozen preparation artifact. SDK/runtime bytes are unchanged.
 
 Callable paired actors and per-ACK copy/ledger functions are source-qualified
-below. Execution remains unavailable until their supervised acceptance controller,
-independent native birth/RSS collection, registered actual-pressure control,
-isolated-host admission and exact final-candidate artifact eligibility are
-implemented and qualified. Preparation sets neither release nor performance
-qualification. All ten packages' numerical, physical, platform, 72h/24h endurance,
-held-out, human and final 0.15 artifact gates remain mandatory. The next work is
-functional actor/observer/controller integration, not additional toy cohorts.
+below. The later v2 development controller, resource observer and pressure adapter
+are now implemented and source-qualified, as recorded below. Acceptance execution
+still requires child authentication, independent reduction, qualified isolated-host
+and final-artifact evidence, and actual native matrix qualification. Preparation
+sets neither release nor performance qualification. All ten packages' numerical,
+physical, platform, 72h/24h endurance, held-out, human and final 0.15 artifact gates
+remain mandatory.
 
 The registration writer now shares the verifier's 4 MiB manifest cap. The earlier
 768,654-byte preparation artifact remains preserved.
 
 
-## Paired actor and per-ACK observer functions (execution unavailable)
+## Paired actor and per-ACK observer functions (original source checkpoint)
 
 `durable_acceptance_actor.py` and `.mjs` now implement the SDK calls behind
 `run_case`/`runCase`: two source seeds and three directed/symmetric edge operations,
 38 registered replacements or deltas, four separate restricted readers per
 measured mutation, and fresh recovery with equal-version old-CAS, retargeted grant
-and old-ticket refusals. These are callable functions for a supervised controller;
-the standalone entrypoints and public acceptance profile still refuse execution
-without the missing functional hooks. No acceptance actors ran in this checkpoint.
+and old-ticket refusals. At this original checkpoint these were callable functions for a supervised
+controller, and the standalone entrypoints refused execution without its hooks.
+The v2 development constructor below supplies those hooks. No acceptance actors
+ran in either source checkpoint.
 
 A decoded mutation ACK is recorded immediately, before revision observation,
 native counters, read drain or copies. Later observer failure keeps that ACK
@@ -524,7 +525,7 @@ and identities, complete DB identities, hashes, lengths and retention counters.
 A case-level failure latch forbids subsequent observations. Per-pair Ledger
 instances do not by themselves claim a persistent whole-case ledger.
 
-The registered schedule expects seeded sequence 6, consecutive updates 7–44 and
+The original.v1 schedule expects seeded sequence 6, consecutive updates 7–44 and
 nonprimary Resume 45, with journal limit 3. Setup is excluded from primary byte
 accounting; warmups are accounted but not performance samples. These counters are
 schedule expectations for the future acceptance execution, not measurements from
@@ -554,8 +555,107 @@ Independent saved-copy integration
 validates eight immutable historical native03 seeded/metadata snapshots across
 schema 1/3, sequences 6/7 and anchors 3/4. These are zero new native samples.
 
-The actual pressure adapter, independent native OS birth/RSS collector, supervised
-controller, isolated host and exact final-artifact admission remain missing.
+The later v2 source checkpoint below implements the pressure adapter, native
+OS birth/RSS integration and supervised development controller. Their actual
+native qualification, child acceptance authentication, independent reduction and
+qualified isolated-host/final-artifact admission remain pending.
 All ten packages' numerical, physical, platform, full 72h/24h endurance, held-out,
 human and final 0.15 gates stay mandatory. No 2× latency, 80% write reduction,
 acceptance performance or release qualification follows from this source work.
+
+
+## Development controller and resource phases (source-qualified)
+
+`durable_acceptance_controller.py`, `durable_acceptance_resources.py` and
+`durable_acceptance_phases.py` wire the paired actors to bounded owned process
+observation and real phase actions. The unchanged guardian, snapshot helper,
+SDK-free decoder and public Ledger remain the ownership and copied-state
+primitives. Default, graph and tiny-trace producers, signed 0.14 SDKs and installed
+SDK 315617/native bytes remain unchanged. This is functional source qualification,
+not a run of the 256-case native acceptance matrix.
+
+The new schedule is `checkpoint-maintenance-resume.v2`: seeded sequence 6,
+updates 7–20, nonprimary maintenance Resume 21, remaining updates 22–45 and final
+Resume 46. It retains 42 copies per case: the seed, 38 acknowledged updates,
+before/after maintenance and the final closed worker state. Original.v1 recipes
+and historical evidence retain their original sequence schedule. Maintenance
+actually drains and closes the owner, loads its checkpoint through public SDK
+reopen, records durable Resume and restores fresh grants/readers. Both bridge
+copies are validated through full state and public Ledger accounting. This is
+checkpoint maintenance, not backup or compaction; compaction remains unsupported.
+Private owner handles and grants never enter JSON. Known close/reopen outcomes
+survive later authority, observer or cleanup failures without mutation retries.
+
+Resource observation reuses the existing precise Linux /proc and Darwin libproc
+birth/RSS primitive, joined to the exact original spawn handle and bound native
+executable. Initial, maintenance and final owners are distinct identities; host
+actor, monitor and protocol helpers have separate scopes. Birth reuse, sample
+gaps and errors latch failure. Actual RSS samples, simultaneous totals and
+monotonic chronology are retained. The final join checks guardian actor identity,
+actual actor/monitor terminal outcomes and the bound sample journal; PID equality
+alone does not establish birth or complete cleanup.
+
+The pressure adapter requires an operator-owned dedicated mounted volume with
+bound marker/device, capacity thresholds, safety reserve and registered remaining
+DB/journal growth. It writes nonsparse chunks, fsyncs and checks allocated blocks
+and statvfs throughout the 12 pressure-phase writes. A separately admitted artifact
+volume reserves space for all retained copies across 256 fresh cases. It never
+fills the general host filesystem or mounts/deletes operator filesystems. Allocation
+work preserves independent observer cadence; a long fsync invalidates an excessive
+sample gap. Allocated bytes are not physical write-byte measurements.
+
+Each measured mutation checks CAS before releasing four real restricted reads.
+Primary compile timing ends at the SDK return. All started results, including
+nonoverlapping observations, remain retained; no padding manufactures overlap.
+The development summary requires at least 32 successful overlapping reads per
+phase and fails any started read error. Independent cohort reduction is still
+required, so a completed development summary is not an acceptance pass.
+
+The separate constructor can prepare a versioned execution registration:
+
+```sh
+python -I -B benchmarks/durable_acceptance_controller.py --prepare-execution /absolute/specification.json /absolute/new-registration
+```
+
+`--execute-development` accepts only the complete registered source/runtime,
+private environment, dedicated volume and finite lease contract. It is not ready
+for this loaded host. External host boot/expiry/isolation and artifact provenance
+must be independently reviewable; booleans, hashes or version strings do not
+provide authentication. Acceptance execution explicitly refuses pending a trusted
+child authentication interface, even when a parent callback exists. Development
+execution is descriptive only and its result still requires independent reduction.
+Currently callers must inspect the saved result status: CLI failure-to-nonzero
+mapping is a recorded follow-up, not part of this qualified source body.
+
+Source01 remains unexecuted after a Node synthetic fixture lacked its declared
+store directory. Source02 ran 25 methods: 23 passed, one failed and one errored,
+with zero skips. Its overall false receipt is preserved. Two fixture corrections
+then passed their two affected methods in source03, carrying the other 23 passes
+without replay. Source03 lint passed but six typing diagnostics kept it overall
+false. Only type-equivalent annotations/casts changed before source04 passed
+scoped E4/E7/E9/F lint, strict typing of six files and Node syntax, with zero units.
+Thus 25 distinct methods are qualified: 24 focused resource/phase contracts plus
+one affected preparation method. No repeated preparation, allocation or child run
+was used to inflate that count.
+
+The checks include strict fake paired maintenance success/failure paths, sequence
+handoff 20→21→22/final 46, failure latching and bounded control publication. Actual
+unit activity was one self-owned benign Python child and two 16 KiB synthetic
+allocations, not installed SDK workers or acceptance pressure. The child witness
+records PID 65203, OS birth
+`ac2c8a8d86e6a010308ec0e9071084cb02b6a364a803aa5f63a6b1ff5e8cef31`,
+RSS 278,528 bytes and terminal −15 from the original handle. Three Node contract
+invocations exercise actual functions against synthetic backends.
+
+Source04 result `4161ca3da26328c0186d04dc42277bd06cfafa505554afca29c461b1004f9c18`
+and independent root raw audit
+`1cbe28feb2516766331bc341770330689d55a3609deea6f4ce1a5166940184f8`
+bind 1,970 stable inputs and three actual terminal command/log records. Source02
+result `2a73c62a07698810fe84563a623e7ab986de15d00bb5517338140516b3906782`
+and source03 result `03b7defd770adfc9ef0008f40b7cdc30148472d274671af5d06323ace75d1958`
+remain false. Root's two read-only source02 audit corrections are also retained.
+
+Child authentication, independent cohort reduction, qualified isolated/final
+artifacts and the real native matrix remain pending. No 2× ACK benefit, 80% BLOB
+reduction, accepted RSS/physical pressure, platform or endurance result follows
+from these fixtures. All ten full release gates remain mandatory.

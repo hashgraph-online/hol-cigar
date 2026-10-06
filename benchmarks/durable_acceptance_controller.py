@@ -1,0 +1,706 @@
+"""Registered paired execution; publication/isolation authentication is external.
+
+Development execution is descriptive and never acceptance-qualified. Acceptance
+requires an independently supplied admission verifier, unavailable at this CLI.
+No registration boolean, version string, or inventory hash authenticates a host.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import platform
+import sys
+import time
+import subprocess
+import importlib
+import ast
+from types import SimpleNamespace
+from typing import Any, Callable, cast
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from durable_acceptance import MAX_RUNTIME_FILE, binding, canonical, decode, inventory, strict_binding, strict_record, verify_registration, write
+from durable_acceptance_fixture import encoded
+from durable_acceptance_phases import SCHEDULE
+from durable_acceptance_resources import integer
+from durable_update_ownership import control_encoded, read_control, run_actor, validate_birth
+
+SCHEMA = "cigar.acceptance-execution-registration.v2"
+SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")
+
+
+def execution_environment(value: dict[str, Any], artifact_root: Path, *, actual: bool) -> None:
+    """Require a preregistered clean inherited environment, without reading credentials."""
+    strict_record(value, {"HOME", "TMPDIR", "PATH", "PYTHONDONTWRITEBYTECODE", "LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONCOERCECLOCALE", "PYTHONUTF8"}, "ClosedExecutionEnvironmentRequired")
+    if any(type(item) is not str or not item or len(item) > 4096 or "\x00" in item for item in value.values()):
+        raise ValueError("BoundedExecutionEnvironmentRequired")
+    if value["PYTHONDONTWRITEBYTECODE"] != "1" or value["PYTHONHASHSEED"] != "0" or value["LANG"] != "C" or value["LC_ALL"] != "C" or value["PYTHONCOERCECLOCALE"] != "0" or value["PYTHONUTF8"] != "1":
+        raise ValueError("RegisteredDeterministicEnvironmentRequired")
+    for key in ("HOME", "TMPDIR"):
+        selected = canonical(Path(value[key]), directory=True)
+        if not selected.is_relative_to(artifact_root) or selected == artifact_root:
+            raise ValueError("PrivateExecutionEnvironmentDirectoryRequired")
+    if actual and dict(os.environ) != value:
+        raise ValueError("InheritedExecutionEnvironmentMismatch")
+
+
+def runtime_sources() -> list[Path]:
+    from durable_acceptance import SOURCES as acceptance_sources
+    root = Path(__file__).resolve().parent
+    pending = [root / name for name in (*acceptance_sources, *SOURCES)]
+    seen: set[Path] = set()
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        canonical(path)
+        seen.add(path)
+        if len(seen) > 128:
+            raise ValueError("ExecutionSourceClosureBound")
+        if path.suffix != ".py":
+            continue
+        tree = ast.parse(path.read_bytes())
+        names: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names.update(alias.name.split(".")[0] + ".py" for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.add(node.module.split(".")[0] + ".py")
+            elif isinstance(node, ast.Constant) and type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs")):
+                names.add(node.value)
+        pending.extend(root / name for name in names if (root / name).exists())
+    return sorted(seen)
+
+
+def lease_evidence(manifest: dict[str, Any], authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> bool:
+    host = bound_json(manifest["host_evidence"], 64 * 1024)
+    strict_record(host, {"schema", "platform", "machine", "boot_identity", "start_monotonic_ns", "expiry_monotonic_ns", "isolation_evidence"}, "ClosedHostObservationRequired")
+    if host["schema"] != "cigar.isolated-host-observation.v1" or host["platform"] != sys.platform or host["machine"] != platform.machine() or host["boot_identity"] != boot_identity():
+        raise ValueError("RegisteredHostEpochMismatch")
+    if not all(integer(host[key], 1, 2**63 - 1) for key in ("start_monotonic_ns", "expiry_monotonic_ns")) or not host["start_monotonic_ns"] <= time.monotonic_ns() < host["expiry_monotonic_ns"]:
+        raise ValueError("HostObservationExpired")
+    bound_json(host["isolation_evidence"], 64 * 1024)
+    artifacts = bound_json(manifest["artifact_evidence"], 64 * 1024)
+    strict_record(artifacts, {"schema", "platform", "worker_bindings", "sdk_inventory_sha256", "start_monotonic_ns", "expiry_monotonic_ns", "publisher_evidence"}, "ClosedArtifactLeaseRequired")
+    if artifacts["schema"] != "cigar.artifact-admission-lease.v1" or artifacts["platform"] != sys.platform or not all(integer(artifacts[key], 1, 2**63 - 1) for key in ("start_monotonic_ns", "expiry_monotonic_ns")) or not artifacts["start_monotonic_ns"] <= time.monotonic_ns() < artifacts["expiry_monotonic_ns"]:
+        raise ValueError("ArtifactAdmissionLeaseExpired")
+    if encoded(artifacts["worker_bindings"]) != encoded({variant: item["worker"] for variant, item in manifest["inventory"]["variants"].items()}) or artifacts["sdk_inventory_sha256"] != hashlib.sha256(encoded(manifest["inventory"])).hexdigest():
+        raise ValueError("ArtifactAdmissionIdentityMismatch")
+    bound_json(artifacts["publisher_evidence"], 64 * 1024)
+    authenticated = authentication is not None and authentication(host, artifacts) is True
+    if manifest["mode"] == "acceptance" and not authenticated:
+        raise ValueError("AcceptanceAuthenticationUnavailable")
+    return authenticated
+
+
+def bound_json(record: dict[str, Any], maximum: int) -> dict[str, Any]:
+    strict_binding(record)
+    path = canonical(Path(record["path"]))
+    if record["bytes"] > maximum or binding(path) != record:
+        raise ValueError("ExecutionEvidenceBindingMismatch")
+    value: dict[str, Any] = decode(path.read_bytes(), maximum=maximum)
+    return value
+
+
+def prepare_execution(specification_path: Path, output: Path) -> dict[str, Any]:
+    """Emit a finite v2 execution plan; this does not launch or authenticate it."""
+    spec = decode(canonical(specification_path).read_bytes(), maximum=1024 * 1024)
+    strict_record(spec, {"mode", "prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment"}, "ClosedExecutionSpecificationRequired")
+    prepared = bound_json(spec["prepared"], 4 * 1024 * 1024)
+    if encoded(verify_registration(Path(spec["prepared"]["path"]).parent)) != encoded(prepared):
+        raise ValueError("PreparedRegistrationChanged")
+    if output.exists() or output.is_symlink() or not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
+        raise ValueError("FreshExecutionRegistrationRequired")
+    observed = inventory(bound_json(spec["bindings"], 1024 * 1024))
+    if encoded(observed) != encoded(prepared["sdk_runtime_inventory"]):
+        raise ValueError("ExecutionSdkMembershipChanged")
+    protected = [Path(__file__).resolve().parents[1], Path(spec["prepared"]["path"]).parent]
+    protected.extend(Path(item[runtime]["root"]) for item in observed["variants"].values() for runtime in ("python", "node"))
+    if any(output.is_relative_to(item) for item in protected):
+        raise ValueError("ExecutionRegistrationInsideProtectedInputs")
+    artifact_root = Path(spec["artifact_volume"]["root"])
+    execution_environment(spec["environment"], canonical(artifact_root, directory=True), actual=False)
+    store_root = Path(spec["pressure"]["specification"]["root"])
+    cases = [{"prepared_config": item["config"], "output": str(artifact_root / f"case-{index:03d}"), "store_directory": str(store_root / f"case-{index:03d}"), "pressure_output": str(store_root / f"pressure-{index:03d}")} for index, item in enumerate(prepared["cases"])]
+    manifest = {"schema": SCHEMA, **spec, "schedule_profile": SCHEDULE, "inventory": observed, "sources": [binding(path) for path in runtime_sources()], "cases": cases, "actor_timeout_seconds": 300, "guardian_timeout_seconds": 310}
+    body = encoded(manifest)
+    if len(body) > 4 * 1024 * 1024:
+        raise ValueError("ExecutionRegistrationBound")
+    # This directory and immutable manifest are the only preparation effects.
+    output.mkdir(mode=0o700)
+    write(output / "registration.json", manifest, maximum=4 * 1024 * 1024)
+    return manifest
+
+
+def boot_identity() -> str:
+    if sys.platform == "linux":
+        return hashlib.sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest()
+    if sys.platform == "darwin":
+        # OS birth observations are libproc; this is only a host epoch bound.
+        import ctypes
+        library = ctypes.CDLL(None, use_errno=True)
+        class Timeval(ctypes.Structure):
+            _fields_ = [("seconds", ctypes.c_long), ("microseconds", ctypes.c_int)]
+        value = Timeval()
+        length = ctypes.c_size_t(ctypes.sizeof(value))
+        library.sysctlbyname.argtypes = [ctypes.c_char_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t), ctypes.c_void_p, ctypes.c_size_t]
+        library.sysctlbyname.restype = ctypes.c_int
+        if library.sysctlbyname(b"kern.boottime", ctypes.byref(value), ctypes.byref(length), None, 0) != 0 or length.value != ctypes.sizeof(value):
+            raise ValueError("HostBootIdentityUnavailable")
+        return hashlib.sha256(encoded(["darwin", value.seconds, value.microseconds])).hexdigest()
+    raise ValueError("ExecutionPlatformUnsupported")
+
+
+def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> Path:
+    # Admission only, no allocation, file creation, mount operation, or process launch.
+    strict_record(specification, {"root", "device", "marker", "capacity_min_bytes", "capacity_max_bytes", "reserve_bytes", "retained_growth_bytes"}, "ClosedArtifactVolumeRequired")
+    root = canonical(Path(specification["root"]), directory=True)
+    if root == Path("/") or not root.is_mount() or root.stat().st_dev == root.parent.stat().st_dev or any(root.is_relative_to(item) or item.is_relative_to(root) for item in protected):
+        raise ValueError("DedicatedExecutionVolumeRequired")
+    if not integer(specification["device"], 0, 2**64 - 1) or root.stat().st_dev != specification["device"]:
+        raise ValueError("ExecutionVolumeDeviceMismatch")
+    marker = bound_json(specification["marker"], 4096)
+    if Path(specification["marker"]["path"]).parent != root:
+        raise ValueError("ExecutionMarkerOutsideVolume")
+    strict_record(marker, {"schema", "exclusive", "purpose"}, "ClosedVolumeMarkerRequired")
+    if marker != {"schema": "cigar.owned-pressure-volume.v1", "exclusive": True, "purpose": "durable-acceptance"} or marker["exclusive"] is not True:
+        raise ValueError("ExecutionVolumeOwnershipRequired")
+    for key in ("capacity_min_bytes", "capacity_max_bytes", "reserve_bytes", "retained_growth_bytes"):
+        if not integer(specification[key], 1, 2**63 - 1):
+            raise ValueError("PlainExecutionVolumeBoundsRequired")
+    data = os.statvfs(root)
+    capacity, available = data.f_blocks * data.f_frsize, data.f_bavail * data.f_frsize
+    if not specification["capacity_min_bytes"] <= capacity <= specification["capacity_max_bytes"] or available < specification["reserve_bytes"] + specification["retained_growth_bytes"]:
+        raise ValueError("ExecutionVolumeCapacityOrReserve")
+    return root
+
+
+def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None, fresh_paths: bool = True) -> dict[str, Any]:
+    manifest = decode(canonical(path).read_bytes(), maximum=4 * 1024 * 1024)
+    strict_record(manifest, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence",
+                             "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"}, "ClosedExecutionRegistrationRequired")
+    if manifest["schema"] != SCHEMA or manifest["mode"] not in ("development", "acceptance") or manifest["schedule_profile"] != SCHEDULE:
+        raise ValueError("VersionedExecutionProfileRequired")
+    if manifest["actor_timeout_seconds"] != 300 or type(manifest["actor_timeout_seconds"]) is not int or manifest["guardian_timeout_seconds"] != 310 or type(manifest["guardian_timeout_seconds"]) is not int:
+        raise ValueError("RegisteredGuardianBoundsRequired")
+    prepared = bound_json(manifest["prepared"], 4 * 1024 * 1024)
+    if encoded(verify_registration(Path(manifest["prepared"]["path"]).parent)) != encoded(prepared):
+        raise ValueError("PreparedRegistrationChanged")
+    selected = bound_json(manifest["bindings"], 1024 * 1024)
+    if encoded(inventory(selected)) != encoded(manifest["inventory"]) or encoded(prepared["sdk_runtime_inventory"]) != encoded(manifest["inventory"]):
+        raise ValueError("ExecutionSdkMembershipChanged")
+    if type(manifest["sources"]) is not list or not 3 <= len(manifest["sources"]) <= 128:
+        raise ValueError("BoundedExecutionSourcesRequired")
+    names = set()
+    for record in manifest["sources"]:
+        strict_binding(record)
+        if binding(Path(record["path"])) != record or Path(record["path"]).name in names:
+            raise ValueError("ExecutionSourceChanged")
+        names.add(Path(record["path"]).name)
+    if [item["path"] for item in manifest["sources"]] != [str(item) for item in runtime_sources()]:
+        raise ValueError("ExecutionSourceClosureMissing")
+    authenticated = lease_evidence(manifest, authentication)
+    protected = [Path(__file__).resolve().parents[1], Path(manifest["prepared"]["path"]).parent]
+    protected.extend(Path(item[runtime]["root"]) for item in manifest["inventory"]["variants"].values() for runtime in ("python", "node"))
+    protected.extend(Path(item["worker"]["path"]) for item in manifest["inventory"]["variants"].values())
+    artifact_root = validate_volume(manifest["artifact_volume"], protected=protected)
+    execution_environment(manifest["environment"], artifact_root, actual=True)
+    pressure = manifest["pressure"]
+    strict_record(pressure, {"specification", "volume_evidence"}, "ClosedPressureRegistrationRequired")
+    evidence = bound_json(pressure["volume_evidence"], 64 * 1024)
+    # Evidence remains externally reviewable, not authenticated by its hash.
+    if evidence.get("schema") != "cigar.dedicated-volume-observation.v1":
+        raise ValueError("DedicatedVolumeObservationRequired")
+    from durable_acceptance_phases import PressureVolume
+    spec = pressure["specification"]
+    volume = PressureVolume(spec, Path(spec["root"]) / "admission-only-never-created")
+    if volume.root.stat().st_dev == artifact_root.stat().st_dev or any(volume.root.is_relative_to(item) or item.is_relative_to(volume.root) for item in protected):
+        raise ValueError("IndependentArtifactAndPressureVolumesRequired")
+    if not integer(manifest["store_max_database_bytes"], 4096, 1024**3):
+        raise ValueError("BoundedLiveDatabaseRequired")
+    if spec["remaining_growth_bytes"] < 256 * manifest["store_max_database_bytes"] * 3 or manifest["artifact_volume"]["retained_growth_bytes"] < 256 * 42 * manifest["store_max_database_bytes"]:
+        raise ValueError("RegisteredRetainedEvidenceGrowthRequired")
+    observer = manifest["observer"]
+    strict_record(observer, {"interval_ns", "max_gap_ns", "max_records", "max_bytes"}, "ClosedObserverRegistrationRequired")
+    if not integer(observer["interval_ns"], 1_000_000, 1_000_000_000) or not integer(observer["max_gap_ns"], observer["interval_ns"], 5_000_000_000) or not integer(observer["max_records"], 1, 100000) or not integer(observer["max_bytes"], 1024, 32 * 1024 * 1024):
+        raise ValueError("BoundedObserverRegistrationRequired")
+    allocation_samples = (spec["allocation_bytes"] + spec["chunk_bytes"] - 1) // spec["chunk_bytes"]
+    cadence_samples = (310_000_000_000 + observer["interval_ns"] - 1) // observer["interval_ns"]
+    if observer["max_records"] < cadence_samples + allocation_samples + 1024 or spec["max_samples"] < cadence_samples + allocation_samples + 128:
+        raise ValueError("RegisteredObservationBudgetTooSmall")
+    if type(manifest["cases"]) is not list or len(manifest["cases"]) != 256:
+        raise ValueError("CompleteExecutionCaseMatrixRequired")
+    for index, (case, original) in enumerate(zip(manifest["cases"], prepared["cases"], strict=True)):
+        strict_record(case, {"prepared_config", "output", "store_directory", "pressure_output"}, "ClosedExecutionCaseRequired")
+        strict_binding(case["prepared_config"])
+        if encoded(case["prepared_config"]) != encoded(original["config"]):
+            raise ValueError("ExecutionCaseOrderMismatch")
+        for key, parent in (("output", artifact_root), ("store_directory", volume.root), ("pressure_output", volume.root)):
+            expected = parent / (f"case-{index:03d}" if key != "pressure_output" else f"pressure-{index:03d}")
+            if type(case[key]) is not str or Path(case[key]) != expected or expected.is_symlink() or (fresh_paths and expected.exists()):
+                raise ValueError("FreshFiniteExecutionPathsRequired")
+    return {**manifest, "authentication_verified": authenticated, "acceptance_eligible": manifest["mode"] == "acceptance" and authenticated}
+
+
+def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
+    # Protocol children must not require every *other* already-created case path fresh.
+    manifest = admit_execution(path, fresh_paths=False)
+    candidates = [item for item in manifest["cases"] if encoded(item["prepared_config"]) == encoded(case_binding)]
+    if len(candidates) != 1 or manifest["schema"] != SCHEMA or manifest["schedule_profile"] != SCHEDULE:
+        raise ValueError("RegisteredExecutionCaseRequired")
+    config = bound_json(case_binding, 16 * 1024)
+    selected = manifest["inventory"]["variants"][config["variant"]]
+    return {**candidates[0], "schedule_profile": SCHEDULE, "execution_registration": binding(path), "observer": manifest["observer"], "pressure": manifest["pressure"], "store_max_database_bytes": manifest["store_max_database_bytes"],
+            "runtime_bindings": {runtime: manifest["inventory"]["runtimes"][runtime]["resolved"] for runtime in ("python", "node")},
+            "sdk_roots": {runtime: selected[runtime]["root"] for runtime in ("python", "node")}}
+
+
+def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> dict[str, Any]:
+    manifest = admit_execution(path, authentication=authentication)
+    if manifest["mode"] == "acceptance":
+        # Parent callbacks cannot authenticate independent child processes.
+        raise ValueError("AcceptanceChildAuthenticationUnavailable")
+    if output != Path(manifest["artifact_volume"]["root"]) / "controller-receipts" or output.exists() or output.is_symlink() or not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
+        raise ValueError("FreshControllerOutputRequired")
+    output.mkdir(mode=0o700)
+    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v2", "cases": [], "status": "error", "release_qualified": False,
+                           "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
+    primary = None
+    try:
+        for case in manifest["cases"]:
+            lease_evidence(manifest, authentication)
+            protected = [Path(__file__).resolve().parents[1], Path(manifest["prepared"]["path"]).parent]
+            protected.extend(Path(item[runtime]["root"]) for item in manifest["inventory"]["variants"].values() for runtime in ("python", "node"))
+            validate_volume(manifest["artifact_volume"], protected=protected)
+            from durable_acceptance_phases import PressureVolume
+            PressureVolume(manifest["pressure"]["specification"], Path(case["pressure_output"]))
+            # Membership and source identities are freshly recomputed, not cached lists.
+            if encoded(inventory(bound_json(manifest["bindings"], 1024 * 1024))) != encoded(manifest["inventory"]):
+                raise ValueError("ExecutionInputMembershipDrift")
+            for record in manifest["sources"]:
+                if binding(Path(record["path"])) != record:
+                    raise ValueError("ExecutionSourceDrift")
+            config = bound_json(case["prepared_config"], 16 * 1024)
+            runtime = config["runtime"]
+            directory = Path(case["output"])
+            directory.mkdir(mode=0o700)
+            source_name = "durable_acceptance_actor.py" if runtime == "python" else "durable_acceptance_actor.mjs"
+            source = next(item for item in manifest["sources"] if Path(item["path"]).name == source_name)
+            protocol = next(item for item in manifest["sources"] if Path(item["path"]).name == "durable_acceptance_protocol.py")
+            argv = [manifest["inventory"]["runtimes"][runtime]["resolved"]["path"]]
+            if runtime == "python":
+                argv += ["-I", "-B"]
+            argv.append(source["path"])
+            if runtime == "node":
+                bootstrap = manifest["inventory"]["runtimes"]["python"]["resolved"]
+                argv += ["--snapshot-bootstrap", bootstrap["path"], bootstrap["sha256"], str(bootstrap["bytes"])]
+            envelope = {"schema": "cigar.acceptance-actor-envelope.v2", "registered_case": case["prepared_config"]["path"], "registered_case_binding": case["prepared_config"], "output": case["output"],
+                        "snapshot_python": manifest["inventory"]["runtimes"]["python"]["resolved"]["path"], "protocol_sha256": protocol["sha256"], "execution_registration": binding(path)}
+            row: dict[str, Any] = {"case": case["prepared_config"], "status": "pending"}
+            raw["cases"].append(row)
+            owned = run_actor(argv, encoded(envelope), directory, timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024)
+            row.update(status="terminal", ownership=binding(directory / "actor-ownership.json"), cleanup_complete=owned["cleanup_complete"], actor_returncode=owned["actor_returncode"])
+            if not owned["cleanup_complete"] or not owned["complete"]:
+                raise ValueError("ActorOrCleanupFailure")
+            actor = decode((directory / "raw.json").read_bytes(), maximum=4 * 1024 * 1024)
+            row["actor"] = binding(directory / "raw.json")
+            row["resources"] = join_resource_terminals(directory, actor, owned, manifest["inventory"]["runtimes"][runtime]["resolved"])
+            row["summary"] = execution_summary(actor)
+            if actor["status"] != "ok":
+                raise ValueError("ActorEvidenceFailure")
+        raw["status"] = "requires-independent-reduction"
+        raw["development_execution_completed"] = True
+    except Exception as error:
+        primary = type(error).__name__
+        raw["primary_error_class"] = primary
+    finally:
+        try:
+            stable = encoded(inventory(bound_json(manifest["bindings"], 1024 * 1024))) == encoded(manifest["inventory"]) and all(binding(Path(item["path"])) == item for item in manifest["sources"])
+            raw["inputs_stable"] = stable
+            if not stable:
+                raw.update(status="error", acceptance_eligible=False)
+        except Exception as error:
+            raw.update(status="error", acceptance_eligible=False, inputs_stable=False, finalizer_error_class=type(error).__name__)
+        write(output / "result.json", raw, maximum=4 * 1024 * 1024)
+    return raw
+
+
+def execution_summary(actor: dict[str, Any]) -> dict[str, Any]:
+    updates, reads, snapshots = actor.get("updates"), actor.get("reads"), actor.get("snapshots")
+    if type(updates) is not list or len(updates) != 38 or type(reads) is not list or len(reads) != 144 or type(snapshots) is not list or len(snapshots) != 40:
+        raise ValueError("CompleteActorWitnessCountsRequired")
+    admitted_updates: dict[int, dict[str, Any]] = {}
+    for index, item in enumerate(updates):
+        if type(item) is not dict or type(item.get("index")) is not int or item["index"] != index or item.get("outcome") != "ok":
+            raise ValueError("CompleteKnownAcknowledgmentsRequired")
+        admitted_updates[index] = item
+    overlapping = {"steady": 0, "maintenance": 0, "pressure": 0}
+    supplemental = 0
+    counts = {index: 0 for index in range(2, 38)}
+    for item in reads:
+        if type(item) is not dict or type(item.get("update_index")) is not int or item["update_index"] not in counts or item.get("status") != "ok":
+            raise ValueError("EveryStartedReaderMustSucceed")
+        index = item["update_index"]
+        counts[index] += 1
+        update = admitted_updates[index]
+        timestamps = [item.get("started_ns"), item.get("finished_ns"), update.get("started_ns"), update.get("finished_ns")]
+        if any(type(stamp) is not str or not stamp.isdecimal() for stamp in timestamps):
+            raise ValueError("ActualReadWriteChronologyRequired")
+        read_start, read_end, write_start, write_end = (int(cast(str, stamp)) for stamp in timestamps)
+        if read_end < read_start or write_end < write_start:
+            raise ValueError("ActualReadWriteChronologyRequired")
+        overlaps = read_start < write_end and read_end > write_start
+        if type(item.get("overlaps_primary")) is not bool or item["overlaps_primary"] is not overlaps or item.get("sampling_class") != ("measured-overlap" if overlaps else "nonoverlap-supplemental"):
+            raise ValueError("ReadInclusionWitnessMismatch")
+        phase = "steady" if index < 14 else "maintenance" if index < 26 else "pressure"
+        if update.get("phase") != phase:
+            raise ValueError("RegisteredReadWritePhaseMismatch")
+        if overlaps:
+            overlapping[phase] += 1
+        else:
+            supplemental += 1
+    if any(count != 4 for count in counts.values()) or any(count < 32 for count in overlapping.values()):
+        raise ValueError("PhaseOverlappingReadMinimumRequired")
+    return {"status": actor["status"], "updates": 38, "started_reads": 144, "overlapping_reads": overlapping,
+            "nonoverlap_supplemental_reads": supplemental, "snapshots_in_raw": 40,
+            "retained_copy_count": 42, "reducer_rows_available": False}
+
+
+def join_resource_terminals(directory: Path, actor: dict[str, Any], owned: dict[str, Any], executable: dict[str, Any]) -> dict[str, Any]:
+    """Join live OS observations to retained original-handle terminal evidence."""
+    resources = actor.get("resources")
+    if type(resources) is not dict or resources.get("observations_complete") is not True:
+        raise ValueError("ResourceObservationsIncomplete")
+    ready = resources.get("ready")
+    if type(ready) is not dict or type(ready.get("actor")) is not dict or type(ready.get("monitor")) is not dict:
+        raise ValueError("ResourceBirthRecordsRequired")
+    identity, monitor = ready["actor"], ready["monitor"]
+    command = owned.get("command")
+    if type(command) is not list or not all(type(item) is str for item in command) or type(owned.get("supervisor_pid")) is not int:
+        raise ValueError("GuardianCommandIdentityRequired")
+    command_digest = hashlib.sha256(control_encoded({"command": command})).hexdigest()
+    guardian_path = directory / "guardian-birth.json"
+    guardian = validate_birth(read_control(guardian_path), owned["supervisor_pid"], command_digest)
+    if guardian["actor_pid"] != owned.get("actor_pid"):
+        raise ValueError("GuardianActorIdentityMismatch")
+    if type(identity.get("pid")) is not int or identity["pid"] != owned.get("actor_pid") or not isinstance(identity.get("birth_id"), str) or not identity["birth_id"]:
+        raise ValueError("GuardianActorObservationMismatch")
+    if encoded(identity.get("executable")) != encoded(executable):
+        raise ValueError("ActorExecutableObservationMismatch")
+    start, finish = identity.get("observation_started_ns"), identity.get("observation_finished_ns")
+    if type(start) is not str or type(finish) is not str or not start.isdecimal() or not finish.isdecimal() or int(start) > int(finish):
+        raise ValueError("ActorObservationChronologyRequired")
+    terminal = resources.get("monitor_terminal")
+    if type(terminal) is not dict or type(terminal.get("pid")) is not int or terminal["pid"] != monitor.get("pid"):
+        raise ValueError("OriginalMonitorTerminalMismatch")
+    if "returncode" in terminal:
+        successful = type(terminal["returncode"]) is int and terminal["returncode"] == 0
+    else:
+        successful = type(terminal.get("code")) is int and terminal["code"] == 0 and terminal.get("signal") is None
+    if not successful or owned.get("cleanup_complete") is not True or type(owned.get("actor_returncode")) is not int or owned["actor_returncode"] != 0:
+        raise ValueError("ResourceTerminalProofIncomplete")
+    monitor_path = directory / "resources" / "monitor-result.json"
+    result = decode(monitor_path.read_bytes(), maximum=16 * 1024)
+    if result.get("complete") is not True or result.get("failure") is not None or result.get("primary_error_class") is not None:
+        raise ValueError("ResourceMonitorEvidenceFailure")
+    journal_path = directory / "resources" / "samples.jsonl"
+    if journal_path.stat().st_size > 32 * 1024 * 1024:
+        raise ValueError("ResourceJournalBound")
+    journal_binding = binding(journal_path)
+    if journal_binding["sha256"] != result.get("journal_sha256"):
+        raise ValueError("ResourceJournalDigestMismatch")
+    starts: dict[str, dict[str, Any]] = {}
+    previous = -1
+    for index, line in enumerate(journal_path.read_bytes().splitlines()):
+        record = decode(line, maximum=16 * 1024)
+        if type(record.get("sequence")) is not int or record["sequence"] != index:
+            raise ValueError("ResourceJournalSequenceMismatch")
+        stamp = record.get("monotonic_ns")
+        if type(stamp) is not str or not stamp.isdecimal() or int(stamp) < previous:
+            raise ValueError("ResourceJournalChronologyMismatch")
+        previous = int(stamp)
+        if record.get("kind") == "start" and record.get("role") in ("actor", "resource-monitor"):
+            role = record["role"]
+            if role in starts:
+                raise ValueError("DuplicateResourceStart")
+            starts[role] = record
+    for role, observed in (("actor", identity), ("resource-monitor", monitor)):
+        entry = starts.get(role)
+        if entry is None or any(encoded(entry.get(key)) != encoded(value) for key, value in observed.items()):
+            raise ValueError("ResourceStartObservationMismatch")
+    return {"complete": True, "actor_identity": identity, "actor_returncode": owned["actor_returncode"], "monitor_terminal": terminal,
+            "guardian_birth": binding(guardian_path),
+            "monitor_result": binding(monitor_path), "samples": journal_binding}
+
+
+def wait_protocol_gate(path: Path) -> dict[str, Any]:
+    deadline = time.monotonic() + 5
+    while not path.exists():
+        if time.monotonic() >= deadline:
+            raise ValueError("ProtocolSpawnObservationDeadline")
+        time.sleep(0.005)
+    gate: dict[str, Any] = decode(path.read_bytes(), maximum=1024)
+    strict_record(gate, {"pid", "parent_pid", "identity", "monitor_directory", "role"}, "ClosedProtocolSpawnGateRequired")
+    if gate["pid"] != os.getpid() or type(gate["pid"]) is not int or gate["parent_pid"] != os.getppid() or type(gate["parent_pid"]) is not int:
+        raise ValueError("ProtocolSpawnObservationMismatch")
+    from durable_acceptance_resources import ExecutableObserver, role_allowed
+    identity = gate["identity"]
+    if not role_allowed(gate["role"]) or not gate["role"].startswith("protocol-") or ExecutableObserver().identify(os.getpid(), identity["executable"])["birth_id"] != identity["birth_id"]:
+        raise ValueError("ProtocolObservedBirthMismatch")
+    return gate
+
+
+def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any], value: dict[str, Any], capture: Any, witness: dict[str, Any]) -> Any:
+    """Private owner/connection handoff; only bounded witnesses are serialized."""
+    from durable_acceptance_phases import checkpoint_maintenance
+    from durable_acceptance_protocol import mutation
+    target = value["target_source"]
+    old_revision = owner.source_revision(target)
+    old = owner.grant({"id": "maintenance-old", "allowed_sources": ["small", "corpus"], "policy_revision": "acceptance-v1"}, limits={"max_proposal_documents": 8})
+    client = sdk.LocalContextClient(old, timeout=120)
+    # Unchanged independent reader document; export remains private local memory.
+    node = "doc-" + str(value["documents"] - 1).zfill(5)
+    context = client.compile({"query": "", "required": [node], "max_tokens": 512, "max_blocks": 1})
+    private_config = old.export()
+
+    def authority(_old: Any, fresh: Any) -> dict[str, Any]:
+        revision = fresh.source_revision(target)
+        if revision["version"] != old_revision["version"] or revision["epoch"] == old_revision["epoch"]:
+            raise ValueError("MaintenanceFreshEqualVersionEpochRequired")
+        actual = sdk.LocalContextClient(fresh.grant({"id": "maintenance-fresh", "allowed_sources": ["small", "corpus"], "policy_revision": "acceptance-v1"}, limits={"max_proposal_documents": 8}), timeout=120)
+        retired = sdk.LocalContextClient(sdk.LocalBrokerConnection.from_config({**private_config, "port": fresh.capabilities()["port"]}), timeout=5)
+        def refuse(code: str, dispatched: bool, callback: Callable[[], Any]) -> dict[str, Any]:
+            try:
+                callback()
+            except sdk.LocalBrokerError as error:
+                if error.code != code or error.dispatched is not dispatched:
+                    raise ValueError("MaintenanceRetiredAuthorityDisposition") from error
+                return {"code": code, "dispatched": dispatched}
+            raise ValueError("MaintenanceRetiredAuthorityAccepted")
+        primary = None
+        cleanup_errors = []
+        try:
+            planned = mutation(value, domain, 13)
+            result = {"old_revision": old_revision, "revision": revision,
+                      "old_cas": refuse("Conflict", True, lambda: fresh.replace_source(target, old_revision, planned["replacement"], planned["provenance"])),
+                      "old_grant": refuse("Transport", False, lambda: retired.compile({"query": "", "max_tokens": 512})),
+                      "old_ticket": refuse("AccessDenied", True, lambda: actual.explain(context["ticket"]))}
+            return result
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            for opened in (actual, retired):
+                try:
+                    opened.close()
+                except Exception as error:
+                    cleanup_errors.append(error)
+            if cleanup_errors:
+                witness["authority_cleanup_errors"] = [type(error).__name__ for error in cleanup_errors]
+                if primary is None:
+                    raise cleanup_errors[0]
+    primary = None
+    handoff = None
+    try:
+        handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker.create(domain, **options),
+                                      before=lambda current: capture(current, "maintenance-before", 14, None),
+                                      after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
+                                      authority=authority, witness=witness)
+        return handoff
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            client.close()
+        except Exception as cleanup:
+            witness["old_client_cleanup_error_class"] = type(cleanup).__name__
+            if primary is None:
+                if handoff is not None:
+                    try:
+                        handoff.owner.close()
+                    except Exception as secondary:
+                        witness["fresh_cleanup_error_class"] = type(secondary).__name__
+                raise
+
+
+def stop_original_child(handle: Any) -> None:
+    """No group signal; original child reservation checked before individual kill."""
+    if handle.returncode is None:
+        state = os.waitid(os.P_PID, handle.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        if state is None:
+            handle.kill()
+        elif state.si_pid != handle.pid:
+            raise ValueError("OriginalChildReservationMismatch")
+        handle.wait(timeout=5)
+
+
+def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
+    from durable_acceptance_actor import Capture, run_case
+    from durable_acceptance_resources import ResourceClient, publish
+    execution, case = admitted["execution"], admitted["config"]
+    python = binding(Path(sys.executable).resolve(), maximum=MAX_RUNTIME_FILE)
+    if python != execution["runtime_bindings"]["python"]:
+        raise ValueError("ActualActorInterpreterMismatch")
+    specification = {"interval_ns": execution["observer"]["interval_ns"], "max_gap_ns": execution["observer"]["max_gap_ns"], "max_records": execution["observer"]["max_records"], "max_bytes": execution["observer"]["max_bytes"], "deadline_ns": 310_000_000_000,
+                     "pressure": {"specification": execution["pressure"]["specification"], "output": execution["pressure_output"]}, "actor_pid": os.getpid(), "actor_executable": python}
+    try:
+        resources = ResourceClient(Path(admitted["output"]) / "resources", specification, python=admitted["snapshot_python"])
+    except Exception as error:
+        return {"status": "error", "failed_stage": "resource-bootstrap", "error_class": type(error).__name__, "resource_start_failure": getattr(error, "witness", None), "release_qualified": False, "performance_qualified": False}
+    original = subprocess.Popen
+    handles: list[Any] = []
+    roles = ("native-initial", "native-maintenance", "native-final")
+
+    def observed_spawn(*args: Any, **kwargs: Any) -> Any:
+        handle = original(*args, **kwargs)
+        command = args[0] if args else kwargs.get("args")
+        if type(command) in (list, tuple) and command and str(command[0]) == case["worker"]["path"]:
+            # Record actual returned handle before any fallible observation.
+            handles.append(handle)
+            try:
+                if len(handles) > 3:
+                    raise ValueError("UnexpectedNativeOwnerSpawn")
+                resources.register(roles[len(handles) - 1], handle, case["worker"])
+            except BaseException:
+                stop_original_child(handle)
+                raise
+        return handle
+
+    class ObservedOwner:
+        def __init__(self, owner: Any, handle: Any, role: str) -> None:
+            self.owner, self.handle, self.role, self.closed = owner, handle, role, False
+        def __getattr__(self, name: str) -> Any:
+            return getattr(self.owner, name)
+        def close(self) -> None:
+            if not self.closed:
+                record: dict[str, Any] = {"role": self.role, "outcome": "pending"}
+                lifecycle.append(record)
+                primary = None
+                try:
+                    resources.begin_terminal(self.role, self.handle)
+                except Exception as error:
+                    primary = error
+                    record["begin_observation_error_class"] = type(error).__name__
+                try:
+                    self.owner.close()
+                    self.closed = True
+                    record["outcome"] = "ok"
+                except Exception as error:
+                    record["close_error_class"] = type(error).__name__
+                    raise
+                try:
+                    resources.terminal(self.role, self.handle)
+                    record["owned_terminal"] = True
+                except Exception as error:
+                    record["terminal_observation_error_class"] = type(error).__name__
+                    primary = primary or error
+                if primary is not None:
+                    raise primary
+
+    class ControlledCapture(Capture):
+        serial = 0
+        def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path) -> Any:
+            role = f"protocol-{self.serial}"
+            self.serial += 1
+            gate = prefix.with_suffix(".spawn-gate.json")
+            protocol = Path(__file__).with_name("durable_acceptance_protocol.py")
+            child = original([admitted["snapshot_python"], "-I", "-B", str(Path(__file__).resolve()), "--protocol-gated", str(gate), str(protocol), "--observe"], stdin=subprocess.PIPE, stdout=stdout, stderr=stderr)
+            primary = None
+            try:
+                identity = resources.register(role, child, python)
+                publish(gate, {"pid": child.pid, "parent_pid": os.getpid(), "identity": identity, "monitor_directory": str(resources.directory), "role": role})
+                child.communicate(input=body, timeout=120)
+                return subprocess.CompletedProcess(child.args, child.returncode)
+            except BaseException as error:
+                primary = error
+                raise
+            finally:
+                try:
+                    if child.returncode is None:
+                        stop_original_child(child)
+                    if role in resources.identities:
+                        resources.terminal(role, child)
+                except Exception:
+                    if primary is None:
+                        raise
+
+    lifecycle: list[dict[str, Any]] = []
+    raw: dict[str, Any] = {"status": "error", "release_qualified": False, "performance_qualified": False}
+    try:
+        setattr(subprocess, "Popen", observed_spawn)  # Test-support bootstrap, no SDK byte mutation.
+        sdk_root = Path(execution["sdk_roots"]["python"])
+        sys.path.insert(0, str(sdk_root))
+        sdk: Any = importlib.import_module("cigar_sdk")
+        if not Path(sdk.__file__).resolve().is_relative_to(sdk_root):
+            raise ValueError("ActualInstalledSdkOriginRequired")
+        original_factory = sdk.LocalContextBroker
+        class Factory:
+            @staticmethod
+            def create(domain: str, **options: Any) -> Any:
+                before = len(handles)
+                owner = None
+                try:
+                    owner = original_factory.create(domain, **options)
+                    if len(handles) != before + 1:
+                        raise ValueError("ExactlyOneOriginalNativeSpawnRequired")
+                    return ObservedOwner(owner, handles[-1], roles[len(handles) - 1])
+                except BaseException as primary:
+                    if owner is not None:
+                        try:
+                            owner.close()
+                        except Exception as cleanup:
+                            lifecycle.append({"role": "factory", "error_class": type(primary).__name__, "cleanup_error_class": type(cleanup).__name__})
+                    if len(handles) > before:
+                        handle = handles[-1]
+                        try:
+                            stop_original_child(handle)
+                            role = roles[len(handles) - 1]
+                            if role in resources.identities:
+                                resources.terminal(role, handle)
+                        except Exception as cleanup:
+                            lifecycle.append({"role": "factory", "error_class": type(primary).__name__, "owned_cleanup_error_class": type(cleanup).__name__})
+                    raise
+        wrapped = SimpleNamespace(**{name: getattr(sdk, name) for name in ("LocalContextClient", "LocalBrokerConnection", "LocalBrokerError")}, LocalContextBroker=Factory)
+        def phase(name: str, _owner: Any) -> dict[str, Any]:
+            if name == "pressure":
+                action: dict[str, Any] = resources.request({"operation": "pressure-start"})["action"]
+                return action
+            if name == "pressure-check":
+                return resources.request({"operation": "pressure-check"})
+            if name == "steady":
+                return {"status": "verified", "phase": "steady", "operation": "none"}
+            raise ValueError("RegisteredPhaseAdapterRequired")
+        raw = run_case(admitted, wrapped, ControlledCapture(admitted), {"phase": phase, "process_observation": lambda _owner: resources.identities["native-initial"]})
+        raw["sdk_origin"] = str(Path(sdk.__file__).resolve())
+    except Exception as error:
+        from durable_acceptance_actor import error_witness
+        raw.update(failed_stage="bootstrap", **error_witness(error))
+    finally:
+        setattr(subprocess, "Popen", original)
+        raw["resources"] = resources.close()
+        raw["owner_lifecycle"] = lifecycle
+        if not raw["resources"].get("observations_complete"):
+            raw["status"] = "error"
+            raw["resource_failure"] = True
+    return raw
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--protocol-gated"] and len(sys.argv) == 5:
+        gate = wait_protocol_gate(Path(sys.argv[2]))
+        import durable_acceptance_protocol as protocol
+        sys.argv = [sys.argv[3], sys.argv[4]]
+        try:
+            protocol.main()
+        finally:
+            from durable_acceptance_resources import publish
+            publish(Path(gate["monitor_directory"]) / (gate["role"] + ".ending.json"), {"pid": os.getpid(), "role": gate["role"]})
+    elif sys.argv[1:2] == ["--execute-development"] and len(sys.argv) == 4:
+        run_execution(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif sys.argv[1:2] == ["--prepare-execution"] and len(sys.argv) == 4:
+        prepare_execution(Path(sys.argv[2]), Path(sys.argv[3]))
+    else:
+        raise ValueError("RegisteredControllerModeRequired")

@@ -31,8 +31,10 @@ def registered_case(path: str, expected_binding: dict[str, Any]) -> tuple[dict[s
 
 
 def admit(envelope: dict[str, Any]) -> dict[str, Any]:
-    strict_record(envelope, {"schema", "registered_case", "registered_case_binding", "output", "snapshot_python", "protocol_sha256"}, "ClosedActorEnvelopeRequired")
-    if envelope["schema"] != "cigar.acceptance-actor-envelope.v1" or len(encoded(envelope)) > MAX_CONFIG:
+    controlled = envelope.get("schema") == "cigar.acceptance-actor-envelope.v2"
+    keys = {"schema", "registered_case", "registered_case_binding", "output", "snapshot_python", "protocol_sha256"}
+    strict_record(envelope, keys | ({"execution_registration"} if controlled else set()), "ClosedActorEnvelopeRequired")
+    if envelope["schema"] not in ("cigar.acceptance-actor-envelope.v1", "cigar.acceptance-actor-envelope.v2") or len(encoded(envelope)) > MAX_CONFIG:
         raise ValueError("CompactActorEnvelopeRequired")
     if any(type(envelope[key]) is not str for key in ("registered_case", "output", "snapshot_python", "protocol_sha256")):
         raise ValueError("ActorPathStringsRequired")
@@ -43,7 +45,18 @@ def admit(envelope: dict[str, Any]) -> dict[str, Any]:
     if str(Path(envelope["snapshot_python"]).resolve(strict=True)) != manifest["sdk_runtime_inventory"]["runtimes"]["python"]["resolved"]["path"]:
         raise ValueError("SnapshotInterpreterMismatch")
     output = Path(envelope["output"])
-    if output.exists() or output.is_symlink():
+    execution = None
+    if controlled:
+        strict_binding(envelope["execution_registration"])
+        if binding(Path(envelope["execution_registration"]["path"])) != envelope["execution_registration"]:
+            raise ValueError("ActorExecutionRegistrationChanged")
+        from durable_acceptance_controller import execution_case
+        from durable_acceptance_controller import admit_execution
+        admit_execution(Path(envelope["execution_registration"]["path"]), fresh_paths=False)
+        execution = execution_case(Path(envelope["execution_registration"]["path"]), envelope["registered_case_binding"])
+        if str(output) != execution["output"] or not output.is_dir() or output.is_symlink():
+            raise ValueError("RegisteredControlledOutputRequired")
+    elif output.exists() or output.is_symlink():
         raise ValueError("FreshActorOutputRequired")
     if not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
         raise ValueError("CanonicalActorOutputRequired")
@@ -52,7 +65,10 @@ def admit(envelope: dict[str, Any]) -> dict[str, Any]:
     if any(output.is_relative_to(root) for root in protected):
         raise ValueError("ActorOutputInsideProtectedInputs")
     value = recipe(config["documents"], config["workload"])
-    return {"registered_case": envelope["registered_case"], "registered_case_binding": envelope["registered_case_binding"], "config": config, "recipe": value, "output": str(output), "snapshot_python": envelope["snapshot_python"], "protocol_sha256": envelope["protocol_sha256"]}
+    admitted: dict[str, Any] = {"registered_case": envelope["registered_case"], "registered_case_binding": envelope["registered_case_binding"], "config": config, "recipe": value, "output": str(output), "snapshot_python": envelope["snapshot_python"], "protocol_sha256": envelope["protocol_sha256"]}
+    if execution is not None:
+        admitted.update(execution=execution, schedule_profile=execution["schedule_profile"], store_directory=execution["store_directory"])
+    return admitted
 
 
 def mutation(value: dict[str, Any], domain: str, index: int) -> dict[str, Any]:
@@ -114,7 +130,8 @@ def validate_saved_capture(record: dict[str, Any], directory: Path, expected: di
 
 
 def observe(request: dict[str, Any]) -> dict[str, Any]:
-    strict_record(request, {"registered_case", "registered_case_binding", "output", "database", "label", "applied", "outcome", "reads_drained", "native_application_bytes"}, "ClosedObservationRequestRequired")
+    controlled = "execution_registration" in request
+    strict_record(request, {"registered_case", "registered_case_binding", "output", "database", "label", "applied", "outcome", "reads_drained", "native_application_bytes"} | ({"execution_registration"} if controlled else set()), "ClosedObservationRequestRequired")
     if request["outcome"] != "ok" or request["reads_drained"] is not True:
         raise ValueError("UnresolvedActorWork")
     case, _ = registered_case(request["registered_case"], request["registered_case_binding"])
@@ -124,11 +141,22 @@ def observe(request: dict[str, Any]) -> dict[str, Any]:
     domain = case["domain"]
     label = request["label"]
     applied = request["applied"]
+    execution = None
+    if controlled:
+        strict_binding(request["execution_registration"])
+        if binding(Path(request["execution_registration"]["path"])) != request["execution_registration"]:
+            raise ValueError("ObservationExecutionRegistrationChanged")
+        from durable_acceptance_controller import execution_case
+        execution = execution_case(Path(request["execution_registration"]["path"]), request["registered_case_binding"])
+        if request["output"] != execution["output"]:
+            raise ValueError("RegisteredControlledOutputRequired")
     expected_label = "seeded" if applied == 0 else f"ack-{applied:02d}"
-    if label != expected_label and not (label == "restored-closed" and applied == 38):
+    maintenance = execution is not None and label in ("maintenance-before", "maintenance-after") and applied == 14
+    if label != expected_label and not (label == "restored-closed" and applied == 38) and not maintenance:
         raise ValueError("ObservationLabelRequired")
     output = canonical(Path(request["output"]), directory=True)
-    if canonical(Path(request["database"])) != output / "store" / "broker.sqlite3":
+    store_directory = Path(execution["store_directory"]) if execution is not None else output / "store"
+    if canonical(Path(request["database"])) != store_directory / "broker.sqlite3":
         raise ValueError("RegisteredActorDatabaseRequired")
     if request["native_application_bytes"] is not None and (case["variant"] != "candidate" or type(request["native_application_bytes"]) is not int or request["native_application_bytes"] < 0):
         raise ValueError("ActualNativeCounterRequired")
@@ -141,23 +169,25 @@ def observe(request: dict[str, Any]) -> dict[str, Any]:
     record = snapshot(snapshot_request)
     if record["status"] != "verified-development-evidence":
         raise ValueError("SnapshotVerificationFailed")
-    expected_sequence = 45 if label == "restored-closed" else 6 + applied
+    from durable_acceptance_phases import sequence
+    profile = execution["schedule_profile"] if execution is not None else "original.v1"
+    expected_sequence = sequence(applied, label, profile)
     decoder = record["decoder"]
     if (decoder["sequence"], decoder["anchor_sequence"], decoder["journal_records"]) != (expected_sequence, expected_sequence - 3, 3):
         raise ValueError("PerAckRetentionMismatch")
     copied = output / ("snapshot-" + label) / "broker.sqlite3"
     after = validate_saved_capture(record, copied.parent, snapshot_request["expected"], expected_sequence, 3)
     entry = None
-    if applied > 0:
-        previous_label = "ack-38" if label == "restored-closed" else ("seeded" if applied == 1 else f"ack-{applied - 1:02d}")
-        previous_applied = 38 if label == "restored-closed" else applied - 1
+    if applied > 0 and label != "maintenance-before":
+        previous_label = "maintenance-before" if label == "maintenance-after" else "maintenance-after" if execution is not None and applied == 15 else "ack-38" if label == "restored-closed" else ("seeded" if applied == 1 else f"ack-{applied - 1:02d}")
+        previous_applied = 14 if label == "maintenance-after" else 38 if label == "restored-closed" else applied - 1
         previous_directory = output / ("snapshot-" + previous_label)
         previous_record = decode((previous_directory / "result.json").read_bytes(), maximum=4 * 1024 * 1024)
-        before = validate_saved_capture(previous_record, previous_directory, expected_state(value, domain, previous_applied), 6 + previous_applied, 3)
+        before = validate_saved_capture(previous_record, previous_directory, expected_state(value, domain, previous_applied), sequence(previous_applied, previous_label, profile), 3)
         ledger = Ledger()
         ledger.append(before, after, outcome="ok", native_application_bytes=request["native_application_bytes"])
         entry = ledger.records[0]
-    return {"label": label, "snapshot": record, "ledger": entry, "sampling_eligible": applied > 2 and label != "restored-closed"}
+    return {"label": label, "snapshot": record, "ledger": entry, "sampling_eligible": applied > 2 and label not in ("restored-closed", "maintenance-before", "maintenance-after"), "schedule_profile": profile}
 
 
 def main() -> None:
