@@ -47,6 +47,24 @@ class NodeComparisonTests(unittest.TestCase):
         self.assertFalse(result["independent_samples"])
         self.assertFalse(result["release_qualified"])
 
+    def test_gc_pressure_forced_and_partial_observation_refused(self):
+        for defect in ("forced", "observer_closed", "oversized_batches", "partial"):
+            rows = [sample(index) for index in range(4)]
+            for row in rows:
+                row["resources"]["natural_gc"] = {
+                    "schema": "cigar.node-natural-gc.v1",
+                    "forced": 0,
+                    "observer_closed": False,
+                    "oversized_batches": 0,
+                    "entries": 2,
+                }
+            if defect == "partial":
+                del rows[-1]["resources"]["natural_gc"]
+            else:
+                rows[-1]["resources"]["natural_gc"][defect] = 1
+            with self.assertRaises(ValueError):
+                self.project(rows)
+
     def test_idle_never_claims_cycles(self):
         self.assertEqual(
             self.project([sample(index) for index in range(4)], "idle")[

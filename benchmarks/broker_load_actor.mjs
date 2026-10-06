@@ -100,6 +100,15 @@ class Actor {
   }
   async command(command) {
     switch(command.op) {
+      case "resources_gc": {
+        if (!this.gcDiagnostics) {
+          const {NaturalGcDiagnostics}=await import("./node_gc_resources.mjs");
+          this.gcDiagnostics=new NaturalGcDiagnostics();
+        }
+        const result=await this.command({op:"resources"});
+        result.resources.natural_gc=this.gcDiagnostics.snapshot();
+        return result;
+      }
       case "resources": return {status:"ok",resources:resourceSample({tickets:this.retained.size,
         contexts:this.contexts.size,rendered_bytes:[...this.contexts.values()].reduce(
           (total,context)=>total+Buffer.byteLength(context.rendered),0)})};

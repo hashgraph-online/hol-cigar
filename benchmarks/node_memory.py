@@ -82,12 +82,14 @@ def run(args):
             for name in (
                 "node_memory.py",
                 "node_resources.mjs",
+                "node_gc_resources.mjs",
                 "broker_load_actor.mjs",
                 "broker_load.py",
                 "broker_storage.py",
             )
         },
         "forced_gc": False,
+        "natural_gc_observer": args.natural_gc,
         "profiler": False,
         "process_replacement": False,
     }
@@ -115,7 +117,9 @@ def run(args):
                 sequence = 0
                 while True:
                     elapsed = time.monotonic() - start
-                    resource = actor.request({"op": "resources"})
+                    resource = actor.request(
+                        {"op": "resources_gc" if args.natural_gc else "resources"}
+                    )
                     observations.write(
                         json.dumps(
                             {
@@ -183,6 +187,7 @@ def main():
     parser.add_argument("--mode", choices=("idle", "cycle", "reconnect"), required=True)
     parser.add_argument("--duration", type=float, default=60)
     parser.add_argument("--interval", type=float, default=1)
+    parser.add_argument("--natural-gc", action="store_true")
     args = parser.parse_args()
     for value in (args.node, args.node_sdk, args.python_sdk, args.worker, args.output):
         if not value.is_absolute():

@@ -17,6 +17,7 @@ HARNESSES = (
     "node_memory_compare.py",
     "node_memory.py",
     "node_resources.mjs",
+    "node_gc_resources.mjs",
     "broker_load_actor.mjs",
     "broker_load.py",
     "broker_storage.py",
@@ -76,6 +77,18 @@ def summarize(path: Path, mode: str) -> dict[str, Any]:
     elapsed = [sample["elapsed_seconds"] for sample in samples]
     if any(b <= a for a, b in zip(elapsed, elapsed[1:])):
         raise ValueError("nonmonotonic observations")
+    gc = [sample.get("natural_gc") for sample in samples]
+    if any(value is not None for value in gc):
+        if any(type(value) is not dict for value in gc):
+            raise ValueError("partial natural GC observation")
+        gc_values = [value for value in gc if isinstance(value, dict)]
+        for value in gc_values:
+            if value["schema"] != "cigar.node-natural-gc.v1" or value["forced"] != 0:
+                raise ValueError("forced or unsupported GC observation")
+            if value["observer_closed"] or value["oversized_batches"] != 0:
+                raise ValueError("GC observer pressure or closure")
+        if any(b["entries"] < a["entries"] for a, b in zip(gc_values, gc_values[1:])):
+            raise ValueError("GC counter regression")
     quarter = max(1, len(samples) // 4)
     import statistics
 
@@ -109,6 +122,7 @@ def summarize(path: Path, mode: str) -> dict[str, Any]:
             b["memory_bytes"]["heapUsed"] < a["memory_bytes"]["heapUsed"]
             for a, b in zip(samples, samples[1:])
         ),
+        "natural_gc_final": samples[-1].get("natural_gc"),
         "independent_samples": False,
         "root_cause_confirmed": False,
         "release_qualified": False,
@@ -166,6 +180,7 @@ def run(args: argparse.Namespace) -> None:
         "release_qualified": False,
         "duration_seconds": args.duration,
         "interval_seconds": args.interval,
+        "natural_gc_observer": args.natural_gc,
         "seed": args.seed,
         "order": order,
         "node": {"path": str(args.node), "sha256": digest(args.node)},
@@ -210,6 +225,8 @@ def run(args: argparse.Namespace) -> None:
             "--interval",
             str(args.interval),
         ]
+        if args.natural_gc:
+            command.append("--natural-gc")
         with (
             (args.output / f"{ordinal}-stdout.log").open("xb") as stdout,
             (args.output / f"{ordinal}-stderr.log").open("xb") as stderr,
@@ -276,6 +293,7 @@ def main() -> None:
     parser.add_argument("--duration", type=float, default=120)
     parser.add_argument("--interval", type=float, default=0.01)
     parser.add_argument("--seed", type=int, default=1501)
+    parser.add_argument("--natural-gc", action="store_true")
     run(parser.parse_args())
 
 

@@ -95,3 +95,20 @@ per condition, differing actual call counts and short exposure cannot establish
 the original 24-hour cause or a long-running plateau. Public heap-space and
 natural-GC event counters are the next diagnostic, with their observation
 overhead and asynchronous notification lag registered separately.
+
+The optional `--natural-gc` diagnostic uses public PerformanceObserver GC notifications and V8 heap-space statistics. It retains fixed aggregate counters and one last-major notification snapshot, never requests GC or changes heap flags. The asynchronous snapshot is not the exact GC boundary; notification lag is reported. A batch above 4096 entries closes capture, while Node-owned observer queue bounds remain unproven. Observer overhead and added sampling allocations are separate confounds. Comparison 01 remains immutable; follow-on plans explicitly bind this option and module bytes.
+
+The frozen natural-GC follow-on comparison 02 completed all six 120-second conditions: 47,489 samples and 26,412 successful compile/forget cycles across six unchanged PIDs. Inputs stayed stable. Complete journal audit (`node-memory-comparison-02/audit.py` and `audit-result.json`) checks every row, counter, space, harness map, resource inventory and recorded hash. All active conditions reported three natural major GCs; idle controls reported none. No forced GC, overflow, closed observer, retained harness maps or active-resource growth occurred.
+
+| SDK | Mode | Cycles | Late RSS MiB | Late reserved heap MiB | Final young-space MiB | Major GC |
+|---|---|---:|---:|---:|---:|---:|
+| Current | compile/forget | 6,768 | 100.25 | 43.03 | 32 | 3 |
+| Published | reconfigure | 6,737 | 100.91 | 42.53 | 32 | 3 |
+| Published | idle sampler | 0 | 63.48 | 11.53 | 4 | 0 |
+| Current | idle sampler | 0 | 64.19 | 11.78 | 4 | 0 |
+| Published | compile/forget | 6,467 | 103.20 | 43.28 | 32 | 3 |
+| Current | reconfigure | 6,440 | 103.27 | 42.78 | 32 | 3 |
+
+Across the twelve observed major-GC notifications, used heap was 6.45–6.66 MiB and used old space 4.02–4.12 MiB despite RSS increasing across notifications. Callback lag was 0.037–0.100 ms; these remain asynchronous notification snapshots. The measured nursery reservation grows from 4 to 32 MiB in every active condition, accounting for much of the reserved-heap difference. That observation neither accounts for all RSS nor proves the cause of the historical hourly slope. External maxima remain 3.62–3.66 MiB in active conditions; arrayBuffers remains included in external. Actual median sampling intervals differ: 17.4–18.1 ms active versus 11.0–11.1 ms idle, with maximum observed gaps up to 75.0 ms. One cohort per condition, sampling allocations, observer overhead, different call exposures and the contended host limit inference. No SDK retention fix or memory bound is justified by this study alone. The next discriminator is same-process active-to-idle cooldown with registered traffic cessation and natural observations.
+
+Comparison 02 plan SHA-256: `4bd2b01aca95223bb3912c67e537bfeef7410d00474fa38e4d647dce32baf8ee`; result: `da84def04e4c00a283276bd0c16ef55624e9c54f1e67ea6f60774c5d6e12d9c0`. Source-bound sampler receipt `node-natural-gc-tests-02/result.json` passes three Node and seven projection tests, lint, strict types and actor syntax. Initial receipt 01 predates the final fail-closed projection checks; the subsequent type-narrowing failure and correction are disclosed in receipt 02. Comparison 01 remains unchanged.
