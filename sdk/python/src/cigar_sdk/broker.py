@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Self, cast
 
+from cigar_sdk._json_frame import FrameEncodingError, encode_frame
 from cigar_sdk.broker_types import (
     LocalBrokerAgentLimits,
     LocalBrokerAgentQueueLimits,
@@ -696,7 +697,8 @@ class LocalContextClient:
         self._telemetry = telemetry
 
     def _call(
-        self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None
+        self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None,
+        _omit_policy: object | None = None,
     ) -> Any:
         call_timeout = self._timeout if timeout is None else timeout
         if (
@@ -723,13 +725,20 @@ class LocalContextClient:
         timing: dict[str, int] = {}
         deadline = time.monotonic() + call_timeout
         try:
+            def encoding_poll() -> None:
+                if cancel_event is not None and cancel_event.is_set():
+                    raise LocalBrokerError("Cancelled")
+                _remaining(deadline)
+
             try:
-                frame = json.dumps(
+                frame = encode_frame(
                     {"protocol": _PROTOCOL, "id": 1, "wait_ms": self._queue_timeout, "command": command},
-                    allow_nan=False,
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                ).encode("utf-8")
+                    _MAX_FRAME,
+                    encoding_poll,
+                    omit_policy=_omit_policy,
+                )
+            except FrameEncodingError as error:
+                raise LocalBrokerError(error.code) from None
             except (ValueError, TypeError, UnicodeError, RecursionError):  # fmt: skip
                 raise LocalBrokerError("InvalidInput") from None
             if len(frame) > _MAX_FRAME:
@@ -861,21 +870,50 @@ class LocalContextClient:
             cancel_event,
         )
 
+    def _validate_before_negotiation(
+        self, command: dict[str, Any], deadline: float, cancel_event: threading.Event | None
+    ) -> None:
+        if cancel_event is not None and not isinstance(cancel_event, threading.Event):
+            raise LocalBrokerError("InvalidInput")
+        if os.getpid() != self._owner_pid:
+            raise LocalBrokerError("ForkedProcess")
+        if not self._slots.acquire(blocking=False):
+            self._admission(command, "Busy")
+            raise LocalBrokerError("Busy")
+        try:
+            def poll() -> None:
+                if cancel_event is not None and cancel_event.is_set():
+                    raise LocalBrokerError("Cancelled")
+                if time.monotonic() >= deadline:
+                    raise LocalBrokerError("Timeout")
+
+            try:
+                encode_frame(
+                    {"protocol": _PROTOCOL, "id": 1, "wait_ms": self._queue_timeout, "command": command},
+                    _MAX_FRAME, poll,
+                )
+            except FrameEncodingError as error:
+                raise LocalBrokerError(error.code) from None
+            except (ValueError, TypeError, UnicodeError, RecursionError):
+                raise LocalBrokerError("InvalidInput") from None
+        finally:
+            self._slots.release()
+
     def compile(
         self, request: LocalContextRequest, *, timeout: float | None = None, cancel_event: threading.Event | None = None
     ) -> LocalBrokerContext:
-        if isinstance(request, dict) and request.get("selection_policy") == "legacy":
-            request = cast(
-                LocalContextRequest, {key: value for key, value in request.items() if key != "selection_policy"}
-            )
+        if type(request) is not dict:
+            raise LocalBrokerError("InvalidInput")
+        omit_policy = request if request.get("selection_policy") == "legacy" else None
         if isinstance(request, dict) and request.get("selection_policy") == "ranked":
             if timeout is not None and (
                 type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
             ):
                 raise LocalBrokerError("InvalidInput")
             deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+            self._validate_before_negotiation({"op": "compile_selection", "request": request}, deadline, cancel_event)
             if self._capabilities is None:
-                self.capabilities(timeout=timeout, cancel_event=cancel_event)
+                self.capabilities(timeout=_remaining(deadline), cancel_event=cancel_event)
             if self._capabilities is None or "selection_policy.ranked.v1" not in self._capabilities:
                 raise LocalBrokerError("IncompatibleWorker")
             try:
@@ -893,6 +931,7 @@ class LocalContextClient:
                 },
                 timeout=timeout,
                 cancel_event=cancel_event,
+                _omit_policy=omit_policy,
             ),
         )
 
@@ -906,9 +945,9 @@ class LocalContextClient:
     ) -> LocalBrokerContext:
         """Atomically bind supplied ranks to the complete readable source revision set."""
         if (
-            not isinstance(request, dict)
+            type(request) is not dict
             or request.get("selection_policy") != "ranked"
-            or not isinstance(expected, dict)
+            or type(expected) is not dict
         ):
             raise LocalBrokerError("InvalidInput", dispatched=False)
         if timeout is not None and (
@@ -916,8 +955,11 @@ class LocalContextClient:
         ):
             raise LocalBrokerError("InvalidInput", dispatched=False)
         deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+        self._validate_before_negotiation(
+            {"op": "compile_ranked_checked", "request": request, "expected": expected}, deadline, cancel_event
+        )
         if self._capabilities is None:
-            self.capabilities(timeout=timeout, cancel_event=cancel_event)
+            self.capabilities(timeout=_remaining(deadline), cancel_event=cancel_event)
         if self._capabilities is None or "compile_ranked_checked.v1" not in self._capabilities:
             raise LocalBrokerError("IncompatibleWorker", dispatched=False)
         try:
@@ -942,15 +984,18 @@ class LocalContextClient:
         cancel_event: threading.Event | None = None,
     ) -> LocalBudgetPreflight:
         """Observe mandatory evidence size; never allocates a ticket or reserves admission."""
-        if not isinstance(request, dict) or not isinstance(budget, dict):
+        if type(request) is not dict or type(budget) is not dict:
             raise LocalBrokerError("InvalidInput", dispatched=False)
         if timeout is not None and (
             type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
         ):
             raise LocalBrokerError("InvalidInput")
         deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+        self._validate_before_negotiation(
+            {"op": "preflight_budget", "request": request, "budget": budget}, deadline, cancel_event
+        )
         if self._capabilities is None:
-            self.capabilities(timeout=timeout, cancel_event=cancel_event)
+            self.capabilities(timeout=_remaining(deadline), cancel_event=cancel_event)
         if self._capabilities is None or "budget_preflight.v1" not in self._capabilities:
             raise LocalBrokerError("IncompatibleWorker", dispatched=False)
         if request.get("selection_policy") == "ranked" and "selection_policy.ranked.v1" not in self._capabilities:

@@ -1,7 +1,8 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { once } from "node:events";
 import { Socket } from "node:net";
-import { inspect } from "node:util";
+import { inspect, types } from "node:util";
+import { encodeFrame, FrameEncodingError } from "./json-frame.js";
 import { LOCAL_CONTEXT_CORE_VERSION, LocalContextError } from "./local-runtime.js";
 import { WorkerChannel } from "./local-worker.js";
 import type { WorkerReply } from "./local-worker.js";
@@ -333,7 +334,7 @@ export class LocalContextClient {
     this.#telemetry = options.telemetry;
   }
 
-  private async call<T>(command: Record<string, unknown>, options: LocalBrokerCallOptions = {}): Promise<T> {
+  private async call<T>(command: Record<string, unknown>, options: LocalBrokerCallOptions = {}, omitPolicy?: object): Promise<T> {
     const timeout = options.timeoutMs ?? this.#timeoutMs;
     if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000 ||
         (options.signal !== undefined && !(options.signal instanceof AbortSignal))) throw new LocalBrokerError("InvalidInput");
@@ -353,11 +354,15 @@ export class LocalContextClient {
     try {
       let frame: Buffer;
       try {
-        frame = Buffer.from(JSON.stringify({protocol: PROTOCOL, id: 1, wait_ms: this.#waitMs, command}, (_key, value: unknown) => {
-          if (typeof value === "number" && !Number.isSafeInteger(value)) throw new Error();
-          return value;
-        }), "utf8");
-      } catch { throw new LocalBrokerError("InvalidInput"); }
+        frame = encodeFrame({protocol: PROTOCOL, id: 1, wait_ms: this.#waitMs, command}, MAX_FRAME, () => {
+          if (options.signal?.aborted) throw new LocalBrokerError("Cancelled");
+          if (performance.now() >= deadline) throw new LocalBrokerError("Timeout");
+        }, omitPolicy);
+      } catch (error) {
+        if (error instanceof LocalBrokerError) throw error;
+        if (error instanceof FrameEncodingError) throw new LocalBrokerError(error.code);
+        throw new LocalBrokerError("InvalidInput");
+      }
       if (frame.length > MAX_FRAME) throw new LocalBrokerError("LimitExceeded");
       const remaining = deadline - performance.now();
       if (remaining <= 0) throw new LocalBrokerError("Timeout");
@@ -446,15 +451,32 @@ export class LocalContextClient {
     await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})));
   }
 
+  private validateBeforeNegotiation(command: Record<string, unknown>, deadline: number, options: LocalBrokerCallOptions): void {
+    if (options.signal !== undefined && !(options.signal instanceof AbortSignal)) throw new LocalBrokerError("InvalidInput");
+    if (options.signal?.aborted) throw this.admission(command, "Cancelled");
+    if (this.#pending >= this.#maxPending) throw this.admission(command, "Busy");
+    this.#pending++;
+    try {
+      encodeFrame({protocol: PROTOCOL, id: 1, wait_ms: this.#waitMs, command}, MAX_FRAME, () => {
+        if (options.signal?.aborted) throw new LocalBrokerError("Cancelled");
+        if (performance.now() >= deadline) throw new LocalBrokerError("Timeout");
+      });
+    } catch (error) {
+      if (error instanceof LocalBrokerError) throw error;
+      throw new LocalBrokerError(error instanceof FrameEncodingError ? error.code : "InvalidInput");
+    } finally { this.#pending--; }
+  }
+
   async preflightBudget(request:LocalContextRequest,budget:LocalModelBudget,options:LocalBrokerCallOptions={}):Promise<LocalBudgetPreflight> {
     if (!record(request) || !record(budget)) throw new LocalBrokerError("InvalidInput",false);
     const timeout = options.timeoutMs ?? this.#timeoutMs;
     if (typeof timeout !== "number" || !Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000)
       throw new LocalBrokerError("InvalidInput",false);
     const deadline = performance.now()+timeout;
-    if (!this.#capabilities) await this.capabilities(options);
+    this.validateBeforeNegotiation({op:"preflight_budget",request,budget}, deadline, options);
+    if (!this.#capabilities) await this.capabilities({...options, timeoutMs: deadline-performance.now()});
     if (!this.#capabilities?.includes("budget_preflight.v1") ||
-      (request.selection_policy === "ranked" && !this.#capabilities.includes("selection_policy.ranked.v1")))
+      (Object.getOwnPropertyDescriptor(request,"selection_policy")?.value === "ranked" && !this.#capabilities.includes("selection_policy.ranked.v1")))
       throw new LocalBrokerError("IncompatibleWorker",false);
     const remaining = deadline-performance.now();
     if (remaining <= 0) throw new LocalBrokerError("Timeout",false);
@@ -462,11 +484,14 @@ export class LocalContextClient {
   }
   async compileRankedChecked(request:LocalContextRequest,expected:Readonly<Record<string,LocalBrokerSourceRevision>>,
     options:LocalBrokerCallOptions={}):Promise<LocalBrokerContext> {
-    if (!record(request)||request.selection_policy!=="ranked"||!record(expected)) throw new LocalBrokerError("InvalidInput",false);
+    if (!record(request)||types.isProxy(request)||!record(expected)) throw new LocalBrokerError("InvalidInput",false);
+    const policy = Object.getOwnPropertyDescriptor(request,"selection_policy");
+    if (!policy || !("value" in policy) || policy.value !== "ranked") throw new LocalBrokerError("InvalidInput",false);
     const timeout=options.timeoutMs ?? this.#timeoutMs;
     if (typeof timeout!=="number"||!Number.isFinite(timeout)||timeout<=0||timeout>300_000) throw new LocalBrokerError("InvalidInput",false);
     const deadline=performance.now()+timeout;
-    if (!this.#capabilities) await this.capabilities(options);
+    this.validateBeforeNegotiation({op:"compile_ranked_checked",request,expected}, deadline, options);
+    if (!this.#capabilities) await this.capabilities({...options,timeoutMs:deadline-performance.now()});
     if (!this.#capabilities?.includes("compile_ranked_checked.v1")) throw new LocalBrokerError("IncompatibleWorker",false);
     const remaining=deadline-performance.now();
     if (remaining<=0) throw new LocalBrokerError("Timeout",false);
@@ -488,12 +513,19 @@ export class LocalContextClient {
     return [...this.#capabilities];
   }
   async compile(request: LocalContextRequest, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerContext> {
-    if (request?.selection_policy !== "ranked") {
-      if (request?.selection_policy === "legacy") { const {selection_policy: _, ...legacy} = request; return this.call({op: "compile", request: legacy}, options); }
+    if (!request || typeof request !== "object" || types.isProxy(request) ||
+        Object.getPrototypeOf(request) !== Object.prototype && Object.getPrototypeOf(request) !== null) throw new LocalBrokerError("InvalidInput");
+    const policy = Object.getOwnPropertyDescriptor(request, "selection_policy");
+    if (policy && !("value" in policy)) throw new LocalBrokerError("InvalidInput");
+    if (policy?.value !== "ranked") {
+      if (policy?.value === "legacy") return this.call({op: "compile", request}, options, request);
       return this.call({op: "compile", request}, options);
     }
     const deadline = performance.now() + (options.timeoutMs ?? this.#timeoutMs);
-    if (!this.#capabilities) await this.capabilities(options);
+    const timeout = options.timeoutMs ?? this.#timeoutMs;
+    if (typeof timeout !== "number" || !Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000) throw new LocalBrokerError("InvalidInput");
+    this.validateBeforeNegotiation({op:"compile_selection",request}, deadline, options);
+    if (!this.#capabilities) await this.capabilities({...options,timeoutMs:deadline-performance.now()});
     if (!this.#capabilities?.includes("selection_policy.ranked.v1")) throw new LocalBrokerError("IncompatibleWorker");
     const remaining = deadline - performance.now();
     if (remaining <= 0) throw new LocalBrokerError("Timeout");
