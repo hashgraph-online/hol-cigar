@@ -10,6 +10,11 @@ const MAX_FRAME = 32 * 1024 * 1024;
 const MAX_RESPONSE = 64 * 1024 * 1024;
 type Pending = {id: number; resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout};
 
+/** Private transport witness consumed by the broker facade, not re-exported by the SDK. */
+export class WorkerTransportError extends LocalContextError {
+  constructor(code: string, readonly dispatched: false | null) { super(code); }
+}
+
 export class WorkerChannel implements AsyncDisposable {
   private readonly child: ChildProcessByStdio<Writable, Readable, null>;
   private readonly exited: Promise<void>;
@@ -45,7 +50,7 @@ export class WorkerChannel implements AsyncDisposable {
     this.closed = true;
     const pending = this.pending;
     this.pending = undefined;
-    if (pending) { clearTimeout(pending.timer); pending.reject(new LocalContextError(code)); }
+    if (pending) { clearTimeout(pending.timer); pending.reject(new WorkerTransportError(code, null)); }
     this.fragments = [];
     this.received = 0;
     this.child.kill("SIGKILL");
@@ -91,11 +96,12 @@ export class WorkerChannel implements AsyncDisposable {
     this.queued++;
     this.queuedBytes += frame.length;
     const result = this.tail.then(() => new Promise<unknown>((resolve, reject) => {
-      if (this.closed) { reject(new LocalContextError("Closed")); return; }
+      if (this.closed) { reject(new WorkerTransportError("Closed", false)); return; }
       const timer = setTimeout(() => this.fail("Timeout"), this.timeoutMs);
       this.pending = {id, resolve, reject, timer};
       // One bounded frame in flight. No write until the previous response has completed.
-      this.child.stdin.write(frame, (error) => { if (error) this.fail("Transport"); });
+      try { this.child.stdin.write(frame, (error) => { if (error) this.fail("Transport"); }); }
+      catch { this.fail("Transport"); }
     }));
     this.tail = result.catch(() => undefined);
     try { return await result as T; }

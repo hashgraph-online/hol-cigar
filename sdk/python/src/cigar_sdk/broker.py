@@ -50,7 +50,7 @@ from cigar_sdk.broker_types import (
     LocalModelBudget,
     LocalRankedExplanation,
 )
-from cigar_sdk.context import _WorkerChannel
+from cigar_sdk.context import _WorkerChannel, _WorkerTransportError
 from cigar_sdk.context_types import (
     LocalAnswerDraft,
     LocalAnswerPolicy,
@@ -167,9 +167,12 @@ class LocalBrokerConnection:
         if self.agent_capabilities_supported is not None and type(self.agent_capabilities_supported) is not bool:
             raise LocalBrokerError("InvalidInput")
         if (
-            type(self.port) is not int or not 1 <= self.port <= 65535
-            or type(self.epoch) is not str or type(self.secret) is not str
-            or not _hex(self.epoch) or not _hex(self.secret)
+            type(self.port) is not int
+            or not 1 <= self.port <= 65535
+            or type(self.epoch) is not str
+            or type(self.secret) is not str
+            or not _hex(self.epoch)
+            or not _hex(self.secret)
         ):
             raise LocalBrokerError("InvalidInput")
 
@@ -189,8 +192,11 @@ class LocalBrokerConnection:
     def export_negotiated(self) -> LocalBrokerNegotiatedConnectionConfig:
         """Opt-in trusted IPC declaration, not a remotely authenticated capability proof."""
         return {
-            "schema": "cigar.broker-client.v2", "host": "127.0.0.1", "port": self.port,
-            "epoch": self.epoch, "secret": self.secret,
+            "schema": "cigar.broker-client.v2",
+            "host": "127.0.0.1",
+            "port": self.port,
+            "epoch": self.epoch,
+            "secret": self.secret,
             "agent_capabilities_supported": self.agent_capabilities_supported,
         }
 
@@ -312,7 +318,8 @@ class LocalContextBroker(_WorkerChannel):
             raise
         except LocalContextError as error:
             uncertain = error.code in {"Transport", "Timeout"}
-            raise LocalBrokerError(error.code, dispatched=None if uncertain else False) from None
+            dispatched = error.dispatched if isinstance(error, _WorkerTransportError) else None if uncertain else False
+            raise LocalBrokerError(error.code, dispatched=dispatched) from None
 
     def capabilities(self) -> LocalBrokerCapabilities:
         self._ensure_process_owner()
@@ -351,7 +358,9 @@ class LocalContextBroker(_WorkerChannel):
             ):
                 raise ValueError
             return LocalBrokerConnection(
-                self._hello["port"], result["epoch"], result["secret"],
+                self._hello["port"],
+                result["epoch"],
+                result["secret"],
                 agent_capabilities_supported="agent_capabilities.v1" in self._hello["capabilities"],
             )
         except (ValueError, TypeError, KeyError, LocalBrokerError):  # fmt: skip
@@ -730,8 +739,13 @@ class LocalContextClient:
         self._telemetry = telemetry
 
     def _call(
-        self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None,
-        _omit_policy: object | None = None, _known_unsupported: bool = False,
+        self,
+        command: dict[str, Any],
+        *,
+        timeout: float | None = None,
+        cancel_event: threading.Event | None = None,
+        _omit_policy: object | None = None,
+        _known_unsupported: bool = False,
     ) -> Any:
         call_timeout = self._timeout if timeout is None else timeout
         if (
@@ -758,6 +772,7 @@ class LocalContextClient:
         timing: dict[str, int] = {}
         deadline = time.monotonic() + call_timeout
         try:
+
             def encoding_poll() -> None:
                 if cancel_event is not None and cancel_event.is_set():
                     raise LocalBrokerError("Cancelled")
@@ -789,6 +804,7 @@ class LocalContextClient:
                 self._authenticate(stream, deadline, cancel_event)
                 if cancel_event is not None and cancel_event.is_set():
                     raise LocalBrokerError("Cancelled")
+                _remaining(deadline)
                 # Mark uncertain before sending any command bytes, including a partial prefix.
                 sent = True
                 dispatch = "unknown"
@@ -924,6 +940,7 @@ class LocalContextClient:
             self._admission(command, "Busy")
             raise LocalBrokerError("Busy")
         try:
+
             def poll() -> None:
                 if cancel_event is not None and cancel_event.is_set():
                     raise LocalBrokerError("Cancelled")
@@ -933,11 +950,12 @@ class LocalContextClient:
             try:
                 encode_frame(
                     {"protocol": _PROTOCOL, "id": 1, "wait_ms": self._queue_timeout, "command": command},
-                    _MAX_FRAME, poll,
+                    _MAX_FRAME,
+                    poll,
                 )
             except FrameEncodingError as error:
                 raise LocalBrokerError(error.code) from None
-            except (ValueError, TypeError, UnicodeError, RecursionError):
+            except ValueError, TypeError, UnicodeError, RecursionError:
                 raise LocalBrokerError("InvalidInput") from None
         finally:
             self._slots.release()
@@ -987,11 +1005,7 @@ class LocalContextClient:
         cancel_event: threading.Event | None = None,
     ) -> LocalBrokerContext:
         """Atomically bind supplied ranks to the complete readable source revision set."""
-        if (
-            type(request) is not dict
-            or request.get("selection_policy") != "ranked"
-            or type(expected) is not dict
-        ):
+        if type(request) is not dict or request.get("selection_policy") != "ranked" or type(expected) is not dict:
             raise LocalBrokerError("InvalidInput", dispatched=False)
         if timeout is not None and (
             type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
@@ -1059,7 +1073,9 @@ class LocalContextClient:
     def capabilities(self, *, timeout: float | None = None, cancel_event: threading.Event | None = None) -> list[str]:
         try:
             value = self._call(
-                {"op": "capabilities"}, timeout=timeout, cancel_event=cancel_event,
+                {"op": "capabilities"},
+                timeout=timeout,
+                cancel_event=cancel_event,
                 _known_unsupported=self._connection.agent_capabilities_supported is False,
             )
         except LocalBrokerError as error:

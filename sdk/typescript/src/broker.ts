@@ -4,7 +4,7 @@ import { Socket } from "node:net";
 import { inspect, types } from "node:util";
 import { encodeFrame, FrameEncodingError } from "./json-frame.js";
 import { LOCAL_CONTEXT_CORE_VERSION, LocalContextError } from "./local-runtime.js";
-import { WorkerChannel } from "./local-worker.js";
+import { WorkerChannel, WorkerTransportError } from "./local-worker.js";
 import type { WorkerReply } from "./local-worker.js";
 import { assertUniqueJsonKeys } from "./strict-json.js";
 import { LocalTelemetryBuffer } from "./telemetry.js";
@@ -167,7 +167,7 @@ export class LocalContextBroker implements AsyncDisposable {
     try { return await this.#channel.call<T>(command); }
     catch (error) {
       const uncertain = error instanceof LocalContextError && ["Transport", "Timeout"].includes(error.code);
-      throw asBrokerError(error, uncertain ? null : false);
+      throw asBrokerError(error, error instanceof WorkerTransportError ? error.dispatched : uncertain ? null : false);
     }
   }
   capabilities(): LocalBrokerCapabilities {
@@ -406,6 +406,10 @@ export class LocalContextClient {
       peer.connect({host: "127.0.0.1", port: this.#connection.port, family: 4});
       await connected;
       await this.authenticate(peer);
+      // Authentication may finish concurrently with abort or an elapsed timer.
+      // Recheck before granting permission to transfer any command bytes.
+      if (options.signal?.aborted) throw new LocalBrokerError("Cancelled", false);
+      if (performance.now() >= deadline) throw new LocalBrokerError("Timeout", false);
       sent = true;
       dispatch = "unknown";
       await writeFrame(peer, frame);

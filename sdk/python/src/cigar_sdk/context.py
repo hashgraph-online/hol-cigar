@@ -66,6 +66,14 @@ _MAX_FRAME = 32 * 1024 * 1024
 _MAX_RESPONSE = 64 * 1024 * 1024
 
 
+class _WorkerTransportError(LocalContextError):
+    """Internal transfer witness; not part of the graph error API."""
+
+    def __init__(self, code: str, dispatched: bool | None) -> None:
+        super().__init__(code)
+        self.dispatched = dispatched
+
+
 class _WorkerChannel:
     """Private serialized worker transport shared by the graph and broker host.
 
@@ -88,8 +96,13 @@ class _WorkerChannel:
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self._close_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        self._response: queue.Queue[bytes | _WorkerTransportError | None] | None = None
+        self._transfer_started = False
         self._next_id = 0
-        self._jobs: queue.Queue[tuple[bytes, queue.Queue[bytes | None]] | None] = queue.Queue(maxsize=1)
+        self._jobs: queue.Queue[tuple[bytes, queue.Queue[bytes | _WorkerTransportError | None]] | None] = queue.Queue(
+            maxsize=1
+        )
         self._thread = threading.Thread(target=self._exchange_loop, name="cigar-context-stdio", daemon=True)
         try:
             self._process = subprocess.Popen(
@@ -117,16 +130,26 @@ class _WorkerChannel:
                     job = self._jobs.get(timeout=0.1)
                 except queue.Empty:
                     continue
-                if job is None or self._stop.is_set():
+                if job is None:
                     break
                 frame, response = job
+                with self._state_lock:
+                    if self._closed:
+                        break
+                    # Synchronize permission to attempt a write with close. Once
+                    # granted, delivery is uncertain even if the write fails.
+                    self._transfer_started = True
                 try:
                     stdin.write(frame)
                     stdin.flush()
                     value = stdout.readline(_MAX_RESPONSE + 1)
-                    response.put_nowait(value)
+                    with self._state_lock:
+                        if response.empty():
+                            response.put_nowait(value)
                 except (OSError, ValueError):  # fmt: skip
-                    response.put_nowait(None)
+                    with self._state_lock:
+                        if response.empty():
+                            response.put_nowait(None)
         finally:
             # Only the I/O owner closes buffered streams: another thread could
             # block indefinitely acquiring their internal locks during a write.
@@ -164,9 +187,14 @@ class _WorkerChannel:
                 raise LocalContextError("InvalidInput") from None
             if len(frame) > _MAX_FRAME:
                 raise LocalContextError("LimitExceeded")
-            response: queue.Queue[bytes | None] = queue.Queue(maxsize=1)
+            response: queue.Queue[bytes | _WorkerTransportError | None] = queue.Queue(maxsize=1)
             try:
-                self._jobs.put_nowait((frame, response))
+                with self._state_lock:
+                    if self._closed:
+                        raise _WorkerTransportError("Closed", False)
+                    self._response = response
+                    self._transfer_started = False
+                    self._jobs.put_nowait((frame, response))
             except queue.Full:
                 self.close()
                 raise LocalContextError("Transport") from None
@@ -175,6 +203,8 @@ class _WorkerChannel:
             except queue.Empty:
                 self.close()
                 raise LocalContextError("Timeout") from None
+            if isinstance(value, _WorkerTransportError):
+                raise value
             if not value or len(value) > _MAX_RESPONSE or not value.endswith(b"\n"):
                 self.close()
                 raise LocalContextError("Transport")
@@ -184,6 +214,8 @@ class _WorkerChannel:
                 self.close()
                 raise LocalContextError("Transport") from None
         finally:
+            with self._state_lock:
+                self._response = None
             self._lock.release()
 
     def _load_reply(self, value: bytes) -> Any:
@@ -219,8 +251,15 @@ class _WorkerChannel:
         with self._close_lock:
             if self._cleanup_complete:
                 return
-            self._closed = True
-            self._stop.set()
+            with self._state_lock:
+                self._closed = True
+                self._stop.set()
+                # A completed reply already queued wins over shutdown. Otherwise
+                # wake the caller without waiting for its full request deadline.
+                if self._response is not None and self._response.empty():
+                    self._response.put_nowait(
+                        _WorkerTransportError("Closed", None if self._transfer_started else False)
+                    )
             deadline = time.monotonic() + 5.0
             try:
                 self._process.kill()
