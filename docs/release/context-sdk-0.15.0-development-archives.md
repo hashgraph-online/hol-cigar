@@ -34,4 +34,32 @@ This continuation is read-only. It refuses a still-running receipt, failed or un
 
 Twelve unit tests cover actual child-process success, nonzero and launch failures, timeout cleanup, strict log truncation, nearest committed lock discovery, input/binding tampering, finalizer failure conservation, read-only continuation and refusal to promote changed archives or failed commands. Development `installed-current-build-04` runs the final helper through all five offline commands and archive verification. Its receipt binds SDK commit `973659468be549e0296cb43b811b99bce8a71aa5`, immutable worker `fbaa3e17…`, actual compiler, frozen locks and source/asset inventory. Development metadata remains 0.14.0. The earlier ad-hoc failures and the initial helper run in `installed-current-build-03` are retained separately.
 
-The independent installed result for `installed-current-build-02` remains a different exact artifact identity: qualification03 covers six app/oracle journeys, four codec/runtime maintenance cases, 14 actual store CLI calls, six fresh activations, 20 in-study closed-store decodes and ten oversize-refusal/following-valid client cases. Its posthoc audit replays 14 currently closed databases, not 20 separately retained preactivation snapshots. Builder04's new archives require their own installed replay if selected for further qualification. No held-out benefit, physical durability, overhead, production memory bound, full endurance, unfamiliar-developer trial, final 0.15 artifact or platform gate is waived.
+The independent installed result for `installed-current-build-02` remains a different exact artifact identity: qualification03 covers six app/oracle journeys, four codec/runtime maintenance cases, 14 actual store CLI calls, six fresh activations, 20 in-study closed-store decodes and ten oversize-refusal/following-valid client cases. Its posthoc audit replays 14 currently closed databases, not 20 separately retained preactivation snapshots. Builder04 now has its own successful installed replay and independent 14-current-database audit (`installed-builder04-qualification-01` and `installed-builder04-audit-01`); those results remain bound to SDK973 and its exact archives. No held-out benefit, physical durability, overhead, production memory bound, full endurance, unfamiliar-developer trial, final 0.15 artifact or platform gate is waived.
+
+The reviewed helper also completes all five offline commands for
+`installed-current-build-05`, binding SDK `b6c57e08…` and the same immutable
+native build `40df9357…`/worker `fbaa3e17…`. Its wheel SHA256 is
+`6f6c733800d4596d1b68225121f9ef6c68d9131dfeb2125ea69f5cad4105e274`;
+its npm archive SHA256 is
+`d96c6fd9cefd6ef84765337c466519d6e2cd6898203748b060e8706d3e6c3bf3`.
+`installed-capability-qualification-01` checks these fresh consumers through
+six application/oracle journeys, four maintenance cases, 14 actual CLI calls
+and six fresh activations. It verifies 61 Python and 370 Node archive files;
+the installed package inventory also includes existing Python bytecode, totaling
+105 Python and 370 Node files. Its independent audit replays 14 currently closed
+databases; the study contains 20 original-stage decoder receipts. These counts
+describe different evidence, not separately preserved preactivation snapshots.
+
+`installed-capability-admission-02` additionally passes 20 Python and 17 Node
+public admission tests with zero failures or skips on these installed bytes.
+Only one emitted Node import is redirected to the public package export; test
+bodies match Git `b6c57e08…`. Private test dependencies are copied outside the
+SDK consumers, with 2,493 existing parser-tree files including 179 existing cache
+files; the complete frozen input set has 2,500 files. No optional dependencies
+are installed into either SDK consumer. All 475 installed package files remain
+identical to the original qualifier inventory. The failed first wrapper remains
+recorded separately. Installed PROV corpus and parser replay is also recorded in
+[the installed PROV guide](context-sdk-0.15.0-installed-prov.md).
+All these artifacts retain development 0.14.0 metadata and explicitly remain
+unqualified for the final 0.15 release, other platforms, full endurance or any
+performance, quality, memory-bound, physical-durability or usability gate.

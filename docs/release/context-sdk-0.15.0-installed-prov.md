@@ -5,6 +5,34 @@ npm archive, in addition to its earlier source tests. This is a macOS ARM64
 development checkpoint. Final 0.15.0 distributions and other supported platforms
 remain unqualified.
 
+## Current archives
+
+`installed-prov-qualification-04` uses the clean consumers from
+`installed-capability-qualification-01`, built from SDK commit
+`b6c57e082e8d42c5c7cbb8e861d599262e3d8352`. The wheel SHA-256 is
+`6f6c733800d4596d1b68225121f9ef6c68d9131dfeb2125ea69f5cad4105e274`;
+the npm tarball SHA-256 is
+`d96c6fd9cefd6ef84765337c466519d6e2cd6898203748b060e8706d3e6c3bf3`.
+The worker and separately declared native build remain the identities below;
+both packages retain development `0.14.0` metadata.
+
+All 34 Python and 33 Node tests pass with no skips through these installed
+packages. Both SDK-free readers accept the three JSON/Turtle mapping pairs;
+their serialization strings equal the reviewed goldens. Four bounded commands
+exit zero. The study freezes 2,326 inputs, including both Python wrappers before
+execution, and verifies source and installed SDK inventories remain unchanged.
+Its receipt SHA-256 is
+`56ceb20f21fdecc56e2ca37b94f9fdc18c5869787c4534ad6ad21b9b6db66949`.
+
+`installed-prov-closure-audit-02` independently rechecks that source closure,
+all 2,326 frozen files, four raw logs, 475 installed inventory files, package
+plan, outputs and retained historical receipts. Its result SHA-256 is
+`479f970fdad44f0f39916810f4d685c4b69fcb8a926fcde4d2a5a2354d833c73`.
+This new replay qualifies these exact development artifacts. Previous artifact
+evidence below remains scoped to its original package identities.
+
+## Previous archives
+
 `installed-prov-qualification-03` uses the clean consumers from
 `installed-current-qualification-03`. Those consumers contain SDK commit
 `973659468be549e0296cb43b811b99bce8a71aa5` and bundled worker SHA-256
