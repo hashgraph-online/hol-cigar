@@ -63,3 +63,38 @@ recorded separately. Installed PROV corpus and parser replay is also recorded in
 All these artifacts retain development 0.14.0 metadata and explicitly remain
 unqualified for the final 0.15 release, other platforms, full endurance or any
 performance, quality, memory-bound, physical-durability or usability gate.
+
+
+### Command ownership and total deadlines
+
+The release tools now retain an unreaped process owner until any required group
+cleanup finishes. A successful private launch with `start_new_session=True`
+executes `setsid()` before the child program starts, as documented in
+[Python subprocess](https://docs.python.org/3.14/library/subprocess.html).
+The original `Popen.returncode is None` reserves that owner; cleanup never polls
+or waits before signalling. An observed mismatched process group is refused.
+On Darwin, `getpgid` can return `ESRCH` for an exited but unreaped leader while
+its descendants still belong to the launch-established group. The retained
+private-launch witness allows cleanup before reaping; a reaped owner is never
+signalled. The empirical probe records this specific macOS behavior.
+
+The installed qualifier's stdout reader only reports overflow or read failure.
+Its main thread owns signalling and one total deadline spanning stdout drain
+and process exit. Expiry after EOF is a timeout, and wait errors retain raw logs
+and cleanup disposition. Incomplete reader cleanup cannot qualify a command.
+
+`release-command-ownership-combined-01` binds 42 passing cases: 20 qualifier,
+17 builder and five independent real-process guards, plus strict type checks
+for both tools. The tests cover reaped-owner refusal, inherited stdout, overflow,
+EOF deadline expiry, wait failure and Darwin exited-owner cleanup. Source checks
+02 retain their overall false result because lint reported 63 existing long
+lines; lint-only successor 03 passes the explicit `E,F,I` policy with `E501`
+exempted. This is a scoped release-tool lint result.
+
+Baseline 01 preserves unsafe-signal failures and a separate canonical-path
+fixture error. Corrected baseline 02 reproduces the old qualifier's roughly
+three-second success beyond its one-second deadline. Provisional source checks
+01 preserve two Darwin lookup failures and the wrong parent lint configuration.
+All failures remain separate from the combined successful evidence. These
+checks qualify local release-tool behavior, not SDK or installed artifact bytes,
+final 0.15/platform, performance, endurance or any other release gate.

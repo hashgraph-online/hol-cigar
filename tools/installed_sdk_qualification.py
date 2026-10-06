@@ -210,19 +210,42 @@ def run(command: list[str], directory: Path, environment: dict[str, str], log: P
     attempts.append(record)
     process = subprocess.Popen(command, cwd=directory, env=environment, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
+    record.update(pid=process.pid, cleanup_pgid=None)
     chunks: list[bytes] = []
     overflow = threading.Event()
     reader_errors: list[str] = []
     cleanup_errors: list[str] = []
 
     def stop() -> None:
+        # Only the main thread signals, before its first successful wait/reap.
+        # Never poll here: an exited but unreaped owner still reserves its PID.
+        if process.returncode is not None:
+            return
         try:
             if os.name != "nt":
-                os.killpg(process.pid, signal.SIGKILL)
+                group = os.getpgid(process.pid)
+                record["cleanup_pgid"] = group
+                if group != process.pid:
+                    cleanup_errors.append("PrivateProcessGroupRequired")
+                    return
+                os.killpg(group, signal.SIGKILL)
             else:
                 process.kill()
         except ProcessLookupError:
-            pass
+            if os.name == "nt":
+                record["cleanup_group_already_gone"] = True
+                return
+            # start_new_session successfully established PGID=pid. Darwin
+            # getpgid cannot inspect a zombie, but this unreaped Popen owner
+            # still reserves its PID and private group identity.
+            record["cleanup_pgid"] = process.pid
+            record["cleanup_group_witness"] = "private-launch-exited-owner"
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                record["cleanup_group_already_gone"] = True
+            except OSError as error:
+                cleanup_errors.append(type(error).__name__)
         except OSError as error:
             cleanup_errors.append(type(error).__name__)
 
@@ -240,30 +263,53 @@ def run(command: list[str], directory: Path, environment: dict[str, str], log: P
                         total += len(part)
                     if len(block) > remaining:
                         overflow.set()
-                        stop()
                         break
         except Exception as error:
             reader_errors.append(type(error).__name__)
-            stop()
 
     reader = threading.Thread(target=consume, daemon=True)
     reader.start()
     timed_out = False
+    deadline = start + timeout
+    # The reader reports failures, but cannot race wait() with a signal. Keep
+    # the leader unreaped while descendants may hold its stdout pipe open.
+    while reader.is_alive() and not overflow.is_set() and not reader_errors:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            break
+        reader.join(timeout=min(0.05, remaining))
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        timed_out = True
+    if timed_out or overflow.is_set() or reader_errors:
+        stop()
+        reader.join(timeout=10)
     try:
-        process.wait(timeout=timeout)
+        process.wait(timeout=10 if timed_out or overflow.is_set() or reader_errors else remaining)
     except subprocess.TimeoutExpired:
         timed_out = True
         stop()
-        process.wait(timeout=10)
-    reader.join(timeout=10)
-    if reader.is_alive():
+        try:
+            process.wait(timeout=10)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            cleanup_errors.append(type(error).__name__)
+    except OSError as error:
+        cleanup_errors.append(type(error).__name__)
         stop()
-        reader.join(timeout=10)
+        try:
+            process.wait(timeout=10)
+        except (OSError, subprocess.TimeoutExpired) as cleanup_error:
+            cleanup_errors.append(type(cleanup_error).__name__)
+    # No signaling after this point: the owner may now have been reaped.
+    if reader.is_alive():
+        cleanup_errors.append("ReaderCleanupIncomplete")
     if not reader.is_alive() and process.stdout is not None:
         process.stdout.close()
     record.update({"returncode": process.returncode, "elapsed_seconds": time.monotonic() - start,
                    "timed_out": timed_out, "log_overflow": overflow.is_set(), "log_binding": binding(log),
-                   "reader_errors": reader_errors, "cleanup_errors": cleanup_errors})
+                   "reader_complete": not reader.is_alive(),
+                   "reader_errors": list(reader_errors), "cleanup_errors": cleanup_errors})
     require(not reader.is_alive() and not reader_errors and not cleanup_errors and
             not timed_out and not overflow.is_set() and process.returncode == 0,
             "command failed; inspect retained attempt log")

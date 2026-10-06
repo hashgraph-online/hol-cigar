@@ -5,7 +5,6 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import selectors
 import shutil
@@ -13,8 +12,9 @@ import signal
 import subprocess
 import tarfile
 import time
-from typing import Any
 import zipfile
+from pathlib import Path
+from typing import Any
 
 
 class BuildError(ValueError):
@@ -90,20 +90,57 @@ class Commands:
             step.update(status="failed", error=type(error).__name__)
             raise
         finally:
+            original_failed = step["status"] == "failed"
+            cleanup_errors: list[str] = []
             try:
                 if process is not None:
-                    if process.poll() is None or step["status"] == "failed":
+                    step.update(group_signal_sent=False, pgid=None, cleanup_complete=False)
+                    # Do not poll here: it could reap the group leader before
+                    # signaling. Its unreaped PID reserves this private PGID.
+                    if process.returncode is None:
                         try:
-                            os.killpg(process.pid, signal.SIGKILL)
+                            group = os.getpgid(process.pid)
+                            step["pgid"] = group
+                            if group != process.pid:
+                                cleanup_errors.append("PrivateProcessGroupRequired")
+                            else:
+                                os.killpg(group, signal.SIGKILL)
+                                step["group_signal_sent"] = True
                         except ProcessLookupError:
-                            pass
-                    step["exit_code"] = process.wait(timeout=5)
+                            # Darwin cannot query an exited, unreaped leader.
+                            # Successful start_new_session established this
+                            # private PGID; the unreaped owner still reserves it.
+                            step["pgid"] = process.pid
+                            step["pgid_witness"] = "private-launch-exited-owner"
+                            try:
+                                os.killpg(process.pid, signal.SIGKILL)
+                                step["group_signal_sent"] = True
+                            except ProcessLookupError:
+                                step["group_already_gone"] = True
+                            except OSError as error:
+                                cleanup_errors.append(type(error).__name__)
+                        except OSError as error:
+                            cleanup_errors.append(type(error).__name__)
+                    try:
+                        step["exit_code"] = process.wait(timeout=5)
+                        step["cleanup_complete"] = not cleanup_errors
+                    except (OSError, subprocess.TimeoutExpired) as error:
+                        cleanup_errors.append(type(error).__name__)
                     if process.stdout:
                         process.stdout.close()
                 if log.exists():
                     step["log"] = binding(log)
+            except Exception as error:
+                cleanup_errors.append(type(error).__name__)
             finally:
+                step["cleanup_errors"] = cleanup_errors
+                if cleanup_errors:
+                    step["cleanup_complete"] = False
+                if cleanup_errors and not original_failed:
+                    step.update(status="failed", error="CommandCleanupFailed")
                 self.save()
+            if cleanup_errors and not original_failed:
+                raise BuildError("CommandCleanupFailed")
 
 
 def nearest_lock(names: list[str], directory: str, filename: str) -> str:

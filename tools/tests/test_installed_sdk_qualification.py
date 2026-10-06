@@ -12,6 +12,8 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1] / "installed_sdk_qualification.py"
 SPEC = importlib.util.spec_from_file_location("installed_sdk_qualification", SOURCE)
@@ -214,6 +216,64 @@ class ArtifactTests(unittest.TestCase):
                                   self.directory, qualification.clean_environment(self.directory), log, attempts, timeout=timeout)
             self.assertTrue(attempts[0]["timed_out"] or attempts[0]["log_overflow"])
             self.assertLessEqual(log.stat().st_size, qualification.MAX_LOG)
+
+
+class CommandDeadlineTests(unittest.TestCase):
+    def exercise(self, *, wait_error: bool = False) -> dict:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            owner = SimpleNamespace(pid=12345, returncode=None, stdout=io.BytesIO(b"retained\n"))
+            signals = []
+            waits = []
+
+            def wait(*, timeout):
+                waits.append(timeout)
+                if wait_error and len(waits) == 1:
+                    raise OSError("synthetic wait failure")
+                owner.returncode = -9 if signals else 0
+                return owner.returncode
+
+            def kill(group, signal):
+                self.assertIsNone(owner.returncode)
+                self.assertEqual(group, owner.pid)
+                signals.append(signal)
+
+            class Reader:
+                def __init__(self, *, target, daemon):
+                    self.target = target
+
+                def start(self):
+                    self.target()
+
+                def is_alive(self):
+                    return False
+
+                def join(self, *, timeout):
+                    pass
+
+            owner.wait = wait
+            attempts = []
+            clocks = [0, 0.5, 1] if wait_error else [0, 2, 3]
+            with patch.object(qualification.subprocess, "Popen", return_value=owner), \
+                    patch.object(qualification.threading, "Thread", Reader), \
+                    patch.object(qualification.time, "monotonic", side_effect=clocks), \
+                    patch.object(qualification.os, "getpgid", return_value=owner.pid), \
+                    patch.object(qualification.os, "killpg", side_effect=kill):
+                with self.assertRaises(qualification.QualificationError):
+                    qualification.run(["synthetic"], directory, {}, directory / "log", attempts, timeout=1)
+            self.assertEqual(len(signals), 1)
+            self.assertEqual((directory / "log").read_bytes(), b"retained\n")
+            return attempts[0]
+
+    def test_stdout_eof_after_deadline_never_grants_extra_success_time(self):
+        record = self.exercise()
+        self.assertTrue(record["timed_out"])
+        self.assertEqual(record["returncode"], -9)
+
+    def test_wait_oserror_retains_raw_log_and_cleanup_disposition(self):
+        record = self.exercise(wait_error=True)
+        self.assertEqual(record["cleanup_errors"], ["OSError"])
+        self.assertTrue(record["reader_complete"])
 
 
 if __name__ == "__main__":
