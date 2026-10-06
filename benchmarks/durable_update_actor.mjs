@@ -5,6 +5,19 @@ import {execFileSync} from "node:child_process";
 import {pathToFileURL} from "node:url";
 import {join} from "node:path";
 
+function snapshotLabel(phase) {
+  if (typeof phase !== "string" || !["steady", "maintenance", "pressure", "restored-closed"].includes(phase))
+    throw Error("UnknownSnapshotPhase");
+  return phase === "pressure" ? "storage-pressure" : phase;
+}
+if (process.argv[2] === "--snapshot-label-test") {
+  if (process.argv.length !== 4) throw Error("SnapshotLabelTestArgumentRequired");
+  const phases = JSON.parse(process.argv[3]);
+  if (!Array.isArray(phases)) throw Error("SnapshotLabelTestArrayRequired");
+  process.stdout.write(JSON.stringify(phases.map(snapshotLabel)) + "\n");
+  process.exit(0);
+}
+
 const bytes = readFileSync(0);
 if (bytes.length > 4 * 1024 * 1024 || bytes.at(-1) !== 10) throw Error("bounded actor configuration required");
 const config = JSON.parse(bytes.toString("utf8"));
@@ -128,7 +141,7 @@ try {
         durable_commit:commit.durable_commit_us, unattributed:commit.unattributed_us ?? null};
     }
     observation.evidence = await evidence(broker, verifier);
-    if ([13, 25, 37].includes(intent.index)) capture(intent.phase);
+    if ([13, 25, 37].includes(intent.index)) capture(snapshotLabel(intent.phase));
   }
   if (raw.updates.length === config.intents.length && raw.updates.at(-1).status === "ok") {
     const oldContext = await verifier.compile({query:"", required:[config.documents.at(-1).id], max_tokens:512});

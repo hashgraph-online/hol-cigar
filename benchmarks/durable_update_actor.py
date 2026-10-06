@@ -12,6 +12,12 @@ import sys
 import time
 
 
+def snapshot_label(phase: str) -> str:
+    if type(phase) is not str or phase not in ("steady", "maintenance", "pressure", "restored-closed"):
+        raise ValueError("UnknownSnapshotPhase")
+    return "storage-pressure" if phase == "pressure" else phase
+
+
 def main():
     payload = sys.stdin.buffer.readline(4 * 1024 * 1024 + 1)
     if len(payload) > 4 * 1024 * 1024 or not payload.endswith(b"\n"):
@@ -332,7 +338,7 @@ def main():
                 }
             observation["evidence"] = evidence(broker, verifier)
             if intent["index"] in (13, 25, 37):
-                capture(intent["phase"])
+                capture(snapshot_label(intent["phase"]))
         if (
             len(raw["updates"]) == len(config["intents"])
             and raw["updates"][-1]["status"] == "ok"

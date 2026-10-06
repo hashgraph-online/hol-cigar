@@ -65,8 +65,8 @@ refused under the fresh grant. A closed original port is insufficient as a grant
 revocation witness. Only broker startup is timed as restore latency; subsequent
 evidence and refusal checks are retained separately in the raw proof.
 
-The new phase observer is implemented but awaits a separately registered native
-correctness run. Both variants explicitly use `max_journal_records=3`. After
+The phase observer is verified by the separately registered count1, edge-free
+native correctness matrix recorded below. Both variants explicitly use `max_journal_records=3`. After
 updates 13, 25 and 37, the actor has received the successful mutation ACK, waited
 for all concurrent reads and their ticket cleanup, and completed the per-update
 proof reads. It starts no next mutation until its separate Python copy process
@@ -91,8 +91,8 @@ state comes from the frozen corpus seed and admitted-intent schedule, with exact
 document bytes, default start line 1, source versions and provenance. The fixture
 has no edges or edge owners, and their empty maps are checked. Phase sequence
 numbers must be 16, 28 and 40; the final recovered sequence must be 41. The three
-retained journal records imply anchors 13, 25, 37 and 38. The registered native
-run must verify those counts to establish actual rolling pruning. These ordinary CAS updates do not use
+retained journal records imply anchors 13, 25, 37 and 38. The registered count1, edge-free native matrix verifies these exact counts
+and actual rolling journal pruning. These ordinary CAS updates do not use
 checked request keys, so this is not a reconciliation-receipt test. Supplemental
 proofs retain exact state/retention results and cleanup or missing-snapshot
 diagnostics independently of the deliberately incomplete performance rows.
@@ -102,7 +102,7 @@ and contention; no acceptance performance claim follows.
 Current limitations deliberately make all cohort rows incomplete:
 
 - Rolling journal retention and complete edge-free phase-state witnesses are now
-  implemented, with native qualification pending. Near-storage-quota pressure
+  verified in the bounded count1 native matrix. Near-storage-quota pressure
   remains unexercised; the `storage-pressure` phase name never proves pressure.
 - The published 0.14 SDK lacks the new storage-phase and logical-byte RPC.
   Its `application_bytes` and native phases are null, with byte method
@@ -179,8 +179,8 @@ by their original plan hashes. Checks02 was prepared but never executed; the
 guardian successor resolves the live-group problem without loosening success
 assertions or accepting EPERM. This local Darwin/arm64 source qualification uses
 synthetic Python processes, not native SDKs or a new installed-artifact check.
-The smallest separately preregistered native phase-copy matrix remains pending,
-as do all performance, pressure, platform, endurance and final-release gates.
+The separately preregistered count1 native phase-copy matrix is now verified below.
+All performance, pressure, platform, endurance and final-release gates remain pending.
 
 Local source qualification is recorded separately from native evidence:
 `durable-snapshot-source-checks-02` ran 57 closed-database methods (7 new snapshot,
@@ -203,3 +203,56 @@ New registrations inherit the corrected EXTRA/3 and fullfsync/1 profile from the
 reducer. Earlier producer studies declared FULL in error; their original files
 remain unchanged and incomplete. See the [profile erratum](context-sdk-0.15.0-durable-evaluation.md).
 This corrects a declaration, not a native durability mode or a power-loss claim.
+
+
+### Native phase-copy correctness successor
+
+`durable-phase-copy-native-02` uses the exact signed 0.14 SDK/6b58 worker and
+installed SDK 315617/fbaa worker with explicitly registered worker overrides.
+Eight Python/Node × small-source/one-percent cases on Darwin/arm64 each retain
+38 acknowledged updates and 144 concurrent reads: 304 updates and 1,152 reads.
+Count1 is a synthetic edge-free corpus (the small-source workload also adds its
+separate document), not a performance sample or nonempty-edge qualification.
+Each case retains three phase-end copies and one closed post-recovery copy.
+All 32 complete persisted projections match frozen expectations; journal limit 3
+produces sequence 16/28/40/41 and anchor 13/25/37/38, including the recovery commit.
+Fresh recovery authority and old grant/ticket refusals pass. All eight actor
+returncodes are 0, distinct guardians terminate intentionally with -9, and actual
+cleanup receipts are complete. Coordinator session 24005 terminated0.
+
+The first native run remains failed: all304 updates/1,152 reads were retained,
+but a `pressure` versus `storage-pressure` snapshot-label mismatch stopped each
+actor before recovery, leaving only 16 copies. Python reported ActorKeyError;
+Node reported ActorError. Independent historical partial audit02 SHA256
+`c0077faf499dc0efa7ea1d1f582279bfbf2cb3f6df2d6ee5662b70ceb5fcb5b2`
+verifies those 16 complete states and ownership; it does not qualify the missing
+recovery or 32-copy matrix. Node's historical embedded identity timestamps lost
+integer precision; exact standalone helper stdout/persisted records were retained
+and used by that audit, while rounded Node previews remain unqualified metadata.
+
+The paired actor boundary now maps only raw phase `pressure` to snapshot label
+`storage-pressure`; raw updates and reads preserve `pressure`. The helper converts
+only device/inode/mtime_ns/ctime_ns identity integers to canonical decimal strings
+at output, declaring `decimal-string.v1`. Internal comparisons and decoder values
+remain integers. Saved JSON and stdout have identical typed logical values;
+formatting differs. Source-checks02 SHA256
+`72e4a0dae67a8e3e70f1d22bc41194db7048c1411194f9d079923af0255061e2`
+passes seven focused executable methods, established E4/E7/E9/F lint, snapshot-only
+strict typing and Node syntax, with 1,136 stable bindings; prior 57/19 methods were
+not repeated. Phase-label source-checks01 remains unexecuted.
+
+Native02 execution SHA256
+`1852dcd528eb019903b0d1048dc7d08c18c87119c3a0ae64102f735a814c37c4`
+and independent full audit02 SHA256
+`e5bd3bc701bf18f437ea2366565f72599708519fcd3a8510cf5dcfe338c83c23`
+verify 2,266 bindings, all 32 independent complete states, paired state hashes,
+exact saved/stdout/raw identity fidelity and stable studies. Failed native01,
+unexecuted preparation plans, root checker order/manifest errors and reader
+precision diagnosis remain preserved. Seven runtime harness files are frozen;
+production SDK/native sources, metadata and original archives remain unchanged.
+All eight performance rows intentionally remain status:error/incomplete because
+performance fields are unavailable. Actual physical pressure, baseline logical
+writes, numerical benefit, nonempty-edge phase copies, all-platform/full 72h/24h,
+held-out/human and final 0.15 artifact gates remain mandatory; release and
+performance qualification remain false. Harness-controlled quiescence and stable
+hashes do not establish an arbitrary live-store backup guarantee.

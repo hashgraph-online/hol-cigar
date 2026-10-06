@@ -171,6 +171,22 @@ def retention(records: Any) -> None:
         )
 
 
+def transport_record(value: Any) -> Any:
+    """Encode only filesystem identity integers for exact JavaScript transport."""
+    if type(value) is dict:
+        result = {}
+        for key, item in value.items():
+            if key in ("device", "inode", "mtime_ns", "ctime_ns"):
+                require(type(item) is int, "IdentityIntegerRequired")
+                result[key] = str(item)
+            else:
+                result[key] = transport_record(item)
+        return result
+    if type(value) is list:
+        return [transport_record(item) for item in value]
+    return value
+
+
 def snapshot(config: dict[str, Any]) -> dict[str, Any]:
     source, output = Path(config["database"]), Path(config["output"])
     require(source.is_absolute() and output.is_absolute(), "CanonicalSnapshotPath")
@@ -247,6 +263,8 @@ def snapshot(config: dict[str, Any]) -> dict[str, Any]:
         result["error"] = type(error).__name__ + ":" + str(error)
     finally:
         result["elapsed_ns"] = time.monotonic_ns() - started
+        result = transport_record(result)
+        result["identity_integer_encoding"] = "decimal-string.v1"
         (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
 
