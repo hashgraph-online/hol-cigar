@@ -134,6 +134,29 @@ class Actor {
         }
         return {status:"ok",compile,forget,rendered_sha256};
       }
+      case "prepare_transport_control": {
+        const slot="diagnostic-transport-control";
+        if(this.retained.has(slot) || this.contexts.has(slot)) throw new Error("transport control already retained");
+        const [context,digest]=await this.compile();
+        this.retained.set(slot,context.ticket);
+        this.contexts.set(slot,context);
+        return {status:"ok",rendered_sha256:digest,rendered_bytes:Buffer.byteLength(context.rendered)};
+      }
+      case "transport_control_cycle": {
+        const ticket=this.retained.get("diagnostic-transport-control");
+        if(ticket===undefined) throw new Error("transport control not prepared");
+        const [,first]=await observed(()=>this.client.revalidate(ticket));
+        // A failed first RPC is never retried or replaced by the second call.
+        const second=first.status==="ok" ? (await observed(()=>this.client.revalidate(ticket)))[1] : null;
+        return {status:"ok",first,second};
+      }
+      case "release_transport_control": {
+        const slot="diagnostic-transport-control",ticket=this.retained.get(slot);
+        if(ticket===undefined) throw new Error("transport control not prepared");
+        const [,release]=await observed(()=>this.client.forgetTicket(ticket));
+        if(release.status==="ok") {this.retained.delete(slot);this.contexts.delete(slot);}
+        return {status:"ok",release};
+      }
       case "warmup": {
         for(let i=0;i<command.cycles;i++) {const [context]=await this.compile(); await this.client.forgetTicket(context.ticket);}
         return {status:"ok"};

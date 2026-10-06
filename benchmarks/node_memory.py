@@ -42,6 +42,12 @@ def run(args):
         raise ValueError("diagnostic duration/interval outside registered bounds")
     if args.active_seconds is not None and not 0 < args.active_seconds < args.duration:
         raise ValueError("active boundary must be inside the registered diagnostic")
+    if args.mode == "transport" and (
+        args.active_seconds is None or args.active_seconds > 120
+    ):
+        raise ValueError(
+            "transport control requires a bounded 120-second active window"
+        )
     if args.vm_summary and (
         sys.platform != "darwin" or args.active_seconds is None or not args.natural_gc
     ):
@@ -148,10 +154,36 @@ def run(args):
                 sequence = 0
                 completed_cycles = 0
                 last_cycle = None
+                control = None
+                if args.mode == "transport":
+                    control = actor.request({"op": "prepare_transport_control"})
+                    with (args.output / "control.jsonl").open("x") as journal:
+                        journal.write(
+                            json.dumps({"phase": "prepare", **control}) + "\n"
+                        )
+                    if control.get("status") != "ok":
+                        raise RuntimeError("transport control admission failed")
+                released = False
                 while True:
                     if (args.output / "actor-stderr.log").stat().st_size > 1024 * 1024:
                         raise RuntimeError("diagnostic actor stderr budget exceeded")
                     elapsed = time.monotonic() - start
+                    if (
+                        control is not None
+                        and not released
+                        and elapsed >= args.active_seconds
+                    ):
+                        release = actor.request({"op": "release_transport_control"})
+                        with (args.output / "control.jsonl").open("a") as journal:
+                            journal.write(
+                                json.dumps({"phase": "release", **release}) + "\n"
+                            )
+                        if release.get("release", {}).get("status") != "ok":
+                            raise RuntimeError(
+                                "transport control release uncertain or refused"
+                            )
+                        released = True
+                        elapsed = time.monotonic() - start
                     resource = actor.request(
                         {"op": "resources_gc" if args.natural_gc else "resources"}
                     )
@@ -170,6 +202,13 @@ def run(args):
                                 ),
                                 "completed_cycles": completed_cycles,
                                 "last_cycle": last_cycle,
+                                "transport_control": {
+                                    "prepared": control is not None,
+                                    "released": released,
+                                    "rendered_bytes": control["rendered_bytes"]
+                                    if control
+                                    else 0,
+                                },
                                 **resource,
                             }
                         )
@@ -210,6 +249,19 @@ def run(args):
                         ):
                             raise RuntimeError(
                                 "unexpected compile/release diagnostic outcome"
+                            )
+                    elif admit_cycle and args.mode == "transport":
+                        result = actor.request({"op": "transport_control_cycle"})
+                        if (
+                            result.get("first", {}).get("status") != "ok"
+                            or (result.get("second") or {}).get("status") != "ok"
+                        ):
+                            with (args.output / "control.jsonl").open("a") as journal:
+                                journal.write(
+                                    json.dumps({"phase": "cycle", **result}) + "\n"
+                                )
+                            raise RuntimeError(
+                                "transport control RPC uncertain or refused"
                             )
                     elif admit_cycle and args.mode == "reconnect":
                         configured = actor.request(
@@ -280,7 +332,9 @@ def main():
     parser.add_argument("--python-sdk", type=Path, required=True)
     parser.add_argument("--worker", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--mode", choices=("idle", "cycle", "reconnect"), required=True)
+    parser.add_argument(
+        "--mode", choices=("idle", "cycle", "reconnect", "transport"), required=True
+    )
     parser.add_argument("--duration", type=float, default=60)
     parser.add_argument("--interval", type=float, default=1)
     parser.add_argument("--vm-summary", action="store_true")

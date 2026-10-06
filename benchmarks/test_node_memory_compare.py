@@ -122,6 +122,42 @@ class NodeComparisonTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.project(rows)
 
+    def test_transport_requires_known_retention_then_acknowledged_release(self):
+        rows = [sample(index) for index in range(4)]
+        for index, row in enumerate(rows):
+            released = index >= 2
+            row.update(
+                phase="cooldown" if released else "active",
+                completed_cycles=min(index, 2),
+                last_cycle=None
+                if index == 0
+                else {"started_seconds": 0.01, "completed_seconds": 0.02},
+                transport_control={
+                    "prepared": True,
+                    "released": released,
+                    "rendered_bytes": 100,
+                },
+            )
+            if not released:
+                row["resources"]["harness"] = {
+                    "tickets": 1,
+                    "contexts": 1,
+                    "rendered_bytes": 100,
+                }
+        self.assertEqual(self.project(rows, "transport")["successful_cycles"], 2)
+        for defect in ("retained", "uncertain", "unprepared", "payload"):
+            broken = json.loads(json.dumps(rows))
+            if defect == "retained":
+                broken[-1]["resources"]["harness"]["tickets"] = 1
+            if defect == "uncertain":
+                broken[-1]["transport_control"]["released"] = False
+            if defect == "unprepared":
+                broken[0]["transport_control"]["prepared"] = False
+            if defect == "payload":
+                broken[0]["transport_control"]["rendered_bytes"] = 101
+            with self.assertRaises(ValueError):
+                self.project(broken, "transport")
+
     def test_missing_or_failed_samples_rejected(self):
         with self.assertRaises(ValueError):
             self.project([sample(0)])

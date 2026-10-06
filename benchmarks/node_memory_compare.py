@@ -12,7 +12,8 @@ import subprocess
 import sys
 from typing import Any
 
-MODES = ("idle", "cycle", "reconnect")
+MODES = ("idle", "cycle", "reconnect", "transport")
+DEFAULT_MODES = ("idle", "cycle", "reconnect")
 HARNESSES = (
     "node_memory_compare.py",
     "node_memory.py",
@@ -71,7 +72,12 @@ def summarize(
                 "elapsed_seconds": row["elapsed_seconds"],
                 **{
                     key: row[key]
-                    for key in ("phase", "completed_cycles", "last_cycle")
+                    for key in (
+                        "phase",
+                        "completed_cycles",
+                        "last_cycle",
+                        "transport_control",
+                    )
                     if key in row
                 },
                 **row["resources"],
@@ -82,11 +88,39 @@ def summarize(
     ):
         raise ValueError("missing bounded resource observations")
     pids = {sample["pid"] for sample in samples}
-    if len(pids) != 1 or any(
-        sample["harness"] != {"tickets": 0, "contexts": 0, "rendered_bytes": 0}
-        for sample in samples
-    ):
+    if len(pids) != 1:
         raise ValueError("process replacement or retained harness evidence")
+    for sample in samples:
+        expected = {"tickets": 0, "contexts": 0, "rendered_bytes": 0}
+        if mode == "transport":
+            control = sample.get("transport_control")
+            if (
+                type(control) is not dict
+                or set(control) != {"prepared", "released", "rendered_bytes"}
+                or control["prepared"] is not True
+                or type(control["released"]) is not bool
+                or type(control["rendered_bytes"]) is not int
+                or not 0 < control["rendered_bytes"] <= 1024 * 1024
+                or control["released"] != (sample.get("phase") == "cooldown")
+            ):
+                raise ValueError("unproved transport control lifecycle")
+            if not control["released"]:
+                expected = {
+                    "tickets": 1,
+                    "contexts": 1,
+                    "rendered_bytes": control["rendered_bytes"],
+                }
+            if (
+                control["rendered_bytes"]
+                != samples[0]["transport_control"]["rendered_bytes"]
+            ):
+                raise ValueError("transport control payload identity changed")
+        if sample["harness"] != expected:
+            raise ValueError("process replacement or retained harness evidence")
+    if mode == "transport" and (
+        samples[0].get("phase") != "active" or samples[-1].get("phase") != "cooldown"
+    ):
+        raise ValueError("transport control lacks admission or release observations")
     elapsed = [sample["elapsed_seconds"] for sample in samples]
     if any(b <= a for a, b in zip(elapsed, elapsed[1:])):
         raise ValueError("nonmonotonic observations")
@@ -219,6 +253,10 @@ def run(args: argparse.Namespace) -> None:
         or any(mode not in MODES for mode in args.modes)
     ):
         raise ValueError("explicit unique supported modes required")
+    if "transport" in args.modes and (
+        args.active_seconds is None or not 0 < args.active_seconds <= 120
+    ):
+        raise ValueError("transport control needs a bounded active window")
     for path in (
         args.node,
         args.worker,
@@ -407,7 +445,9 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=1501)
     parser.add_argument("--vm-summary", action="store_true")
     parser.add_argument("--active-seconds", type=float)
-    parser.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
+    parser.add_argument(
+        "--modes", nargs="+", choices=MODES, default=list(DEFAULT_MODES)
+    )
     parser.add_argument("--natural-gc", action="store_true")
     run(parser.parse_args())
 
