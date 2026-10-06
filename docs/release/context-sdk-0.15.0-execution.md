@@ -582,3 +582,36 @@ goal's status accurate across turns and compactions.
   Actual compaction producer/controller integration, native full-cell/receipt
   parity and complete moved-work/RSS cost are next, with all ten full numerical,
   physical, platform, endurance, held-out, human and exact-artifact gates pending.
+
+- **Native-frame comparison source checkpoint.** The independent compact-copy
+  verifier adds the explicitly separate
+  `cigar.compact-copy-native-evidence-request.v2` request and
+  `owned-closed-native-copies.v2` profile. It consumes retained original native
+  `{ok: true, result: ...}` bytes in `compact-native.json`; the original v1 SDK
+  wrapper profile retains its meaning. Mixed versions, relabelled wrappers,
+  malformed/refused envelopes and non-boolean success values refuse before SQL
+  comparison. Both paths enforce the same closed typed proof, full raw state,
+  manifest/page statistics and file identities. Success establishes closed-file
+  comparison only, with native operation/parity, historical preservation,
+  authentication, physical I/O, acceptance and release qualifications still false.
+
+  Source02 executes ten new cases and three affected legacy cases with zero
+  skips; 15 unaffected source01 methods carry, giving 28 distinct methods.
+  Scoped Ruff and strict verifier typing pass. Both codecs, raw clock tampering,
+  false cells/pages, same-byte inode replacement and private exclusive result
+  publication are covered. The CLI publication case calls `main()` in-process
+  with synthetic inputs; no native worker or full integration ran.
+
+  Plan `24822fe6faa00b2947ad0611febcb3d2584d2cdaf96e8bd8f37a70225766921f`
+  and root preregistration
+  `a9da089361f099048c93967ae2ad3d1b9ae33a21378cfa35eb2a70f2fe997bb8`
+  precede original session 31883 terminal zero. Result
+  `1b7e5ca17b343220e94674ceabe20261f46bb01a5bb6987d274af8a8c0d46e5a`
+  and raw audit
+  `eb784d11d254673d7cad7c54f9b380515e75dc8e9dfd887835ad87da1a123e89`
+  bind 7,403 stable inputs, five exact source/frozen pairs and two selectors.
+  The complete runnable compaction workload, native build/parity, moved-work/RSS,
+  isolated numeric matrix, physical/pressure/platform evidence, full 72h/24h
+  endurance, held-out benefits, human usability and final distribution gates
+  remain mandatory. All ten packages remain active; this checkpoint supplies no
+  release-ready or measured-benefit claim.

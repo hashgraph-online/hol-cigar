@@ -27,7 +27,7 @@ MAX_REQUEST = 65536
 IDENTITY_FIELDS = ("sha256", "size", "device", "inode", "mode", "mtime_ns", "ctime_ns")
 WIDE_IDENTITIES = ("device", "inode", "mtime_ns", "ctime_ns")
 BASENAMES = {"source": "broker.sqlite3", "output": "broker.sqlite3", "expected": "expected.json",
-             "manifest": "manifest.json", "cli_report": "compact-cli.json"}
+             "manifest": "manifest.json", "cli_report": "compact-cli.json", "native_report": "compact-native.json"}
 COMMON = (
     "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name",
     "PRAGMA user_version",
@@ -208,7 +208,18 @@ def database(path: Path, mode: str, domain: str, expected: dict[str, Any], limit
 def validate_reply(raw: bytes, mode: str, limits: dict[str, int]) -> dict[str, Any]:
     wrapper = closed(store.decode(raw, 65536), ("schema", "status", "operation", "result", "worker_stopped", "activated"))
     require(wrapper["schema"] == "cigar.store-compact-cli.v1" and wrapper["status"] == "verified" and wrapper["operation"] == "compact-copy" and wrapper["worker_stopped"] is True and wrapper["activated"] is False, "CompactCliReport")
-    result = closed(wrapper["result"], ("schema", "capability", "mode", "verified", "source_modified", *HASHES, *NUMBERS, "activation", "failed_output_policy"))
+    return validate_result(wrapper["result"], mode, limits)
+
+
+def validate_native_reply(raw: bytes, mode: str, limits: dict[str, int]) -> dict[str, Any]:
+    """Original native operator frame, never presented as an SDK CLI report."""
+    frame = closed(store.decode(raw, 65536), ("ok", "result"))
+    require(frame["ok"] is True, "NativeCompactReport")
+    return validate_result(frame["result"], mode, limits)
+
+
+def validate_result(value: Any, mode: str, limits: dict[str, int]) -> dict[str, Any]:
+    result = closed(value, ("schema", "capability", "mode", "verified", "source_modified", *HASHES, *NUMBERS, "activation", "failed_output_policy"))
     require(result["schema"] == "cigar.storage-compact-result.v1" and result["capability"] == "storage.compact-copy.v1" and result["mode"] == mode and result["verified"] is True and result["source_modified"] is False and result["activation"] == "explicit" and result["failed_output_policy"] == "retain and reject until verified", "CompactResultProfile")
     for name in HASHES:
         store.hex64(result[name])
@@ -223,7 +234,8 @@ def validate_reply(raw: bytes, mode: str, limits: dict[str, int]) -> dict[str, A
 
 def verify(request: Any) -> dict[str, Any]:
     request = closed(request, ("schema", "input_profile", "mode", "domain", "inputs", "limits"))
-    require(request["schema"] == "cigar.compact-copy-evidence-request.v1" and request["input_profile"] == "owned-closed-copies.v1", "EvidenceRequestProfile")
+    native = request["schema"] == "cigar.compact-copy-native-evidence-request.v2" and request["input_profile"] == "owned-closed-native-copies.v2"
+    require(native or (request["schema"] == "cigar.compact-copy-evidence-request.v1" and request["input_profile"] == "owned-closed-copies.v1"), "EvidenceRequestProfile")
     mode, domain = request["mode"], request["domain"]
     require(type(mode) is str and mode in QUERIES, "UnsupportedMode")
     store.label(domain)
@@ -231,7 +243,8 @@ def verify(request: Any) -> dict[str, Any]:
     for name, maximum, minimum in [("max_database_bytes", store.MAX_FILE, 4096), ("max_cells", 4_000_000, 1), ("max_proof_bytes", 4 * 1024**3, 65536), ("timeout_seconds", 300, 1)]:
         store.uint(limits[name], maximum, minimum)
     at = time.monotonic() + limits["timeout_seconds"]
-    descriptors = closed(request["inputs"], ("source", "output", "expected", "manifest", "cli_report"))
+    report_role = "native_report" if native else "cli_report"
+    descriptors = closed(request["inputs"], ("source", "output", "expected", "manifest", report_role))
     paths: dict[str, Path] = {}
     registered: dict[str, dict[str, Any]] = {}
     bodies: dict[str, bytes] = {}
@@ -257,7 +270,7 @@ def verify(request: Any) -> dict[str, Any]:
         require(observed == registered[name], "RegisteredInputIdentityMismatch")
         bodies[name] = body
     expected = store.expected_projection(store.decode(bodies["expected"]))
-    result = validate_reply(bodies["cli_report"], mode, limits)
+    result = validate_native_reply(bodies[report_role], mode, limits) if native else validate_reply(bodies[report_role], mode, limits)
     manifest = closed(store.decode(bodies["manifest"], 65536), ("schema", "mode", "domain", "database_sha256", "evidence_sha256", "required_capabilities"))
     require(manifest["schema"] == "cigar.storage-backup.v1" and manifest["mode"] == mode and manifest["domain"] == domain and manifest["required_capabilities"] == ["storage." + mode], "BackupManifestProfile")
     require(manifest["database_sha256"] == registered["output"]["sha256"] == result["output_database_sha256"] and manifest["evidence_sha256"] == result["evidence_sha256"] and registered["source"]["sha256"] == result["source_database_sha256"], "ReportedInputHashes")
@@ -276,7 +289,7 @@ def verify(request: Any) -> dict[str, Any]:
     for name in ("source", "output"):
         no_sidecars(paths[name])
     deadline(at)
-    return {"schema": "cigar.compact-copy-evidence.v1", "status": "verified-closed-copy-evidence", "identity_integer_encoding": "decimal-string.v1", "inputs": registered, "source": source, "output": output, "native_semantic_digest_recomputed": True, "native_runtime_parity_qualified": False, "compaction_performed_verified": False, "historical_source_unchanged_verified": False, "worker_stopped_is_os_proof": False, "quiescence_authenticated": False, "publisher_authenticated": False, "physical_io_verified": False, "acceptance_qualified": False, "release_qualified": False}
+    return {"schema": "cigar.compact-copy-native-evidence.v2" if native else "cigar.compact-copy-evidence.v1", "status": "verified-closed-copy-evidence", "identity_integer_encoding": "decimal-string.v1", "inputs": registered, "source": source, "output": output, "native_semantic_digest_recomputed": True, "native_runtime_parity_qualified": False, "compaction_performed_verified": False, "historical_source_unchanged_verified": False, "worker_stopped_is_os_proof": False, "quiescence_authenticated": False, "publisher_authenticated": False, "physical_io_verified": False, "acceptance_qualified": False, "release_qualified": False}
 
 
 def main() -> int:

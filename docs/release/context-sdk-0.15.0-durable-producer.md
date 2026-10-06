@@ -952,3 +952,45 @@ remain unchanged. Actual compact-copy producer/controller integration, native
 full-cell/receipt parity, moved-work cost and RSS remain next requirements;
 numerical, physical, supported-platform, endurance, evaluation, human and exact
 final-artifact gates remain mandatory across all ten packages.
+
+## Native-frame comparison profile
+
+The independent verifier also accepts the distinct closed request schema
+`cigar.compact-copy-native-evidence-request.v2`, with
+`input_profile: owned-closed-native-copies.v2`. Its fifth role is
+`native_report`, with basename `compact-native.json`, containing the native
+operator's original `{ok: true, result: ...}` frame. The six-field SDK CLI
+wrapper remains exclusive to the original v1 profile. An actor must retain the
+actual stdout bytes; it must not construct an SDK wrapper around a native frame.
+Mixed request versions, substituted role names and frames from the other profile
+are refused. A native refusal, extra envelope fields or a truthy non-boolean
+`ok` cannot become successful comparison evidence.
+
+Both profiles share the strict inner proof and closed-file comparison. The v2
+success schema is `cigar.compact-copy-native-evidence.v2`; its qualification
+limits and false operation, authentication, native parity, physical-I/O and
+release claims remain the same. This profile makes an observed native operator
+usable by the prospective compaction workload without claiming an SDK invocation.
+The workload must separately prove the original operation, process ownership,
+pre-operation source preservation and full maintenance chronology.
+
+`compact-copy-independent-source-checks-02` passes ten new native-frame methods
+and three affected legacy methods, scoped Ruff and strict verifier typing.
+Fifteen unaffected legacy methods carry from source01, for 28 distinct methods;
+the new window executes 13 with zero skips. Both SQLite layouts are covered.
+Cases reject profile confusion, malformed or refused native envelopes, changed
+typed cells despite normalized state equality, false proof/page statistics and
+same-byte inode replacement. The in-process CLI case verifies exclusive private
+publication and preservation of an existing result; it is not a native CLI run.
+
+Plan `24822fe6faa00b2947ad0611febcb3d2584d2cdaf96e8bd8f37a70225766921f`
+and root preregistration
+`a9da089361f099048c93967ae2ad3d1b9ae33a21378cfa35eb2a70f2fe997bb8`
+precede original session 31883, whose authoritative terminal is zero. Result
+`1b7e5ca17b343220e94674ceabe20261f46bb01a5bb6987d274af8a8c0d46e5a`
+and root raw audit
+`eb784d11d254673d7cad7c54f9b380515e75dc8e9dfd887835ad87da1a123e89`
+bind 7,403 stable inputs, five source/frozen pairs and both interpreter selectors.
+No native worker, real pressure or full actor/controller integration ran.
+Actual compaction integration and all ten numerical, physical, supported-platform,
+72h/24h endurance, held-out, human and exact final-artifact gates remain pending.
