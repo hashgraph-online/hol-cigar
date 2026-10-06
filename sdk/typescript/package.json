@@ -31,6 +31,10 @@
       "types": "./dist/context-api.d.ts",
       "import": "./dist/context-api.js"
     },
+    "./prov": {
+      "types": "./dist/prov.d.ts",
+      "import": "./dist/prov.js"
+    },
     "./examples/shared-views": {
       "types": "./dist/examples/shared-views.d.ts",
       "import": "./dist/examples/shared-views.js"

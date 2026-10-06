@@ -137,8 +137,14 @@ dev = [
     { name = "coverage" },
     { name = "hypothesis" },
     { name = "mypy" },
+    { name = "prov" },
     { name = "pytest" },
+    { name = "rdflib" },
     { name = "ruff" },
+]
+prov-test = [
+    { name = "prov" },
+    { name = "rdflib" },
 ]
 
 [package.metadata]
@@ -149,8 +155,14 @@ dev = [
     { name = "coverage", extras = ["toml"], specifier = ">=7,<8" },
     { name = "hypothesis", specifier = ">=6,<7" },
     { name = "mypy", specifier = "==2.3.1" },
+    { name = "prov", specifier = "==3.2.2" },
     { name = "pytest", specifier = "==9.1.1" },
+    { name = "rdflib", specifier = "==7.6.0" },
     { name = "ruff", specifier = "==0.16.9" },
+]
+prov-test = [
+    { name = "prov", specifier = "==3.2.2" },
+    { name = "rdflib", specifier = "==7.6.0" },
 ]
 
 [[package]]
@@ -340,12 +352,30 @@ wheels = [
 ]
 
 [[package]]
+name = "prov"
+version = "3.2.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/25/d43d2f1eca98572dc5d4397999ff23a9bfaf3ba85665e8af1970f0066a81/prov-3.2.2.tar.gz", hash = "sha256:52ed12c0efa273976fa7d012f1479af814fa4a17dd485826c96ae1915ccc7a7d", size = 384542, upload-time = "2026-09-18T12:44:11.094Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/72/d5/6a643eeab5f088e4643798adf5fbb0328bdceef359aa72282824c572f58b/prov-3.2.2-py3-none-any.whl", hash = "sha256:213e2bed9d608e8b47d0888ef9a38d17a86b000924443201cd7774ec83a57370", size = 967162, upload-time = "2026-09-18T12:44:09.505Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.20.0"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz", hash = "sha256:6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f", size = 4955991, upload-time = "2026-03-29T13:29:33.898Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f4/7e/a72dd26f3b0f4f2bf1dd8923c85f7ceb43172af56d63c7383eb62b332364/pygments-2.20.0-py3-none-any.whl", hash = "sha256:81a9e26dd42fd28a23a2d169d86d7ac03b46e2f8b59ed4698fb4785f946d0176", size = 1231151, upload-time = "2026-03-29T13:29:30.038Z" },
+]
+
+[[package]]
+name = "pyparsing"
+version = "3.3.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e4/11/b213bebff182584360cb8d17c72c1677fec5c5c228de439e63bcf8ab1c8f/pyparsing-3.3.3.tar.gz", hash = "sha256:928ae7e20211f3b6f3915a72f06a0cfd29ab9d24279dd6346b6b1a7146397d36", size = 1050487, upload-time = "2026-09-20T20:59:05.609Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl", hash = "sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4", size = 126420, upload-time = "2026-09-20T20:59:04.025Z" },
 ]
 
 [[package]]
@@ -362,6 +392,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e4/47/b9efed96c114afcfa3c9d3fe98a76a1d14c74a9e266d397cf6eb64be5e01/pytest-9.1.1.tar.gz", hash = "sha256:1088fbde8f2b49d95a549a195707afa7a76a3ce9bcadc26b6d71f0ffda5fe313", size = 1636369, upload-time = "2026-06-19T10:58:32.857Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl", hash = "sha256:37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c", size = 386536, upload-time = "2026-06-19T10:58:31.347Z" },
+]
+
+[[package]]
+name = "rdflib"
+version = "7.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyparsing" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/98/f5/18bb77b7af9526add0c727a3b2048959847dc5fb030913e2918bf384fec3/rdflib-7.6.0.tar.gz", hash = "sha256:6c831288d5e4a5a7ece85d0ccde9877d512a3d0f02d7c06455d00d6d0ea379df", size = 4943826, upload-time = "2026-02-13T07:15:55.938Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/c2/6604a71269e0c1bd75656d5a001432d16f2cc5b8c057140ec797155c295e/rdflib-7.6.0-py3-none-any.whl", hash = "sha256:30c0a3ebf4c0e09215f066be7246794b6492e054e782d7ac2a34c9f70a15e0dd", size = 615416, upload-time = "2026-02-13T07:15:46.487Z" },
 ]
 
 [[package]]

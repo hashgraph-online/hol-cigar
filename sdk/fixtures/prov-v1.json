@@ -1,0 +1,42 @@
+{
+  "schema": "cigar.prov-mapping-fixture.v1",
+  "domain": "prov-fixture",
+  "context": {
+    "ticket": "PRIVATE_FIXTURE_TICKET",
+    "rendered": "PRIVATE_DOCUMENT_TEXT",
+    "context": {
+      "id": "fixture-context",
+      "view": {"id": "PRIVATE_EMPLOYEE", "generation": 1},
+      "request": {"query": "PRIVATE_QUERY"},
+      "scope_id": "fixture-scope",
+      "snapshot": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "domain": "prov-fixture",
+        "policy_revision": "1",
+        "tokenizer": "cl100k_base",
+        "graph_revision": 1,
+        "blocks": [],
+        "stats": {}
+      }
+    }
+  },
+  "trace": {
+    "schema": "cigar.context-selection-explanation.v1",
+    "snapshot_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "request_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "checked_graph_revision": 1,
+    "tokenizer": "cl100k_base",
+    "steps": [{"root_id": "note", "added_ids": ["note"], "signals": ["required"]}]
+  },
+  "citations": {
+    "note": [{"node_id": "note", "source": "public", "document_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "start_line": 3, "end_line": 4}]
+  },
+  "revisions": {
+    "public": {"epoch": "fixture-epoch", "version": "18446744073709551614"},
+    "HIDDEN_SOURCE": {"epoch": "fixture-epoch", "version": "8"}
+  },
+  "provenance": {
+    "public": {"authority": "PRIVATE_AUTHORITY", "upstream_revision": "PRIVATE_UPSTREAM_REVISION", "observed_at_ms": 1, "valid_until_ms": 4102444800000, "origin": "host", "derived_from": [{"source": "HIDDEN_SOURCE", "revision": {"epoch": "fixture-epoch", "version": "8"}}]},
+    "HIDDEN_SOURCE": {"authority": "PRIVATE_AUTHORITY", "upstream_revision": "2", "observed_at_ms": 1, "valid_until_ms": null, "origin": "host", "derived_from": []}
+  }
+}
