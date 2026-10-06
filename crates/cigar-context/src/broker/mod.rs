@@ -93,6 +93,38 @@ pub struct ContextBroker {
 }
 
 impl ContextBroker {
+    /// Read aggregate retained-object accounting on the private host surface.
+    /// No names, scopes, text, tickets, keys or authority material are returned.
+    #[must_use]
+    pub fn host_pressure(&self) -> BTreeMap<&'static str, usize> {
+        BTreeMap::from([
+            ("grants", self.grants.len()),
+            ("sources", self.sources.len()),
+            ("tickets", self.tickets.len()),
+            ("proposals", self.proposals.len()),
+            ("staged_sources", self.staged_sources.len()),
+            ("edge_endpoints", self.edge_nodes.len()),
+            (
+                "ticket_bytes",
+                self.tickets.values().map(|value| value.bytes).sum(),
+            ),
+            (
+                "proposal_bytes",
+                self.proposals.values().map(|value| value.bytes).sum(),
+            ),
+            ("staged_bytes", self.staged_bytes()),
+            (
+                "source_bytes",
+                self.sources.values().map(|value| value.bytes).sum(),
+            ),
+            (
+                "edge_bytes",
+                self.edge_nodes.values().map(|value| value.bytes).sum(),
+            ),
+            ("retained_limit", self.limits.max_retained_bytes),
+        ])
+    }
+
     /// Start an empty host-owned authority with explicit graph and retention bounds.
     pub fn new(
         domain: impl Into<String>,

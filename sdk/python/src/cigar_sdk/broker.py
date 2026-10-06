@@ -30,6 +30,7 @@ from cigar_sdk.broker_types import (
     LocalBrokerExecutionHandoff,
     LocalBrokerExecutionReview,
     LocalBrokerLimits,
+    LocalBrokerPressureDiagnostics,
     LocalBrokerProposal,
     LocalBrokerProposalStatus,
     LocalBrokerQueueLimits,
@@ -290,6 +291,12 @@ class LocalContextBroker(_WorkerChannel):
         if "storage_diagnostics.v1" not in self.capabilities()["capabilities"]:
             raise LocalBrokerError("IncompatibleWorker")
         return cast(LocalBrokerStorageDiagnostics, self._call({"op": "storage_diagnostics"}))
+
+    def pressure_diagnostics(self) -> LocalBrokerPressureDiagnostics:
+        """Aggregate native host accounting, without retained identifiers or content."""
+        if "pressure_diagnostics.v1" not in self.capabilities()["capabilities"]:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+        return cast(LocalBrokerPressureDiagnostics, self._call({"op": "pressure_diagnostics"}))
 
     def grant(
         self,

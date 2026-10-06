@@ -1,5 +1,16 @@
 import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContextLimits, LocalDocument, LocalViewAssessment, LocalViewContext } from "./context-types.js";
 
+export interface LocalBrokerPressureCounter {
+  readonly limit: number; readonly used: number; readonly peak: number; readonly denied: number;
+}
+/** Private aggregate host accounting; logical retained bytes, not process RSS. */
+export interface LocalBrokerPressureDiagnostics {
+  readonly schema: "cigar.pressure-diagnostics.v1";
+  readonly transport: Readonly<Record<string, LocalBrokerPressureCounter>>;
+  readonly queue: Readonly<Record<string, number>>;
+  readonly retained: Readonly<Record<string, number>>;
+}
+
 export type LocalBrokerLimits = Readonly<Partial<{
   max_agents: number; max_sources: number; max_tickets: number; max_proposals: number;
   max_retained_bytes: number; max_provenance_bytes: number; max_relation_bytes: number;

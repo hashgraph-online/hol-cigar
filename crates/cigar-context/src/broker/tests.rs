@@ -152,6 +152,44 @@ fn request() -> ContextRequest {
     }
 }
 
+#[test]
+fn pressure_snapshot_tracks_retention_without_private_labels_or_authority() {
+    let mut broker = broker();
+    ingest(
+        &mut broker,
+        "private-source",
+        "PRIVATE_ID",
+        "meaningful SECRET evidence",
+    );
+    let credential = broker
+        .host_grant(spec("private-agent", &["private-source"], &[]))
+        .unwrap();
+    let context = compile(&mut broker, &credential);
+    let before = broker.host_pressure();
+    assert_eq!(before["grants"], 1);
+    assert_eq!(before["sources"], 1);
+    assert_eq!(before["tickets"], 1);
+    assert!(before["ticket_bytes"] > 0 && before["source_bytes"] > 0);
+    assert_eq!(broker.host_pressure(), before);
+    let encoded = serde_json::to_string(&before).unwrap();
+    for private in [
+        "private-source",
+        "private-agent",
+        "PRIVATE_ID",
+        "SECRET",
+        &credential.secret,
+        &context.ticket,
+    ] {
+        assert!(!encoded.contains(private));
+    }
+    assert_eq!(before.len(), 12);
+    broker.forget_ticket(&credential, &context.ticket).unwrap();
+    let after = broker.host_pressure();
+    assert_eq!(after["tickets"], 0);
+    assert_eq!(after["ticket_bytes"], 0);
+    assert_eq!(after["source_bytes"], before["source_bytes"]);
+}
+
 pub(super) fn compile(broker: &mut ContextBroker, credential: &BrokerCredential) -> BrokerContext {
     broker
         .compile(credential, &request(), &Utf8ByteCounter)

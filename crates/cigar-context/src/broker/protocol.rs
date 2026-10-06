@@ -368,6 +368,8 @@ pub enum HostCommand {
     Close {},
     /// Read bounded content-free persistence phase diagnostics on the private host port.
     StorageDiagnostics {},
+    /// Read fixed-cardinality aggregate transport/queue/retention accounting; host only.
+    PressureDiagnostics {},
 }
 
 /// The entire model-facing surface. No grant, source-admission, reviewer or root-operation variant.
@@ -701,6 +703,8 @@ mod tests {
             json!({"op":"set_edge"}),
             json!({"op":"check_answer"}),
             json!({"op":"close"}),
+            json!({"op":"pressure_diagnostics"}),
+            json!({"op":"source_delta_receipt", "identity":{}}),
             json!({"op":"compile", "request":{}, "view":"root"}),
             json!({"op":"submit_answer", "ticket":"own", "draft":{"snapshot_id":"0".repeat(64),"claims":[],"abstain":true},"reviews":[]}),
         ] {

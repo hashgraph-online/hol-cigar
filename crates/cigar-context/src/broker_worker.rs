@@ -45,6 +45,8 @@ pub(super) fn maintenance() -> std::io::Result<()> {
 struct Budget {
     limit: usize,
     used: AtomicUsize,
+    peak: AtomicUsize,
+    denied: AtomicUsize,
 }
 
 impl Budget {
@@ -52,19 +54,36 @@ impl Budget {
         Arc::new(Self {
             limit,
             used: AtomicUsize::new(0),
+            peak: AtomicUsize::new(0),
+            denied: AtomicUsize::new(0),
         })
     }
 
     fn reserve(self: &Arc<Self>, bytes: usize) -> Option<Reservation> {
-        self.used
+        let previous = self
+            .used
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |used| {
                 used.checked_add(bytes).filter(|total| *total <= self.limit)
             })
-            .ok()?;
+            .ok();
+        let Some(previous) = previous else {
+            let _ = self
+                .denied
+                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+                    Some(value.saturating_add(1).min(9_007_199_254_740_991))
+                });
+            return None;
+        };
+        self.peak.fetch_max(previous + bytes, Ordering::Relaxed);
         Some(Reservation {
             budget: Arc::clone(self),
             bytes,
         })
+    }
+
+    fn diagnostics(&self) -> Value {
+        json!({"limit":self.limit,"used":self.used.load(Ordering::Acquire),
+            "peak":self.peak.load(Ordering::Relaxed),"denied":self.denied.load(Ordering::Relaxed)})
     }
 }
 
@@ -269,6 +288,7 @@ impl Runtime {
             "selection_policy.ranked.v1",
             "source_delta.v1",
             "source_delta_receipts.v1",
+            "pressure_diagnostics.v1",
         ]
         .into_iter()
         .chain(
@@ -573,6 +593,13 @@ fn execute_host(
         | HostCommand::InitRows { .. }
         | HostCommand::StorageDiagnostics {}
         | HostCommand::SourceDeltaReceipt { .. } => Err(BrokerError::InvalidInput),
+        HostCommand::PressureDiagnostics {} => {
+            let queue = shared.queue.lock().map_err(|_| BrokerError::Unavailable)?;
+            Ok(json!({"schema":"cigar.pressure-diagnostics.v1",
+                "transport":{"connections":shared.connections.diagnostics(),
+                    "inbound_bytes":shared.incoming.diagnostics(),"outbound_bytes":shared.outgoing.diagnostics()},
+                "queue":queue.host_pressure(),"retained":broker.host_pressure()}))
+        }
         HostCommand::Grant {
             spec,
             queue: limits,
@@ -994,4 +1021,36 @@ fn send_packet(stream: &mut TcpStream, shared: &Shared, packet: Packet) -> std::
     writer.write_all(&length.to_be_bytes())?;
     writer.write_all(&packet.bytes)?;
     writer.flush()
+}
+
+#[cfg(test)]
+mod pressure_tests {
+    #![allow(clippy::indexing_slicing)]
+    use super::*;
+
+    #[test]
+    fn transport_accounting_denials_peak_and_release_are_bounded() {
+        let budget = Budget::new(10);
+        let first = budget.reserve(6);
+        assert!(first.is_some());
+        assert!(budget.reserve(5).is_none());
+        let second = budget.reserve(4);
+        assert!(second.is_some());
+        assert_eq!(
+            budget.diagnostics(),
+            json!({"limit":10,"used":10,"peak":10,"denied":1})
+        );
+        drop(first);
+        assert_eq!(budget.diagnostics()["used"], 4);
+        drop(second);
+        assert_eq!(
+            budget.diagnostics(),
+            json!({"limit":10,"used":0,"peak":10,"denied":1})
+        );
+        budget
+            .denied
+            .store(9_007_199_254_740_991, Ordering::Relaxed);
+        assert!(budget.reserve(11).is_none());
+        assert_eq!(budget.diagnostics()["denied"], 9_007_199_254_740_991_u64);
+    }
 }

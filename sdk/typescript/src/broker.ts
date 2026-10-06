@@ -17,6 +17,7 @@ import type {
   LocalBrokerSourceProvenance, LocalBrokerSourceReceipt, LocalBrokerSourceRevision, LocalBrokerSourceTransaction, LocalBrokerSubmission,
   LocalBrokerExecutionBinding, LocalBrokerExecutionHandoff, LocalBrokerExecutionReview,
   LocalBrokerStorageDiagnostics,
+  LocalBrokerPressureDiagnostics,
   LocalBrokerSourceDeltaIdentity, LocalBrokerSourceDeltaStatus,
 } from "./broker-types.js";
 
@@ -153,6 +154,10 @@ export class LocalContextBroker implements AsyncDisposable {
   async storageDiagnostics(): Promise<LocalBrokerStorageDiagnostics> {
     if (!this.capabilities().capabilities.includes("storage_diagnostics.v1")) throw new LocalBrokerError("IncompatibleWorker");
     return this.call({op: "storage_diagnostics"});
+  }
+  async pressureDiagnostics(): Promise<LocalBrokerPressureDiagnostics> {
+    if (!this.capabilities().capabilities.includes("pressure_diagnostics.v1")) throw new LocalBrokerError("IncompatibleWorker", false);
+    return this.call({op:"pressure_diagnostics"});
   }
   async grant(view: LocalViewSpec, options: Readonly<{
     limits?: LocalBrokerAgentLimits; queue?: LocalBrokerAgentQueueLimits; leaseMs?: number;

@@ -59,6 +59,22 @@ class LocalBrokerStorageDiagnostics(TypedDict):
     last_commit: LocalBrokerCommitDiagnostics | LocalBrokerRowCommitDiagnostics | None
 
 
+class LocalBrokerPressureCounter(TypedDict):
+    limit: int
+    used: int
+    peak: int
+    denied: int
+
+
+class LocalBrokerPressureDiagnostics(TypedDict):
+    """Private host-only fixed-cardinality counters; logical accounting, not process RSS."""
+
+    schema: Literal["cigar.pressure-diagnostics.v1"]
+    transport: dict[str, LocalBrokerPressureCounter]
+    queue: dict[str, int]
+    retained: dict[str, int]
+
+
 class LocalBrokerLimits(TypedDict, total=False):
     max_agents: int
     max_sources: int

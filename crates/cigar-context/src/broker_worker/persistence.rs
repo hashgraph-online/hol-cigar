@@ -185,7 +185,10 @@ impl Persistence {
                 _ => Ok(None),
             };
         }
-        self.memory_receipts.get(identity)
+        match self.memory_receipts.get(identity)? {
+            Some(receipt) if self.receipt_clock.live(&receipt)? => Ok(Some(receipt)),
+            _ => Ok(None),
+        }
     }
 
     pub(super) fn source_delta_receipt(
