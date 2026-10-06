@@ -15,9 +15,10 @@ test("exact scoped preflight observes mandatory closure without a ticket/admissi
   const request:LocalContextRequest = {required:["root"],reserve_tokens:20,max_tokens:4096,selection_policy:"ranked"};
   const budget = {model_allowance:4096,answer_reserve:100,tool_reserve:50};
   if (!broker.capabilities().capabilities.includes("budget_preflight.v1")) {
-    await assert.rejects(client.preflightBudget(request,budget),(error:unknown)=>error instanceof LocalBrokerError && error.code === "Transport" && error.dispatched === null);
+    // Direct host-issued grants retain known absence; imported v1 remains unknown.
+    await assert.rejects(client.preflightBudget(request,budget),(error:unknown)=>error instanceof LocalBrokerError && error.code === "IncompatibleWorker" && error.dispatched === false);
     await assert.rejects(client.compileRankedChecked(request,{docs:await broker.sourceRevision("docs")}),
-      (error:unknown)=>error instanceof LocalBrokerError && error.code === "Transport" && error.dispatched === null);
+      (error:unknown)=>error instanceof LocalBrokerError && error.code === "IncompatibleWorker" && error.dispatched === false);
     return;
   }
   const revision = await broker.sourceRevision("docs"); const before = (await broker.pressureDiagnostics()).retained;

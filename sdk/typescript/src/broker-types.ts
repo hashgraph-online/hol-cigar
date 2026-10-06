@@ -74,6 +74,11 @@ export type LocalBrokerOptions = Readonly<{
 export type LocalBrokerConnectionConfig = Readonly<{
   schema: "cigar.broker-client.v1"; host: "127.0.0.1"; port: number; epoch: string; secret: string;
 }>;
+/** Opt-in protected IPC host declaration; not remotely authenticated feature proof. */
+export type LocalBrokerNegotiatedConnectionConfig = Readonly<{
+  schema: "cigar.broker-client.v2"; host: "127.0.0.1"; port: number; epoch: string; secret: string;
+  agent_capabilities_supported: boolean | null;
+}>;
 /** Canonical decimal string preserves every native u64 revision. */
 export type LocalBrokerSourceRevision = Readonly<{epoch: string; version: string}>;
 export type LocalBrokerSourceDeltaIdentity = Readonly<{request_key: string; nonce: string; payload_sha256: string}>;

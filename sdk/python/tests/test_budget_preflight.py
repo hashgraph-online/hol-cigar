@@ -44,12 +44,12 @@ def test_exact_preflight_and_scoped_nonadmission():
         if "budget_preflight.v1" not in broker.capabilities()["capabilities"]:
             with pytest.raises(LocalBrokerError) as error:
                 client.preflight_budget(request, budget)
-            # Published 0.14 predates the agent capability command and closes the
-            # socket. Preserve its uncertain transport disposition without retry.
-            assert error.value.code == "Transport" and error.value.dispatched is None
+            # This direct host-issued connection retains the Hello absence witness.
+            # Imported v1 connections instead remain unknown (separate native test).
+            assert error.value.code == "IncompatibleWorker" and error.value.dispatched is False
             with pytest.raises(LocalBrokerError) as checked_error:
                 client.compile_ranked_checked(request, {"docs": broker.source_revision("docs")})
-            assert checked_error.value.code == "Transport" and checked_error.value.dispatched is None
+            assert checked_error.value.code == "IncompatibleWorker" and checked_error.value.dispatched is False
             return
         revision = broker.source_revision("docs")
         before = broker.pressure_diagnostics()["retained"]

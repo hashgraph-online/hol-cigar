@@ -16,7 +16,7 @@ import threading
 import time
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Self, cast
 
@@ -31,6 +31,7 @@ from cigar_sdk.broker_types import (
     LocalBrokerExecutionHandoff,
     LocalBrokerExecutionReview,
     LocalBrokerLimits,
+    LocalBrokerNegotiatedConnectionConfig,
     LocalBrokerPressureDiagnostics,
     LocalBrokerProposal,
     LocalBrokerProposalStatus,
@@ -160,9 +161,16 @@ class LocalBrokerConnection:
     port: int
     epoch: str
     secret: str
+    agent_capabilities_supported: bool | None = field(default=None, repr=False, compare=False, kw_only=True)
 
     def __post_init__(self) -> None:
-        if type(self.port) is not int or not 1 <= self.port <= 65535 or not _hex(self.epoch) or not _hex(self.secret):
+        if self.agent_capabilities_supported is not None and type(self.agent_capabilities_supported) is not bool:
+            raise LocalBrokerError("InvalidInput")
+        if (
+            type(self.port) is not int or not 1 <= self.port <= 65535
+            or type(self.epoch) is not str or type(self.secret) is not str
+            or not _hex(self.epoch) or not _hex(self.secret)
+        ):
             raise LocalBrokerError("InvalidInput")
 
     def __repr__(self) -> str:
@@ -178,16 +186,37 @@ class LocalBrokerConnection:
             "secret": self.secret,
         }
 
+    def export_negotiated(self) -> LocalBrokerNegotiatedConnectionConfig:
+        """Opt-in trusted IPC declaration, not a remotely authenticated capability proof."""
+        return {
+            "schema": "cigar.broker-client.v2", "host": "127.0.0.1", "port": self.port,
+            "epoch": self.epoch, "secret": self.secret,
+            "agent_capabilities_supported": self.agent_capabilities_supported,
+        }
+
     @classmethod
-    def from_config(cls, config: LocalBrokerConnectionConfig) -> Self:
+    def from_config(cls, config: LocalBrokerConnectionConfig | LocalBrokerNegotiatedConnectionConfig) -> Self:
+        if type(config) is not dict or len(config) not in {5, 6}:
+            raise LocalBrokerError("InvalidInput")
+        if any(type(key) is not str for key in config):
+            raise LocalBrokerError("InvalidInput")
         if (
-            not isinstance(config, dict)
-            or set(config) != {"schema", "host", "port", "epoch", "secret"}
-            or config.get("schema") != "cigar.broker-client.v1"
-            or config.get("host") != "127.0.0.1"
+            any(type(config.get(name)) is not str for name in ("schema", "host", "epoch", "secret"))
+            or type(config.get("port")) is not int
         ):
             raise LocalBrokerError("InvalidInput")
-        return cls(config["port"], config["epoch"], config["secret"])
+        schema = config.get("schema")
+        expected = {"schema", "host", "port", "epoch", "secret"}
+        if schema == "cigar.broker-client.v2":
+            expected.add("agent_capabilities_supported")
+        elif schema != "cigar.broker-client.v1":
+            raise LocalBrokerError("InvalidInput")
+        if set(config) != expected or config.get("host") != "127.0.0.1":
+            raise LocalBrokerError("InvalidInput")
+        declaration = config.get("agent_capabilities_supported")
+        if declaration is not None and type(declaration) is not bool:
+            raise LocalBrokerError("InvalidInput")
+        return cls(config["port"], config["epoch"], config["secret"], agent_capabilities_supported=declaration)
 
 
 class LocalContextBroker(_WorkerChannel):
@@ -249,7 +278,8 @@ class LocalContextBroker(_WorkerChannel):
             features = hello.get("capabilities")
             if (
                 not isinstance(features, list)
-                or any(not isinstance(value, str) for value in features)
+                or len(features) > 64
+                or any(type(value) is not str or len(value) > 128 for value in features)
                 or "mutual_grant_proof.v1" not in features
             ):
                 raise LocalBrokerError("IncompatibleWorker", dispatched=None)
@@ -320,7 +350,10 @@ class LocalContextBroker(_WorkerChannel):
                 or result["epoch"] != self._hello["epoch"]
             ):
                 raise ValueError
-            return LocalBrokerConnection(self._hello["port"], result["epoch"], result["secret"])
+            return LocalBrokerConnection(
+                self._hello["port"], result["epoch"], result["secret"],
+                agent_capabilities_supported="agent_capabilities.v1" in self._hello["capabilities"],
+            )
         except (ValueError, TypeError, KeyError, LocalBrokerError):  # fmt: skip
             self.close()
             raise LocalBrokerError("Transport", dispatched=None) from None
@@ -698,7 +731,7 @@ class LocalContextClient:
 
     def _call(
         self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None,
-        _omit_policy: object | None = None,
+        _omit_policy: object | None = None, _known_unsupported: bool = False,
     ) -> Any:
         call_timeout = self._timeout if timeout is None else timeout
         if (
@@ -743,6 +776,9 @@ class LocalContextClient:
                 raise LocalBrokerError("InvalidInput") from None
             if len(frame) > _MAX_FRAME:
                 raise LocalBrokerError("LimitExceeded")
+            encoding_poll()
+            if _known_unsupported:
+                raise LocalBrokerError("IncompatibleWorker")
             with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as stream:
                 stream.settimeout(_remaining(deadline))
                 stream.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
@@ -1022,10 +1058,13 @@ class LocalContextClient:
 
     def capabilities(self, *, timeout: float | None = None, cancel_event: threading.Event | None = None) -> list[str]:
         try:
-            value = self._call({"op": "capabilities"}, timeout=timeout, cancel_event=cancel_event)
+            value = self._call(
+                {"op": "capabilities"}, timeout=timeout, cancel_event=cancel_event,
+                _known_unsupported=self._connection.agent_capabilities_supported is False,
+            )
         except LocalBrokerError as error:
-            if error.code == "InvalidInput":
-                raise LocalBrokerError("IncompatibleWorker") from None
+            if error.code == "InvalidInput" and error.dispatched is True:
+                raise LocalBrokerError("IncompatibleWorker", dispatched=True) from None
             raise
         if (
             not isinstance(value, dict)
@@ -1035,7 +1074,7 @@ class LocalContextClient:
             or len(value["capabilities"]) > 64
             or any(not isinstance(item, str) or len(item) > 128 for item in value["capabilities"])
         ):
-            raise LocalBrokerError("IncompatibleWorker")
+            raise LocalBrokerError("IncompatibleWorker", dispatched=True)
         self._capabilities = list(value["capabilities"])
         return list(self._capabilities)
 

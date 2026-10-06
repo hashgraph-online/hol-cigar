@@ -23,6 +23,7 @@ if TYPE_CHECKING:
         LocalBrokerExecutionHandoff,
         LocalBrokerExecutionReview,
         LocalBrokerLimits,
+        LocalBrokerNegotiatedConnectionConfig,
         LocalBrokerProposal,
         LocalBrokerProposalAdmitted,
         LocalBrokerProposalPending,
@@ -153,7 +154,8 @@ _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
         (
             "cigar_sdk.broker_types",
             "LocalBrokerAgentLimits LocalBrokerAgentQueueLimits LocalBrokerCapabilities "
-            "LocalBrokerConnectionConfig LocalBrokerContext LocalBrokerExecutionBinding "
+            "LocalBrokerNegotiatedConnectionConfig LocalBrokerConnectionConfig LocalBrokerContext "
+            "LocalBrokerExecutionBinding "
             "LocalBrokerExecutionHandoff LocalBrokerExecutionReview LocalBrokerLimits LocalBrokerProposal "
             "LocalBrokerProposalAdmitted LocalBrokerProposalPending LocalBrokerProposalRejected "
             "LocalBrokerProposalStatus LocalBrokerQueueLimits LocalBrokerSourceDependency "
@@ -260,6 +262,7 @@ __all__ = [
     "LocalBrokerExecutionHandoff",
     "LocalBrokerExecutionReview",
     "LocalBrokerLimits",
+    "LocalBrokerNegotiatedConnectionConfig",
     "LocalBrokerProposal",
     "LocalBrokerProposalAdmitted",
     "LocalBrokerProposalPending",

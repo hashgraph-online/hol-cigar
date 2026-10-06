@@ -13,7 +13,7 @@ import type {
   LocalDocument, LocalEdgeKind, LocalSelectionExplanation, LocalViewAssessment, LocalViewSpec,
 } from "./context-types.js";
 import type {
-  LocalBrokerAgentLimits, LocalBrokerAgentQueueLimits, LocalBrokerCapabilities, LocalBrokerConnectionConfig,
+  LocalBrokerAgentLimits, LocalBrokerAgentQueueLimits, LocalBrokerCapabilities, LocalBrokerConnectionConfig, LocalBrokerNegotiatedConnectionConfig,
   LocalBrokerContext, LocalBrokerOptions, LocalBrokerProposal, LocalBrokerProposalStatus,
   LocalBrokerSourceProvenance, LocalBrokerSourceReceipt, LocalBrokerSourceRevision, LocalBrokerSourceTransaction, LocalBrokerSubmission,
   LocalBrokerExecutionBinding, LocalBrokerExecutionHandoff, LocalBrokerExecutionReview,
@@ -87,8 +87,9 @@ function reply(text: string, id: number, timing?: (queue: number, service: numbe
 /** One host-issued grant. Inspection/JSON are redacted; export() deliberately exposes protected-IPC material. */
 export class LocalBrokerConnection {
   readonly #secret: string;
-  constructor(readonly port: number, readonly epoch: string, secret: string) {
+  constructor(readonly port: number, readonly epoch: string, secret: string, readonly agentCapabilitiesSupported: boolean | null = null) {
     if (!Number.isInteger(port) || port < 1 || port > 65535 || !hex(epoch) || !hex(secret)) throw new LocalBrokerError("InvalidInput");
+    if (agentCapabilitiesSupported !== null && typeof agentCapabilitiesSupported !== "boolean") throw new LocalBrokerError("InvalidInput");
     this.#secret = secret;
     Object.freeze(this);
   }
@@ -99,10 +100,31 @@ export class LocalBrokerConnection {
   export(): LocalBrokerConnectionConfig {
     return {schema: "cigar.broker-client.v1", host: "127.0.0.1", port: this.port, epoch: this.epoch, secret: this.#secret};
   }
-  static fromConfig(config: LocalBrokerConnectionConfig): LocalBrokerConnection {
-    if (!record(config) || !keys(config, ["schema", "host", "port", "epoch", "secret"]) ||
-        config.schema !== "cigar.broker-client.v1" || config.host !== "127.0.0.1") throw new LocalBrokerError("InvalidInput");
-    return new LocalBrokerConnection(config.port, config.epoch, config.secret);
+  exportNegotiated(): LocalBrokerNegotiatedConnectionConfig {
+    return {schema: "cigar.broker-client.v2", host: "127.0.0.1", port: this.port, epoch: this.epoch,
+      secret: this.#secret, agent_capabilities_supported: this.agentCapabilitiesSupported};
+  }
+  static fromConfig(config: LocalBrokerConnectionConfig | LocalBrokerNegotiatedConnectionConfig): LocalBrokerConnection {
+    if (types.isProxy(config) || !record(config) ||
+        Object.getPrototypeOf(config) !== Object.prototype && Object.getPrototypeOf(config) !== null) throw new LocalBrokerError("InvalidInput");
+    // Inspect only the bounded expected property set, without invoking getters.
+    const names = ["schema", "host", "port", "epoch", "secret", "agent_capabilities_supported"];
+    const values: Record<string, unknown> = {};
+    for (const name of names) {
+      const descriptor = Object.getOwnPropertyDescriptor(config, name);
+      if (descriptor && !("value" in descriptor)) throw new LocalBrokerError("InvalidInput");
+      if (descriptor) values[name] = descriptor.value;
+    }
+    const expected = values.schema === "cigar.broker-client.v2" ? names : names.slice(0, 5);
+    const own = Reflect.ownKeys(config);
+    const count = own.length;
+    if (count > 6 || own.some(name => typeof name !== "string" || !expected.includes(name))) throw new LocalBrokerError("InvalidInput");
+    if (!keys(values, expected) || count !== expected.length ||
+        values.schema !== "cigar.broker-client.v1" && values.schema !== "cigar.broker-client.v2" ||
+        values.host !== "127.0.0.1") throw new LocalBrokerError("InvalidInput");
+    const declaration = values.schema === "cigar.broker-client.v2" ? values.agent_capabilities_supported : null;
+    if (declaration !== null && typeof declaration !== "boolean") throw new LocalBrokerError("InvalidInput");
+    return new LocalBrokerConnection(values.port as number, values.epoch as string, values.secret as string, declaration);
   }
 }
 
@@ -128,7 +150,7 @@ export class LocalContextBroker implements AsyncDisposable {
           hello.max_response_bytes !== MAX_RESPONSE || hello.host_max_frame_bytes !== 32 * 1024 * 1024 ||
           hello.host_max_response_bytes !== 64 * 1024 * 1024 || hello.requires_hol_services !== false ||
           hello.execution !== "single-owner-fair-dispatch" || !Array.isArray(hello.capabilities) ||
-          hello.capabilities.some((v: unknown) => typeof v !== "string") || !hello.capabilities.includes("mutual_grant_proof.v1")) {
+          hello.capabilities.length > 64 || hello.capabilities.some((v: unknown) => typeof v !== "string" || v.length > 128) || !hello.capabilities.includes("mutual_grant_proof.v1")) {
         throw new LocalBrokerError("IncompatibleWorker", null);
       }
       broker.#hello = structuredClone(hello) as LocalBrokerCapabilities;
@@ -169,7 +191,7 @@ export class LocalContextBroker implements AsyncDisposable {
     try {
       const hello = this.#hello;
       if (!hello || !record(value) || !keys(value, ["epoch", "secret"]) || value.epoch !== hello.epoch || !hex(value.secret)) throw new Error();
-      return new LocalBrokerConnection(hello.port, hello.epoch, value.secret);
+      return new LocalBrokerConnection(hello.port, hello.epoch, value.secret, hello.capabilities.includes("agent_capabilities.v1"));
     } catch { await this.close(); throw new LocalBrokerError("Transport", null); }
   }
   revoke(agent: string): Promise<boolean> { return this.call({op: "revoke", agent}); }
@@ -307,6 +329,7 @@ function asBrokerError(error: unknown, dispatched: boolean | null): LocalBrokerE
  * both peers before command transfer and uses one total deadline; no automatic retries. */
 export class LocalContextClient {
   readonly #connection: LocalBrokerConnectionConfig;
+  readonly #agentCapabilitiesSupported: boolean | null;
   readonly #timeoutMs: number;
   readonly #waitMs: number;
   readonly #maxPending: number;
@@ -331,10 +354,11 @@ export class LocalContextClient {
         (options.telemetry !== undefined && Object.getPrototypeOf(options.telemetry) !== LocalTelemetryBuffer.prototype))
       throw new LocalBrokerError("InvalidInput");
     this.#connection = connection.export();
+    this.#agentCapabilitiesSupported = connection.agentCapabilitiesSupported;
     this.#telemetry = options.telemetry;
   }
 
-  private async call<T>(command: Record<string, unknown>, options: LocalBrokerCallOptions = {}, omitPolicy?: object): Promise<T> {
+  private async call<T>(command: Record<string, unknown>, options: LocalBrokerCallOptions = {}, omitPolicy?: object, knownUnsupported = false): Promise<T> {
     const timeout = options.timeoutMs ?? this.#timeoutMs;
     if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 300_000 ||
         (options.signal !== undefined && !(options.signal instanceof AbortSignal))) throw new LocalBrokerError("InvalidInput");
@@ -366,6 +390,8 @@ export class LocalContextClient {
       if (frame.length > MAX_FRAME) throw new LocalBrokerError("LimitExceeded");
       const remaining = deadline - performance.now();
       if (remaining <= 0) throw new LocalBrokerError("Timeout");
+      if (options.signal?.aborted) throw new LocalBrokerError("Cancelled");
+      if (knownUnsupported) throw new LocalBrokerError("IncompatibleWorker", false);
       socket = new Socket();
       const peer = socket;
       // Keep an error handler installed between individual reads/writes. Each awaiting operation
@@ -505,15 +531,15 @@ export class LocalContextClient {
   }
   async capabilities(options: LocalBrokerCallOptions = {}): Promise<readonly string[]> {
     let value: unknown;
-    try { value = await this.call({op: "capabilities"}, options); }
+    try { value = await this.call({op: "capabilities"}, options, undefined, this.#agentCapabilitiesSupported === false); }
     catch (error) {
-      if (error instanceof LocalBrokerError && error.code === "InvalidInput") throw new LocalBrokerError("IncompatibleWorker");
+      if (error instanceof LocalBrokerError && error.code === "InvalidInput" && error.dispatched === true) throw new LocalBrokerError("IncompatibleWorker", true);
       throw error;
     }
     if (!record(value) || !keys(value, ["schema", "capabilities"]) || value.schema !== "cigar.agent-capabilities.v1" ||
         !Array.isArray(value.capabilities) || value.capabilities.length > 64 ||
         value.capabilities.some((item: unknown) => typeof item !== "string" || item.length > 128)) {
-      throw new LocalBrokerError("IncompatibleWorker");
+      throw new LocalBrokerError("IncompatibleWorker", true);
     }
     this.#capabilities = [...value.capabilities] as string[];
     return [...this.#capabilities];

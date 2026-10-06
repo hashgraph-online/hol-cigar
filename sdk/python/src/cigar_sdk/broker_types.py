@@ -170,6 +170,17 @@ class LocalBrokerConnectionConfig(TypedDict):
     secret: str
 
 
+class LocalBrokerNegotiatedConnectionConfig(TypedDict):
+    """Opt-in protected IPC with a trusted host declaration, not remote authentication."""
+
+    schema: Literal["cigar.broker-client.v2"]
+    host: Literal["127.0.0.1"]
+    port: int
+    epoch: str
+    secret: str
+    agent_capabilities_supported: bool | None
+
+
 class LocalBrokerSourceRevision(TypedDict):
     epoch: str
     version: str
