@@ -34,12 +34,15 @@ class ArtifactTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def wheel(self, name: str = "hol_cigar-0.14.0-py3-none-macosx_11_0_arm64.whl", *, extra: str | None = None) -> Path:
+    def wheel(self, name: str = "hol_cigar-0.14.0-py3-none-macosx_11_0_arm64.whl", *, extra: str | None = None,
+              entrypoint: str = "cigar_sdk.store_cli:main") -> Path:
         result = self.directory / name
         with zipfile.ZipFile(result, "w") as archive:
             archive.writestr("hol_cigar-0.14.0.dist-info/METADATA", "Name: hol-cigar\nVersion: 0.14.0\n")
             archive.writestr("hol_cigar-0.14.0.dist-info/licenses/LICENSE", "Apache-2.0")
             archive.writestr("hol_cigar-0.14.0.dist-info/licenses/NOTICE", "CIGAR")
+            archive.writestr("hol_cigar-0.14.0.dist-info/entry_points.txt", f"[console_scripts]\ncigar-store = {entrypoint}\n")
+            archive.writestr("cigar_sdk/store_cli.py", "def main(): pass\n")
             archive.writestr("cigar_sdk/_native/darwin-arm64/manifest.json", json.dumps(self.manifest))
             archive.writestr("cigar_sdk/_native/darwin-arm64/cigar-context-worker", self.worker)
             archive.writestr("cigar_sdk/module.py", b"VALUE = 1\n")
@@ -47,10 +50,11 @@ class ArtifactTests(unittest.TestCase):
                 archive.writestr(extra, b"extra")
         return result
 
-    def npm(self, *, special: bool = False, scripts: dict | None = None) -> Path:
+    def npm(self, *, special: bool = False, scripts: dict | None = None, entrypoint: str = "./dist/store-cli.js") -> Path:
         result = self.directory / "sdk.tgz"
-        files = {"package/package.json": json.dumps({"name": "@hol-org/cigar", "version": "0.14.0", "license": "Apache-2.0", "scripts": scripts or {}}).encode(),
+        files = {"package/package.json": json.dumps({"name": "@hol-org/cigar", "version": "0.14.0", "license": "Apache-2.0", "scripts": scripts or {}, "bin": {"cigar-store": entrypoint}}).encode(),
                  "package/LICENSE": b"Apache-2.0", "package/NOTICE": b"CIGAR",
+                 "package/dist/store-cli.js": b"console.log('synthetic');\n",
                  "package/native/darwin-arm64/manifest.json": json.dumps(self.manifest).encode(),
                  "package/native/darwin-arm64/cigar-context-worker": self.worker}
         with tarfile.open(result, "w:gz") as archive:
@@ -87,6 +91,14 @@ class ArtifactTests(unittest.TestCase):
         with self.assertRaisesRegex(qualification.QualificationError, "native identity"):
             qualification.inspect_npm(npm, self.plan, sdk=True)
 
+    def test_wrong_python_console_target_is_refused_before_installation(self) -> None:
+        with self.assertRaisesRegex(qualification.QualificationError, "entrypoint mismatch"):
+            qualification.inspect_wheel(self.wheel(entrypoint="different_module:main"), self.plan, sdk=True)
+
+    def test_npm_bin_cannot_redirect_outside_the_verified_implementation(self) -> None:
+        with self.assertRaisesRegex(qualification.QualificationError, "entrypoint mismatch"):
+            qualification.inspect_npm(self.npm(entrypoint="../../outside.js"), self.plan, sdk=True)
+
     def test_archive_traversal_and_case_aliases_refused(self) -> None:
         for index, name in enumerate(("../outside", "cigar_sdk/../outside", "CIGAR_SDK/MODULE.PY")):
             with self.subTest(name=name), self.assertRaises(qualification.QualificationError):
@@ -110,7 +122,7 @@ class ArtifactTests(unittest.TestCase):
                     target = package / item.filename.removeprefix("cigar_sdk/")
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(archive.read(item))
-        self.assertEqual(qualification.verify_installed_files(wheel, package, "python"), 3)
+        self.assertEqual(qualification.verify_installed_files(wheel, package, "python"), 4)
         (package / "module.py").write_bytes(b"VALUE = 2\n")
         with self.assertRaisesRegex(qualification.QualificationError, "bytes differ"):
             qualification.verify_installed_files(wheel, package, "python")

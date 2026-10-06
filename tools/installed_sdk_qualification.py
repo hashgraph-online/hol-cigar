@@ -9,6 +9,7 @@ directory, including installer output, native probes and six application journal
 from __future__ import annotations
 
 import argparse
+import configparser
 import email.parser
 import hashlib
 import json
@@ -136,6 +137,11 @@ def inspect_wheel(path: Path, plan: dict[str, Any], *, sdk: bool) -> dict[str, A
         require(metadata["Name"] == "hol-cigar" and metadata["Version"] == plan["python_version"], "wheel SDK identity mismatch")
         require(any("LICENSE" in name and ".dist-info/" in name for name in archive.namelist()) and
                 any("NOTICE" in name and ".dist-info/" in name for name in archive.namelist()), "wheel license or notice missing")
+        entrypoints = configparser.ConfigParser(interpolation=None)
+        entrypoints.read_string(archive.read(metadata_names[0].removesuffix("METADATA") + "entry_points.txt").decode("utf8"))
+        require(entrypoints.get("console_scripts", "cigar-store", fallback=None) == "cigar_sdk.store_cli:main",
+                "wheel store console entrypoint mismatch")
+        require("cigar_sdk/store_cli.py" in archive.namelist(), "wheel store CLI implementation missing")
         directory = "cigar_sdk/_native/" + plan["platform"] + "/"
         manifest = strict_json(archive.read(directory + "manifest.json"))
         executable = "cigar-context-worker.exe" if plan["platform"].startswith("win32") else "cigar-context-worker"
@@ -175,6 +181,8 @@ def inspect_npm(path: Path, plan: dict[str, Any], *, sdk: bool) -> dict[str, Any
         require(package.get("name") == "@hol-org/cigar" and package.get("version") == plan["node_version"], "npm SDK identity mismatch")
         require(package.get("license") == "Apache-2.0" and bool(read("LICENSE")) and bool(read("NOTICE")), "npm license or notice missing")
         require(not any(key in package.get("scripts", {}) for key in ("preinstall", "install", "postinstall")), "npm install hooks forbidden")
+        require(package.get("bin", {}).get("cigar-store") == "./dist/store-cli.js" and bool(read("dist/store-cli.js")),
+                "npm store bin entrypoint mismatch")
         directory = "native/" + plan["platform"] + "/"
         manifest = strict_json(read(directory + "manifest.json"))
         executable = "cigar-context-worker.exe" if plan["platform"].startswith("win32") else "cigar-context-worker"
@@ -317,19 +325,162 @@ def verify_installed_files(archive_path: Path, package: Path, runtime: str) -> i
     return checked
 
 
+def validate_maintenance_probe(value: dict[str, Any], plan: dict[str, Any], runtime: str,
+                               phase: str, mode: str, directory: Path, package: Path) -> None:
+    common = {"schema", "runtime", "phase", "mode", "directory", "package_root", "worker_path", "worker_sha256",
+              "revision", "provenance", "encoder_refusal", "pending", "following_call_completed", "cleanup_complete",
+              "database_sha256"}
+    extra = {"identity", "old_revision", "proof"} if phase == "prepare" else {"receipt_status", "stale_cas_refusal"}
+    require(set(value) == common | extra and value.get("schema") == "cigar.installed-maintenance-probe.v1" and
+            value.get("runtime") == runtime and value.get("phase") == phase and value.get("mode") == mode,
+            "invalid installed maintenance probe")
+    require(value.get("directory") == str(directory) and value.get("package_root") == str(package),
+            "maintenance probe installation/store mismatch")
+    worker = Path(value["worker_path"])
+    require(worker.is_relative_to(package) and worker.resolve(strict=True) == worker and
+            binding(worker)["sha256"] == value.get("worker_sha256") == plan["worker_sha256"],
+            "maintenance probe worker mismatch")
+    require(value.get("encoder_refusal") == "LimitExceeded" and type(value.get("pending")) is int and
+            value["pending"] == 0 and value.get("following_call_completed") is True and
+            value.get("cleanup_complete") is True, "installed admission or cleanup failed")
+    require(value.get("database_sha256") == binding(directory / "broker.sqlite3")["sha256"],
+            "maintenance probe database mismatch")
+    require(isinstance(value.get("revision"), dict) and value["revision"].get("version") == "2", "wrong source revision")
+    if phase == "prepare":
+        require(value["proof"].get("status") == "admitted" and value["old_revision"].get("version") == "1",
+                "initial checked receipt missing")
+    else:
+        require(value["stale_cas_refusal"] == "Conflict" and value["receipt_status"] in {"admitted", "unknown"},
+                "restored receipt/CAS check failed")
+
+
+def qualify_maintenance(plan: dict[str, Any], output: Path, consumer: Path, installed_python: str,
+                        probes: dict[str, dict[str, Any]], copied: dict[str, Path], execute: Any,
+                        tools: dict[str, Path]) -> dict[str, Any]:
+    fixture = strict_json(copied[str(tools["fixture"])].read_bytes())
+    require(fixture.get("schema") == "cigar.installed-maintenance-fixture.v1", "wrong maintenance fixture")
+    expectation = output / "maintenance-expected.json"
+    write_json(expectation, fixture["expectation"])
+    node_actor = consumer / "maintenance.mjs"
+    shutil.copyfile(copied[str(tools["node"])], node_actor)
+    root = output / "maintenance"
+    root.mkdir(mode=0o700)
+    evidence: dict[str, Any] = {"schema": "cigar.installed-maintenance-qualification.v1", "cases": [], "release_qualified": False}
+    for runtime in ("python", "node"):
+        package = Path(probes[runtime]["package_root"])
+        if runtime == "python":
+            entry = Path(installed_python).parent / ("cigar-store.exe" if os.name == "nt" else "cigar-store")
+            cli = [str(entry)]
+        else:
+            entry = package / "dist/store-cli.js"
+            cli = [plan["node"]["path"], str(entry)]
+            if os.name != "nt":
+                shim = consumer / "node_modules/.bin/cigar-store"
+                require(shim.is_symlink() and shim.resolve(strict=True) == entry, "npm store shim target mismatch")
+                cli = [plan["node"]["path"], str(shim)]
+        evidence[runtime + "_entrypoint"] = binding(entry)
+        for mode in ("sqlite-checkpoint.v1", "sqlite-rows.v1"):
+            label = runtime + "-" + mode.removesuffix(".v1")
+            case = root / label
+            case.mkdir(mode=0o700)
+            source, backup, restored = [case / name for name in ("source", "backup", "restored")]
+            seed_path = case / "seed.json"
+            actors = [installed_python, "-I", str(copied[str(tools["python"])])] if runtime == "python" else [plan["node"]["path"], str(node_actor)]
+
+            def actor(phase: str, directory: Path, actual_mode: str, receipt_mode: str = "retained") -> dict[str, Any]:
+                args = [*actors, "--phase", phase, "--mode", actual_mode, "--directory", str(directory),
+                        "--fixture", str(copied[str(tools["fixture"])])]
+                if phase == "activate":
+                    args.extend(["--seed", str(seed_path), "--receipts", receipt_mode])
+                report = strict_json(execute(args, label + "-" + phase + "-" + directory.name, consumer))
+                validate_maintenance_probe(report, plan, runtime, phase, actual_mode, directory, package)
+                require(report["provenance"] == fixture["provenance"], "installed provenance differs")
+                write_json(case / (phase + "-" + directory.name + ".json"), report)
+                return report
+
+            def decode(directory: Path, stage: str) -> dict[str, Any]:
+                destination = case / (stage + "-decode.json")
+                execute([plan["python"]["path"], "-I", str(copied[str(tools["decoder"])]),
+                         "--database", str(directory / "broker.sqlite3"), "--expected", str(expectation),
+                         "--output", str(destination)], label + "-" + stage + "-decoder")
+                decoded = strict_json(destination.read_bytes())
+                require(decoded.get("status") == "verified-development-evidence" and decoded.get("input_stable") is True,
+                        "independent installed store decode failed")
+                return decoded
+
+            seed = actor("prepare", source, mode)
+            write_json(seed_path, seed)
+            original = binding(source / "broker.sqlite3")
+            states = {"source": decode(source, "source")}
+            require(states["source"].get("sequence") == 4 and states["source"].get("anchor_sequence") == 1 and
+                    states["source"].get("journal_records") == 3 and
+                    states["source"].get("sqlite_schema") == (1 if mode == "sqlite-checkpoint.v1" else 3),
+                    "actual pruned journal or codec witness missing")
+            commands: list[dict[str, Any]] = []
+
+            def operate(operation: str, input_path: Path, destination: Path | None = None) -> str:
+                args = [*cli, operation, "--domain", fixture["domain"], "--mode", mode,
+                        "--source", str(input_path), "--timeout", "10"]
+                if destination:
+                    args.extend(["--destination", str(destination)])
+                report = strict_json(execute(args, label + "-cli-" + operation, consumer))
+                require(report.get("schema") == "cigar.store-cli.v1" and report.get("status") == "verified" and
+                        report.get("operation") == operation and report.get("worker_stopped") is True and
+                        report.get("activated") is False, "installed CLI failed or activated output")
+                digest = report.get("result", {}).get("evidence_sha256")
+                expected_mode = "sqlite-rows.v1" if operation == "migrate-to-rows" else mode
+                require(report.get("result", {}).get("mode") == expected_mode and
+                        report.get("result", {}).get("verified") is True and
+                        report.get("result", {}).get("source_modified") is False, "CLI native result differs")
+                require(isinstance(digest, str) and HEX.fullmatch(digest) is not None, "CLI evidence digest invalid")
+                commands.append(report)
+                return cast(str, digest)
+
+            digest = operate("verify", source)
+            require(operate("backup", source, backup) == digest and binding(backup / "broker.sqlite3")["sha256"] == original["sha256"],
+                    "installed backup differs")
+            states["backup"] = decode(backup, "backup")
+            backup_before = binding(backup / "broker.sqlite3")
+            require(operate("restore", backup, restored) == digest, "installed restore digest differs")
+            states["restored_before_activation"] = decode(restored, "restored-before")
+            activation = actor("activate", restored, mode)
+            require(activation["receipt_status"] == "admitted" and activation["revision"]["epoch"] != seed["old_revision"]["epoch"],
+                    "restored proof or epoch failed")
+            states["restored_after_activation"] = decode(restored, "restored-after")
+            migrated_activation = None
+            if mode == "sqlite-checkpoint.v1":
+                migrated = case / "migrated"
+                require(operate("migrate-to-rows", backup, migrated) == digest, "installed migration digest differs")
+                states["migrated_before_activation"] = decode(migrated, "migrated-before")
+                migrated_activation = actor("activate", migrated, "sqlite-rows.v1", "discarded")
+                require(migrated_activation["receipt_status"] == "unknown", "migration invented a historical receipt")
+                states["migrated_after_activation"] = decode(migrated, "migrated-after")
+            require(binding(source / "broker.sqlite3") == original and binding(backup / "broker.sqlite3") == backup_before,
+                    "original or backup changed during maintenance")
+            evidence["cases"].append({"runtime": runtime, "mode": mode, "seed": seed, "commands": commands,
+                                      "activation": activation, "migrated_activation": migrated_activation,
+                                      "independent_states": states, "original": original, "backup": backup_before})
+    return evidence
+
+
 def qualify(plan_path: Path, output: Path) -> dict[str, Any]:
     require(output.is_absolute() and output.parent.resolve(strict=True) == output.parent and not output.exists() and
             not output.is_symlink() and not output.is_relative_to(ROOT), "output must be new, canonical and outside checkout")
     output.mkdir(mode=0o700)
     receipt: dict[str, Any] = {"schema": "cigar.installed-sdk-qualification.v1", "started_at": datetime.now(timezone.utc).isoformat(),
                               "passed": False, "release_qualified": False, "attempts": [],
-                              "scope": "one-platform offline clean install, native integrity and six public fixture journeys"}
+                              "scope": "one-platform offline clean install, native integrity, six public fixture journeys and four installed maintenance cases"}
     sources: list[dict[str, Any]] = []
     try:
         receipt["plan"] = binding(plan_path)
         plan = strict_json(plan_path.read_bytes())
         sources = validate_plan(plan)
         owned = [Path(__file__).resolve(), ROOT / "tools/installed_sdk_python_probe.py", ROOT / "tools/installed_sdk_node_probe.mjs"]
+        maintenance_tools = {"python": ROOT / "tools/installed_sdk_maintenance_python.py",
+                             "node": ROOT / "tools/installed_sdk_maintenance_node.mjs",
+                             "fixture": ROOT / "tools/fixtures/installed-maintenance-v1.json",
+                             "decoder": ROOT / "benchmarks/store_state_evidence.py"}
+        owned.extend(maintenance_tools.values())
         sources.extend(binding(path) for path in owned)
         receipt["inputs"] = sources
         receipt["kind"] = plan["kind"]
@@ -406,6 +557,7 @@ def qualify(plan_path: Path, output: Path) -> dict[str, Any]:
                         result.get("runtime") == runtime and result.get("application") == application,
                         "independent fixture oracle failed")
                 receipt["journeys"].append({"runtime": runtime, "application": application, "oracle": result})
+        receipt["maintenance"] = qualify_maintenance(plan, output, consumer, installed_python, probes, copied, execute, maintenance_tools)
         receipt["installed_inventory"] = {}
         receipt["archive_file_counts_verified"] = {}
         for runtime, probe in probes.items():
