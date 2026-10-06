@@ -34,6 +34,12 @@ protobuf requirement is `>=6.33.5,<8`, qualified at minimum/current versions.
 The environment also gets a `cigar-context` command. `doctor` verifies a real local
 compile; `demo` runs the complete workflow. Add `--json` for machine-readable results.
 
+The 0.15 development candidate adds `cigar-store` for explicit offline
+verification, backup, restore and checkpoint-to-row migration. For example,
+`python -m cigar_sdk.store_cli verify --domain project --source /absolute/closed/store`.
+Stop the owner first; copies require new destinations and separate activation.
+See [the packaged broker guide](BROKER_GUIDE.md#offline-store-maintenance-015-development-candidate).
+
 ## Five agents sharing one graph in one host
 
 The trusted host creates one graph and gives each cooperating agent a scoped view:

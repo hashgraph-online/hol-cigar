@@ -65,7 +65,8 @@
     }
   },
   "bin": {
-    "cigar-context": "./dist/local-cli.js"
+    "cigar-context": "./dist/local-cli.js",
+    "cigar-store": "./dist/store-cli.js"
   },
   "types": "./dist/index.d.ts",
   "files": [

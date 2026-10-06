@@ -405,3 +405,64 @@ store with an older valid copy. Use a protected local filesystem and a trustwort
 host clock. Withdrawal removes current evidence but does not promise physical
 erasure from storage devices or backups. An existing empty or malformed store
 requires host investigation; it is never automatically replaced by an empty graph.
+
+## Offline store maintenance (0.15 development candidate)
+
+Both SDK packages provide a separate `cigar-store` operator command. It accepts
+an explicit operation, domain and absolute store paths. Stop the broker owner
+first. Verification opens a closed store without resuming it; copies are written
+only to a new protected directory whose parent already exists. The source domain
+and format must match the store. The legacy checkpoint format remains the default;
+row storage and migration are explicit opt-ins.
+
+```sh
+cigar-store verify --domain project --source /srv/cigar/closed
+cigar-store backup --domain project --source /srv/cigar/closed --destination /srv/cigar/backup-001
+cigar-store restore --domain project --source /srv/cigar/backup-001 --destination /srv/cigar/restored-001
+cigar-store migrate-to-rows --domain project --source /srv/cigar/backup-001 --destination /srv/cigar/rows-001
+```
+
+Python also supports `python -m cigar_sdk.store_cli`; Node consumers can use
+`npx --no-install cigar-store`. For an existing row store add
+`--mode sqlite-rows.v1` to verify, backup and restore. Migration accepts only a
+checkpoint backup. Preserve the original frozen backup so rollback remains
+possible. Do not run maintenance against an active owner or discard crash
+sidecars to make verification pass.
+
+The tool reverifies bundled worker bytes before launch. `--worker` selects an
+absolute caller-trusted executable. The worker deadline defaults to 30 seconds;
+`--timeout` accepts a finite positive duration up to 300 seconds. Optional
+`--max-checkpoint-bytes`, `--max-database-bytes` and `--max-journal-records`
+apply the same bounds to source verification and output creation. The receipt
+bound is 1..4096; native validation also checks supported byte-limit ranges.
+Increasing a bound cannot recover journal records already pruned.
+
+Output is a fixed JSON report without source text, paths, credentials or worker
+stderr. Exit 0 requires a successful worker exit and the exact verified native
+reply. `activated: false` means the tool has not started a broker on the output.
+After verification, activation is a separate explicit broker construction using
+the correct domain and `storage_mode`/`storageMode`. Reissue grants and compile
+fresh context; no old credential, ticket, proposal, review, staging transaction
+or execution binding becomes usable through maintenance.
+
+Exit 1 reports an operation failure. Before dispatch, `output_state: not_started`
+means no maintenance request was sent. After dispatch, a timeout, malformed reply,
+output overflow or uncertain worker failure reports `unverified_possible` and
+`retry: reconcile_output`; `source_modified` is null when no trustworthy reply
+establishes its value. Retain and inspect any possible output. The tool never
+retries, deletes an output, replaces an existing destination or activates it.
+`worker_stopped: false` requires operator investigation of cleanup. Invalid
+command syntax exits 2 with usage guidance. The subprocess uses bounded response
+pipes and an environment allowlist; it does not inherit model credentials.
+
+Same-format copies preserve retained checked-delta reconciliation proof while
+activation establishes a fresh epoch. Historical proof grants no new CAS
+authority. Checkpoint-to-row migration preserves evidence but does not preserve
+the old receipt journal: a missing proof is `unknown`, never inferred success or
+permission to replay a mutation. Reconcile the authoritative upstream intent
+when proof is unavailable. Native manifests are unsigned, and checksums do not
+establish authenticated provenance, encryption or power-loss durability.
+
+These are development candidate tools. macOS ARM64 source-bound Python and Node
+checks cover both formats and migration; final packaged/platform execution and
+the full 0.15 release qualification remain separate required gates.

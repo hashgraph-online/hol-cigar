@@ -32,6 +32,12 @@ citations, cache reuse, trusted fixture reviews, source updates and stale-review
 rejection. Add `--json` for machine-readable results. Both run without a model provider.
 The package has no install script and downloads no worker at runtime.
 
+The 0.15 development candidate adds `cigar-store` for explicit offline
+verification, backup, restore and checkpoint-to-row migration. For example,
+`npx --no-install cigar-store verify --domain project --source /absolute/closed/store`.
+Stop the owner first; copies require new destinations and separate activation.
+See [the packaged broker guide](BROKER_GUIDE.md#offline-store-maintenance-015-development-candidate).
+
 ## Five agents sharing one graph
 
 Run the packaged offline example after installation:
