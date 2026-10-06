@@ -1,0 +1,88 @@
+# Installed PROV development verification
+
+Work package 08 now has a local check against the current development wheel and
+npm archive, in addition to its earlier source tests. This is a macOS ARM64
+development checkpoint. Final 0.15.0 distributions and other supported platforms
+remain unqualified.
+
+`installed-prov-qualification-03` uses the clean consumers from
+`installed-current-qualification-03`. Those consumers contain SDK commit
+`973659468be549e0296cb43b811b99bce8a71aa5` and bundled worker SHA-256
+`fbaa3e1768dd843e305c1c50b9a079c7af21f1a0a29ba08989a2fa2614b9744d`.
+The separately declared native build is `40df9357f908040cca4b82a750977437fb087c54`.
+Both archives retain development `0.14.0` metadata. No worker override, source SDK
+import, credential, registry request or optional consumer dependency installation
+is used in this study. The consumers' SDK files match the archives before and
+after execution.
+
+## Coverage
+
+The committed paired tests and shared vectors are frozen separately. Python
+imports the installed wheel module. The emitted Node test changes exactly two
+import specifiers to the public `@hol-org/cigar/context` and `@hol-org/cigar/prov`
+exports; its test body remains unchanged. A new test module lives in the isolated
+Node consumer so package export resolution follows the normal installed path.
+
+- All 34 Python and 33 Node tests pass, with no skipped cases. They cover shared
+  mapping bytes, redaction and hidden/historical lineage, labels and Unicode,
+  concurrent source changes, malformed/domain/namespace/size refusals, and
+  actual native revocation, forgotten context, metadata changes, foreign tickets,
+  forged domain and revocation during export.
+- Each installed SDK emits the three shared mapping cases as JSON and Turtle.
+  Corresponding serialization strings match each other and the committed golden
+  vectors exactly, including a source revision above JavaScript's integer range.
+  The outer artifact JSON formatting differs between languages; artifact file
+  hashes therefore differ even though the contained serialization strings agree.
+- The separate SDK-free `tools/installed_prov_reader.py` checks each SDK's emitted
+  artifacts using locked `prov==3.2.2` and `rdflib==7.6.0` readers. Named entities,
+  activities, agents, all four supported relation classes, dates, integers and
+  complete RDF graphs retain the reviewed mapping. External blank relation IDs
+  may be renamed; exact relation attributes are compared as multisets.
+- Eight explicitly selected parser/test distributions are copied into a private
+  frozen closure. No editable SDK hooks or `.pth` files are processed. These are
+  verification dependencies; the installed base SDKs continue to work without
+  RDF/PROV parsers.
+
+The successful study receipt SHA-256 is
+`2099d14a5036c4f42621a0c0a74ff6c32fcc37f49159e3344035ee42aa50e7e0`.
+Four bounded command attempts, raw logs, 2,325 frozen input files and dependency
+versions are retained. `installed-prov-reader-tests-01` passes seven meaningful
+reader/refusal tests, Ruff and strict mypy; its receipt SHA-256 is
+`af83003c5d9f7d99a965500a9e34130885183bea4860c848bd09a4c1996c278f`.
+
+`installed-prov-closure-audit-01` rechecks all frozen input hashes, four raw
+successful command logs, unchanged installed SDK inventories, reader-test logs
+and the retained prior failure receipts. Its result SHA-256 is
+`c43bd6e99cc781fb75a47439d0bf393c06e3afab69bc221a4952a061114daebb`.
+
+Study 01's native tests passed, but its finalizer expected TAP while Node used
+the default reporter. Study 02 refused an existing test-module filename before
+executing any subprocess. Both failed directories and scripts remain intact.
+Study 03 uses explicit TAP reporting and a filename derived from its new output
+directory. The initial reader type-check error and correction are recorded with
+their raw-log limitation; they are not silently counted as a successful attempt.
+
+## Use the independent reader
+
+Use a Python 3.14 environment with the repository lockfile's `prov-test` group.
+The input is the reviewed three-case mapping corpus with exactly `context`,
+`host_subset` and `host_full`, each containing `json` and `turtle` strings:
+
+```bash
+sdk/python/.venv/bin/python -I tools/installed_prov_reader.py \
+  --actual /absolute/evidence/installed-outputs.json \
+  --expected /absolute/reviewed/prov-v1-expected.json
+```
+
+Inputs must be canonical regular paths and total at most 16 MiB per file. The
+reader refuses duplicate keys, nonfinite values, unknown/missing mapping cases,
+changed serialization, parser version changes and input drift. It imports no
+CIGAR module and launches no worker. It is a checker for this reviewed mapping
+corpus, rather than an arbitrary PROV validator or a Turtle importer into CIGAR.
+
+All receipts retain `release_qualified: false` and
+`publisher_authenticated: false`. Synthetic assertions, golden agreement and
+independent parser acceptance do not authenticate provenance or grant external
+execution authority. Repeat installed checks against the frozen final release
+archives on the supported platforms, distribute the adapter guidance, and retain
+the remaining release plan gates before making release claims.
