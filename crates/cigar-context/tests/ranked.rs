@@ -117,7 +117,7 @@ fn legacy_identity_and_duplicate_validation_stay_explicit() -> Result<(), Contex
 }
 
 #[test]
-fn unchanged_legacy_struct_literal_and_wire_envelope() {
+fn unchanged_legacy_struct_literal_and_wire_envelope() -> Result<(), serde_json::Error> {
     // Deliberately list every original field: adding one to ContextRequest breaks this consumer.
     let legacy = ContextRequest {
         query: String::new(),
@@ -133,9 +133,9 @@ fn unchanged_legacy_struct_literal_and_wire_envelope() {
         evidence_per_term: 1,
         excerpt_mode: cigar_context::ExcerptMode::Full,
     };
-    let old = serde_json::to_vec(&legacy).unwrap();
+    let old = serde_json::to_vec(&legacy)?;
     let envelope = ContextSelectionRequest::from(legacy);
-    assert_eq!(old, serde_json::to_vec(&envelope).unwrap());
+    assert_eq!(old, serde_json::to_vec(&envelope)?);
     assert!(
         serde_json::from_str::<ContextSelectionRequest>(r#"{"query":"a","query":"b"}"#).is_err()
     );
@@ -144,4 +144,5 @@ fn unchanged_legacy_struct_literal_and_wire_envelope() {
             .is_err()
     );
     assert!(serde_json::from_str::<ContextSelectionRequest>(r#"{"unexpected":true}"#).is_err());
+    Ok(())
 }

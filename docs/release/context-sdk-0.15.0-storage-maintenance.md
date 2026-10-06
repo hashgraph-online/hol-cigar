@@ -64,5 +64,6 @@ active ownership, cross-domain and existing-output rejection, missing or corrupt
 manifests, truncated databases and unwind fault boundaries. These are correctness
 checks. Process-kill/power-loss, disk pressure, Windows execution, every supported
 platform and final distribution qualification remain required. The current row
-store still rewrites a complete changed source image; document-granular updates
-and the preregistered performance gates remain unfinished.
+store uses document rows in schema 3 and rejects the earlier unreleased schema-2
+source-image prototype. Document-delta SDK parity and the preregistered physical
+write/performance gates remain unfinished.

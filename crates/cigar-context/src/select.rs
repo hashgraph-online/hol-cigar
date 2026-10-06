@@ -121,12 +121,13 @@ impl Serialize for ContextSelectionRequest {
             return self.request.serialize(serializer);
         }
         let mut value = serde_json::to_value(&self.request).map_err(serde::ser::Error::custom)?;
-        if !self.selection_policy.is_legacy() {
-            value.as_object_mut().expect("request object").insert(
+        value
+            .as_object_mut()
+            .ok_or_else(|| serde::ser::Error::custom("request object required"))?
+            .insert(
                 "selection_policy".into(),
                 serde_json::to_value(self.selection_policy).map_err(serde::ser::Error::custom)?,
             );
-        }
         value.serialize(serializer)
     }
 }

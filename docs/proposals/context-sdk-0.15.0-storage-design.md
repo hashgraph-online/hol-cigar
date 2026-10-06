@@ -1,6 +1,6 @@
 # Incremental storage design decision
 
-Status: development source-row implementation; no durable-update release
+Status: development document-row implementation; no durable-update release
 gate has passed. The compatibility checkpoint store remains supported.
 
 The first phase diagnostic (`storage-phases-debug-01`) used the newly instrumented
@@ -46,11 +46,12 @@ does not settle different compaction schedules, large within-source changes,
 physical writes or native latency. The native 5,000/10,000-document and 1% update
 qualification measurements remain due.
 
-The opt-in native `sqlite-rows.v1` mode stores affected source images plus a
+The opt-in native `sqlite-rows.v1` mode now stores source metadata, canonical
+document rows and a
 relation/ownership envelope and bounded receipt chain in one SQLite transaction.
-It retains only source hashes/lengths, not a complete encoded corpus, in its
+It retains only source/document hashes and lengths, not a complete encoded corpus, in its
 store object. The legacy public storage options and `Init` remain unchanged;
-`InitRows` explicitly requests schema 2 and never opens schema 1 or falls back to
+`InitRows` explicitly requests schema 3 and never opens schema 1 or falls back to
 memory. Python uses `storage_mode="sqlite-rows.v1"`; Node uses
 `storageMode: "sqlite-rows.v1"` alongside the required private storage directory.
 The worker confirms `storage.sqlite-rows.v1` and the exact requested mode.
@@ -61,13 +62,28 @@ with median row encoding/hash times 141/142 microseconds. Durable synchronizatio
 still dominates this debug shared-host fixture. These are diagnostic observations,
 not a matched release comparison or a passed speed/write gate.
 
-Current granularity is a source image. A one-document change inside a large
-source still serializes that source; document-granular persistence coordinated
-with the source-delta API remains mandatory for the intended 1% update workload.
-The global relationship envelope is also serialized at each commit. Offline
-migration/backup/restore tooling, process-kill/pressure coverage and exact artifact
-qualification are still pending. Do not activate this development format as a
-qualified replacement for the original store.
+The earlier schema-2 source-image prototype and its diagnostic receipts remain
+historical. Schema 3 rejects those development databases explicitly; there is no
+automatic in-place upgrade. Original schema-1 checkpoints remain supported and
+can be copied through the verified migration tool.
+
+Host-only `source_delta.v1` supports exact revision-checked named upserts and
+withdrawals without reindexing unchanged documents. Document deltas serialize only
+touched document bytes; complete replacements compare document hashes and skip
+unchanged row writes. Source provenance/freshness and the relation envelope still
+commit atomically with document rows and receipts. The global relationship
+envelope and bounded hash inventory are processed at each commit; their scaling
+costs remain part of qualification. A 100-document single-source correctness test
+changes one document, preserves untouched bytes and verifies fresh recovery and
+corruption rejection. Its logical-byte assertion is not a physical-write or
+latency gate. Paired SDK delta helpers and matched 5,000/10,000-document workloads
+remain pending.
+
+Offline read-only verify/backup/restore and checkpoint migration are implemented;
+see [maintenance](../release/context-sdk-0.15.0-storage-maintenance.md). Native
+unwind-boundary tests pass locally. Process-kill/pressure/platform and exact
+artifact qualification remain pending. Do not activate this development format
+as a qualified replacement for the original store.
 
 Expiry must not be extended when untouched rows span several commits: retain a
 per-row capture time/monotonic remaining cap and check wall-clock rollback on

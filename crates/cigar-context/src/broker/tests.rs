@@ -55,6 +55,96 @@ pub(super) fn ingest(
         .unwrap()
 }
 
+#[test]
+fn document_delta_is_atomic_owned_revision_checked_and_equivalent_to_replacement() {
+    let mut patched = broker();
+    let mut replaced = broker();
+    let initial = vec![
+        Document::new("a", "docs", "one"),
+        Document::new("b", "docs", "two"),
+        Document::new("c", "docs", "three"),
+    ];
+    for value in [&mut patched, &mut replaced] {
+        let expected = value.host_source_revision("docs").unwrap();
+        value
+            .host_replace_source("docs", &expected, initial.clone(), provenance("v1"))
+            .unwrap();
+    }
+    let expected = patched.host_source_revision("docs").unwrap();
+    let unchanged = patched.graph.documents.get("c").unwrap().clone();
+    let receipt = patched
+        .host_patch_source(
+            "docs",
+            &expected,
+            vec![
+                Document::new("a", "docs", "new"),
+                Document::new("d", "docs", "four"),
+            ],
+            vec!["b".into()],
+            provenance("v2"),
+        )
+        .unwrap();
+    assert_eq!(
+        (receipt.inserted, receipt.replaced, receipt.removed),
+        (1, 1, 1)
+    );
+    assert!(std::sync::Arc::ptr_eq(
+        &unchanged,
+        patched.graph.documents.get("c").unwrap()
+    ));
+    let expected_other = replaced.host_source_revision("docs").unwrap();
+    replaced
+        .host_replace_source(
+            "docs",
+            &expected_other,
+            vec![
+                Document::new("a", "docs", "new"),
+                Document::new("c", "docs", "three"),
+                Document::new("d", "docs", "four"),
+            ],
+            provenance("v2"),
+        )
+        .unwrap();
+    assert_eq!(patched.graph.len(), replaced.graph.len());
+    assert_eq!(patched.graph.sources, replaced.graph.sources);
+    for (id, node) in &patched.graph.documents {
+        assert_eq!(node.document, replaced.graph.documents[id].document);
+    }
+    assert!(matches!(
+        patched.host_patch_source("docs", &expected, Vec::new(), Vec::new(), provenance("v2")),
+        Err(BrokerError::Conflict)
+    ));
+    let current = patched.host_source_revision("docs").unwrap();
+    for (upserts, removed) in [
+        (vec![Document::new("a", "docs", "bad")], vec!["a".into()]),
+        (Vec::new(), vec!["missing".into()]),
+        (vec![Document::new("a", "other", "bad")], Vec::new()),
+        (Vec::new(), vec!["a".into(), "a".into()]),
+    ] {
+        assert!(
+            patched
+                .host_patch_source("docs", &current, upserts, removed, provenance("bad"))
+                .is_err()
+        );
+        assert_eq!(patched.host_source_revision("docs").unwrap(), current);
+        assert_eq!(patched.graph.documents["a"].document.text, "new");
+    }
+    let unchanged = patched
+        .host_patch_source(
+            "docs",
+            &current,
+            vec![Document::new("a", "docs", "new")],
+            Vec::new(),
+            provenance("v2"),
+        )
+        .unwrap();
+    assert_eq!(unchanged.revision, current);
+    let metadata = patched
+        .host_patch_source("docs", &current, Vec::new(), Vec::new(), provenance("v3"))
+        .unwrap();
+    assert_eq!(metadata.revision.version, current.version + 1);
+}
+
 fn request() -> ContextRequest {
     ContextRequest {
         query: "meaningful evidence".into(),

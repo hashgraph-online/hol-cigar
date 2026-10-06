@@ -267,6 +267,7 @@ impl Runtime {
             "storage_diagnostics.v1",
             "agent_capabilities.v1",
             "selection_policy.ranked.v1",
+            "source_delta.v1",
         ]
         .into_iter()
         .chain(
@@ -626,6 +627,15 @@ fn execute_host(
             lease_ms,
         } => Ok(json!(broker.host_begin_source_replace(
             &source, &expected, provenance, lease_ms
+        )?)),
+        HostCommand::PatchSource {
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+        } => Ok(json!(broker.host_patch_source(
+            &source, &expected, documents, removed, provenance
         )?)),
         HostCommand::AppendSourceDocuments {
             transaction,

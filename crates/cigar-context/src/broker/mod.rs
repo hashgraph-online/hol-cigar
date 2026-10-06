@@ -262,6 +262,59 @@ impl ContextBroker {
         })
     }
 
+    /// Host-only document delta with exact source CAS and ordinary provenance validation.
+    /// Deletes cannot be combined with upserts of the same ID or cross source ownership.
+    pub fn host_patch_source(
+        &mut self,
+        source: &str,
+        expected: &SourceRevision,
+        documents: Vec<Document>,
+        removed: Vec<String>,
+        provenance: SourceProvenance,
+    ) -> Result<SourceReceipt, BrokerError> {
+        valid_source(source)?;
+        if self.revision(source) != *expected {
+            return Err(BrokerError::Conflict);
+        }
+        if !self.sources.contains_key(source) && self.sources.len() >= self.limits.max_sources {
+            return Err(BrokerError::Quota);
+        }
+        self.validate_document_owners(source, &documents)?;
+        let (bytes, expires) = self.validate_provenance(source, &provenance)?;
+        let previous = self.sources.get(source);
+        let total_bytes = self
+            .sources
+            .values()
+            .map(|record| record.bytes)
+            .sum::<usize>();
+        if total_bytes - previous.map_or(0, |record| record.bytes) + bytes
+            > self.limits.max_provenance_bytes
+        {
+            return Err(BrokerError::Quota);
+        }
+        let metadata_changed = previous.is_none_or(|record| record.provenance != provenance);
+        let version = expected.version.checked_add(1).ok_or(BrokerError::Quota)?;
+        let update = self.graph.patch_source(source, documents, removed)?;
+        if metadata_changed || update.inserted + update.replaced + update.removed > 0 {
+            self.sources.insert(
+                source.to_owned(),
+                SourceRecord {
+                    version,
+                    provenance,
+                    bytes,
+                    expires,
+                },
+            );
+        }
+        Ok(SourceReceipt {
+            revision: self.revision(source),
+            inserted: update.inserted,
+            replaced: update.replaced,
+            removed: update.removed,
+            unchanged: update.unchanged,
+        })
+    }
+
     /// Atomically add/remove a host-declared graph relation with source authority checks.
     /// `expected` must name exactly the source of `from`, plus the source of `to` for a
     /// symmetric contradiction. A changed edge advances those source versions, including

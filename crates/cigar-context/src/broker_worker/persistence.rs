@@ -14,6 +14,7 @@ mod sqlite;
 pub(super) struct Persistence {
     active: bool,
     last_mutation_and_index_us: u64,
+    pending_delta: Option<(String, Vec<String>)>,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
     store: Option<sqlite::Store>,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
@@ -26,6 +27,7 @@ enum Operation {
     Initialize,
     Resume,
     ReplaceSource,
+    PatchSource,
     SetEdge,
     AdmitProposal,
 }
@@ -69,6 +71,7 @@ impl Persistence {
                     Self {
                         active: true,
                         last_mutation_and_index_us: 0,
+                        pending_delta: None,
                         store: Some(store),
                         rows: None,
                     },
@@ -104,6 +107,7 @@ impl Persistence {
                 Self {
                     active: true,
                     last_mutation_and_index_us: 0,
+                    pending_delta: None,
                     store: None,
                     rows: Some(rows),
                 },
@@ -150,10 +154,26 @@ impl Persistence {
 
     /// Capture the exact CAS inputs before mutation. Rejected commands produce no receipt.
     pub(super) fn prepare(
-        &self,
+        &mut self,
         broker: &ContextBroker,
         command: &HostCommand,
     ) -> Result<Option<Event>, BrokerError> {
+        self.pending_delta = match command {
+            HostCommand::PatchSource {
+                source,
+                documents,
+                removed,
+                ..
+            } => Some((
+                source.clone(),
+                documents
+                    .iter()
+                    .map(|document| document.id.clone())
+                    .chain(removed.iter().cloned())
+                    .collect(),
+            )),
+            _ => None,
+        };
         if !self.active {
             return Ok(None);
         }
@@ -162,6 +182,12 @@ impl Persistence {
                 source, expected, ..
             } => (
                 Operation::ReplaceSource,
+                BTreeMap::from([(source.clone(), expected.clone())]),
+            ),
+            HostCommand::PatchSource {
+                source, expected, ..
+            } => (
+                Operation::PatchSource,
                 BTreeMap::from([(source.clone(), expected.clone())]),
             ),
             HostCommand::SetEdge { expected, .. } => (Operation::SetEdge, expected.clone()),
@@ -204,7 +230,7 @@ impl Persistence {
         }
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
         if let Some(rows) = &mut self.rows {
-            rows.commit(broker, &event)?;
+            rows.commit_delta(broker, &event, self.pending_delta.as_ref())?;
             self.last_mutation_and_index_us = mutation_and_index_us;
             return Ok(());
         }

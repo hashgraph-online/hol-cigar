@@ -207,6 +207,19 @@ pub enum HostCommand {
         /// Host-declared acquisition and derivation records.
         provenance: SourceProvenance,
     },
+    /// Revision-checked host-only document delta; unchanged documents remain admitted.
+    PatchSource {
+        /// Exact source locator.
+        source: String,
+        /// Expected current epoch/version.
+        expected: SourceRevision,
+        /// Named inserted/replaced documents.
+        documents: Vec<Document>,
+        /// Existing document IDs to withdraw; disjoint from documents.
+        removed: Vec<String>,
+        /// Complete current host provenance, validated like replacement.
+        provenance: SourceProvenance,
+    },
     /// Start a private bounded replacement without changing the live graph.
     BeginSourceReplace {
         /// Exact host-selected source.

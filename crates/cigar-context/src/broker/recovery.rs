@@ -128,6 +128,56 @@ impl ContextBroker {
         source: &str,
         max_bytes: usize,
     ) -> Result<Vec<u8>, BrokerError> {
+        self.source_image(source, max_bytes, true)
+    }
+
+    /// Private source metadata/freshness row without copying its document text.
+    pub fn host_source_metadata_image(
+        &self,
+        source: &str,
+        max_bytes: usize,
+    ) -> Result<Vec<u8>, BrokerError> {
+        self.source_image(source, max_bytes, false)
+    }
+
+    /// Bounded host inventory for a single admitted source; withdrawal yields an empty list.
+    pub fn host_source_document_ids(&self, source: &str) -> Result<Vec<&str>, BrokerError> {
+        if !self.sources.contains_key(source) {
+            return Err(BrokerError::AccessDenied);
+        }
+        Ok(self
+            .graph
+            .sources
+            .get(source)
+            .into_iter()
+            .flatten()
+            .map(String::as_str)
+            .collect())
+    }
+
+    /// One canonical private document. Missing documents yield None for durable withdrawal.
+    pub fn host_document_image(
+        &self,
+        source: &str,
+        id: &str,
+        max_bytes: usize,
+    ) -> Result<Option<Vec<u8>>, BrokerError> {
+        valid_bound(max_bytes)?;
+        let Some(node) = self.graph.documents.get(id) else {
+            return Ok(None);
+        };
+        if node.document.source != source {
+            return Err(BrokerError::AccessDenied);
+        }
+        bounded_encode(&node.document, max_bytes).map(Some)
+    }
+
+    fn source_image(
+        &self,
+        source: &str,
+        max_bytes: usize,
+        include_documents: bool,
+    ) -> Result<Vec<u8>, BrokerError> {
         valid_bound(max_bytes)?;
         let record = self.sources.get(source).ok_or(BrokerError::AccessDenied)?;
         self.graph
@@ -135,6 +185,7 @@ impl ContextBroker {
             .get(source)
             .into_iter()
             .flatten()
+            .filter(|_| include_documents)
             .filter_map(|id| self.graph.documents.get(id))
             .try_fold(0_usize, |bytes, node| {
                 bytes
@@ -163,6 +214,7 @@ impl ContextBroker {
                 .get(source)
                 .into_iter()
                 .flatten()
+                .filter(|_| include_documents)
                 .filter_map(|id| {
                     self.graph
                         .documents
@@ -193,6 +245,60 @@ impl ContextBroker {
             },
             max_bytes,
         )
+    }
+
+    /// Restore split metadata/document rows through the same validated fresh-epoch codec.
+    pub fn from_document_images(
+        domain: impl Into<String>,
+        graph: GraphLimits,
+        limits: BrokerLimits,
+        relation: &[u8],
+        headers: &BTreeMap<String, Vec<u8>>,
+        documents: &BTreeMap<(String, String), Vec<u8>>,
+        max_bytes: usize,
+    ) -> Result<Self, BrokerError> {
+        valid_bound(max_bytes)?;
+        if headers.len() > limits.max_sources || documents.len() > graph.max_documents {
+            return Err(BrokerError::Quota);
+        }
+        headers
+            .values()
+            .chain(documents.values())
+            .try_fold(relation.len(), |total, bytes| {
+                total
+                    .checked_add(bytes.len())
+                    .filter(|total| *total <= max_bytes)
+                    .ok_or(BrokerError::Quota)
+            })?;
+        let mut rows = BTreeMap::new();
+        for (source, bytes) in headers {
+            let row: SourceRow = serde_json::from_slice(bytes).map_err(|_| integrity())?;
+            if !row.documents.is_empty()
+                || row.source.source != *source
+                || bounded_encode(&row, max_bytes)? != *bytes
+            {
+                return Err(integrity());
+            }
+            rows.insert(source.clone(), row);
+        }
+        for ((source, id), bytes) in documents {
+            let document: Document = serde_json::from_slice(bytes).map_err(|_| integrity())?;
+            if document.source != *source
+                || document.id != *id
+                || bounded_encode(&document, max_bytes)? != *bytes
+            {
+                return Err(integrity());
+            }
+            rows.get_mut(source)
+                .ok_or_else(integrity)?
+                .documents
+                .push(document);
+        }
+        let images = rows
+            .into_iter()
+            .map(|(source, row)| bounded_encode(&row, max_bytes).map(|bytes| (source, bytes)))
+            .collect::<Result<BTreeMap<_, _>, _>>()?;
+        Self::from_images(domain, graph, limits, relation, &images, max_bytes)
     }
 
     /// Restore independently captured source rows under one verified relation envelope.

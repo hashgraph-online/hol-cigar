@@ -449,7 +449,9 @@ fn event_bytes(event: &Event) -> Result<Vec<u8>, BrokerError> {
         Operation::Initialize | Operation::Resume if !event.expected.is_empty() => {
             return Err(integrity());
         }
-        Operation::ReplaceSource | Operation::AdmitProposal if event.expected.len() != 1 => {
+        Operation::ReplaceSource | Operation::PatchSource | Operation::AdmitProposal
+            if event.expected.len() != 1 =>
+        {
             return Err(integrity());
         }
         Operation::SetEdge if event.expected.is_empty() => return Err(integrity()),

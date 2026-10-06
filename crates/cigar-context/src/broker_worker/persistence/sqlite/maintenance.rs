@@ -92,12 +92,17 @@ fn evidence(broker: &ContextBroker, bound: usize) -> Result<String, BrokerError>
         .and_then(serde_json::Value::as_array_mut)
         .ok_or_else(integrity)?
     {
-        source["remaining_ms"] = serde_json::Value::Null;
-        for input in source["provenance"]["derived_from"]
-            .as_array_mut()
+        *source.get_mut("remaining_ms").ok_or_else(integrity)? = serde_json::Value::Null;
+        for input in source
+            .get_mut("provenance")
+            .and_then(|value| value.get_mut("derived_from"))
+            .and_then(serde_json::Value::as_array_mut)
             .ok_or_else(integrity)?
         {
-            input["revision"]["epoch"] = serde_json::json!(ZERO);
+            *input
+                .get_mut("revision")
+                .and_then(|value| value.get_mut("epoch"))
+                .ok_or_else(integrity)? = serde_json::json!(ZERO);
         }
     }
     // Canonical evidence/source versions exclude fresh authority and moving monotonic caps.
@@ -162,7 +167,7 @@ fn file_hash(path: &Path, bound: usize) -> Result<String, BrokerError> {
             .checked_add(bytes)
             .filter(|n| *n <= bound)
             .ok_or(BrokerError::Quota)?;
-        digest.update(&buffer[..bytes]);
+        digest.update(buffer.get(..bytes).ok_or_else(integrity)?);
     }
     Ok(hex_bytes(&digest.finalize()))
 }
@@ -345,7 +350,7 @@ fn execute_with_hook(
 
 #[cfg(all(test, unix))]
 mod tests {
-    #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+    #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
     use cigar_context::ContextViewSpec;
     use cigar_context::broker::{AgentGrantSpec, AgentLimits, SourceOrigin, SourceProvenance};

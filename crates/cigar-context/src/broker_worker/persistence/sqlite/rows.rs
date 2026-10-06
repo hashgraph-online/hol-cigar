@@ -4,6 +4,7 @@ use super::*;
 
 const ROW_META: &str = "CREATE TABLE row_meta (id INTEGER PRIMARY KEY CHECK(id=1), sequence INTEGER NOT NULL, anchor_sequence INTEGER NOT NULL, anchor_digest TEXT NOT NULL, head_digest TEXT NOT NULL, root_digest TEXT NOT NULL, relation BLOB NOT NULL) STRICT";
 const SOURCE_ROWS: &str = "CREATE TABLE source_rows (source TEXT PRIMARY KEY, digest TEXT NOT NULL, evidence BLOB NOT NULL) STRICT";
+const DOCUMENT_ROWS: &str = "CREATE TABLE document_rows (source TEXT NOT NULL, id TEXT NOT NULL, digest TEXT NOT NULL, evidence BLOB NOT NULL, PRIMARY KEY(source,id)) STRICT";
 const ROW_JOURNAL: &str = "CREATE TABLE row_journal (sequence INTEGER PRIMARY KEY, previous TEXT NOT NULL, digest TEXT NOT NULL, root_digest TEXT NOT NULL, event BLOB NOT NULL) STRICT";
 
 pub(crate) struct Rows {
@@ -14,6 +15,7 @@ pub(crate) struct Rows {
     head: String,
     // Content-free hashes and lengths bound transient retention; source text stays in SQLite.
     sources: BTreeMap<String, (String, usize)>,
+    documents: BTreeMap<(String, String), (String, usize)>,
     last_commit: Option<serde_json::Value>,
 }
 
@@ -39,6 +41,7 @@ impl Rows {
             sequence: 0,
             head: ZERO.into(),
             sources: BTreeMap::new(),
+            documents: BTreeMap::new(),
             last_commit: None,
         };
         let broker = store.load(domain, graph, limits)?;
@@ -82,12 +85,12 @@ impl Rows {
             .transaction_with_behavior(TransactionBehavior::Exclusive)
             .map_err(unavailable)?;
         if created {
-            for definition in [ROW_META, SOURCE_ROWS, ROW_JOURNAL] {
+            for definition in [ROW_META, SOURCE_ROWS, DOCUMENT_ROWS, ROW_JOURNAL] {
                 tx.execute_batch(definition).map_err(unavailable)?;
             }
             tx.pragma_update(None, "application_id", APPLICATION_ID)
                 .map_err(unavailable)?;
-            tx.pragma_update(None, "user_version", 2)
+            tx.pragma_update(None, "user_version", 3)
                 .map_err(unavailable)?;
         } else {
             schema(&tx)?;
@@ -100,6 +103,7 @@ impl Rows {
             sequence: 0,
             head: ZERO.into(),
             sources: BTreeMap::new(),
+            documents: BTreeMap::new(),
             last_commit: None,
         };
         let broker = if created {
@@ -186,7 +190,46 @@ impl Rows {
         }
         drop(rows);
         drop(statement);
-        if root_hash(&relation, &hashes)? != root {
+        let mut documents = BTreeMap::new();
+        let mut document_hashes = BTreeMap::new();
+        let mut statement = self
+            .connection
+            .prepare("SELECT source,id,digest,evidence FROM document_rows ORDER BY source,id")
+            .map_err(unavailable)?;
+        let mut rows = statement.query([]).map_err(unavailable)?;
+        while let Some(row) = rows.next().map_err(unavailable)? {
+            if documents.len() >= graph.max_documents {
+                return Err(BrokerError::Quota);
+            }
+            let source = row
+                .get_ref(0)
+                .map_err(unavailable)?
+                .as_str()
+                .map_err(|_| integrity())?;
+            let id = row
+                .get_ref(1)
+                .map_err(unavailable)?
+                .as_str()
+                .map_err(|_| integrity())?;
+            if source.len() > 2048 || id.len() > 128 || !sources.contains_key(source) {
+                return Err(integrity());
+            }
+            let digest = read_hash(row, 2).map_err(unavailable)?;
+            let body = read_blob(row, 3, self.options.max_checkpoint_bytes).map_err(unavailable)?;
+            total = total
+                .checked_add(body.len())
+                .filter(|n| *n <= self.options.max_checkpoint_bytes)
+                .ok_or(BrokerError::Quota)?;
+            if sha(&body) != digest {
+                return Err(integrity());
+            }
+            let key = (source.to_owned(), id.to_owned());
+            document_hashes.insert(key.clone(), (digest, body.len()));
+            documents.insert(key, body);
+        }
+        drop(rows);
+        drop(statement);
+        if root_hash(&relation, &hashes, &document_hashes)? != root {
             return Err(integrity());
         }
         let mut statement = self.connection.prepare("SELECT sequence,previous,digest,root_digest,event FROM row_journal ORDER BY sequence").map_err(unavailable)?;
@@ -216,17 +259,19 @@ impl Rows {
         if next != sequence + 1 || previous != head || last_root != root {
             return Err(integrity());
         }
-        let broker = ContextBroker::from_images(
+        let broker = ContextBroker::from_document_images(
             domain,
             graph,
             limits,
             &relation,
             &sources,
+            &documents,
             self.options.max_checkpoint_bytes,
         )?;
         self.sequence = sequence;
         self.head = head;
         self.sources = hashes;
+        self.documents = document_hashes;
         Ok(broker)
     }
 
@@ -242,10 +287,29 @@ impl Rows {
         self.commit_with_hook(broker, event, |_| {})
     }
 
+    pub(crate) fn commit_delta(
+        &mut self,
+        broker: &ContextBroker,
+        event: &Event,
+        delta: Option<&(String, Vec<String>)>,
+    ) -> Result<(), BrokerError> {
+        self.commit_inner(broker, event, delta, |_| {})
+    }
+
     fn commit_with_hook(
         &mut self,
         broker: &ContextBroker,
         event: &Event,
+        boundary: impl FnMut(u8),
+    ) -> Result<(), BrokerError> {
+        self.commit_inner(broker, event, None, boundary)
+    }
+
+    fn commit_inner(
+        &mut self,
+        broker: &ContextBroker,
+        event: &Event,
+        delta: Option<&(String, Vec<String>)>,
         mut boundary: impl FnMut(u8),
     ) -> Result<(), BrokerError> {
         let start = Instant::now();
@@ -257,6 +321,8 @@ impl Rows {
         let relation = broker.host_relation_image(self.options.max_checkpoint_bytes)?;
         let mut updates = Vec::new();
         let mut sources = self.sources.clone();
+        let mut documents = self.documents.clone();
+        let mut document_updates = Vec::new();
         let mut application_bytes = relation.len() + body.len();
         let affected = if matches!(event.operation, Operation::Initialize) {
             broker
@@ -268,22 +334,62 @@ impl Rows {
             event.expected.keys().cloned().collect::<Vec<_>>()
         };
         for source in &affected {
-            let bytes = broker.host_source_image(source, self.options.max_checkpoint_bytes)?;
+            let bytes =
+                broker.host_source_metadata_image(source, self.options.max_checkpoint_bytes)?;
             application_bytes = application_bytes
                 .checked_add(bytes.len())
                 .ok_or(BrokerError::Quota)?;
             sources.insert(source.clone(), (sha(&bytes), bytes.len()));
             updates.push((source, bytes));
+            let ids = if let Some((delta_source, ids)) = delta {
+                if delta_source != source || !matches!(event.operation, Operation::PatchSource) {
+                    return Err(integrity());
+                }
+                ids.clone()
+            } else {
+                broker
+                    .host_source_document_ids(source)?
+                    .into_iter()
+                    .map(str::to_owned)
+                    .chain(
+                        self.documents
+                            .keys()
+                            .filter(|(owner, _)| owner == source)
+                            .map(|(_, id)| id.clone()),
+                    )
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .into_iter()
+                    .collect()
+            };
+            for id in ids {
+                let key = (source.clone(), id.clone());
+                let bytes =
+                    broker.host_document_image(source, &id, self.options.max_checkpoint_bytes)?;
+                if let Some(bytes) = bytes {
+                    let value = (sha(&bytes), bytes.len());
+                    if documents.get(&key) == Some(&value) {
+                        continue;
+                    }
+                    application_bytes = application_bytes
+                        .checked_add(bytes.len())
+                        .ok_or(BrokerError::Quota)?;
+                    documents.insert(key.clone(), value);
+                    document_updates.push((key, Some(bytes)));
+                } else if documents.remove(&key).is_some() {
+                    document_updates.push((key, None));
+                }
+            }
         }
-        sources
-            .values()
-            .try_fold(relation.len(), |total, (_, bytes)| {
+        sources.values().chain(documents.values()).try_fold(
+            relation.len(),
+            |total, (_, bytes)| {
                 total
                     .checked_add(*bytes)
                     .filter(|n| *n <= self.options.max_checkpoint_bytes)
                     .ok_or(BrokerError::Quota)
-            })?;
-        let root = root_hash(&relation, &sources)?;
+            },
+        )?;
+        let root = root_hash(&relation, &sources, &documents)?;
         let encoding_us = super::super::super::micros(encode_start.elapsed());
         let sequence = self
             .sequence
@@ -301,6 +407,21 @@ impl Rows {
         for (source, bytes) in &updates {
             let digest = &sources.get(*source).ok_or_else(integrity)?.0;
             tx.execute("INSERT INTO source_rows(source,digest,evidence) VALUES(?1,?2,?3) ON CONFLICT(source) DO UPDATE SET digest=excluded.digest,evidence=excluded.evidence", params![source, digest, bytes]).map_err(unavailable)?;
+        }
+        for ((source, id), bytes) in &document_updates {
+            if let Some(bytes) = bytes {
+                let digest = &documents
+                    .get(&(source.clone(), id.clone()))
+                    .ok_or_else(integrity)?
+                    .0;
+                tx.execute("INSERT INTO document_rows(source,id,digest,evidence) VALUES(?1,?2,?3,?4) ON CONFLICT(source,id) DO UPDATE SET digest=excluded.digest,evidence=excluded.evidence", params![source,id,digest,bytes]).map_err(unavailable)?;
+            } else {
+                tx.execute(
+                    "DELETE FROM document_rows WHERE source=?1 AND id=?2",
+                    params![source, id],
+                )
+                .map_err(unavailable)?;
+            }
         }
         tx.execute("INSERT INTO row_journal(sequence,previous,digest,root_digest,event) VALUES(?1,?2,?3,?4,?5)", params![sequence, self.head, head, root, body]).map_err(unavailable)?;
         boundary(1);
@@ -331,8 +452,9 @@ impl Rows {
         self.sequence = sequence;
         self.head = head;
         self.sources = sources;
+        self.documents = documents;
         self.last_commit = Some(
-            serde_json::json!({"row_encode_and_hash_us":encoding_us,"sqlite_statements_us":statements_us,"durable_commit_us":commit_us,"application_bytes":application_bytes,"source_rows_updated":updates.len(),"receipt_bytes":body.len(),"total_commit_path_us":super::super::super::micros(start.elapsed())}),
+            serde_json::json!({"row_encode_and_hash_us":encoding_us,"sqlite_statements_us":statements_us,"durable_commit_us":commit_us,"application_bytes":application_bytes,"source_rows_updated":updates.len(),"document_rows_updated":document_updates.len(),"receipt_bytes":body.len(),"total_commit_path_us":super::super::super::micros(start.elapsed())}),
         );
         Ok(())
     }
@@ -341,10 +463,16 @@ impl Rows {
 fn root_hash(
     relation: &[u8],
     sources: &BTreeMap<String, (String, usize)>,
+    documents: &BTreeMap<(String, String), (String, usize)>,
 ) -> Result<String, BrokerError> {
-    let bytes = serde_json::to_vec(&(sha(relation), sources)).map_err(|_| integrity())?;
+    let document_hashes = documents
+        .iter()
+        .map(|((source, id), (digest, length))| (source, id, digest, length))
+        .collect::<Vec<_>>();
+    let bytes =
+        serde_json::to_vec(&(sha(relation), sources, document_hashes)).map_err(|_| integrity())?;
     let mut digest = Sha256::new();
-    digest.update(b"cigar.sqlite-source-rows.v1\0");
+    digest.update(b"cigar.sqlite-document-rows.v1\0");
     digest.update(bytes);
     Ok(hex_bytes(&digest.finalize()))
 }
@@ -366,13 +494,15 @@ fn schema(connection: &Connection) -> Result<(), BrokerError> {
         .map_err(unavailable)?
         .collect::<rusqlite::Result<Vec<_>>>()
         .map_err(unavailable)?;
-    if version != 2
+    if version != 3
         || application != APPLICATION_ID
         || objects
             != [
+                ("document_rows".into(), DOCUMENT_ROWS.into()),
                 ("row_journal".into(), ROW_JOURNAL.into()),
                 ("row_meta".into(), ROW_META.into()),
                 ("source_rows".into(), SOURCE_ROWS.into()),
+                ("sqlite_autoindex_document_rows_1".into(), "\0".into()),
                 ("sqlite_autoindex_source_rows_1".into(), "\0".into()),
             ]
     {
@@ -383,7 +513,7 @@ fn schema(connection: &Connection) -> Result<(), BrokerError> {
 
 #[cfg(test)]
 mod tests {
-    #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+    #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
     use cigar_context::Document;
     use cigar_context::broker::{SourceOrigin, SourceProvenance};
@@ -421,6 +551,139 @@ mod tests {
                 broker.host_source_revision(source).unwrap(),
             )]),
         }
+    }
+
+    #[test]
+    fn one_percent_delta_writes_one_document_and_restores_exact_state() {
+        let root = tempfile::tempdir().unwrap();
+        let options = options(root.path());
+        let (mut broker, mut rows, _) = Rows::open(
+            "rows".into(),
+            GraphLimits::default(),
+            BrokerLimits::default(),
+            options.clone(),
+        )
+        .unwrap();
+        let provenance = SourceProvenance {
+            authority: "host".into(),
+            upstream_revision: "one".into(),
+            observed_at_ms: 1,
+            valid_until_ms: None,
+            origin: SourceOrigin::Host,
+            derived_from: vec![],
+        };
+        let expected = broker.host_source_revision("large").unwrap();
+        let documents = (0..100)
+            .map(|id| Document::new(format!("doc-{id:03}"), "large", "evidence ".repeat(100)))
+            .collect();
+        broker
+            .host_replace_source("large", &expected, documents, provenance.clone())
+            .unwrap();
+        let event = Event {
+            operation: Operation::ReplaceSource,
+            epoch: broker.epoch().into(),
+            expected: BTreeMap::from([("large".into(), expected)]),
+            resulting: BTreeMap::from([(
+                "large".into(),
+                broker.host_source_revision("large").unwrap(),
+            )]),
+        };
+        rows.commit(&broker, &event).unwrap();
+        let initial_bytes = rows.diagnostics()["application_bytes"].as_u64().unwrap();
+        let untouched: Vec<u8> = rows
+            .connection
+            .query_row(
+                "SELECT evidence FROM document_rows WHERE source='large' AND id='doc-099'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let expected = broker.host_source_revision("large").unwrap();
+        broker
+            .host_patch_source(
+                "large",
+                &expected,
+                vec![Document::new(
+                    "doc-000",
+                    "large",
+                    "replacement ".repeat(100),
+                )],
+                vec![],
+                provenance,
+            )
+            .unwrap();
+        let revision = broker.host_source_revision("large").unwrap();
+        let event = Event {
+            operation: Operation::PatchSource,
+            epoch: broker.epoch().into(),
+            expected: BTreeMap::from([("large".into(), expected)]),
+            resulting: BTreeMap::from([("large".into(), revision.clone())]),
+        };
+        rows.commit_delta(
+            &broker,
+            &event,
+            Some(&("large".into(), vec!["doc-000".into()])),
+        )
+        .unwrap();
+        assert_eq!(rows.diagnostics()["document_rows_updated"], 1);
+        assert!(rows.diagnostics()["application_bytes"].as_u64().unwrap() < initial_bytes / 20);
+        let actual: Vec<u8> = rows
+            .connection
+            .query_row(
+                "SELECT evidence FROM document_rows WHERE source='large' AND id='doc-099'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(actual, untouched);
+        drop(rows);
+        let (restored, rows, _) = Rows::open(
+            "rows".into(),
+            GraphLimits::default(),
+            BrokerLimits::default(),
+            options.clone(),
+        )
+        .unwrap();
+        assert_eq!(
+            restored.host_source_revision("large").unwrap().version,
+            revision.version
+        );
+        assert_ne!(restored.epoch(), revision.epoch);
+        assert_eq!(
+            restored.host_source_document_ids("large").unwrap().len(),
+            100
+        );
+        assert_eq!(
+            restored
+                .host_document_image("large", "doc-099", options.max_checkpoint_bytes)
+                .unwrap()
+                .unwrap(),
+            untouched
+        );
+        assert_eq!(
+            restored
+                .host_document_image("large", "doc-000", options.max_checkpoint_bytes)
+                .unwrap(),
+            broker
+                .host_document_image("large", "doc-000", options.max_checkpoint_bytes)
+                .unwrap()
+        );
+        rows.connection
+            .execute(
+                "UPDATE document_rows SET evidence=x'00' WHERE id='doc-000'",
+                [],
+            )
+            .unwrap();
+        drop(rows);
+        assert!(
+            Rows::open(
+                "rows".into(),
+                GraphLimits::default(),
+                BrokerLimits::default(),
+                options
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -485,7 +748,7 @@ mod tests {
     }
 
     #[test]
-    fn transaction_boundaries_restore_whole_prior_or_committed_state() {
+    fn delta_transaction_boundaries_restore_whole_prior_or_committed_state() {
         for interrupted in 0..=3 {
             let root = tempfile::tempdir().unwrap();
             let options = options(root.path());
@@ -498,9 +761,29 @@ mod tests {
             .unwrap();
             let event = replace(&mut broker, "a", "one");
             rows.commit(&broker, &event).unwrap();
-            let event = replace(&mut broker, "a", "two");
+            let expected = broker.host_source_revision("a").unwrap();
+            let provenance = broker.host_provenance("a").unwrap().clone();
+            broker
+                .host_patch_source(
+                    "a",
+                    &expected,
+                    vec![Document::new("b", "a", "two")],
+                    vec!["a".into()],
+                    provenance,
+                )
+                .unwrap();
+            let event = Event {
+                operation: Operation::PatchSource,
+                epoch: broker.epoch().into(),
+                expected: BTreeMap::from([("a".into(), expected)]),
+                resulting: BTreeMap::from([(
+                    "a".into(),
+                    broker.host_source_revision("a").unwrap(),
+                )]),
+            };
+            let delta = ("a".into(), vec!["a".into(), "b".into()]);
             let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                rows.commit_with_hook(&broker, &event, |boundary| {
+                rows.commit_inner(&broker, &event, Some(&delta), |boundary| {
                     if boundary == interrupted {
                         panic!("injected boundary")
                     }
@@ -518,6 +801,10 @@ mod tests {
             assert_eq!(
                 restored.host_source_revision("a").unwrap().version,
                 if interrupted == 3 { 2 } else { 1 }
+            );
+            assert_eq!(
+                restored.host_source_document_ids("a").unwrap(),
+                vec![if interrupted == 3 { "b" } else { "a" }]
             );
         }
     }
