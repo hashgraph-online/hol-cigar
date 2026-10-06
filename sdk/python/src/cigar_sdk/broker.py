@@ -33,6 +33,8 @@ from cigar_sdk.broker_types import (
     LocalBrokerProposal,
     LocalBrokerProposalStatus,
     LocalBrokerQueueLimits,
+    LocalBrokerSourceDeltaIdentity,
+    LocalBrokerSourceDeltaStatus,
     LocalBrokerSourceProvenance,
     LocalBrokerSourceReceipt,
     LocalBrokerSourceRevision,
@@ -362,6 +364,112 @@ class LocalContextBroker(_WorkerChannel):
                 }
             ),
         )
+
+    def _require_delta_receipts(self) -> None:
+        if "source_delta_receipts.v1" not in self.capabilities()["capabilities"]:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+
+    def prepare_source_delta(
+        self,
+        source: str,
+        expected: LocalBrokerSourceRevision,
+        documents: list[LocalDocument],
+        removed: list[str],
+        provenance: LocalBrokerSourceProvenance,
+        *,
+        nonce: str | None = None,
+    ) -> LocalBrokerSourceDeltaIdentity:
+        """Read-only identity. Retain it before checked dispatch; it grants no admission authority."""
+        self._require_delta_receipts()
+        nonce = secrets.token_hex(32) if nonce is None else nonce
+        value = self._call(
+            {
+                "op": "identify_source_delta",
+                "source": source,
+                "expected": expected,
+                "documents": documents,
+                "removed": removed,
+                "provenance": provenance,
+                "nonce": nonce,
+            }
+        )
+        if (
+            not isinstance(value, dict)
+            or set(value) != {"request_key", "nonce", "payload_sha256"}
+            or not all(_hex(value[key]) for key in value)
+            or value["nonce"] != nonce
+        ):
+            raise LocalBrokerError("Transport", dispatched=None)
+        return cast(LocalBrokerSourceDeltaIdentity, value)
+
+    def patch_source_checked(
+        self,
+        identity: LocalBrokerSourceDeltaIdentity,
+        source: str,
+        expected: LocalBrokerSourceRevision,
+        documents: list[LocalDocument],
+        removed: list[str],
+        provenance: LocalBrokerSourceProvenance,
+        *,
+        receipt_lifetime_ms: int = 300_000,
+    ) -> LocalBrokerSourceReceipt:
+        """One checked dispatch. Uncertainty requires explicit receipt lookup; never retries."""
+        self._require_delta_receipts()
+        return cast(
+            LocalBrokerSourceReceipt,
+            self._call(
+                {
+                    "op": "patch_source_checked",
+                    "identity": identity,
+                    "source": source,
+                    "expected": expected,
+                    "documents": documents,
+                    "removed": removed,
+                    "provenance": provenance,
+                    "receipt_lifetime_ms": receipt_lifetime_ms,
+                }
+            ),
+        )
+
+    def source_delta_receipt(self, identity: LocalBrokerSourceDeltaIdentity) -> LocalBrokerSourceDeltaStatus:
+        """Return retained proof or unknown; a source revision alone is never proof."""
+        self._require_delta_receipts()
+        value = self._call({"op": "source_delta_receipt", "identity": identity})
+        valid = isinstance(value, dict) and value.get("schema") == "cigar.source-delta-receipt.v1"
+        if valid and value.get("status") == "unknown":
+            valid = set(value) == {"schema", "status"}
+        elif valid and value.get("status") == "admitted":
+            receipt = value.get("receipt")
+            valid = (
+                set(value) == {"schema", "status", "receipt"}
+                and isinstance(receipt, dict)
+                and set(receipt) == {"identity", "admitted_revision", "recorded_at_ms", "expires_at_ms"}
+                and receipt["identity"] == identity
+            )
+            if valid:
+                revision = receipt["admitted_revision"]
+                recorded, expires = receipt["recorded_at_ms"], receipt["expires_at_ms"]
+                valid = (
+                    isinstance(revision, dict)
+                    and set(revision) == {"epoch", "version"}
+                    and _hex(revision["epoch"])
+                    and isinstance(revision["version"], str)
+                    and revision["version"].isascii()
+                    and revision["version"].isdigit()
+                    and len(revision["version"]) <= 20
+                    and str(int(revision["version"])) == revision["version"]
+                    and int(revision["version"]) <= 2**64 - 1
+                    and type(recorded) is int
+                    and type(expires) is int
+                    and 0 <= recorded <= 2**53 - 1
+                    and 0 <= expires <= 2**53 - 1
+                    and 1 <= expires - recorded <= 300_000
+                )
+        else:
+            valid = False
+        if not valid:
+            raise LocalBrokerError("Transport", dispatched=None)
+        return cast(LocalBrokerSourceDeltaStatus, value)
 
     def begin_source_replace(
         self,

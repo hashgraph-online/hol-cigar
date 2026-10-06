@@ -268,6 +268,7 @@ impl Runtime {
             "agent_capabilities.v1",
             "selection_policy.ranked.v1",
             "source_delta.v1",
+            "source_delta_receipts.v1",
         ]
         .into_iter()
         .chain(
@@ -509,6 +510,9 @@ fn own(
                 let result = match job.work {
                     Work::Host(request) => match request.command {
                         HostCommand::StorageDiagnostics {} => Ok(persistence.diagnostics()),
+                        HostCommand::SourceDeltaReceipt { identity } => {
+                            persistence.source_delta_receipt(&broker, &identity)
+                        }
                         command => execute_host(&mut broker, &tokenizer, shared, command),
                     },
                     Work::Agent {
@@ -567,7 +571,8 @@ fn execute_host(
     match command {
         HostCommand::Init { .. }
         | HostCommand::InitRows { .. }
-        | HostCommand::StorageDiagnostics {} => Err(BrokerError::InvalidInput),
+        | HostCommand::StorageDiagnostics {}
+        | HostCommand::SourceDeltaReceipt { .. } => Err(BrokerError::InvalidInput),
         HostCommand::Grant {
             spec,
             queue: limits,
@@ -628,7 +633,30 @@ fn execute_host(
         } => Ok(json!(broker.host_begin_source_replace(
             &source, &expected, provenance, lease_ms
         )?)),
-        HostCommand::PatchSource {
+        HostCommand::IdentifySourceDelta {
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+            nonce,
+        } => Ok(json!(broker.host_source_delta_identity(
+            &source,
+            &expected,
+            &documents,
+            &removed,
+            &provenance,
+            &nonce
+        )?)),
+        HostCommand::PatchSourceChecked {
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+            ..
+        }
+        | HostCommand::PatchSource {
             source,
             expected,
             documents,

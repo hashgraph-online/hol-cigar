@@ -6,6 +6,8 @@ use cigar_context::broker::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+mod receipts;
+use receipts::{MemoryReceipts, MutationReceipt, ReceiptClock};
 
 #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
 mod sqlite;
@@ -15,6 +17,9 @@ pub(super) struct Persistence {
     active: bool,
     last_mutation_and_index_us: u64,
     pending_delta: Option<(String, Vec<String>)>,
+    pending_receipt: Option<(cigar_context::broker::SourceDeltaIdentity, u64)>,
+    memory_receipts: MemoryReceipts,
+    receipt_clock: ReceiptClock,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
     store: Option<sqlite::Store>,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
@@ -40,6 +45,8 @@ pub(super) struct Event {
     epoch: String,
     expected: BTreeMap<String, SourceRevision>,
     resulting: BTreeMap<String, SourceRevision>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    receipt: Option<MutationReceipt>,
 }
 
 impl Persistence {
@@ -72,6 +79,9 @@ impl Persistence {
                         active: true,
                         last_mutation_and_index_us: 0,
                         pending_delta: None,
+                        pending_receipt: None,
+                        memory_receipts: MemoryReceipts::default(),
+                        receipt_clock: ReceiptClock::default(),
                         store: Some(store),
                         rows: None,
                     },
@@ -108,6 +118,9 @@ impl Persistence {
                     active: true,
                     last_mutation_and_index_us: 0,
                     pending_delta: None,
+                    pending_receipt: None,
+                    memory_receipts: MemoryReceipts::default(),
+                    receipt_clock: ReceiptClock::default(),
                     store: None,
                     rows: Some(rows),
                 },
@@ -152,14 +165,92 @@ impl Persistence {
             "last_commit":last_commit})
     }
 
+    fn lookup_receipt(
+        &mut self,
+        broker: &ContextBroker,
+        identity: &cigar_context::broker::SourceDeltaIdentity,
+    ) -> Result<Option<MutationReceipt>, BrokerError> {
+        broker.host_validate_source_delta_identity(identity)?;
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        if let Some(rows) = &self.rows {
+            return match rows.mutation_receipt(identity)? {
+                Some(receipt) if self.receipt_clock.live(&receipt)? => Ok(Some(receipt)),
+                _ => Ok(None),
+            };
+        }
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        if let Some(store) = &self.store {
+            return match store.mutation_receipt(identity)? {
+                Some(receipt) if self.receipt_clock.live(&receipt)? => Ok(Some(receipt)),
+                _ => Ok(None),
+            };
+        }
+        self.memory_receipts.get(identity)
+    }
+
+    pub(super) fn source_delta_receipt(
+        &mut self,
+        broker: &ContextBroker,
+        identity: &cigar_context::broker::SourceDeltaIdentity,
+    ) -> Result<serde_json::Value, BrokerError> {
+        Ok(match self.lookup_receipt(broker, identity)? {
+            Some(receipt) => {
+                serde_json::json!({"schema":"cigar.source-delta-receipt.v1","status":"admitted","receipt":receipt})
+            }
+            None => {
+                serde_json::json!({"schema":"cigar.source-delta-receipt.v1","status":"unknown"})
+            }
+        })
+    }
+
     /// Capture the exact CAS inputs before mutation. Rejected commands produce no receipt.
     pub(super) fn prepare(
         &mut self,
         broker: &ContextBroker,
         command: &HostCommand,
     ) -> Result<Option<Event>, BrokerError> {
+        self.pending_receipt = None;
+        if let HostCommand::PatchSourceChecked {
+            identity,
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+            receipt_lifetime_ms,
+        } = command
+        {
+            if !(1..=receipts::MAX_LIFETIME_MS).contains(receipt_lifetime_ms) {
+                return Err(BrokerError::InvalidInput);
+            }
+            broker.host_validate_source_delta_identity(identity)?;
+            let actual = broker.host_source_delta_identity(
+                source,
+                expected,
+                documents,
+                removed,
+                provenance,
+                &identity.nonce,
+            )?;
+            if actual != *identity {
+                return Err(BrokerError::Conflict);
+            }
+            if self.lookup_receipt(broker, identity)?.is_some() {
+                return Err(BrokerError::Conflict);
+            }
+            if !self.active {
+                self.memory_receipts.reserve()?;
+            }
+            self.pending_receipt = Some((identity.clone(), *receipt_lifetime_ms));
+        }
         self.pending_delta = match command {
-            HostCommand::PatchSource {
+            HostCommand::PatchSourceChecked {
+                source,
+                documents,
+                removed,
+                ..
+            }
+            | HostCommand::PatchSource {
                 source,
                 documents,
                 removed,
@@ -174,7 +265,7 @@ impl Persistence {
             )),
             _ => None,
         };
-        if !self.active {
+        if !self.active && self.pending_receipt.is_none() {
             return Ok(None);
         }
         let (operation, expected) = match command {
@@ -184,7 +275,10 @@ impl Persistence {
                 Operation::ReplaceSource,
                 BTreeMap::from([(source.clone(), expected.clone())]),
             ),
-            HostCommand::PatchSource {
+            HostCommand::PatchSourceChecked {
+                source, expected, ..
+            }
+            | HostCommand::PatchSource {
                 source, expected, ..
             } => (
                 Operation::PatchSource,
@@ -212,6 +306,7 @@ impl Persistence {
             epoch: broker.epoch().into(),
             expected,
             resulting: BTreeMap::new(),
+            receipt: None,
         }))
     }
 
@@ -228,6 +323,27 @@ impl Persistence {
                 .resulting
                 .insert(source.clone(), broker.host_source_revision(source)?);
         }
+        if let Some((identity, lifetime_ms)) = self.pending_receipt.take() {
+            let recorded_at_ms = receipts::now_ms()?;
+            let admitted_revision = event
+                .resulting
+                .values()
+                .next()
+                .ok_or(BrokerError::Context(cigar_context::ContextError::Integrity))?
+                .clone();
+            event.receipt = Some(MutationReceipt {
+                identity,
+                admitted_revision,
+                recorded_at_ms,
+                expires_at_ms: recorded_at_ms
+                    .checked_add(lifetime_ms)
+                    .ok_or(BrokerError::Quota)?,
+            });
+            self.receipt_clock.remember(
+                event.receipt.as_ref().ok_or(BrokerError::Unavailable)?,
+                lifetime_ms,
+            )?;
+        }
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
         if let Some(rows) = &mut self.rows {
             rows.commit_delta(broker, &event, self.pending_delta.as_ref())?;
@@ -241,6 +357,12 @@ impl Persistence {
             return Ok(());
         }
         let _ = mutation_and_index_us;
+        if !self.active
+            && let Some(receipt) = event.receipt
+        {
+            self.memory_receipts.insert(receipt)?;
+            return Ok(());
+        }
         Err(BrokerError::Unavailable)
     }
 }

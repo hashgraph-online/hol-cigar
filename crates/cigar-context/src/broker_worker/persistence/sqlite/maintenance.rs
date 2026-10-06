@@ -396,6 +396,7 @@ mod tests {
             .commit(
                 &broker,
                 &Event {
+                    receipt: None,
                     operation: super::super::Operation::ReplaceSource,
                     epoch: broker.epoch().into(),
                     expected: BTreeMap::from([("docs".into(), before)]),

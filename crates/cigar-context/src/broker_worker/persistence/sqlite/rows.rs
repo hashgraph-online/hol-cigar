@@ -20,6 +20,18 @@ pub(crate) struct Rows {
 }
 
 impl Rows {
+    pub(crate) fn mutation_receipt(
+        &self,
+        identity: &cigar_context::broker::SourceDeltaIdentity,
+    ) -> Result<Option<super::super::MutationReceipt>, BrokerError> {
+        self.path.verify(&self.options)?;
+        journal_receipt(
+            &self.connection,
+            "SELECT event FROM row_journal ORDER BY sequence DESC",
+            self.options.max_journal_records,
+            identity,
+        )
+    }
     pub(super) fn database(&self) -> &std::path::Path {
         &self.path.database
     }
@@ -114,6 +126,7 @@ impl Rows {
         store.commit(
             &broker,
             &Event {
+                receipt: None,
                 operation: if created {
                     Operation::Initialize
                 } else {
@@ -515,8 +528,9 @@ fn schema(connection: &Connection) -> Result<(), BrokerError> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
+    use crate::broker_worker::persistence::{MutationReceipt, receipts};
     use cigar_context::Document;
-    use cigar_context::broker::{SourceOrigin, SourceProvenance};
+    use cigar_context::broker::{SourceOrigin, SourceProvenance, SourceRevision};
 
     fn options(root: &std::path::Path) -> BrokerStorageOptions {
         let mut options = BrokerStorageOptions::new(root.join("private-store"));
@@ -543,6 +557,7 @@ mod tests {
             )
             .unwrap();
         Event {
+            receipt: None,
             operation: Operation::ReplaceSource,
             epoch: broker.epoch().into(),
             expected: BTreeMap::from([(source.into(), expected)]),
@@ -580,6 +595,7 @@ mod tests {
             .host_replace_source("large", &expected, documents, provenance.clone())
             .unwrap();
         let event = Event {
+            receipt: None,
             operation: Operation::ReplaceSource,
             epoch: broker.epoch().into(),
             expected: BTreeMap::from([("large".into(), expected)]),
@@ -614,6 +630,7 @@ mod tests {
             .unwrap();
         let revision = broker.host_source_revision("large").unwrap();
         let event = Event {
+            receipt: None,
             operation: Operation::PatchSource,
             epoch: broker.epoch().into(),
             expected: BTreeMap::from([("large".into(), expected)]),
@@ -748,6 +765,135 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "invoked by the bounded process-kill receipt parent"]
+    fn receipt_crash_child() {
+        use std::io::Write;
+        let root = std::path::PathBuf::from(std::env::var_os("CIGAR_RECEIPT_KILL_ROOT").unwrap());
+        let target = std::env::var("CIGAR_RECEIPT_KILL_BOUNDARY")
+            .unwrap()
+            .parse::<u8>()
+            .unwrap();
+        let options = options(&root);
+        let (mut broker, mut rows, _) = Rows::open(
+            "receipt-kill".into(),
+            GraphLimits::default(),
+            BrokerLimits::default(),
+            options,
+        )
+        .unwrap();
+        let event = replace(&mut broker, "a", "one");
+        rows.commit(&broker, &event).unwrap();
+        let expected = broker.host_source_revision("a").unwrap();
+        let provenance = broker.host_provenance("a").unwrap().clone();
+        let documents = vec![Document::new("a", "a", "two")];
+        let identity = broker
+            .host_source_delta_identity(
+                "a",
+                &expected,
+                &documents,
+                &[],
+                &provenance,
+                &"01".repeat(32),
+            )
+            .unwrap();
+        broker
+            .host_patch_source("a", &expected, documents, vec![], provenance)
+            .unwrap();
+        let recorded_at_ms = receipts::now_ms().unwrap();
+        let admitted_revision = broker.host_source_revision("a").unwrap();
+        let mut plan = std::fs::File::create(root.join("plan.json")).unwrap();
+        plan.write_all(
+            &serde_json::to_vec(
+                &serde_json::json!({"identity":identity,"planned_revision":admitted_revision}),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        plan.sync_all().unwrap();
+        let event = Event {
+            operation: Operation::PatchSource,
+            epoch: broker.epoch().into(),
+            expected: BTreeMap::from([("a".into(), expected)]),
+            resulting: BTreeMap::from([("a".into(), admitted_revision.clone())]),
+            receipt: Some(MutationReceipt {
+                identity,
+                admitted_revision,
+                recorded_at_ms,
+                expires_at_ms: recorded_at_ms + 300_000,
+            }),
+        };
+        rows.commit_inner(
+            &broker,
+            &event,
+            Some(&("a".into(), vec!["a".into()])),
+            |boundary| {
+                if boundary == target {
+                    let mut marker = std::fs::File::create(root.join("boundary")).unwrap();
+                    marker.write_all(&[boundary]).unwrap();
+                    marker.sync_all().unwrap();
+                    loop {
+                        std::thread::sleep(Duration::from_millis(20));
+                    }
+                }
+            },
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn killed_owner_before_or_after_commit_preserves_matching_receipt_and_evidence() {
+        for boundary in 0..=3 {
+            let root = tempfile::tempdir().unwrap();
+            let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--ignored",
+                    "--exact",
+                    "broker_worker::persistence::sqlite::rows::tests::receipt_crash_child",
+                ])
+                .env("CIGAR_RECEIPT_KILL_ROOT", root.path())
+                .env("CIGAR_RECEIPT_KILL_BOUNDARY", boundary.to_string())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::inherit())
+                .spawn()
+                .unwrap();
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while !root.path().join("boundary").exists() {
+                if Instant::now() >= deadline || child.try_wait().unwrap().is_some() {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    panic!("receipt child did not reach its registered boundary");
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            child.kill().unwrap();
+            assert!(!child.wait().unwrap().success());
+            let plan: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(root.path().join("plan.json")).unwrap())
+                    .unwrap();
+            let identity = serde_json::from_value(plan["identity"].clone()).unwrap();
+            let planned: SourceRevision =
+                serde_json::from_value(plan["planned_revision"].clone()).unwrap();
+            let (broker, rows, _) = Rows::open(
+                "receipt-kill".into(),
+                GraphLimits::default(),
+                BrokerLimits::default(),
+                options(root.path()),
+            )
+            .unwrap();
+            let proof = rows.mutation_receipt(&identity).unwrap();
+            assert_eq!(proof.is_some(), boundary == 3);
+            assert_eq!(
+                broker.host_source_revision("a").unwrap().version,
+                if boundary == 3 { 2 } else { 1 }
+            );
+            if let Some(proof) = proof {
+                assert_eq!(proof.admitted_revision, planned);
+                assert_ne!(proof.admitted_revision.epoch, broker.epoch());
+            }
+        }
+    }
+
+    #[test]
     fn delta_transaction_boundaries_restore_whole_prior_or_committed_state() {
         for interrupted in 0..=3 {
             let root = tempfile::tempdir().unwrap();
@@ -763,6 +909,16 @@ mod tests {
             rows.commit(&broker, &event).unwrap();
             let expected = broker.host_source_revision("a").unwrap();
             let provenance = broker.host_provenance("a").unwrap().clone();
+            let identity = broker
+                .host_source_delta_identity(
+                    "a",
+                    &expected,
+                    &[Document::new("b", "a", "two")],
+                    &["a".into()],
+                    &provenance,
+                    &"01".repeat(32),
+                )
+                .unwrap();
             broker
                 .host_patch_source(
                     "a",
@@ -772,7 +928,15 @@ mod tests {
                     provenance,
                 )
                 .unwrap();
+            let recorded_at_ms = receipts::now_ms().unwrap();
+            let admitted_revision = broker.host_source_revision("a").unwrap();
             let event = Event {
+                receipt: Some(MutationReceipt {
+                    identity: identity.clone(),
+                    admitted_revision: admitted_revision.clone(),
+                    recorded_at_ms,
+                    expires_at_ms: recorded_at_ms + 300_000,
+                }),
                 operation: Operation::PatchSource,
                 epoch: broker.epoch().into(),
                 expected: BTreeMap::from([("a".into(), expected)]),
@@ -791,7 +955,7 @@ mod tests {
             }));
             assert!(failed.is_err());
             drop(rows);
-            let (restored, _rows, _) = Rows::open(
+            let (restored, rows, _) = Rows::open(
                 "fault".into(),
                 GraphLimits::default(),
                 BrokerLimits::default(),
@@ -806,6 +970,15 @@ mod tests {
                 restored.host_source_document_ids("a").unwrap(),
                 vec![if interrupted == 3 { "b" } else { "a" }]
             );
+            restored
+                .host_validate_source_delta_identity(&identity)
+                .unwrap();
+            let proof = rows.mutation_receipt(&identity).unwrap();
+            assert_eq!(proof.is_some(), interrupted == 3);
+            if let Some(proof) = proof {
+                assert_eq!(proof.admitted_revision, admitted_revision);
+                assert_ne!(proof.admitted_revision.epoch, restored.epoch());
+            }
         }
     }
 
@@ -893,6 +1066,7 @@ mod tests {
             )
             .unwrap();
         let event = Event {
+            receipt: None,
             operation: Operation::ReplaceSource,
             epoch: broker.epoch().into(),
             expected: BTreeMap::from([("a".into(), expected)]),

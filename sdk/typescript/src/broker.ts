@@ -17,6 +17,7 @@ import type {
   LocalBrokerSourceProvenance, LocalBrokerSourceReceipt, LocalBrokerSourceRevision, LocalBrokerSourceTransaction, LocalBrokerSubmission,
   LocalBrokerExecutionBinding, LocalBrokerExecutionHandoff, LocalBrokerExecutionReview,
   LocalBrokerStorageDiagnostics,
+  LocalBrokerSourceDeltaIdentity, LocalBrokerSourceDeltaStatus,
 } from "./broker-types.js";
 
 const PROTOCOL = "cigar.context-broker.v1";
@@ -54,6 +55,9 @@ function keys(value: Record<string, unknown>, expected: readonly string[]): bool
   return Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value, key));
 }
 function hex(value: unknown): value is string { return typeof value === "string" && /^[a-f0-9]{64}$/u.test(value); }
+function deltaIdentity(value: unknown): value is LocalBrokerSourceDeltaIdentity {
+  return record(value) && keys(value,["request_key","nonce","payload_sha256"]) && hex(value.request_key) && hex(value.nonce) && hex(value.payload_sha256);
+}
 function parse(text: string): unknown {
   assertUniqueJsonKeys(text);
   return JSON.parse(text, (_key, value: unknown) => {
@@ -172,6 +176,43 @@ export class LocalContextBroker implements AsyncDisposable {
     removed: readonly string[], provenance: LocalBrokerSourceProvenance): Promise<LocalBrokerSourceReceipt> {
     if (!this.capabilities().capabilities.includes("source_delta.v1")) throw new LocalBrokerError("IncompatibleWorker", false);
     return this.call({op: "patch_source", source, expected, documents, removed, provenance});
+  }
+  private requireDeltaReceipts(): void {
+    if (!this.capabilities().capabilities.includes("source_delta_receipts.v1")) throw new LocalBrokerError("IncompatibleWorker", false);
+  }
+  /** Read-only identity. Retain before checked dispatch; it grants no admission authority. */
+  async prepareSourceDelta(source: string, expected: LocalBrokerSourceRevision, documents: readonly LocalDocument[],
+    removed: readonly string[], provenance: LocalBrokerSourceProvenance,
+    options: Readonly<{nonce?: string}> = {}): Promise<LocalBrokerSourceDeltaIdentity> {
+    this.requireDeltaReceipts(); const nonce=options.nonce ?? randomBytes(32).toString("hex");
+    const value:unknown=await this.call({op:"identify_source_delta",source,expected,documents,removed,provenance,nonce});
+    if(!deltaIdentity(value)||value.nonce!==nonce) throw new LocalBrokerError("Transport",null);
+    return value;
+  }
+  /** One checked dispatch. Uncertainty requires explicit lookup; never retries. */
+  patchSourceChecked(identity: LocalBrokerSourceDeltaIdentity, source: string, expected: LocalBrokerSourceRevision,
+    documents: readonly LocalDocument[], removed: readonly string[], provenance: LocalBrokerSourceProvenance,
+    options: Readonly<{receiptLifetimeMs?: number}> = {}): Promise<LocalBrokerSourceReceipt> {
+    this.requireDeltaReceipts();
+    return this.call({op:"patch_source_checked",identity,source,expected,documents,removed,provenance,receipt_lifetime_ms:options.receiptLifetimeMs??300_000});
+  }
+  /** Retained proof or unknown; a current source revision alone is never proof. */
+  async sourceDeltaReceipt(identity: LocalBrokerSourceDeltaIdentity): Promise<LocalBrokerSourceDeltaStatus> {
+    this.requireDeltaReceipts();
+    const value:unknown=await this.call({op:"source_delta_receipt",identity});
+    if(!record(value)||value.schema!=="cigar.source-delta-receipt.v1") throw new LocalBrokerError("Transport",null);
+    if(value.status==="unknown"&&keys(value,["schema","status"])) return value as LocalBrokerSourceDeltaStatus;
+    if(value.status!=="admitted"||!keys(value,["schema","status","receipt"])||!record(value.receipt)) throw new LocalBrokerError("Transport",null);
+    const receipt=value.receipt;
+    if(!keys(receipt,["identity","admitted_revision","recorded_at_ms","expires_at_ms"])||!deltaIdentity(receipt.identity)
+      ||receipt.identity.request_key!==identity.request_key||receipt.identity.nonce!==identity.nonce||receipt.identity.payload_sha256!==identity.payload_sha256
+      ||!record(receipt.admitted_revision)||!keys(receipt.admitted_revision,["epoch","version"])||!hex(receipt.admitted_revision.epoch)
+      ||typeof receipt.admitted_revision.version!=="string"||!/^(0|[1-9][0-9]{0,19})$/u.test(receipt.admitted_revision.version)
+      ||BigInt(receipt.admitted_revision.version)>18446744073709551615n
+      ||typeof receipt.recorded_at_ms!=="number"||!Number.isSafeInteger(receipt.recorded_at_ms)||receipt.recorded_at_ms<0
+      ||typeof receipt.expires_at_ms!=="number"||!Number.isSafeInteger(receipt.expires_at_ms)||receipt.expires_at_ms<0
+      ||receipt.expires_at_ms-receipt.recorded_at_ms<1||receipt.expires_at_ms-receipt.recorded_at_ms>300_000) throw new LocalBrokerError("Transport",null);
+    return value as LocalBrokerSourceDeltaStatus;
   }
   /** Stage privately; current evidence remains visible until the one atomic commit. */
   async beginSourceReplace(source: string, expected: LocalBrokerSourceRevision, provenance: LocalBrokerSourceProvenance,

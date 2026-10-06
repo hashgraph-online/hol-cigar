@@ -73,6 +73,7 @@ fn change(broker: &mut ContextBroker, text: &str) -> Event {
         )
         .unwrap();
     Event {
+        receipt: None,
         operation: Operation::ReplaceSource,
         epoch: broker.epoch().into(),
         expected: BTreeMap::from([("docs".into(), expected)]),
@@ -500,6 +501,7 @@ fn maximum_escaped_source_locators_fit_durable_relation_receipts() {
             )
             .unwrap();
         let event = Event {
+            receipt: None,
             operation: Operation::ReplaceSource,
             epoch: broker.epoch().into(),
             expected: BTreeMap::from([(source.clone(), before)]),
@@ -524,6 +526,7 @@ fn maximum_escaped_source_locators_fit_durable_relation_receipts() {
         )
         .unwrap();
     let event = Event {
+        receipt: None,
         operation: Operation::SetEdge,
         epoch: broker.epoch().into(),
         expected,

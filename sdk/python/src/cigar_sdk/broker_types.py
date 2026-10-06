@@ -150,6 +150,33 @@ class LocalBrokerSourceReceipt(TypedDict):
     unchanged: int
 
 
+class LocalBrokerSourceDeltaIdentity(TypedDict):
+    request_key: str
+    nonce: str
+    payload_sha256: str
+
+
+class LocalBrokerSourceDeltaProof(TypedDict):
+    identity: LocalBrokerSourceDeltaIdentity
+    admitted_revision: LocalBrokerSourceRevision
+    recorded_at_ms: int
+    expires_at_ms: int
+
+
+class LocalBrokerSourceDeltaAdmitted(TypedDict):
+    schema: Literal["cigar.source-delta-receipt.v1"]
+    status: Literal["admitted"]
+    receipt: LocalBrokerSourceDeltaProof
+
+
+class LocalBrokerSourceDeltaUnknown(TypedDict):
+    schema: Literal["cigar.source-delta-receipt.v1"]
+    status: Literal["unknown"]
+
+
+LocalBrokerSourceDeltaStatus = LocalBrokerSourceDeltaAdmitted | LocalBrokerSourceDeltaUnknown
+
+
 class LocalBrokerContext(TypedDict):
     ticket: str
     context: LocalViewContext

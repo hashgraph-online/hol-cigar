@@ -220,6 +220,43 @@ pub enum HostCommand {
         /// Complete current host provenance, validated like replacement.
         provenance: SourceProvenance,
     },
+    /// Normalize/bind a host delta without mutation or admission authority.
+    IdentifySourceDelta {
+        /// Source locator and exact current revision.
+        source: String,
+        /// Source CAS precondition.
+        expected: SourceRevision,
+        /// Named upserts.
+        documents: Vec<Document>,
+        /// Named deletions.
+        removed: Vec<String>,
+        /// Complete host provenance.
+        provenance: SourceProvenance,
+        /// Caller-generated 256-bit hexadecimal nonce.
+        nonce: String,
+    },
+    /// Apply a content-bound delta once; look up its receipt explicitly after uncertainty.
+    PatchSourceChecked {
+        /// Prepared request identity; different normalized content fails before mutation.
+        identity: super::SourceDeltaIdentity,
+        /// Source locator.
+        source: String,
+        /// Source CAS precondition.
+        expected: SourceRevision,
+        /// Named upserts.
+        documents: Vec<Document>,
+        /// Named deletions.
+        removed: Vec<String>,
+        /// Complete host provenance.
+        provenance: SourceProvenance,
+        /// Receipt retention, 1..=300000 milliseconds; journal pressure may prune sooner.
+        receipt_lifetime_ms: u64,
+    },
+    /// Query retained proof only; absence/expiry/pressure produces unknown, never guessed success.
+    SourceDeltaReceipt {
+        /// Content-bound request identity.
+        identity: super::SourceDeltaIdentity,
+    },
     /// Start a private bounded replacement without changing the live graph.
     BeginSourceReplace {
         /// Exact host-selected source.

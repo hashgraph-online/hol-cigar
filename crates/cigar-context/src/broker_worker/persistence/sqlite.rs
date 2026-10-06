@@ -41,6 +41,18 @@ pub(super) struct Store {
 }
 
 impl Store {
+    pub(super) fn mutation_receipt(
+        &self,
+        identity: &cigar_context::broker::SourceDeltaIdentity,
+    ) -> Result<Option<super::MutationReceipt>, BrokerError> {
+        self.path.verify(&self.options)?;
+        journal_receipt(
+            &self.connection,
+            "SELECT event FROM broker_journal ORDER BY sequence DESC",
+            self.options.max_journal_records,
+            identity,
+        )
+    }
     fn offline(
         domain: String,
         graph: GraphLimits,
@@ -119,6 +131,7 @@ impl Store {
         // Persist the new epoch before the listener/hello can expose it. This also refreshes the
         // saved monotonic expiry cap; credentials and transient review state are never restored.
         let event = Event {
+            receipt: None,
             operation: if created {
                 Operation::Initialize
             } else {
@@ -439,6 +452,15 @@ fn validate_schema(connection: &Connection) -> Result<(), BrokerError> {
 }
 
 fn event_bytes(event: &Event) -> Result<Vec<u8>, BrokerError> {
+    if let Some(receipt) = &event.receipt {
+        receipt.validate()?;
+        if !matches!(event.operation, Operation::PatchSource)
+            || event.resulting.len() != 1
+            || event.resulting.values().next() != Some(&receipt.admitted_revision)
+        {
+            return Err(integrity());
+        }
+    }
     if !hex(&event.epoch)
         || event.expected.len() > 2
         || event.expected.len() != event.resulting.len()
@@ -472,6 +494,38 @@ fn event_bytes(event: &Event) -> Result<Vec<u8>, BrokerError> {
         return Err(BrokerError::Quota);
     }
     Ok(bytes)
+}
+
+fn journal_receipt(
+    connection: &Connection,
+    query: &str,
+    bound: usize,
+    identity: &cigar_context::broker::SourceDeltaIdentity,
+) -> Result<Option<super::MutationReceipt>, BrokerError> {
+    let mut statement = connection.prepare(query).map_err(unavailable)?;
+    let mut rows = statement.query([]).map_err(unavailable)?;
+    let mut count = 0usize;
+    let now = super::receipts::now_ms()?;
+    while let Some(row) = rows.next().map_err(unavailable)? {
+        count += 1;
+        if count > bound {
+            return Err(integrity());
+        }
+        let body = read_blob(row, 0, EVENT_BYTES).map_err(unavailable)?;
+        let event: Event = serde_json::from_slice(&body).map_err(|_| integrity())?;
+        if event_bytes(&event)? != body {
+            return Err(integrity());
+        }
+        if let Some(receipt) = event.receipt
+            && receipt.identity.request_key == identity.request_key
+        {
+            if receipt.identity != *identity {
+                return Err(BrokerError::Conflict);
+            }
+            return Ok(receipt.live_at(now).then_some(receipt));
+        }
+    }
+    Ok(None)
 }
 
 fn receipt_hash(sequence: i64, previous: &str, checkpoint: &str, event: &[u8]) -> String {

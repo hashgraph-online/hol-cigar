@@ -45,6 +45,10 @@ export type LocalBrokerConnectionConfig = Readonly<{
 }>;
 /** Canonical decimal string preserves every native u64 revision. */
 export type LocalBrokerSourceRevision = Readonly<{epoch: string; version: string}>;
+export type LocalBrokerSourceDeltaIdentity = Readonly<{request_key: string; nonce: string; payload_sha256: string}>;
+export type LocalBrokerSourceDeltaProof = Readonly<{identity: LocalBrokerSourceDeltaIdentity; admitted_revision: LocalBrokerSourceRevision; recorded_at_ms: number; expires_at_ms: number}>;
+export type LocalBrokerSourceDeltaStatus = Readonly<{schema: "cigar.source-delta-receipt.v1"; status: "unknown"}> |
+  Readonly<{schema: "cigar.source-delta-receipt.v1"; status: "admitted"; receipt: LocalBrokerSourceDeltaProof}>;
 /** Opaque, expiring host staging handle; neither evidence nor agent/execution authority. */
 export type LocalBrokerSourceTransaction = Readonly<{epoch: string; id: string}>;
 export type LocalBrokerSourceDependency = Readonly<{source: string; revision: LocalBrokerSourceRevision}>;

@@ -11,11 +11,13 @@ pub use types::*;
 pub mod authentication;
 mod execution;
 mod ingestion;
+mod mutations;
 pub mod protocol;
 mod recovery;
 pub mod scheduler;
 pub use execution::{ExecutionBinding, ExecutionHandoff, ExecutionReview};
 pub use ingestion::SourceTransaction;
+pub use mutations::SourceDeltaIdentity;
 pub use recovery::BrokerCheckpoint;
 
 use crate::{

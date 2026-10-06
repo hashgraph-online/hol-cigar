@@ -29,6 +29,11 @@ if TYPE_CHECKING:
         LocalBrokerProposalRejected,
         LocalBrokerProposalStatus,
         LocalBrokerQueueLimits,
+        LocalBrokerSourceDeltaAdmitted,
+        LocalBrokerSourceDeltaIdentity,
+        LocalBrokerSourceDeltaProof,
+        LocalBrokerSourceDeltaStatus,
+        LocalBrokerSourceDeltaUnknown,
         LocalBrokerSourceDependency,
         LocalBrokerSourceProvenance,
         LocalBrokerSourceReceipt,
@@ -153,6 +158,8 @@ _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
             "LocalBrokerProposalAdmitted LocalBrokerProposalPending LocalBrokerProposalRejected "
             "LocalBrokerProposalStatus LocalBrokerQueueLimits LocalBrokerSourceDependency "
             "LocalBrokerSourceProvenance LocalBrokerSourceReceipt LocalBrokerSourceRevision "
+            "LocalBrokerSourceDeltaIdentity LocalBrokerSourceDeltaProof LocalBrokerSourceDeltaStatus "
+            "LocalBrokerSourceDeltaAdmitted LocalBrokerSourceDeltaUnknown "
             "LocalBrokerSourceTransaction LocalBrokerStorageOptions LocalBrokerStorageStatus "
             "LocalBrokerSubmission LocalBrokerTransportLimits",
         ),
@@ -259,6 +266,11 @@ __all__ = [
     "LocalBrokerProposalRejected",
     "LocalBrokerProposalStatus",
     "LocalBrokerQueueLimits",
+    "LocalBrokerSourceDeltaAdmitted",
+    "LocalBrokerSourceDeltaIdentity",
+    "LocalBrokerSourceDeltaProof",
+    "LocalBrokerSourceDeltaStatus",
+    "LocalBrokerSourceDeltaUnknown",
     "LocalBrokerSourceDependency",
     "LocalBrokerSourceProvenance",
     "LocalBrokerSourceReceipt",
