@@ -4,6 +4,7 @@ export { LocalContextError, LOCAL_CONTEXT_PROTOCOL, LOCAL_CONTEXT_CORE_VERSION,
   getLocalContextCapabilities } from "./local-runtime.js";
 export type { LocalContextCapabilities, LocalWorkerCapabilities } from "./local-runtime.js";
 import type { LocalWorkerCapabilities } from "./local-runtime.js";
+import type { LocalBudgetPreflight, LocalModelBudget, LocalRankedExplanation } from "./broker-types.js";
 import type {
   LocalAnswerAssessment, LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview,
   LocalCitation, LocalContextDelta, LocalContextLimits, LocalContextPrompt, LocalContextRequest, LocalContextResult, LocalContextSnapshot,
@@ -45,6 +46,9 @@ export class LocalContextGraph implements AsyncDisposable {
   }
 
   private call<T>(command: Record<string, unknown>): Promise<T> {
+    const feature = command.op === "preflight_budget" || command.op === "preflight_view_budget" ? "budget_preflight.v1"
+      : command.op === "explain_ranked" || command.op === "explain_ranked_view" ? "ranked_explanation.v1" : null;
+    if (feature && !this.workerFeatures.includes(feature)) return Promise.reject(new LocalContextError("IncompatibleWorker"));
     const request = command.request as LocalContextRequest | undefined;
     if (request?.selection_policy === "ranked" && !this.workerFeatures.includes("selection_policy.ranked.v1")) {
       return Promise.reject(new LocalContextError("IncompatibleWorker"));
@@ -117,6 +121,12 @@ export class LocalContextGraph implements AsyncDisposable {
     }
     return this.call({op: "explain", request, snapshot});
   }
+  preflightBudget(request:LocalContextRequest,budget:LocalModelBudget):Promise<LocalBudgetPreflight> {
+    return this.call({op:"preflight_budget",request,budget});
+  }
+  explainRanked(request:LocalContextRequest,snapshot:LocalContextSnapshot):Promise<LocalRankedExplanation> {
+    return this.call({op:"explain_ranked",request,snapshot});
+  }
   chunks(document: LocalDocument, maxLines: number, overlapLines = 0): Promise<LocalDocument[]> {
     return this.call({op: "chunks", document, max_lines: maxLines, overlap_lines: overlapLines});
   }
@@ -179,6 +189,12 @@ export class LocalContextView {
   /** Revalidate this whole view, then explain only selected evidence. */
   explain(context: LocalViewContext): Promise<LocalSelectionExplanation> {
     return this.#call({op: "explain_view", view: this.#handle, context});
+  }
+  preflightBudget(request:LocalContextRequest,budget:LocalModelBudget):Promise<LocalBudgetPreflight> {
+    return this.#call({op:"preflight_view_budget",view:this.#handle,request,budget});
+  }
+  explainRanked(context:LocalViewContext):Promise<LocalRankedExplanation> {
+    return this.#call({op:"explain_ranked_view",view:this.#handle,context});
   }
   replaceSource(source: string, documents: readonly LocalDocument[]): Promise<LocalSourceUpdate> {
     return this.#call({op: "replace_view_source", view: this.#handle, source, documents});

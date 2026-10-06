@@ -129,10 +129,26 @@ bytes and rerank as a NEW explicit application operation. The SDK does not retry
 A transport timeout/cancellation can leave ticket creation uncertain even though
 this call does not mutate source evidence; do not classify it as a proven conflict.
 
+## Local graph and scoped-view parity
+
+Trusted-host local graphs expose Python `preflight_budget(request, budget)` /
+`explain_ranked(request, snapshot)` and Node `preflightBudget(request, budget)` /
+`explainRanked(request, snapshot)`. Local scoped views expose the same preflight
+method and `explain_ranked(context)` / `explainRanked(context)`. Types are also
+available in the existing SDK broker-types modules; these data-only imports do not
+start a broker or load optional telemetry dependencies.
+
+Local worker features negotiate `budget_preflight.v1` and `ranked_explanation.v1`;
+unsupported workers fail before sending the new commands. Scope and exact snapshot
+checks stay native. Local views are logical trusted-host partitions, not broker
+credentials or an operating-system sandbox. Their authorized evidence must still
+match, including unselected data; private outside writes can preserve a view.
+Revision-bound external admission uses the broker API and its native source epochs;
+it is not advertised as a local graph capability.
+
 ## Remaining mandatory retrieval work
 
-Standalone local/view SDK observation methods remain pending. Independent final
-labels must stay separate from selector tuning. The preregistered four-method/
+Independent final labels must stay separate from selector tuning. The preregistered four-method/
 three-budget, three-domain clustered evaluation in
 `../proposals/context-sdk-0.15.0-retrieval-protocol.md`, runtime/token/citation/closure
 checks and all held-out acceptance gates remain mandatory.

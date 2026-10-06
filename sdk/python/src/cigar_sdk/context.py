@@ -13,6 +13,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self, cast
 
+from cigar_sdk.broker_types import LocalBudgetPreflight, LocalModelBudget, LocalRankedExplanation
 from cigar_sdk.context_types import (
     LocalAnswerAssessment,
     LocalAnswerDraft,
@@ -305,6 +306,15 @@ class LocalContextGraph(_WorkerChannel):
             raise
 
     def _call(self, command: dict[str, Any]) -> Any:
+        observation_feature = (
+            "budget_preflight.v1"
+            if command.get("op") in {"preflight_budget", "preflight_view_budget"}
+            else "ranked_explanation.v1"
+            if command.get("op") in {"explain_ranked", "explain_ranked_view"}
+            else None
+        )
+        if observation_feature is not None and observation_feature not in self.capabilities()["features"]:
+            raise LocalContextError("IncompatibleWorker")
         request = command.get("request")
         if isinstance(request, dict) and request.get("selection_policy") == "ranked":
             if "selection_policy.ranked.v1" not in self.capabilities()["features"]:
@@ -376,6 +386,16 @@ class LocalContextGraph(_WorkerChannel):
         """Recompile and explain an exact current snapshot. No rejected IDs or truth probabilities."""
         self._require_explanation()
         return cast(LocalSelectionExplanation, self._call({"op": "explain", "request": request, "snapshot": snapshot}))
+
+    def preflight_budget(self, request: LocalContextRequest, budget: LocalModelBudget) -> LocalBudgetPreflight:
+        """Observe exact mandatory rendered tokens without retaining a context."""
+        return cast(LocalBudgetPreflight, self._call({"op": "preflight_budget", "request": request, "budget": budget}))
+
+    def explain_ranked(self, request: LocalContextRequest, snapshot: LocalContextSnapshot) -> LocalRankedExplanation:
+        """Observe known authorized supplied roots for an exact current ranked snapshot."""
+        return cast(
+            LocalRankedExplanation, self._call({"op": "explain_ranked", "request": request, "snapshot": snapshot})
+        )
 
     def chunks(self, document: LocalDocument, max_lines: int, overlap_lines: int = 0) -> list[LocalDocument]:
         return cast(
@@ -469,6 +489,22 @@ class LocalContextView:
         return cast(
             LocalSelectionExplanation,
             self._graph._view_call({"op": "explain_view", "view": self._handle, "context": context}),
+        )
+
+    def preflight_budget(self, request: LocalContextRequest, budget: LocalModelBudget) -> LocalBudgetPreflight:
+        """Observe mandatory rendering in this current authorized view without a context."""
+        return cast(
+            LocalBudgetPreflight,
+            self._graph._view_call(
+                {"op": "preflight_view_budget", "view": self._handle, "request": request, "budget": budget}
+            ),
+        )
+
+    def explain_ranked(self, context: LocalViewContext) -> LocalRankedExplanation:
+        """Observe supplied ranked roots only after current whole-view revalidation."""
+        return cast(
+            LocalRankedExplanation,
+            self._graph._view_call({"op": "explain_ranked_view", "view": self._handle, "context": context}),
         )
 
     def replace_source(self, source: str, documents: list[LocalDocument]) -> LocalSourceUpdate:

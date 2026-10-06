@@ -62,6 +62,14 @@ enum Command {
         request: cigar_context::ContextSelectionRequest,
         snapshot: ContextSnapshot,
     },
+    ExplainRanked {
+        request: cigar_context::ContextSelectionRequest,
+        snapshot: ContextSnapshot,
+    },
+    PreflightBudget {
+        request: cigar_context::ContextSelectionRequest,
+        budget: cigar_context::ModelBudget,
+    },
     ReviewKeys {
         draft: AnswerDraft,
     },
@@ -120,6 +128,15 @@ enum Command {
     ExplainView {
         view: ContextViewHandle,
         context: ContextView,
+    },
+    ExplainRankedView {
+        view: ContextViewHandle,
+        context: ContextView,
+    },
+    PreflightViewBudget {
+        view: ContextViewHandle,
+        request: cigar_context::ContextSelectionRequest,
+        budget: cigar_context::ModelBudget,
     },
     ReplaceViewSource {
         view: ContextViewHandle,
@@ -201,6 +218,15 @@ impl Session {
                 &snapshot,
                 &self.tokenizer
             )?)),
+            Command::ExplainRanked { request, snapshot } => Ok(json!(self.graph.explain_ranked(
+                &request,
+                &snapshot,
+                &self.tokenizer
+            )?)),
+            Command::PreflightBudget { request, budget } => Ok(json!(
+                self.graph
+                    .preflight_budget(&request, budget, &self.tokenizer)?
+            )),
             Command::ReviewKeys { draft } => Ok(json!(draft.review_keys()?)),
             Command::CheckAnswer {
                 request,
@@ -272,6 +298,23 @@ impl Session {
                 &context,
                 &self.tokenizer,
             )?)),
+            Command::ExplainRankedView { view, context } => Ok(json!(self.views.explain_ranked(
+                &self.graph,
+                &view,
+                &context,
+                &self.tokenizer
+            )?)),
+            Command::PreflightViewBudget {
+                view,
+                request,
+                budget,
+            } => Ok(json!(self.views.preflight_budget(
+                &self.graph,
+                &view,
+                &request,
+                budget,
+                &self.tokenizer
+            )?)),
             Command::ReplaceViewSource {
                 view,
                 source,
@@ -312,7 +355,7 @@ fn handle(session: &mut Option<Session>, command: Command) -> Result<Value, Cont
         "max_response_bytes": MAX_RESPONSE, "capabilities": [
             "context_graph.v1", "source_replace.v1", "snapshot_integrity.v1",
             "answer_review.v1", "context_views.v1", "selection_explanation.v1", "document_boundaries.v1",
-            "selection_policy.ranked.v1"
+            "selection_policy.ranked.v1", "budget_preflight.v1", "ranked_explanation.v1"
         ]});
         *session = Some(value);
         Ok(reply)
