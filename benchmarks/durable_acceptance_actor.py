@@ -43,23 +43,31 @@ class Capture:
         self.failure: str | None = None
         self.maintenance_stage = 0
 
-    def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path) -> Any:
-        return subprocess.run([self.admitted["snapshot_python"], "-I", "-B", str(Path(__file__).with_name("durable_acceptance_protocol.py")), "--observe"], input=body, stdout=stdout, stderr=stderr, timeout=120, check=False)
+    def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path, *, deadline: float | None = None) -> Any:
+        timeout = 120 if deadline is None else deadline - time.monotonic()
+        if timeout <= 0:
+            raise ValueError("SeparateObservationDeadline")
+        return subprocess.run([self.admitted["snapshot_python"], "-I", "-B", str(Path(__file__).with_name("durable_acceptance_protocol.py")), "--observe"], input=body, stdout=stdout, stderr=stderr, timeout=timeout, check=False)
 
     def __call__(self, owner: Any, label: str, applied: int, counter: int | None) -> dict[str, Any]:
         if self.failure is not None:
             raise ValueError("ObservationCaseTerminal")
         try:
             restored = label == "restored-closed"
-            maintenance = self.admitted.get("schedule_profile") == "checkpoint-maintenance-resume.v2" and label in ("maintenance-before", "maintenance-after")
+            compact = self.admitted.get("schedule_profile") == "compact-copy-maintenance-resume.v3"
+            labels = ("source-closed", "compacted-closed", "maintenance-after") if compact else ("maintenance-before", "maintenance-after")
+            controlled = self.admitted.get("schedule_profile") in ("checkpoint-maintenance-resume.v2", "compact-copy-maintenance-resume.v3")
+            maintenance = controlled and label in labels
             if maintenance:
-                if applied != 14 or self.next_applied != 15 or self.maintenance_stage != (0 if label == "maintenance-before" else 1):
+                if applied != 14 or self.next_applied != 15 or self.maintenance_stage != labels.index(label):
                     raise ValueError("ObservationMaintenanceContinuity")
             elif type(applied) is not int or not 0 <= applied <= 38 or label != ("restored-closed" if restored else "seeded" if applied == 0 else f"ack-{applied:02d}") or applied != (38 if restored else self.next_applied) or (restored and self.next_applied != 39):
                 raise ValueError("ObservationCaseContinuity")
-            if self.admitted.get("schedule_profile") == "checkpoint-maintenance-resume.v2" and applied > 14 and not restored and self.maintenance_stage != 2:
+            if controlled and applied > 14 and not restored and self.maintenance_stage != len(labels):
                 raise ValueError("ObservationMaintenanceBridgeMissing")
             request = {"registered_case": self.admitted["registered_case"], "registered_case_binding": self.admitted["registered_case_binding"], "output": self.admitted["output"], "database": str(Path(self.admitted.get("store_directory", str(Path(self.admitted["output"]) / "store"))) / "broker.sqlite3"), "label": label, "applied": applied, "outcome": "ok", "reads_drained": True, "native_application_bytes": counter}
+            if compact and (label in ("compacted-closed", "maintenance-after", "restored-closed") or applied > 14):
+                request["database"] = str(Path(self.admitted["execution"]["compacted_store_directory"]) / "broker.sqlite3")
             if "execution" in self.admitted:
                 request["execution_registration"] = self.admitted["execution"]["execution_registration"]
             body = encoded(request)

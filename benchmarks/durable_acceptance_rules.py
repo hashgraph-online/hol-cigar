@@ -34,10 +34,30 @@ RULES = {
     "maintenance": "checkpoint close/load/reopen/Resume; compaction unsupported",
 }
 RULES_SHA256 = hashlib.sha256(encoded(RULES)).hexdigest()
+COMPACT_PROFILE = "compact-copy-maintenance-resume.v3"
+COMPACT_EXECUTION_SCHEMA = "cigar.acceptance-execution-registration.v4"
+COMPACT_RULES = {**RULES, "schema": "cigar.acceptance-analysis-rules.v2", "profile": COMPACT_PROFILE,
+                 "maintenance": "closed source20 / actual compact-copy / independently verified closed output20 / explicit reopen Resume21",
+                 "maintenance_cost": "close + gated preflight + actual copy + retained hashes + independent verification + reopen + authority",
+                 "compact_bridge": "same-sequence full unnormalized cell/receipt comparison; never a primary ledger entry"}
+COMPACT_RULES_SHA256 = hashlib.sha256(encoded(COMPACT_RULES)).hexdigest()
+
+
+def analysis_policy(profile: str) -> tuple[dict[str, Any], str]:
+    if profile == PROFILE:
+        policy, digest = RULES, RULES_SHA256
+    elif profile == COMPACT_PROFILE:
+        policy, digest = COMPACT_RULES, COMPACT_RULES_SHA256
+    else:
+        raise ValueError("ClosedAnalysisScheduleProfileRequired")
+    if hashlib.sha256(encoded(policy)).hexdigest() != digest:
+        raise ValueError("AnalysisRuleConstantDrift")
+    return cast(dict[str, Any], decode(encoded(policy))), digest
 
 
 
-def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]]) -> dict[str, Any]:
+def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]], *, profile: str = PROFILE,
+              compactor: dict[str, Any] | None = None) -> dict[str, Any]:
     if hashlib.sha256(encoded(RULES)).hexdigest() != RULES_SHA256:
         raise ValueError("AnalysisRuleConstantDrift")
     strict_binding(prepared_binding)
@@ -69,11 +89,24 @@ def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], source
         if item["path"] in names:
             raise ValueError("ProspectiveDuplicateSource")
         names.add(item["path"])
-    body = {"schema": "cigar.prospective-analysis-registration.v1", "execution_schema": EXECUTION_SCHEMA,
-            "schedule_profile": PROFILE, "rules": RULES, "rules_sha256": RULES_SHA256,
+    policy, policy_hash = analysis_policy(profile)
+    compact = profile == COMPACT_PROFILE
+    if compact:
+        from durable_acceptance_compaction import admit_compactor
+        if compactor is None:
+            raise ValueError("ProspectiveMatchedCompactorRequired")
+        admit_compactor(compactor, 1024**3)
+        if encoded(compactor["worker"]) != encoded(prepared["sdk_runtime_inventory"]["variants"]["candidate"]["worker"]):
+            raise ValueError("MatchedCandidateCompactorRequired")
+    elif compactor is not None:
+        raise ValueError("LegacyRulesCannotDeclareCompactor")
+    body = {"schema": "cigar.prospective-analysis-registration.v2" if compact else "cigar.prospective-analysis-registration.v1", "execution_schema": COMPACT_EXECUTION_SCHEMA if compact else EXECUTION_SCHEMA,
+            "schedule_profile": profile, "rules": policy, "rules_sha256": policy_hash,
             "prepared_registration": prepared_binding, "original_reducer_plan": plan,
             "ordered_cases": admitted, "source_closure": sources,
             "authentication": "external original-run review required, never a hash verdict"}
+    if compact:
+        body["matched_compactor"] = compactor
     return cast(dict[str, Any], decode(encoded(body), maximum=MAX_RULES))
 
 
@@ -91,14 +124,17 @@ def rule_identity(path: Path) -> dict[str, Any]:
             "device": str(before.st_dev), "inode": str(before.st_ino), "mtime_ns": str(before.st_mtime_ns), "ctime_ns": str(before.st_ctime_ns)}
 
 
-def emit_rules(path: Path, prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
-    body = rule_body(prepared_binding, prepared, sources)
+def emit_rules(path: Path, prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]], *, profile: str = PROFILE,
+               compactor: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    body = rule_body(prepared_binding, prepared, sources, profile=profile, compactor=compactor)
     record = write(path, body, maximum=MAX_RULES)
     return record, rule_identity(path)
 
 
 def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[str, Any]:
-    if manifest.get("schema") != EXECUTION_SCHEMA:
+    compact = manifest.get("schema") == COMPACT_EXECUTION_SCHEMA
+    profile = manifest.get("schedule_profile") if compact else manifest.get("schedule_profile", PROFILE)
+    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA) or profile != (COMPACT_PROFILE if compact else PROFILE):
         raise ValueError("ProspectiveRulesProfileRequired")
     prepared_record = strict_binding(manifest["prepared"])
     prepared_path = Path(prepared_record["path"])
@@ -126,7 +162,7 @@ def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[s
         raise ValueError("ProspectiveRulesBindingChanged")
     raw = path.read_bytes()
     body = cast(dict[str, Any], decode(raw, maximum=MAX_RULES))
-    expected = rule_body(manifest["prepared"], prepared, manifest["sources"])
+    expected = rule_body(manifest["prepared"], prepared, manifest["sources"], profile=profile, compactor=manifest.get("compactor") if compact else None)
     if raw != encoded(body) or encoded(body) != encoded(expected):
         raise ValueError("ProspectiveRulesContentMismatch")
     if encoded(rule_identity(path)) != encoded(identity):

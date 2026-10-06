@@ -19,12 +19,13 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from broker_endurance import ProcessObserver
-from durable_acceptance import MAX_RUNTIME_FILE, binding, decode, strict_binding, strict_record
+from durable_acceptance import MAX_RUNTIME_FILE, binding, decode, strict_record
 from durable_acceptance_fixture import encoded
 from durable_update_ownership import publish_control
 from durable_acceptance_rules import validate_execution_rules
+from durable_acceptance_trust import executable_binding
 
-ROLES = {"actor", "resource-monitor", "native-initial", "native-maintenance", "native-final"}
+ROLES = {"actor", "resource-monitor", "native-initial", "native-maintenance", "native-final", "compactor-preflight", "compactor-copy"}
 
 
 def role_allowed(role: Any) -> bool:
@@ -56,7 +57,7 @@ class ExecutableObserver:
         return Path(os.fsdecode(buffer.value)).resolve(strict=True)
 
     def identify(self, pid: int, executable: dict[str, Any]) -> dict[str, Any]:
-        strict_binding(executable)
+        executable_binding(executable)
         if not integer(pid, 1, 2**31 - 1):
             raise ValueError("OwnedSpawnPidRequired")
         started = time.monotonic_ns()
@@ -366,6 +367,11 @@ def monitor(directory: Path) -> None:
                 elif operation == "closing":
                     strict_record(request, {"operation", "role", "pid"}, "ClosedResourceClosingRequired")
                     journal.begin_terminal(request["role"], request["pid"])
+                elif operation == "sample":
+                    strict_record(request, {"operation", "role", "pid"}, "ClosedResourceCompletionSampleRequired")
+                    if request["role"] not in ("compactor-preflight", "compactor-copy") or request["role"] not in journal.identities or journal.identities[request["role"]]["pid"] != request["pid"]:
+                        raise ValueError("OriginalCompactorCompletionIdentityRequired")
+                    response["observation"] = journal.sample()
                 elif operation == "pressure-start":
                     strict_record(request, {"operation"}, "ClosedPressureControlRequired")
                     if pressure is not None:
@@ -399,9 +405,14 @@ def monitor(directory: Path) -> None:
                 ending = directory / (role + ".ending.json")
                 if role.startswith("protocol-") and ending.exists() and role not in journal.ending:
                     record = decode(ending.read_bytes(), maximum=1024)
-                    if record != {"pid": item["pid"], "role": role} or type(record["pid"]) is not int:
+                    expected: dict[str, Any] = {"pid": item["pid"], "role": role}
+                    if "completion_profile" in record:
+                        expected.update(birth_id=item["birth_id"], completion_profile="compact-copy-maintenance-resume.v3")
+                    if record != expected or type(record["pid"]) is not int:
                         raise ValueError("ProtocolClosingIdentityMismatch")
                     journal.begin_terminal(role, item["pid"])
+                    if "completion_profile" in record:
+                        publish(directory / (role + ".ending-observed.json"), {**expected, "closing_recorded": True})
             journal.sample()
             if pressure is not None and pressure.active:
                 pressure.checkpoint()

@@ -615,3 +615,53 @@ goal's status accurate across turns and compactions.
   endurance, held-out benefits, human usability and final distribution gates
   remain mandatory. All ten packages remain active; this checkpoint supplies no
   release-ready or measured-benefit claim.
+
+- **Actual compact-copy profile source wiring.** A separate
+  `compact-copy-maintenance-resume.v3` schedule and execution/result v4 bind the
+  matched candidate compactor for both codecs. Historical checkpoint-maintenance
+  v2 and execution v3 are preserved. The implemented handoff closes at ACK14/
+  sequence 20, retains source-closed evidence, invokes observed gated preflight
+  and copy handles into a NEW output, independently verifies full typed cells,
+  exact BLOBs, state, receipts, manifest and pages, rechecks original identities,
+  hashes and sidecars, captures compacted-closed 20, then performs a distinct
+  activation check before fresh reopen/Resume 21. Remaining ACKs are 22–45 and
+  final Resume 46. Retired authority refusals and restricted readers remain
+  required. A failed preactivation proof or observation prevents any reopen
+  attempt. Once reopening has been attempted, failures stop without retry,
+  retain the recorded activation state or uncertainty, and attempt cleanup of
+  any returned fresh owner; they do not establish rollback.
+
+  There are 45 retained DB copies per case (43 scheduled plus 2 comparison),
+  38 primary and 2 nonprimary Resume Ledger entries. The duplicate sequence 20
+  comparisons do not replace the continuous ACK14 Ledger predecessor. Full
+  matrix reserves include original+NEW live growth and bounded auxiliary
+  expectation/request/result/stream/control files; private snapshot roles use
+  creation-time 0600/0700 modes and 4 MiB body caps. Raw native frames remain genuine
+  operator output, never reconstructed SDK wrappers. Reducer joins original
+  commands, inputs, terminals, PID/birth/executable records, live completion RSS
+  samples, helper controls and activation chronology. Total maintenance costs
+  remain separate from primary ACK/BLOB statistics; physical writes remain null.
+
+  Source01 is retained unexecuted after its request-discovery review hold.
+  Source02 retains loader/import and legacy profile/temp-fixture failures.
+  Source03 passes all 28 methods but fails one Ruff unused import; source04 passes
+  Ruff and retains 12 strict diagnostics. Source05 passes 28 distinct methods,
+  zero skips, Ruff, strict eight-module typing, Node syntax and two isolated
+  Rust formatting targets. Its cases are mocked SDK/native handles, pure Node
+  calls and synthetic closed SQLite fixtures, with no native compactor or real
+  acceptance pressure. Original source05 session 55767 terminates 0; plan
+  `f9307de5583a6be16b1f756b1053c39797ef5ad378479af24208e392bee56b59`,
+  result `845e85b108f2b316d2800aa2784c85ff2e43bcec79f7d21a0db499909dba1b3b`
+  and root terminal audit
+  `2690f1063b064c3b942d0b70e945b752e2b05c35cfa048e80ec4888c33a958b9`
+  bind 7,741 stable inputs/45 pairs/four selectors. Formatter preparation audit
+  `ddb5c2fd6d066081c6eb7532a9cc02f9fe77e7f15e1de1903491816824ec7665`
+  is separate source preparation, not native evidence.
+
+  New gated Rust flags and FD admission/framing are uncompiled and unexecuted.
+  Native success/refusal/platform probes, actual compaction parity, ownership,
+  complete physical/moved-work/RSS cost and the isolated 256-case numerical
+  matrix remain pending. Installed 315617/fbaa and signed 0.14 controls are
+  unchanged. All ten packages and numerical, pressure, supported-platform,
+  full 72h/24h endurance, held-out, human, external authentication and exact final
+  artifact gates remain mandatory; no local source check confers release readiness.

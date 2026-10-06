@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import re
+import time
 from pathlib import Path
 from typing import Any, cast
 
@@ -21,7 +22,7 @@ from durable_logical_write_evidence import Ledger, account_pair, copy_binding
 from store_state_evidence import MAX_FILE, file_identity
 from durable_update_evidence import observations, ratio_summary, within_bounds, validate_plan, schedule, first_variant
 
-from durable_acceptance_rules import PROFILE, RULES, RULES_SHA256, EXECUTION_SCHEMA, validate_rules
+from durable_acceptance_rules import PROFILE, RULES as RULES, RULES_SHA256, EXECUTION_SCHEMA, COMPACT_PROFILE, COMPACT_EXECUTION_SCHEMA, analysis_policy, validate_rules
 
 
 def require(value: bool, code: str) -> None:
@@ -100,13 +101,14 @@ def read_policy(updates: list[dict[str, Any]], reads: list[dict[str, Any]]) -> t
     return included, supplemental
 
 
-def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any]) -> list[dict[str, Any]]:
+def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any], profile: str = PROFILE) -> list[dict[str, Any]]:
+    compact = profile == COMPACT_PROFILE
     value = recipe(config["documents"], config["workload"])
     ordered = [("seeded", 0, 6)]
     for applied in range(1, 39):
         ordered.append((f"ack-{applied:02d}", applied, 6 + applied + int(applied > 14)))
         if applied == 14:
-            ordered.extend((("maintenance-before", 14, 20), ("maintenance-after", 14, 21)))
+            ordered.extend((("source-closed", 14, 20), ("compacted-closed", 14, 20), ("maintenance-after", 14, 21)) if compact else (("maintenance-before", 14, 20), ("maintenance-after", 14, 21)))
     ordered.append(("restored-closed", 38, 46))
     raw_snapshots = actor.get("snapshots")
     require(type(raw_snapshots) is list and len(raw_snapshots) == 40, "CompleteRawCaptureRecordsRequired")
@@ -117,7 +119,8 @@ def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any]
         by_label[item["label"]] = item
     actions = [item for item in actor.get("phase_actions", []) if item.get("phase") == "maintenance"]
     require(len(actions) == 1, "SingleMaintenanceBridgeRequired")
-    for key, label in (("before", "maintenance-before"), ("after", "maintenance-after")):
+    action_labels = (("before", "source-closed"), ("compacted", "compacted-closed"), ("after", "maintenance-after")) if compact else (("before", "maintenance-before"), ("after", "maintenance-after"))
+    for key, label in action_labels:
         by_label[label] = actions[0][key]
     ledger = Ledger()
     previous = None
@@ -133,7 +136,7 @@ def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any]
                 "RawSnapshotRecordMismatch")
         raw_item = dict(by_label[label])
         stamp(raw_item.pop("observer_elapsed_ns"))
-        require(encoded(raw_item) == encoded(raw_protocol) and raw_protocol.get("schedule_profile") == PROFILE, "RawHostProtocolCaptureFidelity")
+        require(encoded(raw_item) == encoded(raw_protocol) and raw_protocol.get("schedule_profile") == profile, "RawHostProtocolCaptureFidelity")
         if label.startswith("ack-"):
             index = applied - 1
             actual_revision = actor["updates"][index].get("revision")
@@ -144,7 +147,7 @@ def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any]
             require(previous is not None, "ResumeOriginCopyRequired")
             authority = actions[0]["authority"] if label == "maintenance-after" else actor["restore"]
             authority_copy_join(authority, previous, copied, value["target_source"])
-        if previous is not None and label != "maintenance-before":
+        if previous is not None and label not in ("maintenance-before", "source-closed", "compacted-closed"):
             counter = None
             if config["variant"] == "candidate":
                 claimed = raw_protocol.get("ledger")
@@ -159,9 +162,9 @@ def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any]
         elif previous is not None:
             duplicate_bridge(previous, copied)
             bridge = copied
-        if label != "maintenance-before":
+        if label not in ("maintenance-before", "source-closed", "compacted-closed"):
             previous = copied
-    require(len(records) == 40 and len(ordered) == 42, "CompleteCopyLedgerScheduleRequired")
+    require(len(records) == 40 and len(ordered) == (43 if compact else 42), "CompleteCopyLedgerScheduleRequired")
     # Thirty-eight primary writes, two nonprimary resumes. The duplicate bridge
     # is independently reloaded but does not enter the consecutive Ledger.
     require(sum(item["primary_update_eligible"] is True for item in records) == 38,
@@ -195,7 +198,7 @@ def verify_executable(record: dict[str, Any]) -> None:
     require(binding(Path(record["path"]), maximum=MAX_RUNTIME_FILE) == record, "ObservedExecutableBindingChanged")
 
 
-def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, Any], executable: dict[str, Any], worker: dict[str, Any], protocol_python: dict[str, Any], max_gap_ns: int) -> tuple[int, dict[str, Any]]:
+def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, Any], executable: dict[str, Any], worker: dict[str, Any], protocol_python: dict[str, Any], max_gap_ns: int, compactor: dict[str, Any] | None = None) -> tuple[int, dict[str, Any]]:
     """Recompute RSS/identity chronology from journal, not cached actor peaks."""
     from durable_update_ownership import read_control, validate_birth, validate_status, control_encoded
     require(type(max_gap_ns) is int and 0 < max_gap_ns <= 5_000_000_000, "RegisteredObservationGapRequired")
@@ -227,6 +230,7 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
     seen: set[tuple[int, str]] = set()
     peaks: dict[str, int] = {}
     closing: dict[str, int] = {}
+    terminals: dict[str, dict[str, Any]] = {}
     missing: dict[str, int] = {}
     ended: set[str] = set()
     previous = -1
@@ -248,7 +252,7 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
             seen.add(identity)
             exe = record.get("executable")
             verify_executable(exe)
-            wanted = worker if role.startswith("native-") else executable if role == "actor" else protocol_python
+            wanted = compactor if role in ("compactor-preflight", "compactor-copy") else worker if role.startswith("native-") else executable if role == "actor" else protocol_python
             require(encoded(exe) == encoded(wanted), "RegisteredRoleExecutableRequired")
             require(stamp(record["observation_started_ns"]) <= stamp(record["observation_finished_ns"]) <= now,
                     "ObservedExecutableChronologyRequired")
@@ -275,6 +279,7 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
             require(record["returncode"] == 0 if role.startswith("protocol-") else record["returncode"] in (0, -9), "ResourceChildTerminalFailure")
             if role in closing:
                 require(now - closing[role] <= max_gap_ns, "ClosingTerminalObservationGap")
+            terminals[role] = record
             del active[role]
         elif kind == "closing":
             require(role in active and record.get("pid") == active[role]["pid"] and record.get("terminal") is False,
@@ -297,9 +302,11 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
         require(role in starts and all(encoded(starts[role].get(key)) == encoded(item) for key, item in ready[ready_key].items()), "ReadyResourceIdentityMismatch")
     require(starts["actor"]["pid"] == guardian["actor_pid"] and encoded(starts["actor"]["executable"]) == encoded(executable), "GuardianObservedBirthJoinRequired")
     require(all(role in starts for role in ("native-initial", "native-maintenance", "native-final")), "AllNativeOwnerBirthsRequired")
+    if compactor is not None:
+        require(all(role in starts for role in ("compactor-preflight", "compactor-copy")), "BothActualCompactorBirthsRequired")
     require(type(result.get("records")) is int and result["records"] == len(journal_body.splitlines()), "ResourceRecordedCountMismatch")
     require(encoded(peaks) == encoded(result["sampled_peak_rss_bytes"]) and type(result["sampled_total_peak_rss_bytes"]) is int and peak == result["sampled_total_peak_rss_bytes"], "RawRssPeakMismatch")
-    return peak, {"sampled_total_peak_rss_bytes": peak, "role_peaks": peaks, "samples": binding(journal), "births": {role: value["birth_id"] for role, value in starts.items()}}
+    return peak, {"sampled_total_peak_rss_bytes": peak, "role_peaks": peaks, "samples": binding(journal), "births": {role: value["birth_id"] for role, value in starts.items()}, **({"compactor_starts": {role: starts[role] for role in ("compactor-preflight", "compactor-copy")}, "compactor_closing": {role: closing[role] for role in ("compactor-preflight", "compactor-copy")}, "compactor_terminals": {role: terminals[role] for role in ("compactor-preflight", "compactor-copy")}, "protocol_starts": {role: value for role, value in starts.items() if role.startswith("protocol-")}, "protocol_terminals": {role: value for role, value in terminals.items() if role.startswith("protocol-")}} if compactor is not None else {})}
 
 
 def adapt_case(config_binding: dict[str, Any], actor_binding: dict[str, Any], ownership_binding: dict[str, Any], *, execution_binding: dict[str, Any]) -> dict[str, Any]:
@@ -319,33 +326,189 @@ def adapt_case(config_binding: dict[str, Any], actor_binding: dict[str, Any], ow
     before = evidence_inventory(directory)
     require(str(directory) == registration["case"]["output"], "HistoricalOutputDirectoryMismatch")
     require(type(actor.get("updates")) is list and len(actor["updates"]) == 38, "CompleteKnownAcknowledgmentsRequired")
-    records = replay_copies(directory, config, actor)
+    records = replay_copies(directory, config, actor, manifest["schedule_profile"])
     planned = intents(recipe(config["documents"], config["workload"]))
     for index, item in enumerate(actor["updates"]):
         require(item.get("source") == planned[index]["source"] and item.get("accounting_eligible") is True, "RecipeSourceAndAccountingRequired")
     maintenance = [item for item in actor["phase_actions"] if item.get("phase") == "maintenance"]
-    require(len(maintenance) == 1 and maintenance[0].get("operation") == "checkpoint-load-and-resume" and maintenance[0].get("close_outcome") == "ok" and maintenance[0].get("reopen_outcome") == "ok", "ActualCheckpointMaintenanceRequired")
+    compact = manifest["schedule_profile"] == COMPACT_PROFILE
+    require(len(maintenance) == 1 and maintenance[0].get("operation") == ("compact-copy-and-resume" if compact else "checkpoint-load-and-resume") and maintenance[0].get("close_outcome") == "ok" and maintenance[0].get("reopen_outcome") == "ok", "ActualCheckpointMaintenanceRequired")
     check_authority(maintenance[0]["authority"])
     check_authority(actor["restore"])
     require(stamp(maintenance[0]["started_ns"]) <= stamp(maintenance[0]["closed_ns"]) < stamp(maintenance[0]["reopened_ns"]) <= stamp(maintenance[0]["finished_ns"]), "CheckpointMaintenanceChronologyRequired")
     require(stamp(actor["updates"][13]["finished_ns"]) <= stamp(maintenance[0]["started_ns"]) and stamp(maintenance[0]["finished_ns"]) <= stamp(actor["updates"][14]["started_ns"]), "MaintenanceBetweenRegisteredWritesRequired")
     verify_read_witnesses(actor, recipe(config["documents"], config["workload"]))
     require(actor["restore"].get("outcome") == "ok" and stamp(actor["updates"][-1]["finished_ns"]) <= stamp(actor["restore"]["started_ns"]), "KnownRestoreChronologyRequired")
-    peak, resources = resource_evidence(directory, actor, owned, executable, worker, protocol_python, max_gap_ns)
+    peak, resources = resource_evidence(directory, actor, owned, executable, worker, protocol_python, max_gap_ns, manifest["compactor"]["worker"] if compact else None)
+    compaction = replay_compaction(directory, config, manifest, registration["case"], maintenance[0], resources, execution_binding=execution_binding) if compact else None
     pressure = pressure_evidence(directory, manifest["pressure"]["specification"], actor["updates"], max_gap_ns)
     for lease in (registration["host"], registration["artifacts"]):
         require(lease["start_monotonic_ns"] <= stamp(actor["updates"][0]["started_ns"]) and stamp(actor["restore"]["finished_ns"]) < lease["expiry_monotonic_ns"], "OriginalRunOutsideRecordedLease")
     values = metrics(actor["updates"], actor["reads"], records, actor["restore"], peak)
     included, supplemental = read_policy(actor["updates"], actor["reads"])
-    moved_work = {"checkpoint_ms": (stamp(maintenance[0]["reopened_ns"]) - stamp(maintenance[0]["started_ns"])) / 1_000_000, "maintenance_resume_blob_bytes": records[14]["application_blob_bytes"], "final_resume_blob_bytes": records[-1]["application_blob_bytes"], "primary_blob_excluded": True}
+    moved_work: dict[str, Any] = {"checkpoint_ms": (stamp(maintenance[0]["reopened_ns"]) - stamp(maintenance[0]["started_ns"])) / 1_000_000, "maintenance_resume_blob_bytes": records[14]["application_blob_bytes"], "final_resume_blob_bytes": records[-1]["application_blob_bytes"], "primary_blob_excluded": True}
+    if compact:
+        phase = maintenance[0]
+        native = phase["compaction"]["native_attempts"]
+        moved_work.update({"operation": "actual compact-copy and explicit Resume",
+            "complete_maintenance_ms": (stamp(phase["finished_ns"]) - stamp(phase["started_ns"])) / 1_000_000,
+            "owner_close_ms": (stamp(phase["closed_ns"]) - stamp(phase["started_ns"])) / 1_000_000,
+            "preflight_ms": (stamp(native[0]["finished_ns"]) - stamp(native[0]["started_ns"])) / 1_000_000,
+            "native_copy_ms": (stamp(native[1]["finished_ns"]) - stamp(native[1]["started_ns"])) / 1_000_000,
+            "independent_verification_finished_ns": phase["compaction"]["verification_finished_ns"],
+            "reopen_authority_after_copy_ms": (stamp(phase["finished_ns"]) - stamp(phase["compacted_closed_finished_ns"])) / 1_000_000,
+            "physical_write_bytes": None, "sampled_rss_is_hwm": False})
     after = evidence_inventory(directory)
     require(before == after and binding(Path(config_binding["path"])) == config_binding, "RawCohortInputsChanged")
     return {"schema": "cigar.independent-raw-cohort.v2", "case": config_binding,
-            "actor": actor_binding, "ownership": ownership_binding, "rules_sha256": RULES_SHA256,
+            "actor": actor_binding, "ownership": ownership_binding, "rules_sha256": analysis_policy(manifest["schedule_profile"])[1],
             "metrics": values, "moved_work": moved_work, "included_reads": len(included), "supplemental_reads": supplemental,
             "ledger": records, "resources": resources, "pressure": pressure, "inputs": list(before.values()),
             "independent_state_and_blob_replay": True, "acceptance_authenticated": False,
-            "compaction_covered": False, "release_qualified": False}
+            "compaction_evidence": compaction, "compaction_covered": compact, "release_qualified": False}
+
+
+def compactor_command_join(command: dict[str, Any], attempt: dict[str, Any], worker: dict[str, Any], flag: str, retained_input: bytes) -> None:
+    """Join original command and terminal records without interpreting success flags."""
+    argv = command.get("argv")
+    require(type(argv) is list and len(argv) == 4 and argv[:2] == [worker["path"], flag] and argv[2] in ("pipe", "unix-socketpair") and type(argv[3]) is str and argv[3].isdecimal() and str(int(argv[3])) == argv[3] and 3 <= int(argv[3]) <= 1024, "OriginalGatedCompactorCommandRequired")
+    require(encoded(command.get("worker")) == encoded(worker) and command.get("stdin_sha256") == hashlib.sha256(retained_input).hexdigest() and encoded(attempt.get("argv")) == encoded(argv), "OriginalCompactorCommandReceiptJoin")
+
+
+def compactor_sample_join(sample: dict[str, Any], role: str, start: dict[str, Any]) -> dict[str, Any]:
+    require(type(sample) is dict and sample.get("status") == "ok" and type(sample.get("observation")) is dict, "LiveCompactorCompletionSampleRequired")
+    observed = sample["observation"].get(role)
+    require(type(observed) is dict and type(observed.get("pid")) is int and observed["pid"] == start["pid"] and observed.get("birth_id") == start["birth_id"] and type(observed.get("rss_bytes")) is int and observed["rss_bytes"] > 0, "LiveCompactorCompletionIdentityRequired")
+    return cast(dict[str, Any], sample["observation"])
+
+
+def compaction_protocol_requests(directory: Path) -> list[tuple[Path, dict[str, Any]]]:
+    """Read only closed compactor helper roles, never full snapshot requests."""
+    paths = [path for path in directory.glob("protocol-*-compact-*.request.json")
+             if re.fullmatch(r"protocol-[0-9]{1,4}-compact-(?:prepare|finish|activate)\.request\.json", path.name)]
+    paths.extend(path for path in (directory / "compaction/protocol-activation.request.json",
+                                  directory / "compaction/comparison/protocol-verification.request.json") if path.exists())
+    require(len(paths) <= 5, "BoundedCompactionProtocolRequestsRequired")
+    records = []
+    for path in sorted(paths):
+        require(not path.is_symlink() and path.is_file() and path.resolve(strict=True) == path and path.stat().st_size <= 65536, "ClosedCompactionProtocolRequestPathRequired")
+        request = decode(path.read_bytes(), maximum=65536)
+        verification = path == directory / "compaction/comparison/protocol-verification.request.json"
+        schema = "cigar.acceptance-compact-verification.v1" if verification else "cigar.acceptance-compact-control.v1"
+        fields = {"schema", "registered_case", "registered_case_binding", "execution_registration", "verification_request" if verification else "operation"}
+        require(set(request) == fields and request.get("schema") == schema, "ClosedOriginalCompactionProtocolRequestRequired")
+        if not verification:
+            expected_operation = "activation-check" if path.name in ("protocol-activation.request.json",) or path.name.endswith("-compact-activate.request.json") else "prepare" if path.name.endswith("-compact-prepare.request.json") else "finish"
+            require(request.get("operation") == expected_operation, "OriginalCompactionProtocolPathOperationRequired")
+        records.append((path, request))
+    return records
+
+
+def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[str, Any], registered: dict[str, Any], action: dict[str, Any], resources: dict[str, Any], *, execution_binding: dict[str, Any]) -> dict[str, Any]:
+    """Replay raw operator frame and closed originals, never actor status alone."""
+    from compact_copy_evidence import verify, read_bound, strict_identity
+    root = directory / "compaction"
+    saved = decode((root / "action.json").read_bytes(), maximum=1024 * 1024)
+    require(encoded(action.get("compaction")) == encoded(saved), "OriginalCompactionActionFidelity")
+    request = decode((root / "comparison/compact-request.json").read_bytes(), maximum=65536)
+    spec = manifest["compactor"]
+    limits = {"max_database_bytes": manifest["store_max_database_bytes"], "max_cells": spec["max_cells"],
+              "max_proof_bytes": spec["max_proof_bytes"], "timeout_seconds": spec["timeout_seconds"]}
+    mode = "sqlite-rows.v1" if config["variant"] == "candidate" else "sqlite-checkpoint.v1"
+    require(request.get("mode") == mode and request.get("domain") == config["domain"] and encoded(request.get("limits")) == encoded(limits), "OriginalCompactorRequestBounds")
+    expected_paths = {"source": root / "comparison/source/broker.sqlite3", "output": root / "comparison/output/broker.sqlite3",
+        "expected": root / "comparison/expected.json", "manifest": root / "comparison/output/manifest.json", "native_report": root / "comparison/compact-native.json"}
+    require(type(request.get("inputs")) is dict and set(request["inputs"]) == set(expected_paths) and all(request["inputs"][role].get("path") == str(path) for role, path in expected_paths.items()), "RegisteredComparisonPathsRequired")
+    comparison = verify(request)
+    require(encoded(comparison) == encoded(saved.get("comparison")), "IndependentCompactionRecordMismatch")
+    original = saved["source_pre_operation"]
+    strict_identity(original["identity"], limits["max_database_bytes"])
+    require(original["path"] == str(Path(registered["store_directory"]) / "broker.sqlite3"), "OriginalCompactionSourcePath")
+    finals = saved["originals_before_activation"]
+    for role in ("source", "output", "manifest"):
+        admitted = saved["retained_files"][role]["original"]
+        require(admitted["path"] == (str(Path(registered["store_directory"]) / "broker.sqlite3") if role == "source" else str(Path(registered["compacted_store_directory"]) / ("manifest.json" if role == "manifest" else "broker.sqlite3"))), "RegisteredOriginalCompactionPathsRequired")
+        strict_identity(finals[role]["identity"], 65536 if role == "manifest" else limits["max_database_bytes"])
+        require(encoded(admitted) == encoded({"path": finals[role]["path"], "identity": finals[role]["identity"]}), "CompactionPreActivationIdentityJoin")
+    require(encoded(original["identity"]) == encoded(finals["source"]["identity"]) == encoded(saved["source_post_operation"]["identity"]), "CompactionSourcePreservationWindow")
+    for label, role in (("source-closed", "source"), ("compacted-closed", "output")):
+        snapshot = decode((directory / ("snapshot-" + label) / "result.json").read_bytes(), maximum=4 * 1024 * 1024)
+        identity = snapshot["decoder"]["inputs"]["database"]
+        require(identity["sha256"] == comparison["inputs"][role]["sha256"] and identity["size"] == comparison["inputs"][role]["size"], "CompactionClosedSnapshotHashJoin")
+    actual_attempts = []
+    for name, role, flag in (("preflight", "compactor-preflight", spec["preflight_flag"]), ("copy", "compactor-copy", spec["copy_flag"])):
+        attempt = decode((root / name / "terminal.json").read_bytes(), maximum=65536)
+        actual_attempts.append(attempt)
+        command = decode((root / name / "command.json").read_bytes(), maximum=65536)
+        retained_input = (root / name / "stdin.json").read_bytes()
+        compactor_command_join(command, attempt, spec["worker"], flag, retained_input)
+        require(attempt.get("role") == role and attempt.get("status") == "ok" and attempt.get("cleanup_complete") is True and attempt["identity"]["birth_id"] == resources["births"][role], "OriginalCompactorBirthTerminalJoin")
+        start, terminal = resources["compactor_starts"][role], resources["compactor_terminals"][role]
+        require(type(attempt.get("pid")) is int and attempt["pid"] == start["pid"] == terminal["pid"] and encoded(attempt["identity"]["executable"]) == encoded(start["executable"]) == encoded(spec["worker"]), "OriginalCompactorHandleResourceJoin")
+        require(terminal["returncode"] == 0 and stamp(attempt["started_ns"]) <= stamp(start["monotonic_ns"]) <= resources["compactor_closing"][role] <= stamp(terminal["monotonic_ns"]) <= stamp(attempt["finished_ns"]), "CompactorResourceChronologyRequired")
+        require(attempt.get("returncode") == 0 if "returncode" in attempt else attempt.get("terminal") == {"code": 0, "signal": None}, "OriginalCompactorTerminalSuccess")
+        sampled = compactor_sample_join(attempt.get("completion_sample"), role, start)
+        controls = []
+        for control_path in sorted((directory / "resources").glob("request-*.json")):
+            control = decode(control_path.read_bytes(), maximum=16 * 1024)
+            if control.get("operation") == "sample" and control.get("role") == role:
+                response = decode(control_path.with_name(control_path.name.replace("request-", "response-")).read_bytes(), maximum=16 * 1024)
+                require(type(control.get("pid")) is int and control["pid"] == start["pid"] and encoded(response) == encoded(attempt["completion_sample"]), "OriginalCompactorSampleControlJoin")
+                controls.append(control_path)
+        require(len(controls) == 1, "OneOriginalCompactorCompletionSampleRequired")
+        sample_records = [decode(line, maximum=16 * 1024) for line in (directory / "resources/samples.jsonl").read_bytes().splitlines()]
+        require(any(item.get("kind") == "sample" and encoded(item.get("processes")) == encoded(sampled) and stamp(start["monotonic_ns"]) <= stamp(item["monotonic_ns"]) <= resources["compactor_closing"][role] for item in sample_records), "OriginalLiveCompactorJournalSampleJoin")
+        if name == "preflight":
+            require((root / name / "stdin.json").read_bytes() == b"", "EmptyPreflightInputRequired")
+            cap = decode((root / name / "stdout").read_bytes(), maximum=65536)
+            require(encoded(cap) == encoded({"schema": "cigar.storage-compact-capabilities.v1", "capability": "storage.compact-copy.v1", "supported": True}), "ActualCompactorCapabilityRequired")
+        else:
+            native = decode((root / name / "stdin.json").read_bytes(), maximum=65536)
+            storage = {"max_database_bytes": manifest["store_max_database_bytes"], "max_checkpoint_bytes": spec["max_checkpoint_bytes"], "max_journal_records": 3}
+            expected_native = {"schema": "cigar.storage-compact-request.v1", "required_capability": "storage.compact-copy.v1", "domain": config["domain"], "mode": mode,
+                "source": {"directory": registered["store_directory"], "create_directory": False, **storage},
+                "destination": {"directory": registered["compacted_store_directory"], "create_directory": True, **storage},
+                "graph": {"max_documents": config["documents"] + 1}, "timeout_seconds": spec["timeout_seconds"],
+                "max_cells": spec["max_cells"], "max_proof_bytes": spec["max_proof_bytes"]}
+            require(encoded(native) == encoded(expected_native), "RegisteredNativeCompactorInputRequired")
+            _, native_stdout = read_bound(root / "copy/stdout", 65536, time.monotonic() + spec["timeout_seconds"], body=True)
+            require(hashlib.sha256(native_stdout).hexdigest() == comparison["inputs"]["native_report"]["sha256"], "OriginalNativeStdoutRetentionJoin")
+            require(stamp(original["observed_ns"]) <= stamp(attempt["started_ns"]) and stamp(attempt["finished_ns"]) <= stamp(saved["source_post_operation"]["observed_ns"]), "CompactorOriginalOperationChronology")
+    require(encoded(saved.get("native_attempts")) == encoded(actual_attempts), "OriginalNativeAttemptsFidelity")
+    verification_finished = stamp(saved["verification_finished_ns"])
+    require(all(verification_finished <= stamp(item["observed_ns"]) <= stamp(action["compacted_closed_finished_ns"]) for item in finals.values()), "CompactionFinalOriginalChronology")
+    activation = decode((root / "activation-check.json").read_bytes(), maximum=65536)
+    require(encoded(activation) == encoded(action.get("activation_check")) and activation.get("activated") is False and type(activation.get("originals")) is dict and set(activation["originals"]) == set(finals), "OriginalActivationCheckFidelity")
+    require(all(encoded({"path": item["path"], "identity": item["identity"]}) == encoded({"path": finals[role]["path"], "identity": finals[role]["identity"]}) for role, item in activation["originals"].items()), "OriginalActivationIdentityJoin")
+    require(stamp(action["compacted_closed_finished_ns"]) <= stamp(activation["checked_ns"]) < stamp(action["reopened_ns"]), "OriginalActivationCheckChronology")
+    protocol_controls: dict[str, tuple[dict[str, Any], str]] = {"activation-check": (activation, "cigar.acceptance-compact-control.v1")}
+    if config["runtime"] == "node":
+        protocol_controls.update({"prepare": (decode((root / "prepared.json").read_bytes(), maximum=65536), "cigar.acceptance-compact-control.v1"), "finish": (saved, "cigar.acceptance-compact-control.v1")})
+    else:
+        protocol_controls["verification"] = (comparison, "cigar.acceptance-compact-verification.v1")
+    protocol_requests = compaction_protocol_requests(directory)
+    for operation, (expected_output, schema) in protocol_controls.items():
+        candidates = []
+        for path, request_body in protocol_requests:
+            if request_body.get("schema") == schema and (operation == "verification" or request_body.get("operation") == operation):
+                candidates.append((path, request_body))
+        require(len(candidates) == 1, "OneOriginalCompactionProtocolRequestRequired")
+        request_path, request_body = candidates[0]
+        require(encoded(request_body.get("execution_registration")) == encoded(execution_binding), "OriginalCompactionProtocolRegistrationRequired")
+        require(encoded(request_body.get("registered_case_binding")) == encoded(registered["prepared_config"]), "OriginalCompactionProtocolCaseRequired")
+        if operation == "verification":
+            require(encoded(request_body.get("verification_request")) == encoded(request), "OriginalCompactionVerificationRequestJoin")
+        prefix = Path(str(request_path).removesuffix(".request.json"))
+        gate = decode(Path(str(prefix) + ".spawn-gate.json").read_bytes(), maximum=16 * 1024)
+        role = gate["role"]
+        start, terminal = resources["protocol_starts"][role], resources["protocol_terminals"][role]
+        require(gate["pid"] == start["pid"] == terminal["pid"] and gate["identity"]["birth_id"] == start["birth_id"] == terminal["birth_id"] and terminal["returncode"] == 0, "OriginalCompactionProtocolHandleJoin")
+        output = decode(Path(str(prefix) + ".stdout").read_bytes(), maximum=4 * 1024 * 1024)
+        require(encoded(output) == encoded(expected_output), "OriginalCompactionProtocolOutputJoin")
+        if operation == "activation-check":
+            require(stamp(action["compacted_closed_finished_ns"]) <= stamp(start["monotonic_ns"]) <= stamp(activation["checked_ns"]) <= stamp(terminal["monotonic_ns"]) <= stamp(action["reopened_ns"]), "OriginalActivationProtocolChronology")
+    require(stamp(action["closed_ns"]) <= stamp(action["source_closed_finished_ns"]) <= stamp(action["compacted_closed_finished_ns"]) < stamp(action["reopened_ns"]), "ActualCompactionMaintenanceChronology")
+    return {"comparison": comparison, "original_window": finals, "native_attempts": [binding(root / name / "terminal.json") for name in ("preflight", "copy")], "physical_write_bytes": None, "origin_authenticated": False}
 
 
 def score_pairs(reference: list[dict[str, float]], candidate: list[dict[str, float]], *, seed: int, benefit_required: bool) -> dict[str, Any]:
@@ -422,9 +585,10 @@ def historical_registration(record: dict[str, Any], config_binding: dict[str, An
     """Closed recorded admission, deliberately separate from live execution."""
     from durable_acceptance import strict_record
     execution = bound_record(record, 4 * 1024 * 1024)
-    prospective = execution.get("schema") == EXECUTION_SCHEMA
-    strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"} | ({"analysis_rules", "analysis_rules_identity"} if prospective else set()), "ClosedHistoricalExecutionRequired")
-    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA) and execution["schedule_profile"] == PROFILE and execution["mode"] in ("development", "acceptance") and
+    compact = execution.get("schema") == COMPACT_EXECUTION_SCHEMA
+    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA)
+    strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"} | ({"analysis_rules", "analysis_rules_identity"} if prospective else set()) | ({"compactor"} if compact else set()), "ClosedHistoricalExecutionRequired")
+    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA) and execution["schedule_profile"] == (COMPACT_PROFILE if compact else PROFILE) and execution["mode"] in ("development", "acceptance") and
             type(execution["actor_timeout_seconds"]) is int and execution["actor_timeout_seconds"] == 300 and
             type(execution["guardian_timeout_seconds"]) is int and execution["guardian_timeout_seconds"] == 310,
             "HistoricalProfileBoundsRequired")
@@ -436,7 +600,7 @@ def historical_registration(record: dict[str, Any], config_binding: dict[str, An
     seen = set()
     selected = []
     for case, original in zip(execution["cases"], prepared["cases"], strict=True):
-        strict_record(case, {"prepared_config", "output", "store_directory", "pressure_output"}, "HistoricalCaseFieldsRequired")
+        strict_record(case, {"prepared_config", "output", "store_directory", "pressure_output"} | ({"compacted_store_directory"} if compact else set()), "HistoricalCaseFieldsRequired")
         strict_binding(case["prepared_config"])
         key = encoded(case["prepared_config"])
         require(key not in seen and key == encoded(original["config"]), "HistoricalCaseOrderOrDuplicate")
@@ -467,26 +631,37 @@ def evidence_inventory(directory: Path) -> dict[str, dict[str, Any]]:
 
 
 def allowed_artifact(path: Path) -> bool:
-    label = r"(?:seeded|ack-(?:0[1-9]|[12][0-9]|3[0-8])|maintenance-before|maintenance-after|restored-closed)"
+    label = r"(?:seeded|ack-(?:0[1-9]|[12][0-9]|3[0-8])|maintenance-before|maintenance-after|source-closed|compacted-closed|restored-closed)"
     if len(path.parts) == 1:
-        return path.name in {"raw.json", "stderr.log", "actor-ownership.json", "guardian-command.json", "guardian-birth.json", "guardian-terminal.json"} or re.fullmatch(r"protocol-(?:[0-9]{1,4}-)?(?:" + label + r"|(?:state|mutation)-[0-9]{1,2})\.(?:request\.json|stdout|stderr|spawn-gate\.json)", path.name) is not None or re.fullmatch(r"snapshot-" + label + r"\.request\.json", path.name) is not None
+        return path.name in {"raw.json", "stderr.log", "actor-ownership.json", "guardian-command.json", "guardian-birth.json", "guardian-terminal.json"} or re.fullmatch(r"protocol-(?:[0-9]{1,4}-)?(?:" + label + r"|(?:state|mutation)-[0-9]{1,2}|compact-(?:prepare|finish|activate))\.(?:request\.json|stdout|stderr|spawn-gate\.json)", path.name) is not None or re.fullmatch(r"snapshot-" + label + r"\.request\.json", path.name) is not None
     if len(path.parts) == 2 and re.fullmatch(r"snapshot-" + label, path.parts[0]):
         return path.name in {"broker.sqlite3", "broker.sqlite3-journal", "result.json", "expected.json"}
     if len(path.parts) == 2 and path.parts[0] == "resources":
-        return path.name in {"monitor-config.json", "monitor-result.json", "samples.jsonl", "pressure-samples.jsonl", "pressure-result.json", "ready.json", "monitor.stdout", "monitor.stderr"} or re.fullmatch(r"(?:request|response)-[0-9]{4}\.json", path.name) is not None or re.fullmatch(r"protocol-[0-9]{1,4}\.ending\.json", path.name) is not None
+        return path.name in {"monitor-config.json", "monitor-result.json", "samples.jsonl", "pressure-samples.jsonl", "pressure-result.json", "ready.json", "monitor.stdout", "monitor.stderr"} or re.fullmatch(r"(?:request|response)-[0-9]{4}\.json", path.name) is not None or re.fullmatch(r"protocol-[0-9]{1,4}\.ending(?:-observed)?\.json", path.name) is not None
+    if path.parts[0] == "compaction":
+        if len(path.parts) == 2:
+            return path.name in {"prepared.json", "action.json", "activation-check.json"} or re.fullmatch(r"protocol-activation\.(?:request\.json|stdout|stderr|spawn-gate\.json)", path.name) is not None
+        if len(path.parts) == 3 and path.parts[1] in ("preflight", "copy"):
+            return path.name in {"command.json", "stdin.json", "stdout", "stderr", "terminal.json"}
+        if len(path.parts) == 3 and path.parts[1] == "comparison":
+            return path.name in {"expected.json", "compact-native.json", "compact-request.json", "independent-result.json", "protocol-verification.request.json", "protocol-verification.stdout", "protocol-verification.stderr", "protocol-verification.spawn-gate.json"}
+        if len(path.parts) == 4 and path.parts[1] == "comparison" and path.parts[2] in ("source", "output"):
+            return path.name == "broker.sqlite3" or (path.parts[2] == "output" and path.name == "manifest.json")
     return False
 
 def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[str, Any]) -> dict[str, Any]:
     """Reload and independently reduce the full registered primary matrix."""
     execution = bound_record(execution_binding, 4 * 1024 * 1024)
     result = bound_record(result_binding, 4 * 1024 * 1024)
-    require(result.get("analysis_rules_sha256") == RULES_SHA256, "OriginalRunAnalysisRulesMismatch")
+    policy, policy_hash = analysis_policy(execution["schedule_profile"])
+    compact = execution.get("schema") == COMPACT_EXECUTION_SCHEMA
+    require(result.get("analysis_rules_sha256") == policy_hash, "OriginalRunAnalysisRulesMismatch")
     require(result.get("status") == "requires-independent-reduction" and type(result.get("cases")) is list and len(result["cases"]) == 256, "CompleteOriginalMatrixRequired")
     prepared = bound_record(execution["prepared"], 4 * 1024 * 1024)
-    prospective = execution.get("schema") == EXECUTION_SCHEMA
+    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA)
     if prospective:
         validate_rules(execution, prepared)
-        require(result.get("schema") == "cigar.acceptance-controller-result.v3" and encoded(result.get("analysis_rules")) == encoded(execution["analysis_rules"]), "OriginalRunRuleRecordMismatch")
+        require(result.get("schema") == ("cigar.acceptance-controller-result.v4" if compact else "cigar.acceptance-controller-result.v3") and encoded(result.get("analysis_rules")) == encoded(execution["analysis_rules"]), "OriginalRunRuleRecordMismatch")
     plan = validate_plan(prepared["reducer_plan"])
     require(plan["purpose"] == "acceptance" and plan["cohorts"] == 8, "RegisteredEightCohortAnalysisRequired")
     expected_order = []
@@ -530,7 +705,7 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
             require(left["states"] == right["states"] and left["intents"] == right["intents"], "PairedPermanentStateOrIntentMismatch")
         scores[f"{count}/{runtime}/{workload}"] = score_pairs([members[index, "reference"]["metrics"] for index in range(8)], [members[index, "candidate"]["metrics"] for index in range(8)], seed=plan["seed"], benefit_required=workload == "small-source" and count in (5000, 10000))
     require(binding(Path(execution_binding["path"])) == execution_binding and binding(Path(result_binding["path"])) == result_binding, "MatrixInputsChangedDuringReplay")
-    return {"schema": "cigar.independent-acceptance-reduction.v2", "rules": RULES, "rules_sha256": RULES_SHA256, "prospective_rules_bound": prospective, "original_registration_profile": execution["schema"], "primary_matrix_complete": True, "cells": scores, "raw_case_proofs": proofs, "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False, "compaction_covered": False, "required_gate_dispositions": {"child_authentication": "unavailable", "compaction": "unsupported", "platform_endurance_human_final_artifacts": "pending"}, "preregistration_authentication": "external original-run review pending" if prospective else "historical v2 has no prospective rule binding; descriptive only", "recorded_original_paths_required": True}
+    return {"schema": "cigar.independent-acceptance-reduction.v3" if compact else "cigar.independent-acceptance-reduction.v2", "rules": policy, "rules_sha256": policy_hash, "prospective_rules_bound": prospective, "original_registration_profile": execution["schema"], "primary_matrix_complete": True, "cells": scores, "raw_case_proofs": proofs, "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False, "compaction_covered": compact, "required_gate_dispositions": {"child_authentication": "unavailable", "compaction": "raw evidence replayed; native/platform qualification pending" if compact else "unsupported", "platform_endurance_human_final_artifacts": "pending"}, "preregistration_authentication": "external original-run review pending" if prospective else "historical v2 has no prospective rule binding; descriptive only", "recorded_original_paths_required": True}
 
 
 def verify_read_witnesses(actor: dict[str, Any], value: dict[str, Any]) -> None:
@@ -568,13 +743,13 @@ def protocol_capture(directory: Path, label: str, config: dict[str, Any]) -> tup
             require(value["registered_case_binding"]["sha256"] == hashlib.sha256(encoded(config)).hexdigest(), "ProtocolCaseBindingMismatch")
             matches.append((Path(str(path)[:-len(".request.json")]), value))
     require(len(matches) == 1, "UniqueProtocolCaptureRequestRequired")
-    applied = 0 if label == "seeded" else 14 if label.startswith("maintenance-") else 38 if label == "restored-closed" else int(label.removeprefix("ack-"))
+    applied = 0 if label == "seeded" else 14 if label.startswith("maintenance-") or label in ("source-closed", "compacted-closed") else 38 if label == "restored-closed" else int(label.removeprefix("ack-"))
     require(matches[0][1]["applied"] == applied, "ProtocolAppliedIndexMismatch")
     return matches[0]
 
 
 def validate_matrix_order(execution: dict[str, Any], prepared: dict[str, Any], result: dict[str, Any], expected_order: list[Any]) -> None:
-    require(result.get("analysis_rules_sha256") == RULES_SHA256 and execution.get("schedule_profile") == PROFILE, "OriginalRunAnalysisRulesMismatch")
+    require(result.get("analysis_rules_sha256") == analysis_policy(execution["schedule_profile"])[1], "OriginalRunAnalysisRulesMismatch")
     require(all(type(item.get("cases")) is list and len(item["cases"]) == 256 for item in (execution, prepared, result)) and len(expected_order) == 256, "CompleteRegisteredOrderRequired")
     seen = set()
     for index, (registered, original, observed, planned) in enumerate(zip(execution["cases"], prepared["cases"], result["cases"], expected_order, strict=True)):

@@ -189,13 +189,16 @@ def transport_record(value: Any) -> Any:
 
 def snapshot(config: dict[str, Any]) -> dict[str, Any]:
     source, output = Path(config["database"]), Path(config["output"])
+    private = "private_copy_profile" in config
+    if private:
+        require(config["private_copy_profile"] == "compact-copy-maintenance-resume.v3", "PrivateSnapshotProfile")
     require(source.is_absolute() and output.is_absolute(), "CanonicalSnapshotPath")
     require(
         output.parent.resolve(strict=True) == output.parent
         and not output.is_relative_to(source.parent),
         "SnapshotOutputOwnership",
     )
-    output.mkdir(exist_ok=False)
+    output.mkdir(mode=0o700 if private else 0o777, exist_ok=False)
     result: dict[str, Any] = {
         "status": "error",
         "label": config["label"],
@@ -222,7 +225,8 @@ def snapshot(config: dict[str, Any]) -> dict[str, Any]:
             os.fdopen(
                 os.open(source, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)), "rb"
             ) as reader,
-            target.open("xb") as writer,
+            (os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600), "wb")
+             if private else target.open("xb")) as writer,
         ):
             while chunk := reader.read(1024 * 1024):
                 written += len(chunk)
@@ -249,9 +253,13 @@ def snapshot(config: dict[str, Any]) -> dict[str, Any]:
         )
         expected = output / "expected.json"
         expected_projection(config["expected"])
-        expected.write_text(
-            json.dumps(config["expected"], sort_keys=True, separators=(",", ":")) + "\n"
-        )
+        expected_body = json.dumps(config["expected"], sort_keys=True, separators=(",", ":")) + "\n"
+        if private:
+            require(len(expected_body.encode("utf8")) <= 4 * 1024 * 1024, "PrivateSnapshotExpectationBound")
+            with os.fdopen(os.open(expected, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600), "w") as handle:
+                handle.write(expected_body)
+        else:
+            expected.write_text(expected_body)
         detail = evaluate(target, expected)
         result["decoder"] = detail
         require(
@@ -260,12 +268,24 @@ def snapshot(config: dict[str, Any]) -> dict[str, Any]:
         )
         result["status"] = "verified-development-evidence"
     except Exception as error:
-        result["error"] = type(error).__name__ + ":" + str(error)
+        result["error"] = type(error).__name__ if private else type(error).__name__ + ":" + str(error)
     finally:
         result["elapsed_ns"] = time.monotonic_ns() - started
         result = transport_record(result)
         result["identity_integer_encoding"] = "decimal-string.v1"
-        (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        if private:
+            result["private_copy_profile"] = config["private_copy_profile"]
+            body = json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
+            if len(body.encode("utf8")) > 4 * 1024 * 1024:
+                result = {"status": "error", "label": config["label"], "error": "PrivateSnapshotResultBound",
+                          "original_status": result.get("status"), "primary_error_class": result.get("error"),
+                          "oversized_result_sha256": hashlib.sha256(body.encode("utf8")).hexdigest(),
+                          "oversized_result_bytes": len(body.encode("utf8")), "private_copy_profile": config["private_copy_profile"]}
+                body = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
+            with os.fdopen(os.open(output / "result.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600), "w") as handle:
+                handle.write(body)
+        else:
+            (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
 
 

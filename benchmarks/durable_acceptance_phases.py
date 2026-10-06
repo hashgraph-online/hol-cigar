@@ -16,19 +16,24 @@ from durable_acceptance_fixture import encoded
 from durable_acceptance_resources import integer
 
 SCHEDULE = "checkpoint-maintenance-resume.v2"
+COMPACT_SCHEDULE = "compact-copy-maintenance-resume.v3"
 
 
 def sequence(applied: int, label: str, profile: str) -> int:
     if type(applied) is not int or not 0 <= applied <= 38:
         raise ValueError("PhaseScheduleIndexRequired")
-    if profile not in ("original.v1", SCHEDULE):
+    if profile not in ("original.v1", SCHEDULE, COMPACT_SCHEDULE):
         raise ValueError("RegisteredPhaseScheduleRequired")
     if profile == "original.v1":
         return 45 if label == "restored-closed" else 6 + applied
-    if label in ("maintenance-before", "maintenance-after"):
+    if label in ("maintenance-before", "maintenance-after", "source-closed", "compacted-closed"):
         if applied != 14:
             raise ValueError("MaintenanceBoundaryRequired")
-        return 20 if label == "maintenance-before" else 21
+        if label in ("source-closed", "compacted-closed") and profile != COMPACT_SCHEDULE:
+            raise ValueError("ActualCompactionScheduleRequired")
+        if label == "maintenance-before" and profile == COMPACT_SCHEDULE:
+            raise ValueError("ExplicitSourceClosedCompactionBoundaryRequired")
+        return 21 if label == "maintenance-after" else 20
     return 46 if label == "restored-closed" else 6 + applied + int(applied > 14)
 
 
@@ -59,6 +64,48 @@ def checkpoint_maintenance(owner: Any, reopen: Callable[[], Any], *, before: Cal
         return MaintenanceHandoff(fresh, witness)
     except BaseException as error:
         witness.update(status="error", error_class=type(error).__name__)
+        if fresh is not None:
+            try:
+                fresh.close()
+                witness["fresh_cleanup_outcome"] = "ok"
+            except Exception as cleanup:
+                witness["fresh_cleanup_error_class"] = type(cleanup).__name__
+        raise
+
+
+def compact_copy_maintenance(owner: Any, reopen: Callable[[], Any], *,
+                             source_closed: Callable[[], dict[str, Any]],
+                             compact: Callable[[], dict[str, Any]],
+                             compacted_closed: Callable[[], dict[str, Any]],
+                             after: Callable[[Any], dict[str, Any]],
+                             authority: Callable[[Any, Any], dict[str, Any]],
+                             witness: dict[str, Any],
+                             clock: Callable[[], int] = time.monotonic_ns) -> MaintenanceHandoff:
+    """Explicit new output activation only after actual offline proof/copy capture."""
+    fresh = None
+    witness.update(phase="maintenance", operation="compact-copy-and-resume", profile=COMPACT_SCHEDULE,
+                   outcome="pending", primary_application_bytes_excluded=True, activated=False)
+    try:
+        witness["started_ns"] = str(clock())
+        owner.close()
+        witness.update(close_outcome="ok", closed_ns=str(clock()))
+        witness["before"] = source_closed()
+        witness["source_closed_finished_ns"] = str(clock())
+        witness["compaction"] = compact()
+        if witness["compaction"].get("status") != "verified-closed-before-activation" or witness["compaction"].get("activated") is not False:
+            raise ValueError("ClosedCompactionProofBeforeActivationRequired")
+        witness["compacted"] = compacted_closed()
+        witness["compacted_closed_finished_ns"] = str(clock())
+        fresh = reopen()
+        witness.update(reopen_outcome="ok", reopened_ns=str(clock()), activated=True)
+        witness["authority"] = authority(owner, fresh)
+        witness["after"] = after(fresh)
+        witness.update(finished_ns=str(clock()), status="verified", outcome="ok")
+        return MaintenanceHandoff(fresh, witness)
+    except BaseException as error:
+        witness.update(status="error", error_class=type(error).__name__)
+        if getattr(error, "compaction_witness", None) is not None:
+            witness["compaction"] = getattr(error, "compaction_witness")
         if fresh is not None:
             try:
                 fresh.close()

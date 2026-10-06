@@ -43,6 +43,15 @@ fn offline_request(compact: bool) -> std::io::Result<()> {
         .lock()
         .take(65537)
         .read_to_end(&mut bytes)?;
+    offline_frame(compact, bytes)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn compact_frame(bytes: Vec<u8>) -> std::io::Result<()> {
+    offline_frame(true, bytes)
+}
+
+fn offline_frame(compact: bool, bytes: Vec<u8>) -> std::io::Result<()> {
     let outcome = if bytes.len() > 65536 {
         Err(BrokerError::Quota)
     } else {

@@ -992,5 +992,107 @@ and root raw audit
 `eb784d11d254673d7cad7c54f9b380515e75dc8e9dfd887835ad87da1a123e89`
 bind 7,403 stable inputs, five source/frozen pairs and both interpreter selectors.
 No native worker, real pressure or full actor/controller integration ran.
-Actual compaction integration and all ten numerical, physical, supported-platform,
+Actual native compaction integration and all ten numerical, physical, supported-platform,
 72h/24h endurance, held-out, human and exact final-artifact gates remain pending.
+
+## Actual compact-copy maintenance wiring (source-qualified only)
+
+The separately selected `compact-copy-maintenance-resume.v3` schedule uses
+execution registration/result v4 and its own prospectively bound analysis record.
+The original checkpoint-maintenance-resume v2 schedule, execution v3, scoring
+policy and historical evidence keep their meanings. The new source wiring is a
+development path; it has not executed a native compaction or acceptance cohort.
+It requires an explicitly bound capable candidate compactor, used for both the
+reference checkpoint layout and candidate rows layout. That worker binding must
+equal the candidate inventory binding covered by the artifact registration.
+The installed 315617/fbaa worker and signed 0.14 archives remain unchanged;
+neither establishes support for the new gated entrypoints.
+
+After acknowledged update 14 at sequence 20, each actor drains work and closes
+the original owner. It retains a private source-closed sequence-20 snapshot,
+observes the original preflight and copy process handles, and invokes the bound
+operator into a NEW directory. The genuine native stdout frame, stdin, command,
+partial streams and terminal records are retained without manufacturing an SDK
+CLI wrapper. Independent verification compares full unnormalized typed cells,
+exact BLOBs, journal/receipt chain, permanent state, manifest and page statistics
+of separately retained source/output copies. Original source, output and
+manifest identities and hashes are rechecked after verification, with sidecar
+absence checked for both databases. A distinct compacted-closed sequence-20
+snapshot precedes another separately observed activation check of the originals.
+Only then may the actor explicitly reopen the NEW output and commit Resume 21,
+prove fresh equal-version authority, refuse retired CAS/grant/ticket authority
+and rebuild restricted readers. Updates 15–38 occupy sequences 22–45; final
+restore commits Resume 46. A failed preactivation proof or observation prevents
+any reopen attempt. Once reopening has been attempted, failures stop without
+retry, retain the recorded activation state or uncertainty, and attempt cleanup
+of any returned fresh owner; they do not establish rollback.
+
+The source-closed and compacted-closed sequence-20 records are comparison bridges,
+not extra primary commits. Independent reduction preserves the original ACK14
+Copy as the continuous Ledger predecessor for Resume21, and separately checks
+the raw compacted-copy-to-Resume pair. There are 43 scheduled database snapshots
+and two comparison database copies per case: 45 retained database copies, with
+40 Ledger entries (38 primary ACKs and two excluded Resume entries). Original
+and NEW live stores have separate growth reserves. With registered database
+bound `B`, the full 256-case admission requires live growth of `256 × 5 × B` and
+artifact growth of `256 × (45 × B + A)`, where
+`A = 43 × (16 MiB + 128 KiB + 16 KiB) + 4 MiB + 32 MiB` covers bounded expectation,
+request/result/stdout, diagnostics, controls and comparison/operator artifacts.
+The new private snapshot roles enforce their 4 MiB body limits at creation;
+files are mode 0600 and directories 0700 before identity capture. Old snapshot
+defaults are preserved. No reserve admission is evidence of allocated pressure.
+
+The new Linux/macOS gated flags are `--broker-compact-capabilities-gated` and
+`--broker-compact-copy-gated`. They admit only registered anonymous pipes or
+unnamed connected Unix socketpairs on bounded nonstandard FDs before storage
+effects. Preflight requires empty stdin. After flushing one bounded result frame,
+the original child waits for exactly one release byte followed by EOF; the actor
+samples live RSS, records closing, releases the gate and joins the original
+terminal. Input and completion waits are finite, and parent operations share an
+absolute deadline with separately bounded cleanup. Protocol helpers in this new
+profile likewise wait for a birth-bound monitor acknowledgement that closing
+was recorded before exiting. Missing, truncated, extra or refused frames retain
+failure evidence. These Rust flags are source-formatted but uncompiled and
+unexecuted; OS/platform behavior and native gate success/refusal probes remain
+pending. Sampled RSS is not a high-water mark or physical-write measurement.
+
+The independent reducer joins raw command/worker/stdin hashes, all original
+native attempts, PID/birth/executable resource records, completion sample
+requests/responses and journal samples, helper requests/outputs, pre/post source
+identities and activation chronology. It retains total maintenance elapsed time
+and close, preflight, copy and reopen/authority components separately from
+primary ACK latency and application-BLOB costs. Full verification and copy costs
+remain in the maintenance timeline; physical write bytes stay unavailable.
+Compactor request discovery reads only its fixed control/verification roles,
+without applying their 64 KiB cap to large snapshot expectation requests.
+
+Qualification is source-only: source05 executes 28 distinct methods (15 new
+integration contracts, seven activation-evidence cases and six affected legacy
+contracts), with zero skips. These use mocked SDK/native handles, pure Node
+contracts and synthetic closed SQLite files; they are not native samples or OS
+birth qualification. Scoped benchmark Ruff, strict typing of eight modules,
+Node syntax and two isolated Rust formatting checks pass. The independent audit
+binds all 7,741 inputs, 45 source/frozen pairs and four runtime/tool selectors.
+Source01 remains unexecuted after the large-snapshot discovery review refusal.
+Source02 retains its import-loader and legacy profile/temp-fixture errors;
+source03 passes all 28 methods but fails Ruff on one unused import; source04
+passes Ruff and retains 12 strict typing diagnostics. Source05 corrects only
+those reviewed typing diagnostics and reruns the affected source window.
+
+Source05 plan `f9307de5583a6be16b1f756b1053c39797ef5ad378479af24208e392bee56b59`
+precedes original session 55767, terminal zero. Result
+`845e85b108f2b316d2800aa2784c85ff2e43bcec79f7d21a0db499909dba1b3b`
+and independent terminal audit
+`2690f1063b064c3b942d0b70e945b752e2b05c35cfa048e80ec4888c33a958b9`
+retain exact commands, raw logs, cleanup and stable inputs. Isolated formatting
+preparation is separately audited by
+`ddb5c2fd6d066081c6eb7532a9cc02f9fe77e7f15e1de1903491816824ec7665`;
+it is not compilation or native qualification.
+
+Actual compact-copy build/parity, gate and ownership tests, supported-platform
+behavior, complete moved-work/RSS and physical cost, dedicated pressure and the
+isolated 256-case numerical matrix remain pending. External host/artifact/child
+authentication, full 72h/24h endurance, held-out evaluation, human usability and
+exact final 0.15.0 distributions remain mandatory. All ten packages are active;
+this checkpoint establishes no measured 2× ACK benefit, 80% BLOB reduction,
+acceptance or release readiness.

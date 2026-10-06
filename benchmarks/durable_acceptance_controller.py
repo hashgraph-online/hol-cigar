@@ -23,10 +23,10 @@ if __name__ == "__main__":
 
 from durable_acceptance import MAX_RUNTIME_FILE, binding, canonical, decode, inventory, strict_binding, strict_record, verify_registration, write
 from durable_acceptance_fixture import encoded
-from durable_acceptance_phases import SCHEDULE
+from durable_acceptance_phases import SCHEDULE, COMPACT_SCHEDULE
 from durable_acceptance_resources import integer
 from durable_update_ownership import control_encoded, read_control, run_actor, validate_birth
-from durable_acceptance_rules import EXECUTION_SCHEMA, RULES_SHA256, emit_rules, rule_body, validate_rules
+from durable_acceptance_rules import EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, analysis_policy, emit_rules, rule_body, validate_rules
 
 SCHEMA = EXECUTION_SCHEMA
 SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")
@@ -117,16 +117,42 @@ def bound_json(record: dict[str, Any], maximum: int) -> dict[str, Any]:
     return value
 
 
+def required_growth(profile: str, maximum_database_bytes: int) -> dict[str, int]:
+    if profile not in (SCHEDULE, COMPACT_SCHEDULE) or not integer(maximum_database_bytes, 4096, 1024**3):
+        raise ValueError("BoundedGrowthProfileRequired")
+    compact = profile == COMPACT_SCHEDULE
+    auxiliary = (43 * (16 * 1024**2 + 128 * 1024 + 16 * 1024)
+                 + 4 * 1024**2 + 32 * 1024**2) if compact else 0
+    return {"live": 256 * maximum_database_bytes * (5 if compact else 3),
+            "artifacts": 256 * ((45 if compact else 42) * maximum_database_bytes + auxiliary),
+            "database_copies_per_case": 45 if compact else 42, "auxiliary_bytes_per_case": auxiliary}
+
+
+def verify_growth(specification: dict[str, Any], profile: str) -> None:
+    growth = required_growth(profile, specification["store_max_database_bytes"])
+    live = specification["pressure"]["specification"]["remaining_growth_bytes"]
+    artifacts = specification["artifact_volume"]["retained_growth_bytes"]
+    if not integer(live, growth["live"], 2**63 - 1) or not integer(artifacts, growth["artifacts"], 2**63 - 1):
+        raise ValueError("RegisteredRetainedEvidenceGrowthRequired")
+
+
 def prepare_execution(specification_path: Path, output: Path) -> dict[str, Any]:
     """Emit a prospectively rule-bound v3 plan, without launch or authentication."""
     spec = decode(canonical(specification_path).read_bytes(), maximum=1024 * 1024)
-    strict_record(spec, {"mode", "prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment"}, "ClosedExecutionSpecificationRequired")
+    compact = spec.get("schedule_profile") == COMPACT_SCHEDULE
+    strict_record(spec, {"mode", "prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment"} | ({"schedule_profile", "compactor"} if compact else set()), "ClosedExecutionSpecificationRequired")
+    if compact:
+        from durable_acceptance_compaction import admit_compactor
+        admit_compactor(spec["compactor"], spec["store_max_database_bytes"])
+        verify_growth(spec, COMPACT_SCHEDULE)
     prepared = bound_json(spec["prepared"], 4 * 1024 * 1024)
     if encoded(verify_registration(Path(spec["prepared"]["path"]).parent)) != encoded(prepared):
         raise ValueError("PreparedRegistrationChanged")
     if output.exists() or output.is_symlink() or not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
         raise ValueError("FreshExecutionRegistrationRequired")
     observed = inventory(bound_json(spec["bindings"], 1024 * 1024))
+    if compact and encoded(spec["compactor"]["worker"]) != encoded(observed["variants"]["candidate"]["worker"]):
+        raise ValueError("MatchedCandidateCompactorRequired")
     if encoded(observed) != encoded(prepared["sdk_runtime_inventory"]):
         raise ValueError("ExecutionSdkMembershipChanged")
     protected = [Path(__file__).resolve().parents[1], Path(spec["prepared"]["path"]).parent]
@@ -137,14 +163,18 @@ def prepare_execution(specification_path: Path, output: Path) -> dict[str, Any]:
     execution_environment(spec["environment"], canonical(artifact_root, directory=True), actual=False)
     store_root = Path(spec["pressure"]["specification"]["root"])
     cases = [{"prepared_config": item["config"], "output": str(artifact_root / f"case-{index:03d}"), "store_directory": str(store_root / f"case-{index:03d}"), "pressure_output": str(store_root / f"pressure-{index:03d}")} for index, item in enumerate(prepared["cases"])]
-    manifest = {"schema": SCHEMA, **spec, "schedule_profile": SCHEDULE, "inventory": observed, "sources": [binding(path) for path in runtime_sources()], "cases": cases, "actor_timeout_seconds": 300, "guardian_timeout_seconds": 310}
-    rule_body(spec["prepared"], prepared, manifest["sources"])
+    if compact:
+        for index, case in enumerate(cases):
+            case["compacted_store_directory"] = str(store_root / f"compacted-{index:03d}")
+    profile = COMPACT_SCHEDULE if compact else SCHEDULE
+    manifest = {"schema": COMPACT_EXECUTION_SCHEMA if compact else SCHEMA, **spec, "schedule_profile": profile, "inventory": observed, "sources": [binding(path) for path in runtime_sources()], "cases": cases, "actor_timeout_seconds": 300, "guardian_timeout_seconds": 310}
+    rule_body(spec["prepared"], prepared, manifest["sources"], profile=profile, compactor=spec.get("compactor"))
     body = encoded(manifest)
     if len(body) > 4 * 1024 * 1024:
         raise ValueError("ExecutionRegistrationBound")
     # This directory and immutable manifest are the only preparation effects.
     output.mkdir(mode=0o700)
-    manifest["analysis_rules"], manifest["analysis_rules_identity"] = emit_rules(output / "analysis-rules.json", spec["prepared"], prepared, manifest["sources"])
+    manifest["analysis_rules"], manifest["analysis_rules_identity"] = emit_rules(output / "analysis-rules.json", spec["prepared"], prepared, manifest["sources"], profile=profile, compactor=spec.get("compactor"))
     write(output / "registration.json", manifest, maximum=4 * 1024 * 1024)
     return manifest
 
@@ -194,10 +224,14 @@ def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> 
 
 def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None, fresh_paths: bool = True) -> dict[str, Any]:
     manifest = decode(canonical(path).read_bytes(), maximum=4 * 1024 * 1024)
+    compact = manifest.get("schema") == COMPACT_EXECUTION_SCHEMA
     strict_record(manifest, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence",
-                             "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds", "analysis_rules", "analysis_rules_identity"}, "ClosedExecutionRegistrationRequired")
-    if manifest["schema"] != SCHEMA or manifest["mode"] not in ("development", "acceptance") or manifest["schedule_profile"] != SCHEDULE:
+                             "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds", "analysis_rules", "analysis_rules_identity"} | ({"compactor"} if compact else set()), "ClosedExecutionRegistrationRequired")
+    if manifest["schema"] not in (SCHEMA, COMPACT_EXECUTION_SCHEMA) or manifest["mode"] not in ("development", "acceptance") or manifest["schedule_profile"] != (COMPACT_SCHEDULE if compact else SCHEDULE):
         raise ValueError("VersionedExecutionProfileRequired")
+    if compact:
+        from durable_acceptance_compaction import admit_compactor
+        admit_compactor(manifest["compactor"], manifest["store_max_database_bytes"])
     if manifest["actor_timeout_seconds"] != 300 or type(manifest["actor_timeout_seconds"]) is not int or manifest["guardian_timeout_seconds"] != 310 or type(manifest["guardian_timeout_seconds"]) is not int:
         raise ValueError("RegisteredGuardianBoundsRequired")
     prepared = bound_json(manifest["prepared"], 4 * 1024 * 1024)
@@ -207,6 +241,8 @@ def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dic
     selected = bound_json(manifest["bindings"], 1024 * 1024)
     if encoded(inventory(selected)) != encoded(manifest["inventory"]) or encoded(prepared["sdk_runtime_inventory"]) != encoded(manifest["inventory"]):
         raise ValueError("ExecutionSdkMembershipChanged")
+    if compact and encoded(manifest["compactor"]["worker"]) != encoded(manifest["inventory"]["variants"]["candidate"]["worker"]):
+        raise ValueError("MatchedCandidateCompactorRequired")
     if type(manifest["sources"]) is not list or not 3 <= len(manifest["sources"]) <= 128:
         raise ValueError("BoundedExecutionSourcesRequired")
     names = set()
@@ -221,6 +257,8 @@ def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dic
     protected = [Path(__file__).resolve().parents[1], Path(manifest["prepared"]["path"]).parent]
     protected.extend(Path(item[runtime]["root"]) for item in manifest["inventory"]["variants"].values() for runtime in ("python", "node"))
     protected.extend(Path(item["worker"]["path"]) for item in manifest["inventory"]["variants"].values())
+    if compact:
+        protected.append(Path(manifest["compactor"]["worker"]["path"]))
     artifact_root = validate_volume(manifest["artifact_volume"], protected=protected)
     execution_environment(manifest["environment"], artifact_root, actual=True)
     pressure = manifest["pressure"]
@@ -236,8 +274,9 @@ def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dic
         raise ValueError("IndependentArtifactAndPressureVolumesRequired")
     if not integer(manifest["store_max_database_bytes"], 4096, 1024**3):
         raise ValueError("BoundedLiveDatabaseRequired")
-    if spec["remaining_growth_bytes"] < 256 * manifest["store_max_database_bytes"] * 3 or manifest["artifact_volume"]["retained_growth_bytes"] < 256 * 42 * manifest["store_max_database_bytes"]:
-        raise ValueError("RegisteredRetainedEvidenceGrowthRequired")
+    # New-profile admission reserves auxiliary evidence as well as full DB copies.
+    # Expectations retain the decoder's maximum, not a guessed typical fixture size.
+    verify_growth(manifest, manifest["schedule_profile"])
     observer = manifest["observer"]
     strict_record(observer, {"interval_ns", "max_gap_ns", "max_records", "max_bytes"}, "ClosedObserverRegistrationRequired")
     if not integer(observer["interval_ns"], 1_000_000, 1_000_000_000) or not integer(observer["max_gap_ns"], observer["interval_ns"], 5_000_000_000) or not integer(observer["max_records"], 1, 100000) or not integer(observer["max_bytes"], 1024, 32 * 1024 * 1024):
@@ -249,7 +288,7 @@ def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dic
     if type(manifest["cases"]) is not list or len(manifest["cases"]) != 256:
         raise ValueError("CompleteExecutionCaseMatrixRequired")
     for index, (case, original) in enumerate(zip(manifest["cases"], prepared["cases"], strict=True)):
-        strict_record(case, {"prepared_config", "output", "store_directory", "pressure_output"}, "ClosedExecutionCaseRequired")
+        strict_record(case, {"prepared_config", "output", "store_directory", "pressure_output"} | ({"compacted_store_directory"} if compact else set()), "ClosedExecutionCaseRequired")
         strict_binding(case["prepared_config"])
         if encoded(case["prepared_config"]) != encoded(original["config"]):
             raise ValueError("ExecutionCaseOrderMismatch")
@@ -257,6 +296,8 @@ def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dic
             expected = parent / (f"case-{index:03d}" if key != "pressure_output" else f"pressure-{index:03d}")
             if type(case[key]) is not str or Path(case[key]) != expected or expected.is_symlink() or (fresh_paths and expected.exists()):
                 raise ValueError("FreshFiniteExecutionPathsRequired")
+        if compact and (type(case["compacted_store_directory"]) is not str or Path(case["compacted_store_directory"]) != volume.root / f"compacted-{index:03d}" or Path(case["compacted_store_directory"]).is_symlink() or (fresh_paths and Path(case["compacted_store_directory"]).exists())):
+            raise ValueError("FreshFiniteCompactedStoreRequired")
     return {**manifest, "authentication_verified": authenticated, "acceptance_eligible": manifest["mode"] == "acceptance" and authenticated}
 
 
@@ -264,11 +305,11 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
     # Protocol children must not require every *other* already-created case path fresh.
     manifest = admit_execution(path, fresh_paths=False)
     candidates = [item for item in manifest["cases"] if encoded(item["prepared_config"]) == encoded(case_binding)]
-    if len(candidates) != 1 or manifest["schema"] != SCHEMA or manifest["schedule_profile"] != SCHEDULE:
+    if len(candidates) != 1 or manifest["schema"] not in (SCHEMA, COMPACT_EXECUTION_SCHEMA) or manifest["schedule_profile"] not in (SCHEDULE, COMPACT_SCHEDULE):
         raise ValueError("RegisteredExecutionCaseRequired")
     config = bound_json(case_binding, 16 * 1024)
     selected = manifest["inventory"]["variants"][config["variant"]]
-    return {**candidates[0], "schedule_profile": SCHEDULE, "execution_registration": binding(path), "observer": manifest["observer"], "pressure": manifest["pressure"], "store_max_database_bytes": manifest["store_max_database_bytes"],
+    return {**candidates[0], "schedule_profile": manifest["schedule_profile"], **({"compactor": manifest["compactor"]} if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else {}), "execution_registration": binding(path), "observer": manifest["observer"], "pressure": manifest["pressure"], "store_max_database_bytes": manifest["store_max_database_bytes"],
             "runtime_bindings": {runtime: manifest["inventory"]["runtimes"][runtime]["resolved"] for runtime in ("python", "node")},
             "sdk_roots": {runtime: selected[runtime]["root"] for runtime in ("python", "node")}}
 
@@ -281,7 +322,8 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
     if output != Path(manifest["artifact_volume"]["root"]) / "controller-receipts" or output.exists() or output.is_symlink() or not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
         raise ValueError("FreshControllerOutputRequired")
     output.mkdir(mode=0o700)
-    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": RULES_SHA256, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
+    _, policy_hash = analysis_policy(manifest["schedule_profile"])
+    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v4" if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": policy_hash, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
                            "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
     primary = None
     try:
@@ -382,7 +424,7 @@ def execution_summary(actor: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("PhaseOverlappingReadMinimumRequired")
     return {"status": actor["status"], "updates": 38, "started_reads": 144, "overlapping_reads": overlapping,
             "nonoverlap_supplemental_reads": supplemental, "snapshots_in_raw": 40,
-            "retained_copy_count": 42, "reducer_rows_available": False}
+            "retained_copy_count": 45 if any(item.get("operation") == "compact-copy-and-resume" for item in actor.get("phase_actions", [])) else 42, "reducer_rows_available": False}
 
 
 def join_resource_terminals(directory: Path, actor: dict[str, Any], owned: dict[str, Any], executable: dict[str, Any]) -> dict[str, Any]:
@@ -459,7 +501,9 @@ def wait_protocol_gate(path: Path) -> dict[str, Any]:
             raise ValueError("ProtocolSpawnObservationDeadline")
         time.sleep(0.005)
     gate: dict[str, Any] = decode(path.read_bytes(), maximum=1024)
-    strict_record(gate, {"pid", "parent_pid", "identity", "monitor_directory", "role"}, "ClosedProtocolSpawnGateRequired")
+    strict_record(gate, {"pid", "parent_pid", "identity", "monitor_directory", "role"} | ({"completion_profile"} if "completion_profile" in gate else set()), "ClosedProtocolSpawnGateRequired")
+    if "completion_profile" in gate and gate["completion_profile"] != COMPACT_SCHEDULE:
+        raise ValueError("RegisteredProtocolCompletionProfileRequired")
     if gate["pid"] != os.getpid() or type(gate["pid"]) is not int or gate["parent_pid"] != os.getppid() or type(gate["parent_pid"]) is not int:
         raise ValueError("ProtocolSpawnObservationMismatch")
     from durable_acceptance_resources import ExecutableObserver, role_allowed
@@ -467,6 +511,27 @@ def wait_protocol_gate(path: Path) -> dict[str, Any]:
     if not role_allowed(gate["role"]) or not gate["role"].startswith("protocol-") or ExecutableObserver().identify(os.getpid(), identity["executable"])["birth_id"] != identity["birth_id"]:
         raise ValueError("ProtocolObservedBirthMismatch")
     return gate
+
+
+def finish_protocol_gate(gate: dict[str, Any]) -> None:
+    """New compact helpers remain alive until the monitor records closing."""
+    from durable_acceptance_resources import publish
+    directory = Path(gate["monitor_directory"])
+    ending: dict[str, Any] = {"pid": os.getpid(), "role": gate["role"]}
+    if gate.get("completion_profile") == COMPACT_SCHEDULE:
+        ending.update(birth_id=gate["identity"]["birth_id"], completion_profile=COMPACT_SCHEDULE)
+    publish(directory / (gate["role"] + ".ending.json"), ending)
+    if gate.get("completion_profile") != COMPACT_SCHEDULE:
+        return
+    deadline = time.monotonic() + 5
+    acknowledgement = directory / (gate["role"] + ".ending-observed.json")
+    while not acknowledgement.exists():
+        if time.monotonic() >= deadline:
+            raise ValueError("ProtocolClosingAcknowledgementDeadline")
+        time.sleep(0.005)
+    acknowledged = decode(acknowledgement.read_bytes(), maximum=1024)
+    if encoded(acknowledged) != encoded({**ending, "closing_recorded": True}):
+        raise ValueError("ProtocolClosingAcknowledgementIdentity")
 
 
 def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any], value: dict[str, Any], capture: Any, witness: dict[str, Any]) -> Any:
@@ -521,7 +586,21 @@ def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any
     primary = None
     handoff = None
     try:
-        handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker.create(domain, **options),
+        if capture.admitted.get("schedule_profile") == COMPACT_SCHEDULE:
+            from durable_acceptance_phases import compact_copy_maintenance
+            def reopen_compacted() -> Any:
+                witness["activation_check"] = capture.activation_check()
+                options["storage"]["directory"] = capture.admitted["execution"]["compacted_store_directory"]
+                options["storage"]["create_directory"] = False
+                return sdk.LocalContextBroker.create(domain, **options)
+            handoff = compact_copy_maintenance(owner, reopen_compacted,
+                source_closed=lambda: capture(owner, "source-closed", 14, None),
+                compact=lambda: capture.compact(options, value, domain),
+                compacted_closed=lambda: capture(None, "compacted-closed", 14, None),
+                after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
+                authority=authority, witness=witness)
+        else:
+            handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker.create(domain, **options),
                                       before=lambda current: capture(current, "maintenance-before", 14, None),
                                       after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
                                       authority=authority, witness=witness)
@@ -618,8 +697,47 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                     raise primary
 
     class ControlledCapture(Capture):
+        def activation_check(self) -> dict[str, Any]:
+            from durable_acceptance_compaction import private_bytes
+            request = {"schema": "cigar.acceptance-compact-control.v1", "registered_case": admitted["registered_case"],
+                "registered_case_binding": admitted["registered_case_binding"], "execution_registration": execution["execution_registration"],
+                "operation": "activation-check"}
+            prefix = Path(admitted["output"]) / "compaction/protocol-activation"
+            body = encoded(request)
+            private_bytes(prefix.with_suffix(".request.json"), body, 65536)
+            with prefix.with_suffix(".stdout").open("xb") as stdout, prefix.with_suffix(".stderr").open("xb") as stderr:
+                terminal = self.run_protocol(body, stdout, stderr, prefix)
+            if terminal.returncode != 0:
+                raise ValueError("OriginalCompactionActivationCheckFailed")
+            return cast(dict[str, Any], decode(prefix.with_suffix(".stdout").read_bytes(), maximum=65536))
+
+        def compact(self, options: dict[str, Any], value: dict[str, Any], domain: str) -> dict[str, Any]:
+            from durable_acceptance_compaction import compact_closed
+            from durable_acceptance_fixture import expected_state
+            deadline = time.monotonic() + execution["compactor"]["timeout_seconds"]
+            def independently(request: dict[str, Any], directory: Path) -> dict[str, Any]:
+                body = encoded({"schema": "cigar.acceptance-compact-verification.v1",
+                    "registered_case": admitted["registered_case"], "registered_case_binding": admitted["registered_case_binding"],
+                    "execution_registration": execution["execution_registration"], "verification_request": request})
+                prefix = directory / "protocol-verification"
+                from durable_acceptance_compaction import private_bytes
+                private_bytes(prefix.with_suffix(".request.json"), body, 65536)
+                with prefix.with_suffix(".stdout").open("xb") as stdout, prefix.with_suffix(".stderr").open("xb") as stderr:
+                    terminal = self.run_protocol(body, stdout, stderr, prefix, deadline=deadline)
+                if terminal.returncode != 0:
+                    raise ValueError("SeparateCompactionVerificationFailed")
+                return cast(dict[str, Any], decode(prefix.with_suffix(".stdout").read_bytes(), maximum=4 * 1024 * 1024))
+            return compact_closed(execution["compactor"], Path(execution["store_directory"]),
+                Path(execution["compacted_store_directory"]), Path(admitted["output"]) / "compaction",
+                expected_state(value, domain, 14), domain,
+                "sqlite-rows.v1" if admitted["config"]["variant"] == "candidate" else "sqlite-checkpoint.v1",
+                execution["store_max_database_bytes"], resources, independently, spawn=original,
+                graph=options.get("graph"), retention=options.get("retention"), deadline=deadline)
+
         serial = 0
-        def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path) -> Any:
+        def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path, *, deadline: float | None = None) -> Any:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise ValueError("SeparateObservationDeadline")
             role = f"protocol-{self.serial}"
             self.serial += 1
             gate = prefix.with_suffix(".spawn-gate.json")
@@ -628,8 +746,14 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
             primary = None
             try:
                 identity = resources.register(role, child, python)
-                publish(gate, {"pid": child.pid, "parent_pid": os.getpid(), "identity": identity, "monitor_directory": str(resources.directory), "role": role})
-                child.communicate(input=body, timeout=120)
+                gate_body: dict[str, Any] = {"pid": child.pid, "parent_pid": os.getpid(), "identity": identity, "monitor_directory": str(resources.directory), "role": role}
+                if admitted["schedule_profile"] == COMPACT_SCHEDULE:
+                    gate_body["completion_profile"] = COMPACT_SCHEDULE
+                publish(gate, gate_body)
+                timeout = 120 if deadline is None else deadline - time.monotonic()
+                if timeout <= 0:
+                    raise ValueError("SeparateObservationDeadline")
+                child.communicate(input=body, timeout=timeout)
                 return subprocess.CompletedProcess(child.args, child.returncode)
             except BaseException as error:
                 primary = error
@@ -713,8 +837,7 @@ if __name__ == "__main__":
         try:
             protocol.main()
         finally:
-            from durable_acceptance_resources import publish
-            publish(Path(gate["monitor_directory"]) / (gate["role"] + ".ending.json"), {"pid": os.getpid(), "role": gate["role"]})
+            finish_protocol_gate(gate)
     elif sys.argv[1:2] == ["--execute-development"] and len(sys.argv) == 4:
         execute_development_cli(Path(sys.argv[2]), Path(sys.argv[3]))
     elif sys.argv[1:2] == ["--prepare-execution"] and len(sys.argv) == 4:
