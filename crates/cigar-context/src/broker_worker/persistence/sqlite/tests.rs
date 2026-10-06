@@ -142,7 +142,7 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
     };
     let (mut broker, mut persistence, _) = start();
     let original = change(&mut broker, "old committed evidence");
-    persistence.commit(&broker, original).unwrap();
+    persistence.commit(&broker, original, 0).unwrap();
     let source = broker.host_source_revision("docs").unwrap();
     let begin = HostCommand::BeginSourceReplace {
         source: "docs".into(),
@@ -223,7 +223,7 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
         .unwrap()
         .unwrap();
     let receipt = broker.host_commit_source_replace(&transaction).unwrap();
-    persistence.commit(&broker, event).unwrap();
+    persistence.commit(&broker, event, 0).unwrap();
     let after: i64 = persistence
         .store
         .as_ref()

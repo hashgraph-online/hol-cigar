@@ -44,7 +44,13 @@ export class LocalContextGraph implements AsyncDisposable {
     });
   }
 
-  private call<T>(command: Record<string, unknown>): Promise<T> { return this.channel.call<T>(command); }
+  private call<T>(command: Record<string, unknown>): Promise<T> {
+    const request = command.request as LocalContextRequest | undefined;
+    if (request?.selection_policy === "ranked" && !this.workerFeatures.includes("selection_policy.ranked.v1")) {
+      return Promise.reject(new LocalContextError("IncompatibleWorker"));
+    }
+    return this.channel.call<T>(command);
+  }
 
   static async create(domain: string, options: LocalContextOptions = {}): Promise<LocalContextGraph> {
     const graph = new LocalContextGraph(options);

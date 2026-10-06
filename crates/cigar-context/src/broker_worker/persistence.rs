@@ -13,6 +13,7 @@ mod sqlite;
 #[derive(Default)]
 pub(super) struct Persistence {
     active: bool,
+    last_mutation_and_index_us: u64,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
     store: Option<sqlite::Store>,
 }
@@ -53,6 +54,7 @@ impl Persistence {
                     broker,
                     Self {
                         active: true,
+                        last_mutation_and_index_us: 0,
                         store: Some(store),
                     },
                     restored,
@@ -74,6 +76,20 @@ impl Persistence {
 
     pub(super) fn active(&self) -> bool {
         self.active
+    }
+
+    pub(super) fn diagnostics(&self) -> serde_json::Value {
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        let last_commit = self
+            .store
+            .as_ref()
+            .map_or(serde_json::Value::Null, sqlite::Store::diagnostics);
+        #[cfg(not(all(feature = "broker-persistence", any(unix, windows))))]
+        let last_commit = serde_json::Value::Null;
+        serde_json::json!({"schema":"cigar.storage-diagnostics.v1",
+            "mode": if self.active {"sqlite-checkpoint.v1"} else {"memory"},
+            "mutation_and_index_us":self.last_mutation_and_index_us,
+            "last_commit":last_commit})
     }
 
     /// Capture the exact CAS inputs before mutation. Rejected commands produce no receipt.
@@ -123,6 +139,7 @@ impl Persistence {
         &mut self,
         broker: &ContextBroker,
         mut event: Event,
+        mutation_and_index_us: u64,
     ) -> Result<(), BrokerError> {
         for source in event.expected.keys() {
             event
@@ -131,8 +148,11 @@ impl Persistence {
         }
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
         if let Some(store) = &mut self.store {
-            return store.commit(broker, &event);
+            store.commit(broker, &event)?;
+            self.last_mutation_and_index_us = mutation_and_index_us;
+            return Ok(());
         }
+        let _ = mutation_and_index_us;
         Err(BrokerError::Unavailable)
     }
 }

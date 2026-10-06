@@ -17,6 +17,23 @@ pub enum ExcerptMode {
     QueryWindows,
 }
 
+/// Independently versioned optional root-selection policy. Legacy remains the default.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SelectionPolicy {
+    /// Existing lexical/semantic/graph utility packing.
+    #[default]
+    Legacy,
+    /// Supplied root order, skipping optional closures that do not fit. No lexical fallback.
+    Ranked,
+}
+
+impl SelectionPolicy {
+    fn is_legacy(&self) -> bool {
+        *self == Self::Legacy
+    }
+}
+
 /// A bounded query against one local graph. Authorization is supplied by the owning application.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -34,6 +51,9 @@ pub struct ContextRequest {
     /// Optional ranked IDs from an application-supplied semantic retriever. Every ID is still
     /// filtered by `allowed`. Rank, not an incompatible model similarity scale, supplies the gain.
     pub semantic_candidates: Vec<String>,
+    /// Opt-in root ordering; omitted serialization preserves legacy request identity.
+    #[serde(skip_serializing_if = "SelectionPolicy::is_legacy")]
+    pub selection_policy: SelectionPolicy,
     /// Application policy revision; changing it invalidates delta reuse.
     pub policy_revision: String,
     /// Maximum candidate roots retained after lexical lookup and graph expansion.
@@ -57,6 +77,7 @@ impl Default for ContextRequest {
             required: BTreeSet::new(),
             allowed: None,
             semantic_candidates: Vec::new(),
+            selection_policy: SelectionPolicy::Legacy,
             policy_revision: "local-owner.v1".to_owned(),
             max_candidates: 256,
             max_blocks: 16,
@@ -277,6 +298,23 @@ impl ContextGraph {
             .as_ref()
             .map_or(self.len(), |ids| self.authorized_documents(ids).count());
         let (weights, mut roots, lexical_matches) = self.scored_roots(request, &terms, total);
+        let ranked = request.selection_policy == SelectionPolicy::Ranked;
+        if ranked {
+            roots = request
+                .semantic_candidates
+                .iter()
+                .filter(|id| allowed(id))
+                .filter_map(|id| {
+                    self.documents.get(id).map(|node| Root {
+                        id: node.document.id.as_str(),
+                        score: 0,
+                        depth: 0,
+                        semantic: true,
+                        declarations: node.declarations.intersection(&terms).count(),
+                    })
+                })
+                .collect();
+        }
         let rank = |a: &Root<'_>, b: &Root<'_>| {
             b.declarations
                 .cmp(&a.declarations)
@@ -290,14 +328,17 @@ impl ContextGraph {
         };
         // Select exactly the same total-order prefix without sorting every matching document.
         // Hash iteration order cannot affect the result: document IDs break every score tie.
-        if roots.len() > seed_limit {
+        if !ranked && roots.len() > seed_limit {
             roots.select_nth_unstable_by(seed_limit, rank);
             roots.truncate(seed_limit);
         }
-        roots.sort_by(rank);
+        if !ranked {
+            roots.sort_by(rank);
+        }
         let mut seen = roots.iter().map(|r| r.id).collect::<BTreeSet<_>>();
         let mut queue = roots
             .iter()
+            .filter(|_| !ranked)
             .map(|r| (r.id, r.score, 0))
             .collect::<VecDeque<_>>();
         // Reserve space for graph leads without evicting stronger lexical matches. The queue
@@ -442,6 +483,10 @@ impl ContextGraph {
                 if closure.is_subset(&selected) {
                     continue;
                 }
+                if ranked {
+                    best = Some((index, 0, *cost, false));
+                    break;
+                }
                 let mut gain = 0_u64;
                 let mut new_declaration = false;
                 for id in closure {
@@ -558,9 +603,19 @@ impl ContextGraph {
             limit_rejected_roots: limit_rejected,
             budget_rejected_roots: budget_rejected,
         };
+        let ranked_identity;
+        let policy_identity = if ranked {
+            ranked_identity = format!(
+                "ranked.v1:{}",
+                crate::digest("cigar.selection-policy.ranked.v1", &request.policy_revision)?
+            );
+            ranked_identity.as_str()
+        } else {
+            request.policy_revision.as_str()
+        };
         let snapshot = ContextSnapshot::seal(
             &self.domain,
-            &request.policy_revision,
+            policy_identity,
             tokenizer.identity(),
             self.revision,
             blocks,

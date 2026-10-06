@@ -27,6 +27,27 @@ class LocalBrokerStorageStatus(TypedDict):
     restored: bool
 
 
+class LocalBrokerCommitDiagnostics(TypedDict):
+    """Logical payload bytes and bounded phase times, not physical write metrics."""
+
+    checkpoint_capture_us: int
+    checkpoint_encode_us: int
+    checkpoint_hash_us: int
+    sqlite_statements_us: int
+    durable_commit_us: int
+    checkpoint_bytes: int
+    receipt_bytes: int
+    total_commit_path_us: int
+    unattributed_us: int
+
+
+class LocalBrokerStorageDiagnostics(TypedDict):
+    schema: Literal["cigar.storage-diagnostics.v1"]
+    mode: Literal["memory", "sqlite-checkpoint.v1"]
+    mutation_and_index_us: int
+    last_commit: LocalBrokerCommitDiagnostics | None
+
+
 class LocalBrokerLimits(TypedDict, total=False):
     max_agents: int
     max_sources: int

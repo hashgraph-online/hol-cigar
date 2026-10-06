@@ -304,6 +304,13 @@ class LocalContextGraph(_WorkerChannel):
             self.close()
             raise
 
+    def _call(self, command: dict[str, Any]) -> Any:
+        request = command.get("request")
+        if isinstance(request, dict) and request.get("selection_policy") == "ranked":
+            if "selection_policy.ranked.v1" not in self.capabilities()["features"]:
+                raise LocalContextError("IncompatibleWorker")
+        return super()._call(command)
+
     def upsert(self, document: LocalDocument) -> bool:
         return cast(bool, self._call({"op": "upsert", "document": document}))
 

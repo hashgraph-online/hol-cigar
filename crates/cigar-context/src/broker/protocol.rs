@@ -297,12 +297,16 @@ pub enum HostCommand {
     },
     /// Gracefully terminate the explicit broker, invalidating all agent clients.
     Close {},
+    /// Read bounded content-free persistence phase diagnostics on the private host port.
+    StorageDiagnostics {},
 }
 
 /// The entire model-facing surface. No grant, source-admission, reviewer or root-operation variant.
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AgentCommand {
+    /// Content-free capability negotiation under current grant authority.
+    Capabilities {},
     /// Compile within the server-selected view. Caller `allowed` only narrows it.
     Compile {
         /// Ordinary context request; caller policy cannot override the host's policy.

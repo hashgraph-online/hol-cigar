@@ -80,6 +80,7 @@ class LocalContextRequest(TypedDict, total=False):
     required: list[str]
     allowed: list[str] | None
     semantic_candidates: list[str]
+    selection_policy: Literal["legacy", "ranked"]
     policy_revision: str
     max_candidates: int
     max_blocks: int

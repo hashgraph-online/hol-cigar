@@ -36,8 +36,8 @@ implemented, locally verified, platform qualified and release qualified.
 | 01 | Diagnose Node RSS growth; correct demonstrated retention problems and qualify bounded operation | Partial implementation: bounded content-free actor resource sampler and diagnostic driver; five-second smoke verified. Root cause and memory qualification pending. |
 | 02 | Separate 72-hour uninterrupted and 24-hour recovery studies; Linux/macOS endurance and explicit Windows/platform coverage | Partial implementation/local verification: independent process-journal reducer, 12 tests passed (96eb7fb2). Producer integration and every real endurance/platform run pending. |
 | 03 | Scoped context lifetime helpers, cancellation/deadline semantics and bounded overload handling in Python and Node | Partial implementation/local verification: paired scoped helpers, cancellation/deadlines and bounded lazy application concurrency; native/hostile-peer tests. Expanded queue/shutdown races and lifecycle qualification pending. |
-| 04 | Opt-in rank-preserving selection and budget diagnostics with independently measured held-out benefit | Pending |
-| 05 | Incremental durable storage, explicit migration and verified backup/restore tooling | Pending |
+| 04 | Opt-in rank-preserving selection and budget diagnostics with independently measured held-out benefit | Development prototype/local verification: negotiated ranked selection in native, restricted broker and local graph/view SDKs; closure/authority/order tests pass. Independent scorer/protocol 0bd1e84d passed 14 tests and lint. Mandatory before freeze: restore unchanged public Rust ContextRequest fields through a separate ranked envelope/internal policy parameter and retain policy during view revalidation. Budget tools and independently authored held-out evaluation pending. |
+| 05 | Incremental durable storage, explicit migration and verified backup/restore tooling | Partial implementation: negotiated host-only phase diagnostics, paired SDK tests and bounded debug phase study; row-store prototype chosen provisionally. Comparative spike, incremental storage, migration/backup/restore and qualification pending. |
 | 06 | Revision-checked source deltas, reconciliation receipts and ingestion/freshness recipes | Pending |
 | 07 | Bounded content-free diagnostics, doctor improvements and optional OpenTelemetry adapter | Partial implementation: fixed-size pending/cleanup, local Busy/pre-cancel admission and validated last-call queue/service/total timing diagnostics. Doctor, optional exporter and overhead qualification pending. |
 | 08 | Modular PROV-O/Turtle and documented JSON interoperability with authorization/redaction tests | Pending |
@@ -153,3 +153,14 @@ goal's status accurate across turns and compactions.
   tests plus typed/lint checks. The original Node executable still matches the
   soak-registered SHA-256 exactly; no runtime upgrade is being confounded with
   the SDK diagnostic candidate.
+- Native storage phase diagnostics compile with/without persistence; paired
+  memory/durable SDK checks passed. Existing native persistence regression tests
+  passed (9 parent tests; one intentionally ignored crash child invoked by its
+  parent). `storage-phases-debug-01` records five updates after two warmups at
+  100/1,000 documents. Full capture/encoding/hash cost grew with retained corpus;
+  mutation remained similar. See the [row-store design rationale](../proposals/context-sdk-0.15.0-storage-design.md);
+  the comparative spike and release storage gates remain pending.
+- Memory harness now verifies its explicit host SDK import and binds complete
+  source closures. Reconfiguration reuses the same host-authorized grant and
+  checks outcomes, avoiding grant churn as a confounder. The original smoke's
+  incomplete host identity remains attached to that prior diagnostic record.

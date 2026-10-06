@@ -134,6 +134,15 @@ impl ContextBroker {
         &self.epoch
     }
 
+    /// Return only protocol feature names, rechecking current grant authority.
+    pub fn client_capabilities(
+        &self,
+        credential: &BrokerCredential,
+    ) -> Result<&'static [&'static str], BrokerError> {
+        self.authorize(credential)?;
+        Ok(&["selection_policy.ranked.v1"])
+    }
+
     /// Define/replace one agent. A successful replacement removes all prior tickets/proposals.
     /// Invalid replacement input leaves the old grant unchanged.
     pub fn host_grant(&mut self, spec: AgentGrantSpec) -> Result<BrokerCredential, BrokerError> {

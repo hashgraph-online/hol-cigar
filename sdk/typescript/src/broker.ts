@@ -15,6 +15,7 @@ import type {
   LocalBrokerContext, LocalBrokerOptions, LocalBrokerProposal, LocalBrokerProposalStatus,
   LocalBrokerSourceProvenance, LocalBrokerSourceReceipt, LocalBrokerSourceRevision, LocalBrokerSourceTransaction, LocalBrokerSubmission,
   LocalBrokerExecutionBinding, LocalBrokerExecutionHandoff, LocalBrokerExecutionReview,
+  LocalBrokerStorageDiagnostics,
 } from "./broker-types.js";
 
 const PROTOCOL = "cigar.context-broker.v1";
@@ -141,6 +142,11 @@ export class LocalContextBroker implements AsyncDisposable {
     if (this.#channel.closed || !this.#hello) throw new LocalBrokerError("Closed");
     return structuredClone(this.#hello);
   }
+  /** Host-only fixed-size phase samples; no evidence, identifiers or credentials. */
+  async storageDiagnostics(): Promise<LocalBrokerStorageDiagnostics> {
+    if (!this.capabilities().capabilities.includes("storage_diagnostics.v1")) throw new LocalBrokerError("IncompatibleWorker");
+    return this.call({op: "storage_diagnostics"});
+  }
   async grant(view: LocalViewSpec, options: Readonly<{
     limits?: LocalBrokerAgentLimits; queue?: LocalBrokerAgentQueueLimits; leaseMs?: number;
   }> = {}): Promise<LocalBrokerConnection> {
@@ -251,6 +257,7 @@ export class LocalContextClient {
   #cleanupFailures = 0;
   #lastCleanupCode: string | null = null;
   #lastCall: LocalBrokerCallDiagnostic | null = null;
+  #capabilities: readonly string[] | undefined;
   constructor(connection: LocalBrokerConnection, options: Readonly<{
     timeoutMs?: number; queueTimeoutMs?: number; maxPending?: number;
   }> = {}) {
@@ -349,7 +356,30 @@ export class LocalContextClient {
     await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})));
   }
 
-  compile(request: LocalContextRequest, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerContext> { return this.call({op: "compile", request}, options); }
+  async capabilities(options: LocalBrokerCallOptions = {}): Promise<readonly string[]> {
+    let value: unknown;
+    try { value = await this.call({op: "capabilities"}, options); }
+    catch (error) {
+      if (error instanceof LocalBrokerError && error.code === "InvalidInput") throw new LocalBrokerError("IncompatibleWorker");
+      throw error;
+    }
+    if (!record(value) || !keys(value, ["schema", "capabilities"]) || value.schema !== "cigar.agent-capabilities.v1" ||
+        !Array.isArray(value.capabilities) || value.capabilities.length > 64 ||
+        value.capabilities.some((item: unknown) => typeof item !== "string" || item.length > 128)) {
+      throw new LocalBrokerError("IncompatibleWorker");
+    }
+    this.#capabilities = [...value.capabilities] as string[];
+    return [...this.#capabilities];
+  }
+  async compile(request: LocalContextRequest, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerContext> {
+    if (request?.selection_policy !== "ranked") return this.call({op: "compile", request}, options);
+    const deadline = performance.now() + (options.timeoutMs ?? this.#timeoutMs);
+    if (!this.#capabilities) await this.capabilities(options);
+    if (!this.#capabilities?.includes("selection_policy.ranked.v1")) throw new LocalBrokerError("IncompatibleWorker");
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) throw new LocalBrokerError("Timeout");
+    return this.call({op: "compile", request}, {...options, timeoutMs: remaining});
+  }
   /** Compile for one application scope. Cleanup does not mask an application error.
    * When the body succeeds, failed cleanup is surfaced to the caller. */
   async withContext<T>(request: LocalContextRequest, body: (context: LocalBrokerContext) => T | Promise<T>,

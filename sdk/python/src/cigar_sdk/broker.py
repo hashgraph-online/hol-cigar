@@ -37,6 +37,7 @@ from cigar_sdk.broker_types import (
     LocalBrokerSourceReceipt,
     LocalBrokerSourceRevision,
     LocalBrokerSourceTransaction,
+    LocalBrokerStorageDiagnostics,
     LocalBrokerStorageOptions,
     LocalBrokerSubmission,
     LocalBrokerTransportLimits,
@@ -273,6 +274,12 @@ class LocalContextBroker(_WorkerChannel):
         if self._closed:
             raise LocalBrokerError("Closed")
         return copy.deepcopy(self._hello)
+
+    def storage_diagnostics(self) -> LocalBrokerStorageDiagnostics:
+        """Host-only fixed-size persistence phases; no content or source identifiers."""
+        if "storage_diagnostics.v1" not in self.capabilities()["capabilities"]:
+            raise LocalBrokerError("IncompatibleWorker")
+        return cast(LocalBrokerStorageDiagnostics, self._call({"op": "storage_diagnostics"}))
 
     def grant(
         self,
@@ -529,6 +536,7 @@ class LocalContextClient:
         self._cleanup_failures = 0
         self._last_cleanup_code: str | None = None
         self._last_call: dict[str, Any] | None = None
+        self._capabilities: list[str] | None = None
 
     def _call(
         self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None
@@ -657,10 +665,43 @@ class LocalContextClient:
     def compile(
         self, request: LocalContextRequest, *, timeout: float | None = None, cancel_event: threading.Event | None = None
     ) -> LocalBrokerContext:
+        if isinstance(request, dict) and request.get("selection_policy") == "ranked":
+            if timeout is not None and (
+                type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+            ):
+                raise LocalBrokerError("InvalidInput")
+            deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+            if self._capabilities is None:
+                self.capabilities(timeout=timeout, cancel_event=cancel_event)
+            if self._capabilities is None or "selection_policy.ranked.v1" not in self._capabilities:
+                raise LocalBrokerError("IncompatibleWorker")
+            try:
+                timeout = _remaining(deadline)
+            except TimeoutError:
+                raise LocalBrokerError("Timeout") from None
         return cast(
             LocalBrokerContext,
             self._call({"op": "compile", "request": request}, timeout=timeout, cancel_event=cancel_event),
         )
+
+    def capabilities(self, *, timeout: float | None = None, cancel_event: threading.Event | None = None) -> list[str]:
+        try:
+            value = self._call({"op": "capabilities"}, timeout=timeout, cancel_event=cancel_event)
+        except LocalBrokerError as error:
+            if error.code == "InvalidInput":
+                raise LocalBrokerError("IncompatibleWorker") from None
+            raise
+        if (
+            not isinstance(value, dict)
+            or set(value) != {"schema", "capabilities"}
+            or value["schema"] != "cigar.agent-capabilities.v1"
+            or not isinstance(value["capabilities"], list)
+            or len(value["capabilities"]) > 64
+            or any(not isinstance(item, str) or len(item) > 128 for item in value["capabilities"])
+        ):
+            raise LocalBrokerError("IncompatibleWorker")
+        self._capabilities = list(value["capabilities"])
+        return list(self._capabilities)
 
     @contextmanager
     def scoped_context(

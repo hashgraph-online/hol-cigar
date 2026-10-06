@@ -216,7 +216,7 @@ impl Runtime {
             "capabilities": ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
                 "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
                 "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
-                "source_batches.v1"],
+                "source_batches.v1", "storage_diagnostics.v1", "agent_capabilities.v1", "selection_policy.ranked.v1"],
             "transport_limits": transport,
             "storage": {"mode": if persistence.active() { "sqlite-checkpoint.v1" } else { "memory" },
                 "restored": restored},
@@ -439,18 +439,21 @@ fn own(
         let result = match pending {
             Err(error) => Err(error),
             Ok(event) => {
+                let mutation_start = Instant::now();
                 let result = match job.work {
-                    Work::Host(request) => {
-                        execute_host(&mut broker, &tokenizer, shared, request.command)
-                    }
+                    Work::Host(request) => match request.command {
+                        HostCommand::StorageDiagnostics {} => Ok(persistence.diagnostics()),
+                        command => execute_host(&mut broker, &tokenizer, shared, command),
+                    },
                     Work::Agent {
                         credential,
                         request,
                     } => execute_agent(&mut broker, &tokenizer, &credential, request),
                 };
+                let mutation_us = micros(mutation_start.elapsed());
                 if result.is_ok()
                     && let Some(event) = event
-                    && persistence.commit(&broker, event).is_err()
+                    && persistence.commit(&broker, event, mutation_us).is_err()
                 {
                     // Mutation outcome is uncertain. Drop this reply and stop all authority;
                     // a dispatched storage failure cannot be reported as a safe-to-retry error.
@@ -496,7 +499,9 @@ fn execute_host(
     command: HostCommand,
 ) -> Result<Value, BrokerError> {
     match command {
-        HostCommand::Init { .. } => Err(BrokerError::InvalidInput),
+        HostCommand::Init { .. } | HostCommand::StorageDiagnostics {} => {
+            Err(BrokerError::InvalidInput)
+        }
         HostCommand::Grant {
             spec,
             queue: limits,
@@ -639,6 +644,8 @@ fn execute_agent(
     request: AgentRequest,
 ) -> Result<Value, BrokerError> {
     match request.command {
+        AgentCommand::Capabilities {} => Ok(json!({"schema":"cigar.agent-capabilities.v1",
+            "capabilities":broker.client_capabilities(credential)?})),
         AgentCommand::Compile { request } => {
             Ok(json!(broker.compile(credential, &request, tokenizer)?))
         }

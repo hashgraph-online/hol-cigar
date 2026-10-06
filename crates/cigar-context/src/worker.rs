@@ -312,7 +312,8 @@ fn handle(session: &mut Option<Session>, command: Command) -> Result<Value, Cont
         "tokenizer": value.tokenizer.identity(), "max_frame_bytes": MAX_FRAME,
         "max_response_bytes": MAX_RESPONSE, "capabilities": [
             "context_graph.v1", "source_replace.v1", "snapshot_integrity.v1",
-            "answer_review.v1", "context_views.v1", "selection_explanation.v1", "document_boundaries.v1"
+            "answer_review.v1", "context_views.v1", "selection_explanation.v1", "document_boundaries.v1",
+            "selection_policy.ranked.v1"
         ]});
         *session = Some(value);
         Ok(reply)

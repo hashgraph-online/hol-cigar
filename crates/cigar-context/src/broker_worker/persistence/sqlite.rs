@@ -11,7 +11,7 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[cfg(unix)]
 mod path;
@@ -34,6 +34,7 @@ pub(super) struct Store {
     sequence: i64,
     head: String,
     checkpoint: Vec<u8>,
+    last_commit: Option<serde_json::Value>,
 }
 
 impl Store {
@@ -83,6 +84,7 @@ impl Store {
             sequence: 0,
             head: ZERO.into(),
             checkpoint: Vec::new(),
+            last_commit: None,
         };
         let broker = if created {
             fresh
@@ -186,21 +188,32 @@ impl Store {
         self.commit_with_hook(broker, event, |_| {})
     }
 
+    pub(super) fn diagnostics(&self) -> serde_json::Value {
+        self.last_commit.clone().unwrap_or(serde_json::Value::Null)
+    }
+
     fn commit_with_hook(
         &mut self,
         broker: &ContextBroker,
         event: &Event,
         mut boundary: impl FnMut(u8),
     ) -> Result<(), BrokerError> {
+        let total_start = Instant::now();
         let body = event_bytes(event)?;
         if event.epoch != broker.epoch() {
             return Err(integrity());
         }
-        broker
-            .host_checkpoint(self.options.max_checkpoint_bytes)?
-            .encode_into(&mut self.checkpoint, self.options.max_checkpoint_bytes)?;
+        let capture_start = Instant::now();
+        let captured = broker.host_checkpoint(self.options.max_checkpoint_bytes)?;
+        let capture_us = super::super::micros(capture_start.elapsed());
+        let encode_start = Instant::now();
+        captured.encode_into(&mut self.checkpoint, self.options.max_checkpoint_bytes)?;
+        drop(captured);
+        let encode_us = super::super::micros(encode_start.elapsed());
         let checkpoint = &self.checkpoint;
+        let hash_start = Instant::now();
         let checkpoint_hash = sha(checkpoint);
+        let hash_us = super::super::micros(hash_start.elapsed());
         let sequence = self
             .sequence
             .checked_add(1)
@@ -209,6 +222,7 @@ impl Store {
         let head = receipt_hash(sequence, &self.head, &checkpoint_hash, &body);
         self.path.verify(&self.options)?;
         boundary(0);
+        let statements_start = Instant::now();
         let transaction = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Exclusive)
@@ -237,11 +251,22 @@ impl Store {
             )
             .map_err(unavailable)?;
         boundary(2);
+        let statements_us = super::super::micros(statements_start.elapsed());
+        let commit_start = Instant::now();
         transaction.commit().map_err(unavailable)?;
+        let commit_us = super::super::micros(commit_start.elapsed());
         boundary(3);
         self.path.verify(&self.options)?;
         self.sequence = sequence;
         self.head = head;
+        let total_us = super::super::micros(total_start.elapsed());
+        let attributed_us = capture_us + encode_us + hash_us + statements_us + commit_us;
+        self.last_commit = Some(serde_json::json!({
+            "checkpoint_capture_us":capture_us, "checkpoint_encode_us":encode_us,
+            "checkpoint_hash_us":hash_us,"sqlite_statements_us":statements_us,
+            "durable_commit_us":commit_us,"checkpoint_bytes":checkpoint.len(),
+            "receipt_bytes":body.len(),"total_commit_path_us":total_us,
+            "unattributed_us":total_us.saturating_sub(attributed_us)}));
         Ok(())
     }
 }

@@ -4,10 +4,12 @@ Use an explicit installed SDK, worker and Node executable. Observations contain
 only process/resource measurements and outcome classes, never grant material.
 No GC, process replacement, heap profiler or response history is retained.
 """
+
 from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 from pathlib import Path
 import platform
 import sys
@@ -17,56 +19,158 @@ from broker_load import Consumer, PROVENANCE, fixture
 from broker_storage import file_hash
 
 
+def source_closure(directory):
+    """Bind explicit SDK/source bytes without including interpreter bytecode caches."""
+    files = {
+        str(path.relative_to(directory)): file_hash(path)
+        for path in sorted(directory.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    }
+    if not files:
+        raise ValueError("empty source closure")
+    return {
+        "directory": str(directory),
+        "files": files,
+        "sha256": hashlib.sha256(
+            json.dumps(files, sort_keys=True).encode()
+        ).hexdigest(),
+    }
+
+
 def run(args):
     if not 1 <= args.duration <= 3600 or not 0.01 <= args.interval <= 10:
         raise ValueError("diagnostic duration/interval outside registered bounds")
     if args.output.exists():
         raise ValueError("use a new study destination")
-    configuration = json.loads(Path(__file__).with_name("broker_load.v1.json").read_text())
+    configuration = json.loads(
+        Path(__file__).with_name("broker_load.v1.json").read_text()
+    )
     corpus = fixture(configuration, 1)
+    if not (args.python_sdk / "cigar_sdk" / "__init__.py").is_file():
+        raise ValueError("python-sdk must be an explicit package import root")
+    sys.path.insert(0, str(args.python_sdk))
+    import cigar_sdk
+
+    if (
+        Path(cigar_sdk.__file__).resolve()
+        != (args.python_sdk / "cigar_sdk" / "__init__.py").resolve()
+    ):
+        raise ValueError("host SDK import is not the explicitly selected SDK")
     from cigar_sdk import LocalContextBroker
+
     args.output.mkdir(parents=True)
-    plan = {"schema": "cigar.node-memory-diagnostic.v1", "qualification": False,
-            "mode": args.mode, "duration_seconds": args.duration, "interval_seconds": args.interval,
-            "node": str(args.node), "node_sha256": file_hash(args.node),
-            "sdk": str(args.node_sdk), "sdk_entry_sha256": file_hash(args.node_sdk / "context-api.js"),
-            "worker": str(args.worker), "worker_sha256": file_hash(args.worker),
-            "python": sys.version, "platform": platform.platform(),
-            "forced_gc": False, "profiler": False, "process_replacement": False}
+    plan = {
+        "schema": "cigar.node-memory-diagnostic.v1",
+        "qualification": False,
+        "mode": args.mode,
+        "duration_seconds": args.duration,
+        "interval_seconds": args.interval,
+        "node": str(args.node),
+        "node_sha256": file_hash(args.node),
+        "sdk": str(args.node_sdk),
+        "sdk_entry_sha256": file_hash(args.node_sdk / "context-api.js"),
+        "worker": str(args.worker),
+        "worker_sha256": file_hash(args.worker),
+        "python": sys.version,
+        "platform": platform.platform(),
+        "python_executable": sys.executable,
+        "python_executable_sha256": file_hash(Path(sys.executable)),
+        "python_host_sdk": source_closure(args.python_sdk / "cigar_sdk"),
+        "node_package": source_closure(args.node_sdk.parent),
+        "harness": {
+            name: file_hash(Path(__file__).with_name(name))
+            for name in (
+                "node_memory.py",
+                "node_resources.mjs",
+                "broker_load_actor.mjs",
+                "broker_load.py",
+                "broker_storage.py",
+            )
+        },
+        "forced_gc": False,
+        "profiler": False,
+        "process_replacement": False,
+    }
     (args.output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     actor = None
     with (args.output / "observations.jsonl").open("x") as observations:
-        with LocalContextBroker("node-memory-diagnostic", worker_path=args.worker) as broker:
+        with LocalContextBroker(
+            "node-memory-diagnostic", worker_path=args.worker
+        ) as broker:
             for source, documents in corpus["documents"].items():
-                broker.replace_source(source, broker.source_revision(source), documents, PROVENANCE)
+                broker.replace_source(
+                    source, broker.source_revision(source), documents, PROVENANCE
+                )
             agent = corpus["agents"][0]
-            initial = {**agent, "connection": broker.grant(agent["view"]).export(), "call_timeout_ms": 30000}
+            initial = {
+                **agent,
+                "connection": broker.grant(agent["view"]).export(),
+                "call_timeout_ms": 30000,
+            }
             try:
-                actor = Consumer("node", args.node, args.node_sdk, args.python_sdk, initial)
+                actor = Consumer(
+                    "node", args.node, args.node_sdk, args.python_sdk, initial
+                )
                 start = time.monotonic()
                 sequence = 0
                 while True:
                     elapsed = time.monotonic() - start
                     resource = actor.request({"op": "resources"})
-                    observations.write(json.dumps({"sequence": sequence, "elapsed_seconds": elapsed, **resource}) + "\n")
+                    observations.write(
+                        json.dumps(
+                            {
+                                "sequence": sequence,
+                                "elapsed_seconds": elapsed,
+                                **resource,
+                            }
+                        )
+                        + "\n"
+                    )
                     observations.flush()
                     if elapsed >= args.duration:
                         break
                     if args.mode == "cycle":
                         result = actor.request({"op": "cycle"})
-                        if result["compile"]["status"] != "ok" or result["forget"]["status"] != "ok":
-                            raise RuntimeError("unexpected compile/release diagnostic outcome")
+                        if (
+                            result["compile"]["status"] != "ok"
+                            or result["forget"]["status"] != "ok"
+                        ):
+                            raise RuntimeError(
+                                "unexpected compile/release diagnostic outcome"
+                            )
                     elif args.mode == "reconnect":
-                        actor.request({"op": "configure", **agent,
-                                       "connection": broker.grant(agent["view"]).export()})
+                        configured = actor.request(
+                            {
+                                "op": "configure",
+                                **agent,
+                                "connection": initial["connection"],
+                            }
+                        )
+                        if configured.get("status") != "ok":
+                            raise RuntimeError("client reconfiguration failed")
+                        result = actor.request({"op": "cycle"})
+                        if (
+                            result["compile"]["status"] != "ok"
+                            or result["forget"]["status"] != "ok"
+                        ):
+                            raise RuntimeError("unexpected reconfigured-client outcome")
                     sequence += 1
                     time.sleep(args.interval)
             finally:
                 if actor is not None:
                     actor.close()
-    (args.output / "result.json").write_text(json.dumps({"completed": True,
-        "samples": sequence + 1, "qualification": False,
-        "observations_sha256": file_hash(args.output / "observations.jsonl")}, indent=2) + "\n")
+    (args.output / "result.json").write_text(
+        json.dumps(
+            {
+                "completed": True,
+                "samples": sequence + 1,
+                "qualification": False,
+                "observations_sha256": file_hash(args.output / "observations.jsonl"),
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
 
 def main():
