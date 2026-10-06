@@ -339,3 +339,82 @@ Larger matched numerical cohorts, actual physical pressure/write accounting,
 power loss, finite freshness and authenticated clocks, all-platform endurance
 72h/24h, held-out benefit, human trials and final 0.15 artifacts remain mandatory.
 All ten packages stay active; release and performance qualification remain false.
+
+
+## Committed application-BLOB trace
+
+The separate opt-in trace uses the exact signed 0.14 worker and installed SDK
+315617/current worker without changing their bytes. Run with fresh private output:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python benchmarks/durable_logical_trace.py --bindings /absolute/bindings.json --output /absolute/new-trace
+```
+
+Bindings select Python/Node SDK roots, interpreters and the exact worker binaries.
+The no-bytecode environment prevents new cache writes; it does not authenticate
+existing caches. The original edge-free and selectable graph producers remain
+unchanged. This trace stops on any actor failure or unverified cleanup.
+
+The metric is a **committed application-BLOB ledger**, not a syscall trace or all
+SQL parameters. Pinned signed `a616` SQLite code writes the actual checkpoint
+BLOB plus the newest event BLOB. Pinned current `40df` row code writes the actual
+relation and event BLOBs, every affected source metadata BLOB (even unchanged),
+and inserted/changed document bodies selected by the native digest/length rule.
+Deletes contribute zero payload bytes. Copies retain BLOB lengths/hashes and
+source interpretation pins; schema and source pins do not authenticate workers.
+Public accounting reloads registered copies against retained expectation bytes
+and complete identities; fabricated, mutated, stale or substituted records are
+refused. Any failed/unknown outcome or continuity error makes the ledger terminal.
+
+Four fresh signed/current Python/Node cases now verify 16 primary ACKs, 20 explicit
+setup mutations, four constructor initializations and four Resume events. The
+28 separately processed copies have sequences 1/6/7/8/9/10/11, anchors
+0/3/4/5/6/7/8 and journal limit 3. Twenty ledger entries cover consecutive
+6→7→8→9→10→11; setup gap 1→6 is excluded, and Resume is nonprimary.
+Metadata-only provenance changes, edit/insert, deletion with retained dangling
+requires/supports/contradicts ownership, and true no-op are observed. Both workers
+retain source version 7 on no-op; their event operations differ (`replace_source`
+versus `patch_source`). All ten candidate entries, including Resume, match actual
+native `last_commit.application_bytes`. Primary totals are 5,784 versus 4,550
+bytes in each runtime for this tiny fixture; this establishes no 80% acceptance
+benefit, latency, RSS, physical pressure or endurance result.
+
+Fresh recovery verifies exact Unicode/CRLF context and full-document citation
+digests, equal source version with fresh epoch, withdrawn dependency refusal,
+and retired CAS/grant/ticket refusals. The native broker worker closes before the final copy; host actor termination
+and guardian cleanup are verified afterward. Quiescence is harness-controlled after ACK/read/proof drains; stable hashes
+do not prove arbitrary live-copy safety. The decoder opens only copied databases.
+Helper wall time is observed separately; total cache/load contention overhead is
+unqualified. Trusted helper output size is checked after completion, not capped
+during every write. Physical writes, failed transactions, maintenance and setup
+bytes are excluded rather than inferred.
+
+Thirty distinct targeted methods passed: ledger 19, trace 10 and Node grant wiring
+1. Four affected Python methods were rerun after correcting no-op expectations;
+they are not four additional distinct methods. Trace source-checks01 retains its typing failure
+with ten passing methods; source02 passes scoped static checks after a type-only
+cast. Native01 remains failed from the wrong signed no-op version assumption;
+its separate closed observation proves seq10 without reconstructing an ACK.
+Native02 remains failed from the Node fixture's incorrectly nested grant limits,
+with 20 retained copies and ten Python ledger entries. Source03 qualifies the four
+corrected methods; source04 exercises the actual Node grant function against a
+strict synthetic contract and checks syntax. No predecessor successes are pooled
+into native03. Root's text-only citation-digest checker failure is retained; its
+successor uses the native prefixed full-document digest.
+
+Native03 execution SHA256
+`9f53f4a8f344384f8f8f2c3618fd15cd1e1b6dc336ee9ec5add56b2d0fb4a7eb`
+and independent replay
+`6a4248aa97b4243e12bd3f23121aae75fe9f47305c13ed0820028703d6baf631`
+verify all 28 full states and 20 actual ledgers. Post-audit
+`b158dfbdb8838c14f8e460d0496f2edf8d0f8c316f9e21204a60f01dafdb7bb3`
+checks all 2,226 inputs plus 483 installed files and original terminal session.
+Unexecuted predecessor plans, evidence-binding omissions and corrected root
+oracles/checkers remain retained. Darwin ARM64 development 0.14 metadata is the
+scope; final 0.15 artifacts and all ten release packages remain unqualified.
+
+Next required implementation is scalable matched acceptance production with
+5k/10k workloads, eight fresh paired cohorts per cell and compact per-ACK state
+and byte evidence. Actual pressure, numerical read/restore/RSS benefits, physical
+and platform qualification, 72h/24h endurance, held-out and human trials remain
+mandatory. No further toy trace qualifies those gates.
