@@ -54,7 +54,9 @@ def write(path: Path, value: Any) -> None:
         stream.write("\n")
 
 
-def summarize(path: Path, mode: str) -> dict[str, Any]:
+def summarize(
+    path: Path, mode: str, active_seconds: float | None = None
+) -> dict[str, Any]:
     """Descriptive windows and natural extrema; samples are not independent units."""
     if path.stat().st_size > 64 * 1024 * 1024:
         raise ValueError("bounded diagnostic observations required")
@@ -63,7 +65,17 @@ def summarize(path: Path, mode: str) -> dict[str, Any]:
         row = json.loads(line)
         if row.get("status") != "ok" or type(row.get("resources")) is not dict:
             raise ValueError("failed resource observation")
-        samples.append({"elapsed_seconds": row["elapsed_seconds"], **row["resources"]})
+        samples.append(
+            {
+                "elapsed_seconds": row["elapsed_seconds"],
+                **{
+                    key: row[key]
+                    for key in ("phase", "completed_cycles", "last_cycle")
+                    if key in row
+                },
+                **row["resources"],
+            }
+        )
     if len(samples) < 4 or any(
         sample.get("schema") != "cigar.node-resources.v1" for sample in samples
     ):
@@ -89,6 +101,54 @@ def summarize(path: Path, mode: str) -> dict[str, Any]:
                 raise ValueError("GC observer pressure or closure")
         if any(b["entries"] < a["entries"] for a, b in zip(gc_values, gc_values[1:])):
             raise ValueError("GC counter regression")
+    phases: dict[str, list[dict[str, Any]]] = {}
+    if any("completed_cycles" in sample for sample in samples):
+        for index, sample in enumerate(samples):
+            if not all(
+                key in sample for key in ("completed_cycles", "phase", "last_cycle")
+            ):
+                raise ValueError("partial traffic boundary observations")
+            count = sample["completed_cycles"]
+            phase = sample["phase"]
+            if (
+                type(count) is not int
+                or not 0 <= count <= 2**53 - 1
+                or phase not in ("active", "cooldown", "idle")
+            ):
+                raise ValueError("invalid traffic observations")
+            if mode == "idle" and (count != 0 or phase != "idle"):
+                raise ValueError("idle traffic detected")
+            last = sample["last_cycle"]
+            if count == 0:
+                if last is not None:
+                    raise ValueError("cycle timing without completed cycle")
+            elif (
+                type(last) is not dict
+                or set(last) != {"started_seconds", "completed_seconds"}
+                or not 0
+                <= last["started_seconds"]
+                <= last["completed_seconds"]
+                <= sample["elapsed_seconds"]
+            ):
+                raise ValueError("invalid completed cycle interval")
+            if active_seconds is not None and mode != "idle":
+                if phase != (
+                    "active"
+                    if sample["elapsed_seconds"] < active_seconds
+                    else "cooldown"
+                ):
+                    raise ValueError("phase disagrees with registered boundary")
+                if last is not None and last["started_seconds"] >= active_seconds:
+                    raise ValueError("cycle dispatched after registered boundary")
+            if index:
+                previous = samples[index - 1]
+                if not 0 <= count - previous["completed_cycles"] <= 1:
+                    raise ValueError("cycle counter regression or jump")
+                if previous["phase"] == "cooldown" and (
+                    phase != "cooldown" or count != previous["completed_cycles"]
+                ):
+                    raise ValueError("new cycle after cooldown")
+            phases.setdefault(phase, []).append(sample)
     quarter = max(1, len(samples) // 4)
     import statistics
 
@@ -107,8 +167,22 @@ def summarize(path: Path, mode: str) -> dict[str, Any]:
         "samples": len(samples),
         "elapsed_seconds": elapsed[-1],
         "pid": next(iter(pids)),
-        "successful_cycles": 0 if mode == "idle" else len(samples) - 1,
+        "successful_cycles": samples[-1].get(
+            "completed_cycles", 0 if mode == "idle" else len(samples) - 1
+        ),
         "metrics": metrics,
+        "phases": {
+            name: {
+                "samples": len(rows),
+                "first_elapsed_seconds": rows[0]["elapsed_seconds"],
+                "last_elapsed_seconds": rows[-1]["elapsed_seconds"],
+                "first_cycles": rows[0]["completed_cycles"],
+                "last_cycles": rows[-1]["completed_cycles"],
+                "final_memory_bytes": rows[-1]["memory_bytes"],
+                "final_natural_gc": rows[-1].get("natural_gc"),
+            }
+            for name, rows in phases.items()
+        },
         "resource_names": sorted(
             {name for sample in samples for name in sample["active_resources"]}
         ),
@@ -136,6 +210,14 @@ def run(args: argparse.Namespace) -> None:
         or not 0 <= args.seed <= 2**32 - 1
     ):
         raise ValueError("bounded diagnostic registration required")
+    if args.active_seconds is not None and not 0 < args.active_seconds < args.duration:
+        raise ValueError("active boundary must be inside registered duration")
+    if (
+        not args.modes
+        or len(set(args.modes)) != len(args.modes)
+        or any(mode not in MODES for mode in args.modes)
+    ):
+        raise ValueError("explicit unique supported modes required")
     for path in (
         args.node,
         args.worker,
@@ -172,7 +254,7 @@ def run(args: argparse.Namespace) -> None:
         # Native assets are excluded here because every call uses the same explicit worker.
         shutil.copy2(selected.parent / "package.json", package / "package.json")
         node_sdks[variant] = package / "dist"
-    order = [(variant, mode) for variant in node_sdks for mode in MODES]
+    order = [(variant, mode) for variant in node_sdks for mode in args.modes]
     random.Random(args.seed).shuffle(order)
     plan = {
         "schema": "cigar.node-memory-comparison.v1",
@@ -181,6 +263,8 @@ def run(args: argparse.Namespace) -> None:
         "duration_seconds": args.duration,
         "interval_seconds": args.interval,
         "natural_gc_observer": args.natural_gc,
+        "active_seconds": args.active_seconds,
+        "modes": args.modes,
         "seed": args.seed,
         "order": order,
         "node": {"path": str(args.node), "sha256": digest(args.node)},
@@ -225,6 +309,8 @@ def run(args: argparse.Namespace) -> None:
             "--interval",
             str(args.interval),
         ]
+        if args.active_seconds is not None:
+            command.extend(["--active-seconds", str(args.active_seconds)])
         if args.natural_gc:
             command.append("--natural-gc")
         with (
@@ -247,7 +333,9 @@ def run(args: argparse.Namespace) -> None:
             "mutation_retry": False,
         }
         if status == "ok":
-            observation["summary"] = summarize(study / "observations.jsonl", mode)
+            observation["summary"] = summarize(
+                study / "observations.jsonl", mode, args.active_seconds
+            )
             observation["observations_sha256"] = digest(study / "observations.jsonl")
         observations.append(observation)
         write(args.output / f"{ordinal}-receipt.json", observation)
@@ -293,6 +381,8 @@ def main() -> None:
     parser.add_argument("--duration", type=float, default=120)
     parser.add_argument("--interval", type=float, default=0.01)
     parser.add_argument("--seed", type=int, default=1501)
+    parser.add_argument("--active-seconds", type=float)
+    parser.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     parser.add_argument("--natural-gc", action="store_true")
     run(parser.parse_args())
 

@@ -65,6 +65,43 @@ class NodeComparisonTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.project(rows)
 
+    def test_cooldown_counts_actual_traffic_and_refuses_resume(self):
+        rows = [sample(index) for index in range(4)]
+        for index, row in enumerate(rows):
+            row.update(
+                phase="active" if index < 2 else "cooldown",
+                completed_cycles=min(index, 2),
+                last_cycle=None
+                if index == 0
+                else {"started_seconds": 0.01, "completed_seconds": 0.02},
+            )
+        result = self.project(rows)
+        self.assertEqual(result["successful_cycles"], 2)
+        self.assertEqual(result["phases"]["cooldown"]["first_cycles"], 2)
+        rows[-1]["completed_cycles"] = 3
+        with self.assertRaises(ValueError):
+            self.project(rows)
+        rows[-1]["completed_cycles"] = 2
+        rows[-1]["phase"] = "active"
+        with self.assertRaises(ValueError):
+            self.project(rows)
+
+    def test_partial_and_impossible_traffic_intervals_refused(self):
+        rows = [sample(index) for index in range(4)]
+        rows[-1]["completed_cycles"] = 2
+        with self.assertRaises(ValueError):
+            self.project(rows)
+        for index, row in enumerate(rows):
+            row.update(
+                phase="active",
+                completed_cycles=index,
+                last_cycle=None
+                if index == 0
+                else {"started_seconds": 0.01, "completed_seconds": 100},
+            )
+        with self.assertRaises(ValueError):
+            self.project(rows)
+
     def test_idle_never_claims_cycles(self):
         self.assertEqual(
             self.project([sample(index) for index in range(4)], "idle")[

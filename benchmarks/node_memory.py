@@ -40,6 +40,8 @@ def source_closure(directory):
 def run(args):
     if not 1 <= args.duration <= 3600 or not 0.01 <= args.interval <= 10:
         raise ValueError("diagnostic duration/interval outside registered bounds")
+    if args.active_seconds is not None and not 0 < args.active_seconds < args.duration:
+        raise ValueError("active boundary must be inside the registered diagnostic")
     if args.output.exists():
         raise ValueError("use a new study destination")
     configuration = json.loads(
@@ -65,6 +67,8 @@ def run(args):
         "mode": args.mode,
         "duration_seconds": args.duration,
         "interval_seconds": args.interval,
+        "active_seconds": args.active_seconds,
+        "cooldown_stops_new_cycles_not_sampling": args.active_seconds is not None,
         "node": str(args.node),
         "node_sha256": file_hash(args.node),
         "sdk": str(args.node_sdk),
@@ -115,6 +119,8 @@ def run(args):
                 )
                 start = time.monotonic()
                 sequence = 0
+                completed_cycles = 0
+                last_cycle = None
                 while True:
                     elapsed = time.monotonic() - start
                     resource = actor.request(
@@ -125,6 +131,16 @@ def run(args):
                             {
                                 "sequence": sequence,
                                 "elapsed_seconds": elapsed,
+                                "phase": "idle"
+                                if args.mode == "idle"
+                                else (
+                                    "cooldown"
+                                    if args.active_seconds is not None
+                                    and elapsed >= args.active_seconds
+                                    else "active"
+                                ),
+                                "completed_cycles": completed_cycles,
+                                "last_cycle": last_cycle,
                                 **resource,
                             }
                         )
@@ -133,7 +149,11 @@ def run(args):
                     observations.flush()
                     if elapsed >= args.duration:
                         break
-                    if args.mode == "cycle":
+                    call_start = time.monotonic() - start
+                    admit_cycle = (
+                        args.active_seconds is None or call_start < args.active_seconds
+                    )
+                    if admit_cycle and args.mode == "cycle":
                         result = actor.request({"op": "cycle"})
                         if (
                             result["compile"]["status"] != "ok"
@@ -142,7 +162,7 @@ def run(args):
                             raise RuntimeError(
                                 "unexpected compile/release diagnostic outcome"
                             )
-                    elif args.mode == "reconnect":
+                    elif admit_cycle and args.mode == "reconnect":
                         configured = actor.request(
                             {
                                 "op": "configure",
@@ -158,6 +178,12 @@ def run(args):
                             or result["forget"]["status"] != "ok"
                         ):
                             raise RuntimeError("unexpected reconfigured-client outcome")
+                    if admit_cycle and args.mode != "idle":
+                        completed_cycles += 1
+                        last_cycle = {
+                            "started_seconds": call_start,
+                            "completed_seconds": time.monotonic() - start,
+                        }
                     sequence += 1
                     time.sleep(args.interval)
             finally:
@@ -168,6 +194,8 @@ def run(args):
             {
                 "completed": True,
                 "samples": sequence + 1,
+                "completed_cycles": completed_cycles,
+                "last_cycle": last_cycle,
                 "qualification": False,
                 "observations_sha256": file_hash(args.output / "observations.jsonl"),
             },
@@ -187,6 +215,7 @@ def main():
     parser.add_argument("--mode", choices=("idle", "cycle", "reconnect"), required=True)
     parser.add_argument("--duration", type=float, default=60)
     parser.add_argument("--interval", type=float, default=1)
+    parser.add_argument("--active-seconds", type=float)
     parser.add_argument("--natural-gc", action="store_true")
     args = parser.parse_args()
     for value in (args.node, args.node_sdk, args.python_sdk, args.worker, args.output):
