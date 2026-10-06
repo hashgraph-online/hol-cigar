@@ -154,6 +154,97 @@ fn request() -> ContextRequest {
 }
 
 #[test]
+fn external_ranks_require_complete_atomic_readable_source_revisions() {
+    let mut broker = broker();
+    ingest(&mut broker, "docs", "root", "original authorized evidence");
+    let credential = broker
+        .host_grant(spec("retriever", &["docs", "empty-source"], &[]))
+        .unwrap();
+    let request = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            query: "evidence".into(),
+            semantic_candidates: vec!["root".into()],
+            ..ContextRequest::default()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let expected = BTreeMap::from([
+        (
+            "docs".into(),
+            broker.source_revision(&credential, "docs").unwrap(),
+        ),
+        (
+            "empty-source".into(),
+            broker.source_revision(&credential, "empty-source").unwrap(),
+        ),
+    ]);
+    let ticket = broker
+        .compile_ranked_checked(&credential, &request, &expected, &Utf8ByteCounter)
+        .unwrap();
+    broker
+        .revalidate(&credential, &ticket.ticket, &Utf8ByteCounter)
+        .unwrap();
+    for name in ["PRIVATE_SOURCE", "unknown"] {
+        let mut wrong = expected.clone();
+        wrong.insert(name.into(), expected["docs"].clone());
+        assert_eq!(
+            broker
+                .compile_ranked_checked(&credential, &request, &wrong, &Utf8ByteCounter)
+                .err().unwrap(),
+            BrokerError::AccessDenied
+        );
+    }
+    let mut incomplete = expected.clone();
+    incomplete.remove("empty-source");
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &request, &incomplete, &Utf8ByteCounter)
+            .err().unwrap(),
+        BrokerError::AccessDenied
+    );
+    let before = broker.host_pressure();
+    ingest(&mut broker, "docs", "root", "new authorized evidence");
+    let after = broker.host_pressure();
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &request, &expected, &Utf8ByteCounter)
+            .err().unwrap(),
+        BrokerError::Conflict
+    );
+    assert_eq!(broker.host_pressure(), after);
+    assert_eq!(before["tickets"], after["tickets"]);
+    let mut fresh = expected.clone();
+    fresh.insert(
+        "docs".into(),
+        broker.source_revision(&credential, "docs").unwrap(),
+    );
+    let mut wrong_epoch = fresh.clone();
+    wrong_epoch.get_mut("docs").unwrap().epoch = "0".repeat(64);
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &request, &wrong_epoch, &Utf8ByteCounter)
+            .err().unwrap(),
+        BrokerError::Conflict
+    );
+    let current = broker
+        .compile_ranked_checked(&credential, &request, &fresh, &Utf8ByteCounter)
+        .unwrap();
+    broker
+        .revalidate(&credential, &current.ticket, &Utf8ByteCounter)
+        .unwrap();
+    let legacy = crate::ContextSelectionRequest {
+        request: request.request.clone(),
+        selection_policy: crate::SelectionPolicy::Legacy,
+    };
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &legacy, &fresh, &Utf8ByteCounter)
+            .err().unwrap(),
+        BrokerError::InvalidInput
+    );
+}
+
+#[test]
 fn ranked_dispositions_preserve_coalesced_citations_and_suppress_private_candidates() {
     let mut broker = broker();
     ingest(&mut broker, "docs", "first", "exact original evidence");

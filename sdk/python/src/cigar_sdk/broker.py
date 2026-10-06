@@ -896,6 +896,43 @@ class LocalContextClient:
             ),
         )
 
+    def compile_ranked_checked(
+        self,
+        request: LocalContextRequest,
+        expected: dict[str, LocalBrokerSourceRevision],
+        *,
+        timeout: float | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> LocalBrokerContext:
+        """Atomically bind supplied ranks to the complete readable source revision set."""
+        if (
+            not isinstance(request, dict)
+            or request.get("selection_policy") != "ranked"
+            or not isinstance(expected, dict)
+        ):
+            raise LocalBrokerError("InvalidInput", dispatched=False)
+        if timeout is not None and (
+            type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+        ):
+            raise LocalBrokerError("InvalidInput", dispatched=False)
+        deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
+        if self._capabilities is None:
+            self.capabilities(timeout=timeout, cancel_event=cancel_event)
+        if self._capabilities is None or "compile_ranked_checked.v1" not in self._capabilities:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+        try:
+            remaining = _remaining(deadline)
+        except TimeoutError:
+            raise LocalBrokerError("Timeout", dispatched=False) from None
+        return cast(
+            LocalBrokerContext,
+            self._call(
+                {"op": "compile_ranked_checked", "request": request, "expected": expected},
+                timeout=remaining,
+                cancel_event=cancel_event,
+            ),
+        )
+
     def preflight_budget(
         self,
         request: LocalContextRequest,

@@ -460,6 +460,18 @@ export class LocalContextClient {
     if (remaining <= 0) throw new LocalBrokerError("Timeout",false);
     return this.call({op:"preflight_budget",request,budget},{...options,timeoutMs:remaining});
   }
+  async compileRankedChecked(request:LocalContextRequest,expected:Readonly<Record<string,LocalBrokerSourceRevision>>,
+    options:LocalBrokerCallOptions={}):Promise<LocalBrokerContext> {
+    if (!record(request)||request.selection_policy!=="ranked"||!record(expected)) throw new LocalBrokerError("InvalidInput",false);
+    const timeout=options.timeoutMs ?? this.#timeoutMs;
+    if (typeof timeout!=="number"||!Number.isFinite(timeout)||timeout<=0||timeout>300_000) throw new LocalBrokerError("InvalidInput",false);
+    const deadline=performance.now()+timeout;
+    if (!this.#capabilities) await this.capabilities(options);
+    if (!this.#capabilities?.includes("compile_ranked_checked.v1")) throw new LocalBrokerError("IncompatibleWorker",false);
+    const remaining=deadline-performance.now();
+    if (remaining<=0) throw new LocalBrokerError("Timeout",false);
+    return this.call({op:"compile_ranked_checked",request,expected},{...options,timeoutMs:remaining});
+  }
   async capabilities(options: LocalBrokerCallOptions = {}): Promise<readonly string[]> {
     let value: unknown;
     try { value = await this.call({op: "capabilities"}, options); }

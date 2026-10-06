@@ -291,6 +291,7 @@ impl Runtime {
             "pressure_diagnostics.v1",
             "budget_preflight.v1",
             "ranked_explanation.v1",
+            "compile_ranked_checked.v1",
         ]
         .into_iter()
         .chain(
@@ -783,6 +784,9 @@ fn execute_agent(
         }
         AgentCommand::CompileSelection { request } => Ok(json!(
             broker.compile_selection(credential, &request, tokenizer)?
+        )),
+        AgentCommand::CompileRankedChecked { request, expected } => Ok(json!(
+            broker.compile_ranked_checked(credential, &request, &expected, tokenizer)?
         )),
         AgentCommand::PreflightBudget { request, budget } => Ok(json!(
             broker.preflight_budget(credential, &request, budget, tokenizer)?

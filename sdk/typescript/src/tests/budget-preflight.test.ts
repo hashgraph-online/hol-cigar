@@ -16,6 +16,8 @@ test("exact scoped preflight observes mandatory closure without a ticket/admissi
   const budget = {model_allowance:4096,answer_reserve:100,tool_reserve:50};
   if (!broker.capabilities().capabilities.includes("budget_preflight.v1")) {
     await assert.rejects(client.preflightBudget(request,budget),(error:unknown)=>error instanceof LocalBrokerError && error.code === "Transport" && error.dispatched === null);
+    await assert.rejects(client.compileRankedChecked(request,{docs:await broker.sourceRevision("docs")}),
+      (error:unknown)=>error instanceof LocalBrokerError && error.code === "Transport" && error.dispatched === null);
     return;
   }
   const revision = await broker.sourceRevision("docs"); const before = (await broker.pressureDiagnostics()).retained;

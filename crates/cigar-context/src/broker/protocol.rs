@@ -388,6 +388,13 @@ pub enum AgentCommand {
         /// Legacy query fields plus the chosen selection policy.
         request: crate::ContextSelectionRequest,
     },
+    /// Atomic readable-scope revision check and ranked ticket admission.
+    CompileRankedChecked {
+        /// Exact ranked request; legacy policy is rejected explicitly.
+        request: crate::ContextSelectionRequest,
+        /// Complete authorized readable source set and exact revision/epoch.
+        expected: BTreeMap<String, SourceRevision>,
+    },
     /// Read an exact mandatory token minimum without retaining a context/ticket.
     PreflightBudget {
         /// Exact scoped request; optional roots are not admitted by preflight.

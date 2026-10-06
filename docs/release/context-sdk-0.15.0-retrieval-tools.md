@@ -84,11 +84,55 @@ Revoked socket authentication closes before dispatch (SDK `Transport`, dispatche
 false); direct native authority checks return `AccessDenied`. Failed observation
 never triggers a compile or mutation retry. Ordinary legacy tickets fail explicitly.
 
+## External vector/hybrid rank contract
+
+Python restricted clients expose `compile_ranked_checked(request, expected)` and
+Node `compileRankedChecked(request, expected)`, negotiated with
+`compile_ranked_checked.v1`. The request must explicitly choose `ranked`.
+`expected` maps EVERY source in the grant's readable scope to its exact native
+`{epoch, version}` revision, including never-admitted/tombstone sources. Versions
+are canonical decimal strings, never JavaScript numbers. Do not silently substitute
+ordinary ranked compile if this capability is missing.
+
+The native broker validates current grant, provenance, expiry and lineage, then
+checks the complete source set and revisions and performs selection/ticket capture
+within one exclusive scheduler execution. Missing, extra, unknown and private source
+key sets share `AccessDenied`; mismatched versions/epochs return `Conflict`. No ticket
+is created on these failures. Legacy requests fail explicitly. A matching set does
+not reserve quota or promise success: ordinary budgets, dependencies and retention
+limits still apply. Successful tickets retain the exact checked revisions and become
+stale after authorized source changes. Recovery epochs invalidate old rank manifests.
+
+Build a retriever manifest from the host's exact authorized source bytes, document
+IDs/digests, grant scope/policy identity, tokenizer/index/ranker configuration and
+acknowledged native source revisions. Source mutation acknowledgements expose
+`receipt.revision`; a retained host reconciliation proof exposes the historical
+`admitted_revision`. Keep those identities with the corresponding admitted bytes.
+A later `source_revision` query alone cannot prove that an older index describes
+those bytes. Unknown mutation outcome stays unknown; do not infer success or retry
+from a matching revision. This API checks revision freshness, not whether an
+application has truthfully associated its index bytes and revisions.
+
+Filter authorized sources BEFORE corpus statistics, embeddings or hybrid scoring.
+A provider receives only application-authorized input; CIGAR creates no embedding
+service calls, credentials, vector database, cloud resources or external grants.
+External service scores are application ranking signals, never authority or semantic
+truth. Supply a stable unique ordered list of native-compatible IDs; ties belong to
+the external retriever's frozen deterministic contract. Unknown/denied IDs are
+suppressed without disclosing which condition applied. Native mandatory closure,
+counterevidence, original citations and exact rendered budgeting remain authoritative.
+Record the external manifest with evaluation evidence, without sending private IDs
+or text to telemetry.
+
+On `Conflict`, refresh the application index/manifest from known current admitted
+bytes and rerank as a NEW explicit application operation. The SDK does not retry.
+A transport timeout/cancellation can leave ticket creation uncertain even though
+this call does not mutate source evidence; do not classify it as a proven conflict.
+
 ## Remaining mandatory retrieval work
 
-A source-revision-bound external vector/hybrid rank contract and standalone local/
-view SDK observation methods remain pending. Independent final labels must stay
-separate from selector tuning. The preregistered four-method/three-budget,
-three-domain clustered evaluation in
+Standalone local/view SDK observation methods remain pending. Independent final
+labels must stay separate from selector tuning. The preregistered four-method/
+three-budget, three-domain clustered evaluation in
 `../proposals/context-sdk-0.15.0-retrieval-protocol.md`, runtime/token/citation/closure
 checks and all held-out acceptance gates remain mandatory.

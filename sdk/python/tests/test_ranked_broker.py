@@ -46,6 +46,14 @@ def test_ranked_broker_negotiates_and_preserves_legacy_default():
             {"root_id": "second", "disposition": "budget"},
         ]
         assert "selection_policy.ranked.v1" in client.capabilities()
+        expected = {"docs": client.source_revision("docs")}
+        checked = client.compile_ranked_checked({**request, "selection_policy": "ranked"}, expected)
+        assert checked["context"]["snapshot"] == ranked["context"]["snapshot"]
+        with pytest.raises(LocalBrokerError, match="AccessDenied"):
+            client.compile_ranked_checked({**request, "selection_policy": "ranked"}, {})
+        mismatched = {"docs": {**expected["docs"], "version": str(int(expected["docs"]["version"]) + 1)}}
+        with pytest.raises(LocalBrokerError, match="Conflict"):
+            client.compile_ranked_checked({**request, "selection_policy": "ranked"}, mismatched)
         broker.revoke("ranked-agent")
         with pytest.raises(LocalBrokerError, match="Transport") as revoked:
             client.explain_ranked(ranked["ticket"])

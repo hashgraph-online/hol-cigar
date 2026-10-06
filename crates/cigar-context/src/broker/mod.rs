@@ -178,6 +178,7 @@ impl ContextBroker {
             "selection_policy.ranked.v1",
             "budget_preflight.v1",
             "ranked_explanation.v1",
+            "compile_ranked_checked.v1",
         ])
     }
 
@@ -483,6 +484,30 @@ impl ContextBroker {
         tokenizer: &impl TokenCounter,
     ) -> Result<BrokerContext, BrokerError> {
         self.compile_selection(credential, &request.clone().into(), tokenizer)
+    }
+
+    /// Admit ranked roots only when every readable source matches the retriever's revision set.
+    pub fn compile_ranked_checked(
+        &mut self,
+        credential: &BrokerCredential,
+        request: &crate::ContextSelectionRequest,
+        expected: &BTreeMap<String, SourceRevision>,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<BrokerContext, BrokerError> {
+        if request.selection_policy != crate::SelectionPolicy::Ranked {
+            return Err(BrokerError::InvalidInput);
+        }
+        let (_, grant) = self.authorize(credential)?;
+        self.validate_scope(grant)?;
+        if expected.keys().cloned().collect::<BTreeSet<_>>() != grant.spec.view.allowed_sources {
+            return Err(BrokerError::AccessDenied);
+        }
+        if expected != &self.scope_versions(grant) {
+            return Err(BrokerError::Conflict);
+        }
+        // Exclusive &mut access and one scheduler execution span the revision
+        // check, exact selection and current-version ticket capture.
+        self.compile_selection(credential, request, tokenizer)
     }
 
     /// Compile an independently negotiated selection policy with current broker authority.

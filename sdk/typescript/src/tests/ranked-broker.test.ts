@@ -24,6 +24,12 @@ test("ranked broker negotiates without changing default selection or authority",
   assert.equal(report.selection.snapshot_id,ranked.context.snapshot.id);
   assert.deepEqual(report.candidates,[{root_id:"first",disposition:"selected"},{root_id:"second",disposition:"budget"}]);
   assert.ok((await client.capabilities()).includes("selection_policy.ranked.v1"));
+  const expected={docs:await client.sourceRevision("docs")};
+  const checked=await client.compileRankedChecked(request,expected);
+  assert.deepEqual(checked.context.snapshot,ranked.context.snapshot);
+  await assert.rejects(client.compileRankedChecked(request,{}),error=>error instanceof LocalBrokerError && error.code==="AccessDenied");
+  const mismatched={docs:{...expected.docs,version:String(BigInt(expected.docs.version)+1n)}};
+  await assert.rejects(client.compileRankedChecked(request,mismatched),error=>error instanceof LocalBrokerError && error.code==="Conflict");
   await broker.revoke("ranked-agent");
   await assert.rejects(client.explainRanked(ranked.ticket),error=>error instanceof LocalBrokerError && error.code==="Transport" && error.dispatched===false);
   await assert.rejects(client.compile(request));

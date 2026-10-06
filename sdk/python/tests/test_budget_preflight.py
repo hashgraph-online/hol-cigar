@@ -47,6 +47,9 @@ def test_exact_preflight_and_scoped_nonadmission():
             # Published 0.14 predates the agent capability command and closes the
             # socket. Preserve its uncertain transport disposition without retry.
             assert error.value.code == "Transport" and error.value.dispatched is None
+            with pytest.raises(LocalBrokerError) as checked_error:
+                client.compile_ranked_checked(request, {"docs": broker.source_revision("docs")})
+            assert checked_error.value.code == "Transport" and checked_error.value.dispatched is None
             return
         revision = broker.source_revision("docs")
         before = broker.pressure_diagnostics()["retained"]
