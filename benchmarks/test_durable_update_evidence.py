@@ -208,6 +208,17 @@ class DurableEvidenceTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 evidence.evaluate(self.plan, values)
 
+    def test_historical_full_label_and_unbound_fullfsync_are_not_promoted(self):
+        for mode, sync in (("full", "on"), ("extra", "off"), ("extra", None), ("extra", 1)):
+            registered = copy.deepcopy(self.plan)
+            registered["durability"]["synchronous"] = mode
+            if sync is None:
+                del registered["durability"]["fullfsync"]
+            else:
+                registered["durability"]["fullfsync"] = sync
+            with self.subTest(mode=mode, fullfsync=sync), self.assertRaisesRegex(ValueError, "durability"):
+                evidence.validate_plan(registered)
+
     def test_changed_intent_or_evidence_makes_pair_inconclusive(self):
         for field in ("intent_sha256", "evidence_sha256"):
             values = copy.deepcopy(self.rows)

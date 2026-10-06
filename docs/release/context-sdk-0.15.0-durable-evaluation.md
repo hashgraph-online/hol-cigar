@@ -25,12 +25,23 @@ diagnostic comparisons pass.
 The plan binds separate native-worker and installed SDK archive SHA-256 values
 for reference and candidate, corpus fixtures, and an environment record. The
 reference store is `sqlite-checkpoint.v1`; the candidate is `sqlite-rows.v1`.
-Both use local filesystems, DELETE journaling, FULL synchronization, and
-EXCLUSIVE ownership. These labels must be confirmed against the worker's
+Both use local filesystems, DELETE journaling, EXTRA synchronization (3),
+`fullfsync=ON`, and EXCLUSIVE ownership. These labels must be confirmed against the worker's
 configuration and OS evidence. They cannot substitute for power-loss testing.
 Preserve the signed baseline archives and native-build receipt, candidate build
 receipts, installed inventories, machine image, filesystem/mount information,
 clock observations, and host-isolation evidence separately.
+
+Earlier development registrations incorrectly declared FULL synchronization.
+The signed baseline build source (`a616c860013effe0a1eda6aa7105d0f37bec9946`)
+and current native source configure and check EXTRA/3 and fullfsync/1.
+The old native producer observations remain preserved with their original
+metadata and incomplete, unqualified cohorts. Historical synthetic reducer
+controls retain their deliberate passing/failing outcomes as contract tests.
+The current reducer refuses that old profile label
+and missing/disabled fullfsync. No old registration is edited or promoted by
+this correction. A PRAGMA read through a newly opened offline connection cannot
+prove the original owner's connection-local synchronization setting.
 
 `schedule(plan)` defines one seed-shuffled sequence of cells. Balanced alternating
 treatment order applies within that sequence, starting from the seed parity.

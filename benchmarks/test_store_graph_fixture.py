@@ -7,7 +7,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from store_graph_fixture import sdk_closure, specification, validate_readback
+from store_graph_fixture import (
+    journal_witness,
+    sdk_closure,
+    specification,
+    validate_readback,
+)
 from store_state_evidence import InvalidEvidence, encoded, expected_projection, sha
 
 
@@ -30,6 +35,25 @@ def readback(expected):
 
 
 class GraphFixtureTests(unittest.TestCase):
+    def test_pruned_chains_require_advancing_anchor_and_one_resume(self):
+        before = {"sequence": 15, "anchor_sequence": 12, "journal_records": 3}
+        after = {"sequence": 16, "anchor_sequence": 13, "journal_records": 3}
+        witness = journal_witness(before, after, 3)
+        self.assertTrue(witness["journal_pruning_verified"])
+        self.assertFalse(witness["physical_space_reclamation_verified"])
+        self.assertFalse(witness["pressure_verified"])
+        for change in (
+            {"sequence": 15, "anchor_sequence": 12},
+            {"anchor_sequence": 0},
+            {"journal_records": 2},
+            {"sequence": 17, "anchor_sequence": 14},
+        ):
+            with self.subTest(change=change), self.assertRaises(InvalidEvidence):
+                journal_witness(before, {**after, **change}, 3)
+        for bound in (0, True, 4097):
+            with self.assertRaises(InvalidEvidence):
+                journal_witness(before, after, bound)
+
     def test_registered_graph_has_full_withdrawn_ownership_and_historical_lineage(self):
         fixture = specification()
         state = expected_projection(fixture["expectation"])

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, cast
 
 
 def main() -> int:
@@ -15,7 +15,7 @@ def main() -> int:
     config: dict[str, Any] = json.loads(body)
     sys.path.insert(0, config["sdk"])
     import cigar_sdk
-    from cigar_sdk import LocalContextBroker
+    from cigar_sdk import LocalBrokerSourceProvenance, LocalContextBroker
 
     if (
         Path(cigar_sdk.__file__).resolve()
@@ -36,6 +36,7 @@ def main() -> int:
             "timeout": 15,
             "graph": {"max_documents": config["max_documents"]},
             "storage": {
+                **config.get("storage_options", {}),
                 "directory": config["directory"],
                 "create_directory": config["mode"] == "populate",
             },
@@ -69,7 +70,7 @@ def main() -> int:
                     operation["source"],
                     before[operation["source"]],
                     operation["documents"],
-                    provenance,
+                    cast(LocalBrokerSourceProvenance, provenance),
                 )
                 revisions = {operation["source"]: reply["revision"]}
             else:

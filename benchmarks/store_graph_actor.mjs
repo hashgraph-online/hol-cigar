@@ -12,7 +12,7 @@ let broker;
 try {
   const options = {workerPath:config.worker, timeoutMs:15000,
     graph:{max_documents:config.max_documents},
-    storage:{directory:config.directory, create_directory:config.mode === "populate"},
+    storage:{...config.storage_options, directory:config.directory, create_directory:config.mode === "populate"},
     ...(config.storage_mode === "sqlite-rows.v1" ? {storageMode:"sqlite-rows.v1"} : {})};
   broker = await LocalContextBroker.create(config.domain, options);
   for (const [index, operation] of (config.mode === "populate" ? config.operations : []).entries()) {

@@ -88,3 +88,8 @@ fixture text is deliberately retained as evidence. No external corpus, model,
 cloud resource, forced GC or unrelated process is used. `release_qualified` is
 always false; the numeric reducer cannot promote this development run into a
 release result.
+
+New registrations inherit the corrected EXTRA/3 and fullfsync/1 profile from the
+reducer. Earlier producer studies declared FULL in error; their original files
+remain unchanged and incomplete. See the [profile erratum](context-sdk-0.15.0-durable-evaluation.md).
+This corrects a declaration, not a native durability mode or a power-loss claim.

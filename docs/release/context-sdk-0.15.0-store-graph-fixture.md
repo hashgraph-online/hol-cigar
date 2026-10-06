@@ -46,6 +46,16 @@ already have required runtime dependencies. Use a fresh absolute output:
 python benchmarks/store_graph_fixture.py --bindings /absolute/bindings.json --output /absolute/new-graph-study
 ```
 
+For a rolling journal-pruning correctness control, add `--journal-records 3`.
+The selected bound (1..8) is registered before execution and passed through both
+SDKs to the native store. After the fourteen operations, the closed decoder must
+observe a nonzero anchor and exactly the bounded number of journal records.
+Reopening must add exactly one resume record and advance the anchor, while full
+evidence stays equal. Journal-chain validation still checks the retained anchor,
+each receipt and the final state root. This witnesses actual receipt pruning,
+not physical space reclamation, a timed mixed-load maintenance phase, VACUUM,
+checkpoint cost, or storage pressure. Historical fixtures retain their defaults.
+
 The coordinator records full selected SDK closures, runtime/worker identities,
 four harness hashes, explicit treatment order and the fixture/expectation before
 execution. Actors receive only synthetic configuration and selected local paths.

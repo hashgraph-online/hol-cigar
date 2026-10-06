@@ -22,7 +22,10 @@ RUNTIMES = ("python", "node")
 WORKLOADS = ("small-source", "one-percent")
 VARIANTS = ("reference", "candidate")
 PHASES = ("steady", "maintenance", "pressure")
-DURABILITY = {"journal_mode": "delete", "synchronous": "full", "locking_mode": "exclusive", "filesystem": "local"}
+# Both bound native implementations configure EXTRA (3), not FULL (2),
+# and verify fullfsync=1. Declared labels still require independent runtime/OS
+# review; this SDK-free reducer cannot authenticate a live owner's PRAGMAs.
+DURABILITY = {"journal_mode": "delete", "synchronous": "extra", "fullfsync": "on", "locking_mode": "exclusive", "filesystem": "local"}
 BOOTSTRAPS = 10000
 MAX_ROWS = 2048
 MAX_LINE = 1024 * 1024

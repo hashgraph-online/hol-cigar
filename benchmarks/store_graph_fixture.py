@@ -23,6 +23,7 @@ from store_state_evidence import (
     revision,
     sha,
     sidecar_identities,
+    uint,
 )
 
 
@@ -354,15 +355,47 @@ def validate_readback(raw: Any, expected: Any) -> str:
     return next(iter(epochs))
 
 
-def study(bindings: Any, output: Path) -> dict[str, Any]:
+def journal_witness(before: Any, after: Any, bound: int) -> dict[str, Any]:
+    """Closed-store evidence of rolling pruning and exactly one resume receipt."""
+    uint(bound, 4096, 1)
+    for detail in (before, after):
+        for field in ("sequence", "anchor_sequence", "journal_records"):
+            uint(detail[field])
+        require(
+            detail["journal_records"] == bound
+            and detail["anchor_sequence"] > 0
+            and detail["sequence"] - detail["anchor_sequence"] == bound,
+            "JournalPruningNotObserved",
+        )
+    require(after["sequence"] == before["sequence"] + 1, "ResumeSequenceMismatch")
+    return {
+        "max_journal_records": bound,
+        "before_sequence": before["sequence"],
+        "before_anchor_sequence": before["anchor_sequence"],
+        "after_sequence": after["sequence"],
+        "after_anchor_sequence": after["anchor_sequence"],
+        "journal_pruning_verified": True,
+        "physical_space_reclamation_verified": False,
+        "pressure_verified": False,
+    }
+
+
+def study(
+    bindings: Any, output: Path, journal_limit: int | None = None
+) -> dict[str, Any]:
     require(os.name == "posix", "PosixCorrectnessProfileRequired")
     require(
         output.is_absolute() and output.parent.resolve(strict=True) == output.parent,
         "OutputParent",
     )
     harness = Path(__file__).resolve().parent
+    if journal_limit is not None:
+        # Fourteen admitted operations must exceed the registered rolling bound.
+        uint(journal_limit, 8, 1)
     before = identities(bindings, harness)
     fixture = specification()
+    if journal_limit is not None:
+        fixture["storage_options"] = {"max_journal_records": journal_limit}
     output.mkdir()
     save(output / "fixture.json", fixture)
     save(output / "expected.json", fixture["expectation"])
@@ -401,6 +434,7 @@ def study(bindings: Any, output: Path) -> dict[str, Any]:
                 ],
                 "operations": fixture["operations"],
                 "max_documents": fixture["max_documents"],
+                "storage_options": fixture.get("storage_options", {}),
             }
             command = [
                 bindings[runtime],
@@ -462,6 +496,11 @@ def study(bindings: Any, output: Path) -> dict[str, Any]:
                     and final["state_sha256"] == initial["state_sha256"],
                     "RecoveredStoreReplayFailure",
                 )
+                pruning = (
+                    None
+                    if journal_limit is None
+                    else journal_witness(initial, final, journal_limit)
+                )
                 identities_before_refusal = {
                     "database": file_identity(database, 1024 * 1024 * 1024),
                     "sidecars": sidecar_identities(database),
@@ -499,6 +538,7 @@ def study(bindings: Any, output: Path) -> dict[str, Any]:
                         "fresh_epoch": True,
                         "current_limit_refused": True,
                         "refused_store_stable": True,
+                        "maintenance_witness": pruning,
                         "captured_epoch_count_after_recovery": len(
                             {item["epoch_sha256"] for item in final["captures"]}
                         ),
@@ -540,11 +580,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bindings", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--journal-records",
+        type=int,
+        help="Register rolling pruning correctness with a 1..8 record bound",
+    )
     args = parser.parse_args()
     file_identity(args.bindings, 1024 * 1024)
     with args.bindings.open("rb") as handle:
         bindings = decode(handle.read(1024 * 1024 + 1), 1024 * 1024)
-    result = study(bindings, args.output)
+    result = study(bindings, args.output, args.journal_records)
     print(
         json.dumps(
             {
