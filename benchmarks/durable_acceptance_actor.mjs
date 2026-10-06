@@ -8,7 +8,14 @@ import {join,dirname,isAbsolute} from "node:path";
 import {pathToFileURL,fileURLToPath} from "node:url";
 
 const fail = code => {throw new Error(code);};
-const canonical=value=>JSON.stringify(value,(_key,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
+const canonical=value=>{
+  if(value===null||typeof value==="string"||typeof value==="boolean")return JSON.stringify(value);
+  if(typeof value==="number"&&Number.isFinite(value))return JSON.stringify(value);
+  if(Array.isArray(value))return "["+value.map(canonical).join(",")+"]";
+  if(value&&typeof value==="object"&&Object.getPrototypeOf(value)===Object.prototype)return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+canonical(value[key])).join(",")+"}";
+  fail("CanonicalPlainJsonRequired");
+};
+const registeredRulesSha256="af8a3d700fab11f77ec278ba2b4308c8c181763639a785c6b101ab75514c376b";
 const stamp = () => process.hrtime.bigint().toString();
 const peerDirectory=dirname(fileURLToPath(import.meta.url));
 const settle=(promise,milliseconds)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("OwnedTerminalDeadline")),milliseconds)})]).finally(()=>clearTimeout(timer));};
@@ -18,13 +25,20 @@ export function validateBootstrap(envelope,argv){
   if(!envelope||Object.keys(envelope).sort().join()!=="execution_registration,output,protocol_sha256,registered_case,registered_case_binding,schema,snapshot_python"||envelope.schema!=="cigar.acceptance-actor-envelope.v2")fail("ClosedControlledEnvelopeRequired");
   if(argv.length!==4||argv[0]!=="--snapshot-bootstrap"||!Number.isSafeInteger(Number(argv[3])))fail("RegisteredBootstrapArgumentsRequired");
   const registrationPath=verifyFile(envelope.execution_registration,4*1024*1024),registration=JSON.parse(readFileSync(registrationPath,"utf8"));
-  if(registration.schema!=="cigar.acceptance-execution-registration.v2")fail("VersionedExecutionProfileRequired");
+  if(registration.schema!=="cigar.acceptance-execution-registration.v3")fail("VersionedExecutionProfileRequired");
+  const preparedPath=verifyFile(registration.prepared,4*1024*1024),preparedBody=JSON.parse(readFileSync(preparedPath,"utf8"));
+  const rulePath=verifyFile(registration.analysis_rules,512*1024),ruleBody=JSON.parse(readFileSync(rulePath,"utf8")),ruleIdentity=registration.analysis_rules_identity,ruleStat=statSync(rulePath,{bigint:true});
+  if(Object.keys(ruleBody).sort().join()!=="authentication,execution_schema,ordered_cases,original_reducer_plan,prepared_registration,rules,rules_sha256,schedule_profile,schema,source_closure"||ruleBody.authentication!=="external original-run review required, never a hash verdict"||readFileSync(rulePath,"utf8")!==canonical(ruleBody)+"\n")fail("ClosedProspectiveAnalysisRecordRequired");
+  if(!ruleIdentity||Object.keys(ruleIdentity).sort().join()!=="bytes,ctime_ns,device,inode,mtime_ns,path,sha256"||canonical({path:ruleIdentity.path,bytes:ruleIdentity.bytes,sha256:ruleIdentity.sha256})!==canonical(registration.analysis_rules))fail("ProspectiveRuleIdentityBindingMismatch");
+  for(const [key,statKey]of[["device","dev"],["inode","ino"],["mtime_ns","mtimeNs"],["ctime_ns","ctimeNs"]])if(typeof ruleIdentity[key]!=="string"||!/^(0|[1-9][0-9]{0,19})$/.test(ruleIdentity[key])||ruleIdentity[key]!==String(ruleStat[statKey]))fail("ProspectiveRulesBindingChanged");
+  if(ruleBody.rules_sha256!==registeredRulesSha256||createHash("sha256").update(canonical(ruleBody.rules)+"\n").digest("hex")!==registeredRulesSha256||canonical(ruleBody.original_reducer_plan)!==canonical(preparedBody.reducer_plan)||canonical(ruleBody.ordered_cases)!==canonical(preparedBody.cases))fail("ProspectiveAnalysisPolicyMismatch");
+  if(ruleBody.schema!=="cigar.prospective-analysis-registration.v1"||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
   const python=registration.inventory.runtimes.python.resolved,node=registration.inventory.runtimes.node.resolved;
   if(python.path!==envelope.snapshot_python||python.path!==argv[1]||python.sha256!==argv[2]||python.bytes!==Number(argv[3]))fail("RegisteredBootstrapInterpreterMismatch");
   if(!Array.isArray(registration.sources)||registration.sources.length<4||registration.sources.length>128)fail("RegisteredBootstrapSourcesRequired");
   const admittedSources=new Map();
   for(const record of registration.sources){const path=verifyFile(record,1024*1024);if(admittedSources.has(path))fail("DuplicateBootstrapSource");admittedSources.set(path,record);}
-  for(const name of ["durable_acceptance_actor.mjs","durable_acceptance_protocol.py","durable_acceptance_controller.py","durable_acceptance_resources.py"]){if(!admittedSources.has(join(peerDirectory,name)))fail("ExecutingBootstrapSourceUnbound");}
+  for(const name of ["durable_acceptance_actor.mjs","durable_acceptance_protocol.py","durable_acceptance_controller.py","durable_acceptance_resources.py","durable_acceptance_rules.py"]){if(!admittedSources.has(join(peerDirectory,name)))fail("ExecutingBootstrapSourceUnbound");}
   if(admittedSources.get(join(peerDirectory,"durable_acceptance_protocol.py")).sha256!==envelope.protocol_sha256)fail("RegisteredProtocolDigestMismatch");
   verifyFile(python,512*1024*1024);verifyFile(node,512*1024*1024);if(realpathSync(process.execPath)!==node.path)fail("RegisteredNodeRuntimeMismatch");
   return python.path;
@@ -226,7 +240,7 @@ export class ResourceBridge{
   constructor(admitted,originalSpawn){
     this.admitted=admitted;this.serial=0;this.failure=null;this.identities=new Map();this.directory=join(admitted.output,"resources");mkdirSync(this.directory,{mode:0o700});
     const execution=admitted.execution;
-    const specification={...execution.observer,deadline_ns:310000000000,pressure:{specification:execution.pressure.specification,output:execution.pressure_output},actor_pid:process.pid,actor_executable:execution.runtime_bindings.node};
+    const specification={...execution.observer,deadline_ns:310000000000,pressure:{specification:execution.pressure.specification,output:execution.pressure_output},actor_pid:process.pid,actor_executable:execution.runtime_bindings.node,execution_registration:execution.execution_registration};
     publishControl(join(this.directory,"monitor-config.json"),specification);
     let stdout=null,stderr=null;
     try{stdout=openSync(join(this.directory,"monitor.stdout"),"wx");stderr=openSync(join(this.directory,"monitor.stderr"),"wx");this.child=originalSpawn(admitted.snapshot_python,["-I","-B",join(peerDirectory,"durable_acceptance_resources.py"),"--monitor",this.directory],{stdio:["ignore",stdout,stderr]});}finally{if(stdout!==null)closeSync(stdout);if(stderr!==null)closeSync(stderr);}
@@ -243,6 +257,7 @@ export class ResourceBridge{
 }
 
 export class ControlledFileBackend extends FileBackend{
+  recipeRequest(index){return {...super.recipeRequest(index),execution_registration:this.admitted.execution.execution_registration};}
   constructor(admitted,protocolPath,resources,originalSpawn){super(admitted,protocolPath);this.resources=resources;this.originalSpawn=originalSpawn;this.maintenanceStage=0;}
   async call(mode,request,label){
     if(this.failure)fail("ObservationCaseTerminal");let child=null,terminalPromise=null,terminalRecord=null,role=null,stdout=null,stderr=null,timer;

@@ -26,8 +26,9 @@ from durable_acceptance_fixture import encoded
 from durable_acceptance_phases import SCHEDULE
 from durable_acceptance_resources import integer
 from durable_update_ownership import control_encoded, read_control, run_actor, validate_birth
+from durable_acceptance_rules import EXECUTION_SCHEMA, RULES_SHA256, emit_rules, rule_body, validate_rules
 
-SCHEMA = "cigar.acceptance-execution-registration.v2"
+SCHEMA = EXECUTION_SCHEMA
 SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")
 
 
@@ -117,7 +118,7 @@ def bound_json(record: dict[str, Any], maximum: int) -> dict[str, Any]:
 
 
 def prepare_execution(specification_path: Path, output: Path) -> dict[str, Any]:
-    """Emit a finite v2 execution plan; this does not launch or authenticate it."""
+    """Emit a prospectively rule-bound v3 plan, without launch or authentication."""
     spec = decode(canonical(specification_path).read_bytes(), maximum=1024 * 1024)
     strict_record(spec, {"mode", "prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment"}, "ClosedExecutionSpecificationRequired")
     prepared = bound_json(spec["prepared"], 4 * 1024 * 1024)
@@ -137,11 +138,13 @@ def prepare_execution(specification_path: Path, output: Path) -> dict[str, Any]:
     store_root = Path(spec["pressure"]["specification"]["root"])
     cases = [{"prepared_config": item["config"], "output": str(artifact_root / f"case-{index:03d}"), "store_directory": str(store_root / f"case-{index:03d}"), "pressure_output": str(store_root / f"pressure-{index:03d}")} for index, item in enumerate(prepared["cases"])]
     manifest = {"schema": SCHEMA, **spec, "schedule_profile": SCHEDULE, "inventory": observed, "sources": [binding(path) for path in runtime_sources()], "cases": cases, "actor_timeout_seconds": 300, "guardian_timeout_seconds": 310}
+    rule_body(spec["prepared"], prepared, manifest["sources"])
     body = encoded(manifest)
     if len(body) > 4 * 1024 * 1024:
         raise ValueError("ExecutionRegistrationBound")
     # This directory and immutable manifest are the only preparation effects.
     output.mkdir(mode=0o700)
+    manifest["analysis_rules"], manifest["analysis_rules_identity"] = emit_rules(output / "analysis-rules.json", spec["prepared"], prepared, manifest["sources"])
     write(output / "registration.json", manifest, maximum=4 * 1024 * 1024)
     return manifest
 
@@ -192,12 +195,13 @@ def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> 
 def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None, fresh_paths: bool = True) -> dict[str, Any]:
     manifest = decode(canonical(path).read_bytes(), maximum=4 * 1024 * 1024)
     strict_record(manifest, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence",
-                             "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"}, "ClosedExecutionRegistrationRequired")
+                             "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds", "analysis_rules", "analysis_rules_identity"}, "ClosedExecutionRegistrationRequired")
     if manifest["schema"] != SCHEMA or manifest["mode"] not in ("development", "acceptance") or manifest["schedule_profile"] != SCHEDULE:
         raise ValueError("VersionedExecutionProfileRequired")
     if manifest["actor_timeout_seconds"] != 300 or type(manifest["actor_timeout_seconds"]) is not int or manifest["guardian_timeout_seconds"] != 310 or type(manifest["guardian_timeout_seconds"]) is not int:
         raise ValueError("RegisteredGuardianBoundsRequired")
     prepared = bound_json(manifest["prepared"], 4 * 1024 * 1024)
+    validate_rules(manifest, prepared)
     if encoded(verify_registration(Path(manifest["prepared"]["path"]).parent)) != encoded(prepared):
         raise ValueError("PreparedRegistrationChanged")
     selected = bound_json(manifest["bindings"], 1024 * 1024)
@@ -270,7 +274,6 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> dict[str, Any]:
-    from durable_acceptance_reduce import RULES_SHA256
     manifest = admit_execution(path, authentication=authentication)
     if manifest["mode"] == "acceptance":
         # Parent callbacks cannot authenticate independent child processes.
@@ -278,11 +281,12 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
     if output != Path(manifest["artifact_volume"]["root"]) / "controller-receipts" or output.exists() or output.is_symlink() or not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
         raise ValueError("FreshControllerOutputRequired")
     output.mkdir(mode=0o700)
-    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v2", "analysis_rules_sha256": RULES_SHA256, "cases": [], "status": "error", "release_qualified": False,
+    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": RULES_SHA256, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
                            "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
     primary = None
     try:
         for case in manifest["cases"]:
+            validate_rules(manifest, bound_json(manifest["prepared"], 4 * 1024 * 1024))
             lease_evidence(manifest, authentication)
             protected = [Path(__file__).resolve().parents[1], Path(manifest["prepared"]["path"]).parent]
             protected.extend(Path(item[runtime]["root"]) for item in manifest["inventory"]["variants"].values() for runtime in ("python", "node"))
@@ -558,7 +562,7 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
     if python != execution["runtime_bindings"]["python"]:
         raise ValueError("ActualActorInterpreterMismatch")
     specification = {"interval_ns": execution["observer"]["interval_ns"], "max_gap_ns": execution["observer"]["max_gap_ns"], "max_records": execution["observer"]["max_records"], "max_bytes": execution["observer"]["max_bytes"], "deadline_ns": 310_000_000_000,
-                     "pressure": {"specification": execution["pressure"]["specification"], "output": execution["pressure_output"]}, "actor_pid": os.getpid(), "actor_executable": python}
+                     "pressure": {"specification": execution["pressure"]["specification"], "output": execution["pressure_output"]}, "actor_pid": os.getpid(), "actor_executable": python, "execution_registration": execution["execution_registration"]}
     try:
         resources = ResourceClient(Path(admitted["output"]) / "resources", specification, python=admitted["snapshot_python"])
     except Exception as error:
@@ -682,7 +686,7 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                 action: dict[str, Any] = resources.request({"operation": "pressure-start"})["action"]
                 return action
             if name == "pressure-check":
-                return cast(dict[str, Any], resources.request({"operation": "pressure-check"}))
+                return resources.request({"operation": "pressure-check"})
             if name == "steady":
                 return {"status": "verified", "phase": "steady", "operation": "none"}
             raise ValueError("RegisteredPhaseAdapterRequired")

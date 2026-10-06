@@ -21,28 +21,7 @@ from durable_logical_write_evidence import Ledger, account_pair, copy_binding
 from store_state_evidence import MAX_FILE, file_identity
 from durable_update_evidence import observations, ratio_summary, within_bounds, validate_plan, schedule, first_variant
 
-PROFILE = "checkpoint-maintenance-resume.v2"
-RULES = {
-    "schema": "cigar.acceptance-analysis-rules.v1",
-    "profile": PROFILE,
-    "warmups": 2,
-    "measured_updates_per_phase": 12,
-    "minimum_overlapping_reads_per_phase": 32,
-    "cohorts_per_cell": 8,
-    "ack_statistic": "within-process median, paired-process median ratios",
-    "blob_statistic": "within-process arithmetic mean of all 36 measured writes",
-    "read_statistic": "registered quantile .99 of successful overlapping compile calls",
-    "reader_identity": "public reader index 0..3, exactly one per measured update; historical unindexed reads unsupported",
-    "nonoverlap_policy": "retained supplemental, never erase failed started reads",
-    "bootstrap": "seeded 10000 draws of whole paired process cohorts",
-    "benefit_cells": "small-source/5000,10000",
-    "ack_ratio_maximum": .5,
-    "blob_ratio_maximum": .2,
-    "read_restore_ratio_maximum": 1.2,
-    "interval_policy": "descriptive; intervals are not gate substitutes",
-    "maintenance": "checkpoint close/load/reopen/Resume; compaction unsupported",
-}
-RULES_SHA256 = hashlib.sha256(encoded(RULES)).hexdigest()
+from durable_acceptance_rules import PROFILE, RULES, RULES_SHA256, EXECUTION_SCHEMA, validate_rules
 
 
 def require(value: bool, code: str) -> None:
@@ -443,13 +422,16 @@ def historical_registration(record: dict[str, Any], config_binding: dict[str, An
     """Closed recorded admission, deliberately separate from live execution."""
     from durable_acceptance import strict_record
     execution = bound_record(record, 4 * 1024 * 1024)
-    strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"}, "ClosedHistoricalExecutionRequired")
-    require(execution["schema"] == "cigar.acceptance-execution-registration.v2" and execution["schedule_profile"] == PROFILE and execution["mode"] in ("development", "acceptance") and
+    prospective = execution.get("schema") == EXECUTION_SCHEMA
+    strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"} | ({"analysis_rules", "analysis_rules_identity"} if prospective else set()), "ClosedHistoricalExecutionRequired")
+    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA) and execution["schedule_profile"] == PROFILE and execution["mode"] in ("development", "acceptance") and
             type(execution["actor_timeout_seconds"]) is int and execution["actor_timeout_seconds"] == 300 and
             type(execution["guardian_timeout_seconds"]) is int and execution["guardian_timeout_seconds"] == 310,
             "HistoricalProfileBoundsRequired")
     require(type(execution["cases"]) is list and len(execution["cases"]) == 256, "HistoricalCompleteMatrixRequired")
     prepared = bound_record(execution["prepared"], 4 * 1024 * 1024)
+    if prospective:
+        validate_rules(execution, prepared)
     require(type(prepared.get("cases")) is list and len(prepared["cases"]) == 256, "HistoricalPreparedMatrixRequired")
     seen = set()
     selected = []
@@ -468,7 +450,7 @@ def historical_registration(record: dict[str, Any], config_binding: dict[str, An
     for lease in (host, artifacts):
         require(all(type(lease.get(key)) is int and lease[key] >= 0 for key in ("start_monotonic_ns", "expiry_monotonic_ns")) and lease["start_monotonic_ns"] < lease["expiry_monotonic_ns"], "HistoricalLeaseWindowRequired")
     require(encoded(execution["inventory"]) == encoded(prepared["sdk_runtime_inventory"]), "HistoricalInventoryMismatch")
-    return {"execution": execution, "case": selected[0], "host": host, "artifacts": artifacts, "authenticated": False}
+    return {"execution": execution, "case": selected[0], "host": host, "artifacts": artifacts, "authenticated": False, "prospective_rules_bound": prospective}
 
 
 def evidence_inventory(directory: Path) -> dict[str, dict[str, Any]]:
@@ -501,6 +483,10 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
     require(result.get("analysis_rules_sha256") == RULES_SHA256, "OriginalRunAnalysisRulesMismatch")
     require(result.get("status") == "requires-independent-reduction" and type(result.get("cases")) is list and len(result["cases"]) == 256, "CompleteOriginalMatrixRequired")
     prepared = bound_record(execution["prepared"], 4 * 1024 * 1024)
+    prospective = execution.get("schema") == EXECUTION_SCHEMA
+    if prospective:
+        validate_rules(execution, prepared)
+        require(result.get("schema") == "cigar.acceptance-controller-result.v3" and encoded(result.get("analysis_rules")) == encoded(execution["analysis_rules"]), "OriginalRunRuleRecordMismatch")
     plan = validate_plan(prepared["reducer_plan"])
     require(plan["purpose"] == "acceptance" and plan["cohorts"] == 8, "RegisteredEightCohortAnalysisRequired")
     expected_order = []
@@ -544,7 +530,7 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
             require(left["states"] == right["states"] and left["intents"] == right["intents"], "PairedPermanentStateOrIntentMismatch")
         scores[f"{count}/{runtime}/{workload}"] = score_pairs([members[index, "reference"]["metrics"] for index in range(8)], [members[index, "candidate"]["metrics"] for index in range(8)], seed=plan["seed"], benefit_required=workload == "small-source" and count in (5000, 10000))
     require(binding(Path(execution_binding["path"])) == execution_binding and binding(Path(result_binding["path"])) == result_binding, "MatrixInputsChangedDuringReplay")
-    return {"schema": "cigar.independent-acceptance-reduction.v2", "rules": RULES, "rules_sha256": RULES_SHA256, "primary_matrix_complete": True, "cells": scores, "raw_case_proofs": proofs, "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False, "compaction_covered": False, "required_gate_dispositions": {"child_authentication": "unavailable", "compaction": "unsupported", "platform_endurance_human_final_artifacts": "pending"}, "preregistration_authentication": "external original-run review pending", "recorded_original_paths_required": True}
+    return {"schema": "cigar.independent-acceptance-reduction.v2", "rules": RULES, "rules_sha256": RULES_SHA256, "prospective_rules_bound": prospective, "original_registration_profile": execution["schema"], "primary_matrix_complete": True, "cells": scores, "raw_case_proofs": proofs, "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False, "compaction_covered": False, "required_gate_dispositions": {"child_authentication": "unavailable", "compaction": "unsupported", "platform_endurance_human_final_artifacts": "pending"}, "preregistration_authentication": "external original-run review pending" if prospective else "historical v2 has no prospective rule binding; descriptive only", "recorded_original_paths_required": True}
 
 
 def verify_read_witnesses(actor: dict[str, Any], value: dict[str, Any]) -> None:

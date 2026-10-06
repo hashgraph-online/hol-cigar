@@ -22,6 +22,7 @@ from broker_endurance import ProcessObserver
 from durable_acceptance import MAX_RUNTIME_FILE, binding, decode, strict_binding, strict_record
 from durable_acceptance_fixture import encoded
 from durable_update_ownership import publish_control
+from durable_acceptance_rules import validate_execution_rules
 
 ROLES = {"actor", "resource-monitor", "native-initial", "native-maintenance", "native-final"}
 
@@ -218,6 +219,8 @@ class ResourceStartFailure(RuntimeError):
 class ResourceClient:
     """Original monitor handle; finite file controls contain no SDK authorities."""
     def __init__(self, directory: Path, specification: dict[str, Any], *, python: str) -> None:
+        if "execution_registration" in specification:
+            validate_execution_rules(specification["execution_registration"])
         directory.mkdir(mode=0o700)
         self.directory, self.serial = directory, 0
         self.lock = threading.Lock()
@@ -328,7 +331,9 @@ class ResourceClient:
 
 def monitor(directory: Path) -> None:
     config = decode((directory / "monitor-config.json").read_bytes(), maximum=16 * 1024)
-    strict_record(config, {"interval_ns", "max_gap_ns", "max_records", "max_bytes", "deadline_ns", "pressure", "actor_pid", "actor_executable"}, "ClosedMonitorConfigRequired")
+    strict_record(config, {"interval_ns", "max_gap_ns", "max_records", "max_bytes", "deadline_ns", "pressure", "actor_pid", "actor_executable"} | ({"execution_registration"} if "execution_registration" in config else set()), "ClosedMonitorConfigRequired")
+    if "execution_registration" in config:
+        validate_execution_rules(config["execution_registration"])
     if not integer(config["deadline_ns"], 1_000_000_000, 310_000_000_000):
         raise ValueError("MonitorDeadlineBound")
     observer = ExecutableObserver()

@@ -439,12 +439,52 @@ goal's status accurate across turns and compactions.
   invocation in source02; zero SDK workers, real pressure or performance samples.
 
   The full matrix consumer is implemented as a source contract; no actual
-  256-case acceptance matrix or numerical score was evaluated. The immediate next
-  source implementation is prospective original-registration analysis-rule binding;
-  a result marker is not preregistration. Prospectively authenticated original
+  256-case acceptance matrix or numerical score was evaluated. At that checkpoint
+  prospective original-registration analysis-rule binding was the next source
+  implementation; the later v3 checkpoint implements file-integrity enforcement.
+  A result marker is not preregistration. Prospectively authenticated original
   analysis-rule registration, independent child trust, compaction, isolated final
   artifacts and numerical acceptance remain pending. Checkpoint maintenance is
   close/load/reopen/Resume, not backup or compaction. All ten full numerical,
   physical, supported-platform, endurance, held-out evaluation, human usability
   and exact final 0.15 artifact gates remain mandatory. SDK/native/signed control
   bytes are unchanged; no release-readiness claim follows.
+
+- **Prospective analysis-rule binding, source checkpoint.** Execution registration
+  and controller results are now v3; the unchanged schedule and actor envelope
+  remain v2. Exclusive preparation emits a canonical rule record before case
+  effects, binding the original complete prepared plan, seed, ordered 256 cases,
+  configuration references and executing source closure. The unchanged policy SHA
+  is `af8a3d700fab11f77ec278ba2b4308c8c181763639a785c6b101ab75514c376b`;
+  the complete record has a separate hash and exact file identity.
+
+  Parent and controlled child admission check the record before SDK/resource
+  effects. Whole-matrix offline replay joins it to the original result marker;
+  historical unbound v2 registrations remain descriptive, without live v3 or
+  prospectively registered numeric eligibility. Prepared/source drift, altered
+  policy/order, noncanonical numeric-key JSON and same-byte inode replacement
+  are refused. Defensive rule bodies preserve the shared policy and caller inputs.
+  File integrity does not authenticate external origin or registration chronology.
+
+  Rules source01 retains 12 passes, one failure and one error out of 14 methods,
+  with zero skips. Source02 fixes the protected-output fixture and Node lexical
+  canonical serializer, passes both affected methods and lint, and retains three
+  typing errors. Source03's two type-equivalent fixes and unchanged actor-base
+  strict scope pass lint, six-module typing and Node syntax with no unit replay.
+  The union is 14 distinct successful methods; prior reducer 30 methods were not
+  replayed. No SDK worker, SQL copy, native build, allocation or performance run
+  occurred; the focused windows included only synthetic records and pure Node
+  bootstrap contracts. All original false receipts and terminals remain retained.
+
+  Source03 result
+  `092dbdccf9203c5fdb34b8deef9e2cca231c4aa2654c22ee5bede96f6e7695d1`
+  and independent root raw audit
+  `a721a773d4502ec6461dece2ea8e78e45f4fb02de993b93c9e87d371e0754288`
+  verify 2,410 stable inputs and original session 76007 terminal zero.
+  External host/artifact/child authentication and original-run review remain
+  pending, as do compaction, the isolated numerical matrix, physical/platform
+  evidence, full 72h/24h endurance, held-out evaluation, human usability and exact
+  final 0.15 artifacts. All ten mandatory packages stay active; no measured
+  benefit or release-readiness claim follows. Actual compaction is the next
+  substantive implementation design, preserving the offline source-owner lock,
+  private-path and complete unnormalized state/receipt contracts.

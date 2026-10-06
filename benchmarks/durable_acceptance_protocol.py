@@ -5,7 +5,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -190,19 +190,26 @@ def observe(request: dict[str, Any]) -> dict[str, Any]:
     return {"label": label, "snapshot": record, "ledger": entry, "sampling_eligible": applied > 2 and label not in ("restored-closed", "maintenance-before", "maintenance-after"), "schedule_profile": profile}
 
 
+def recipe_request(request: dict[str, Any], *, mutating: bool) -> dict[str, Any]:
+    controlled = "execution_registration" in request
+    strict_record(request, {"registered_case", "registered_case_binding", "index"} | ({"execution_registration"} if controlled else set()), "ClosedRecipeRequestRequired")
+    if controlled:
+        from durable_acceptance_rules import validate_execution_rules
+        validate_execution_rules(request["execution_registration"])
+        from durable_acceptance_controller import execution_case
+        execution_case(Path(request["execution_registration"]["path"]), request["registered_case_binding"])
+    case, _ = registered_case(request["registered_case"], request["registered_case_binding"])
+    value = recipe(case["documents"], case["workload"])
+    return cast(dict[str, Any], mutation(value, case["domain"], request["index"]) if mutating else expected_state(value, case["domain"], request["index"]))
+
+
 def main() -> None:
     data = sys.stdin.buffer.read(4 * 1024 * 1024 + 1)
     if len(data) > 4 * 1024 * 1024:
         raise ValueError("ProtocolInputBound")
     request = decode(data, maximum=4 * 1024 * 1024)
     if sys.argv[1:] in (["--state"], ["--mutation"]):
-        strict_record(request, {"registered_case", "registered_case_binding", "index"}, "ClosedRecipeRequestRequired")
-        case, _ = registered_case(request["registered_case"], request["registered_case_binding"])
-        value = recipe(case["documents"], case["workload"])
-        if sys.argv[1:] == ["--state"]:
-            result = expected_state(value, case["domain"], request["index"])
-        else:
-            result = mutation(value, case["domain"], request["index"])
+        result = recipe_request(request, mutating=sys.argv[1:] == ["--mutation"])
     elif sys.argv[1:] == ["--admit"]:
         result = admit(request)
     elif sys.argv[1:] == ["--observe"]:

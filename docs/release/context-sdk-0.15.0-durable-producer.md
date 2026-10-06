@@ -611,7 +611,9 @@ The development summary requires at least 32 successful overlapping reads per
 phase and fails any started read error. Independent cohort reduction is still
 required, so a completed development summary is not an acceptance pass.
 
-The separate constructor can prepare a versioned execution registration:
+The separate constructor now prepares an execution registration v3 with the
+prospective analysis record described below. The schedule and actor envelope
+remain v2; those labels describe separate contracts.
 
 ```sh
 python -I -B benchmarks/durable_acceptance_controller.py --prepare-execution /absolute/specification.json /absolute/new-registration
@@ -703,10 +705,10 @@ separately in steady, maintenance and pressure phases. The restore ratio measure
 the separate final restore; it is not a restore-under-pressure result. The seeded
 10,000-resample paired-process bootstrap is descriptive uncertainty. Synthetic
 fixtures establish none of the 2× ACK, 80% BLOB or ≤20% read/restore gates.
-Analysis rules are source-pinned and result-bound, but prospectively binding the
-rules into an independently reviewed original-run registration remains pending.
-That is the immediate next source implementation; the result marker alone is not
-preregistration. No native cohort or numerical score was evaluated here.
+At this reducer checkpoint, analysis rules were source-pinned and result-bound;
+the later v3 source checkpoint below adds original-run rule-file binding. A result
+marker alone is not preregistration. No native cohort or numerical score was
+evaluated here.
 
 `durable_acceptance_trust.py` supplies a closed child-verification request and an
 explicit `ReviewedCrossProcessTrustProviderUnavailable` refusal. It loads no
@@ -738,8 +740,55 @@ and independent root raw audit
 `aa8f44428076fc8b3abe86cb8292411244a88926d2de19490e52b662e95ebd77`
 bind 2,216 stable inputs, original session 35498 terminal zero and all four actual
 command/log records. This qualifies source contracts, not a newly executed
-256-case matrix. Child authentication, prospective original-run rule registration,
+256-case matrix. Child authentication, authenticated original-run rule registration,
 compaction coverage, isolated final artifacts and the actual numerical matrix
 remain pending. All ten packages, physical/platform qualification, full
 72-hour/24-hour endurance, held-out evaluation, human usability and exact final
 0.15 artifact gates stay mandatory; release qualification remains false.
+
+## Prospective original-run analysis binding (source-qualified)
+
+Execution registration and controller result schemas are now v3. The unchanged
+schedule is `checkpoint-maintenance-resume.v2`, and the actor envelope remains
+v2. Preparation exclusively emits `analysis-rules.json` before the registration
+and before case effects. It binds the complete canonical policy, original prepared
+plan, seed, ordered 256 cases and configuration bindings, and executing source
+closure. The unchanged policy SHA is
+`af8a3d700fab11f77ec278ba2b4308c8c181763639a785c6b101ab75514c376b`;
+the complete emitted record has its own file hash and exact identity.
+
+Parent admission, each case, controlled protocol requests, resource startup and
+Node bootstrap check the original record before SDK or resource effects. They
+reread the prepared/source bindings and reject changed policy, order, content,
+noncanonical JSON or a same-byte file replacement with a new identity. Returned
+rule bodies cannot mutate the shared policy or caller inputs. The offline whole
+consumer checks the original v3 record and matching result marker without live
+host admission. Historical unbound execution v2 records remain descriptive and
+cannot gain live v3 eligibility or prospectively registered numeric acceptance.
+
+Rules source01 ran 14 focused methods: 12 passed, one failed and one errored,
+with zero skips. The retained failures exposed a synthetic constructor output
+inside protected inputs and Node's integer-key enumeration differing from Python
+lexical canonical order. Source02 corrected the fixture and actual serializer;
+both affected methods and lint passed without replaying the other 12 methods.
+Three typing diagnostics kept that window false. Source03 applied two
+type-equivalent repairs and included the unchanged Python actor base in strict
+typing: lint, strict six-module typing and Node syntax all passed, with zero
+unit replay. The union is 14 distinct successful methods. The checks used
+synthetic file-bound records and one pure Node invocation per unit window; no SDK
+worker, SQL copy, native build, pressure allocation or performance sample ran.
+
+Source03 result
+`092dbdccf9203c5fdb34b8deef9e2cca231c4aa2654c22ee5bede96f6e7695d1`
+and root raw audit
+`a721a773d4502ec6461dece2ea8e78e45f4fb02de993b93c9e87d371e0754288`
+bind 2,410 stable inputs and original session 76007 terminal zero. Both earlier
+false windows, their raw logs and original terminals remain preserved.
+
+This establishes prospective file-integrity enforcement, not authenticated origin
+or proof that an operator registered the rules before a real run. Independent
+host/artifact/child trust and original-run review remain pending. Compaction,
+the actual isolated numerical matrix, physical/platform qualification, full
+72-hour/24-hour endurance, held-out evaluation, human usability and exact final
+0.15 artifacts remain mandatory across all ten packages. No release or benefit
+claim follows from these source checks.
