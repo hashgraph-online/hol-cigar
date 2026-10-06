@@ -27,9 +27,9 @@ original_result = broker_module._result
 reply_timing = threading.local()
 
 
-def timed_result(reply, request_id):
+def timed_result(reply, request_id, *args, **kwargs):
     try:
-        result = original_result(reply, request_id)
+        result = original_result(reply, request_id, *args, **kwargs)
     except LocalBrokerError:
         reply_timing.value = reply["timing"]
         raise

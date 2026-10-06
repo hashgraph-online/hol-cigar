@@ -1,8 +1,10 @@
 # CIGAR 0.15.0 independent endurance memory evidence
 
 Status: development evidence contract. The reducer and its synthetic negative
-tests are implemented. No 72-hour or 24-hour candidate study is claimed by this
-document. Producer integration, platform runs, exact-artifact checks and separate
+tests are implemented. A [frozen producer](context-sdk-0.15.0-endurance-producer.md)
+now connects the twelve-client workload on macOS ARM64 and Linux x86-64. No
+72-hour or 24-hour candidate study is claimed by this document. Platform runs,
+exact-artifact checks and separate
 API/authority replay remain required.
 
 The read-only [reducer](../../benchmarks/endurance_evidence.py) checks process
