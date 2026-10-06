@@ -35,6 +35,8 @@ pub(super) struct Store {
     path: PrivatePath,
     options: BrokerStorageOptions,
     sequence: i64,
+    anchor_sequence: i64,
+    anchor: String,
     head: String,
     checkpoint: Vec<u8>,
     last_commit: Option<serde_json::Value>,
@@ -66,6 +68,8 @@ impl Store {
             path,
             options,
             sequence: 0,
+            anchor_sequence: 0,
+            anchor: ZERO.into(),
             head: ZERO.into(),
             checkpoint: Vec::new(),
             last_commit: None,
@@ -118,6 +122,8 @@ impl Store {
             path,
             options,
             sequence: 0,
+            anchor_sequence: 0,
+            anchor: ZERO.into(),
             head: ZERO.into(),
             checkpoint: Vec::new(),
             last_commit: None,
@@ -187,7 +193,7 @@ impl Store {
         let mut statement = self.connection.prepare("SELECT sequence,previous,digest,checkpoint_digest,event FROM broker_journal ORDER BY sequence").map_err(unavailable)?;
         let mut rows = statement.query([]).map_err(unavailable)?;
         let mut next = anchor_sequence + 1;
-        let mut previous = anchor;
+        let mut previous = anchor.clone();
         let mut last_checkpoint_hash = String::new();
         while let Some(row) = rows.next().map_err(unavailable)? {
             let current: i64 = row.get(0).map_err(unavailable)?;
@@ -213,6 +219,8 @@ impl Store {
         }
         let checkpoint = BrokerCheckpoint::decode(&bytes, self.options.max_checkpoint_bytes)?;
         self.sequence = sequence;
+        self.anchor_sequence = anchor_sequence;
+        self.anchor = anchor;
         self.head = head;
         Ok(checkpoint)
     }
@@ -267,9 +275,12 @@ impl Store {
         transaction.execute("INSERT INTO broker_journal(sequence,previous,digest,checkpoint_digest,event) VALUES(?1,?2,?3,?4,?5)",
             params![sequence, self.head, head, checkpoint_hash, body]).map_err(unavailable)?;
         boundary(1);
-        let anchor_sequence = (sequence - self.options.max_journal_records as i64).max(0);
-        let anchor = if anchor_sequence == 0 {
-            ZERO.to_owned()
+        // Increasing retention cannot restore receipts already pruned. Keep the verified
+        // anchor until the growing suffix actually reaches the new retention bound.
+        let anchor_sequence =
+            (sequence - self.options.max_journal_records as i64).max(self.anchor_sequence);
+        let anchor = if anchor_sequence == self.anchor_sequence {
+            self.anchor.clone()
         } else {
             transaction
                 .query_row(
@@ -295,6 +306,8 @@ impl Store {
         boundary(3);
         self.path.verify(&self.options)?;
         self.sequence = sequence;
+        self.anchor_sequence = anchor_sequence;
+        self.anchor = anchor;
         self.head = head;
         let total_us = super::super::micros(total_start.elapsed());
         let attributed_us = capture_us + encode_us + hash_us + statements_us + commit_us;

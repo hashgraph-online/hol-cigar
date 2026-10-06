@@ -95,6 +95,109 @@ fn grant(broker: &mut ContextBroker) -> cigar_context::broker::BrokerCredential 
         .unwrap()
 }
 
+#[test]
+fn growing_retention_preserves_pruned_anchor_and_resumes_pruning_at_new_bound() {
+    use super::super::Persistence;
+    for rows in [false, true] {
+        let directory = private_directory();
+        let mut opts = options(&directory);
+        let start = |opts: BrokerStorageOptions| {
+            if rows {
+                Persistence::open_rows(
+                    "durable-test".into(),
+                    GraphLimits::default(),
+                    BrokerLimits::default(),
+                    opts,
+                )
+            } else {
+                Persistence::open(
+                    "durable-test".into(),
+                    GraphLimits::default(),
+                    BrokerLimits::default(),
+                    Some(opts),
+                )
+            }
+        };
+        let (mut broker, mut store, _) = start(opts.clone()).unwrap();
+        for index in 0..8 {
+            let event = change(&mut broker, &format!("evidence {index}"));
+            store.commit(&broker, event, 0).unwrap();
+        }
+        let old_epoch = broker.epoch().to_owned();
+        drop(store);
+        let state = || {
+            let connection = Connection::open_with_flags(
+                directory.path().join("broker.sqlite3"),
+                OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )
+            .unwrap();
+            let (meta, journal) = if rows {
+                ("row_meta", "row_journal")
+            } else {
+                ("broker_meta", "broker_journal")
+            };
+            let (sequence, anchor, digest): (i64, i64, String) = connection
+                .query_row(
+                    &format!("SELECT sequence,anchor_sequence,anchor_digest FROM {meta}"),
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap();
+            let count: i64 = connection
+                .query_row(&format!("SELECT count(*) FROM {journal}"), [], |row| {
+                    row.get(0)
+                })
+                .unwrap();
+            (sequence, anchor, digest, count)
+        };
+        let initial = state();
+        assert_eq!((initial.0, initial.1, initial.3), (9, 6, 3));
+        opts.max_journal_records = 7;
+        let (mut broker, mut store, restored) = start(opts.clone()).unwrap();
+        assert!(restored);
+        assert_ne!(broker.epoch(), old_epoch);
+        drop(store);
+        let grown = state();
+        assert_eq!((grown.0, grown.1, grown.3), (10, 6, 4));
+        assert_eq!(grown.2, initial.2);
+        let (broker_again, reopened, _) = start(opts.clone()).unwrap();
+        broker = broker_again;
+        store = reopened;
+        for index in 8..12 {
+            let event = change(&mut broker, &format!("evidence {index}"));
+            store.commit(&broker, event, 0).unwrap();
+        }
+        drop(store);
+        let bounded = state();
+        assert_eq!((bounded.0, bounded.1, bounded.3), (15, 8, 7));
+        let (mut broker, store, _) = start(opts.clone()).unwrap();
+        assert_eq!(broker.host_source_revision("docs").unwrap().version, 12);
+        let credential = grant(&mut broker);
+        assert!(
+            broker
+                .compile(
+                    &credential,
+                    &ContextRequest {
+                        query: "evidence".into(),
+                        ..ContextRequest::default()
+                    },
+                    &Utf8ByteCounter
+                )
+                .unwrap()
+                .rendered
+                .contains("evidence 11")
+        );
+        drop(store);
+        let before = fs::read(directory.path().join("broker.sqlite3")).unwrap();
+        opts.max_journal_records = 2;
+        assert!(start(opts).is_err());
+        assert_eq!(
+            before,
+            fs::read(directory.path().join("broker.sqlite3")).unwrap()
+        );
+    }
+}
+
 #[cfg(windows)]
 #[test]
 #[allow(clippy::expect_used)] // Named test phases diagnose the redacted public error boundary.

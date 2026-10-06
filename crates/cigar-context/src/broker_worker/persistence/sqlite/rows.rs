@@ -12,6 +12,8 @@ pub(crate) struct Rows {
     path: PrivatePath,
     options: BrokerStorageOptions,
     sequence: i64,
+    anchor_sequence: i64,
+    anchor: String,
     head: String,
     // Content-free hashes and lengths bound transient retention; source text stays in SQLite.
     sources: BTreeMap<String, (String, usize)>,
@@ -51,6 +53,8 @@ impl Rows {
             path,
             options,
             sequence: 0,
+            anchor_sequence: 0,
+            anchor: ZERO.into(),
             head: ZERO.into(),
             sources: BTreeMap::new(),
             documents: BTreeMap::new(),
@@ -113,6 +117,8 @@ impl Rows {
             path,
             options,
             sequence: 0,
+            anchor_sequence: 0,
+            anchor: ZERO.into(),
             head: ZERO.into(),
             sources: BTreeMap::new(),
             documents: BTreeMap::new(),
@@ -248,7 +254,7 @@ impl Rows {
         let mut statement = self.connection.prepare("SELECT sequence,previous,digest,root_digest,event FROM row_journal ORDER BY sequence").map_err(unavailable)?;
         let mut rows = statement.query([]).map_err(unavailable)?;
         let mut next = anchor_sequence + 1;
-        let mut previous = anchor;
+        let mut previous = anchor.clone();
         let mut last_root = String::new();
         while let Some(row) = rows.next().map_err(unavailable)? {
             let current: i64 = row.get(0).map_err(unavailable)?;
@@ -282,6 +288,8 @@ impl Rows {
             self.options.max_checkpoint_bytes,
         )?;
         self.sequence = sequence;
+        self.anchor_sequence = anchor_sequence;
+        self.anchor = anchor;
         self.head = head;
         self.sources = hashes;
         self.documents = document_hashes;
@@ -438,9 +446,11 @@ impl Rows {
         }
         tx.execute("INSERT INTO row_journal(sequence,previous,digest,root_digest,event) VALUES(?1,?2,?3,?4,?5)", params![sequence, self.head, head, root, body]).map_err(unavailable)?;
         boundary(1);
-        let anchor_sequence = (sequence - self.options.max_journal_records as i64).max(0);
-        let anchor = if anchor_sequence == 0 {
-            ZERO.into()
+        // Retention may grow on reopen; previously pruned history stays anchored.
+        let anchor_sequence =
+            (sequence - self.options.max_journal_records as i64).max(self.anchor_sequence);
+        let anchor = if anchor_sequence == self.anchor_sequence {
+            self.anchor.clone()
         } else {
             tx.query_row(
                 "SELECT digest FROM row_journal WHERE sequence=?1",
@@ -463,6 +473,8 @@ impl Rows {
         boundary(3);
         self.path.verify(&self.options)?;
         self.sequence = sequence;
+        self.anchor_sequence = anchor_sequence;
+        self.anchor = anchor;
         self.head = head;
         self.sources = sources;
         self.documents = documents;
