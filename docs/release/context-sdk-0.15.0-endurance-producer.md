@@ -91,10 +91,14 @@ samples after maintenance. Each journal is limited to 2 GiB; process rows are
 limited to 64 KiB. Evidence storage must accommodate both journals, frozen inputs
 and the SQLite store.
 
-Primary rows also retain monotonic, wall and (where available) boot-clock
-witnesses. Independent review of suspension and clock corrections is still
-required; `independent_host_clock_audit_pending=true` makes this remaining gate
-explicit. A stable process journal alone does not prove absence of host suspension.
+Primary rows now retain bracketed monotonic, wall and suspend-aware clock
+witnesses. macOS uses `mach_continuous_time`; Linux uses `CLOCK_BOOTTIME`, with
+no unavailable-counter fallback. The frozen plan binds the source/timebase and
+the [independent clock replay](context-sdk-0.15.0-endurance-clocks.md) rejects
+inconsistent offsets, reported elapsed time and paired journal projection.
+Independent review of suspension and clock corrections is still required;
+`independent_host_clock_audit_pending=true` makes this remaining gate explicit.
+A consistent submitted journal alone does not authenticate the clock witnesses.
 
 The macOS sampler uses `proc_pidinfo` process-start timestamps and resident bytes.
 The Linux sampler hashes kernel boot identity, PID and `/proc/PID/stat` start
@@ -113,7 +117,8 @@ independent reducer. A recovery pass does not demonstrate a worker memory platea
 ## Interpret results
 
 After cleanup, a complete primary transcript is replayed using the retained
-operation checker. A full-duration run is also replayed with the independent
+operation checker and independent clock/projection checker. A full-duration run
+is also replayed with the independent
 process reducer. Short diagnostics retain their process stream but do not run a
 full-duration reduction, and report `process_memory=null`,
 `memory_and_cadence_qualified=false` and `short_diagnostic=true`.

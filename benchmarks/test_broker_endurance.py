@@ -4,15 +4,15 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import tempfile
-from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
 import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import broker_endurance as producer
 import endurance_evidence as evidence
@@ -36,15 +36,11 @@ class ProducerTests(unittest.TestCase):
         self.assertEqual(diagnostic["mode"], "uninterrupted-diagnostic")
         self.assertEqual(diagnostic["periods_seconds"], evidence.PERIODS)
         self.assertEqual(
-            producer.configuration(
-                "uninterrupted", "acceptance", storage_mode="sqlite-rows.v1"
-            )["storage_mode"],
+            producer.configuration("uninterrupted", "acceptance", storage_mode="sqlite-rows.v1")["storage_mode"],
             "sqlite-rows.v1",
         )
         with self.assertRaisesRegex(ValueError, "storage mode"):
-            producer.configuration(
-                "uninterrupted", "acceptance", storage_mode="silent-fallback"
-            )
+            producer.configuration("uninterrupted", "acceptance", storage_mode="silent-fallback")
 
     def test_linux_process_start_parser_handles_parentheses_spaces_and_pid_reuse(self):
         # Fields 3..22: starttime is the twentieth item after the comm field.
@@ -54,13 +50,9 @@ class ProducerTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertNotEqual(
             first,
-            producer.linux_birth(
-                "42 (name) " + tail.replace("12345", "12346"), "boot", 42
-            ),
+            producer.linux_birth("42 (name) " + tail.replace("12345", "12346"), "boot", 42),
         )
-        self.assertNotEqual(
-            first, producer.linux_birth("42 (name) " + tail, "next-boot", 42)
-        )
+        self.assertNotEqual(first, producer.linux_birth("42 (name) " + tail, "next-boot", 42))
         for invalid in ("41 (name) " + tail, "42 (name) S 0", "42 no-comm"):
             with self.assertRaises(ValueError):
                 producer.linux_birth(invalid, "boot", 42)
@@ -92,9 +84,7 @@ class ProducerTests(unittest.TestCase):
                 observer.sample(os.getpid())
 
     def archive(self, directory, kind, names=None):
-        names = names or {
-            "module.py" if kind == "python" else "dist/context-api.js": b"fixture"
-        }
+        names = names or {"module.py" if kind == "python" else "dist/context-api.js": b"fixture"}
         installed = directory / "installed"
         installed.mkdir()
         for name, payload in names.items():
@@ -120,9 +110,7 @@ class ProducerTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as temporary:
                 path, installed = self.archive(Path(temporary), kind)
                 result = producer.bind_archive(path, installed, kind)
-                self.assertEqual(
-                    list(result.values()), [hashlib.sha256(b"fixture").hexdigest()]
-                )
+                self.assertEqual(list(result.values()), [hashlib.sha256(b"fixture").hexdigest()])
                 member = installed / next(iter(result))
                 member.write_bytes(b"changed")
                 with self.assertRaisesRegex(ValueError, "differs from archive"):
@@ -146,9 +134,7 @@ class ProducerTests(unittest.TestCase):
                 path, installed = self.archive(Path(temporary), kind)
                 target = Path(temporary) / "outside"
                 target.mkdir()
-                (installed / "shadow-directory").symlink_to(
-                    target, target_is_directory=True
-                )
+                (installed / "shadow-directory").symlink_to(target, target_is_directory=True)
                 with self.assertRaisesRegex(ValueError, "symlink"):
                     producer.bind_archive(path, installed, kind)
         with tempfile.TemporaryDirectory() as temporary:
@@ -164,9 +150,7 @@ class ProducerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             primary = Journal(directory / "api.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
-            process = producer.ProcessJournal(
-                directory / "memory.jsonl", evidence.MAX_TRANSCRIPT_BYTES
-            )
+            process = producer.ProcessJournal(directory / "memory.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
             sampler = SimpleNamespace(
                 sample=lambda pid: {
                     "pid": pid,
@@ -176,10 +160,7 @@ class ProducerTests(unittest.TestCase):
             )
             paired = producer.PairedJournal(primary, process, sampler, False)
             paired.soak = SimpleNamespace(
-                actors=[
-                    SimpleNamespace(process=SimpleNamespace(pid=100 + i))
-                    for i in range(12)
-                ],
+                actors=[SimpleNamespace(process=SimpleNamespace(pid=100 + i)) for i in range(12)],
                 broker=SimpleNamespace(_process=SimpleNamespace(pid=99)),
             )
             try:
@@ -204,16 +185,11 @@ class ProducerTests(unittest.TestCase):
                     }
                 )
                 paired.append({"kind": "duration-complete", "elapsed_seconds": 86400})
-                paired.append(
-                    {"kind": "final-verification", "elapsed_seconds": 86400.1}
-                )
+                paired.append({"kind": "final-verification", "elapsed_seconds": 86400.1})
             finally:
                 primary.close()
                 process.close()
-            rows = [
-                json.loads(line)
-                for line in (directory / "memory.jsonl").read_bytes().splitlines()
-            ]
+            rows = [json.loads(line) for line in (directory / "memory.jsonl").read_bytes().splitlines()]
             self.assertEqual(
                 [row["kind"] for row in rows],
                 [
@@ -228,25 +204,41 @@ class ProducerTests(unittest.TestCase):
             self.assertEqual(set(rows[0]["processes"]), set(evidence.ROLES))
             self.assertEqual(rows[0]["processes"]["python-0"]["pid"], 100)
             self.assertEqual(rows[0]["processes"]["node-0"]["pid"], 101)
-            self.assertNotEqual(
-                rows[0]["processes"]["worker"], rows[3]["processes"]["worker"]
-            )
+            self.assertNotEqual(rows[0]["processes"]["worker"], rows[3]["processes"]["worker"])
             self.assertFalse(rows[0]["dedicated_host"])
             self.assertEqual(primary.count, process.count + 1)
+            first = json.loads((directory / "api.jsonl").read_text().splitlines()[0])
+            self.assertGreater(first["host_clock"]["boot_time_ns"], 0)
+            self.assertGreaterEqual(first["host_clock"]["monotonic_end_ns"], first["host_clock"]["monotonic_ns"])
+
+    def test_failed_clock_retains_original_api_reply_without_clock_fallback(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            primary = Journal(directory / "api.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
+            process = producer.ProcessJournal(directory / "memory.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
+            paired = producer.PairedJournal(primary, process, None, False)
+            try:
+                with patch.object(paired.clock, "sample", side_effect=OSError("unavailable")):
+                    with self.assertRaises(OSError):
+                        paired.append({"kind": "cycle", "elapsed_seconds": 1, "status": "error"})
+                self.assertEqual(primary.count, 1)
+                self.assertEqual(process.count, 0)
+            finally:
+                primary.close()
+                process.close()
+            row = json.loads((directory / "api.jsonl").read_text())
+            self.assertEqual(row["status"], "error")
+            self.assertEqual(row["host_clock"], {"error": "OSError"})
 
     def test_failed_primary_evidence_retained_when_os_sample_fails(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             primary = Journal(directory / "api.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
-            process = producer.ProcessJournal(
-                directory / "memory.jsonl", evidence.MAX_TRANSCRIPT_BYTES
-            )
+            process = producer.ProcessJournal(directory / "memory.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
             paired = producer.PairedJournal(primary, process, None, False)
             try:
                 with self.assertRaises(ValueError):
-                    paired.append(
-                        {"kind": "cycle", "elapsed_seconds": 1, "status": "error"}
-                    )
+                    paired.append({"kind": "cycle", "elapsed_seconds": 1, "status": "error"})
                 self.assertEqual(primary.count, 1)
                 self.assertEqual(process.count, 0)
             finally:
@@ -317,21 +309,23 @@ class ProducerTests(unittest.TestCase):
                 dedicated_host=False,
             )
             # Version is a synthetic fixture. No worker or Node runtime executes.
-            with patch.object(
-                producer.subprocess, "check_output", return_value="v24.19.0\n"
-            ), patch.object(producer.platform, "platform", return_value="synthetic-host"):
+            with (
+                patch.object(producer.subprocess, "check_output", return_value="v24.19.0\n"),
+                patch.object(producer.platform, "platform", return_value="synthetic-host"),
+            ):
                 producer.freeze(args)
             plan = json.loads((args.directory / "plan.json").read_bytes())
             self.assertIn("harness/node_resources.mjs", plan["inputs"])
-            self.assertEqual(
-                plan["configuration"]["storage_mode"], "sqlite-checkpoint.v1"
-            )
+            self.assertIn("harness/endurance_clock_evidence.py", plan["inputs"])
+            self.assertEqual(plan["host_clock"]["schema"], "cigar.host-clock.v2")
+            self.assertEqual(plan["configuration"]["storage_mode"], "sqlite-checkpoint.v1")
             with self.assertRaisesRegex(ValueError, "frozen producer"):
                 producer.validate_inputs(args.directory)
             command = [
                 sys.executable,
                 "-c",
-                "import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); import broker_endurance; broker_endurance.validate_inputs(Path(sys.argv[2]))",
+                "import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); "
+                "import broker_endurance; broker_endurance.validate_inputs(Path(sys.argv[2]))",
                 str(args.directory / "harness"),
                 str(args.directory),
             ]

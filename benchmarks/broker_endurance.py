@@ -12,7 +12,6 @@ import ctypes
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import platform
 import re
 import shutil
@@ -20,17 +19,19 @@ import signal
 import subprocess
 import sys
 import tarfile
-import time
 import traceback
 import zipfile
+from pathlib import Path, PurePosixPath
 
+import endurance_clock_evidence as clock_evidence
 import endurance_evidence as evidence
 from broker_load import CONFIG, cleanup, copy_tree, fixture, runtime_for
-from broker_soak import HARNESSES, Journal, Soak, replay as replay_api
+from broker_soak import HARNESSES, Journal, Soak
+from broker_soak import replay as replay_api
 from broker_storage import encoded, file_hash
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "node_resources.mjs")
+EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_resources.mjs")
 PROFILES = {
     ("darwin", "arm64"): "aarch64-apple-darwin",
     ("linux", "x86_64"): "x86_64-unknown-linux-gnu",
@@ -124,9 +125,7 @@ def archive_files(path, kind):
                 count += 1
                 total += item.size
                 require(
-                    count <= 2048
-                    and item.size <= 64 * 1024**2
-                    and total <= 512 * 1024**2,
+                    count <= 2048 and item.size <= 64 * 1024**2 and total <= 512 * 1024**2,
                     "archive limits exceeded",
                 )
                 require(
@@ -168,9 +167,7 @@ def bind_archive(archive, installed, kind):
         )
         require(path.is_file(), "missing installed SDK member")
         digest = hashlib.sha256(content).hexdigest()
-        require(
-            file_hash(path) == digest, "installed SDK differs from archive: " + name
-        )
+        require(file_hash(path) == digest, "installed SDK differs from archive: " + name)
         identities[name] = digest
     # Executable/importable unarchived files could shadow checked modules.
     for path in installed.rglob("*"):
@@ -243,9 +240,7 @@ class ProcessObserver:
                 and info.start_seconds > 0,
                 "OS process start unavailable",
             )
-            return hashlib.sha256(
-                encoded(["darwin", pid, info.start_seconds, info.start_microseconds])
-            ).hexdigest()
+            return hashlib.sha256(encoded(["darwin", pid, info.start_seconds, info.start_microseconds])).hexdigest()
         data = Path(f"/proc/{pid}/stat").read_text()
         require(len(data) <= 8192, "unbounded process stat")
         return linux_birth(data, self.boot_id, pid)
@@ -269,9 +264,7 @@ class ProcessObserver:
                 "RSS unavailable",
             )
             rss = int(found[0][1]) * 1024
-        require(
-            rss > 0 and birth == self.birth(pid), "process changed during RSS sample"
-        )
+        require(rss > 0 and birth == self.birth(pid), "process changed during RSS sample")
         return {"pid": pid, "birth_id": birth, "rss_bytes": rss}
 
 
@@ -290,6 +283,7 @@ class PairedJournal:
     def __init__(self, primary, process, sampler, dedicated_host):
         self.primary, self.process, self.sampler = primary, process, sampler
         self.dedicated_host, self.soak = dedicated_host, None
+        self.clock = clock_evidence.ClockObserver()
         self.last_sample = 0.0
 
     def snapshot(self):
@@ -305,16 +299,15 @@ class PairedJournal:
 
     def append(self, row):
         # Retain primary evidence first, including a failed operation's reply.
+        try:
+            witness = self.clock.sample()
+        except Exception as error:
+            self.primary.append({**row, "host_clock": {"error": type(error).__name__}})
+            raise
         self.primary.append(
             {
                 **row,
-                "host_clock": {
-                    "monotonic_ns": time.monotonic_ns(),
-                    "wall_time_ns": time.time_ns(),
-                    "boot_time_ns": time.clock_gettime_ns(time.CLOCK_BOOTTIME)
-                    if hasattr(time, "CLOCK_BOOTTIME")
-                    else None,
-                },
+                "host_clock": witness,
             }
         )
         kind = row["kind"]
@@ -331,9 +324,7 @@ class PairedJournal:
                 }
             )
         elif kind == "cycle" and elapsed - self.last_sample >= 0.5:
-            self.process.append(
-                {"kind": "sample", **common, "processes": self.snapshot()}
-            )
+            self.process.append({"kind": "sample", **common, "processes": self.snapshot()})
             self.last_sample = elapsed
         elif kind in ("maintenance-start", "maintenance-end"):
             value = {
@@ -347,17 +338,13 @@ class PairedJournal:
                 self.last_sample = elapsed
             self.process.append(value)
         elif kind in ("duration-complete", "final-verification"):
-            self.process.append(
-                {"kind": "complete" if kind == "duration-complete" else kind, **common}
-            )
+            self.process.append({"kind": "complete" if kind == "duration-complete" else kind, **common})
 
 
 def freeze(args):
     config = configuration(args.study, args.purpose, args.seconds, args.storage_mode)
     require(sys.version_info[:2] == (3, 14), "registered Python 3.14 required")
-    require(
-        re.fullmatch(r"[0-9a-f]{40}", args.sdk_commit), "exact source commit required"
-    )
+    require(re.fullmatch(r"[0-9a-f]{40}", args.sdk_commit), "exact source commit required")
     profile = PROFILES.get((sys.platform, platform.machine()))
     require(profile is not None, "producer supports macOS ARM64 and Linux x86-64 only")
     native = evidence.decode(regular(args.native_build).read_bytes())
@@ -378,8 +365,7 @@ def freeze(args):
         "node": bind_archive(args.node_archive, args.node_package, "node"),
     }
     require(
-        file_hash(worker) in bindings["python"].values()
-        and file_hash(worker) in bindings["node"].values(),
+        file_hash(worker) in bindings["python"].values() and file_hash(worker) in bindings["node"].values(),
         "worker not present in both archives",
     )
     require(
@@ -387,14 +373,10 @@ def freeze(args):
         "new absolute run directory required",
     )
     require(regular(args.node), "trusted explicit Node executable required")
-    node_version = subprocess.check_output(
-        [str(args.node), "--version"], text=True
-    ).strip()
+    node_version = subprocess.check_output([str(args.node), "--version"], text=True).strip()
     parsed_node = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", node_version)
     require(
-        parsed_node is not None
-        and int(parsed_node[1]) == 24
-        and int(parsed_node[2]) >= 10,
+        parsed_node is not None and int(parsed_node[1]) == 24 and int(parsed_node[2]) >= 10,
         "registered Node 24.10 or newer within 24.x required",
     )
     output = args.directory
@@ -407,9 +389,7 @@ def freeze(args):
     ):
         shutil.copy2(source, output / name)
     (output / "python").mkdir()
-    python_files = copy_tree(
-        args.python_sdk, output / "python/cigar_sdk", {"__pycache__", "_native"}
-    )
+    python_files = copy_tree(args.python_sdk, output / "python/cigar_sdk", {"__pycache__", "_native"})
     node_files = copy_tree(args.node_package / "dist", output / "typescript", {"tests"})
     module_metadata = output / "typescript/package.json"
     require(not module_metadata.exists(), "unexpected compiled package metadata")
@@ -422,23 +402,13 @@ def freeze(args):
         ROOT / "docs/proposals/context-sdk-0.15.0-release-plan.md",
         output / "harness/plan.md",
     )
-    inputs = {
-        name: file_hash(output / name)
-        for name in ("worker", "native-build.json", "python.whl", "node.tgz")
-    }
-    inputs.update(
-        {"python/cigar_sdk/" + name: value for name, value in python_files.items()}
-    )
+    inputs = {name: file_hash(output / name) for name in ("worker", "native-build.json", "python.whl", "node.tgz")}
+    inputs.update({"python/cigar_sdk/" + name: value for name, value in python_files.items()})
     inputs.update({"typescript/" + name: value for name, value in node_files.items()})
     inputs.update(
-        {
-            "harness/" + name: file_hash(output / "harness" / name)
-            for name in (*HARNESSES, *EXTRA_HARNESSES, "plan.md")
-        }
+        {"harness/" + name: file_hash(output / "harness" / name) for name in (*HARNESSES, *EXTRA_HARNESSES, "plan.md")}
     )
-    fixture_hash = hashlib.sha256(
-        encoded(fixture(json.loads(CONFIG.read_bytes()), 12))
-    ).hexdigest()
+    fixture_hash = hashlib.sha256(encoded(fixture(json.loads(CONFIG.read_bytes()), 12))).hexdigest()
     artifacts = {
         "worker": inputs["worker"],
         "python_archive": inputs["python.whl"],
@@ -449,9 +419,7 @@ def freeze(args):
         "reducer": inputs["harness/endurance_evidence.py"],
         "fixture": fixture_hash,
     }
-    memory_plan = evidence.configuration(
-        args.study, args.purpose, profile, args.sdk_commit, artifacts
-    )
+    memory_plan = evidence.configuration(args.study, args.purpose, profile, args.sdk_commit, artifacts)
     plan = {
         "schema": "cigar.broker-endurance-plan.v1",
         "configuration": config,
@@ -470,14 +438,13 @@ def freeze(args):
         "model_mode": "none",
         "python": sys.version,
         "node": node_version,
+        "host_clock": clock_evidence.ClockObserver().identity,
     }
     for name, value in (("memory-plan.json", memory_plan), ("plan.json", plan)):
         with (output / name).open("xb") as stream:
             stream.write(encoded(value))
     print(
-        json.dumps(
-            {"directory": str(output), "plan_sha256": file_hash(output / "plan.json")}
-        ),
+        json.dumps({"directory": str(output), "plan_sha256": file_hash(output / "plan.json")}),
         flush=True,
     )
 
@@ -506,8 +473,7 @@ def validate_inputs(directory):
             "frozen input drift",
         )
     require(
-        Path(__file__).resolve()
-        == (directory / "harness/broker_endurance.py").resolve()
+        Path(__file__).resolve() == (directory / "harness/broker_endurance.py").resolve()
         and file_hash(Path(__file__)) == plan["inputs"]["harness/broker_endurance.py"],
         "run the frozen producer",
     )
@@ -518,12 +484,12 @@ def validate_inputs(directory):
         "broker_storage",
         "shared_views",
         "endurance_evidence",
+        "endurance_clock_evidence",
     ):
         imported = Path(sys.modules[module].__file__).resolve()
         expected = directory / "harness" / (module + ".py")
         require(
-            imported == expected.resolve()
-            and file_hash(imported) == plan["inputs"]["harness/" + module + ".py"],
+            imported == expected.resolve() and file_hash(imported) == plan["inputs"]["harness/" + module + ".py"],
             "imported harness differs from frozen inputs",
         )
     require(
@@ -535,6 +501,7 @@ def validate_inputs(directory):
         file_hash(directory / "memory-plan.json") == plan["memory_plan_sha256"],
         "memory plan drift",
     )
+    require(plan.get("host_clock") == clock_evidence.ClockObserver().identity, "host clock source drift")
     memory = evidence.decode((directory / "memory-plan.json").read_bytes())
     require(
         memory
@@ -563,9 +530,7 @@ def run(directory):
     plan, memory_plan = validate_inputs(directory)
     # No resume: both journals are exclusive-create, before any worker starts.
     primary = Journal(directory / "observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
-    process = ProcessJournal(
-        directory / "process-observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES
-    )
+    process = ProcessJournal(directory / "process-observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
     paired = PairedJournal(primary, process, ProcessObserver(), plan["dedicated_host"])
     sys.path.insert(0, str(directory / "python"))
     soak = Soak(directory, plan, paired)
@@ -573,7 +538,7 @@ def run(directory):
         # Unsupported SDKs/workers fail; never change the registered storage policy.
         soak.options["storage_mode"] = "sqlite-rows.v1"
     paired.soak = soak
-    failure, measurements, memory = None, None, None
+    failure, measurements, memory, clocks = None, None, None, None
 
     def stop(_signal, _frame):
         raise InterruptedError("endurance interrupted")
@@ -595,9 +560,7 @@ def run(directory):
                 for frame in traceback.extract_tb(error.__traceback__)
             ],
         }
-        primary.append(
-            {"kind": "failure", "failure": failure, "checks": soak.transcript.events}
-        )
+        primary.append({"kind": "failure", "failure": failure, "checks": soak.transcript.events})
     finally:
         try:
             cleanup(soak.actors, soak.broker)
@@ -609,9 +572,7 @@ def run(directory):
             }
         primary.close()
         process.close()
-    full_duration = (
-        259200 if plan["configuration"]["study"] == "uninterrupted" else 86400
-    )
+    full_duration = 259200 if plan["configuration"]["study"] == "uninterrupted" else 86400
     if failure is None:
         try:
             measurements = replay_api(directory, plan)
@@ -619,15 +580,16 @@ def run(directory):
                 measurements["observations_sha256"] == primary.digest.hexdigest(),
                 "primary evidence drift",
             )
+            clocks = clock_evidence.replay(directory)
             if plan["configuration"]["seconds"] == full_duration:
-                memory = evidence.replay(
-                    memory_plan, directory / "process-observations.jsonl"
-                )
+                memory = evidence.replay(memory_plan, directory / "process-observations.jsonl")
         except Exception as error:
             failure = {"kind": type(error).__name__, "phase": "independent-replay"}
     qualified = (
         failure is None
         and memory is not None
+        and clocks is not None
+        and clocks["clock_consistency_passed"]
         and memory["memory_and_cadence_qualified"]
     )
     report = {
@@ -639,6 +601,7 @@ def run(directory):
         "failure": failure,
         "measurements": measurements,
         "process_memory": memory,
+        "clock_evidence": clocks,
         "memory_and_cadence_qualified": qualified,
         "release_qualified": False,
         "independent_api_authority_and_platform_qualification_pending": True,
@@ -649,9 +612,7 @@ def run(directory):
     with (directory / "result.json").open("xb") as stream:
         stream.write(encoded(report))
     print(json.dumps(report), flush=True)
-    if failure is not None or (
-        plan["configuration"]["purpose"] == "acceptance" and not qualified
-    ):
+    if failure is not None or (plan["configuration"]["purpose"] == "acceptance" and not qualified):
         raise SystemExit(1)
 
 
@@ -672,9 +633,7 @@ def main():
         setup.add_argument("--" + name, type=Path, required=True)
     setup.add_argument("--sdk-commit", required=True)
     setup.add_argument("--study", choices=("uninterrupted", "recovery"), required=True)
-    setup.add_argument(
-        "--purpose", choices=("diagnostic", "acceptance"), default="diagnostic"
-    )
+    setup.add_argument("--purpose", choices=("diagnostic", "acceptance"), default="diagnostic")
     setup.add_argument("--seconds", type=int)
     setup.add_argument(
         "--storage-mode",
