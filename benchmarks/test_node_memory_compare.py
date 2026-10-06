@@ -31,11 +31,11 @@ def sample(index):
 
 
 class NodeComparisonTests(unittest.TestCase):
-    def project(self, rows, mode="cycle"):
+    def project(self, rows, mode="cycle", active_seconds=None, rpc_interval=None):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "observations.jsonl"
             path.write_text("".join(json.dumps(row) + "\n" for row in rows))
-            return summarize(path, mode)
+            return summarize(path, mode, active_seconds, rpc_interval)
 
     def test_natural_extrema_and_actual_cycles(self):
         result = self.project([sample(index) for index in range(8)])
@@ -165,6 +165,35 @@ class NodeComparisonTests(unittest.TestCase):
         rows[-1]["status"] = "error"
         with self.assertRaises(ValueError):
             self.project(rows)
+
+    def test_registered_slots_bind_actual_count_clock_and_missed_admissions(self):
+        rows = [sample(index) for index in range(4)]
+        for index, row in enumerate(rows):
+            count = min(index, 2)
+            row.update(
+                phase="active" if index < 2 else "cooldown",
+                completed_cycles=count,
+                last_cycle=None
+                if count == 0
+                else {
+                    "started_seconds": (count - 1) * 0.1 + 0.001,
+                    "completed_seconds": (count - 1) * 0.1 + 0.002,
+                },
+                rpc_schedule={
+                    "period_seconds": 0.1,
+                    "last_slot": count - 1,
+                    "admitted": count,
+                    "missed": 0,
+                },
+            )
+        self.assertEqual(self.project(rows, "cycle", 0.2, 0.1)["successful_cycles"], 2)
+        with self.assertRaises(ValueError):
+            self.project(rows, "cycle", 0.2, None)
+        for key in ("admitted", "missed", "last_slot", "period_seconds"):
+            broken = json.loads(json.dumps(rows))
+            broken[-1]["rpc_schedule"][key] += 1
+            with self.assertRaises(ValueError):
+                self.project(broken, "cycle", 0.2, 0.1)
 
     def test_clock_regression_rejected(self):
         rows = [sample(index) for index in range(4)]

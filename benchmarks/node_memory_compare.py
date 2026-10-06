@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import random
 import shutil
@@ -17,6 +18,7 @@ DEFAULT_MODES = ("idle", "cycle", "reconnect")
 HARNESSES = (
     "node_memory_compare.py",
     "node_memory.py",
+    "node_schedule.py",
     "node_vm_summary.py",
     "node_resources.mjs",
     "node_gc_resources.mjs",
@@ -57,7 +59,10 @@ def write(path: Path, value: Any) -> None:
 
 
 def summarize(
-    path: Path, mode: str, active_seconds: float | None = None
+    path: Path,
+    mode: str,
+    active_seconds: float | None = None,
+    rpc_interval: float | None = None,
 ) -> dict[str, Any]:
     """Descriptive windows and natural extrema; samples are not independent units."""
     if path.stat().st_size > 64 * 1024 * 1024:
@@ -77,6 +82,7 @@ def summarize(
                         "completed_cycles",
                         "last_cycle",
                         "transport_control",
+                        "rpc_schedule",
                     )
                     if key in row
                 },
@@ -154,6 +160,33 @@ def summarize(
             if mode == "idle" and (count != 0 or phase != "idle"):
                 raise ValueError("idle traffic detected")
             last = sample["last_cycle"]
+            schedule = sample.get("rpc_schedule")
+            if schedule is not None or rpc_interval is not None:
+                if (
+                    mode != "cycle"
+                    or active_seconds is None
+                    or rpc_interval is None
+                    or type(schedule) is not dict
+                    or set(schedule)
+                    != {"period_seconds", "last_slot", "admitted", "missed"}
+                    or schedule["period_seconds"] != rpc_interval
+                    or any(
+                        type(schedule[k]) is not int
+                        for k in ("last_slot", "admitted", "missed")
+                    )
+                    or schedule["admitted"] != count
+                    or schedule["missed"] < 0
+                    or schedule["last_slot"] < -1
+                    or schedule["admitted"] + schedule["missed"]
+                    != schedule["last_slot"] + 1
+                ):
+                    raise ValueError("unproved registered RPC slot accounting")
+                if last is not None and schedule["last_slot"] != math.floor(
+                    last["started_seconds"] / rpc_interval
+                ):
+                    raise ValueError(
+                        "admission time disagrees with registered RPC slot"
+                    )
             if count == 0:
                 if last is not None:
                     raise ValueError("cycle timing without completed cycle")
@@ -257,6 +290,14 @@ def run(args: argparse.Namespace) -> None:
         args.active_seconds is None or not 0 < args.active_seconds <= 120
     ):
         raise ValueError("transport control needs a bounded active window")
+    if args.rpc_interval is not None:
+        from node_schedule import RpcSlots
+
+        if args.modes != ["cycle"] or args.active_seconds is None:
+            raise ValueError("registered RPC slots require cycle-only comparison")
+        RpcSlots(args.rpc_interval, args.active_seconds)
+    if not args.variants or len(set(args.variants)) != len(args.variants):
+        raise ValueError("explicit unique SDK variants required")
     for path in (
         args.node,
         args.worker,
@@ -293,7 +334,7 @@ def run(args: argparse.Namespace) -> None:
         # Native assets are excluded here because every call uses the same explicit worker.
         shutil.copy2(selected.parent / "package.json", package / "package.json")
         node_sdks[variant] = package / "dist"
-    order = [(variant, mode) for variant in node_sdks for mode in args.modes]
+    order = [(variant, mode) for variant in args.variants for mode in args.modes]
     random.Random(args.seed).shuffle(order)
     plan = {
         "schema": "cigar.node-memory-comparison.v1",
@@ -310,6 +351,8 @@ def run(args: argparse.Namespace) -> None:
         if args.vm_summary
         else {},
         "modes": args.modes,
+        "variants": args.variants,
+        "rpc_interval_seconds": args.rpc_interval,
         "seed": args.seed,
         "order": order,
         "node": {"path": str(args.node), "sha256": digest(args.node)},
@@ -356,6 +399,8 @@ def run(args: argparse.Namespace) -> None:
         ]
         if args.active_seconds is not None:
             command.extend(["--active-seconds", str(args.active_seconds)])
+        if args.rpc_interval is not None:
+            command.extend(["--rpc-interval", str(args.rpc_interval)])
         if args.vm_summary:
             command.append("--vm-summary")
         if args.natural_gc:
@@ -381,7 +426,10 @@ def run(args: argparse.Namespace) -> None:
         }
         if status == "ok":
             observation["summary"] = summarize(
-                study / "observations.jsonl", mode, args.active_seconds
+                study / "observations.jsonl",
+                mode,
+                args.active_seconds,
+                args.rpc_interval,
             )
             observation["observations_sha256"] = digest(study / "observations.jsonl")
             diagnostic_result = json.loads((study / "result.json").read_text())
@@ -445,6 +493,13 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=1501)
     parser.add_argument("--vm-summary", action="store_true")
     parser.add_argument("--active-seconds", type=float)
+    parser.add_argument("--rpc-interval", type=float)
+    parser.add_argument(
+        "--variants",
+        nargs="+",
+        choices=("reference", "candidate"),
+        default=["reference", "candidate"],
+    )
     parser.add_argument(
         "--modes", nargs="+", choices=MODES, default=list(DEFAULT_MODES)
     )

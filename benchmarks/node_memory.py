@@ -17,6 +17,7 @@ import time
 
 from broker_load import Consumer, PROVENANCE, fixture
 from broker_storage import file_hash
+from node_schedule import RpcSlots, next_sample_delay
 
 
 def source_closure(directory):
@@ -42,6 +43,15 @@ def run(args):
         raise ValueError("diagnostic duration/interval outside registered bounds")
     if args.active_seconds is not None and not 0 < args.active_seconds < args.duration:
         raise ValueError("active boundary must be inside the registered diagnostic")
+    if args.rpc_interval is not None and (
+        args.mode != "cycle" or args.active_seconds is None
+    ):
+        raise ValueError("registered RPC slots require a cycle-only active boundary")
+    schedule = (
+        RpcSlots(args.rpc_interval, args.active_seconds)
+        if args.rpc_interval is not None
+        else None
+    )
     if args.mode == "transport" and (
         args.active_seconds is None or args.active_seconds > 120
     ):
@@ -79,6 +89,10 @@ def run(args):
         "mode": args.mode,
         "duration_seconds": args.duration,
         "interval_seconds": args.interval,
+        "rpc_interval_seconds": args.rpc_interval,
+        "sample_sleep": "next future monotonic slot"
+        if schedule
+        else "fixed sleep after cycle",
         "active_seconds": args.active_seconds,
         "vm_summary": args.vm_summary,
         "vm_utilities": {
@@ -103,6 +117,7 @@ def run(args):
             name: file_hash(Path(__file__).with_name(name))
             for name in (
                 "node_memory.py",
+                "node_schedule.py",
                 "node_resources.mjs",
                 "node_vm_summary.py",
                 "node_gc_resources.mjs",
@@ -202,6 +217,9 @@ def run(args):
                                 ),
                                 "completed_cycles": completed_cycles,
                                 "last_cycle": last_cycle,
+                                "rpc_schedule": schedule.snapshot()
+                                if schedule
+                                else None,
                                 "transport_control": {
                                     "prepared": control is not None,
                                     "released": released,
@@ -241,6 +259,8 @@ def run(args):
                     admit_cycle = (
                         args.active_seconds is None or call_start < args.active_seconds
                     )
+                    if admit_cycle and schedule is not None:
+                        admit_cycle = schedule.claim(call_start)
                     if admit_cycle and args.mode == "cycle":
                         result = actor.request({"op": "cycle"})
                         if (
@@ -286,7 +306,11 @@ def run(args):
                             "completed_seconds": time.monotonic() - start,
                         }
                     sequence += 1
-                    time.sleep(args.interval)
+                    time.sleep(
+                        next_sample_delay(time.monotonic() - start, args.interval)
+                        if schedule
+                        else args.interval
+                    )
             finally:
                 try:
                     if actor is not None:
@@ -300,6 +324,7 @@ def run(args):
                 "samples": sequence + 1,
                 "completed_cycles": completed_cycles,
                 "last_cycle": last_cycle,
+                "rpc_schedule": schedule.snapshot() if schedule else None,
                 "vm_summary_complete": (
                     len(vm_records) == 3
                     and all(
@@ -339,6 +364,7 @@ def main():
     parser.add_argument("--interval", type=float, default=1)
     parser.add_argument("--vm-summary", action="store_true")
     parser.add_argument("--active-seconds", type=float)
+    parser.add_argument("--rpc-interval", type=float)
     parser.add_argument("--natural-gc", action="store_true")
     args = parser.parse_args()
     for value in (args.node, args.node_sdk, args.python_sdk, args.worker, args.output):
