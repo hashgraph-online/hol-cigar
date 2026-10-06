@@ -51,6 +51,10 @@
       "types": "./dist/examples/shared-views.d.ts",
       "import": "./dist/examples/shared-views.js"
     },
+    "./examples/reference-apps": {
+      "types": "./dist/examples/reference-apps.d.ts",
+      "import": "./dist/examples/reference-apps.js"
+    },
     "./examples/local-workflow": {
       "types": "./dist/examples/local-workflow.d.ts",
       "import": "./dist/examples/local-workflow.js"
