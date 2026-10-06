@@ -77,13 +77,14 @@ export async function mutate(owner,variant,planned,raw,clock=stamp,revision=null
   if(after.version!==String(intent.after)||after.epoch!==before.epoch)fail("MutationResultMismatch");
   witness.revision=after;return witness;
 }
-export async function read(client,document,clock=stamp) {
+export async function read(client,document,clock=stamp,readerIndex=null) {
+  if(readerIndex!==null&&(!Number.isSafeInteger(readerIndex)||readerIndex<0||readerIndex>3))fail("RegisteredPublicReaderIndexRequired");
   const started=String(clock()), context=await client.compile({query:"",required:[document.id],max_tokens:512,max_blocks:1});
   const finished=String(clock());
   let primary=null,witness;
   try{witness=compactContext(context,[document]);}catch(error){primary=error;throw error;}
   finally{try{await client.forgetTicket(context.ticket);}catch(error){if(!primary)throw error;}}
-  return {status:"ok",started_ns:started,finished_ns:finished,cleanup_finished_ns:String(clock()),witness};
+  return {status:"ok",started_ns:started,finished_ns:finished,cleanup_finished_ns:String(clock()),witness,...(readerIndex===null?{}:{reader_index:readerIndex})};
 }
 export async function grant(owner,id,sources) {
   return await owner.grant({id,allowed_sources:sources,policy_revision:"acceptance-v1"},{limits:{max_proposal_documents:8}});
@@ -161,12 +162,12 @@ export async function runCase(admitted,sdk,backend,hooks) {
       if(revision.version!==String(planned.intent.before))fail("MutationPreconditionMismatch");
       if(admitted.execution&&phase==="pressure")await hooks.phase("pressure-check",owner);
       // Start actual reads without artificial padding, retain rejected read outcomes too.
-      const readers=index<2?[]:clients.map((client,i)=>read(client,selected[i]).then(value=>({ok:true,value}),error=>({ok:false,error})));
+      const readers=index<2?[]:clients.map((client,i)=>read(client,selected[i],stamp,i).then(value=>({ok:true,value}),error=>({ok:false,error,reader_index:i})));
       let witness=null,mutationFailure=null;
       try{witness=await mutate(owner,config.variant,planned,raw,stamp,revision);}catch(error){mutationFailure=error;}
       const mutationStage=stage;
       stage="read-drain-"+index;const drained=await Promise.all(readers);
-      for(const result of drained){if(result.ok)raw.reads.push({update_index:index,...result.value});else raw.reads.push({update_index:index,status:"error",...errorWitness(result.error)});}
+      for(const result of drained){if(result.ok)raw.reads.push({update_index:index,...result.value});else raw.reads.push({update_index:index,reader_index:result.reader_index,status:"error",...errorWitness(result.error)});}
       if(mutationFailure){stage=mutationStage;throw mutationFailure;}
       const failed=drained.find(result=>!result.ok);if(failed)throw failed.error;
       witness.read_overlap_count=drained.filter(({value})=>BigInt(value.started_ns)<BigInt(witness.finished_ns)&&BigInt(value.finished_ns)>BigInt(witness.started_ns)).length;

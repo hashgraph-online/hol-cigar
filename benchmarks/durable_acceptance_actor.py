@@ -133,7 +133,9 @@ def mutate(owner: Any, variant: str, planned: dict[str, Any], raw: dict[str, Any
     return witness
 
 
-def read(client: Any, document: dict[str, Any], clock: Callable[[], int] = time.monotonic_ns) -> dict[str, Any]:
+def read(client: Any, document: dict[str, Any], clock: Callable[[], int] = time.monotonic_ns, *, reader_index: int | None = None) -> dict[str, Any]:
+    if reader_index is not None and (type(reader_index) is not int or not 0 <= reader_index < 4):
+        raise ValueError("RegisteredPublicReaderIndexRequired")
     started = clock()
     context = client.compile({"query": "", "required": [document["id"]], "max_tokens": 512, "max_blocks": 1})
     finished = clock()
@@ -149,7 +151,7 @@ def read(client: Any, document: dict[str, Any], clock: Callable[[], int] = time.
         except Exception:
             if primary is None:
                 raise
-    return {"status": "ok", "started_ns": str(started), "finished_ns": str(finished), "cleanup_finished_ns": str(clock()), "witness": witness}
+    return {"status": "ok", "started_ns": str(started), "finished_ns": str(finished), "cleanup_finished_ns": str(clock()), "witness": witness, **({"reader_index": reader_index} if reader_index is not None else {})}
 
 
 def reopen(sdk: Any, domain: str, options: dict[str, Any], raw: dict[str, Any], clock: Callable[[], int] = time.monotonic_ns) -> Any:
@@ -211,7 +213,7 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
                     raise ValueError("MutationPreconditionMismatch")
                 if "execution" in admitted and phase == "pressure":
                     hooks["phase"]("pressure-check", owner)
-                futures = [] if index < 2 else [pool.submit(read, client, document) for client, document in zip(clients, selected, strict=True)]
+                futures = [] if index < 2 else [pool.submit(read, client, document, reader_index=reader_index) for reader_index, (client, document) in enumerate(zip(clients, selected, strict=True))]
                 mutation_failure = None
                 witness = None
                 try:
@@ -223,13 +225,13 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
                 stage = f"read-drain-{index}"
                 drained = []
                 read_failure = None
-                for future in futures:
+                for reader_index, future in enumerate(futures):
                     try:
                         record = future.result()
                         drained.append(record)
                         raw["reads"].append({"update_index": index, **record})
                     except Exception as error:
-                        raw["reads"].append({"update_index": index, "status": "error", **error_witness(error)})
+                        raw["reads"].append({"update_index": index, "reader_index": reader_index, "status": "error", **error_witness(error)})
                         if read_failure is None:
                             read_failure = error
                 if mutation_failure is not None:

@@ -624,8 +624,10 @@ must be independently reviewable; booleans, hashes or version strings do not
 provide authentication. Acceptance execution explicitly refuses pending a trusted
 child authentication interface, even when a parent callback exists. Development
 execution is descriptive only and its result still requires independent reduction.
-Currently callers must inspect the saved result status: CLI failure-to-nonzero
-mapping is a recorded follow-up, not part of this qualified source body.
+The later reducer checkpoint below fixes CLI status propagation: caught actor,
+resource or finalizer failures exit nonzero while preserving the saved result.
+A completed descriptive run exits zero only with stable inputs; this is not an
+acceptance verdict.
 
 Source01 remains unexecuted after a Node synthetic fixture lacked its declared
 store directory. Source02 ran 25 methods: 23 passed, one failed and one errored,
@@ -659,3 +661,85 @@ Child authentication, independent cohort reduction, qualified isolated/final
 artifacts and the real native matrix remain pending. No 2× ACK benefit, 80% BLOB
 reduction, accepted RSS/physical pressure, platform or endurance result follows
 from these fixtures. All ten full release gates remain mandatory.
+
+
+## Independent raw-cohort reducer and child trust request (source-qualified)
+
+`durable_acceptance_reduce.py` exposes `adapt_case` and `reduce_controller` for
+SDK-free replay of individual raw cases and the entire registered 256-case matrix.
+The consumer checks unique seeded case order, paired recipes/intents and full copied
+state, actual source revisions, original guardian/monitor terminal controls,
+OS birth/executable/RSS journals, pressure observations and matching monotonic
+ACK/read/restore intervals. Its SQL queries target retained closed copies. Replay requires the
+original canonical evidence paths and exact saved file identities; transferred
+archive portability is not qualified. No live host admission, current boot,
+current lease expiry, environment or mount check substitutes for original-run
+observations. Host and artifact origin still require external authentication.
+
+Each v2 case has 42 copied states and a continuous 40-entry Ledger: 38 primary
+updates and two nonprimary Resume events. The distinct maintenance-before copy
+at sequence 20 must match the last ACK copy's complete state, epoch, journal head
+and BLOB descriptors. Its raw 20→21 pair is independently accounted and compared
+in full, while the continuous Ledger retains the original ACK copy as its before
+record. Path or file-identity differences never loosen Ledger continuity. Every
+saved snapshot, expected-state file and DB binding is reloaded before accounting.
+Setup remains excluded; warmup writes remain recorded but are excluded from the
+36 measured writes. Checkpoint close/reopen/Resume is not backup or compaction.
+
+Four separate restricted clients now retain public `reader_index` values 0–3 on
+successful and failed started reads. Their registered document selection is
+`[doc19, last, doc19, last]`: two unchanged tail documents, each read twice.
+The adapter demands one observation per index/update, exact associated text,
+full-document citation digest and plain integer line bounds, ticket-cleanup
+chronology, and copied source revision/epoch joins. All started read errors fail
+the case; nonoverlapping successes remain supplemental rather than disappearing.
+Each phase must have at least 32 actual successful overlapping reads.
+Historical unindexed read records are unsupported by this new reducer contract.
+
+Conditional scoring uses eight fresh paired process cohorts per cell, not pooled
+RPC samples. The BLOB gate uses the arithmetic mean across all 36 measured writes;
+ACK uses within-process medians and paired process ratios. Read p99 is evaluated
+separately in steady, maintenance and pressure phases. The restore ratio measures
+the separate final restore; it is not a restore-under-pressure result. The seeded
+10,000-resample paired-process bootstrap is descriptive uncertainty. Synthetic
+fixtures establish none of the 2× ACK, 80% BLOB or ≤20% read/restore gates.
+Analysis rules are source-pinned and result-bound, but prospectively binding the
+rules into an independently reviewed original-run registration remains pending.
+That is the immediate next source implementation; the result marker alone is not
+preregistration. No native cohort or numerical score was evaluated here.
+
+`durable_acceptance_trust.py` supplies a closed child-verification request and an
+explicit `ReviewedCrossProcessTrustProviderUnavailable` refusal. It loads no
+provider executable, opens no executable from the request, and invents no issuer.
+The shared executable descriptor admits only plain closed fields and a 512 MiB
+runtime bound, including the actual 244,989,616-byte Node binary. Ordinary
+registration/host/artifact bindings retain their 128 MiB cap. Actual file replay
+still requires canonical paths and exact bytes. Hashes, booleans and version labels
+never authenticate publisher artifacts, isolated hardware or a child verdict.
+
+Source01 remains held and unexecuted after preexecution review corrected only a
+Python bool-line fixture's expected refusal. Source02 ran 26 methods: 24 passed,
+two errored, zero skipped; later statics were unattempted. The errors exposed the
+ordinary-cap rejection of a runtime executable and the monitor ready-key mismatch.
+Source03's two affected methods and two new negatives passed, bringing the distinct
+successful set to 28; five import-order diagnostics kept its result false.
+Source04 passed lint but retained 12 typing diagnostics, with no unit replay.
+Approved type-equivalent fixes and a shared pure runtime validator preceded
+source05: six affected/new methods passed, alongside E4/E7/E9/F lint, strict typing
+of four files and Node syntax. The union is 30 distinct successful methods, not
+an invocation total. Source02 includes one pure Node reader contract and small
+closed synthetic SQLite/resource/pressure records; none launched an SDK worker
+or allocated pressure storage. Root's read-only source03 terminal-key correction
+is retained with the earlier failures.
+
+Source05 result
+`23b284952e9bf73a3b9ffd4559514aa99b7dc9f88c5868ba8a9ea91134882f20`
+and independent root raw audit
+`aa8f44428076fc8b3abe86cb8292411244a88926d2de19490e52b662e95ebd77`
+bind 2,216 stable inputs, original session 35498 terminal zero and all four actual
+command/log records. This qualifies source contracts, not a newly executed
+256-case matrix. Child authentication, prospective original-run rule registration,
+compaction coverage, isolated final artifacts and the actual numerical matrix
+remain pending. All ten packages, physical/platform qualification, full
+72-hour/24-hour endurance, held-out evaluation, human usability and exact final
+0.15 artifact gates stay mandatory; release qualification remains false.

@@ -31,6 +31,18 @@ SCHEMA = "cigar.acceptance-execution-registration.v2"
 SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")
 
 
+def development_exit_code(result: dict[str, Any]) -> int:
+    """Only a completed descriptive run exits zero; this confers no acceptance."""
+    return 0 if (
+        result.get("status") == "requires-independent-reduction"
+        and result.get("inputs_stable") is True
+    ) else 1
+
+
+def execute_development_cli(registration: Path, output: Path) -> None:
+    raise SystemExit(development_exit_code(run_execution(registration, output)))
+
+
 def execution_environment(value: dict[str, Any], artifact_root: Path, *, actual: bool) -> None:
     """Require a preregistered clean inherited environment, without reading credentials."""
     strict_record(value, {"HOME", "TMPDIR", "PATH", "PYTHONDONTWRITEBYTECODE", "LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONCOERCECLOCALE", "PYTHONUTF8"}, "ClosedExecutionEnvironmentRequired")
@@ -174,7 +186,7 @@ def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> 
     capacity, available = data.f_blocks * data.f_frsize, data.f_bavail * data.f_frsize
     if not specification["capacity_min_bytes"] <= capacity <= specification["capacity_max_bytes"] or available < specification["reserve_bytes"] + specification["retained_growth_bytes"]:
         raise ValueError("ExecutionVolumeCapacityOrReserve")
-    return root
+    return cast(Path, root)
 
 
 def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None, fresh_paths: bool = True) -> dict[str, Any]:
@@ -258,6 +270,7 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> dict[str, Any]:
+    from durable_acceptance_reduce import RULES_SHA256
     manifest = admit_execution(path, authentication=authentication)
     if manifest["mode"] == "acceptance":
         # Parent callbacks cannot authenticate independent child processes.
@@ -265,7 +278,7 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
     if output != Path(manifest["artifact_volume"]["root"]) / "controller-receipts" or output.exists() or output.is_symlink() or not output.is_absolute() or output.parent.resolve(strict=True) != output.parent:
         raise ValueError("FreshControllerOutputRequired")
     output.mkdir(mode=0o700)
-    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v2", "cases": [], "status": "error", "release_qualified": False,
+    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v2", "analysis_rules_sha256": RULES_SHA256, "cases": [], "status": "error", "release_qualified": False,
                            "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
     primary = None
     try:
@@ -669,7 +682,7 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                 action: dict[str, Any] = resources.request({"operation": "pressure-start"})["action"]
                 return action
             if name == "pressure-check":
-                return resources.request({"operation": "pressure-check"})
+                return cast(dict[str, Any], resources.request({"operation": "pressure-check"}))
             if name == "steady":
                 return {"status": "verified", "phase": "steady", "operation": "none"}
             raise ValueError("RegisteredPhaseAdapterRequired")
@@ -699,7 +712,7 @@ if __name__ == "__main__":
             from durable_acceptance_resources import publish
             publish(Path(gate["monitor_directory"]) / (gate["role"] + ".ending.json"), {"pid": os.getpid(), "role": gate["role"]})
     elif sys.argv[1:2] == ["--execute-development"] and len(sys.argv) == 4:
-        run_execution(Path(sys.argv[2]), Path(sys.argv[3]))
+        execute_development_cli(Path(sys.argv[2]), Path(sys.argv[3]))
     elif sys.argv[1:2] == ["--prepare-execution"] and len(sys.argv) == 4:
         prepare_execution(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
