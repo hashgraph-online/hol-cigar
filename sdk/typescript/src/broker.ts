@@ -167,6 +167,12 @@ export class LocalContextBroker implements AsyncDisposable {
     provenance: LocalBrokerSourceProvenance): Promise<LocalBrokerSourceReceipt> {
     return this.call({op: "replace_source", source, expected, documents, provenance});
   }
+  /** Host-only named document delta; exact CAS, no retry or cross-source deletion. */
+  patchSource(source: string, expected: LocalBrokerSourceRevision, documents: readonly LocalDocument[],
+    removed: readonly string[], provenance: LocalBrokerSourceProvenance): Promise<LocalBrokerSourceReceipt> {
+    if (!this.capabilities().capabilities.includes("source_delta.v1")) throw new LocalBrokerError("IncompatibleWorker", false);
+    return this.call({op: "patch_source", source, expected, documents, removed, provenance});
+  }
   /** Stage privately; current evidence remains visible until the one atomic commit. */
   async beginSourceReplace(source: string, expected: LocalBrokerSourceRevision, provenance: LocalBrokerSourceProvenance,
     options: Readonly<{leaseMs?: number}> = {}): Promise<LocalBrokerSourceTransaction> {

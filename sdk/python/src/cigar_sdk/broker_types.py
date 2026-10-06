@@ -47,6 +47,7 @@ class LocalBrokerRowCommitDiagnostics(TypedDict):
     durable_commit_us: int
     application_bytes: int
     source_rows_updated: int
+    document_rows_updated: int
     receipt_bytes: int
     total_commit_path_us: int
 

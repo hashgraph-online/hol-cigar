@@ -338,6 +338,31 @@ class LocalContextBroker(_WorkerChannel):
             ),
         )
 
+    def patch_source(
+        self,
+        source: str,
+        expected: LocalBrokerSourceRevision,
+        documents: list[LocalDocument],
+        removed: list[str],
+        provenance: LocalBrokerSourceProvenance,
+    ) -> LocalBrokerSourceReceipt:
+        """Host-only named document delta; exact CAS, no retry or cross-source deletion."""
+        if "source_delta.v1" not in self.capabilities()["capabilities"]:
+            raise LocalBrokerError("IncompatibleWorker", dispatched=False)
+        return cast(
+            LocalBrokerSourceReceipt,
+            self._call(
+                {
+                    "op": "patch_source",
+                    "source": source,
+                    "expected": expected,
+                    "documents": documents,
+                    "removed": removed,
+                    "provenance": provenance,
+                }
+            ),
+        )
+
     def begin_source_replace(
         self,
         source: str,
