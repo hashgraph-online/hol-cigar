@@ -57,6 +57,7 @@ from cigar_sdk.context_types import (
     LocalViewSpec,
 )
 from cigar_sdk.local_runtime import LOCAL_CONTEXT_CORE_VERSION, LocalContextError
+from cigar_sdk.telemetry import LocalTelemetryBuffer
 
 _PROTOCOL = "cigar.context-broker.v1"
 _MAX_FRAME = 2 * 1024 * 1024
@@ -520,6 +521,7 @@ class LocalContextClient:
         timeout: float = 30.0,
         queue_timeout_ms: int = 30_000,
         max_pending: int = 4,
+        telemetry: LocalTelemetryBuffer | None = None,
     ) -> None:
         if (
             not isinstance(connection, LocalBrokerConnection)
@@ -530,6 +532,7 @@ class LocalContextClient:
             or not 1 <= queue_timeout_ms <= 86_400_000
             or type(max_pending) is not int
             or not 1 <= max_pending <= 128
+            or (telemetry is not None and type(telemetry) is not LocalTelemetryBuffer)
         ):
             raise LocalBrokerError("InvalidInput")
         self._connection = connection
@@ -544,6 +547,7 @@ class LocalContextClient:
         self._last_cleanup_code: str | None = None
         self._last_call: dict[str, Any] | None = None
         self._capabilities: list[str] | None = None
+        self._telemetry = telemetry
 
     def _call(
         self, command: dict[str, Any], *, timeout: float | None = None, cancel_event: threading.Event | None = None
@@ -567,6 +571,7 @@ class LocalContextClient:
         with self._diagnostic_lock:
             self._pending += 1
         sent = False
+        dispatch = "not_sent"
         started = time.perf_counter()
         outcome = "ok"
         timing: dict[str, int] = {}
@@ -595,10 +600,17 @@ class LocalContextClient:
                     raise LocalBrokerError("Cancelled")
                 # Mark uncertain before sending any command bytes, including a partial prefix.
                 sent = True
+                dispatch = "unknown"
                 _send(stream, frame, deadline, cancel_event)
-                return _result(_strict_loads(_read(stream, _MAX_RESPONSE, deadline, cancel_event)), 1, timing)
+                result = _result(_strict_loads(_read(stream, _MAX_RESPONSE, deadline, cancel_event)), 1, timing)
+                dispatch = "completed"
+                return result
         except LocalBrokerError as error:
             outcome = error.code
+            if timing:
+                dispatch = (
+                    "completed" if error.dispatched is True else "not_sent" if error.dispatched is False else "unknown"
+                )
             if error.code == "Cancelled":
                 raise LocalBrokerError("Cancelled", dispatched=None if sent else False) from None
             raise
@@ -622,7 +634,10 @@ class LocalContextClient:
                     "queue_us": timing.get("queue_us"),
                     "service_us": timing.get("service_us"),
                 }
+                diagnostic = self._last_call
+                pending = self._pending
             self._slots.release()
+            self._record_telemetry(diagnostic, dispatch, pending)
 
     def _admission(self, command: dict[str, Any], outcome: str) -> None:
         with self._diagnostic_lock:
@@ -633,6 +648,18 @@ class LocalContextClient:
                 "queue_us": None,
                 "service_us": None,
             }
+            diagnostic = self._last_call
+            pending = self._pending
+        self._record_telemetry(diagnostic, "not_sent", pending)
+
+    def _record_telemetry(self, diagnostic: dict[str, Any], dispatch: str, pending: int) -> None:
+        if self._telemetry is not None:
+            # No user callback, Meter, exporter or serialization on this path.
+            try:
+                LocalTelemetryBuffer.record(self._telemetry, **diagnostic, dispatch=dispatch, pending=pending)
+            except Exception:
+                # Instrumentation must preserve the original operation result/error.
+                pass
 
     def _authenticate(
         self, stream: socket.socket, deadline: float, cancel_event: threading.Event | None = None

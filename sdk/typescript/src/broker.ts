@@ -6,6 +6,7 @@ import { LOCAL_CONTEXT_CORE_VERSION, LocalContextError } from "./local-runtime.j
 import { WorkerChannel } from "./local-worker.js";
 import type { WorkerReply } from "./local-worker.js";
 import { assertUniqueJsonKeys } from "./strict-json.js";
+import { LocalTelemetryBuffer } from "./telemetry.js";
 import type {
   LocalAnswerDraft, LocalAnswerPolicy, LocalCitation, LocalClaimReview, LocalContextRequest,
   LocalDocument, LocalEdgeKind, LocalSelectionExplanation, LocalViewAssessment, LocalViewSpec,
@@ -260,8 +261,10 @@ export class LocalContextClient {
   #lastCleanupCode: string | null = null;
   #lastCall: LocalBrokerCallDiagnostic | null = null;
   #capabilities: readonly string[] | undefined;
+  readonly #telemetry: LocalTelemetryBuffer | undefined;
   constructor(connection: LocalBrokerConnection, options: Readonly<{
     timeoutMs?: number; queueTimeoutMs?: number; maxPending?: number;
+    telemetry?: LocalTelemetryBuffer;
   }> = {}) {
     this.#timeoutMs = options.timeoutMs ?? 30_000;
     this.#waitMs = options.queueTimeoutMs ?? 30_000;
@@ -269,8 +272,11 @@ export class LocalContextClient {
     if (!(connection instanceof LocalBrokerConnection) || !Number.isFinite(this.#timeoutMs) ||
         this.#timeoutMs <= 0 || this.#timeoutMs > 300_000 || !Number.isInteger(this.#waitMs) ||
         this.#waitMs < 1 || this.#waitMs > 86_400_000 || !Number.isInteger(this.#maxPending) ||
-        this.#maxPending < 1 || this.#maxPending > 128) throw new LocalBrokerError("InvalidInput");
+        this.#maxPending < 1 || this.#maxPending > 128 ||
+        (options.telemetry !== undefined && Object.getPrototypeOf(options.telemetry) !== LocalTelemetryBuffer.prototype))
+      throw new LocalBrokerError("InvalidInput");
     this.#connection = connection.export();
+    this.#telemetry = options.telemetry;
   }
 
   private async call<T>(command: Record<string, unknown>, options: LocalBrokerCallOptions = {}): Promise<T> {
@@ -284,6 +290,7 @@ export class LocalContextClient {
     let outcome = "ok", queue: number | null = null, service: number | null = null;
     const deadline = performance.now() + timeout;
     let sent = false;
+    let dispatch: "not_sent" | "unknown" | "completed" = "not_sent";
     let timedOut = false;
     let cancelled = false;
     let abort: (() => void) | undefined;
@@ -315,11 +322,16 @@ export class LocalContextClient {
       await connected;
       await this.authenticate(peer);
       sent = true;
+      dispatch = "unknown";
       await writeFrame(peer, frame);
       const bytes = await readFrame(peer, MAX_RESPONSE);
       const result = reply(new TextDecoder("utf-8", {fatal: true}).decode(bytes), 1,
         (queueUs, serviceUs) => { queue = queueUs; service = serviceUs; });
-      if (!result.ok) throw result.error;
+      if (!result.ok) {
+        dispatch = result.error instanceof LocalBrokerError && result.error.dispatched === false ? "not_sent" : "completed";
+        throw result.error;
+      }
+      dispatch = "completed";
       return result.result as T;
     } catch (error) {
       outcome = cancelled ? "Cancelled" : timedOut ? "Timeout" : asBrokerError(error, sent ? null : false).code;
@@ -333,12 +345,21 @@ export class LocalContextClient {
       socket?.destroy(); this.#pending--;
       this.#lastCall = {operation: command.op as string, outcome, total_ms: performance.now() - started,
         queue_us: queue, service_us: service};
+      this.recordTelemetry(dispatch);
     }
   }
 
   private admission(command: Record<string, unknown>, outcome: string): LocalBrokerError {
     this.#lastCall = {operation: command.op as string, outcome, total_ms: 0, queue_us: null, service_us: null};
+    this.recordTelemetry("not_sent");
     return new LocalBrokerError(outcome);
+  }
+
+  private recordTelemetry(dispatch: "not_sent" | "unknown" | "completed"): void {
+    if (this.#telemetry && this.#lastCall) {
+      try {LocalTelemetryBuffer.prototype.record.call(this.#telemetry, {...this.#lastCall,dispatch,pending:this.#pending});}
+      catch { /* Instrumentation preserves the original operation result/error. */ }
+    }
   }
 
   private async authenticate(socket: Socket): Promise<void> {
