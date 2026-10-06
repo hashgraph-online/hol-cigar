@@ -20,6 +20,28 @@ use std::time::{Duration, Instant};
 mod persistence;
 use persistence::Persistence;
 
+/// One bounded offline maintenance request on private stdio. Never starts an agent listener.
+pub(super) fn maintenance() -> std::io::Result<()> {
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(65537)
+        .read_to_end(&mut bytes)?;
+    let outcome = if bytes.len() > 65536 {
+        Err(BrokerError::Quota)
+    } else {
+        Persistence::maintenance(&bytes)
+    };
+    let reply = match outcome {
+        Ok(result) => json!({"ok":true,"result":result}),
+        Err(error) => {
+            json!({"ok":false,"error":format!("{:?}",ErrorCode::from(error)),"source_modified":false,"output_state":"unverified_possible","retry":"reconcile_output"})
+        }
+    };
+    serde_json::to_writer(std::io::stdout().lock(), &reply)?;
+    Ok(())
+}
+
 struct Budget {
     limit: usize,
     used: AtomicUsize,
@@ -230,11 +252,28 @@ impl Runtime {
         let listener =
             TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| ErrorCode::Unavailable)?;
         let address = listener.local_addr().map_err(|_| ErrorCode::Unavailable)?;
-        let capabilities: Vec<_> = ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
-            "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
-            "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
-            "source_batches.v1", "storage_diagnostics.v1", "agent_capabilities.v1", "selection_policy.ranked.v1"]
-            .into_iter().chain(std::iter::once("storage.sqlite-rows.v1").filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows))))).collect();
+        let capabilities: Vec<_> = [
+            "broker_scopes.v1",
+            "source_cas.v1",
+            "proposal_admission.v1",
+            "provenance_freshness.v1",
+            "exact_answer_review.v1",
+            "fair_admission.v1",
+            "mutual_grant_proof.v1",
+            "execution_handoff.v1",
+            "selection_explanation.v1",
+            "document_boundaries.v1",
+            "source_batches.v1",
+            "storage_diagnostics.v1",
+            "agent_capabilities.v1",
+            "selection_policy.ranked.v1",
+        ]
+        .into_iter()
+        .chain(
+            std::iter::once("storage.sqlite-rows.v1")
+                .filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows)))),
+        )
+        .collect();
         let hello = json!({
             "protocol": BROKER_PROTOCOL, "core_version": env!("CARGO_PKG_VERSION"),
             "epoch": broker.epoch(), "host": "127.0.0.1", "port": address.port(),

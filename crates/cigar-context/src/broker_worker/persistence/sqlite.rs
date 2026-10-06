@@ -20,6 +20,7 @@ mod path;
 mod path;
 use path::PrivatePath;
 
+pub(super) mod maintenance;
 pub(super) mod rows;
 
 const META: &str = "CREATE TABLE broker_meta (id INTEGER PRIMARY KEY CHECK(id=1), sequence INTEGER NOT NULL, anchor_sequence INTEGER NOT NULL, anchor_digest TEXT NOT NULL, head_digest TEXT NOT NULL, checkpoint_digest TEXT NOT NULL, checkpoint BLOB NOT NULL) STRICT";
@@ -40,6 +41,27 @@ pub(super) struct Store {
 }
 
 impl Store {
+    fn offline(
+        domain: String,
+        graph: GraphLimits,
+        limits: BrokerLimits,
+        options: BrokerStorageOptions,
+    ) -> Result<(ContextBroker, Self), BrokerError> {
+        let (connection, path) = offline_connection(&options)?;
+        validate_schema(&connection)?;
+        let mut store = Self {
+            connection,
+            path,
+            options,
+            sequence: 0,
+            head: ZERO.into(),
+            checkpoint: Vec::new(),
+            last_commit: None,
+        };
+        let checkpoint = store.load()?;
+        let broker = ContextBroker::from_checkpoint(domain, graph, limits, &checkpoint)?;
+        Ok((broker, store))
+    }
     pub(super) fn open(
         domain: String,
         graph: GraphLimits,
@@ -271,6 +293,39 @@ impl Store {
             "unattributed_us":total_us.saturating_sub(attributed_us)}));
         Ok(())
     }
+}
+
+fn offline_connection(
+    options: &BrokerStorageOptions,
+) -> Result<(Connection, PrivatePath), BrokerError> {
+    validate_options(options)?;
+    let path = PrivatePath::existing(options)?;
+    let connection = Connection::open_with_flags(
+        &path.database,
+        OpenFlags::SQLITE_OPEN_READ_ONLY
+            | OpenFlags::SQLITE_OPEN_NO_MUTEX
+            | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .map_err(unavailable)?;
+    connection
+        .busy_timeout(Duration::ZERO)
+        .map_err(unavailable)?;
+    connection
+        .set_limit(
+            Limit::SQLITE_LIMIT_LENGTH,
+            (options.max_checkpoint_bytes + 65536) as i32,
+        )
+        .map_err(unavailable)?;
+    connection.execute_batch("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-4096; BEGIN;").map_err(unavailable)?;
+    // Read-only shared transaction refuses an existing EXCLUSIVE owner and prevents another
+    // broker acquiring that owner lock until the verified snapshot/copy is finished.
+    connection
+        .query_row("SELECT count(*) FROM sqlite_schema", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(unavailable)?;
+    path.verify(options)?;
+    Ok((connection, path))
 }
 
 fn validate_options(options: &BrokerStorageOptions) -> Result<(), BrokerError> {

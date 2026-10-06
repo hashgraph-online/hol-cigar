@@ -18,15 +18,54 @@ pub(crate) struct Rows {
 }
 
 impl Rows {
+    pub(super) fn database(&self) -> &std::path::Path {
+        &self.path.database
+    }
+    pub(super) fn verify_path(&self) -> Result<(), BrokerError> {
+        self.path.verify(&self.options)
+    }
+    pub(super) fn offline(
+        domain: String,
+        graph: GraphLimits,
+        limits: BrokerLimits,
+        options: BrokerStorageOptions,
+    ) -> Result<(ContextBroker, Self), BrokerError> {
+        let (connection, path) = offline_connection(&options)?;
+        schema(&connection)?;
+        let mut store = Self {
+            connection,
+            path,
+            options,
+            sequence: 0,
+            head: ZERO.into(),
+            sources: BTreeMap::new(),
+            last_commit: None,
+        };
+        let broker = store.load(domain, graph, limits)?;
+        Ok((broker, store))
+    }
     pub(crate) fn open(
         domain: String,
         graph: GraphLimits,
         limits: BrokerLimits,
         options: BrokerStorageOptions,
     ) -> Result<(ContextBroker, Self, bool), BrokerError> {
+        Self::open_seeded(domain, graph, limits, options, None)
+    }
+
+    pub(super) fn open_seeded(
+        domain: String,
+        graph: GraphLimits,
+        limits: BrokerLimits,
+        options: BrokerStorageOptions,
+        seed: Option<ContextBroker>,
+    ) -> Result<(ContextBroker, Self, bool), BrokerError> {
         validate_options(&options)?;
         let fresh = ContextBroker::new(domain.clone(), graph, limits)?;
         let (path, created) = PrivatePath::prepare(&options)?;
+        if seed.is_some() && !created {
+            return Err(BrokerError::InvalidInput);
+        }
         let mut connection = Connection::open_with_flags(
             &path.database,
             OpenFlags::SQLITE_OPEN_READ_WRITE
@@ -64,7 +103,7 @@ impl Rows {
             last_commit: None,
         };
         let broker = if created {
-            fresh
+            seed.unwrap_or(fresh)
         } else {
             store.load(domain, graph, limits)?
         };
@@ -219,7 +258,16 @@ impl Rows {
         let mut updates = Vec::new();
         let mut sources = self.sources.clone();
         let mut application_bytes = relation.len() + body.len();
-        for source in event.expected.keys() {
+        let affected = if matches!(event.operation, Operation::Initialize) {
+            broker
+                .host_source_names()
+                .into_iter()
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        } else {
+            event.expected.keys().cloned().collect::<Vec<_>>()
+        };
+        for source in &affected {
             let bytes = broker.host_source_image(source, self.options.max_checkpoint_bytes)?;
             application_bytes = application_bytes
                 .checked_add(bytes.len())

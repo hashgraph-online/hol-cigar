@@ -108,6 +108,24 @@ fn broaden_acl(path: &Path) -> io::Result<()> {
 }
 
 #[test]
+fn existing_read_only_storage_handle_never_creates_or_writes() -> io::Result<()> {
+    let parent = tempfile::tempdir()?;
+    let path = parent.path().join("read-only-store");
+    let directory = PrivateStorageDirectory::open(&path, true)?;
+    assert!(directory.open_existing_file("missing.sqlite3").is_err());
+    assert!(!path.join("missing.sqlite3").exists());
+    let (mut file, identity, _) = directory.open_or_create_file("broker.sqlite3")?;
+    file.write_all(b"private evidence")?;
+    drop(file);
+    let (mut reader, same) = directory.open_existing_file("broker.sqlite3")?;
+    assert_eq!(identity, same);
+    assert!(reader.write_all(b"mutated").is_err());
+    assert!(fs::remove_file(path.join("broker.sqlite3")).is_err());
+    assert_eq!(directory.inspect_file("broker.sqlite3")?.1, 16);
+    Ok(())
+}
+
+#[test]
 fn storage_sidecars_inherit_private_access_and_files_are_never_truncated() -> io::Result<()> {
     let parent = tempfile::tempdir()?;
     let path = parent.path().join("store");

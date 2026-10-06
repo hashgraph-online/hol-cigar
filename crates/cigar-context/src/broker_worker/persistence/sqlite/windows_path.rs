@@ -12,6 +12,27 @@ pub(super) struct PrivatePath {
 }
 
 impl PrivatePath {
+    pub(super) fn existing(options: &BrokerStorageOptions) -> Result<Self, BrokerError> {
+        if options.create_directory {
+            return Err(BrokerError::InvalidInput);
+        }
+        let directory =
+            PrivateStorageDirectory::open(&options.directory, false).map_err(unavailable)?;
+        let (file, identity) = directory
+            .open_existing_file("broker.sqlite3")
+            .map_err(unavailable)?;
+        if file.metadata().map_err(unavailable)?.len() == 0 {
+            return Err(BrokerError::Unavailable);
+        }
+        let path = Self {
+            database: directory.path().join("broker.sqlite3"),
+            directory,
+            file,
+            identity,
+        };
+        path.verify(options)?;
+        Ok(path)
+    }
     pub(super) fn prepare(options: &BrokerStorageOptions) -> Result<(Self, bool), BrokerError> {
         let directory = PrivateStorageDirectory::open(&options.directory, options.create_directory)
             .map_err(unavailable)?;

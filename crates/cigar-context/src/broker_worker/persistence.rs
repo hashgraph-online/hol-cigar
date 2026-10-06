@@ -41,6 +41,18 @@ pub(super) struct Event {
 }
 
 impl Persistence {
+    pub(super) fn maintenance(bytes: &[u8]) -> Result<serde_json::Value, BrokerError> {
+        #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
+        {
+            let request = serde_json::from_slice(bytes).map_err(|_| BrokerError::InvalidInput)?;
+            sqlite::maintenance::execute(request)
+        }
+        #[cfg(not(all(feature = "broker-persistence", any(unix, windows))))]
+        {
+            let _ = bytes;
+            Err(BrokerError::Unavailable)
+        }
+    }
     pub(super) fn open(
         domain: String,
         graph: GraphLimits,

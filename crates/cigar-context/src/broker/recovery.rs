@@ -117,6 +117,10 @@ impl BrokerCheckpoint {
 }
 
 impl ContextBroker {
+    /// Bounded host-only source inventory, including retained withdrawal tombstones.
+    pub fn host_source_names(&self) -> Vec<&str> {
+        self.sources.keys().map(String::as_str).collect()
+    }
     /// Capture only one admitted source, including withdrawal state and its freshness cap.
     /// Private evidence bytes require an atomic, integrity-checked storage owner.
     pub fn host_source_image(
