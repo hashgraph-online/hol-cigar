@@ -16,6 +16,7 @@ MODES = ("idle", "cycle", "reconnect")
 HARNESSES = (
     "node_memory_compare.py",
     "node_memory.py",
+    "node_vm_summary.py",
     "node_resources.mjs",
     "node_gc_resources.mjs",
     "broker_load_actor.mjs",
@@ -264,6 +265,12 @@ def run(args: argparse.Namespace) -> None:
         "interval_seconds": args.interval,
         "natural_gc_observer": args.natural_gc,
         "active_seconds": args.active_seconds,
+        "vm_summary": args.vm_summary,
+        "vm_utilities": {
+            str(p): digest(p) for p in (Path("/usr/bin/vmmap"), Path("/bin/ps"))
+        }
+        if args.vm_summary
+        else {},
         "modes": args.modes,
         "seed": args.seed,
         "order": order,
@@ -311,6 +318,8 @@ def run(args: argparse.Namespace) -> None:
         ]
         if args.active_seconds is not None:
             command.extend(["--active-seconds", str(args.active_seconds)])
+        if args.vm_summary:
+            command.append("--vm-summary")
         if args.natural_gc:
             command.append("--natural-gc")
         with (
@@ -337,12 +346,22 @@ def run(args: argparse.Namespace) -> None:
                 study / "observations.jsonl", mode, args.active_seconds
             )
             observation["observations_sha256"] = digest(study / "observations.jsonl")
+            diagnostic_result = json.loads((study / "result.json").read_text())
+            observation["vm_summary_complete"] = diagnostic_result.get(
+                "vm_summary_complete"
+            )
+            observation["vm_summary_journal_sha256"] = diagnostic_result.get(
+                "vm_summary_journal_sha256"
+            )
         observations.append(observation)
         write(args.output / f"{ordinal}-receipt.json", observation)
         print(f"finished {variant} {mode}: {status}", flush=True)
     stable = (
         digest(worker) == plan["worker"]["sha256"]
         and digest(args.node) == plan["node"]["sha256"]
+    )
+    stable = stable and all(
+        digest(Path(path)) == value for path, value in plan["vm_utilities"].items()
     )
     stable = stable and source_closure(python_sdk / "cigar_sdk") == plan["host_sdk"]
     stable = stable and all(
@@ -361,6 +380,11 @@ def run(args: argparse.Namespace) -> None:
             "all_primary_treatments_completed": all(
                 row["status"] == "ok" for row in observations
             ),
+            "all_vm_summaries_complete": all(
+                row.get("vm_summary_complete") is True for row in observations
+            )
+            if args.vm_summary
+            else None,
             "root_cause_confirmed": False,
             "release_qualified": False,
         },
@@ -381,6 +405,7 @@ def main() -> None:
     parser.add_argument("--duration", type=float, default=120)
     parser.add_argument("--interval", type=float, default=0.01)
     parser.add_argument("--seed", type=int, default=1501)
+    parser.add_argument("--vm-summary", action="store_true")
     parser.add_argument("--active-seconds", type=float)
     parser.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     parser.add_argument("--natural-gc", action="store_true")

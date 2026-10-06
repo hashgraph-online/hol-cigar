@@ -42,6 +42,12 @@ def run(args):
         raise ValueError("diagnostic duration/interval outside registered bounds")
     if args.active_seconds is not None and not 0 < args.active_seconds < args.duration:
         raise ValueError("active boundary must be inside the registered diagnostic")
+    if args.vm_summary and (
+        sys.platform != "darwin" or args.active_seconds is None or not args.natural_gc
+    ):
+        raise ValueError(
+            "VM summaries require macOS registered cooldown and natural GC"
+        )
     if args.output.exists():
         raise ValueError("use a new study destination")
     configuration = json.loads(
@@ -68,6 +74,12 @@ def run(args):
         "duration_seconds": args.duration,
         "interval_seconds": args.interval,
         "active_seconds": args.active_seconds,
+        "vm_summary": args.vm_summary,
+        "vm_utilities": {
+            str(p): file_hash(p) for p in (Path("/usr/bin/vmmap"), Path("/bin/ps"))
+        }
+        if args.vm_summary
+        else {},
         "cooldown_stops_new_cycles_not_sampling": args.active_seconds is not None,
         "node": str(args.node),
         "node_sha256": file_hash(args.node),
@@ -86,6 +98,7 @@ def run(args):
             for name in (
                 "node_memory.py",
                 "node_resources.mjs",
+                "node_vm_summary.py",
                 "node_gc_resources.mjs",
                 "broker_load_actor.mjs",
                 "broker_load.py",
@@ -113,15 +126,31 @@ def run(args):
                 "connection": broker.grant(agent["view"]).export(),
                 "call_timeout_ms": 30000,
             }
+            stderr_sink = (args.output / "actor-stderr.log").open("xb")
             try:
                 actor = Consumer(
-                    "node", args.node, args.node_sdk, args.python_sdk, initial
+                    "node",
+                    args.node,
+                    args.node_sdk,
+                    args.python_sdk,
+                    initial,
+                    stderr_sink=stderr_sink,
                 )
+                vm_sampler = None
+                vm_records = []
+                if args.vm_summary:
+                    from node_vm_summary import OwnedVmSampler
+
+                    vm_sampler = OwnedVmSampler(
+                        actor.process, args.output / "vm-summaries"
+                    )
                 start = time.monotonic()
                 sequence = 0
                 completed_cycles = 0
                 last_cycle = None
                 while True:
+                    if (args.output / "actor-stderr.log").stat().st_size > 1024 * 1024:
+                        raise RuntimeError("diagnostic actor stderr budget exceeded")
                     elapsed = time.monotonic() - start
                     resource = actor.request(
                         {"op": "resources_gc" if args.natural_gc else "resources"}
@@ -147,6 +176,26 @@ def run(args):
                         + "\n"
                     )
                     observations.flush()
+                    if vm_sampler is not None:
+                        point = (
+                            "initial"
+                            if sequence == 0
+                            else "cooldown"
+                            if elapsed >= args.duration
+                            else "hot"
+                            if elapsed >= args.active_seconds
+                            else None
+                        )
+                        if point is not None and point not in vm_sampler.points:
+                            vm_record = vm_sampler.capture(
+                                point, resource["resources"]["pid"], elapsed
+                            )
+                            vm_records.append(vm_record)
+                            vm_record["resource_sequence"] = sequence
+                            with (args.output / "vm-summaries.jsonl").open(
+                                "a"
+                            ) as vm_journal:
+                                vm_journal.write(json.dumps(vm_record) + "\n")
                     if elapsed >= args.duration:
                         break
                     call_start = time.monotonic() - start
@@ -187,8 +236,11 @@ def run(args):
                     sequence += 1
                     time.sleep(args.interval)
             finally:
-                if actor is not None:
-                    actor.close()
+                try:
+                    if actor is not None:
+                        actor.close()
+                finally:
+                    stderr_sink.close()
     (args.output / "result.json").write_text(
         json.dumps(
             {
@@ -196,7 +248,23 @@ def run(args):
                 "samples": sequence + 1,
                 "completed_cycles": completed_cycles,
                 "last_cycle": last_cycle,
+                "vm_summary_complete": (
+                    len(vm_records) == 3
+                    and all(
+                        record["status"] == "ok" and record.get("utility_stable")
+                        for record in vm_records
+                    )
+                )
+                if args.vm_summary
+                else None,
+                "vm_summary_journal_sha256": file_hash(
+                    args.output / "vm-summaries.jsonl"
+                )
+                if args.vm_summary
+                else None,
                 "qualification": False,
+                "actor_stderr_sha256": file_hash(args.output / "actor-stderr.log"),
+                "actor_stderr_bytes": (args.output / "actor-stderr.log").stat().st_size,
                 "observations_sha256": file_hash(args.output / "observations.jsonl"),
             },
             indent=2,
@@ -215,6 +283,7 @@ def main():
     parser.add_argument("--mode", choices=("idle", "cycle", "reconnect"), required=True)
     parser.add_argument("--duration", type=float, default=60)
     parser.add_argument("--interval", type=float, default=1)
+    parser.add_argument("--vm-summary", action="store_true")
     parser.add_argument("--active-seconds", type=float)
     parser.add_argument("--natural-gc", action="store_true")
     args = parser.parse_args()
