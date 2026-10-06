@@ -14,9 +14,7 @@ import json
 from pathlib import Path
 import platform
 import re
-import subprocess
-import time
-from typing import Any, cast
+from typing import Any
 
 from durable_update_evidence import (
     DURABILITY,
@@ -31,6 +29,7 @@ from durable_update_evidence import (
     validate_row,
 )
 from durable_update_snapshot import expectation, retention
+from durable_update_ownership import run_actor
 
 MAX_PROOF = 64 * 1024 * 1024
 
@@ -352,7 +351,7 @@ def project(
         "peak_rss_bytes": raw.get("peak_rss_bytes"),
         "proof_sha256": proof_hash,
     }
-    return cast(dict[str, Any], validate_row(row, plan))
+    return validate_row(row, plan)
 
 
 def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None:
@@ -448,6 +447,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
         "durable_update_actor.mjs",
         "durable_update_snapshot.py",
         "store_state_evidence.py",
+        "durable_update_ownership.py",
     )
     for name in sources:
         (frozen / name).write_bytes(Path(__file__).with_name(name).read_bytes())
@@ -469,8 +469,11 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
     )
     rows = []
     snapshot_proofs: dict[str, dict[str, Any]] = {}
+    cleanup_halt: dict[str, Any] | None = None
     with (output / "observations.jsonl").open("xb") as journal:
         for cell in schedule(plan):
+            if cleanup_halt is not None:
+                break
             first = first_variant(plan, cell)
             for ordinal, variant in enumerate(
                 (first, "candidate" if first == "reference" else "reference")
@@ -508,46 +511,25 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                 )
                 (study / "actor-config.json").write_bytes(encoded(config))
                 command = [bindings[runtime], str(actor)]
-                with (
-                    (study / "stderr.log").open("xb") as error_log,
-                    (study / "raw.json").open("xb") as raw_log,
-                ):
-                    process = subprocess.Popen(
-                        command,
-                        stdin=subprocess.PIPE,
-                        stdout=raw_log,
-                        stderr=error_log,
-                        cwd=study,
+                ownership = run_actor(command, encoded(config), study, timeout=300)
+                actor_pid = ownership["pid"]
+                if not ownership["complete"]:
+                    (study / "termination.json").write_bytes(
+                        encoded(
+                            {
+                                "status": "unknown",
+                                "mutation_retry": False,
+                                "reason": ownership["primary_error"]
+                                or "ActorOrFamilyCleanupUnverified",
+                            }
+                        )
                     )
-                    assert process.stdin is not None
-                    process.stdin.write(encoded(config))
-                    process.stdin.close()
-                    deadline = time.monotonic() + 300
-                    while process.poll() is None:
-                        if (
-                            time.monotonic() >= deadline
-                            or raw_log.tell() > MAX_PROOF
-                            or error_log.tell() > 1024 * 1024
-                        ):
-                            process.kill()
-                            process.wait()
-                            (study / "termination.json").write_bytes(
-                                encoded(
-                                    {
-                                        "status": "unknown",
-                                        "mutation_retry": False,
-                                        "reason": "DeadlineOrOutputBound",
-                                    }
-                                )
-                            )
-                            break
-                        time.sleep(0.02)
                 raw_path = study / "raw.json"
                 require(raw_path.stat().st_size <= MAX_PROOF, "raw proof exceeds bound")
                 raw: dict[str, Any]
-                if process.returncode or not raw_path.stat().st_size:
+                if not ownership["complete"] or not raw_path.stat().st_size:
                     raw = {
-                        "process_identity": f"failed-{process.pid}-{count}-{runtime}-{variant}-{cohort}-{workload}",
+                        "process_identity": f"failed-{actor_pid}-{count}-{runtime}-{variant}-{cohort}-{workload}",
                         "error_code": "ActorFailed",
                         "updates": [],
                         "reads": [],
@@ -558,7 +540,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                         raw = json.loads(raw_path.read_bytes())
                     except (ValueError, UnicodeError):
                         raw = {
-                            "process_identity": f"malformed-{process.pid}-{count}-{runtime}-{variant}-{cohort}-{workload}",
+                            "process_identity": f"malformed-{actor_pid}-{count}-{runtime}-{variant}-{cohort}-{workload}",
                             "error_code": "MalformedActorProof",
                             "updates": [],
                             "reads": [],
@@ -591,6 +573,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                         )
                         if key in raw
                     }
+                    snapshot_proofs[study.name]["ownership"] = ownership
                     if raw["updates"]:
                         expected_entry = Path(config["sdk"]) / (
                             "cigar_sdk/__init__.py"
@@ -622,7 +605,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                         )
                     )
                     failure: dict[str, Any] = {
-                        "process_identity": f"unverified-{process.pid}-{count}-{runtime}-{variant}-{cohort}-{workload}",
+                        "process_identity": f"unverified-{actor_pid}-{count}-{runtime}-{variant}-{cohort}-{workload}",
                         "error_code": "InvalidActorProof",
                         "updates": [],
                         "reads": [],
@@ -638,6 +621,9 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                     f"retained {study.name}: {len(row['updates'])} primary updates",
                     flush=True,
                 )
+                if ownership.get("cleanup_complete") is not True:
+                    cleanup_halt = {"case": study.name, "ownership": ownership}
+                    break
     stable = all(
         file_hash(Path(bindings["variants"][v]["worker"]))
         == inventories[v]["worker"]["sha256"]
@@ -658,8 +644,8 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
                     if (row["documents"], row["runtime"], row["workload"])
                     == (count, runtime, workload)
                 }
-                left, right = pair["reference"], pair["candidate"]
-                complete = all(
+                left, right = pair.get("reference", {}), pair.get("candidate", {})
+                complete = set(pair) == {"reference", "candidate"} and all(
                     len(row["updates"]) == 38
                     and all(update["status"] == "ok" for update in row["updates"])
                     for row in pair.values()
@@ -700,6 +686,7 @@ def run(bindings_path: Path, output: Path, counts: list[int], seed: int) -> None
         archive_install_verified=False,
         development_integrity=integrity,
         independent_snapshot_proofs=snapshot_proofs,
+        cohort_launches_stopped_for_unverified_cleanup=cleanup_halt,
     )
     (output / "result.json").write_bytes(encoded(result))
 

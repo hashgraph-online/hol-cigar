@@ -29,8 +29,8 @@ Use a new absolute output directory:
 python benchmarks/durable_update_producer.py --bindings /absolute/bindings.json --output /absolute/new-study --counts 100 --seed 1500
 ```
 
-The producer freezes its six harness files (including the raw-copy helper and
-independent closed-store decoder), records full selected SDK file
+The producer freezes its seven runtime harness files (including the raw-copy
+helper, ownership guardian and independent closed-store decoder), records full selected SDK file
 closures, executable/worker identities, fixtures, environment and the seeded plan
 before execution. Actors use those explicit SDK paths and workers. This driver
 does **not** prove a fresh archive installation or authenticate a source build;
@@ -125,11 +125,62 @@ cloud resource, forced GC or unrelated process is used. `release_qualified` is
 always false; the numeric reducer cannot promote this development run into a
 release result.
 
-Before any new native producer run, coordinator descendant cleanup still needs
-qualification: its current timeout kills and waits for the actor PID only.
-That does not prove terminal native/helper descendants. Four individually
-120-second helper limits can also exceed the 300-second actor registration.
-Closed synthetic database tests do not waive this execution gate.
+The coordinator now launches a living private-session guardian from the frozen
+ownership helper. The guardian launches the actual actor without creating another
+session, closes its own copies of the actor data pipes, reaps that actor and
+publishes bounded birth/terminal controls atomically without overwriting files.
+It stays alive until group cleanup. Its independent alarm and every early-error
+path terminate its own group after checking live group ownership. This is scoped
+to the trusted frozen actors and SDK/helper spawn paths that inherit the group;
+escaped sessions, adversarial same-UID path races and supervisor crashes are not
+qualified. No arbitrary process-tree or physical power-loss guarantee follows.
+
+The parent is the exclusive child reaper and requires default SIGCHLD handling.
+Before every group signal it checks the original guardian with
+[waitid(WNOWAIT)](https://docs.python.org/3.14/library/os.html#os.waitid) and checks
+the private launch group. No reader/writer thread reaps or signals. Group cleanup
+precedes the first successful guardian wait, even when the actor exited normally
+and descendants closed their output. Actor PID/return code and intentional
+guardian SIGKILL are separate observations. Timeouts and partial output remain
+unknown mutation outcomes; no mutation is retried. Existing raw, receipt and
+control destinations are refused before launch and remain unchanged.
+
+The ownership receipt separately records actor success and `cleanup_complete`:
+verified group disposition, terminal guardian wait and completed I/O cleanup.
+Any unverified cleanup stops further cohort launches after retaining the failed
+row; a known actor failure with verified cleanup can continue only the already
+registered fresh cases. Command/control bodies, the guardian interpreter and
+helper bytes are bound. The coordinator runs directly under its internal actor
+deadlines; a shorter outer hard-kill wrapper would not own the new actor session.
+Four 120-second snapshot helper limits can exceed the 300-second actor deadline,
+so such a cohort must fail and clean up rather than receive extra execution time.
+
+Ownership checks03 ran 19 targeted synthetic-process/coordinator methods, all
+passing; they include inherited and closed-output descendants, blocked input,
+overflow, delayed exit, reservation loss, preserved primary errors, strict control
+admission, guardian self-timeout and publication failure. That receipt remains
+overall false because strict typing found two annotation issues after lint passed
+(SHA256 `674e5c627f020bba7788165c3c12f09a2efe7669a4b8428fabe36e108aca4d3d`).
+Only an equivalent Optional guard and redundant producer cast/import were changed.
+The 19 methods were not repeated. Checks04 passes repository-policy E4/E7/E9/F
+lint, strict mypy on helper/producer and Node syntax (SHA256
+`94846f0f446dbe12081990c3349632f93039bbe3cd3a52cc247679d59c62e43c`).
+Independent unit audit03 SHA256
+`f8f055e6d10be8b93f657bb5a4a637d56e380d09c5549d7d1f3825f2d4f21c9b`
+verifies the 1,188 bindings and actual 19 named methods; static audit04 SHA256
+`0fc36de56686cb06df1099600f3ec0014ba5f2f78a3461e90d72ec5a88b020ed`
+verifies 1,204 bindings, three terminal commands and the type-equivalent delta.
+
+Failed ownership checks01 remain preserved (10/14 passing, two failures/two
+fixture-admission errors): Darwin EPERM on an exited group is not classified as
+group gone; cleanup had overwritten a thread-start exception; synthetic worker
+identities were accidentally identical. Exact failed source bodies are retained
+by their original plan hashes. Checks02 was prepared but never executed; the
+guardian successor resolves the live-group problem without loosening success
+assertions or accepting EPERM. This local Darwin/arm64 source qualification uses
+synthetic Python processes, not native SDKs or a new installed-artifact check.
+The smallest separately preregistered native phase-copy matrix remains pending,
+as do all performance, pressure, platform, endurance and final-release gates.
 
 Local source qualification is recorded separately from native evidence:
 `durable-snapshot-source-checks-02` ran 57 closed-database methods (7 new snapshot,
