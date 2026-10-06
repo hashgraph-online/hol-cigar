@@ -113,8 +113,9 @@ Current limitations deliberately make all cohort rows incomplete:
 - Simultaneous process RSS and independent OS birth replay are pending. An actor
   retains its PID plus hashed OS start-time observation; failed startup proof
   uses a clearly unverified surrogate identity and never qualifies memory.
-- Nonempty-edge replay, physical filesystem/durability witnesses, isolated
-  hosts, matched acceptance cohorts and final candidate archives remain pending.
+- The separate fixed nonempty graph profile is qualified below. Physical
+  filesystem/durability witnesses, isolated hosts, matched acceptance cohorts
+  and final candidate archives remain pending.
 
 Raw stdout/stderr, timeouts, projection failures and every primary row remain in
 distinct study directories. The actor has a five-minute deadline and bounded
@@ -252,7 +253,89 @@ precision diagnosis remain preserved. Seven runtime harness files are frozen;
 production SDK/native sources, metadata and original archives remain unchanged.
 All eight performance rows intentionally remain status:error/incomplete because
 performance fields are unavailable. Actual physical pressure, baseline logical
-writes, numerical benefit, nonempty-edge phase copies, all-platform/full 72h/24h,
+writes, numerical benefit, larger graph/performance cohorts, all-platform/full 72h/24h,
 held-out/human and final 0.15 artifact gates remain mandatory; release and
 performance qualification remain false. Harness-controlled quiescence and stable
 hashes do not establish an arbitrary live-store backup guarantee.
+
+
+### Separately selected nonempty graph correctness
+
+The default `edge-free` producer path is preserved. `--profile nonempty-graph`
+selects a fixed four-case correctness coordinator; nondefault `--counts` or
+`--seed` is refused before launch because those controls apply only to the
+edge-free path. This profile reuses the qualified guardian, snapshot transport
+and SDK-free decoder; it does not create a performance cohort. The graph profile
+halts on any actor failure. The default driver may continue only predetermined
+fresh cases after a known failure with verified cleanup; unverified cleanup
+stops both profiles.
+
+Run this profile from the source checkout with a fresh output directory:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python benchmarks/durable_update_producer.py --profile nonempty-graph --bindings /absolute/bindings.json --output /absolute/new-graph-study
+```
+
+The qualified native plan set `PYTHONDONTWRITEBYTECODE=1`. Python actors inherit
+that environment; it disables import cache writes so strict SDK membership
+checks remain stable. It does not authenticate existing cache files, which are
+included in the frozen input inventory.
+
+`durable-graph-native-01` runs Python and Node with the unchanged signed 0.14
+SDK/6b58 worker and installed SDK 315617/fbaa worker, using disclosed worker
+paths on Darwin/arm64 with development 0.14 metadata. Each case admits twelve
+mutations and records ten exact refusals: 48 acknowledgements, 40 refusals and
+16 phase/recovery copies overall. The initial graph has requires and supports
+edges to `b` plus symmetric contradiction `a↔d`. Withdrawing `b` retains its
+right-source tombstone and dangling edge ownership. Cross-source insertion is
+refused both before unlinking and after only the requires edge is removed;
+all source revisions remain unchanged on these refusals. Removing the final
+supports reference permits reassignment of `b` to the replacement source.
+The contradiction pair remains nonempty throughout. A new supports edge and
+left-source update preserve exact Unicode/CRLF bytes and citation line bounds.
+Candidate uses one ordinary CAS patch; signed control uses one full source
+replacement retaining `c`, because its SDK lacks the patch capability.
+
+Fresh scoped grants refuse an unavailable required root before and after
+recovery. Full closure includes contradiction evidence. Recovery keeps left
+version 8 with a fresh epoch; old-epoch CAS, retargeted old grant and old ticket
+are refused with their registered public dispositions. No refusal authorizes a
+mutation retry. All four original actors return 0 with verified guardian
+cleanup; supervisor -9 is intentional and distinct. Session 64798 terminated 0.
+
+Independent handwritten expectations and closed SQLite decoding verify all
+16 complete document/source/provenance/edge/owner states, both schema 1 and 3,
+paired state hashes, citation document digests and exact metadata transport.
+Journal limit 3 yields sequences 8/11/13/14 and anchors 5/8/10/11; the final
+increment is fresh recovery. Canonical output admission, dynamic SDK membership,
+runtime selector resolution, first/last-reference rollback maps, context bytes
+and finalizer failure preservation are covered by focused source tests.
+
+Source-checks04 SHA256
+`0cbb2e5f60c09368df85da59b2a151343f0d7e72b66ed47c1033bb8f0907192a`
+passes 14 methods, established E4/E7/E9/F lint, strict typing of coordinator,
+fixture and producer, and Node syntax. The untyped actors are not claimed strict
+qualified. Root source audit SHA256
+`4b30b3e0573f3c93a8fe740603e87d85255fde4b9cbe893afb222cae34daba5d`
+binds all 1,148 inputs and actual terminal logs. Source03 remains failed with
+13/14 passing and one error from a noncanonical Darwin temporary-path fixture;
+source04 fixes the fixture and adds precise refusal assertions.
+Unexecuted source01/02 and root schema/mixed-inventory checker failures remain
+preserved. The prior 57/19 methods were not repeated.
+
+Native execution SHA256
+`95723e3a25c6adda5d57b4fefdeba357ae5b192a5ed2cecd0a4f23a8345ebeb1`,
+independent audit SHA256
+`696636564ec7a974b494f342b1e7151d0053e8c9fc20f7883f1142786e8174f5`,
+and postcheck SHA256
+`e42775c79e52277e8ba2e3bb56e8ed77752d83b54a3a3e3fc68379d395bb4cf3`
+verify 2,240 registration pairs, 1,686 coordinator-observed files, runtime aliases
+and four exact planned configurations. Full SDK inventories 68/125/1,112/364
+include pre-existing bytecode; source-only closures 61/125/610/364 remain a
+separate comparison. No SDK, native worker or archive was changed.
+
+This closes the bounded nonempty permanent graph phase-state/restore gap.
+Larger matched numerical cohorts, actual physical pressure/write accounting,
+power loss, finite freshness and authenticated clocks, all-platform endurance
+72h/24h, held-out benefit, human trials and final 0.15 artifacts remain mandatory.
+All ten packages stay active; release and performance qualification remain false.

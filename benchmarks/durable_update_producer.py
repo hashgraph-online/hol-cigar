@@ -695,6 +695,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bindings", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--profile", choices=("edge-free", "nonempty-graph"), default="edge-free"
+    )
     parser.add_argument("--counts", type=int, nargs="+", default=[100])
     parser.add_argument("--seed", type=int, default=1500)
     args = parser.parse_args()
@@ -702,7 +705,16 @@ def main() -> None:
         args.bindings.is_absolute() and args.output.is_absolute(),
         "absolute paths required",
     )
-    run(args.bindings, args.output, args.counts, args.seed)
+    if args.profile == "nonempty-graph":
+        require(
+            args.counts == [100] and args.seed == 1500,
+            "graph profile uses fixed schedule; counts/seed apply only to edge-free",
+        )
+        from durable_graph_phase import run as run_graph
+
+        run_graph(args.bindings, args.output)
+    else:
+        run(args.bindings, args.output, args.counts, args.seed)
 
 
 if __name__ == "__main__":
