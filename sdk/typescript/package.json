@@ -35,6 +35,10 @@
       "types": "./dist/prov.d.ts",
       "import": "./dist/prov.js"
     },
+    "./ingestion": {
+      "types": "./dist/ingestion.d.ts",
+      "import": "./dist/ingestion.js"
+    },
     "./telemetry": {
       "types": "./dist/telemetry.d.ts",
       "import": "./dist/telemetry.js"
