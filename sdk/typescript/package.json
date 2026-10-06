@@ -39,6 +39,10 @@
       "types": "./dist/telemetry.d.ts",
       "import": "./dist/telemetry.js"
     },
+    "./telemetry/isolation": {
+      "types": "./dist/telemetry-isolation.d.ts",
+      "import": "./dist/telemetry-isolation.js"
+    },
     "./examples/shared-views": {
       "types": "./dist/examples/shared-views.d.ts",
       "import": "./dist/examples/shared-views.js"

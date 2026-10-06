@@ -31,6 +31,13 @@ export class LocalTelemetryBuffer {
   readonly #capacity: number;
   readonly #events: (LocalTelemetryEvent | undefined)[];
   #head = 0; #length = 0; #sequence = 0; #dropped = 0;
+  #consumer:symbol|undefined;
+  /** Internal exclusive consumer lease; no exporter callback enters this buffer. */
+  claimConsumer(token:symbol):void {
+    if (this.#consumer !== undefined) throw new Error("TelemetryConsumerAlreadyAttached");
+    this.#consumer = token;
+  }
+  releaseConsumer(token:symbol):void {if (this.#consumer === token) this.#consumer = undefined;}
   constructor(capacity = 256) {
     if (!integer(capacity, 1024) || capacity === 0) throw new Error("InvalidTelemetryCapacity");
     this.#capacity = capacity; this.#events = new Array<LocalTelemetryEvent | undefined>(capacity);
@@ -55,7 +62,13 @@ export class LocalTelemetryBuffer {
   }
   /** Transfer ownership once. Dropped is cumulative, not a per-batch delta. */
   drain(maxEvents = 64): LocalTelemetryBatch {
+    return this.take(maxEvents);
+  }
+  /** Internal lease-aware transfer for the isolated consumer. */
+  drainForConsumer(token:symbol,maxEvents = 64):LocalTelemetryBatch {return this.take(maxEvents,token);}
+  private take(maxEvents:number,token?:symbol):LocalTelemetryBatch {
     if (!integer(maxEvents, 1024) || maxEvents === 0) throw new Error("InvalidTelemetryBatchLimit");
+    if (this.#consumer !== undefined && this.#consumer !== token) throw new Error("TelemetryConsumerAttached");
     const events: LocalTelemetryEvent[] = [];
     const count = Math.min(maxEvents, this.#length);
     for (let i = 0; i < count; i++) {

@@ -4,8 +4,10 @@ The development candidate exposes a bounded operation buffer and an optional
 OpenTelemetry Meter bridge in both SDKs. Applications can observe overload,
 deadline, cancellation and native outcome classes without collecting evidence
 text or agent identity. This is partial package 07 implementation; release
-qualification still requires native pressure counters, doctor checks, a bounded
-consumer transport and the registered overhead measurement.
+qualification still requires native pressure counters, doctor checks, supported
+platform checks and the registered overhead measurement. The optional
+[isolated consumer](context-sdk-0.15.0-telemetry-isolation.md) supplies the bounded
+single-flight transport and watchdog.
 
 ## Capture and consume separately
 
@@ -50,13 +52,13 @@ jobs, Meter calls or network exports run inside a broker operation. Disabled
 telemetry creates no buffer. Existing lifecycle diagnostics keep their original
 schema and remain a last-call snapshot.
 
-For consumer IPC, keep at most one batch in flight. Send the next only after the
+For custom consumer IPC, keep at most one batch in flight. Send the next only after the
 consumer acknowledges or fails the previous batch; keep capturing in the bounded
 buffer meanwhile. Apply a frame-size limit before deserializing and use
 `validate_batch` / `validateTelemetryBatch` to validate the whole batch before
 recording it. These validators bound events and fields; they do not limit a
 transport's raw bytes or prevent an application from enqueueing unlimited IPC
-messages. The built-in single-flight transport and consumer watchdog are pending.
+messages. Use the built-in isolated consumer for the bounded transport/watchdog.
 Do not put an unbounded message queue between the buffer and the Meter.
 
 ## Event and metric contract
@@ -123,7 +125,8 @@ The JavaScript bridge uses the documented [Meter API](https://open-telemetry.git
 CIGAR does not inspect or sanitize attributes emitted by the application's other
 instrumentation or its resource detectors. For this profile, use an explicit
 resource with a bounded SDK/runtime description and disable identity/host/source
-detectors. Automatic bounded CIGAR resource metadata is pending. The bridge also
+detectors. The isolated consumer supplies a fixed SDK language/version and runtime
+version descriptor to the application Meter factory. The bridge also
 cannot determine whether the SDK accepted, dropped or delivered a measurement;
 `recorded` means all Meter API calls for that event returned successfully.
 
@@ -146,8 +149,9 @@ These are local source checks on macOS ARM64 against a preserved candidate
 worker; they do not qualify final distributions or supported-platform behavior.
 The same evidence directory retains 69 passing Python and 37 passing Node
 broker, ingestion, persistence and ranked-selection regressions. Package 07
-still requires a bounded built-in consumer transport/watchdog, bounded resource
-metadata, native active-ticket/staging/store/recovery observations, read-only
-doctor improvements, enabled-versus-disabled overhead below 5% under registered
-workloads, and exact-distribution/platform qualification. None of these gates is
+now includes locally verified isolated transport/watchdog and fixed resource
+metadata, documented separately. Native active-ticket/staging/store/recovery
+observations, internal capture-fault drop accounting, read-only doctor
+improvements, enabled-versus-disabled overhead below 5% under registered
+workloads and exact-distribution/platform qualification remain required. None of these gates is
 waived by the local checks.

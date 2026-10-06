@@ -80,6 +80,20 @@ class LocalTelemetryBuffer:
         self._pid = os.getpid()
         self._sequence = 0
         self._dropped = 0
+        self._consumer: object | None = None
+
+    def _claim_consumer(self, token: object) -> None:
+        self._owner()
+        with self._lock:
+            if self._consumer is not None:
+                raise ValueError("TelemetryConsumerAlreadyAttached")
+            self._consumer = token
+
+    def _release_consumer(self, token: object) -> None:
+        self._owner()
+        with self._lock:
+            if self._consumer is token:
+                self._consumer = None
 
     def _owner(self) -> None:
         if os.getpid() != self._pid:
@@ -144,10 +158,15 @@ class LocalTelemetryBuffer:
 
     def drain(self, max_events: int = 64) -> dict[str, Any]:
         """Transfer ownership of a batch once. Dropped is a cumulative count."""
+        return self._drain(max_events)
+
+    def _drain(self, max_events: int, token: object | None = None) -> dict[str, Any]:
         self._owner()
         if type(max_events) is not int or not 1 <= max_events <= 1024:
             raise ValueError("InvalidTelemetryBatchLimit")
         with self._lock:
+            if self._consumer is not None and self._consumer is not token:
+                raise ValueError("TelemetryConsumerAttached")
             events = [self._events.popleft() for _ in range(min(max_events, len(self._events)))]
             return {"schema": "cigar.operation-telemetry.v1", "events": events, "dropped": self._dropped}
 
