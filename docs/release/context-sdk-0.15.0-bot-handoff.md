@@ -6,7 +6,10 @@ The previous October 6 stop was honored: its executor completed, all original ru
 
 ## Continue from the resumed checkpoint
 
-Current October 7 continuation: no ROOT test or bootstrap runner is active.
+Current October 7 continuation: no ROOT test or bootstrap runner is active at
+this checkpoint. The maintainer answered "Resume the existing goal"; get_goal
+still reports the saved app goal paused. Authorized development continues, but
+no automatic goal-resume or completion is claimed from that tool observation.
 Windows bootstrap original `46a377/session4962` ended `19e312`, exit1, with
 collector cleanup complete. Its private logs remain preserved and unread.
 Public status observation `4e4120` reports owned win01 still Running; installation
@@ -64,14 +67,46 @@ actual rules validator. Every content hash, closure and5s gate remains intact.
 All three applied bodies equal the tested draft. No Linux readiness pass is
 claimed for this new correction.
 
-Sol is preparing complete SDK-free stage/import diagnostic02 staging and
-collection proposals outside the branch. Original diagnostic01 stays UNEXECUTED;
-02 adds an actual4MiB POSIX file bound to the observer. It uses Linux03's frozen
-sources, installed interpreter/cwd and original5s monitor gate; additional
-instrumentation overhead is disclosed. Require ROOT prereview before VM actions.
+The constructor correction is committed as
+`91d1a68d95b9e4ef04fda5e2743606aa1d8f7de5`; the narrower lazy imports are committed
+as `0a233224588ec069c04f12a84d3a7fa6faa5c2ed`. Both source milestones above remain
+distinct from installed Linux readiness qualification.
+
+SDK-free diagnostic02 is staged, with actual4MiB POSIX observer output bounds,
+frozen Linux03 sources/installed interpreter/cwd and unchanged5s readiness.
+Instrumentation overhead is disclosed. Window03 stage original
+`7c0d7a/session50122` ended `245ea5`, exit0, but execution
+`87aa95/session71435` ended `20b299`, exit1 at pre-admission
+FullOriginalInventoryMismatch. Only two collector steps ran; the diagnostic
+actor and monitor did not execute. Original failure audit `eeaf2d`, exit0,
+SHA256 `7f8832dcb35ff4b169a304ed3b3ceb43441dfae64667a78dadd3107fcf72d212`
+verified all27 host inputs and original logs. Preserve window03 FAILED.
+
+Read-only complete root diff `92221e/session69450` ended `954b24`, exit0.
+Independent ROOT audit `51705a/session70081` ended `196dec`, exit0, SHA256
+`eebd37df8f6fa8029a48b9c8290f61cdc180a1a9e1dad828eb83a0c56c38ee98`.
+All10,348 historical runtime archive members were independently replayed from
+both exact archives. Full other five roots are equal. The preparation mistook
+archive membership for full runtime-root membership:203 implicit directories
+and four known archive/helper/inventory files were omitted. Current directory
+modes are newly observed, not historical facts. The corrected prospective full
+runtime inventory has10,555 members; no historical body/type/mode/link mismatch
+was observed. Sol is preparing exclusive window04 from this audit. Original
+diagnostic01 and diagnostic02 actor executions remain UNEXECUTED. Require ROOT
+prereview and full fresh pre/post admission; do not rerun or relabel window03.
+
 Windows public version probe original `93abde/session95052` ended `f41396`,
 exit1 at its60s deadline, original collector returncode-9 and complete cleanup;
 its empty private log is retained. No Windows SSH/kernel result was obtained.
+Lima screenshot `8cb3b0` failed because its QEMU driver does not support that
+CLI operation. Direct QMP `515de7` verified name lima-win01/status Running,
+but screendump failed: no console. No image was captured. Public driver/template
+review explains the absent graphics device, without establishing bootstrap
+failure causality. A prospective graphics-only recovery preserves the disk and
+original config. The existing empty completion marker only controls installer
+media selection; it proves neither installation nor SSH. Missing/changed marker
+must refuse restart to avoid unattended installer replay. Stop/edit/start remain
+separate, unexecuted, ROOT-reviewed actions; private logs and secrets stay unread.
 Functional provider02 passed27 Python and24 Node cases with a ROOT audit, but
 is still outside the branch, evidence-only and not integrated into acceptance.
 All numerical, platform, endurance, authentication and final-distribution gates

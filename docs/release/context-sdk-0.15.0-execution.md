@@ -1764,3 +1764,50 @@ Windows read-only version/SSH probe original `93abde/session95052` ended
 `f41396`, exit1 after its60s bound; collector returncode-9, empty private log and
 complete cleanup are retained. No bootstrap retry or guest SDK execution occurred,
 and no kernel/SSH readiness result follows. The Windows platform gate stays open.
+
+### October 7: complete runtime inventory diagnosis; Windows recovery preparation
+
+Constructor fix commit `91d1a68d95b9e4ef04fda5e2743606aa1d8f7de5` and lazy-import
+commit `0a233224588ec069c04f12a84d3a7fa6faa5c2ed` preserve the source evidence
+above. Neither supplies a new installed Linux readiness pass.
+
+SDK-free diagnostic window03 staging `7c0d7a/session50122` ended `245ea5`, exit0.
+Execution `87aa95/session71435` ended `20b299`, exit1 at full pre-admission:
+FullOriginalInventoryMismatch. Only original steps0/1 executed; actor, monitor,
+SDK and native work did not run. Failure audit `eeaf2d`, exit0, verified all27
+host pins and original log/terminal/cleanup records, SHA256
+`7f8832dcb35ff4b169a304ed3b3ceb43441dfae64667a78dadd3107fcf72d212`.
+The prepared success-only auditor remains UNEXECUTED. Preserve window03 FAILED.
+
+Independent read-only root diff `92221e/session69450` ended `954b24`, exit0.
+ROOT archive/provenance replay `51705a/session70081` ended `196dec`, exit0;
+audit SHA256 `eebd37df8f6fa8029a48b9c8290f61cdc180a1a9e1dad828eb83a0c56c38ee98`.
+Every10,348 historical runtime archive member was rehashed/replayed from both
+exact host archives; the installed consumer/source/worker/archive/dependency
+roots are fully equal. The diagnostic preparation used archive membership as
+complete runtime-root membership, omitting203 implicit Python directories plus
+two original runtime archives, the inventory helper and its JSON output.
+The four file bodies match known frozen host inputs; all203 directories are
+ancestors of historical members. Their current modes are prospectively observed,
+not historically recorded. Corrected full runtime membership is10,555. This is
+a preparation defect; no historical member drift was observed. Sol is preparing
+exclusive window04; original diagnostic01/02 actors remain UNEXECUTED. Keep full
+pre/post inventory checks and all unchanged5s/60s/cleanup/output bounds.
+
+Windows screenshot original `8cb3b0` returned unsupportedQEMU. Direct public QMP
+`515de7` verified original name/status but screendump failed no-console; no image
+was captured. Exact public Lima2.2 source/template review explains the absent
+graphics device, without proving why bootstrap/SSH failed. Read-only metadata
+observed the existing empty completion marker and original disk. The marker
+controls future installer-media selection; it is not installation/SSH proof.
+The frozen graphics-only recovery proposal is UNEXECUTED. Require fresh owned
+PID/birth/executable, config/disk/marker/capacity checks, separate bounded stop,
+stopped-only exact config change and a new bounded start. Missing/changed marker
+refuses restart to avoid unattended disk0 installation replay. Preserve all
+original failures, disks/configs and private unread logs; no reset/delete/force.
+
+At this documentation checkpoint no ROOT runner is active. The maintainer
+answered "Resume the existing goal", but get_goal still reports paused; no app
+setting change or automatic continuation is claimed. Development remains
+authorized. All10 packages and mandatory numerical/platform/endurance/final
+artifact gates remain open; only the unfamiliar-developer trial is waived.

@@ -88,6 +88,16 @@ case-sensitive filesystem preserves the upstream Python terminfo names that
 caused the earlier host staging attempt to refuse 25 case collisions. The
 failed host stage remains failed.
 
+This is an archive-member inventory, not a complete runtime-root inventory. The
+original helper explicitly permits directories absent from the tar archives.
+Diagnostic window03 wrongly treated those10,348 rows as complete root membership
+and refused before actor execution. ROOT's independent complete diff/audit found
+203 implicit directories and four known archive/helper/inventory files, while
+every historical archive member and all five other frozen roots matched. The
+prospective full runtime inventory has10,555 members. Newly observed directory
+modes cannot be asserted as historical facts. Preserve the failed window03;
+require a separately frozen corrected plan and full fresh pre/post comparison.
+
 `macos-guest-runtime-inventory-02.json`, SHA-256
 `35ae3cb50d0c13a4706dc0f5ffbb68583557813fd7ce356ae273bd26a5f4cfe4`,
 records 7,477 members with exact file bodies and symbolic-link targets. The
@@ -192,6 +202,16 @@ installation nor SSH readiness is verified. The terminal metadata is retained in
 `root-boot-terminal-audit-01.json`. Do not reconstruct the finished handle.
 Its private log remains preserved and unread. Never read generated passwords, keys,
 cidata or transcripts. A Running state does not prove installation completion.
+The later original60s public version/SSH probe also failed with full collector
+cleanup. No version or SSH result was obtained. Lima's screenshot command was
+unsupported for QEMU; direct QMP name/status succeeded, but screendump reported
+no graphics console. No image was captured. A graphics-only recovery proposal
+is unexecuted: fresh original process/config/disk/empty completion-marker checks
+must precede separately bounded stop/edit/start. The marker controls Lima's
+installer-media branch; it is not installation evidence. Refuse restart if it
+changes or disappears, since replaying unattended installation can wipe disk0.
+Preserve the original config, disk and failed bootstrap/probe records; never
+infer failure causality or platform qualification from the graphics observation.
 The owned Mac was stopped only after its full raw receiver audit; Linux remains
 running. Neither this bootstrap nor the Mac development workflow is final
 supported-platform or endurance qualification.
