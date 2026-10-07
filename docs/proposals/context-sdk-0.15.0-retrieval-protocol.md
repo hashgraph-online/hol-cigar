@@ -369,3 +369,158 @@ stdlib byte-BPE reference uses individually reviewed fixed segmentation; it is
 not a general Unicode tokenizer. General Unicode conformance, direct comparison
 against the actual CIGAR native tokenizer, supported-platform artifacts and the
 full isolated retrieval study remain required before release claims.
+
+## Separate structured task-outcome comparison
+
+Retrieval recall does not establish whether a workflow reached its intended
+result. The separate task comparison checks retained structured outputs against
+externally supplied target conditions. It does not execute an SDK, model, tool
+or external action. These targets must be authored and kept separate from the
+workflow and selector tuning. Public reference-app fixtures are teaching material
+and cannot become held-out targets by changing their study label.
+
+Freeze the three domains, four treatments, three budgets and both runtimes before
+execution. Each task has one primary attempt per runtime/treatment/budget cell.
+Failures, refusals, abstentions and unknown outcomes remain in the matrix; retries
+cannot replace them. Compare task success separately for each runtime and budget.
+Repeated Python/Node outputs do not increase the number of independent tasks.
+
+The prospective task plan binds the target inventory, tool-access and authorized
+context contracts, exact treatment packages/workers, runtime executables and
+producer bytes. Register original attempt and output paths before those files
+exist; bind their bytes in the post-run manifest. The manifest's treatment
+identities must agree with the prospective plan. For each runtime, the released
+default, released hook and flat control use the same released package, worker
+and runtime; the candidate has separately identified package and worker bytes.
+Independent installed-file, execution-origin and publisher review remain required.
+
+Each target specifies an expected `completed`, `refused` or `abstained` status.
+A completed target binds a separate structured state file; successful status
+alone cannot satisfy it. Compare the whole state with type-sensitive canonical
+JSON: object key order is ignored, array order is preserved, and boolean values
+are distinct from integers. Refusal and abstention targets require empty state,
+claims and effects. Observed `error` and `unknown` always count as non-success.
+They retain their original records and never disappear from the denominator.
+
+Reported claim IDs may be compared with separately supplied supported/unsupported
+annotations. An unannotated claim is unknown, not proven false. Without those
+annotations, unsupported-claim rates remain undefined. Neither a structured-state
+match nor an annotated claim ID establishes free-form answer truth. Reported
+effect IDs describe the retained output; they do not authenticate execution or
+authorize an action. Real effect reconciliation requires its own independently
+observed state and authority contract outside this model-free comparison.
+
+Related tasks share a registered cluster. A related key cannot cross independent
+clusters, and clusters cannot cross domain strata. Aggregate task success within
+each domain, then give the three domains equal macro weight. Paired uncertainty
+resamples whole clusters and preserves their task counts. It must not average
+large and small clusters as though each contained one task.
+
+The minimum useful task effect, sufficient independent cluster count and study
+power must be chosen after baseline-only feasibility and before candidate scoring.
+They are separate from the retrieval recall gate. A development plan can leave
+the useful effect and minimum cluster count unset, which cannot yield a numerical
+task-benefit pass. A held-out plan requires fixed values and bindings to separate
+baseline-feasibility, power and split protocols. A protocol digest supplies
+integrity; it does not prove independence, sufficient power or prospective timing.
+
+The evaluator must retain exact target, attempt, output, plan, package, runtime,
+producer and evaluator identities. Missing cells, duplicate primaries, changed
+bindings, relabelled original cells, malformed inputs or substituted target files
+invalidate comparison. Numerical task correspondence remains distinct from
+independent target/split review, exact executed-artifact qualification, tokenizer
+and evidence correctness, general answer benefit, human usability and release
+acceptance. No source fixture or matching state substitutes for those gates.
+
+### Task evidence setup and replay
+
+The [task evaluator](../../benchmarks/task_outcome_evidence.py) takes a closed
+`cigar.task-outcome-request.v1` object with `schema`, `evidence_root` and `manifest`.
+The root is a canonical absolute directory of immutable study inputs. `manifest`
+is a regular-file binding with exactly `path`, `sha256` and integer `bytes`.
+All input bindings must name contained files in that root. Keep reports and
+requests in a separate operator directory; the CLI refuses to publish inside the
+immutable evidence tree or overwrite an existing result.
+
+The post-run `cigar.task-outcome-manifest.v1` contains exactly `schema`, `plan`,
+`targets`, `artifacts` and `attempts`. `plan` and `targets` bind their JSON files.
+`artifacts` repeats the eight prospective runtime/treatment records. Each has
+`runtime`, `method`, `package`, `worker`, `runtime_executable` and
+`producer_sources`; all file-valued entries use bindings, and `producer_sources`
+is a complete registered list for that producer. A record's hashes are integrity
+checks, not proof those bytes executed or that the file list is complete.
+
+The prospective `cigar.task-outcome-plan.v1` fields are:
+
+| Fields | Meaning |
+| --- | --- |
+| `schema`, `purpose` | Version and `development` or `held-out` study purpose |
+| `seed`, `bootstrap_samples`, `minimum_clusters`, `useful_effect` | Frozen inference settings; development effect/count may be null |
+| `domains`, `budgets`, `methods`, `runtimes` | Exact ordered lists defined above; runtimes are `python`, `node` |
+| `targets_sha256` | Digest of the separately supplied target inventory |
+| `tool_access`, `authorized_context` | Bindings to the frozen input/permission contracts |
+| `tool_access_sha256`, `authorized_context_sha256` | Digests repeated in each original attempt |
+| `baseline_feasibility`, `power`, `split_protocol` | Separate protocol bindings; mandatory distinct files for held-out studies |
+| `artifacts`, `evaluator` | Eight frozen treatment records and the exact evaluator source binding |
+| `cells` | Complete one-primary-attempt matrix with registered original file paths |
+
+Each cell has `task`, `runtime`, `method`, `budget`, `attempt_path` and
+`output_path`. Both paths are unique, contained relative names. Each manifest
+attempt has `cell`, `attempt` and `output`. Its `cell` has the four identity fields;
+the two bindings must match that cell's prospective paths. Empty output files are
+retained only for `error`/`unknown`, with exact zero-byte hashes. They remain failed
+tasks. Records and output objects reject extra fields, including substituted
+producer success or metric summaries.
+
+The target inventory has exactly `schema`, `purpose` and `tasks`, using schema
+`cigar.task-outcome-targets.v1`. Each task has `id`, `domain`, `cluster`,
+`related_keys`, `expected_status`, `target` and `claims`. A completed task's target
+binds `cigar.task-target-state.v1` with exactly `schema`, `task` and `state`.
+Other expectations have null `target`. `claims` is null or an object with disjoint
+`supported_ids` and `unsupported_ids` supplied by the target reviewers.
+
+Each original `cigar.task-attempt.v1` has `schema`, `cell`, `attempt_number`,
+`status`, `output_sha256`, `started_ns`, `finished_ns`, `tool_access_sha256` and
+`authorized_context_sha256`. `attempt_number` is integer zero. Times are canonical
+unsigned decimal strings with finishing time at least starting time. This checks
+record consistency; it does not authenticate elapsed time or qualify latency.
+Each nonempty `cigar.structured-task-output.v1` has `schema`, `cell`, `status`,
+`state`, `claim_ids` and `effect_ids`. The cell and status must agree with the
+original attempt; labels or later retries cannot relabel it.
+
+Replay without loading an SDK or executing a producer:
+
+```sh
+python3 -I -B benchmarks/task_outcome_evidence.py \
+  --request /absolute/operator/task-request.json \
+  --output /absolute/operator/new-task-report.json
+```
+
+The report includes original artifact bindings, every scored attempt, absolute
+success/status counts per runtime/budget/method/domain, and paired comparisons.
+At 2,048 tokens, candidate versus released default is the primary comparison in
+each runtime. The other sixteen comparisons are diagnostic. Intervals are
+descriptive; do not select a favorable diagnostic result as a preregistered claim.
+The conditional numerical check requires the point difference to meet the frozen
+useful effect and the lower paired interval to exceed zero. An unset effect or
+insufficient clusters yields no numerical pass. Eight clusters per domain is a
+minimum descriptive floor, not proof of sufficient power.
+
+The fixed percentile convention uses sorted draws at
+`floor((N-1)*0.025)` and `floor((N-1)*0.975)`. The plan permits 64–10,000 draws;
+the independent study protocol must justify its chosen precision. Source fixtures
+use small counts to test the algorithm and do not supply experimental intervals.
+The report leaves task-success qualification, power adequacy, origin, target
+independence and release acceptance unproven even when a conditional numerical
+check is true. The CLI's successful exit means the evidence was consistently
+processed and a report published; it does not mean a benefit gate passed.
+
+Inputs reject duplicate keys, nonfinite numbers, invalid UTF-8, lone surrogates
+and nesting beyond 32 levels. Plans/manifests/inventories have an 8-MiB JSON bound;
+individual parsed target/attempt/output bodies have a 2-MiB bound. The inventory
+admits at most 1,024 tasks, 4,096 IDs per list and 64 producer files per treatment.
+All encoded-file limits still apply to the full matrix. Artifact hashing streams
+at most the declared file length plus one byte, with a 512-MiB individual artifact
+bound, 50,000 unique-input bound and 2-GiB total-input bound. The reader rechecks
+original file identity and hashes; symlinks, special files, changed bytes and
+protected credential paths are refused. Final reports are limited to 64 MiB.

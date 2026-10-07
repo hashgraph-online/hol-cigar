@@ -147,6 +147,30 @@ The evaluator is separate from workflow execution, but its author is not an
 independent evaluation team. These public fixtures cannot be used as held-out
 0.15.0 retrieval benefit evidence or reduced-model-hallucination claims.
 
+## Comparing independent structured tasks
+
+The separate [task-outcome evaluator](../../benchmarks/task_outcome_evidence.py)
+compares retained structured outputs with an independently supplied target
+inventory. It does not execute these applications or infer task correctness from
+their reported success flags. Use the
+[task comparison protocol](../proposals/context-sdk-0.15.0-retrieval-protocol.md#separate-structured-task-outcome-comparison)
+to freeze exact packages, producer bytes, runtime identities, authorized inputs,
+tool access, all primary attempts and target conditions before a study.
+
+The matrix includes published 0.14.0 default/hook, the opt-in 0.15.0 selector and
+a strong flat control at 512, 2,048 and 4,096 tokens. Python and Node are reported
+separately. Error/unknown outcomes remain failures; expected refusal/abstention
+must contain no state, claims or effects. Nonempty reported effect IDs violate
+this no-effect study, without proving that an external action occurred.
+
+An exact structured-state match establishes correspondence with the supplied
+target. Independent authorship, executed-artifact origin, citations/token budgets,
+answer truth, action success and usability still require separate checks. Include
+helpful, neutral and failing selector cases, and keep target labels away from
+tuning and workflow execution. These public teaching fixtures cannot supply the
+held-out comparison. Live-model evaluation and external actions need their own
+authorization, frozen contracts and evidence.
+
 ## Resource limits, cleanup and recovery
 
 Each broker limits the graph to 32 documents, 4 KiB per document, 64 KiB text,

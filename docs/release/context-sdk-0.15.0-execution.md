@@ -828,3 +828,64 @@ goal's status accurate across turns and compactions.
   remain withheld on this host. All ten work packages and their full numerical,
   pressure, platform, 72h/24h endurance, human and exact-final-artifact gates
   remain required; the release goal is active and incomplete.
+
+- WP09 structured task-outcome checkpoint: added the independent, SDK-free
+  [task evaluator](../../benchmarks/task_outcome_evidence.py), 15 meaningful
+  source-contract methods and setup/replay documentation in the
+  [comparison protocol](../proposals/context-sdk-0.15.0-retrieval-protocol.md#separate-structured-task-outcome-comparison)
+  and [reference-app guide](context-sdk-0.15.0-reference-apps.md#comparing-independent-structured-tasks).
+  This closes an evaluator implementation gap: the existing generic envelope
+  consumed supplied metric summaries, while the public teaching oracle checked
+  only three fixed examples. Neither implemented independent target-derived
+  four-treatment, three-budget, paired-runtime task comparison.
+
+  The new prospective plan binds separate target/control contracts, complete
+  primary paths, exact treatment package/worker/runtime/producer identities and
+  evaluator bytes. Manifest treatment bindings must match that plan; released
+  default/hook/flat controls share their released bytes. Original attempt/output
+  cells, statuses, zero attempt numbers, digests and declared chronology must
+  agree. The evaluator compares full type-sensitive structured state against
+  externally supplied targets, never a producer's success or score field.
+  Refusal/abstention require empty state/claims/effects. Error/unknown remain
+  non-success, including empty original outputs. Unexpected effect reports also
+  prevent success without claiming an action occurred. Supported/unsupported
+  claim annotations stay distinct; unannotated claims are not declared false.
+
+  Absolute task/status denominators and paired domain-macro comparisons are
+  separate per runtime/budget. Cluster resampling preserves unequal task counts.
+  Two 2,048-token candidate/default comparisons are primary; sixteen others are
+  diagnostic. Development effect/count settings can remain null; held-out plans
+  require fixed settings and distinct baseline-feasibility/power/split protocol
+  files. A configured numerical effect check never establishes independent review,
+  sufficient power, answer truth, action success or release qualification.
+  JSON depth/body/aggregate bounds, original no-follow file identities, bounded
+  length-plus-one hashing and exclusive reports outside immutable inputs are
+  enforced. Registered evaluator bytes must match the executing module and remain
+  stable; retained evaluator copies are not imported or executed.
+
+  The root-reviewed
+  [source03 plan](../../../releases/cigar-0.15.0-development/task-outcome-source-checks-03/plan.json)
+  SHA-256 `08107336c787774f866b1c01a09dfe0468f3e3e6270eb510399fc570c3595a76`
+  binds 1,124 stable inputs, two source/frozen peers and all 15 actual AST methods.
+  Original session `40251` (`c5946d` → `e288dc`, exit 0) passes all 15 methods
+  with zero skips, scoped two-file Ruff and strict production typing. All original
+  reader/timeout/overflow/cleanup checks pass.
+  [Result](../../../releases/cigar-0.15.0-development/task-outcome-source-checks-03/result.json)
+  SHA-256 `3ea1f0a3320a5fb293d48a2c26c65a58d3cddad25a70bd031ed7d5198afd5cf7`;
+  [root terminal audit](../../../releases/cigar-0.15.0-development/task-outcome-source-checks-03/root-terminal-audit.json)
+  SHA-256 `687b712d66d6ff16986a1b335e5cbe3cc98f206527e1aa317f372b241ebf1fdf`.
+  Source01/02 are preserved unexecuted: source02 adds explicit comparison roles,
+  and source03 adds executing-evaluator correspondence and its substitution
+  regression. No failed study is replaced and no unexecuted window is a pass.
+
+  All targets, package/worker/runtime placeholders, times and outputs in these
+  checks are synthetic. The largest fixture has 25 tasks/600 cells and 64 draws
+  per comparison; its favorable condition is an algorithm fixture, not held-out
+  benefit. CLI publication is exercised in-process. No SDK, CIGAR native worker,
+  model, external contact, effect, process fixture or performance study runs.
+  Actual independent targets/splits/dedup/power/baseline feasibility, exact executed
+  artifact origin, held-out user-task execution, evidence/tokenizer checks,
+  semantic answer/claim/cost/latency evidence and five unfamiliar-developer trials
+  remain required as applicable. All ten packages and mandatory numerical,
+  pressure, platform, full 72h/24h endurance and final-artifact gates remain open.
+  Private workspace receipts still need the final distributable evidence bundle.
