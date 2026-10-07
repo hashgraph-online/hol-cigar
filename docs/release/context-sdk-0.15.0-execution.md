@@ -1587,3 +1587,48 @@ No final distribution, numerical, endurance or release gate passed here.
 The saved goal tool still reports paused despite the maintainer's resume;
 authorized manual development continues. Only the unfamiliar-developer trial
 is waived. All remaining release work stays mandatory.
+
+### October 7: source startup refactor and ordinary CI qualification
+
+Sol moved the exact historical OS birth/RSS observer primitives and canonical
+encoder into lightweight `process_observer.py`. The endurance producer
+reexports identical objects and freezes the new helper. The resource monitor
+imports that light module directly. Generic acceptance utility imports no
+longer rescan the entire source tree: preparation, registration verification
+and controller source admission each discover the complete closure freshly.
+Historical 35-source membership is retained plus the new observer, with all
+size/symlink checks and readiness/control/gap/actor bounds unchanged.
+
+Source02 original `653069/session1966` ended `553c3c`, exit1 after Ruff passed;
+its grouped typing projection made existing intentional casts redundant while
+omitting the real Capture base. Source04 original `3f1245/session9501` ended
+`a852c7`, exit1: Ruff and independent strict acceptance/resources scopes passed;
+controller typing still omitted the real ResourceClient. Their overall results
+remain FAILED and no behavior tests ran. Source01/03 remain UNEXECUTED.
+ROOT's earlier missing-path/read-only and variable-name prereview errors are
+recorded in successor prerequisites; none is a successful backdated prereview.
+
+Fresh source05 includes the actual controller/Capture/compaction/resource
+typing closure and carries only the three unchanged passing scopes from04.
+Plan SHA256
+`d04488bab4ed6e439642247e35c01be004432e7df67a853aa93890a0cd2225e0`.
+ROOT prereview verified 1,777 inputs and 40 pairs before original
+`1247ba/session65370`, which ended `c0f4f3`, exit0. All three new scopes passed:
+strict four-source typing, seven ordinary tests without special environment
+settings, and 17 configured contracts, zero skips. Ordinary mode creates its
+own temporary output and tests fixed ABI/encoding/Linux identity expectations;
+configured mode additionally compares the exact historical observer AST.
+Full/fresh closure discovery, lazy peer/sidecar discovery, source-bound refusals,
+cold imports, actual original self-birth/RSS and unchanged relevant producer,
+resource and full-256 preparation contracts pass. These are 17 distinct cases,
+with seven repeated in ordinary mode; not 24 distinct methods.
+
+ROOT audit `d7b9fa`, exit0, verified every input/pair, original logs/terminals,
+two retained benign exit0 children and stream bodies, exact moved AST/encoder
+and the carried04 scopes. Report
+`startup-source-checks-05/root-terminal-audit-01.json`: 3,440 bytes, SHA256
+`97455b0f5b4695ef4dd0dd7dffda561397a6c3cf4b4457bbba096a198e07ac1a`.
+No strict rules, production casts, numerical or timeout gates were relaxed.
+The existing CI unittest discovery is supported without fixture configuration.
+Actual emulated Linux startup and installed workflows require a fresh window;
+no SDK/native or release qualification follows from these source checks.

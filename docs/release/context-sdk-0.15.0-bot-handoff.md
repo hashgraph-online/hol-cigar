@@ -13,10 +13,23 @@ with its complete audited raw evidence preserved. Linux is running and has no
 active installed workflow. Installed Linux02 ended FAILED; its complete raw
 archive and independent receiver are retained. Its unchanged resource monitor
 needed 9.712s in an import-timed diagnostic, exceeding the original 5s ready
-gate. GPT-6.1 Sol is implementing a startup refactor; deadlines and source
-closure checks must remain intact. Functional provider02 passed 27 Python and
+gate. GPT-6.1 Sol implemented the startup refactor; ROOT audited its source
+checks and ordinary CI tests. Actual Linux startup verification remains pending;
+deadlines and source closure checks stay intact. Functional provider02 passed 27 Python and
 24 Node cases with an independent ROOT audit, but is still evidence-only and
 not integrated into acceptance. Details are in the latest tracker entry.
+
+Startup source evidence: `startup-source-checks-05/root-terminal-audit-01.json`,
+SHA256 `97455b0f5b4695ef4dd0dd7dffda561397a6c3cf4b4457bbba096a198e07ac1a`.
+Three changed checks passed in original `1247ba/session65370` ending `c0f4f3`,
+exit0, with three unchanged passing scopes carried from failed04. Seven ordinary
+unconfigured unit tests and 17 configured contracts passed, zero skips; the
+seven are repeated, so this represents 17 distinct cases. The OS observer is
+now a lightweight module reexported by the endurance producer. Preparation
+discovery is fresh at explicit admission boundaries; its complete 35-file
+historical closure gains `process_observer.py`. Original02/04 failures remain,
+and01/03 were not executed. The containing source commit does not qualify a
+Linux workflow or final artifact. Prepare fresh Linux03; preserve01/02.
 
 1. Read `/Users/construct/.hol-support/SAFETY.md` before shell, Git or filesystem actions, and applicable AGENTS.md instructions. Inspect actual branch, HEAD, status and active goal state. Preserve historical evidence and other worktrees.
 2. Read [the complete release plan](../proposals/context-sdk-0.15.0-release-plan.md), [execution tracker](context-sdk-0.15.0-execution.md), [local VM guide](context-sdk-0.15.0-local-vms.md) and [durable producer guide](context-sdk-0.15.0-durable-producer.md). This handoff describes the current continuation point; historical tracker entries describe the state at their recorded dates.

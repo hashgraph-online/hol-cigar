@@ -39,6 +39,7 @@ SOURCES: tuple[str, ...] = (
     "durable_acceptance_controller.py",
     "durable_acceptance_resources.py",
     "durable_acceptance_phases.py",
+    "broker_endurance.py",  # Retain the historical complete producer closure.
 )
 
 
@@ -70,7 +71,10 @@ def source_names(initial: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(sorted(seen))
 
 
-SOURCES = source_names(SOURCES)
+def preparation_sources() -> tuple[str, ...]:
+    """Discover the full source closure freshly at explicit admission boundaries."""
+    return source_names(SOURCES)
+
 MISSING = (
     "paired-actors",
     "per-ACK-copy-ledger-integration",
@@ -242,7 +246,8 @@ def prepare(bindings_path: Path, output: Path, seed: int = 1500) -> dict[str, An
     before = inventory(bindings)
     admit_output(output, bindings, Path(__file__).resolve().parents[1])
     source = Path(__file__).resolve().parent
-    inputs = [binding(bindings_path), *[binding(source / name) for name in SOURCES]]
+    sources = preparation_sources()
+    inputs = [binding(bindings_path), *[binding(source / name) for name in sources]]
     output.mkdir()
     result: dict[str, Any] = {
         "preparation_complete": False,
@@ -255,7 +260,7 @@ def prepare(bindings_path: Path, output: Path, seed: int = 1500) -> dict[str, An
     try:
         frozen = output / "harness"
         frozen.mkdir()
-        for name in SOURCES:
+        for name in sources:
             with (frozen / name).open("xb") as stream:
                 stream.write((source / name).read_bytes())
         fixtures = output / "fixtures"
@@ -434,6 +439,7 @@ def strict_binding(value: Any) -> dict[str, Any]:
 
 def verify_registration(output: Path) -> dict[str, Any]:
     """Check complete prepared semantics; an editable manifest is not authentication."""
+    sources = preparation_sources()
     canonical(output, directory=True)
     manifest_path = canonical(output / "registration.json")
     if manifest_path.stat().st_size > 4 * 1024 * 1024:
@@ -479,7 +485,7 @@ def verify_registration(output: Path) -> dict[str, Any]:
         or type(manifest["generated_files"]) is not list
         or not 1 <= len(manifest["generated_files"]) <= 2000
         or type(manifest["inputs"]) is not list
-        or len(manifest["inputs"]) != 1 + len(SOURCES)
+        or len(manifest["inputs"]) != 1 + len(sources)
     ):
         raise ValueError("CompleteAcceptanceMatrixRequired")
     reducer = validate_plan(manifest["reducer_plan"])
@@ -518,10 +524,10 @@ def verify_registration(output: Path) -> dict[str, Any]:
             raise ValueError("RegisteredFileChanged")
     source = Path(__file__).resolve().parent
     if [item["path"] for item in inputs[1:]] != [
-        str(source / name) for name in SOURCES
+        str(source / name) for name in sources
     ]:
         raise ValueError("RegisteredSourceMembershipRequired")
-    for name, item in zip(SOURCES, inputs[1:], strict=True):
+    for name, item in zip(sources, inputs[1:], strict=True):
         frozen = generated.get(str(output / "harness" / name))
         if frozen is None or (frozen["bytes"], frozen["sha256"]) != (
             item["bytes"],

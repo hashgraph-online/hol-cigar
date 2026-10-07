@@ -18,7 +18,7 @@ from typing import Any, Callable
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from broker_endurance import ProcessObserver
+from process_observer import ProcessObserver
 from durable_acceptance import MAX_RUNTIME_FILE, binding, decode, strict_record
 from durable_acceptance_fixture import encoded
 from durable_update_ownership import control_encoded, publish_control

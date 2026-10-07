@@ -8,7 +8,6 @@ separate evidence. Short diagnostics never qualify elapsed-time requirements.
 from __future__ import annotations
 
 import argparse
-import ctypes
 import hashlib
 import json
 import os
@@ -29,9 +28,10 @@ from broker_load import CONFIG, cleanup, copy_tree, fixture, runtime_for
 from broker_soak import HARNESSES, Journal, Soak
 from broker_soak import replay as replay_api
 from broker_storage import encoded, file_hash
+from process_observer import BsdInfo as BsdInfo, TaskInfo as TaskInfo, ProcessObserver as ProcessObserver, linux_birth as linux_birth
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_resources.mjs")
+EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_resources.mjs", "process_observer.py")
 PROFILES = {
     ("darwin", "arm64"): "aarch64-apple-darwin",
     ("linux", "x86_64"): "x86_64-unknown-linux-gnu",
@@ -180,92 +180,6 @@ def bind_archive(archive, installed, kind):
             "unarchived SDK file",
         )
     return identities
-
-
-class BsdInfo(ctypes.Structure):
-    # SDK sys/proc_info.h: PROC_PIDTBSDINFO. Never emit names, owners or IDs.
-    _fields_ = [
-        ("words", ctypes.c_uint32 * 12),
-        ("names", ctypes.c_char * 48),
-        ("scheduling", ctypes.c_uint32 * 6),
-        ("start_seconds", ctypes.c_uint64),
-        ("start_microseconds", ctypes.c_uint64),
-    ]
-
-
-class TaskInfo(ctypes.Structure):
-    _fields_ = [("wide", ctypes.c_uint64 * 6), ("counters", ctypes.c_int32 * 12)]
-
-
-def linux_birth(stat, boot_id, pid):
-    closing = stat.rfind(")")
-    require(
-        closing > 0 and stat.split("(", 1)[0].strip() == str(pid),
-        "invalid process stat",
-    )
-    values = stat[closing + 1 :].split()
-    require(len(values) >= 20 and values[19].isdigit(), "missing OS process start")
-    return hashlib.sha256(encoded(["linux", boot_id, pid, values[19]])).hexdigest()
-
-
-class ProcessObserver:
-    """Read a start identity before and after RSS to detect reuse during sampling."""
-
-    def __init__(self):
-        require(sys.platform in ("darwin", "linux"), "OS observer profile unsupported")
-        if sys.platform == "darwin":
-            self.lib = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
-            self.lib.proc_pidinfo.argtypes = [
-                ctypes.c_int,
-                ctypes.c_int,
-                ctypes.c_uint64,
-                ctypes.c_void_p,
-                ctypes.c_int,
-            ]
-            self.lib.proc_pidinfo.restype = ctypes.c_int
-        else:
-            self.boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
-            require(
-                re.fullmatch(r"[0-9a-f-]{36}", self.boot_id),
-                "OS boot identity unavailable",
-            )
-
-    def birth(self, pid):
-        if sys.platform == "darwin":
-            info = BsdInfo()
-            size = ctypes.sizeof(info)
-            require(
-                self.lib.proc_pidinfo(pid, 3, 0, ctypes.byref(info), size) == size
-                and info.words[3] == pid
-                and info.start_seconds > 0,
-                "OS process start unavailable",
-            )
-            return hashlib.sha256(encoded(["darwin", pid, info.start_seconds, info.start_microseconds])).hexdigest()
-        data = Path(f"/proc/{pid}/stat").read_text()
-        require(len(data) <= 8192, "unbounded process stat")
-        return linux_birth(data, self.boot_id, pid)
-
-    def sample(self, pid):
-        require(type(pid) is int and pid > 0, "invalid observed PID")
-        birth = self.birth(pid)
-        if sys.platform == "darwin":
-            info = TaskInfo()
-            size = ctypes.sizeof(info)
-            require(
-                self.lib.proc_pidinfo(pid, 4, 0, ctypes.byref(info), size) == size,
-                "RSS unavailable",
-            )
-            rss = int(info.wide[1])
-        else:
-            lines = Path(f"/proc/{pid}/status").read_text().splitlines()
-            found = [line.split() for line in lines if line.startswith("VmRSS:")]
-            require(
-                len(found) == 1 and len(found[0]) == 3 and found[0][2] == "kB",
-                "RSS unavailable",
-            )
-            rss = int(found[0][1]) * 1024
-        require(rss > 0 and birth == self.birth(pid), "process changed during RSS sample")
-        return {"pid": pid, "birth_id": birth, "rss_bytes": rss}
 
 
 class ProcessJournal(Journal):

@@ -60,7 +60,8 @@ def execution_environment(value: dict[str, Any], artifact_root: Path, *, actual:
 
 
 def runtime_sources() -> list[Path]:
-    from durable_acceptance import SOURCES as acceptance_sources
+    from durable_acceptance import preparation_sources
+    acceptance_sources = preparation_sources()
     root = Path(__file__).resolve().parent
     pending = [root / name for name in (*acceptance_sources, *SOURCES)]
     seen: set[Path] = set()
