@@ -1,6 +1,6 @@
 # CIGAR 0.15.0 execution goal
 
-Status: paused again at the maintainer’s request on October 6, 2026, after completing and committing the safe stdio compactor milestone. Read [the current bot handoff](context-sdk-0.15.0-bot-handoff.md) and the final checkpoint below. Executor requested by the maintainer:
+Status: paused at the maintainer's October 7, 2026 stopping request; full0.15.0 release goal remains incomplete. The stdio feature is committed, fresh development archives are built/audited, and incomplete installed-workflow drafts are retained outside the worktree. Read [the current bot handoff](context-sdk-0.15.0-bot-handoff.md) and the latest execution entry. Executor requested by the maintainer:
 `gpt-6.1-sol`. Branch: `release/0.15.0`.
 
 Implement and qualify every P0 and P1 work package in the
@@ -1056,3 +1056,84 @@ held-out retrieval/tasks, unfamiliar-developer trials, isolated platform/enduran
 and exact-final0.15distributions remain pending. Point RSS is not HWM; Darwin
 unsupported finite DATA caps establish no enforced RSS bound. Resume only on the
 maintainer's explicit instruction.
+
+
+## Full-goal resume — October 7, 2026
+
+The maintainer subsequently requested finishing the current feature/work, local commits and an updated handoff, then stopping. Finish the bounded installed SDK compaction workflow where safely possible; do not open another work package before this stop. The maintainer also answered the qualification runner question: use local VMs to set up the environments. Record this as the next-session runner direction, not as provisioned/qualified hosts or permission to ignore architecture, isolation, pressure-volume, clock, capacity or uninterrupted-duration gates. No VM setup or endurance run is part of this stopping checkpoint.
+
+The explicit goal continuation resumes all ten packages and mandatory gates. The
+previous turn made authoritative progress: feature3a369a83 and documentation8a78d05,
+local native/source/protocol evidence and a clean committed stopping state. ROOT
+revalidated the current clean release/0.15.0 HEAD8a78d05 and all22source/document
+bodies, retained raw receipts and ordinary worker against the final pause inventory.
+The historical pause snapshots were preserved unchanged. Resume audit
+`operator-resume-stdio-20261007-01/resume-audit.json` SHA256
+`9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0`
+records this check and host observations:512GiB/32CPU/load12.76,13.26,12.78;
+3,349,194free16KiBpages (about51GiB). Bounded offline local correctness and fresh
+development artifacts are admitted subject to exact frozen-plan prereview.
+Dedicated final numerical/pressure/endurance studies remain unadmitted on this
+busy host; unrelated workloads are untouched.
+
+GPT-6.1 Sol is preparing fresh matched development SDK archives with the immutable
+native07 ordinary worker, then four actual installed runtime/codec workflows:
+original close/source snapshot, real stdio preflight/copy, independent closed
+proof/original checks, explicit activation/fresh Resume/retired authority and final
+backup/restore. Complete256-case controller admission/authentication/volume guards
+remain unchanged. Development metadata is explicit; no final0.15 release claim.
+A runner-availability question is pending while independent local work continues.
+No remote/company-data/model/cloud/publication action is authorized by that question.
+
+## Development archive preparation and maintainer stop — October 7, 2026
+
+The bounded completed work is fresh development archive preparation, following
+the committed safe stdio feature3a369a83. No additional working SDK feature is
+claimed. Immutable artifact plan01 SHA256
+`b3ed870eed838d41154bcc0d7fc3c6402b4a1ed87fc47448143f5f586b127ad9`
+binds source8a78d05 and unchanged ordinary native07 worker7b6ddde3. ROOT input
+prereview SHA256 `f60af7824822de3dc8fdec98395af676133813841c00e93b891319451ffeea3e`
+rehashes3,924artifact/13,615nativeinputs,6,622nativepairs,64nativeGitbodies at
+feature/currentcommits and256committedSDKbodies. Native07's source match is
+retrospective; its actual original planHEAD6785 is retained.
+
+ROOT's same-process runpy runner has1,200s timer/8MiBlog bounds and preserves
+the frozen builder's original inner handles/private groups and180s/5s bounds.
+Explicit offlineUV-cache write execution was reviewed/accepted. Originalsession
+63669 terminal1b97c7 exit0; all5actual freeze/compiler-identity/compile/wheel/pack
+commands returned0 with complete cleanup and raw logs. No nativebuild/install/
+network operation. Runnerresult71ca6774 and buildreceipt11f0b943 remain retained.
+
+Fresh wheel SHA256 `58485a5bcdc79181930032c98bf2195d7a11b766d2fc7e6b62f174d77480c138`
+/7,851,922B and npm SHA256
+`60c2304b60adf5477317a6eb1d7521200631166e36b070c84fa2f0fba64965e0`
+/8,187,161B are in `compact-workflow-artifacts-01/archives`. Independent ROOT
+audit `compact-workflow-artifact-runner-01/root-audit.json` SHA256
+`d6bfe9e14ee2fa4a3a19b5f122bac2276b84fee5aeeaae3e9d3b32ba6ecdbaa9`
+/101,161B verifies all67wheel+382npm members, RECORD/metadata/entrypoints,
+ApacheLICENSE/NOTICE, native07body/modes, all5originalterminals/logs/cleanup,
+3,924registered+259stagedinputs unchanged. Development0.14metadata/manifests,
+no installed workflow or release/platform/numerical/endurance verdict.
+
+The installed workflow wiring did not reach a safe runnable boundary before the
+requested stop. GPT-6.1Sol stopped and preserved two incomplete drafts outside
+the source tree in `compact-workflow-draft-checkpoint-01/manifest.json`, SHA256
+`1d2d96567e8065311548af02e2b6fe9bff5959376dd335591d647436685989be`
+/3,109B. Control draft21ebd2cb/9,720B and Pythonactor9c3f0793/11,429B are
+UNEXECUTED/UNQUALIFIED/INCOMPLETE; no Nodeactor. Exact copies were verified
+before removing only their untracked originals. Zero newSDK/nativeworkflow
+cases/sourcechecks; no live executor handles. The handoff lists full paired
+actors, installedprovenance, authoritysuite, chronology20/21/22–45/46,
+backup/restore, originalguardian/monitoring and immutablefourcase prereview
+as pending. No untested helper was committed as a functioning feature.
+
+Full256acceptance still needs a real bound parent/child verifier adapter;
+`AcceptanceChildAuthenticationUnavailable` currently refuses it even with
+authenticated parent admission. Do not bypass this guard with testmock or
+self-asserted metadata. The maintainer's localVM preference is recorded;
+no VM/endurance work started. All10packages/fullgates remain incomplete.
+This stopping checkpoint changes documentation only; final clean Git/commit,
+raw evidence and terminal bindings are retained in
+`operator-pause-handoff-workflow-artifacts-01/source-inventory.json`.
+Pause the active goal at the maintainer's request after this documentation
+checkpoint; stop until explicit resume. No remote push, merge or publication.
