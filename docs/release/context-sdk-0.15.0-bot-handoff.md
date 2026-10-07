@@ -1,8 +1,8 @@
 # CIGAR 0.15.0 development handoff
 
-Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Development has resumed; CIGAR 0.15.0 remains incomplete.** The safe stdio compactor repair is committed and locally verified. Fresh matched development wheel/npm archives have been built and independently audited. All four installed Python/Node storage workflows now have independently audited development correctness evidence. Public graceful shutdown, full acceptance authentication and final release qualification remain pending. New private macOS ARM64 and Linux x86-64 VMs have booted and have verified runtime/Rust inventories. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for exact guest names, provenance, failures and pending admission. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
+Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has qualified source contracts, strict typing and synthetic/benign-child lifecycle checks; fresh archives and actual installed native graceful workflows remain pending. Full acceptance authentication and final release qualification remain pending. The owned Linux guest has completed an audited development native build; this does not qualify installed SDK journeys, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
 
-The previous October 6 stop was honored: its executor completed, all original runners terminated and the source tree was clean at documentation commit `8a78d05daffb01ef17c7950cc39dc75ae2c18544`. That historical stop inventory remains unchanged. On resume ROOT verified all 22 committed source/document bodies, retained receipts and the ordinary worker against it; `operator-resume-stdio-20261007-01/resume-audit.json` SHA256 `9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0` records the baseline and fresh host admission. The maintainer then requested finishing current work, commits, an updated handoff and a stop. GPT-6.1 Sol has stopped; its drafts and exact remaining work are recorded below. The fresh archive build reached its original exit0 terminal. No final platform, endurance, numerical or publication verdict follows from this checkpoint.
+The previous October 6 stop was honored: its executor completed, all original runners terminated and the source tree was clean at documentation commit `8a78d05daffb01ef17c7950cc39dc75ae2c18544`. That historical stop inventory remains unchanged. On resume ROOT verified all 22 committed source/document bodies, retained receipts and the ordinary worker against it; `operator-resume-stdio-20261007-01/resume-audit.json` SHA256 `9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0` records the baseline and fresh host admission. A later requested checkpoint and stop was also honored. The maintainer subsequently resumed the complete release task, including after the server restart; GPT-6.1 Sol implementation and ROOT review are currently continuing. Historical pause and archive records below describe their original states, not a current instruction to stop. No final platform, endurance, numerical or publication verdict follows from those checkpoints.
 
 ## Continue from the resumed checkpoint
 
@@ -16,15 +16,69 @@ The previous October 6 stop was honored: its executor completed, all original ru
 
 - Worktree: `/Users/construct/Documents/projects/cigar-project/CIGAR/hol-cigar-0.15.0`.
 - Branch: `release/0.15.0`; repository: `https://github.com/hashgraph-online/hol-cigar`.
-- Latest feature commit: `3a369a83f8d49979d0e32fa2961574d2190917b4`, `fix(benchmarks): qualify safe stdio compactor protocol`.
-- Feature parent: `6785e9c87e663045df83c148f84a103a2c9eeb7a`; branch base: upstream main `fa2f4690cfb573d1a6cab6ec9544b18599e22baa`.
-- Final HEAD is the documentation commit containing this handoff and the corresponding tracker update; inspect `git log -2` for its exact hash. A handoff cannot embed its own containing commit hash without changing that hash.
+- Latest committed workflow feature before the graceful-close checkpoint: `d02311b5f54f9785411da6d91da8e908745c894c`. Earlier stdio feature: `3a369a83f8d49979d0e32fa2961574d2190917b4`, parent `6785e9c87e663045df83c148f84a103a2c9eeb7a`; branch base: upstream main `fa2f4690cfb573d1a6cab6ec9544b18599e22baa`.
+- Inspect actual HEAD and status for the containing graceful-close checkpoint and subsequent work. This handoff does not embed its own containing commit hash.
 - Evidence root: `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`, outside the source worktree.
 - Context package metadata and recent installed development SDK distributions remain **0.14.0**; workspace package version remains **0.9.4**. Neither the source branch nor the new private debug worker is a released 0.15.0 distribution. Final version/source/artifact freeze is still required.
 - Previous local work includes lifecycle/deadline/cancellation and bounded request encoding; opt-in ranked retrieval and source revision admission; incremental row storage and migration/backup/restore; reconciliation/freshness; diagnostics/OTEL; PROV adapters; installed development apps/CLI qualification; and prospective endurance/durable/retrieval/task evidence tooling. Exact receipts and limitations are in the tracker.
 - This resumed task changed CIGAR only. HUMIDOR, CEDAR, Honey, pilot folders, signed 0.14 distributions and historical worktrees were preserved.
 
-## Current four-case development milestone
+## Current public graceful-close source milestone
+
+Python `close_gracefully(timeout_seconds=5)` and Node
+`closeGracefully({timeoutMs:5000})` latch admission, drain existing calls, refuse
+queued/new calls without dispatch, send one close command and require its null
+acknowledgement, original successful exit and stream cleanup. Concurrent callers
+share a sticky outcome; a follower's timeout does not abort the leader. Failure
+has an additional at-most-five-second abort-cleanup budget and can leave cleanup
+incomplete. Existing close/disposal remains abortive. Python cleanup completion
+requires reaping, stopped I/O and closed pipes; later explicit close may retry
+failed pipe cleanup only after its owner has stopped. Node records throwing kill
+failures and guards recursive kill/error paths without replacing the primary
+uncertain outcome. These are source correctness contracts, not closed-store or
+native graceful qualification.
+
+Source05 original `d98edf/session35483` ended `4f5d8e`, exit0. Its three commands
+passed strict typing of eight real SDK sources, the private TypeScript compile
+and 21 Node cases: 12 synthetic, seven original benign Node responder children
+and two unchanged legacy cases. ROOT audit
+`graceful-close-source-checks-05/root-terminal-audit.json` SHA256
+`b42ec0005c2d2f31fbe55591e7d623c8e774863ff38d88b7feb5b6b9d22280af`
+verifies 1,958 bindings and 23 source pairs. Python's 18 original synthetic cases
+and Ruff3 passes came from source04 with strict unhandled-thread/unraisable
+warning errors; source04's overall typing-failed result remains failed.
+
+Source06 fixes only huge-plain-integer timeout validation by checking the range
+before `math.isfinite`, plus its no-effects regression. Original
+`acfad6/session24103` ended `4551da`, exit0: six invalid-bound cases, Ruff3 and
+strict eight-source typing passed. ROOT audit
+`graceful-close-source-checks-06/root-terminal-audit.json` SHA256
+`8bb321e7b369f90f8ace58e452ba8cbb5fb4db36a2ed9e356485ac06f5d47c18`
+verifies 2,024 bindings, 23 pairs and exactly those two changes. The distinct
+Python union is 19 cases: 13 unaffected source04 cases plus six source06
+validator cases. The 21 unchanged Node cases remain bound to source05; no full
+Python/Node rerun is claimed.
+
+Source01/02 were withdrawn unexecuted. Source03 returned 18 Python passes with a
+retained mock-EOF thread warning, then failed Ruff import grouping. Source04
+fixed those test issues and passed warning-strict Python/Ruff, then failed
+two-file typing because real imported bases became Any in the projection.
+Source05 explicitly checks the real base/dependency sources and package
+identities without weakening strict rules. All failures and original logs remain.
+
+Next: freeze fresh development archives from the containing reviewed SDK commit,
+audit all package members and installed origins, then execute all four actual
+public-constructor/public-graceful Python/Node × checkpoint/rows workflows.
+Do not seal or delete fixture journals, mutate original databases, substitute
+private reply parsers, or promote earlier SIGKILL/sealed-fixture evidence into a
+graceful pass. Evidence-only actor/control draft02 remains unexecuted and requires
+review and source checks before that installed plan. Native graceful success,
+all full acceptance/numerical/platform/endurance gates and final bytes remain
+pending. The original acceptance-controller transport still fails closed with
+`AcceptanceChildAuthenticationUnavailable`; its independently bound verifier
+transport remains separate work.
+
+## Earlier four-case development milestone
 
 Python checkpoint and rows passed in original installed window09. Its overall
 result remains failed because the subsequent Node case failed. Node checkpoint

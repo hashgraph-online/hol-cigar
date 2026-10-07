@@ -321,6 +321,20 @@ class LocalContextBroker(_WorkerChannel):
             dispatched = error.dispatched if isinstance(error, _WorkerTransportError) else None if uncertain else False
             raise LocalBrokerError(error.code, dispatched=dispatched) from None
 
+    def close_gracefully(self, *, timeout_seconds: float = 5.0) -> None:
+        """Drain host work, acknowledge close and join the original worker.
+
+        Failure is sticky: no close command is retried. Abortive close remains
+        available for cleanup; a failed acknowledgement does not prove rollback.
+        """
+        try:
+            self._close_gracefully(timeout_seconds)
+        except LocalBrokerError:
+            raise
+        except LocalContextError as error:
+            dispatched = error.dispatched if isinstance(error, _WorkerTransportError) else False
+            raise LocalBrokerError(error.code, dispatched=dispatched) from None
+
     def capabilities(self) -> LocalBrokerCapabilities:
         self._ensure_process_owner()
         if self._closed:

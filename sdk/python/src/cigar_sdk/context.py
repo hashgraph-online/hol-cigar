@@ -92,6 +92,16 @@ class _WorkerChannel:
         binary = resolve_local_worker(worker_path) if worker_path is not None else _bundled_worker()
         self._timeout = timeout
         self._closed = False
+        self._closing = False
+        self._grace_done = threading.Event()
+        self._grace_started = False
+        self._grace_error: BaseException | None = None
+        self._grace_frame: bytes | None = None
+        self._grace_transfer_started = False
+        self._response_deadline = float("inf")
+        self._io_cleanup_errors: list[str] = []
+        self._io_streams_closed = False
+        self._grace_cleanup_errors: list[str] = []
         self._cleanup_complete = False
         self._stop = threading.Event()
         self._lock = threading.Lock()
@@ -136,6 +146,11 @@ class _WorkerChannel:
                 with self._state_lock:
                     if self._closed:
                         break
+                    if time.monotonic() >= self._response_deadline:
+                        response.put_nowait(_WorkerTransportError("Timeout", False))
+                        continue
+                    if frame == self._grace_frame:
+                        self._grace_transfer_started = True
                     # Synchronize permission to attempt a write with close. Once
                     # granted, delivery is uncertain even if the write fails.
                     self._transfer_started = True
@@ -143,6 +158,8 @@ class _WorkerChannel:
                     stdin.write(frame)
                     stdin.flush()
                     value = stdout.readline(_MAX_RESPONSE + 1)
+                    if frame == self._grace_frame and stdout.read(1):
+                        value = b""  # Close must end the original stream, without an extra frame.
                     with self._state_lock:
                         if response.empty():
                             response.put_nowait(value)
@@ -156,8 +173,9 @@ class _WorkerChannel:
             for pipe in (stdin, stdout):
                 try:
                     pipe.close()
-                except (OSError, ValueError):  # fmt: skip
-                    pass
+                except (OSError, ValueError) as error:  # fmt: skip
+                    self._io_cleanup_errors.append(type(error).__name__)
+            self._io_streams_closed = all(getattr(pipe, "closed", False) is True for pipe in (stdin, stdout))
 
     def _ensure_process_owner(self) -> None:
         # Check before touching inherited locks, queues, pipes or the Popen object.
@@ -167,8 +185,25 @@ class _WorkerChannel:
     def _call(self, command: dict[str, Any]) -> Any:
         self._ensure_process_owner()
         deadline = time.monotonic() + self._timeout
+        with self._state_lock:
+            if self._closed or self._closing:
+                raise _WorkerTransportError("Closed", False)
         if not self._lock.acquire(timeout=self._timeout):
+            with self._state_lock:
+                if self._closed or self._closing:
+                    raise _WorkerTransportError("Closed", False)
             raise LocalContextError("Busy")
+        try:
+            with self._state_lock:
+                if self._closed or self._closing:
+                    raise _WorkerTransportError("Closed", False)
+            return self._exchange_command_locked(command, deadline)
+        finally:
+            self._lock.release()
+
+    def _exchange_command_locked(
+        self, command: dict[str, Any], deadline: float, *, abort_on_failure: bool = True
+    ) -> Any:
         try:
             if self._closed:
                 raise LocalContextError("Closed")
@@ -185,6 +220,8 @@ class _WorkerChannel:
                 ).encode("utf-8")
             except (ValueError, TypeError, UnicodeError, RecursionError):  # fmt: skip
                 raise LocalContextError("InvalidInput") from None
+            if command == {"op": "close"} and self._closing:
+                self._grace_frame = frame
             if len(frame) > _MAX_FRAME:
                 raise LocalContextError("LimitExceeded")
             response: queue.Queue[bytes | _WorkerTransportError | None] = queue.Queue(maxsize=1)
@@ -192,31 +229,101 @@ class _WorkerChannel:
                 with self._state_lock:
                     if self._closed:
                         raise _WorkerTransportError("Closed", False)
+                    if time.monotonic() >= deadline:
+                        raise _WorkerTransportError("Timeout", False)
                     self._response = response
+                    self._response_deadline = deadline
                     self._transfer_started = False
                     self._jobs.put_nowait((frame, response))
             except queue.Full:
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Transport") from None
             try:
                 value = response.get(timeout=max(0.0, deadline - time.monotonic()))
             except queue.Empty:
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Timeout") from None
             if isinstance(value, _WorkerTransportError):
                 raise value
             if not value or len(value) > _MAX_RESPONSE or not value.endswith(b"\n"):
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Transport")
             try:
                 return self._decode_reply(self._load_reply(value), self._next_id)
             except (ValueError, TypeError, KeyError, RecursionError):  # fmt: skip
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Transport") from None
         finally:
             with self._state_lock:
                 self._response = None
-            self._lock.release()
+
+    def _close_gracefully(self, timeout_seconds: float) -> None:
+        """Broker-only close command; admission latch never holds the cleanup lock."""
+        self._ensure_process_owner()
+        if (
+            type(timeout_seconds) not in (int, float)
+            or not 0 < timeout_seconds <= 60
+            or not math.isfinite(timeout_seconds)
+        ):
+            raise LocalContextError("InvalidInput")
+        deadline = time.monotonic() + timeout_seconds
+        with self._state_lock:
+            leader = not self._grace_started
+            if leader:
+                if self._closed:
+                    raise _WorkerTransportError("Closed", False)
+                self._grace_started = True
+                self._closing = True
+        if not leader:
+            if not self._grace_done.wait(timeout=max(0.0, deadline - time.monotonic())):
+                raise _WorkerTransportError("Timeout", None)
+            if self._grace_error is not None:
+                raise self._grace_error
+            return
+        acquired = False
+        try:
+            acquired = self._lock.acquire(timeout=max(0.0, deadline - time.monotonic()))
+            if not acquired:
+                raise _WorkerTransportError("Timeout", False)
+            if self._closed:
+                raise _WorkerTransportError("Closed", False)
+            if self._exchange_command_locked({"op": "close"}, deadline, abort_on_failure=False) is not None:
+                raise _WorkerTransportError("Transport", None)
+            with self._state_lock:
+                self._closed = True
+                self._stop.set()
+            self._jobs.put_nowait(None)
+            self._process.wait(timeout=max(0.0, deadline - time.monotonic()))
+            self._thread.join(timeout=max(0.0, deadline - time.monotonic()))
+            self._cleanup_complete = (
+                self._process.returncode == 0 and not self._thread.is_alive() and self._io_streams_closed
+            )
+            if not self._cleanup_complete or self._io_cleanup_errors or not self._io_streams_closed:
+                raise _WorkerTransportError("Transport", None)
+        except BaseException as error:
+            if isinstance(error, subprocess.TimeoutExpired):
+                error = _WorkerTransportError("Timeout", None if self._grace_transfer_started else False)
+            elif (
+                isinstance(error, LocalContextError)
+                and not isinstance(error, _WorkerTransportError)
+                and error.code in {"Transport", "Timeout"}
+            ):
+                error = _WorkerTransportError(error.code, None if self._grace_transfer_started else False)
+            elif isinstance(error, OSError):
+                error = _WorkerTransportError("Transport", None if self._grace_transfer_started else False)
+            self._grace_error = error
+            # Active-call failure can invoke close while still holding _lock.
+            # We never hold _close_lock during drain or exchange.
+            self._abort_cleanup(time.monotonic() + 5.0)
+            raise error
+        finally:
+            if acquired:
+                self._lock.release()
+            self._grace_done.set()
 
     def _load_reply(self, value: bytes) -> Any:
         return json.loads(value)
@@ -247,8 +354,16 @@ class _WorkerChannel:
         If OS-level failures prevent completion, ``cleanup_complete`` stays false
         and another close() retries. Never operates on an inherited instance.
         """
+        self._abort_cleanup()
+
+    def _abort_cleanup(self, deadline: float | None = None) -> None:
         self._ensure_process_owner()
-        with self._close_lock:
+        if deadline is None:
+            self._close_lock.acquire()
+        elif not self._close_lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
+            self._grace_cleanup_errors.append("CleanupLockTimeout")
+            return
+        try:
             if self._cleanup_complete:
                 return
             with self._state_lock:
@@ -260,7 +375,8 @@ class _WorkerChannel:
                     self._response.put_nowait(
                         _WorkerTransportError("Closed", None if self._transfer_started else False)
                     )
-            deadline = time.monotonic() + 5.0
+            if deadline is None:
+                deadline = time.monotonic() + 5.0
             try:
                 self._process.kill()
             except OSError:
@@ -276,23 +392,34 @@ class _WorkerChannel:
                 pass
             if self._thread.ident is not None:
                 self._thread.join(timeout=max(0.0, deadline - time.monotonic()))
-            else:
-                # Thread creation failed; no thread can own these buffers.
+            try:
+                reaped = self._process.poll() is not None
+            except OSError:
+                reaped = False
+            if reaped and not self._thread.is_alive():
+                # The original process is reaped and the I/O owner has stopped.
+                # Retry failed pipe cleanup here, never while its buffers are owned.
                 for pipe in (self._process.stdin, self._process.stdout):
-                    if pipe is None:
+                    if pipe is None or getattr(pipe, "closed", False) is True:
                         continue
                     try:
                         pipe.close()
                     except (OSError, ValueError):  # fmt: skip
                         pass
-            try:
-                self._cleanup_complete = self._process.poll() is not None and not self._thread.is_alive()
-            except OSError:
-                self._cleanup_complete = False
+            self._io_streams_closed = all(
+                pipe is None or getattr(pipe, "closed", False) is True
+                for pipe in (self._process.stdin, self._process.stdout)
+            )
+            self._cleanup_complete = reaped and not self._thread.is_alive() and self._io_streams_closed
+        finally:
+            self._close_lock.release()
 
     @property
     def cleanup_complete(self) -> bool:
-        """Whether close has reaped the worker and joined its I/O thread."""
+        """Whether cleanup reaped the worker, joined I/O and closed its pipes.
+
+        This does not prove a close acknowledgement or graceful worker exit.
+        """
         self._ensure_process_owner()
         return self._cleanup_complete
 

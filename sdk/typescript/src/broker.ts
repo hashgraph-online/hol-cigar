@@ -316,6 +316,19 @@ export class LocalContextBroker implements AsyncDisposable {
   private requireExecutionHandoff(): void {
     if (!this.capabilities().capabilities.includes("execution_handoff.v1")) throw new LocalBrokerError("IncompatibleWorker");
   }
+  /** Drain host calls and require close acknowledgement plus original successful terminal.
+   * Uncertainty is sticky; no close command is retried. close() remains abortive. */
+  async closeGracefully(options: Readonly<{timeoutMs?: number}> = {}): Promise<void> {
+    if (!record(options) || Reflect.ownKeys(options).some(key => key !== "timeoutMs"))
+      throw new LocalBrokerError("InvalidInput", false);
+    const descriptor = Object.getOwnPropertyDescriptor(options, "timeoutMs");
+    if (descriptor && !("value" in descriptor)) throw new LocalBrokerError("InvalidInput", false);
+    const timeout = descriptor?.value === undefined ? 5000 : descriptor.value as unknown;
+    if (typeof timeout !== "number" || !Number.isFinite(timeout) || timeout <= 0 || timeout > 60_000)
+      throw new LocalBrokerError("InvalidInput", false);
+    try { await this.#channel.closeGracefully(timeout); }
+    catch (error) { throw asBrokerError(error, error instanceof WorkerTransportError ? error.dispatched : false); }
+  }
   async close(): Promise<void> { await this.#channel.close(); }
   async [Symbol.asyncDispose](): Promise<void> { await this.close(); }
 }

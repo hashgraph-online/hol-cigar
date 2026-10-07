@@ -120,7 +120,54 @@ compiler and Cargo commands report 1.92.0; compiler output identifies LLVM
 Ubuntu metadata, all original terminals/logs and the complete package inventory.
 Pinned build-essential 12.10ubuntu1 and pkg-config 1.8.1-2build1 added 45 packages,
 with no upgrades or removals. GCC reports 13.3.0. The macOS guest does not yet have
-an Apple compiler SDK selected. Neither guest has built or qualified CIGAR.
+an Apple compiler SDK selected. Linux has completed the development build below;
+final distribution and platform qualification remain pending.
+
+## Completed Linux development build
+
+An isolated `/home/construct.guest/cigar-native-01` workspace contains 606
+committed Rust/source files at `d02311b5f54f9785411da6d91da8e908745c894c`
+and 6,653 previously registered public Cargo registry files. The archive staging
+script verified every member/body and complete membership in 44.559s, without
+running vendor installers. ROOT independently matched the guest inventory to
+the original committed archive and dependency records. Source archive SHA256
+`81f6cffe004b3922b65a20179483a0218fa41624a0af8881f1a0a113cbcb0b19`;
+registry archive `3e3ed1b5b78d5c97db395456787b85e09a5b5a478b8140852f9703f5cd50856d`;
+stage review `4fef5f548d85b1c29675be58ee5d147d011969389d9b9e05c57cb6c09ec82b70`.
+
+`linux-native-build-01/plan.json` SHA256
+`acd5a8bbc0342e19bfe15d2774b6907d07e1cd83a45f55df3d69be13c5b9ae2b`
+admits a debug ordinary-worker build using pinned Rust 1.92/GCC, offline locked
+Cargo, one job, fresh target/tmp directories and original private process groups.
+The Cargo deadline is 3,600s; guest/host outer bounds are separately recorded.
+This is development construction on an emulated x86-64 guest, not a native
+hardware performance measurement or final distribution qualification.
+
+Original host runner 7514f4/session38597 was running when the server restarted.
+Its recovery poll reported Unknown process id; no host build-result.json or
+guest worker-build-result.json was available at that observation. The guest's
+original Cargo PID 2529 remained alive. That observation remains retained in
+`linux-native-build-01/host-session-recovery-01.json`.
+
+The original collectors subsequently completed without a rebuild. The retained
+host private child returned 0 with complete cleanup. Its terminal file and the
+guest collector record all four original compiler/version/build commands with
+return code 0, complete cleanup, source and Rust sysroot stability checks, and
+exact log hashes. Cargo reports a successful debug build in 20m 26s; the whole
+guest collector took 1,263.471s. The unavailable outer app handle was not
+reconstructed or substituted for an observed terminal.
+
+`linux-native-build-01/root-terminal-audit-01.json`, SHA-256
+`0e3cce282196b3e3214e5930e1f1fc19fa3d3f42e113459dd094d400bb9c3e87`,
+independently verifies both original collector records, all logs, complete
+606/6,653-file staging correspondence, unchanged input archives and the copied
+worker body. The retained ELF64 little-endian x86-64 worker is
+`linux-native-build-01/collected-01/cigar-context-worker`: 80,517,880 bytes,
+mode 0755, SHA-256
+`d9e08d4dc8643998424449bd1057812461d44a7b23d9d420a4a3931c1a9fcd37`.
+This debug worker has not run an installed SDK journey. It remains an emulated
+Linux development artifact, with no platform, numerical, endurance or release
+qualification claim.
 
 ## Qualification still required
 

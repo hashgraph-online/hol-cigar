@@ -1284,3 +1284,57 @@ Fixture journal sealing is expressly development-only and leaves production
 graceful close unqualified. Implement bounded public shutdown next, then actual
 parent/child verifier transport and remaining full release gates. No final
 package version, platform, numerical, endurance or publication pass is claimed.
+
+### October 7 — public graceful-close source correctness, installed native pending
+
+The bounded public Python/Node broker shutdown now has reviewed source
+correctness evidence. It drains existing work and refuses queued/new calls
+without dispatch; requires one close command, exact null ACK, original exit0
+without signal and I/O cleanup; coalesces concurrent callers with sticky failure
+and independent follower waits. One absolute graceful deadline is followed on
+failure by at most five seconds of best-effort abort cleanup. Cleanup can remain
+incomplete; explicit abortive close remains available. Python cleanup completion
+requires closed pipes as well as reaping/stopped I/O, with safe later pipe retry.
+Node throwing/reentrant kill faults retain the primary uncertain outcome.
+Ordinary close/disposal remains abortive. No native graceful, closed-store or
+release qualification is inferred from these source checks.
+
+Source05 original `d98edf/session35483` ended `4f5d8e`, exit0. Strict typing passed
+eight real SDK sources under explicit package identities, followed by the
+private TypeScript compile and 21 Node cases (12 synthetic, seven original benign
+Node responders, two legacy). ROOT terminal audit SHA256
+`b42ec0005c2d2f31fbe55591e7d623c8e774863ff38d88b7feb5b6b9d22280af`
+checks 1,958 bindings/23 pairs, complete cleanup, seven original responder
+terminals and correctly carried source04 warning-strict Python18/Ruff3 passes.
+
+Source06 reordered only the Python range/finite validation and added a
+`10**1000` no-effects case. The read-only arithmetic probe retained the original
+OverflowError; out-of-range input now returns InvalidInput before effects.
+Original `acfad6/session24103` ended `4551da`, exit0: six invalid-bound cases
+passed in 0.06s, Ruff3 and strict eight-source typing passed. ROOT audit SHA256
+`8bb321e7b369f90f8ace58e452ba8cbb5fb4db36a2ed9e356485ac06f5d47c18`
+checks 2,024 bindings/23 pairs and exactly the two intended changes. Source06 plan
+SHA256 is `666b9c1e1df67ee7aa0b209ac601134920e5b75e0c1f748e25a15810fe41ef56`.
+The distinct Python union is 19 (13 unaffected source04 + six validator06), and
+unchanged Node21/TypeScript remain bound to source05. No full-suite rerun or
+installed consumer check is claimed.
+
+Source01/02 remain withdrawn UNEXECUTED. Source03's retained mock-EOF thread
+warning and Ruff import-group failure remain failed. Source04 passes Python18
+with unhandled-thread/unraisable warnings treated as errors and Ruff3, but its
+overall result remains failed on three imported-base Any typing errors. Source05
+checks real dependency/base sources rather than relaxing strict rules. Every raw
+attempt remains preserved.
+
+Fresh reviewed-commit archives and actual installed public graceful four-arm
+native workflows are next; earlier Python09/Node12 cases used explicit
+development fixture sealing after abortive cleanup and cannot qualify this API.
+The new plan must retain untouched journals/databases, exact package membership,
+original public-constructor/ACK/terminal/stream evidence, independent closed-state
+proofs, compaction/activation, authority retirement and packaged verify/backup/
+restore. Evidence-only actor/control draft02 is frozen but UNEXECUTED and awaits
+review/source checks. The Linux development native build has a separate ROOT
+audit and still needs its own exact installed SDK/artifact journeys; consult the
+local VM guide for original process recovery and emulation limitations. Full
+acceptance child authentication, all ten work packages, numerical/platform/
+endurance/final-artifact gates and separately authorized publication remain open.
