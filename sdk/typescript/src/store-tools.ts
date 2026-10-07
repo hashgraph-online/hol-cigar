@@ -156,6 +156,10 @@ export async function runStoreCommand(argv: readonly string[], io={resolve:resol
           (key === "max-journal-records" && value > 4096)) throw new Failure("InvalidInput",false);
       bounds[key.replaceAll("-","_")] = value;
     }
+    const checkpointBytes=bounds.max_checkpoint_bytes??64*1024**2;
+    const databaseBytes=bounds.max_database_bytes??256*1024**2;
+    if(checkpointBytes<1024||checkpointBytes>512*1024**2||databaseBytes>2*1024**3||databaseBytes<2*checkpointBytes+65536)
+      throw new Failure("InvalidInput",false);
     const proof: Record<string,number> = {};
     for(const [name,min,max,fallback]of [["max-cells",1,4_000_000,4_000_000],["max-proof-bytes",65536,4*1024**3,2*1024**3]] as const){
       const raw=options.get("--"+name),value=Number(raw??fallback);

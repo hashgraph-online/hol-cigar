@@ -684,3 +684,27 @@ goal's status accurate across turns and compactions.
   retain 7,514 stable inputs and the baseline failure evidence. All ten packages
   and native/matrix/numerical, duration, platform, held-out, human, authentication
   and final-artifact gates remain pending; this is source qualification only.
+
+- Paired store CLI admission checkpoint: both Python and Node now reject
+  effective checkpoint/database bounds that native SQLite validation would
+  deterministically refuse, before worker resolution or capability preflight.
+  The check applies to all five operations and relevant codecs, including
+  omitted defaults and cross-limit combinations; requests still contain only
+  submitted fields. The operator guide records the exact limits and defaults.
+  Retained baseline02 runs two new methods per runtime: Python's valid case
+  passes and its invalid case has 108 failed subtest assertions; Node collects
+  108 invalid cases then fails its first zero-call assertion, while its valid
+  case passes. Private TypeScript compilation passes; the baseline stays false.
+  Candidate03 passes ten Python methods, nine Node contracts, private strict
+  TypeScript compilation, full SDK Ruff on two files and strict Python CLI
+  typing, with zero skips. These are source namespace/private projection and
+  mocked-I/O contracts, not clean installed consumers or native workers.
+  Original session 43820 terminates zero; result
+  `ef4e17283dc8869ec1d8e53c69e250b51a67170595a61597753e241e60282818`
+  and root audit
+  `a52b7fcc3d1e0afa0de04aa762e08b7c9991b11420f1ff6bbf44bfd9ab9d38d6`
+  bind 1,282 stable inputs. Candidate01 is unexecuted; preparation02's parser
+  failure is retained, with no checks or production effects. Installed SDKs,
+  native controls and archives remain unchanged. All ten packages and native,
+  numerical/matrix, pressure, supported-platform, full endurance, held-out,
+  human, external authentication and exact-final-artifact gates remain mandatory.

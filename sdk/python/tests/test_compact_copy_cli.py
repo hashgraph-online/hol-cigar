@@ -39,6 +39,96 @@ def compact_result(mode: str = "sqlite-checkpoint.v1") -> dict:
 
 
 class CompactCliTests(unittest.TestCase):
+    def storage_case(self, operation, mode, extra, *, resolver_error=False):
+        calls, output = [], io.StringIO()
+
+        def resolve(_worker):
+            calls.append("resolve")
+            if resolver_error:
+                raise store_cli.LocalContextError("WorkerUnavailable")
+            return Path("/never-executed")
+
+        def execute(_binary, frame, _timeout, flag="--broker-maintenance"):
+            calls.append((flag, json.loads(frame) if frame else None))
+            if flag == "--broker-compact-capabilities":
+                return json.dumps(
+                    {"schema": "cigar.storage-compact-capabilities.v1",
+                     "capability": "storage.compact-copy.v1", "supported": True}
+                ).encode()
+            if operation == "compact-copy":
+                result = compact_result(mode)
+            else:
+                result = {"schema": "cigar.storage-maintenance.v1", "mode": "sqlite-rows.v1"
+                          if operation == "migrate-to-rows" else mode, "verified": True,
+                          "source_modified": False, "evidence_sha256": "a" * 64}
+                if operation != "verify":
+                    result.update(activation="explicit", failed_output_policy="retain and reject until verified")
+            return json.dumps({"ok": True, "result": result}).encode()
+
+        arguments = [operation, "--domain", "synthetic", "--source", "/closed", "--mode", mode]
+        if operation != "verify":
+            arguments += ["--destination", "/new"]
+        with (patch.object(store_cli, "resolve_local_worker", side_effect=resolve),
+              patch.object(store_cli, "_execute", side_effect=execute), redirect_stdout(output)):
+            status = store_cli.main([*arguments, *extra])
+        return status, json.loads(output.getvalue()), calls
+
+    def test_effective_storage_bounds_refuse_before_resolution_all_operations(self):
+        invalid = [
+            ["--max-checkpoint-bytes", "1023"],
+            ["--max-checkpoint-bytes", str(512 * 1024**2 + 1)],
+            ["--max-database-bytes", str(2 * 1024**3 + 1)],
+            ["--max-database-bytes", str(2 * 64 * 1024**2 + 65536 - 1)],
+            ["--max-checkpoint-bytes", str(128 * 1024**2)],
+            ["--max-checkpoint-bytes", "1024", "--max-database-bytes", "67583"],
+        ]
+        for operation in ("verify", "backup", "restore", "migrate-to-rows", "compact-copy"):
+            for mode in ("sqlite-checkpoint.v1", "sqlite-rows.v1"):
+                if operation == "migrate-to-rows" and mode == "sqlite-rows.v1":
+                    continue
+                for extra in invalid:
+                    for resolver_error in (False, True):
+                        with self.subTest(operation=operation, mode=mode, extra=extra, resolver_error=resolver_error):
+                            status, report, calls = self.storage_case(operation, mode, extra,
+                                                                     resolver_error=resolver_error)
+                            self.assertEqual(calls, [])
+                            self.assertEqual(status, 1)
+                            self.assertEqual(report["error_code"], "InvalidInput")
+                            self.assertEqual(report["output_state"], "not_started")
+                            self.assertIs(report["source_modified"], False)
+                            self.assertIs(report["worker_stopped"], True)
+
+    def test_effective_storage_equality_small_and_omitted_wire_fields(self):
+        for operation in ("verify", "backup", "restore", "migrate-to-rows", "compact-copy"):
+            for mode in ("sqlite-checkpoint.v1", "sqlite-rows.v1"):
+                if operation == "migrate-to-rows" and mode == "sqlite-rows.v1":
+                    continue
+                for extra, expected in (
+                    ([], {}),
+                    (["--max-checkpoint-bytes", "1024", "--max-database-bytes", "67584"],
+                     {"max_checkpoint_bytes": 1024, "max_database_bytes": 67584}),
+                    (["--max-checkpoint-bytes", "4096", "--max-database-bytes", "73728"],
+                     {"max_checkpoint_bytes": 4096, "max_database_bytes": 73728}),
+                    (["--max-checkpoint-bytes", "1024"], {"max_checkpoint_bytes": 1024}),
+                    (["--max-database-bytes", "134283264"], {"max_database_bytes": 134283264}),
+                    (["--max-checkpoint-bytes", "536870912", "--max-database-bytes", "1073807360"],
+                     {"max_checkpoint_bytes": 536870912, "max_database_bytes": 1073807360}),
+                ):
+                    with self.subTest(operation=operation, mode=mode, extra=extra):
+                        status, report, calls = self.storage_case(operation, mode, extra)
+                        self.assertEqual(status, 0)
+                        self.assertEqual(report["status"], "verified")
+                        self.assertEqual(calls[0], "resolve")
+                        flags = [item[0] for item in calls[1:]]
+                        self.assertEqual(flags, ["--broker-compact-capabilities", "--broker-compact-copy"]
+                                         if operation == "compact-copy" else ["--broker-maintenance"])
+                        request = calls[-1][1]
+                        self.assertEqual(request["source"], {"directory": "/closed", "create_directory": False,
+                                                             **expected})
+                        if operation != "verify":
+                            self.assertEqual(request["destination"], {"directory": "/new", "create_directory": True,
+                                                                      **expected})
+
     def invoke(self, execute, extra: list[str] | None = None):
         output = io.StringIO()
         with (

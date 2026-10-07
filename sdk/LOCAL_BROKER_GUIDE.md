@@ -434,7 +434,12 @@ absolute caller-trusted executable. The worker deadline defaults to 30 seconds;
 `--timeout` accepts a finite positive duration up to 300 seconds. Optional
 `--max-checkpoint-bytes`, `--max-database-bytes` and `--max-journal-records`
 apply the same bounds to source verification and output creation. The receipt
-bound is 1..4096; native validation also checks supported byte-limit ranges.
+bound is 1..4096. Both CLIs check effective byte limits before resolving or
+launching a worker: checkpoint bytes must be 1 KiB..512 MiB, database bytes at
+most 2 GiB and at least twice checkpoint bytes plus 65,536. Omitted limits use
+64 MiB checkpoint and 256 MiB database defaults for this check; only submitted
+limits are included in the request. Invalid combinations return `InvalidInput`
+with `output_state: not_started`. Native validation remains in place.
 Increasing a bound cannot recover journal records already pruned.
 
 Output is a fixed JSON report without source text, paths, credentials or worker

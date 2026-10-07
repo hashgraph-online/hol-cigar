@@ -312,6 +312,14 @@ def main(argv: list[str] | None = None) -> int:
                 if not 0 < value <= (4096 if key == "max_journal_records" else 9_007_199_254_740_991):
                     raise _Failure("InvalidInput", started=False)
                 bounds[key] = value
+        checkpoint_bytes = bounds.get("max_checkpoint_bytes", 64 * 1024**2)
+        database_bytes = bounds.get("max_database_bytes", 256 * 1024**2)
+        if (
+            not 1024 <= checkpoint_bytes <= 512 * 1024**2
+            or database_bytes > 2 * 1024**3
+            or database_bytes < 2 * checkpoint_bytes + 65536
+        ):
+            raise _Failure("InvalidInput", started=False)
         request: dict[str, Any] = {
             "operation": args.operation.replace("-", "_"),
             "domain": args.domain,

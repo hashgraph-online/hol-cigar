@@ -8,6 +8,73 @@ const result=(mode="sqlite-checkpoint.v1")=>({schema:"cigar.storage-compact-resu
   verified:true,source_modified:false,source_database_sha256:"a".repeat(64),output_database_sha256:"b".repeat(64),full_cells_sha256:"c".repeat(64),evidence_sha256:"d".repeat(64),
   cell_count:40,cell_bytes:1000,page_size:4096,source_page_count:12,source_freelist_count:4,output_page_count:8,output_freelist_count:0,source_file_bytes:12*4096,output_file_bytes:8*4096,activation:"explicit",failed_output_policy:"retain and reject until verified"});
 
+async function storageCase(operation:string,mode:string,extra:readonly string[],resolverError=false){
+  const calls:Array<{kind:string;flag?:string;request?:Record<string,unknown>|null}> = [], lines:string[]=[];
+  const original=console.log;
+  console.log=(line:unknown)=>lines.push(String(line));
+  try{
+    const args=[operation,"--domain","synthetic","--source","/closed","--mode",mode,
+      ...(operation==="verify"?[]:["--destination","/new"]),...extra];
+    const status=await runStoreCommand(args,{
+      resolve:()=>{calls.push({kind:"resolve"});if(resolverError)throw new Error("synthetic resolver failure");return "/never-executed";},
+      execute:async(_binary,frame,_timeout,flag)=>{
+        calls.push({kind:"execute",flag:flag??"--broker-maintenance",request:frame.length?JSON.parse(frame.toString()):null});
+        if(flag==="--broker-compact-capabilities")return capability;
+        const proof=operation==="compact-copy"?result(mode):{
+          schema:"cigar.storage-maintenance.v1",mode:operation==="migrate-to-rows"?"sqlite-rows.v1":mode,
+          verified:true,source_modified:false,evidence_sha256:"a".repeat(64),
+          ...(operation==="verify"?{}:{activation:"explicit",failed_output_policy:"retain and reject until verified"})};
+        return Buffer.from(JSON.stringify({ok:true,result:proof}));
+      }
+    });
+    return {status,report:JSON.parse(lines[0]!),calls};
+  }finally{console.log=original;}
+}
+
+test("effective storage bounds refuse before resolution across all operations",async()=>{
+  const invalid=[
+    ["--max-checkpoint-bytes","1023"],["--max-checkpoint-bytes",String(512*1024**2+1)],
+    ["--max-database-bytes",String(2*1024**3+1)],["--max-database-bytes",String(2*64*1024**2+65536-1)],
+    ["--max-checkpoint-bytes",String(128*1024**2)],
+    ["--max-checkpoint-bytes","1024","--max-database-bytes","67583"]
+  ];
+  const outcomes=[];
+  for(const operation of ["verify","backup","restore","migrate-to-rows","compact-copy"])
+    for(const mode of ["sqlite-checkpoint.v1","sqlite-rows.v1"]){
+      if(operation==="migrate-to-rows"&&mode==="sqlite-rows.v1")continue;
+      for(const extra of invalid)for(const resolverError of [false,true])outcomes.push({operation,mode,extra,resolverError,...await storageCase(operation,mode,extra,resolverError)});
+    }
+  assert.equal(outcomes.length,108);
+  for(const observed of outcomes){
+    assert.deepEqual(observed.calls,[],JSON.stringify({operation:observed.operation,mode:observed.mode,extra:observed.extra}));
+    assert.equal(observed.status,1);assert.equal(observed.report.error_code,"InvalidInput");
+    assert.equal(observed.report.output_state,"not_started");assert.equal(observed.report.source_modified,false);
+    assert.equal(observed.report.worker_stopped,true);
+  }
+});
+
+test("effective storage equality small and omitted fields preserve requests",async()=>{
+  const settings:[readonly string[],Record<string,number>][]=[
+    [[],{}],[["--max-checkpoint-bytes","1024","--max-database-bytes","67584"],{max_checkpoint_bytes:1024,max_database_bytes:67584}],
+    [["--max-checkpoint-bytes","4096","--max-database-bytes","73728"],{max_checkpoint_bytes:4096,max_database_bytes:73728}],
+    [["--max-checkpoint-bytes","1024"],{max_checkpoint_bytes:1024}],
+    [["--max-database-bytes","134283264"],{max_database_bytes:134283264}],
+    [["--max-checkpoint-bytes","536870912","--max-database-bytes","1073807360"],{max_checkpoint_bytes:536870912,max_database_bytes:1073807360}]
+  ];
+  for(const operation of ["verify","backup","restore","migrate-to-rows","compact-copy"])
+    for(const mode of ["sqlite-checkpoint.v1","sqlite-rows.v1"]){
+      if(operation==="migrate-to-rows"&&mode==="sqlite-rows.v1")continue;
+      for(const [extra,expected]of settings){
+        const observed=await storageCase(operation,mode,extra);
+        assert.equal(observed.status,0);assert.equal(observed.report.status,"verified");assert.equal(observed.calls[0]!.kind,"resolve");
+        assert.deepEqual(observed.calls.slice(1).map(item=>item.flag),operation==="compact-copy"?["--broker-compact-capabilities","--broker-compact-copy"]:["--broker-maintenance"]);
+        const request=observed.calls.at(-1)!.request!;
+        assert.deepEqual(request.source,{directory:"/closed",create_directory:false,...expected});
+        if(operation!=="verify")assert.deepEqual(request.destination,{directory:"/new",create_directory:true,...expected});
+      }
+    }
+});
+
 async function invoke(execute:(binary:string,frame:Buffer,timeout:number,flag?:string)=>Promise<Buffer>,extra:readonly string[]=[],operation="compact-copy"){
   const lines:string[]=[],original=console.log;
   console.log=(line:unknown)=>lines.push(String(line));
