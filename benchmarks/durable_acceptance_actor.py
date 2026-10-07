@@ -164,7 +164,7 @@ def read(client: Any, document: dict[str, Any], clock: Callable[[], int] = time.
 
 def reopen(sdk: Any, domain: str, options: dict[str, Any], raw: dict[str, Any], clock: Callable[[], int] = time.monotonic_ns) -> Any:
     started = clock()
-    owner = sdk.LocalContextBroker.create(domain, **options)
+    owner = sdk.LocalContextBroker(domain, **options)
     raw["restore"] = {"outcome": "ok", "started_ns": str(started), "finished_ns": str(clock())}
     return owner
 
@@ -183,7 +183,7 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
     owner = None
     stage = "initialize"
     try:
-        owner = sdk.LocalContextBroker.create(domain, **options)
+        owner = sdk.LocalContextBroker(domain, **options)
         raw["process_observation"] = hooks["process_observation"](owner)
         seed(owner, value, domain)
         documents = corpus(value)

@@ -279,7 +279,7 @@ class ResourcePhaseTests(unittest.TestCase):
                                 close=lambda: calls.append("fresh-close"))
         client = SimpleNamespace(compile=lambda _request: {"ticket": "private"}, close=lambda: calls.append("client-close"))
         sdk = SimpleNamespace(LocalContextClient=lambda *_args, **_kwargs: client,
-                              LocalContextBroker=SimpleNamespace(create=lambda *_args, **_kwargs: fresh))
+                              LocalContextBroker=lambda *_args, **_kwargs: fresh)
         def capture(*_args):
             return {}
         capture.admitted = {"config": {"variant": "reference"}}
@@ -409,7 +409,7 @@ console.log('bootstrap-before-launch-refusal-ok');
                                 capabilities=lambda: {"port": 2}, replace_source=conflict, close=lambda: calls.append("fresh-close"))
         sdk = SimpleNamespace(LocalContextClient=Client, LocalBrokerError=Refusal,
                               LocalBrokerConnection=SimpleNamespace(from_config=lambda _private: "retired"),
-                              LocalContextBroker=SimpleNamespace(create=lambda *_args, **_kwargs: fresh))
+                              LocalContextBroker=lambda *_args, **_kwargs: fresh)
         admitted = {"schedule_profile": SCHEDULE, "registered_case": "synthetic", "registered_case_binding": {},
                     "output": str(self.directory), "snapshot_python": sys.executable, "config": {"variant": "reference"}}
         class SyntheticCapture(Capture):

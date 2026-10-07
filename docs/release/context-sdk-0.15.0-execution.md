@@ -1632,3 +1632,106 @@ No strict rules, production casts, numerical or timeout gates were relaxed.
 The existing CI unittest discovery is supported without fixture configuration.
 Actual emulated Linux startup and installed workflows require a fresh window;
 no SDK/native or release qualification follows from these source checks.
+
+### October 7: Linux03 staging and unchanged monitor startup gate
+
+The startup refactor is committed as
+`fea77c181439a2fe205e8d26d813a3089adf51e6`. Fresh Linux03 preserves the audited
+SDK893 archives, explicit GLIBC2.34 worker, complete runtime roles, authority,
+control/gap limits and 300s actor deadlines. Only the five committed startup
+helpers replace their historical copies; there are now43 helpers,53 unique
+payload files,8,280 workflow inputs and8,229 runtime roles. Its helper-origin
+receipt binds these five bodies to the actual commit. Prior01/02 failures stay
+unchanged.
+
+Stage original `2da866/session53416` ended `862283`, exit0, all five commands.
+Independent SDK-free stage audit original `1d1860/session64073` ended `89f0b3`,
+exit0; it verified all53 payload members,8,280 inputs and10,348 runtime members
+and the actual kernel executable. Audit SHA256
+`6c08f76333e93e6c539d2396b07561ebaa327cd4ad674cb369b21d5d8ec5fbfb`.
+
+Original monitor diagnostic `d08d7e/session79433` ended `882e40`, exit0.
+It became ready in4.591210342s under the unchanged5s gate; original monitor3907
+and sample actor3906 both exited0, with complete stream/process cleanup. This
+SDK-free diagnostic verified all53 frozen payload bodies before/after and11
+raw files, with actual OS birth/executable/RSS observations. ROOT independently
+verified all131 host bindings, original terminal and receipt agreement. Audit
+SHA256 `63a86e742ff51aafff0ac76f16c675d4c7f6497cc9357ad34209ee8316b0df84`.
+No native or SDK workflow pass follows from this diagnostic.
+
+Four installed workflows started in original `71beed/session72651`, with
+the reviewed136-input host plan SHA256
+`d655459d3f0583354735468ab383fd8c6af8605c55fef5928ff059fef8adc962`.
+It ended `396aa5`, exit1 after185.710178497s on
+`OriginalWorkflowActorFailed`; initial/final guest admissions and all136 host
+bindings remained stable. This is a FAILED window, despite the earlier separate
+startup diagnostic pass. Five original receipts/streams were preserved by
+`08574a`, exit0. Complete SDK-free raw failure export is running in original
+`351fc8/session76912`; poll only that handle. The frozen Linux03
+payload and five live startup sources remain held through terminal and audit.
+Sol is preparing a separate constructor compatibility fix outside the branch.
+Emulation, development metadata, final ABI/platform, numerical, authentication
+and endurance limitations remain unchanged.
+
+### October 7: public Python constructor correction, first source window failed
+
+ROOT reviewed a six-path outside-branch draft replacing the nonexistent Python
+LocalContextBroker.create with its actual public constructor in actor and
+maintenance/controller paths. The two observer Factory entries change to
+callable construction while preserving exact original spawn/wrap/cleanup checks.
+Existing Python doubles follow the actual constructor shape. Node create is a
+real public API and stays unchanged. No live held Linux03 source was edited.
+
+Source01 prereview verified1,994 inputs and six original/draft pairs. Original
+`47630d/session22652` ended `377590`, exit1: Ruff7, strict actor and strict
+controller/actor/compaction/resources passed; strict adapter failed on nine
+missing real imports and two remaining internal Factory.create consumers.
+No behavior tests executed. ROOT independent failure audit `5cbf2d`, exit0,
+verified all1,994 stable inputs and four original terminal/log records; report
+`public-constructor-source-checks-01/root-failure-audit-01.json` retains FAILED
+disposition. Sol is preparing a fresh corrected closure and actual typing scope,
+with unchanged lifecycle/authority/deadline gates and complete behavior checks.
+
+
+### October 7: constructor fix applied; Linux03 failure received; Windows terminal
+
+Constructor source03 original `c6215f/session18446` ended `b68a1f`, exit0.
+ROOT prereview and terminal audit verified2,255 inputs/six original-draft pairs.
+Three changed scopes passed: Ruff7, strict adapter with explicitly bound actual
+imports, and11 strict-warning behavior cases, zero skips. The new actual public
+SDK rejection-before-effects regression is retained in ordinary unittest. Four
+Factory contracts exercise original-handle wrapping and missing-spawn cleanup;
+six existing cases cover lifecycle and authority/maintenance barriers. Only
+unchanged strict actor and four-source controller scopes are carried from failed01.
+Partial preparation02 FileExistsError remains retained. Source audit SHA256
+`0d32da225a5f7a09d1a3fba67f4d70a046d6a6655e1722d4ac5cd8f20b784fb2`.
+After Linux03 failure audit released its hold, ROOT apply-check `ffb77a` and
+apply `40a3df` ended exit0. All six live bodies equal the reviewed/tested draft.
+No SDK implementation, Node API, timeout, authority or acceptance barrier changed.
+
+Linux03 original remains FAILED. Complete export `351fc8/session76912` ended
+`3a5be8`, exit0; transfer `4d6bc9/session51087` ended `83fb8a`, exit0. The raw
+archive is29,388,487 bytes, SHA256
+`f1a7735ce69f6ca0b5ec4f9dd07ed889273477508694480975b26e793bb620fb`;
+manifest SHA256 `004d08562bba27d2a7d1a549e01b6b236d44a7507f590ce685f88eeef39807d5`.
+Independent receiver `c88842`, exit0, verified all2,582 members, modes, links and
+109,424,775 expanded bytes; audit SHA256
+`07e18487c16600956bf43a7d4806fc7e465a49da0caca71cbfdd67844e653321`.
+Actual actor3967 exited1 after15.3645s, before SDK/native execution, at the5s
+monitor ready gate. Its actor-start journal records verified identity; no monitor
+ready result exists. Guardian3963 was separately killed during complete owned
+cleanup. Successful standalone readiness4.591s is not an installed workflow pass.
+An initial pure reader64KiB result bound failed; its corrected8MiB bounded read
+had no guest effects and did not alter workflow gates. Next diagnosis measures
+actual cold imports and complete executable-hash costs before proposing a fix;
+no caches, retry, timeout relaxation or pooled evidence are admitted.
+
+Windows original bootstrap `46a377/session4962` ended `19e312`, exit1; collector
+cleanup completed. Private logs remain preserved and unread; no generated keys,
+passwords, cidata or transcripts were inspected. Public state `4e4120`, exit0,
+reports the owned win01 Running with original host-agent23218/driver23257.
+This does not verify installation or SSH readiness. The terminal metadata audit
+is `windows-local-vm-bootstrap-prereview-01/root-boot-terminal-audit-01.json`.
+Mac remains stopped and Linux running. No ROOT execution handle is active.
+These development milestones do not pass any final release, numerical, platform
+or endurance gate. The goal remains incomplete; only human trials are waived.

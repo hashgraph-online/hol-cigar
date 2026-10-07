@@ -244,8 +244,7 @@ def main() -> int:
     actor = Actor(value, config_path, digest)
     original_factory = sdk.LocalContextBroker
     class Factory:
-        @staticmethod
-        def create(domain: str, **options: Any) -> Any:
+        def __new__(cls, domain: str, **options: Any) -> Any:
             before = len(actor.handles)
             # Actual public constructor, with spawn-only process observation.
             created = original_factory(domain, **options)
@@ -275,7 +274,7 @@ def main() -> int:
         setattr(subprocess, "Popen", actor.spawn_owner)
         options = {"storage_mode": value["mode"], "storage": {"directory": str(path_for(value, "source")),
             "create_directory": True, **value["storage_bounds"]}, "graph": value["graph"], "retention": value["retention"]}
-        owner = Factory.create(value["domain"], **options)
+        owner = Factory(value["domain"], **options)
         seed(owner, value["recipe"], value["domain"])
         actor(owner, "seeded", 0, None)
         for index in range(14):
@@ -331,7 +330,7 @@ def main() -> int:
         actor.result["snapshots"].append(before_restore)
         actor.result["restore_activation_check"] = actor.protocol("restore-activation", {"identity": before_restore["source_before"]["database"]})
         options["storage"].update(directory=str(path_for(value, "restored")), create_directory=False)
-        owner = Factory.create(value["domain"], **options)
+        owner = Factory(value["domain"], **options)
         actor.result["restore_authority"] = pending.check(owner)
         if owner.source_delta_receipt(final_identity) != final_receipt or owner.source_delta_receipt(identity)["status"] != "unknown":
             raise ValueError("RestoreCheckedReceiptChanged")

@@ -110,7 +110,7 @@ class CompactionIntegrationTests(unittest.TestCase):
             return fresh
         sdk = SimpleNamespace(LocalContextClient=Client, LocalBrokerError=Refusal,
             LocalBrokerConnection=SimpleNamespace(from_config=lambda _value: "retired"),
-            LocalContextBroker=SimpleNamespace(create=create))
+            LocalContextBroker=create)
         class Capture:
             admitted = {"schedule_profile": COMPACT_SCHEDULE, "config": {"variant": "reference"},
                 "execution": {"compacted_store_directory": "/synthetic/compacted"}}

@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -144,11 +146,26 @@ class AcceptanceActorTests(unittest.TestCase):
 
     def test_missing_hooks_refuses_before_sdk_create(self):
         class SDK:
-            class LocalContextBroker:
-                create = unittest.mock.Mock(side_effect=AssertionError("SDK side effect"))
+            LocalContextBroker = unittest.mock.Mock(side_effect=AssertionError("SDK side effect"))
         with self.assertRaisesRegex(ValueError, "FunctionalAcceptanceHooksRequired"):
             actor.run_case({}, SDK, lambda *args: {}, {})
-        SDK.LocalContextBroker.create.assert_not_called()
+        SDK.LocalContextBroker.assert_not_called()
+
+    def test_python_reopen_uses_public_sdk_constructor_before_effects(self):
+        sdk_root = Path(__file__).resolve().parents[1] / "sdk/python/src"
+        with patch.object(sys, "path", [str(sdk_root), *sys.path]):
+            sdk = importlib.import_module("cigar_sdk")
+            broker_module = importlib.import_module("cigar_sdk.broker")
+        self.assertEqual(Path(broker_module.__file__).resolve(), sdk_root / "cigar_sdk/broker.py")
+        self.assertFalse(hasattr(sdk.LocalContextBroker, "create"))
+        raw = {}
+        with patch("subprocess.Popen", side_effect=AssertionError("No native launch permitted")) as spawn:
+            with self.assertRaises(sdk.LocalBrokerError) as refusal:
+                actor.reopen(sdk, "synthetic", {"storage_mode": "invalid"}, raw)
+            spawn.assert_not_called()
+        self.assertEqual(refusal.exception.code, "InvalidInput")
+        self.assertFalse(refusal.exception.dispatched)
+        self.assertEqual(raw, {})
 
     def test_compact_ten_thousand_recipe_and_mutation(self):
         value = fixture.recipe(10000, "one-percent")
@@ -198,8 +215,7 @@ await actor.seed(owner,state,{small:4,corpus:2});await actor.grant(owner,"reader
         self.assertEqual((observed["started_ns"], observed["finished_ns"], observed["cleanup_finished_ns"]), ("10", "20", "90"))
         class SDK:
             class LocalContextBroker:
-                @staticmethod
-                def create(domain, **options):
+                def __new__(cls, domain, **options):
                     return "owned"
         raw, ticks = {}, iter((100, 200))
         self.assertEqual(actor.reopen(SDK, self.domain, {}, raw, lambda: next(ticks)), "owned")
@@ -240,8 +256,7 @@ await actor.seed(owner,state,{small:4,corpus:2});await actor.grant(owner,"reader
         class SDK:
             LocalContextClient = Client
             class LocalContextBroker:
-                @staticmethod
-                def create(domain, **options):
+                def __new__(cls, domain, **options):
                     return owner
         admitted = {"config": {"domain": self.domain, "worker": {"path": "/private/worker"}, "documents": 100, "variant": "candidate"}, "recipe": self.value, "output": "/private/synthetic-case"}
         raw = actor.run_case(admitted, SDK, lambda *args: {}, {"phase": lambda phase, owner: {"status": "verified", "phase": phase}, "process_observation": lambda owner: {"status": "unqualified-test-double"}})

@@ -593,7 +593,7 @@ def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any
                 witness["activation_check"] = capture.activation_check()
                 options["storage"]["directory"] = capture.admitted["execution"]["compacted_store_directory"]
                 options["storage"]["create_directory"] = False
-                return sdk.LocalContextBroker.create(domain, **options)
+                return sdk.LocalContextBroker(domain, **options)
             handoff = compact_copy_maintenance(owner, reopen_compacted,
                 source_closed=lambda: capture(owner, "source-closed", 14, None),
                 compact=lambda: capture.compact(options, value, domain),
@@ -601,7 +601,7 @@ def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any
                 after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
                 authority=authority, witness=witness)
         else:
-            handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker.create(domain, **options),
+            handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker(domain, **options),
                                       before=lambda current: capture(current, "maintenance-before", 14, None),
                                       after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
                                       authority=authority, witness=witness)
@@ -780,12 +780,11 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("ActualInstalledSdkOriginRequired")
         original_factory = sdk.LocalContextBroker
         class Factory:
-            @staticmethod
-            def create(domain: str, **options: Any) -> Any:
+            def __new__(cls, domain: str, **options: Any) -> Any:
                 before = len(handles)
                 owner = None
                 try:
-                    owner = original_factory.create(domain, **options)
+                    owner = original_factory(domain, **options)
                     if len(handles) != before + 1:
                         raise ValueError("ExactlyOneOriginalNativeSpawnRequired")
                     return ObservedOwner(owner, handles[-1], roles[len(handles) - 1])

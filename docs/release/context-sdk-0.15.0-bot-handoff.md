@@ -6,30 +6,60 @@ The previous October 6 stop was honored: its executor completed, all original ru
 
 ## Continue from the resumed checkpoint
 
-Current October 7 continuation: Windows bootstrap original
-`46a377/session4962` is running under its bounded collector. Poll that original
-handle; never reconstruct or restart it. The owned macOS guest is now stopped,
-with its complete audited raw evidence preserved. Linux is running and has no
-active installed workflow. Installed Linux02 ended FAILED; its complete raw
-archive and independent receiver are retained. Its unchanged resource monitor
-needed 9.712s in an import-timed diagnostic, exceeding the original 5s ready
-gate. GPT-6.1 Sol implemented the startup refactor; ROOT audited its source
-checks and ordinary CI tests. Actual Linux startup verification remains pending;
-deadlines and source closure checks stay intact. Functional provider02 passed 27 Python and
-24 Node cases with an independent ROOT audit, but is still evidence-only and
-not integrated into acceptance. Details are in the latest tracker entry.
+Current October 7 continuation: no ROOT test or bootstrap runner is active.
+Windows bootstrap original `46a377/session4962` ended `19e312`, exit1, with
+collector cleanup complete. Its private logs remain preserved and unread.
+Public status observation `4e4120` reports owned win01 still Running; installation
+and SSH readiness are unqualified. Never reconstruct the finished handle. The
+owned Mac guest is stopped, with its complete audited raw evidence preserved.
+Linux is running, but its installed windows01/02/03 remain FAILED. No cases are
+pooled into an installed Linux pass.
 
-Startup source evidence: `startup-source-checks-05/root-terminal-audit-01.json`,
-SHA256 `97455b0f5b4695ef4dd0dd7dffda561397a6c3cf4b4457bbba096a198e07ac1a`.
-Three changed checks passed in original `1247ba/session65370` ending `c0f4f3`,
-exit0, with three unchanged passing scopes carried from failed04. Seven ordinary
-unconfigured unit tests and 17 configured contracts passed, zero skips; the
-seven are repeated, so this represents 17 distinct cases. The OS observer is
-now a lightweight module reexported by the endurance producer. Preparation
-discovery is fresh at explicit admission boundaries; its complete 35-file
-historical closure gains `process_observer.py`. Original02/04 failures remain,
-and01/03 were not executed. The containing source commit does not qualify a
-Linux workflow or final artifact. Prepare fresh Linux03; preserve01/02.
+The startup refactor is committed as
+`fea77c181439a2fe205e8d26d813a3089adf51e6`. ROOT audited source checks and ordinary
+CI tests: seven ordinary tests and17 configured contracts, zero skips, represent
+17 distinct cases. Complete historical35-source discovery gains the lightweight
+observer without dropping validation. Source audit SHA256
+`97455b0f5b4695ef4dd0dd7dffda561397a6c3cf4b4457bbba096a198e07ac1a`.
+
+Linux03 stage original `2da866/session53416` ended `862283`, exit0; independent
+stage audit `1d1860/session64073` ended `89f0b3`, exit0 (53 payload members,
+8,280 inputs,10,348 runtime members). SDK-free monitor diagnostic
+`d08d7e/session79433` ended `882e40`, exit0: readiness4.591210342s under the
+unchanged5s gate; original monitor3907 and sample actor3906 both exited0.
+ROOT diagnostic audit SHA256
+`63a86e742ff51aafff0ac76f16c675d4c7f6497cc9357ad34209ee8316b0df84`.
+Subsequent installed workflow `71beed/session72651` ended `396aa5`, exit1 after
+185.710178497s. First Python actor3967 exited1 after15.3645s at the same monitor
+ready gate, before SDK/native execution. Its journal contains the verified
+actor identity; monitor readiness was not reached. Inputs remained stable.
+Full failure export `351fc8/session76912` ended `3a5be8`, exit0; transfer
+`4d6bc9/session51087` ended `83fb8a`, exit0. Independent receiver `c88842`, exit0,
+verified all2,582 members/109,424,775 expanded bytes; audit SHA256
+`07e18487c16600956bf43a7d4806fc7e465a49da0caca71cbfdd67844e653321`.
+Preserve all frozen payloads and raw files; its live-source hold is released.
+
+ROOT applied the reviewed six-path public Python constructor correction after
+source03 audit. Actor, controller maintenance and observer Factories now call
+the actual public constructor; Node create remains unchanged. Source01
+`47630d/session22652` ended `377590`, exit1, with three passing static scopes
+and a failed strict adapter; behavior tests did not execute. Partial
+preparation02 failed FileExistsError before checks. Preserve both. Source03
+`c6215f/session18446` ended `b68a1f`, exit0: changed Ruff7, strict adapter with
+real imports and11 behavior cases passed, zero skips; only two byte-identical
+strict typing scopes were carried from01. ROOT audit SHA256
+`0d32da225a5f7a09d1a3fba67f4d70a046d6a6655e1722d4ac5cd8f20b784fb2`
+verified all2,255 bindings/six pairs; all six applied bodies equal the tested
+draft. The actual SDK pre-effect refusal regression is an ordinary unittest.
+These source checks do not qualify a valid native constructor or acceptance.
+
+Sol is preparing further SDK-free monitor stage/import diagnosis and a narrower
+lazy-import proposal outside the branch. Require ROOT prereview before executing
+or applying it; keep every freshness, authority, readiness and deadline gate.
+Functional provider02 passed27 Python and24 Node cases with a ROOT audit, but
+is still outside the branch, evidence-only and not integrated into acceptance.
+All numerical, platform, endurance, authentication and final-distribution gates
+remain required; only the unfamiliar-developer trial is waived.
 
 1. Read `/Users/construct/.hol-support/SAFETY.md` before shell, Git or filesystem actions, and applicable AGENTS.md instructions. Inspect actual branch, HEAD, status and active goal state. Preserve historical evidence and other worktrees.
 2. Read [the complete release plan](../proposals/context-sdk-0.15.0-release-plan.md), [execution tracker](context-sdk-0.15.0-execution.md), [local VM guide](context-sdk-0.15.0-local-vms.md) and [durable producer guide](context-sdk-0.15.0-durable-producer.md). This handoff describes the current continuation point; historical tracker entries describe the state at their recorded dates.
