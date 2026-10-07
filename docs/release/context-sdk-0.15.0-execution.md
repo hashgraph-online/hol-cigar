@@ -1897,5 +1897,96 @@ Independent observer `c28997`, exit0, and host audit `b20bff`, exit0, verify exa
 751-byte successor body/hash6e9e8a, solely video.display none -> default,
 unchanged disk/marker metadata, old processes absent and Stopped state.
 Audit SHA256 `c1d86d432422cba77980f1e5fa437c5d1c6c1fcf1c1c8797d4fb6f66f0230656`
-in `windows-graphics-edit-plan-04/root-edit-audit-01.json`. Start02 remains
-UNEXECUTED; original stop timeout and both edit failures remain failed.
+in `windows-graphics-edit-plan-04/root-edit-audit-01.json`. Original stop timeout
+and both edit failures remain failed. Later status follows; no prior verdict
+is changed.
+
+### October 7 full Linux04 raw, partial replay and Windows start failure
+
+Full raw export `e966f8/session29378` -> `be40f3`, transfer
+`896f33/session20840` -> `b7f038`, and independent receiver `741cbe` all exited0.
+All3,021 members/111,588,227 expanded bytes and53 payload bodies verified;
+archive SHA2567f9ea462e634559aebd659f6d8e24322346f23faa941ee2e86ea1e84ad6b1a6f.
+Bounded process observer `f1ad6e/session78961` -> `80855e`, exit0, confirms all38
+witnessed/original PIDs absent. Actor returncode remains null. Fullraw audit
+`2e49cd`, exit0, SHA256
+408c5f8a111218027dbe57f9193d84400e9ac2a680e5080388f52b7a9a30cdf6.
+
+Raw shows SDK/native progress through ACK21, compact-copy and activation.
+Twenty-nine completed serial protocol spans total237.596128658s,
+median8.799046474s underTCG; this is not CPU accounting or full timeout causality.
+Original SDK-free host replay `ae9180`, exit0, verifies25 retained snapshots
+against full typed state, independent fixture and sequence. Permanent graph
+hashes agree across source-closed/compacted-closed/maintenance-after at20/20/21.
+Postprocessing `d8d168` failed by summing dictionary objects; corrected audit
+`838439`, exit0, did not rerun the decoder and verified524 input bindings,
+original child15708 exit0/cleanup/log and25 snapshot bodies. Audit SHA256
+a24770a0e73dc07bd0d14cc99eabbee54bd0d3304f61530a0432432ab0fb1015 in
+`linux-partial-loaded-closure-01/root-replay-audit-01.json`.
+Original workflow, four-arm/12-close/200-read gate and release remain false.
+
+Windows start02 `7832fc/session19955` -> `e0826b`, exit1; child99553 exited1/
+reaped with complete collector cleanup, not a600s timeout. Public observer
+`a17497`, exit0, confirms Stopped and exact config/marker/disk metadata.
+The maintainer authorized credential-redacted inspection only of
+`windows-graphics-start-plan-02/start-private-output.log`,2,892 bytes. Reader
+`88f1ab`, exit0, found QEMU's `signal: filesize limit exceeded`: collector
+RLIMIT_FSIZE4MiB intended for log retention was inherited by QEMU disk writes.
+Keep failed start02 unchanged. Separate start03 source review `911b11`, exit0,
+verified14 inputs. Four exact-function synthetic cases `a750ce`, exit0, test
+unlimited child FSIZE, nonzero observation, exact4MiB overflow and descendant-
+held pipe deadline. ROOT `99d8fd`, exit0, audited95 loaded runtime/source pins
+and original31464 exit0/cleanup/log, SHA256
+693de69631fa3ee4d0eeb96747f24138dbff4e378019ec137b778a428c27c808.
+Synthetic01 quoting failure remains retained before tests. New permission01
+`e2145e` failed before VM action because a sandbox-blocked sysctl warning broke
+strict public JSON parsing. Preparation `e30f1f` asserted before file creation.
+Separate outside-sandbox permission02 `a55b73`, exit0, confirms owned states
+and1,936,452,530,176 available bytes. Original start03 `073eb2/session20479`
+ended `dce06d`, exit0: original child34337 exit0/reaped/cleanup. Separate public
+observer `5c1c59`, QMP/identity/media observer `014d58`, and final public observer
+`389e32` all passed. Running host-agent34339/QEMU34366 retain live birth IDs;
+public argv excludes installer media. Exact config and disk/marker identity/
+mode/owner preserved; active disk bytes/mtime and marker mtime changed after
+start as observed, not historically unchanged. ROOT audit `3a1c3a`, exit0,
+SHA25660a1b88081f3567c1123e65ee2aa040e0ead9e32def3ac5faa056a1129c23cbe
+in `windows-graphics-start-plan-03/root-start-audit-01.json` verifies all14 inputs
+and public terminal receipts. The1,980-byte private output remains unread and
+unhashed. Startup passes only; SSH/OS/platform pending. Other private logs/keys/cidata/
+transcripts remain unread. Windows installation/SSH/platform are unqualified.
+All ten packages and numerical/platform/endurance/final-artifact gates remain
+required, except the explicitly waived unfamiliar-developer trial.
+
+Source-only prospective Linux persistent-observer contract is retained at
+`linux-persistent-observer-contract-01/contract.md`, SHA256
+719ec7755bfdeb4a1a8e0f0e722218c079f1a5d2e30bb3bb84b39746d6a8a500.
+Imports/spawn/registration/end-handshake can potentially be amortized; fresh
+per-request source/artifact/membership/authority/full-state validation remains
+mandatory. Whole10,555-member runtime admission is outer initial/final, not
+per-request. No source edit, execution, performance improvement or gate pass is
+established by this contract. Resource lifetime/identity/drift/framing/cleanup
+require meaningful tests and ROOT review before any successor cohort.
+
+Windows PowerShell query03 `8c8861/session91141` -> `8c117a`, exit1 at unchanged
+60s OriginalSSHProbeDeadline. Original limactl42282 killed/reaped (-9), original
+handle cleanup complete; this is not proof of all descendants cleaned. Both
+retained streams are zero bytes by metadata-only observation; private stderr
+unread. Distinct public SSH banner `f773d1/session32887` -> `4a7ba7` passed:
+SSH-2.0-OpenSSH_for_Windows_10.0 Win32-OpenSSH-GitHub, same live VM birth IDs and
+verified loopback63271 forward, no authentication. ROOT audit `5c373d`, exit0,
+SHA2569adfb0f78df37cee03f0c2544abd2f8db8da2c10e6b3dc2f454fea67e2a7d44d
+in `windows-ssh-readiness-plan-03/root-probe-audit-01.json`.
+Separate basic cmd.exe /d /c ver query04 is supported by that new public service
+evidence; source review plus fresh permission `884012` verified12 inputs and
+live birth IDs. Original `9cb3f4/session46445` ended `363f3f`, exit0, actual
+limactl48681 exit0/reaped with original handle cleanup. Exact48-byte public
+stdout reports Windows10.0.26100.32230; private stderr is empty by metadata
+only, unread/unhashed. ROOT `0a8171`, exit0, audited all12 unchanged inputs,
+original receipt and exact public marker, SHA256
+4f2f6c9516cd4d7b6e3a42b009beb13caf2980e796d176796bd18c5d0b69a2cb in
+`windows-ssh-readiness-plan-04/root-probe-audit-01.json`.
+Authenticated basic command readiness now passes; architecture/toolchain/
+native/SDK/endurance/platform/final-release gates remain pending. Descendant
+cleanup is not independently qualified. PowerShell03 remains a separate failure.
+No ROOT original collector/probe is live at this checkpoint; Linux and Windows
+guests are Running, Mac is Stopped. No endurance has started or release occurred.

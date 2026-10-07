@@ -10,7 +10,7 @@ bootstrap environments. Their creation does not pass a release gate.
 | --- | --- | --- | --- |
 | macOS ARM64 | Four installed development workflows audited; now stopped with raw evidence preserved | `.../lima-02` | `cigar015-macos01` |
 | Linux x86-64 | Boot completed; SSH reports Linux 6.8.0-142-generic, x86_64 | `.../lin` | `lin01` |
-| Windows x86-64 | Stopped; display-only edit independently verified, installation/SSH unqualified | `.../win` | `win01` |
+| Windows x86-64 | Running; corrected start/QMP/media and authenticated basic command passed; architecture/toolchain/platform pending | `.../win` | `win01` |
 
 The table abbreviates only the common workspace prefix. Every executable command
 must use its full path. macOS uses Apple's Virtualization framework; Linux uses
@@ -25,9 +25,36 @@ Windows display recovery changed only `video.display` from `none` to `default`
 through the public Lima edit command. Exact config readback, stopped status and
 unchanged disk/installation-marker metadata are independently verified in
 `windows-graphics-edit-plan-04/root-edit-audit-01.json`. The preceding stop
-timeout and edit failures remain retained. A new bounded start is prepared but
-not executed while Linux installed04 and its raw review are active. Neither the
-marker nor graphics configuration proves Windows installation or SSH readiness.
+timeout and edit failures remain retained. Linux installed04 and its complete
+raw/quiescence audit finished; the workflow failed its300s actor deadline.
+Windows start02 subsequently failed with original child99553 exiting1/reaped.
+The maintainer authorized only the exact2,892-byte start02 diagnostic log;
+credential-redacted inspection showed QEMU terminated by inherited4MiB
+RLIMIT_FSIZE intended to cap the collector log. The reviewed successor passed
+four exact-function synthetic cases and independent ROOT input/receipt audit.
+Fresh admission confirmed stopped state and unchanged config/marker/disk;
+corrected start03 `073eb2/session20479` ended `dce06d`, exit0, original child
+34337 reaped/cleanup complete. Independent public and QMP observations confirm
+Running34339/34366, owned identities and no installer media. Config and disk/
+marker identity remain exact; active disk bytes/mtime and marker mtime changed
+after start as observed. ROOT audit SHA256
+`60a1b88081f3567c1123e65ee2aa040e0ead9e32def3ac5faa056a1129c23cbe`
+is in `windows-graphics-start-plan-03/root-start-audit-01.json`. Its1,980-byte
+private output remains unread. The collector caps streamed output without
+imposing that limit on VM disk writes. Other private logs/secrets remain unread.
+Neither the marker nor graphics configuration proves installation or SSH.
+
+The PowerShell OS/architecture query failed its unchanged60s deadline; original
+limactl42282 was killed/reaped, and both retained streams are empty. A distinct
+unauthenticated public banner check confirms OpenSSH_for_Windows_10.0 is
+accepting connections on the owned loopback forward. Basic cmd.exe version
+query04 `9cb3f4/session46445` ended `363f3f`, exit0, original limactl48681
+reaped. Strict public output reports Windows10.0.26100.32230 and proves basic
+authenticated remote command execution. ROOT audit SHA256
+`4f2f6c9516cd4d7b6e3a42b009beb13caf2980e796d176796bd18c5d0b69a2cb`
+is in `windows-ssh-readiness-plan-04/root-probe-audit-01.json`. Architecture,
+toolchains, native/SDK/endurance/full platform readiness remain unqualified;
+the earlier PowerShell probe remains failed. No original probe is still live.
 
 ## Inspect the newly owned guests
 

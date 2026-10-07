@@ -8,7 +8,15 @@ The previous October 6 stop was honored: its executor completed, all original ru
 
 Current October 7 continuation: Linux installed04 original execution
 `3953f3/session15410` ended `10a327`, exit1; never reconstruct that handle. No
-ROOT execution is active at this checkpoint. The maintainer answered
+Linux execution is active. Windows corrected start03 original
+`073eb2/session20479` ended `dce06d`, exit0; never reconstruct that handle.
+Windows basic SSH query04 original `9cb3f4/session46445` ended `363f3f`, exit0;
+never reconstruct that handle. No ROOT original execution is active. Windows
+is Running and authenticated basic remote command/OS version is verified.
+PowerShell query03 failed its60s deadline, with original handle reaped and
+empty retained streams. Architecture/toolchains/native/SDK/endurance/final
+platform qualification remain pending.
+The maintainer answered
 "Resume the existing goal"; get_goal
 still reports the saved app goal paused. Authorized development continues, but
 no automatic goal-resume or completion is claimed from that tool observation.
@@ -123,8 +131,9 @@ is OriginalWorkflowActorFailed. Bounded controller reader
 hit the unchanged300s ActorDeadlineExceeded; guardian4210 was separately killed/
 reaped (-9), reserved private-group cleanup and streams completed. Actor return
 code is null, not an observed -9. All four offline installation/dependency commands
-passed. SDK/native effects and state are not inferred; complete raw review is
-pending. This failure differs from original03 monitor readiness failure.
+passed. Complete raw review now independently observes SDK/native execution
+and partial graph effects, as recorded below. This failure differs from
+original03 monitor readiness failure; it remains a failed workflow.
 Its Python adapter
 passed original Ruff/strict typing `510f2b/session23443` -> `29d25f`, exit0.
 ROOT `581138`, exit0, verified1,703 bindings/43 source pairs and the exact two
@@ -133,9 +142,9 @@ public worker-path adaptations; audit SHA256
 This is adapter source qualification, not installed readiness. Retain failed
 preparation04 and successful successor05 separately. ROOT reviewed all53 payload
 members, full runtime admission and actual workflow bindings before staging;
-historical static-plan and artifact origins stay historical. Do not start
-Windows or change cohort CPU allocation until the original workflow and its
-independent raw audit finish.
+historical static-plan and artifact origins stay historical. The original
+workflow and independent raw/quiescence audit have now finished; no original
+Linux workflow actor remains active. Do not pool partial cases into a pass.
 
 Windows public version probe original `93abde/session95052` ended `f41396`,
 exit1 at its60s deadline, original collector returncode-9 and complete cleanup;
@@ -170,12 +179,119 @@ independent observer `c28997`, exit0, and host audit `b20bff`, exit0, verify exa
 only video.display none -> default, unchanged disk/marker metadata and Stopped
 state. `windows-graphics-edit-plan-04/root-edit-audit-01.json` SHA256
 `c1d86d432422cba77980f1e5fa437c5d1c6c1fcf1c1c8797d4fb6f66f0230656`.
-Start02 is prepared but UNEXECUTED pending Linux full raw and cleanup review.
-No force, reset, delete or blind retry. Private logs and secrets stay unread.
+Start02 subsequently executed and FAILED, as recorded below. No force, reset,
+delete or blind retry. Other private logs and secrets stay unread; only its
+exact diagnostic log was authorized for credential-redacted inspection.
 Functional provider02 passed27 Python and24 Node cases with a ROOT audit, but
 is still outside the branch, evidence-only and not integrated into acceptance.
 All numerical, platform, endurance, authentication and final-distribution gates
 remain required; only the unfamiliar-developer trial is waived.
+
+Latest full Linux04 export `e966f8/session29378` -> `be40f3`, transfer
+`896f33/session20840` -> `b7f038`, and independent receiver `741cbe` all exited0.
+All3,021 members/111,588,227 expanded bytes and53 payload bodies verified;
+archive SHA2567f9ea462e634559aebd659f6d8e24322346f23faa941ee2e86ea1e84ad6b1a6f.
+Read-only process observation `f1ad6e/session78961` -> `80855e`, exit0, confirms
+all38 witnessed/original PIDs absent; actor exit code remains unobserved.
+`linux-installed-raw-package-02/root-fullraw-audit-01.json` SHA256
+`408c5f8a111218027dbe57f9193d84400e9ac2a680e5080388f52b7a9a30cdf6`
+records complete raw collection and quiescence, not workflow success.
+
+The first Python checkpoint actor reached ACK21, compact-copy and activation.
+Twenty-nine completed serial protocol spans total237.596128658s,
+median8.799046474s under QEMU TCG; these are elapsed spans, not CPU accounting
+or proof of the entire timeout cause. A future optimization must preserve
+independent observations, byte closure and the original300s deadline.
+Original SDK-free host replay `ae9180`, exit0, freshly decoded25 retained
+snapshots against independent fixture, sequence and full typed state.
+Source-closed/compacted-closed/maintenance-after permanent graph hashes agree
+at sequences20/20/21. ROOT postprocessing `d8d168` failed by summing dictionary
+objects; the decoder was not rerun. Corrected audit `838439`, exit0, verifies
+all524 executor bindings, original child15708 exit0/log/cleanup and25 reads.
+`linux-partial-loaded-closure-01/root-replay-audit-01.json` SHA256
+`a24770a0e73dc07bd0d14cc99eabbee54bd0d3304f61530a0432432ab0fb1015`.
+This is partial correctness evidence; the four arms,12 closes and200 reads gate
+remain unmet. Original workflow/full gate/release verdicts are false.
+
+Windows start02 `7832fc/session19955` -> `e0826b`, exit1. Original limactl
+child99553 exited1/reaped; collector cleanup is complete. This was not a600s
+timeout. Read-only observer `a17497`, exit0, confirms Stopped and unchanged
+config/marker/disk metadata. The maintainer authorized inspection only of
+`windows-graphics-start-plan-02/start-private-output.log` (2,892 bytes), with
+credential redaction. Reader `88f1ab`, exit0, found QEMU terminated with
+`signal: filesize limit exceeded`: collector4MiB RLIMIT_FSIZE intended for
+retained output was inherited by QEMU and constrained disk writes. Lima's
+internal cleanup messages are not a ROOT force operation. Installation, SSH
+and Windows qualification remain unproven. Preserve the original failed start
+and log. Start03 passed ROOT source review `911b11` (14 pins) and four exact-
+function synthetic tests original `a750ce`, exit0. ROOT audit `99d8fd`, exit0,
+verified95 loaded runtime/source bindings and original child31464 exit0/cleanup.
+`windows-start-capture-source-checks-02/root-audit-01.json` SHA256
+`693de69631fa3ee4d0eeb96747f24138dbff4e378019ec137b778a428c27c808`.
+Synthetic01 quoting failure remains retained, before test execution.
+First new public permission `e2145e`, exit1, refused before VM mutation: a
+sandbox-blocked host sysctl warning preceded the JSON. Outside-sandbox separate
+permission02 `a55b73`, exit0, confirms MacStopped/LinuxRunning/WindowsStopped
+and1,936,452,530,176 available bytes. Preparation `e30f1f` asserted before file
+creation and remains retained. Original corrected start `073eb2/session20479`
+ended `dce06d`, exit0: actual child34337 exit0/reaped, collector cleanup complete.
+Separate public metadata observer `5c1c59` and QMP/identity observer `014d58`
+passed. Final independent public observer `389e32`, exit0, confirms Running
+host-agent34339/QEMU34366, exact config and original disk/marker device/inode/
+mode/owner. Active disk bytes/mtime and empty marker mtime changed after start;
+do not assert historical stopped metadata remains exact. QMP name/status and
+live birth/launch arguments verify the owned guest and no installer media.
+`windows-graphics-start-plan-03/root-start-audit-01.json` SHA256
+`60a1b88081f3567c1123e65ee2aa040e0ead9e32def3ac5faa056a1129c23cbe`
+records ROOT audit `3a1c3a`, exit0, all14 inputs and public original receipts.
+Its1,980-byte private output was neither read nor body-hashed. Startup passes;
+installation/SSH/native/SDK/platform qualification remain pending. Other private
+logs/passwords/keys/cidata/transcripts remain unread and unauthorized.
+
+Prospective Linux persistent-observer contract is source-only, with no source
+edits or execution: `linux-persistent-observer-contract-01/contract.md` SHA256
+`719ec7755bfdeb4a1a8e0f0e722218c079f1a5d2e30bb3bb84b39746d6a8a500`.
+It proposes amortizing imports/spawn/registration and true end-handshake while
+keeping fresh per-request source/artifact/membership/authority/SQLite/recipe
+validation unchanged. Per-request protocol validation does not scan the entire
+10,555-member runtime; that full root scan is outer initial/final admission.
+Full fresh per-request hashing may still dominate; no benefit/pass is predicted.
+Identity, sampled-resource role, closed envelopes, nonce/order, drift, sticky
+failure and lifetime cleanup require meaningful tests before a new cohort.
+
+Windows PowerShell probe03 `8c8861/session91141` ended `8c117a`, exit1:
+OriginalSSHProbeDeadline, original limactl42282 killed/reaped (-9), original
+handle cleanup complete. Both retained streams are zero bytes by metadata-only
+observation; stderr remained unread. This does not establish descendant cleanup.
+Distinct public banner check `f773d1/session32887` ended `4a7ba7`, observer
+exit0/passed: SSH-2.0-OpenSSH_for_Windows_10.0 Win32-OpenSSH-GitHub on the
+verified127.0.0.1:63271 forward, same live VM birth identities, no authentication.
+ROOT audit `5c373d`, exit0, SHA256
+`9adfb0f78df37cee03f0c2544abd2f8db8da2c10e6b3dc2f454fea67e2a7d44d`
+in `windows-ssh-readiness-plan-03/root-probe-audit-01.json` verifies failed
+command/cleanup/empty logs and passing banner separately. No OS/architecture/
+SSH-authenticated result follows from the banner. Separate basic cmd.exe /d /c
+ver probe04 passed source review and fresh permission `884012` (12 inputs,
+live birth IDs). Original `9cb3f4/session46445` ended `363f3f`, exit0; actual
+limactl48681 exit0/reaped, original handle cleanup complete. Strictly validated
+48-byte public output reports Windows10.0.26100.32230. ROOT `0a8171`, exit0,
+verifies12 unchanged inputs, command receipt and exact public output:
+`windows-ssh-readiness-plan-04/root-probe-audit-01.json` SHA256
+`4f2f6c9516cd4d7b6e3a42b009beb13caf2980e796d176796bd18c5d0b69a2cb`.
+Private stderr is empty by metadata and remains unread/unhashed. This proves
+authenticated basic remote command execution, not architecture/toolchain/
+native/SDK/endurance/platform readiness. Full descendant cleanup is unqualified.
+Keep the failed PowerShell probe separate; no retry or pass is inferred for it.
+
+Next concrete steps: inspect Windows architecture and available toolchains with
+bounded harmless public commands, then prepare pinned offline dependencies and
+the development native/installed workflows before final-artifact qualification.
+For Linux, implement and meaningfully test the prospective independent observer
+contract before a separately frozen four-arm window. Stop the owned Windows
+guest through a reviewed graceful action before that cohort to avoid competing
+CPU load; retain its working disk and all failures. Continue full cross-process
+trust bootstrap, native platform and all numerical/endurance gates. No endurance
+run has started and no0.15.0 candidate has been frozen or published.
 
 1. Read `/Users/construct/.hol-support/SAFETY.md` before shell, Git or filesystem actions, and applicable AGENTS.md instructions. Inspect actual branch, HEAD, status and active goal state. Preserve historical evidence and other worktrees.
 2. Read [the complete release plan](../proposals/context-sdk-0.15.0-release-plan.md), [execution tracker](context-sdk-0.15.0-execution.md), [local VM guide](context-sdk-0.15.0-local-vms.md) and [durable producer guide](context-sdk-0.15.0-durable-producer.md). This handoff describes the current continuation point; historical tracker entries describe the state at their recorded dates.
