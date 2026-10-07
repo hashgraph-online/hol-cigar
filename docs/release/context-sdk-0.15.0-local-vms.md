@@ -8,9 +8,9 @@ bootstrap environments. Their creation does not pass a release gate.
 
 | Guest | Current evidence | Private Lima home | Instance |
 | --- | --- | --- | --- |
-| macOS ARM64 | Boot completed; SSH reports macOS 15.6.1, build 24G90 | `.../lima-02` | `cigar015-macos01` |
+| macOS ARM64 | Four installed development workflows audited; now stopped with raw evidence preserved | `.../lima-02` | `cigar015-macos01` |
 | Linux x86-64 | Boot completed; SSH reports Linux 6.8.0-142-generic, x86_64 | `.../lin` | `lin01` |
-| Windows x86-64 | Media downloaded; no guest created or qualified | Not yet assigned | Not yet assigned |
+| Windows x86-64 | Isolated guest created; original bootstrap running, installation unqualified | `.../win` | `win01` |
 
 The table abbreviates only the common workspace prefix. Every executable command
 must use its full path. macOS uses Apple's Virtualization framework; Linux uses
@@ -181,6 +181,18 @@ Final GNU qualification needs a pinned GLIBC 2.28-compatible build/sysroot,
 complete ELF dependency checks, and execution on the claimed floor platform.
 
 ## Qualification still required
+
+Windows Server 2025 evaluation bootstrap now uses the isolated `win` Lima home
+and `win01`, with the same 4CPU/8GiB/48GiB allocation. ROOT validated the exact
+configuration and fresh media hashes in
+`windows-local-vm-bootstrap-prereview-01/prereview.json`. The original start
+collector is `46a377/session4962`, still running at this checkpoint. Poll that
+handle and its eventual result; do not start a replacement. Its private log is
+not a source for credential inspection. Never read generated passwords, keys,
+cidata or transcripts. A Running state does not prove installation completion.
+The owned Mac was stopped only after its full raw receiver audit; Linux remains
+running. Neither this bootstrap nor the Mac development workflow is final
+supported-platform or endurance qualification.
 
 Freeze and verify guest runtime, compiler, dependency, native build and installed
 SDK bytes. Admit the actual OS process executable and birth identity, kernel

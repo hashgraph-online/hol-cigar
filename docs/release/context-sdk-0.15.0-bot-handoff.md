@@ -1,10 +1,22 @@
 # CIGAR 0.15.0 development handoff
 
-Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has reviewed source contracts and four audited fresh installed native Darwin development workflows, with untouched journals and original exit0/stream cleanup. Shared-transport installed compatibility and the context/boundary/race supplement now have completed passing ROOT audits (238 and 53 executions respectively). Full acceptance authentication and final release qualification remain pending. The owned Linux guest has completed an audited development native build; this does not qualify installed SDK journeys, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
+Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has reviewed source contracts and four audited fresh installed native Darwin development workflows, with untouched journals and original exit0/stream cleanup. Shared-transport installed compatibility and the context/boundary/race supplement now have completed passing ROOT audits (238 and 53 executions respectively). Full acceptance authentication and final release qualification remain pending. The owned Mac ARM64 guest has also completed the four audited installed graceful development workflows. Linux has an audited development native build and SDK-only artifacts with a separately trusted GLIBC2.34 worker; its first installed guest window failed before SDK/native execution on runtime input-role classification, and successor02 subsequently failed resource-monitor initialization before SDK/native execution. These milestones do not qualify final artifacts, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
 
 The previous October 6 stop was honored: its executor completed, all original runners terminated and the source tree was clean at documentation commit `8a78d05daffb01ef17c7950cc39dc75ae2c18544`. That historical stop inventory remains unchanged. On resume ROOT verified all 22 committed source/document bodies, retained receipts and the ordinary worker against it; `operator-resume-stdio-20261007-01/resume-audit.json` SHA256 `9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0` records the baseline and fresh host admission. A later requested checkpoint and stop was also honored. The maintainer subsequently resumed the complete release task, including after the server restart; GPT-6.1 Sol implementation and ROOT review are currently continuing. Historical pause and archive records below describe their original states, not a current instruction to stop. No final platform, endurance, numerical or publication verdict follows from those checkpoints.
 
 ## Continue from the resumed checkpoint
+
+Current October 7 continuation: Windows bootstrap original
+`46a377/session4962` is running under its bounded collector. Poll that original
+handle; never reconstruct or restart it. The owned macOS guest is now stopped,
+with its complete audited raw evidence preserved. Linux is running and has no
+active installed workflow. Installed Linux02 ended FAILED; its complete raw
+archive and independent receiver are retained. Its unchanged resource monitor
+needed 9.712s in an import-timed diagnostic, exceeding the original 5s ready
+gate. GPT-6.1 Sol is implementing a startup refactor; deadlines and source
+closure checks must remain intact. Functional provider02 passed 27 Python and
+24 Node cases with an independent ROOT audit, but is still evidence-only and
+not integrated into acceptance. Details are in the latest tracker entry.
 
 1. Read `/Users/construct/.hol-support/SAFETY.md` before shell, Git or filesystem actions, and applicable AGENTS.md instructions. Inspect actual branch, HEAD, status and active goal state. Preserve historical evidence and other worktrees.
 2. Read [the complete release plan](../proposals/context-sdk-0.15.0-release-plan.md), [execution tracker](context-sdk-0.15.0-execution.md), [local VM guide](context-sdk-0.15.0-local-vms.md) and [durable producer guide](context-sdk-0.15.0-durable-producer.md). This handoff describes the current continuation point; historical tracker entries describe the state at their recorded dates.
@@ -323,3 +335,112 @@ linux_x86_64 tag. Final GNU release artifacts still require a genuinely
 guide for exact Linux build provenance and emulation limits. Full authentication,
 all ten packages, numerical, platform, endurance and final-artifact gates remain
 open; the unfamiliar-developer trial remains the sole waived gate.
+
+### October 7 — owned Mac guest workflows and Linux SDK-only artifacts
+
+The owned `cigar015-macos01` ARM64 guest completed the same four actual installed
+public graceful workflows using the unchanged audited Darwin development
+archives and native07 host-built worker. Original `495a77/session14758` ended
+`d816fe`, exit0, in 421.922s. Guest parent PID826 reports macOS15.6.1; its actual
+standalone Python kernel SHA256 `bb4854a9c092d59af8bc1c5792826ec9f9c2164912fdc7133260190b73b27f8a`
+and complete runtime bindings remain stable before/after. Independent guest
+full-state audit original `29f658/session54096` ended `3fb4f6`, exit0: 200 full
+SQLite/table/cell/recipe reads and 7,666 bindings; guest report SHA256
+`21feac3bc0b946d8e225dc114a4eca94618253f5b1f74cc73bfedcc40aa89c04`.
+This is guest installed development correctness with host native build provenance,
+not a guest compile or final Mac release/platform/performance gate.
+
+Mac staging original `66efe5/session31258` ended `74aa15`, exit0 for all five
+commands. Stage audit01 remains FAILED because its reader compared two annotated
+runtime role descriptors as plain bindings. Successor02 changed only comparison
+to binding fields; original `d6a375/session17025` ended `7d72b8`, exit0.
+`macos-graceful-installed-01/root-stage-audit-02.json` SHA256
+`ec02338d1814f6fb56b95cfba190b5b565884f8722e95bde2a10c92106dca6b3`
+verifies 50 payload members, 6,446 inputs and 7,477 runtime members. This narrow
+reader failure was not a guest runtime failure and remains preserved. Mac raw
+evidence export and independent receiver completed: original `dd93f9`, exit0,
+6,869 members/6,379 file bodies and 1,269 root plus 6,397 runtime binding
+cross-checks; receiver audit SHA256
+`42e6ead27ebae2a1298bc06456a7408ea48dc77b8beb1d2519e23ad5e7851278`.
+
+Linux SDK-only development archives completed original `4b587d/session1567`
+then `294925`, exit0, all five offline build commands. SDK source bodies remain
+at `893692e6f94749bd75328c3245267755628e3292`, metadata014, with no native directory
+in either package and no public inventory edits. The Python wheel is honestly
+`py3-none-any`: 197,906 bytes, SHA256
+`48ea17ab9976b7951d8173e322b163cbf6fe298d171af8aa77c6a199553c764b`.
+Node archive: 407,412 bytes, SHA256
+`4f0c6a3a869130aca170e605e72b01125fdeb1140d9e724fbe5512e891ddd315`.
+ROOT audit `linux-portable-artifact-plan-01/root-terminal-audit-01.json` SHA256
+`c016fbfcc3a53d1427575693046f34c9242b87cae416ec7d7658a799c5955bba`
+verifies all 449 members, 3,939 inputs and 257 staged sources. Package bytes match
+the audited Darwin parent except the absent native members and honest wheel
+WHEEL/RECORD metadata. The separately trusted Linux worker remains exact
+`d9e08d4dc8643998424449bd1057812461d44a7b23d9d420a4a3931c1a9fcd37`,
+requiring GLIBC through2.34; neither SDK-only package claims manylinux2.28 native
+support. The next installed guest plan passes its absolute path through public
+Python worker_path, Node workerPath and CLI --worker options.
+
+The pinned public Linux protobuf6.33.5 wheel (323,465 bytes, SHA256
+`cbf16ba3350fb7b889fca858fb215967792dc125b35c7976ca4818bee3521cf0`)
+was fetched and verified against the committed lockfile. The default framework
+CA attempt remains FAILED; successor `download-result-02.json` used an
+independently observed public system CA and original `ff5149` ended exit0. No
+publisher-signature claim follows. Explicit-worker static checks original
+`8492e4/session90543` ended `afbf98`, exit0, Ruff2/strict2/Node syntax passed;
+ROOT audit SHA256
+`042651d08135a33c7b4fed62d410671df7a8481233be85118dc2d0edba783824`.
+Linux installed window01 remains FAILED: original `e3ebdf/session53778`
+ended `ea8ad0`, exit1, before installer/actor/native execution. The controller
+refused `InputSizeBound`: unchanged `libpython3.14.so.1.0` is 136,655,376 bytes
+and lacked its runtime role under the ordinary 128 MiB input bound. SDK-free
+admissions before/after verified all 10,348 runtime members and stable hashes.
+ROOT failure audit SHA256
+`f1e92e88a992a5eea7507a3b406b6e97a27f9905fbfd3c6503f8c424574ffccf`
+retains five raw receipts collected by original `5b8791`, exit0. Stage audit01's
+50-versus-51 unique payload count reader failure remains preserved; corrected
+reader audit02 SHA256
+`fec0c8fe0120c01b08fc77713a8ef2f9a97ab0c90afa596422f67910a1997431`
+passed original `15cbfd/session35549` ending `a250ab`, exit0. Frozen installed
+successor02 completed its offline installers but its original workflow session51732
+ended exit1. The actual Python checkpoint actor exited1 after27.68s on
+`ResourceControlDeadline` / `ResourceMonitorInitializationFailed` while waiting
+5s for resources/ready.json, before SDK/native execution; this was not the300s
+actor timeout. ROOT is investigating retained monitor files. Initial/final10,348
+runtime membership/hash and source admissions remained stable. ROOT failure
+receiver audit SHA256
+`a6d565021e53b5bb4f1644ad29c3a3310f0dda95066e39e89cfaa115ea17d750`
+verifies the preserved2,565-member,109,410,234-expanded-byte raw archive.
+The corrected8,229 runtime roles and unchanged bounds/helper/archive/worker gates
+do not confer an installed workflow pass. Emulation and ABI limitations remain.
+
+Isolated evidence-only provider windows01 and02 remain FAILED. Window01
+original `2fedc6/session38772` ended `4acc52`, exit1: Ruff4, strict Python
+adapter, two Node syntax checks and eight Python cases passed; Node25 had
+24 pass/one original transport failure. Its incomplete diagnostic collector
+lost the first failure detail. ROOT post-run audit SHA256
+`db1fd56dd355cfbe90c5fc7efc28e782e90e4181dd38846ac3f59131f4bd0b6f`
+preserves the failed prereview-reader/timing disclosure; it is not a backdated
+successful prereview. Diagnostic02 original `6cc382/session67456` ended
+`4c0c2f`, exit1: three static scopes passed and the one real fixture failed.
+Retained provider stderr is exactly `ExclusiveSocketPath`: the socket path was
+151 bytes, exceeding the existing 100-byte bound. Actual actor first OS observer
+passed; later actor EOF decoding was secondary. ROOT audit SHA256
+`769ba350685f9b38a0ce519c5289ece7b974d72eba6522bd396e3a8a57e141f8`
+retains the original streams and terminals.
+
+Successor03 changes only the fixture's separately pinned, exclusive private
+socket directory; core provider, OS helper and deadlines remain unchanged.
+Original `49aec1/session89278` ended `0632a1`, exit0: Ruff2, strict adapter,
+changed Node syntax and the same one actual owned benign-process/socket fixture
+passed. ROOT independent receipt audit also passed, SHA256
+`e72706648ea4f964fb9f6fe1c889cb416f8403153c659fe1aaafa06a47103ffe`.
+The distinct source evidence
+is 24 unchanged synthetic Node cases carried from failed01 plus one actual03
+case, 25 total, and eight Python cases carried from01; no full-suite replay is
+claimed. This is SDK-free synthetic correctness, not acceptance or host/build/
+publisher authentication. The provider remains synthetic-only; existing
+acceptance defaults are unavailable.
+All ten packages, real authentication, numerical, supported-platform, endurance
+and final-artifact gates remain required; only the unfamiliar-developer trial
+is waived.
