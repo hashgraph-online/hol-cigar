@@ -708,3 +708,56 @@ goal's status accurate across turns and compactions.
   native controls and archives remain unchanged. All ten packages and native,
   numerical/matrix, pressure, supported-platform, full endurance, held-out,
   human, external authentication and exact-final-artifact gates remain mandatory.
+
+- October 6, 2026 (WP04 retrieval producer): added a label-blind
+  [freeze/run/export controller](../../benchmarks/retrieval_producer.py), paired
+  Python/Node public `LocalContextGraph` actors, independent BM25 and hard-closure
+  control, and an SDK-free full-text/citation/rendered-byte/snapshot verifier.
+  The preregistration retains producer/helper and workload bytes, complete SDK
+  membership, worker/runtime bindings, fixed comparison order, profile and bounds.
+  Executing parent helpers must match the frozen source closure before output
+  creation. Released default/hook and flat use the same released renderer; candidate
+  ranked requests alone opt into ranked selection. Denied original text is never
+  ingested; removed inert placeholders preserve unavailable hard-edge semantics.
+  Flat optional budget/unavailable trials are retained and skipped under a fixed
+  rule; mandatory failures terminate the cell. Cells have one primary attempt with
+  bounded journals and original guardian ownership evidence. Export joins the
+  original compile journal/result and independently supplied ordinary counter
+  before writing separate Python/Node scorer streams. Setup, formats and limits
+  are documented in the
+  [retrieval protocol](../proposals/context-sdk-0.15.0-retrieval-protocol.md).
+  The 4,096-authorized-ID profile uses explicit legacy request settings, rather
+  than claiming all library defaults are untouched.
+
+  The root-reviewed
+  [source03 plan](../../../releases/cigar-0.15.0-development/retrieval-producer-source-checks-03/plan.json)
+  binds 1,153 inputs and seven source/frozen peers. Original session `16922`
+  (`ab70c6` → `15c2b2`, exit 0) passes all 12 actual methods with zero skips,
+  selected Ruff rules, strict typing for four production modules and Node syntax.
+  [Result](../../../releases/cigar-0.15.0-development/retrieval-producer-source-checks-03/result.json)
+  SHA-256 `7b6db393ea7415c1b8c76923578caaa4efbcbcfa971aec01cd5a62d86a39eb77`;
+  [root raw audit](../../../releases/cigar-0.15.0-development/retrieval-producer-source-checks-03/root-terminal-audit.json)
+  SHA-256 `fc8229d31b457fae17147ca0f3b602cdcf397060e316fa8f3e8346c59e89b322`.
+  All bindings remain stable with no timeout, log overflow, reader or cleanup
+  errors. The controller roundtrip's 72 cells and 144 guardian/counter callbacks
+  are explicitly mocked synthetic activity; the separate paired caller uses one
+  actual benign Node process. Neither fixture loads a CIGAR SDK or native worker,
+  qualifies OS ownership, counts real BPE tokens or reads held-out labels.
+
+  Source01 retains its 12 passing methods and Ruff E731 failure (session `48813`,
+  exit 1); source02 retains its 12 passing methods/Ruff and 19 typing diagnostics
+  (session `55277`, exit 1). Corrections are limited to a typed regex helper and
+  three type declarations/casts; test, Node, guardian and profile semantics remain
+  unchanged. Preparation's incorrect-parent mkdir failure is retained before any
+  checks. All three plans, complete outputs, terminals and root reviews/audits
+  remain under `retrieval-producer-source-checks-01/02/03`; these private workspace
+  artifacts still require inclusion in the final distributable evidence bundle.
+
+  This is locally verified source plumbing, not measured retrieval benefit.
+  Real installed-consumer matrix execution, external counter/vocabulary parity,
+  independent labels/splits/dedup/power review, latency/RSS/index/ingestion costs,
+  scope/revocation qualification and held-out numerical gates remain mandatory.
+  The current guardian is POSIX-only; Windows qualification remains pending.
+  Native builds and performance/endurance execution remain withheld on the busy
+  current host. All ten work packages and the full supported-platform, endurance,
+  pressure, human and exact-final-artifact gates remain incomplete and required.

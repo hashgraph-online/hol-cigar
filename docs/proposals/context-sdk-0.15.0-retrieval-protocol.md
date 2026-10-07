@@ -177,3 +177,108 @@ The [earlier receipt](../../../releases/cigar-0.15.0-development/retrieval-score
 also retains the initial lint failure and its disposition. These workspace files
 remain outside the source repository and need inclusion in the final public
 evidence bundle. No candidate retrieval scoring was performed by these checks.
+
+## Label-blind producer setup
+
+The development producer in
+[retrieval_producer.py](../../benchmarks/retrieval_producer.py) supplies separate
+`freeze`, `run` and `export` operations. Its Python and Node actors use the public
+`LocalContextGraph` API. Run native cells only on a separately qualified host;
+source fixtures do not establish installed-package, runtime or release acceptance.
+The current process guardian requires POSIX ownership primitives. Windows
+execution and supported-platform qualification remain pending.
+
+Prepare a label-free workload with exactly `schema`, `documents`, `edges` and
+`tasks`. The schema is `cigar.retrieval-workload.v1`. A document contains `id`,
+`source`, original `text` and a positive integer `start_line`. An edge contains
+`from`, `to` and `kind` (`requires`, `contradicts`, `supports` or `related`). Each
+task contains `id`, `domain`, `query`, `authorized_ids` and `required_ids`.
+Include all three registered domains. Annotation fields such as `support_ids`,
+`contradiction_ids`, task expectations and clusters belong in the independently
+supplied scorer inventory; the producer does not accept them in this workload.
+
+This producer profile admits at most 4,096 authorized IDs per task, even though
+the scorer can validate larger inventories. It fixes `max_candidates` and
+`max_blocks` to 4,096, `graph_depth` to 2, `evidence_per_term` to 1, full-text
+excerpts and zero reserved tokens. `released-014-default` therefore means the
+legacy selector under these registered request settings. It does not mean every
+request option retains its library default. Larger or different profiles require
+a separate prospective protocol; results must not be relabeled to conceal that
+difference.
+
+Provide a treatments JSON object keyed by all four method names. Each value has
+`python` and `node` records with `sdk_module`, `sdk_root`, `sdk_files`, `worker`
+and `runtime`. `sdk_root` is the canonical absolute SDK directory; the other
+fields bind regular files using `{ "path": "/absolute/path", "sha256":
+"<64 lowercase hexadecimal digits>", "bytes": <integer> }`, with `sdk_files`
+listing the complete directory membership. Use the exact published 0.14.0 SDK
+and worker for both released treatments and the flat control. Use the frozen
+0.15.0 candidate for the ranked treatment. These bindings detect changed bytes
+and membership; they do not authenticate a publisher or establish a fresh install.
+
+The flat control ranks only authorized original documents with independently
+implemented BM25 (`k1=1.2`, `b=0.75`, ASCII alphanumeric/underscore terms,
+positive scores, rounded score bins and document-ID ties). It greedily tries
+ranked roots and retains every trial. The 0.14.0 graph supplies the required
+closure renderer and exact budget refusal; it does not supply the flat ranker.
+Mandatory failures terminate the cell. Optional budget/unavailable failures skip
+that root under the fixed policy. Both native selected IDs and the independent
+hard-closure calculation must agree. Content-free placeholders preserve edges
+to denied endpoints during construction and are removed before compilation;
+denied original text is never ingested. This trusted-host logical view does not
+qualify broker grants, employee authentication or revocation.
+
+Register an external ordinary-token counter before running the study. Its JSON
+descriptor has exactly `schema`, `command`, `implementation`, `vocabulary`,
+`tokenizer` and `mode`. Use schema `cigar.retrieval-external-counter.v1`, mode
+`ordinary` and tokenizer `o200k_base.tiktoken-rs-0.12.0.ordinary`.
+`implementation` binds the counter executable and its implementation files;
+`vocabulary` binds the vocabulary file. The command reads a single JSON request
+with `schema: cigar.retrieval-token-request.v1`, `mode: ordinary`, `text` and
+the vocabulary binding. It returns exactly `schema`, integer `tokens` and
+`tokenizer`, with schema value `cigar.retrieval-token-response.v1`.
+Review its implementation, dependency closure and vocabulary independently.
+A configured counter establishes an external measurement path; its identity
+string alone does not prove tokenizer parity. A fixture counter establishes
+only plumbing. Without a counter, raw runs can be retained but cannot be exported
+as token-verified predictions.
+
+On the qualified host, use fresh canonical absolute output directories outside
+the repository, workload and SDK trees:
+
+```sh
+python3 benchmarks/retrieval_producer.py freeze \
+  --workload /absolute/input/workload.json \
+  --treatments /absolute/input/treatments.json \
+  --counter /absolute/input/counter.json --seed 42 \
+  --output /absolute/evidence/registration
+python3 benchmarks/retrieval_producer.py run \
+  --registration /absolute/evidence/registration/registration.json \
+  --output /absolute/evidence/run
+python3 benchmarks/retrieval_producer.py export \
+  --registration /absolute/evidence/registration/registration.json \
+  --run-directory /absolute/evidence/run --output /absolute/evidence/export
+```
+
+`freeze` retains producer/helper and workload bytes and registers the complete
+task × treatment × budget × runtime order before cells execute. `run` retains
+one original attempt per cell, bounded event journals, stdout/stderr and original
+process-ownership evidence. It does not replace failed cells with retries. The
+profile sets a 300-second cell deadline, 8 MiB event-row bound, 256 MiB journal
+bound, 16 MiB stdout bound and 1 MiB stderr bound. A bound failure is an error,
+not a silently truncated successful prediction. Preserve incomplete run/export
+directories for diagnosis; use a new preregistration for any changed procedure.
+Each external counter invocation has a 30-second deadline and 64 KiB bounds for
+stdout and stderr.
+
+`export` checks original text, full citations, rendered bytes, snapshot
+commitments, hard closure and externally counted tokens before successful rows
+enter `observations-python.jsonl` or `observations-node.jsonl`. Build and score
+two independent evidence manifests with the same independently reviewed labels
+and split protocol. Do not pool the runtime streams: the scorer has no runtime
+dimension, and repeated runtime cells do not add independent tasks.
+
+The producer and exporter keep `release_qualified: false`. Actual isolated-host
+observations, independent label/split/power review, exact tokenizer parity,
+latency/RSS/index/ingestion costs, authority tests and the release plan's numerical
+gates remain required. Source-contract success cannot substitute for those gates.
