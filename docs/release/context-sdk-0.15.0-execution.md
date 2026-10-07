@@ -1,6 +1,6 @@
 # CIGAR 0.15.0 execution goal
 
-Status: active implementation goal. Executor requested by the maintainer:
+Status: paused again at the maintainer’s request on October 6, 2026, after completing and committing the safe stdio compactor milestone. Read [the current bot handoff](context-sdk-0.15.0-bot-handoff.md) and the final checkpoint below. Executor requested by the maintainer:
 `gpt-6.1-sol`. Branch: `release/0.15.0`.
 
 Implement and qualify every P0 and P1 work package in the
@@ -949,3 +949,110 @@ goal's status accurate across turns and compactions.
   All ten work packages and full numerical, pressure, platform, 72h/24h endurance
   and exact-final-artifact gates remain mandatory; the goal stays active and
   incomplete. Private receipts require a final distributable evidence bundle.
+
+
+## Earlier maintainer-requested development stop — October 6, 2026
+
+The maintainer requested a complete bot handoff and then a stop. Development is
+paused; all ten packages and full release gates remain required and incomplete.
+Read [the complete bot handoff](context-sdk-0.15.0-bot-handoff.md) before resume.
+Thirteen implementation files remain uncommitted; benchmark stdio schedulev4 /
+executionv5 wiring is unfinished and has no new source-check qualification.
+
+Strict native windows02/03 exposed and retained compile failures: forbidden
+unsafe descriptor adoption, unsupported SQLite u64 conversion, then an unused
+FileOwner proxy under warnings deny. The draft repairs preserve unsafe-forbid,
+ordinary operator commands, checked conversion and lock/drop order. Native04
+strict test compilation passed; maintenance finished11passed/1failed/1ignored
+helper, including all seven compact methods passing and actual independent
+owner probes. The failed parent has a migrate-to-rows fixture spelling rejected
+by the existing migrate_to_rows enum. No post-stop correction/retry occurred.
+The ordinary worker build was never attempted; no stdio CLI gate probes ran.
+Originalsession17126 terminatedd56f66 exit1; no stop signal was needed. All
+13,617 native04 inputs remained stable; root terminal audit SHA256
+`3daa643fbca0e043f85b484b081544b716d4e77888e3081a7a0966c3b4114f5d`.
+The executor stopped; no unrelated VM, installed artifact or prior evidence
+was altered. Bounded local correctness admission is separate from the still
+pending isolated-host numerical/pressure/endurance studies.
+
+The pause handoff evidence snapshot preserves the exact diff/source bodies and
+raw receipts under `operator-pause-handoff-20261006-193342-pdt`. No commit, push,
+merge, cloud action or publication is part of this stop. Resume requires an
+explicit maintainer instruction.
+
+
+## Completed stdio milestone and renewed maintainer stop — October 6, 2026
+
+The maintainer authorized finishing the in-progress feature, local commits and a
+coherent stopping point. Feature commit `3a369a83f8d49979d0e32fa2961574d2190917b4`
+(`fix(benchmarks): qualify safe stdio compactor protocol`) completes that repair.
+The previous stop entry describes its historical uncommitted state; it is not
+the current worktree state. The current [bot handoff](context-sdk-0.15.0-bot-handoff.md)
+records the implementation, exact evidence, remaining gates and resume sequence.
+Development is paused again; all ten packages and full release gates remain
+required and incomplete.
+
+Native code now compiles under the unchanged unsafe-forbid/warnings-deny policy.
+Private Linux/macOS observer commands use a persistent owned stdin reader,
+`owned-stdio-release-byte.v2`, body65,536/wire65,537 bounds, initial10s and
+post-result10s waits, exact byte1+EOF and original owned-handle observation.
+SQLite statistics use checked signed conversion; lock/drop order is unchanged.
+The migration fixture spelling and Unix-test-only helper cfg are corrected.
+Paired invokers/profile/controller/protocol/reducer joins use live compact
+schedulev4/executionv5/rulesv3. Historical FD profiles/hashes retain read-only
+replay meaning and refuse live execution. Partial failures and post-copy output
+uncertainty remain retained, without retries or implicit activation.
+
+Evidence is local correctness only:
+
+- Native04/05 together pass twelve distinct maintenance parent methods,
+  including all seven compact tests and separately launched owner probes.
+  Native04 remains failed; native05's ordinary build failed on a test-only unused
+  helper. Native06 remains unexecuted after ROOT caught a runner-verdict bug.
+- Native07 passes the strict offline locked one-job ordinary build with
+  13,615 stable inputs/6,622pairs. WorkerSHA
+  `7b6ddde3dc556276d19fee25493de6b8049f03f694f5524697994e0f8611e738`
+  /25,743,144B; result
+  `da6ff8ac0afb65fac056893198b096c37cea3da121e274b5ba45bfc6580dd2a5`;
+  root audit
+  `f290f43bef517d2f6a112832f6e95a2b01d6eaddcf4e7914527b7e6bce9895c8`.
+- Stdio source02 passes all36methods/zero skips, Ruff, strict8-module typing,
+  Node syntax and scoped3Rust formatting checks; 7,504inputs/49pairs stable.
+  Both old and new profiles have full four-runtime/codec replay positives.
+  Result `ff55950bfda0323d3b4c01476455750538a553cf09570561050931b4f622a826`;
+  root audit `c8a70f4037c5a1da672ee5180833924763e5586cd752c68d02a205ee9d947573`;
+  exact-attempt supplement
+  `c3c19399e3a1d31b8de298a046a1c8ada682cb324504d24fbda6d7837999bbfc`.
+  Synthetic process histories in these fixtures remain source evidence.
+- Native probe01 passes8methods/zero skips and helper lint/syntax, with
+  21actual native workers,4Node probe processes,8separately labelled observer
+  helpers and6,363stableinputs/39pairs. Four successful paired-codec copies
+  pass independently replayed typed-cell/receipt/manifest/page proofs. Three
+  post-copy wrong/extra/empty-release outputs remain retained and unactivated.
+  Framing/bounds/refusal cases and injected observation cleanup pass. Actual
+  initial/completion deadlines are10.033339s/10.062571s.
+  Originalsession72998 terminatesc75f81 exit0; result
+  `57c730fa4172e15fbd4f29589a3aa83cf9600c1b487c2faed01a0db29f29c336`;
+  root audit `c4cad0752fcc0e2bb7ab81719f0a5b3327fef697a3cb88fd24a096db18172d04`.
+  ROOT verifies original raw command/terminal/identity/release joins and replays
+  only read-only closed proofs. The prior ROOT atime-stat read failure is retained
+  in that audit; no native probe was rerun.
+
+`compact-stdio-feature-checkpoint-01/precommit.json` SHA
+`b0617f7b8ef0a868828de9dd15c8b4b94a8fbc19a322ae382f1d4e3209cca02f`
+retains all20reviewed feature bodies, raw receipts and exact worker. Staged review
+and postcommit audit verify those exact committed bytes. PostcommitSHA
+`1372294d45770f2be8d17bcd535831a6552927fd153e0b1b62a07e4559bac3d6`.
+Final documentation commit and clean pause inventory are recorded in
+`operator-pause-handoff-stdio-checkpoint-01/source-inventory.json`. Earlier stop
+snapshot `operator-pause-handoff-20261006-193342-pdt` remains unchanged.
+
+The executor completed with no live original owned handles; all admitted runners
+reached original terminals. No unrelated VM, installed/signed artifact or prior
+worktree was changed. No push, merge, cloud, model spending or publication ran.
+This milestone does not activate outputs or execute a full controller/fresh-Resume/
+restore cohort. Full pressure, physical cost, numerical256-case durable benefit,
+held-out retrieval/tasks, unfamiliar-developer trials, isolated platform/endurance
+and exact-final0.15distributions remain pending. Point RSS is not HWM; Darwin
+unsupported finite DATA caps establish no enforced RSS bound. Resume only on the
+maintainer's explicit instruction.
