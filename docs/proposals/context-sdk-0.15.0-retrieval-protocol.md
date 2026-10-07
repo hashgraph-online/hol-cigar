@@ -282,3 +282,90 @@ The producer and exporter keep `release_qualified: false`. Actual isolated-host
 observations, independent label/split/power review, exact tokenizer parity,
 latency/RSS/index/ingestion costs, authority tests and the release plan's numerical
 gates remain required. Source-contract success cannot substitute for those gates.
+
+## Offline independent ordinary-token counter
+
+[retrieval_token_counter.py](../../benchmarks/retrieval_token_counter.py) implements
+the external-counter protocol using OpenAI `tiktoken` 0.12.0. It loads no CIGAR SDK
+or worker and calls `Encoding.encode_ordinary` directly with reviewed vocabulary
+bytes and the upstream o200k pattern. It avoids `get_encoding`, registry discovery,
+network fetches and tokenizer caches. Literal special-token strings are ordinary
+text. The compatible target identity in its response describes the intended
+comparison; the actual implementation is OpenAI `tiktoken`, and that response
+alone does not establish parity with the CIGAR Rust tokenizer.
+
+Prepare a dedicated, canonical absolute directory containing the reviewed,
+platform-compatible official 0.12.0 wheel's complete regular-file contents,
+including its distribution metadata and MIT license. Verify the wheel against
+the version's [PyPI metadata](https://pypi.org/pypi/tiktoken/0.12.0/json) and every
+hashed `RECORD` entry before extraction. Retain the wheel, metadata, verification
+receipts, interpreter identity and extracted-file bindings outside the source
+repository. Do not mix unrelated packages, caches or bytecode into this directory.
+This isolated counter environment does not add a production SDK dependency.
+
+Its implementation manifest has exactly these fields:
+
+```json
+{
+  "schema": "cigar.openai-ordinary-counter-implementation.v1",
+  "implementation": "openai/tiktoken",
+  "version": "0.12.0",
+  "root": "/absolute/counter/implementation",
+  "files": [
+    {"path": "/absolute/counter/implementation/tiktoken/__init__.py",
+     "sha256": "<actual SHA-256>", "bytes": 123}
+  ]
+}
+```
+
+The example entry is illustrative: replace its digest and size and include
+**every** extracted file. The counter rejects missing/extra files, symlinks,
+nonregular files, changed identities and incorrect digests. The manifest is
+limited to 64 KiB, 64 files and 128 directory entries; each bound file is limited
+to 64 MiB. Use a reviewed private copy of `o200k_base.tiktoken`, exactly
+3,613,922 bytes with SHA-256
+`446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d`.
+The parser requires all 199,998 unique, contiguous mergeable ranks.
+
+The counter descriptor supplied to the producer's `freeze --counter` uses:
+
+```json
+{
+  "schema": "cigar.retrieval-external-counter.v1",
+  "command": ["/absolute/python3", "-I", "-B",
+              "/absolute/source/benchmarks/retrieval_token_counter.py",
+              "--implementation", "/absolute/counter/implementation.json"],
+  "implementation": ["<file bindings described below>"],
+  "vocabulary": {"path": "/absolute/counter/o200k_base.tiktoken",
+                 "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+                 "bytes": 3613922},
+  "tokenizer": "o200k_base.tiktoken-rs-0.12.0.ordinary",
+  "mode": "ordinary"
+}
+```
+
+Replace the illustrative `implementation` item with regular-file binding objects
+for the resolved interpreter executable, counter source, implementation manifest
+and all extracted package files. Bind any additional interpreter/library closure
+required by the study's host protocol separately in its evidence manifest. Hash
+actual reviewed bytes; do not copy example hashes or label paths as verification.
+The counter accepts one JSON request on stdin and exits after one response.
+Each invocation must use a fresh `-I -B` interpreter: preloaded tokenizer modules
+are refused, and bytecode would change the admitted package membership.
+
+Requests are limited to 4 MiB. Duplicate JSON keys, nonfinite values, invalid UTF-8,
+lone surrogates, wrong schemas, extra fields and unpinned vocabulary are refused.
+The exporter retains each original invocation under its existing 30-second and
+64-KiB stdout/stderr limits. A failure prevents successful prediction export;
+preserve the original failure rather than substituting a later count.
+
+The reused upstream pattern retains its MIT notice in the counter source; CIGAR
+remains Apache-2.0. Review the pinned
+[upstream encoding implementation](https://github.com/openai/tiktoken/blob/0.12.0/tiktoken/core.py)
+and [o200k definition](https://github.com/openai/tiktoken/blob/0.12.0/tiktoken_ext/openai_public.py)
+as part of dependency admission. The development conformance fixtures cover
+fourteen fixed inputs and three published expected token sequences. Their
+stdlib byte-BPE reference uses individually reviewed fixed segmentation; it is
+not a general Unicode tokenizer. General Unicode conformance, direct comparison
+against the actual CIGAR native tokenizer, supported-platform artifacts and the
+full isolated retrieval study remain required before release claims.

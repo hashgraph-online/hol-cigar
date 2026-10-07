@@ -761,3 +761,70 @@ goal's status accurate across turns and compactions.
   Native builds and performance/endurance execution remain withheld on the busy
   current host. All ten work packages and the full supported-platform, endurance,
   pressure, human and exact-final-artifact gates remain incomplete and required.
+
+- October 6, 2026 (WP04 independent counter): added the SDK-free
+  [offline ordinary-token counter](../../benchmarks/retrieval_token_counter.py)
+  and eight admission/conformance methods. The tool uses a separately reviewed
+  OpenAI `tiktoken` 0.12.0 package, exact o200k vocabulary and direct
+  `encode_ordinary`, without registry discovery, cache downloads or CIGAR worker
+  execution. Closed bounded requests/manifests, complete package membership,
+  regular-file identity/digest checks and imported-module origins prevent silent
+  substitution. Ordinary special-token strings, invalid JSON/UTF-8/surrogates,
+  symlinks/nonregular files and access-time versus identity changes are covered.
+  The Apache-2.0 project preserves the reused pattern's upstream MIT notice.
+  The [protocol](../proposals/context-sdk-0.15.0-retrieval-protocol.md#offline-independent-ordinary-token-counter)
+  documents the manifests, producer descriptor, limits and fresh-process setup.
+
+  Dependency preparation retains verified-HTTPS PyPI metadata, the exact macOS
+  ARM64 CPython 3.14 wheel (SHA-256
+  `da900aa0ad52247d8794e307d6446bd3cdea8e192769b56276695d34d2c9aa88`),
+  its complete 14-file RECORD verification and private extraction. No installer,
+  package hook, model call or production dependency change occurred. The initial
+  urllib TLS certificate failure is retained; the successful system-curl path
+  retains certificate verification. This is no assertion of publisher signature
+  authentication or qualification on another platform.
+
+  Fourteen reference cases were frozen before counter execution. A separately
+  authored stdlib byte-BPE reference, using individually reviewed fixed
+  segmentation and the pinned vocabulary, reproduces three OpenAI cookbook
+  **full expected token sequences**. The real counter is checked against the
+  resulting counts for English, arithmetic, Japanese, Chinese, combining marks,
+  emoji, whitespace, numeric chunks, JSON and ordinary special-token strings.
+  The reference is not a general Unicode tokenizer or held-out benefit oracle.
+  Its source, upstream notebook bytes, plans and original terminal are retained
+  under `retrieval-counter-artifact-preparation-01` outside this repository.
+
+  [Source01](../../../releases/cigar-0.15.0-development/retrieval-counter-source-checks-01/plan.json)
+  binds 1,140 stable inputs and two source/frozen peers. Original session `27788`
+  (`531185` → `c76890`, exit 1) passes all eight actual methods with zero skips
+  and all 14 original fresh OpenAI-extension children, plus Ruff. Every child's
+  command, request, raw stdout/stderr and terminal is retained and root-replayed;
+  all counts agree with the frozen vectors, without timeout or stream errors.
+  Strict typing reports two diagnostics; that failed result is preserved.
+  [Root audit](../../../releases/cigar-0.15.0-development/retrieval-counter-source-checks-01/root-terminal-audit.json)
+  SHA-256 `4ee41e33a6353c041dd0e5d4f7ed8628add624811ca48fd873f797976eb25326`
+  also records the root replay parser's initial inline-witness parsing failure
+  and corrected complete replay, without production effects.
+
+  [Source02](../../../releases/cigar-0.15.0-development/retrieval-counter-source-checks-02/plan.json)
+  binds 1,227 stable inputs, both peers and all original conformance receipts.
+  It changes only `bool(token)` and a guarded string type cast; test bytes are
+  unchanged. Original session `2523` (`1d65a9` → `38dd98`, exit 0) passes scoped
+  Ruff and strict counter typing. It runs zero units or extension children;
+  the eight methods and 14 conformance cases are explicitly carried from source01.
+  [Result](../../../releases/cigar-0.15.0-development/retrieval-counter-source-checks-02/result.json)
+  SHA-256 `c49ecddd2e391f0b82d2c40fe755ff79a3bcb1b405df4d28d543b2b583e2d4a6`;
+  [root audit](../../../releases/cigar-0.15.0-development/retrieval-counter-source-checks-02/root-terminal-audit.json)
+  SHA-256 `3a22cd305204d9ec7034c98743cf5565ed08f8a6e795cac8340d6deea0da3eeb`.
+  No failed attempt is replaced or counted twice. Private receipts and dependency
+  artifacts need an appropriate final distributable evidence bundle.
+
+  This checkpoint supplies real independent token measurement for later exports.
+  General Unicode conformance, direct actual CIGAR native parity, supported
+  platform counter artifacts, isolated installed-consumer retrieval execution,
+  independently authored labels/splits/dedup/power review and numerical benefit
+  remain pending. Busy-host VM observations are not attributed to a CIGAR soak;
+  those processes are untouched. Native builds and performance/endurance checks
+  remain withheld on this host. All ten work packages and their full numerical,
+  pressure, platform, 72h/24h endurance, human and exact-final-artifact gates
+  remain required; the release goal is active and incomplete.
