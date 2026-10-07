@@ -1990,3 +1990,76 @@ native/SDK/endurance/platform/final-release gates remain pending. Descendant
 cleanup is not independently qualified. PowerShell03 remains a separate failure.
 No ROOT original collector/probe is live at this checkpoint; Linux and Windows
 guests are Running, Mac is Stopped. No endurance has started or release occurred.
+
+### October 7 Windows AMD64 and complete toolchain archive verification
+
+The saved goal is now observed **active**. All ten work packages and required
+qualification gates remain incomplete; the only waived gate is the unfamiliar
+developer trial.
+
+Windows toolchain inventory01 `e9d95f/session99845` -> `867c82`, exit1,
+failed strict line-count parsing after original child6902 exited0/reaped.
+The compound cmd expression produced malformed markers. Its521-byte public
+output and96-byte private stderr remain retained; stderr was not read. No tool
+absence conclusion is supported. Separate encoded PowerShell inventory02
+`f794c8/session38159` -> `145a84`, exit1, hit its60s deadline: original
+child10919 killed/reaped (-9), both streams empty by metadata. Preserve both
+failures and do not reconstruct their handles.
+
+The distinct simple single-variable architecture query
+`83c7d0/session71805` -> `e1dc6f`, exit0, original limactl19831 exited0/reaped.
+Its exact30-byte public output reports `PROCESSOR_ARCHITECTURE=AMD64`.
+ROOT `c5c535`, exit0, verified all15 pinned inputs and the original terminal/
+cleanup receipt. Audit `windows-architecture-query-01/root-probe-audit-01.json`
+SHA256 `aa7d42ae800ed643e2c993e65e0ac7e2ce9e63824661525d4d163b1e2a74b91f`.
+Private stderr is0 bytes by metadata only, unread/unhashed. Architecture and
+basic SSH readiness pass; installed tools and platform qualification do not.
+
+Distinct public home-path query `adb79b/session51819` -> `1ca496`, exit0,
+original limactl42528 exited0/reaped. Fresh owned process-birth admission
+`f6388f` preceded it. ROOT `c561b1`, exit0, independently verified all17 pins,
+strict sole `USERPROFILE=C:\Users\construct` marker and original cleanup.
+Audit `windows-profile-query-01/root-probe-audit-01.json`,447 bytes, SHA256
+`47687e123dcd21c21677e99aaa3b58662342615610137e4c078ab3c712266732`.
+Only the declared public path variable was queried; no environment dump or
+guest mutation occurred. Private stderr is0 bytes by metadata, unread.
+
+Python metadata fetch01 `5e9451` failed TLS issuer verification; the failed
+zero-byte file/receipt remain unchanged. Separate fetch02 uses system curl with
+TLS verification enabled, clean environment and fixed official URLs, without
+redirects or vendor execution. The Python3.14.7 Windows manifest and Sigstore
+bundle are retained. Signature verification remains pending.
+
+Frozen `windows-runtime-downloads-01/plan.json` SHA256
+`ce22f123efc68c030515d053925277768236fb566550ffaee9f52604e3a9409d`
+admits seven exclusive private external archives: Python3.14.7 amd64,
+Node24.19.0 win-x64 and Rust1.92.0 MSVC compiler, Cargo, standard library,
+Clippy and rustfmt. ROOT prereview `17df08` verified all8 pins and capacity.
+Each download completed with SHA256 matching its retained official manifest
+and original curl exit0/reaped/cleanup receipt. Original handles:
+`8a620f/session1999` -> `54438f`, `1eaad5/session11914` -> `172be3`,
+`41a704/session9646` -> `7f364a`, `81f049/session31323` -> `2098df`,
+`b43ac7/session82032` -> `ad1e43`, `b6f13e`, and `25b8cb`; all exited0.
+Archives are0400 under the owned external toolchains directory.
+
+Independent ROOT all-member audit `c212e9/session75641` -> `9f4027`, exit0,
+verified all seven actual archive hashes, all original receipts/log hashes,
+all8 pre/post inputs and every member's actual content hash. It admitted5,428
+members/867,514,946 expanded bytes, rejecting traversal, links, special files,
+Windows-reserved names and case-fold collisions. Exact member inventories
+are retained separately. Audit
+`windows-runtime-downloads-01/root-archive-audit-01.json`,5,410 bytes,
+SHA256 `6cafd58f060e4abd6d4a02b2cbdcb0aad7a999a26aa7ec8d9dccd4b428ec5828`.
+No guest extraction, installation, vendor code or Windows native build ran.
+Publisher-signature, MSVC/Windows SDK, final artifact and platform gates remain
+pending. Checksums and HTTPS are not publisher-signature qualification.
+
+The persistent observer draft01/source-checks01 are frozen **UNEXECUTED**.
+ROOT review found a Python actor retry after caught startup failure, Node
+concurrent startup/request paths, and missing original config binding in the
+development startup gate. A separate successor is being prepared; preserve
+the original45-source projection/1,660-input plan. No persistent-observer
+cohort, performance improvement or acceptance verdict exists yet.
+No ROOT original execution is live at this checkpoint. The last fresh Windows
+observation retains the original Running host-agent34339/QEMU34366; no endurance
+has started, and no release was published.

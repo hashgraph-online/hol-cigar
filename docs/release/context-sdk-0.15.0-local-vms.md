@@ -227,6 +227,33 @@ complete ELF dependency checks, and execution on the claimed floor platform.
 
 ## Qualification still required
 
+Current October7 checkpoint: corrected Windows start03 and basic cmd SSH query04
+have completed successfully with independent ROOT audits. Windows reports
+10.0.26100.32230 and AMD64. The original bootstrap, PowerShell timeouts and
+malformed inventory query remain failed historical observations below.
+Architecture audit `windows-architecture-query-01/root-probe-audit-01.json`
+SHA256 `aa7d42ae800ed643e2c993e65e0ac7e2ce9e63824661525d4d163b1e2a74b91f`
+joins original child19831 exit0/reaped to exact public output and15 stable pins.
+No private stderr or additional private diagnostic log was read.
+
+Seven Windows archives now exist,0400, in the owned external `toolchains`
+directory: full Python3.14.7 amd64, Node24.19.0 win-x64 and Rust1.92.0 MSVC
+compiler/Cargo/standard-library/Clippy/rustfmt. Complete ROOT archive audit
+`windows-runtime-downloads-01/root-archive-audit-01.json` SHA256
+`6cafd58f060e4abd6d4a02b2cbdcb0aad7a999a26aa7ec8d9dccd4b428ec5828`
+verified all original downloads, exact archive hashes and5,428 member bodies/
+867,514,946 expanded bytes. Publisher signatures remain unverified; no guest
+extraction, runtime installation or native build has occurred. The Windows
+MSVC target additionally needs the Microsoft C++ compiler and Windows SDK.
+Installed runtime/compiler qualification and final SDK journeys remain pending.
+The isolated guest-home destination is now independently observed as
+`C:\Users\construct` by a strict single-variable public query. Original
+`adb79b/session51819` -> `1ca496`, exit0, and ROOT audit
+`windows-profile-query-01/root-probe-audit-01.json` SHA256
+`47687e123dcd21c21677e99aaa3b58662342615610137e4c078ab3c712266732`
+verify original child42528 exit0/reaped and17 stable pins. No environment dump
+or guest writes occurred.
+
 Windows Server 2025 evaluation bootstrap now uses the isolated `win` Lima home
 and `win01`, with the same 4CPU/8GiB/48GiB allocation. ROOT validated the exact
 configuration and fresh media hashes in

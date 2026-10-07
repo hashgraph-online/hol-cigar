@@ -1,5 +1,13 @@
 # CIGAR 0.15.0 development handoff
 
+Latest October7 checkpoint: Windows AMD64 and seven complete toolchain archive
+inventories are independently audited; guest installation remains pending.
+Persistent observer source-checks01 is frozen UNEXECUTED and successor02 is
+being prepared after ROOT found startup/concurrency/config-binding issues.
+No persistent observer source was applied or tested yet. The saved goal is
+active; the release is incomplete. See the newest execution-tracker entry for
+exact terminal handles, audit hashes and retained failures.
+
 Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has reviewed source contracts and four audited fresh installed native Darwin development workflows, with untouched journals and original exit0/stream cleanup. Shared-transport installed compatibility and the context/boundary/race supplement now have completed passing ROOT audits (238 and 53 executions respectively). Full acceptance authentication and final release qualification remain pending. The owned Mac ARM64 guest has also completed the four audited installed graceful development workflows. Linux has an audited development native build and SDK-only artifacts with a separately trusted GLIBC2.34 worker; its first installed guest window failed before SDK/native execution on runtime input-role classification, and successor02 subsequently failed resource-monitor initialization before SDK/native execution. These milestones do not qualify final artifacts, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
 
 The previous October 6 stop was honored: its executor completed, all original runners terminated and the source tree was clean at documentation commit `8a78d05daffb01ef17c7950cc39dc75ae2c18544`. That historical stop inventory remains unchanged. On resume ROOT verified all 22 committed source/document bodies, retained receipts and the ordinary worker against it; `operator-resume-stdio-20261007-01/resume-audit.json` SHA256 `9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0` records the baseline and fresh host admission. A later requested checkpoint and stop was also honored. The maintainer subsequently resumed the complete release task, including after the server restart; GPT-6.1 Sol implementation and ROOT review are currently continuing. Historical pause and archive records below describe their original states, not a current instruction to stop. No final platform, endurance, numerical or publication verdict follows from those checkpoints.
@@ -14,17 +22,21 @@ Windows basic SSH query04 original `9cb3f4/session46445` ended `363f3f`, exit0;
 never reconstruct that handle. No ROOT original execution is active. Windows
 is Running and authenticated basic remote command/OS version is verified.
 PowerShell query03 failed its60s deadline, with original handle reaped and
-empty retained streams. Architecture/toolchains/native/SDK/endurance/final
-platform qualification remain pending.
+empty retained streams. The later architecture query independently verified
+AMD64; seven exact Windows toolchain archives are downloaded and their complete
+member inventories audited. Guest installation, native/SDK/endurance/final
+platform qualification remain pending. See the new checkpoint below.
 The maintainer answered
 "Resume the existing goal"; get_goal
-still reports the saved app goal paused. Authorized development continues, but
-no automatic goal-resume or completion is claimed from that tool observation.
-Windows bootstrap original `46a377/session4962` ended `19e312`, exit1, with
+now reports the saved app goal **active**, as independently observed on this
+continuation. Development continues; the goal remains incomplete.
+Historical Windows bootstrap original `46a377/session4962` ended `19e312`, exit1, with
 collector cleanup complete. Its private logs remain preserved and unread.
-Later public status observation `877542` confirms owned win01 Stopped after the
+Historical public status observation `877542` confirmed owned win01 Stopped after the
 bounded stop attempt timed out. Both original VM processes are absent; installation
-and SSH readiness remain unqualified. Never reconstruct the finished handle. The
+and SSH readiness were unqualified at that observation; the later corrected
+start and basic SSH query above supersede that current-state description.
+Never reconstruct the finished handle. The
 owned Mac guest is stopped, with its complete audited raw evidence preserved.
 Linux is running, but its installed windows01/02/03 remain FAILED. No cases are
 pooled into an installed Linux pass.
