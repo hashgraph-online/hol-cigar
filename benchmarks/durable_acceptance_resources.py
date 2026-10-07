@@ -21,11 +21,12 @@ if __name__ == "__main__":
 from broker_endurance import ProcessObserver
 from durable_acceptance import MAX_RUNTIME_FILE, binding, decode, strict_record
 from durable_acceptance_fixture import encoded
-from durable_update_ownership import publish_control
+from durable_update_ownership import control_encoded, publish_control
 from durable_acceptance_rules import validate_execution_rules
 from durable_acceptance_trust import executable_binding
 
 ROLES = {"actor", "resource-monitor", "native-initial", "native-maintenance", "native-final", "compactor-preflight", "compactor-copy"}
+PRIVATE_CONTROL_PROFILE = "cigar.development-private-resource-controls.v1"
 
 
 def role_allowed(role: Any) -> bool:
@@ -204,11 +205,25 @@ class ResourceJournal:
                 "journal_sha256": hashlib.sha256(Path(self.stream.name).read_bytes()).hexdigest()}
 
 
-def publish(path: Path, value: dict[str, Any]) -> None:
+def publish(path: Path, value: dict[str, Any], *, private: bool = False) -> None:
+    if type(private) is not bool:
+        raise ValueError("PlainPrivateResourceFlagRequired")
     body = encoded(value)
     if len(body) > 16 * 1024:
         raise ValueError("ResourceControlBound")
-    publish_control(path, value)
+    if not private:
+        publish_control(path, value)
+        return
+    body = control_encoded(value)
+    if len(body) > 16 * 1024:
+        raise ValueError("ResourceControlBound")
+    pending = path.with_name(path.name + ".pending")
+    with os.fdopen(os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600), "wb") as stream:
+        stream.write(body)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.link(pending, path)
+    pending.unlink()
 
 
 class ResourceStartFailure(RuntimeError):
@@ -219,7 +234,12 @@ class ResourceStartFailure(RuntimeError):
 
 class ResourceClient:
     """Original monitor handle; finite file controls contain no SDK authorities."""
-    def __init__(self, directory: Path, specification: dict[str, Any], *, python: str) -> None:
+    def __init__(self, directory: Path, specification: dict[str, Any], *, python: str, private_controls: bool = False) -> None:
+        if type(private_controls) is not bool or "private_control_profile" in specification:
+            raise ValueError("ExplicitPrivateResourceControlsRequired")
+        self.private_controls = private_controls
+        if private_controls:
+            specification = {**specification, "private_control_profile": PRIVATE_CONTROL_PROFILE}
         if "execution_registration" in specification:
             validate_execution_rules(specification["execution_registration"])
         directory.mkdir(mode=0o700)
@@ -227,7 +247,7 @@ class ResourceClient:
         self.lock = threading.Lock()
         self.failure: str | None = None
         self.identities: dict[str, dict[str, Any]] = {}
-        publish(directory / "monitor-config.json", specification)
+        publish(directory / "monitor-config.json", specification, private=self.private_controls)
         self.stdout = (directory / "monitor.stdout").open("xb")
         try:
             self.stderr = (directory / "monitor.stderr").open("xb")
@@ -279,7 +299,7 @@ class ResourceClient:
         with self.lock:
             serial = self.serial
             self.serial += 1
-            publish(self.directory / f"request-{serial:04d}.json", value)
+            publish(self.directory / f"request-{serial:04d}.json", value, private=self.private_controls)
             try:
                 timeout = self.ready.get("pressure_timeout_ns", 5_000_000_000) / 1e9 if value.get("operation") == "pressure-start" else 5
                 return self._await(self.directory / f"response-{serial:04d}.json", timeout)
@@ -332,7 +352,12 @@ class ResourceClient:
 
 def monitor(directory: Path) -> None:
     config = decode((directory / "monitor-config.json").read_bytes(), maximum=16 * 1024)
-    strict_record(config, {"interval_ns", "max_gap_ns", "max_records", "max_bytes", "deadline_ns", "pressure", "actor_pid", "actor_executable"} | ({"execution_registration"} if "execution_registration" in config else set()), "ClosedMonitorConfigRequired")
+    strict_record(config, {"interval_ns", "max_gap_ns", "max_records", "max_bytes", "deadline_ns", "pressure", "actor_pid", "actor_executable"} | ({"execution_registration"} if "execution_registration" in config else set()) | ({"private_control_profile"} if "private_control_profile" in config else set()), "ClosedMonitorConfigRequired")
+    private = "private_control_profile" in config
+    if private and config["private_control_profile"] != PRIVATE_CONTROL_PROFILE:
+        raise ValueError("PrivateResourceControlProfileRequired")
+    def emit(path: Path, value: dict[str, Any]) -> None:
+        publish(path, value, private=private)
     if "execution_registration" in config:
         validate_execution_rules(config["execution_registration"])
     if not integer(config["deadline_ns"], 1_000_000_000, 310_000_000_000):
@@ -351,7 +376,7 @@ def monitor(directory: Path) -> None:
         journal.append({"kind": "start", "role": "actor", "monotonic_ns": str(time.monotonic_ns()), **actor, "ownership": "guardian-actor-birth-crosscheck-required"})
         monitor_executable = binding(Path(sys.executable).resolve(), maximum=MAX_RUNTIME_FILE)
         monitor_identity = journal.register("resource-monitor", os.getpid(), monitor_executable, spawn_owned=True)
-        publish(directory / "ready.json", {"status": "ok", "actor": actor, "monitor": monitor_identity, "pressure_timeout_ns": config["pressure"]["specification"]["timeout_ns"]})
+        emit(directory / "ready.json", {"status": "ok", "actor": actor, "monitor": monitor_identity, "pressure_timeout_ns": config["pressure"]["specification"]["timeout_ns"]})
         while time.monotonic_ns() < deadline:
             request_path = directory / f"request-{serial:04d}.json"
             if request_path.exists():
@@ -395,11 +420,11 @@ def monitor(directory: Path) -> None:
                     if pressure is not None:
                         publish_control(directory / "pressure-result.json", {"cleanup": cleanup, "sample_count": len(pressure.samples)})
                     response.update(complete=False, observations_complete=not journal.identities and journal.failure is None and (cleanup is None or cleanup["cleanup_complete"]), pressure=cleanup, coverage_terminal_pending=["actor", "resource-monitor"])
-                    publish(directory / f"response-{serial:04d}.json", response)
+                    emit(directory / f"response-{serial:04d}.json", response)
                     return
                 else:
                     raise ValueError("RegisteredResourceOperationRequired")
-                publish(directory / f"response-{serial:04d}.json", response)
+                emit(directory / f"response-{serial:04d}.json", response)
                 serial += 1
             for role, item in list(journal.identities.items()):
                 ending = directory / (role + ".ending.json")
@@ -412,7 +437,7 @@ def monitor(directory: Path) -> None:
                         raise ValueError("ProtocolClosingIdentityMismatch")
                     journal.begin_terminal(role, item["pid"])
                     if "completion_profile" in record:
-                        publish(directory / (role + ".ending-observed.json"), {**expected, "closing_recorded": True})
+                        emit(directory / (role + ".ending-observed.json"), {**expected, "closing_recorded": True})
             journal.sample()
             if pressure is not None and pressure.active:
                 pressure.checkpoint()
@@ -422,12 +447,12 @@ def monitor(directory: Path) -> None:
         primary = type(error).__name__
         response_path = directory / f"response-{serial:04d}.json"
         if not response_path.exists():
-            publish(response_path, {"status": "error", "error_class": primary})
+            emit(response_path, {"status": "error", "error_class": primary})
         raise
     finally:
         cleanup = pressure.close() if pressure is not None else None
         result = journal.close()
-        publish(directory / "monitor-result.json", {**result, "primary_error_class": primary, "pressure_cleanup": cleanup})
+        emit(directory / "monitor-result.json", {**result, "primary_error_class": primary, "pressure_cleanup": cleanup})
 
 
 if __name__ == "__main__":

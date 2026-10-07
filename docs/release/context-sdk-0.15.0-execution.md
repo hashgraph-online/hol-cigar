@@ -1232,3 +1232,55 @@ Window07 is not a passing workflow. Source09 passed only changed-actor Ruff and
 strict typing, original9cc808/session75472 ended56c79b exit0; raw result SHA256
 `39be3113f3ddb02990820dfb56fc422dc2956615dcc97724420646513fbac90d`.
 No complete workflow, final artifact, platform or endurance verdict yet.
+
+
+Window08 reached real source sealing, compact-copy, independent full-state
+verification, activation and fresh Resume21. The Python maintenance result is
+verified with unchanged expected state and retired CAS/grant/ticket refusals;
+the actor remained failed after the broader authority helper attempted close()
+on actual stateless clients. Its early cleanup correctly refused a sequence45
+seal on the sequence21 store. Window09 uses explicit adapted stateless clients,
+canonical-only sealing and bounded original failure diagnostics. Source11 passed
+scoped actor lint/typing/syntax; unchanged source08/10 units were carried.
+
+Window09 originalf0263c/session33423 ended99faba exit1 after134.58s with stable
+inputs. Both Python checkpoint and rows actors independently completed all38
+updates, compaction, fresh-authority retirement, backup/restore and sequence46,
+with status verified-development-workflow. The Node checkpoint actor refused
+InvalidInput after14updates; Node rows did not run. Preserve the failed overall
+window. The two Python records may be carried only with exact source/SDK/native
+correspondence; remaining Node checks and a joined four-case audit are required.
+No authority or full-platform benefit is inferred from the failed Node case.
+
+Both owned guests have verified private Rust1.92 sysroots and actual compiler
+version observations. Linux has a bounded, recorded GCC13.3 setup. These are
+bootstrap milestones, not CIGAR builds or final qualification. See the updated
+local VM guide and external evidence. Production graceful-close implementation,
+real parent/child verifier transport, full numerical/platform/endurance gates
+and final distributions remain pending. Goal API still reports paused despite
+the maintainer explicitly authorizing resume; do not mark it complete.
+
+Installed Node window11 reached all38updates and fresh authority but failed CLI
+backup because its injected executor interpreted4seconds as4milliseconds.
+Source13 passed the scoped corrected Node syntax check. Window12 original
+0f2076/session45053 endedd9130e exit0 after211.188s: both Node checkpoint and
+rows completed38updates, compaction, fresh authority, backup/restore and Resume46.
+Its plan SHA256 is
+`9d02174e5db26dd106730434143d0f99bea210082f4af838f2f5c8ed051c271e`;
+ROOT prereview `2c9667ecb4e9545ddd93d65878894e8f66a80e6962fd34785f19e99486e3bd9d`.
+
+Independent ROOT audit02 verifies7,711 retained bindings across the two
+Python09 and two Node12 cases: unchanged carried Python sources/archives,
+all45independent snapshots per case and full expected state, original terminal
+and guardian/resource cleanup, both authority retirement suites, explicit
+activation chronology and packaged backup/restore. Audit SHA256
+`890e56c84d7d6798a1df7d9f1f7fec2f39515890cb26e9ef20a44735d08b049f`;
+original207fe0/session47807 ended4a1720 exit0. Audit01's Node monitor field-name
+reader failure remains preserved; no failed workflow result was rewritten.
+
+The modular development tools and explicit private resource-control profile
+are ready for branch-local commit. Legacy resource writer behavior is unchanged.
+Fixture journal sealing is expressly development-only and leaves production
+graceful close unqualified. Implement bounded public shutdown next, then actual
+parent/child verifier transport and remaining full release gates. No final
+package version, platform, numerical, endurance or publication pass is claimed.

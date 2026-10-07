@@ -101,6 +101,27 @@ Both inventories include the actual running Python kernel executable and its
 hash. These are bootstrap observations only. They do not establish final SDK
 compatibility, performance, endorsement of upstream signatures or endurance.
 
+Both guests now also contain `/.../cigar-rust-01/toolchain`, under their same
+guest-home prefix. The exact Rust 1.92.0 official channel manifest and its HTTPS
+checksum were retained. Ten component archives (compiler, Cargo, standard
+library, Clippy and rustfmt for each architecture) passed their manifest hashes.
+`local-qualification-rust-downloads-01/root-audit.json` records every original
+download and file identity. Publisher GPG-signature verification remains pending.
+
+The reviewed component-manifest script populated fresh private sysroots without
+executing a vendor installer or writing a system prefix. Complete inventories
+retain 128 Linux files (629,288,854 bytes) and 126 macOS files (545,915,234 bytes),
+with exact upstream file bodies and group/other write removed. The actual guest
+compiler and Cargo commands report 1.92.0; compiler output identifies LLVM
+21.1.3 and the expected target architecture. See
+`rust-guest-bootstrap-root-audit-01.json`; this is setup evidence only.
+
+`local-linux-compiler-setup-01` records the bounded installation from signed
+Ubuntu metadata, all original terminals/logs and the complete package inventory.
+Pinned build-essential 12.10ubuntu1 and pkg-config 1.8.1-2build1 added 45 packages,
+with no upgrades or removals. GCC reports 13.3.0. The macOS guest does not yet have
+an Apple compiler SDK selected. Neither guest has built or qualified CIGAR.
+
 ## Qualification still required
 
 Freeze and verify guest runtime, compiler, dependency, native build and installed

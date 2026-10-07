@@ -1,6 +1,6 @@
 # CIGAR 0.15.0 development handoff
 
-Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Development has resumed; CIGAR 0.15.0 remains incomplete.** The safe stdio compactor repair is committed and locally verified. Fresh matched development wheel/npm archives have been built and independently audited. Paired installed Python/Node compaction, activation, fresh-Resume and restore workflows are under active qualification; no complete passing verdict is recorded here. New private macOS ARM64 and Linux x86-64 VMs have booted. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for exact guest names, provenance, failures and pending admission. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
+Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Development has resumed; CIGAR 0.15.0 remains incomplete.** The safe stdio compactor repair is committed and locally verified. Fresh matched development wheel/npm archives have been built and independently audited. All four installed Python/Node storage workflows now have independently audited development correctness evidence. Public graceful shutdown, full acceptance authentication and final release qualification remain pending. New private macOS ARM64 and Linux x86-64 VMs have booted and have verified runtime/Rust inventories. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for exact guest names, provenance, failures and pending admission. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
 
 The previous October 6 stop was honored: its executor completed, all original runners terminated and the source tree was clean at documentation commit `8a78d05daffb01ef17c7950cc39dc75ae2c18544`. That historical stop inventory remains unchanged. On resume ROOT verified all 22 committed source/document bodies, retained receipts and the ordinary worker against it; `operator-resume-stdio-20261007-01/resume-audit.json` SHA256 `9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0` records the baseline and fresh host admission. The maintainer then requested finishing current work, commits, an updated handoff and a stop. GPT-6.1 Sol has stopped; its drafts and exact remaining work are recorded below. The fresh archive build reached its original exit0 terminal. No final platform, endurance, numerical or publication verdict follows from this checkpoint.
 
@@ -8,7 +8,7 @@ The previous October 6 stop was honored: its executor completed, all original ru
 
 1. Read `/Users/construct/.hol-support/SAFETY.md` before shell, Git or filesystem actions, and applicable AGENTS.md instructions. Inspect actual branch, HEAD, status and active goal state. Preserve historical evidence and other worktrees.
 2. Read [the complete release plan](../proposals/context-sdk-0.15.0-release-plan.md), [execution tracker](context-sdk-0.15.0-execution.md), [local VM guide](context-sdk-0.15.0-local-vms.md) and [durable producer guide](context-sdk-0.15.0-durable-producer.md). This handoff describes the current continuation point; historical tracker entries describe the state at their recorded dates.
-3. Verify feature commit `3a369a83f8d49979d0e32fa2961574d2190917b4` and the documentation commit containing this file. New uncommitted workflow helpers are actively being qualified; preserve their current status. The earlier clean-tree pause inventory describes that historical checkpoint only.
+3. Verify feature commit `3a369a83f8d49979d0e32fa2961574d2190917b4` and the commit containing these completed development workflow helpers. Inspect current status for subsequent graceful-close work. The earlier clean-tree pause inventory describes that historical checkpoint only.
 4. Rehash the evidence inventories and source/worker bindings below. Every failed or unexecuted window retains its original disposition. Never overwrite a result, restart an expired handle, translate historical evidence into the new protocol or claim a final release pass from this checkpoint.
 5. Revalidate host capacity before new execution. Current admission covers bounded offline local correctness and development artifact construction, subject to frozen-plan prereview. Continue the complete native compact-copy/activation/fresh-Resume/restore workflow, then the remaining independently reviewed numerical, platform, endurance, usability and final-artifact gates. Use GPT-6.1 Sol for implementation as requested by the maintainer.
 
@@ -23,6 +23,51 @@ The previous October 6 stop was honored: its executor completed, all original ru
 - Context package metadata and recent installed development SDK distributions remain **0.14.0**; workspace package version remains **0.9.4**. Neither the source branch nor the new private debug worker is a released 0.15.0 distribution. Final version/source/artifact freeze is still required.
 - Previous local work includes lifecycle/deadline/cancellation and bounded request encoding; opt-in ranked retrieval and source revision admission; incremental row storage and migration/backup/restore; reconciliation/freshness; diagnostics/OTEL; PROV adapters; installed development apps/CLI qualification; and prospective endurance/durable/retrieval/task evidence tooling. Exact receipts and limitations are in the tracker.
 - This resumed task changed CIGAR only. HUMIDOR, CEDAR, Honey, pilot folders, signed 0.14 distributions and historical worktrees were preserved.
+
+## Current four-case development milestone
+
+Python checkpoint and rows passed in original installed window09. Its overall
+result remains failed because the subsequent Node case failed. Node checkpoint
+and rows passed in original window12 after fixing the Node authority grant
+options and the maintenance executor's seconds-to-milliseconds conversion.
+Window11 remains failed; it reached all38updates but timed out CLI backup at4ms.
+
+Window12 plan SHA256
+`9d02174e5db26dd106730434143d0f99bea210082f4af838f2f5c8ed051c271e`,
+ROOT prereview `2c9667ecb4e9545ddd93d65878894e8f66a80e6962fd34785f19e99486e3bd9d`.
+Original runner0f2076/session45053 endedd9130e exit0 after211.188s,
+with stable inputs and complete actor/monitor/guardian cleanup.
+
+ROOT independently joined the two Python09 and two Node12 records, verified
+7,711 retained file bindings, exact unchanged Python source/archive/native
+correspondence, all38updates and45closed-copy snapshots per case, sequences
+20→20→21 and45→45→46, retired authority with11refusals per epoch plus fresh
+positive controls, original compactor/CLI terminals, backup/restore state and
+empty-journal fixture sealing. Audit `root-four-workflow-audit-02.json` SHA256
+`890e56c84d7d6798a1df7d9f1f7fec2f39515890cb26e9ef20a44735d08b049f`;
+original207fe0/session47807 ended4a1720 exit0. Audit01 remains failed because
+its reader assumed Python returncode naming for Node code/signal; original
+script and `root-four-workflow-audit-01-failure.json` are preserved.
+
+These are small local development cases, using0.14metadata development
+archives and a private debug Darwin worker. Explicit fixture sealing removes
+only a verified owned empty rollback journal after original SIGKILL terminal;
+**production graceful close is not qualified**. No physical-pressure,
+performance,256-cohort, platform, endurance or final-release claim follows.
+Do not pool these windows as endurance data.
+
+Next implement public broker graceful-close APIs with one bounded absolute
+deadline, admission latch and coalesced outcome. Python must never hold its
+abort-close lock while draining an active call, which may itself invoke abort
+close. Node must preserve original code/signal and allow buffered close ACK
+delivery before judging exit. Success requires exact null close ACK, original
+exit0, no signal and joined I/O; uncertainty triggers bounded abort cleanup,
+never a mutation retry. Existing abortive close/disposal defaults remain.
+Qualify concurrency/fault tests and actual both-codec no-sidecar maintenance.
+
+The maintainer explicitly resumed the existing goal, but the API still reports
+paused and cannot resume it. Continue authorized work; do not recreate the goal,
+mark it complete or ask again for the same development authorization.
 
 ## Complete release scope and remaining gates
 
