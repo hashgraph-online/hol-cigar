@@ -16,7 +16,6 @@ from durable_acceptance_fixture import (
     intents,
     recipe,
 )
-from durable_update_evidence import DURABILITY, first_variant, schedule, validate_plan
 
 MAX_CONFIG = 16 * 1024
 MAX_INPUT = 1024 * 1024
@@ -237,6 +236,7 @@ def write(path: Path, value: Any, *, maximum: int = MAX_FILE) -> dict[str, Any]:
 
 
 def prepare(bindings_path: Path, output: Path, seed: int = 1500) -> dict[str, Any]:
+    from durable_update_evidence import DURABILITY, first_variant, schedule, validate_plan
     if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
         raise ValueError("PlainSeedRequired")
     canonical(bindings_path)
@@ -439,6 +439,7 @@ def strict_binding(value: Any) -> dict[str, Any]:
 
 def verify_registration(output: Path) -> dict[str, Any]:
     """Check complete prepared semantics; an editable manifest is not authentication."""
+    from durable_update_evidence import DURABILITY, first_variant, schedule, validate_plan
     sources = preparation_sources()
     canonical(output, directory=True)
     manifest_path = canonical(output / "registration.json")

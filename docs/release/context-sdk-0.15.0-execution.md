@@ -1735,3 +1735,32 @@ is `windows-local-vm-bootstrap-prereview-01/root-boot-terminal-audit-01.json`.
 Mac remains stopped and Linux running. No ROOT execution handle is active.
 These development milestones do not pass any final release, numerical, platform
 or endurance gate. The goal remains incomplete; only human trials are waived.
+
+
+### October 7: narrower deferred imports source checks and applied correction
+
+A separate three-path correction moves the unchanged durable reducer import into
+actual prepare/verify_registration, and the unchanged execution-rules import into
+each existing guarded registration branch in ResourceClient/monitor. Fresh
+content hashes, full36-source admission, original validator calls, authority and
+all readiness/control/gap/deadline limits are preserved. Regressions verify cold
+imports and actual malformed-registration refusal before spawn or OS observation.
+
+Source02 original `adbdba/session78485` ended `56cd4f`, exit0, all five scopes:
+Ruff3, independent strict acceptance/resources typing, nine ordinary tests and
+19 configured cases, zero skips. The nine repeat within19, so19 distinct cases.
+Configured contracts retain exact moved-observer compatibility, actual process
+birth/RSS, full256 preparation and deterministic/binding refusal checks.
+ROOT audit `61b771`, exit0, verified all1,768 inputs and40 exact source pairs;
+SHA256 `cb12f0fd9f873f39350e4e3802362b374b14a92cb46de5c1903bcd6e563cd443`.
+The initial pure readers misread an integer closure and draft/frozen pair
+semantics; neither ran checks, and corrected prereview preceded execution.
+Source01 stays UNEXECUTED. ROOT apply-check `467825` and apply `0ac931` ended
+exit0; all three applied bodies match the tested draft. This is source behavior
+qualification; actual fresh Linux readiness remains pending. An instrumented
+SDK-free diagnostic uses frozen Linux03 originals, not these changed live files.
+
+Windows read-only version/SSH probe original `93abde/session95052` ended
+`f41396`, exit1 after its60s bound; collector returncode-9, empty private log and
+complete cleanup are retained. No bootstrap retry or guest SDK execution occurred,
+and no kernel/SSH readiness result follows. The Windows platform gate stays open.

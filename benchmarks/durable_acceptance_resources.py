@@ -22,7 +22,6 @@ from process_observer import ProcessObserver
 from durable_acceptance import MAX_RUNTIME_FILE, binding, decode, strict_record
 from durable_acceptance_fixture import encoded
 from durable_update_ownership import control_encoded, publish_control
-from durable_acceptance_rules import validate_execution_rules
 from durable_acceptance_trust import executable_binding
 
 ROLES = {"actor", "resource-monitor", "native-initial", "native-maintenance", "native-final", "compactor-preflight", "compactor-copy"}
@@ -241,6 +240,7 @@ class ResourceClient:
         if private_controls:
             specification = {**specification, "private_control_profile": PRIVATE_CONTROL_PROFILE}
         if "execution_registration" in specification:
+            from durable_acceptance_rules import validate_execution_rules
             validate_execution_rules(specification["execution_registration"])
         directory.mkdir(mode=0o700)
         self.directory, self.serial = directory, 0
@@ -359,6 +359,7 @@ def monitor(directory: Path) -> None:
     def emit(path: Path, value: dict[str, Any]) -> None:
         publish(path, value, private=private)
     if "execution_registration" in config:
+        from durable_acceptance_rules import validate_execution_rules
         validate_execution_rules(config["execution_registration"])
     if not integer(config["deadline_ns"], 1_000_000_000, 310_000_000_000):
         raise ValueError("MonitorDeadlineBound")

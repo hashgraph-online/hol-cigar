@@ -53,9 +53,25 @@ verified all2,255 bindings/six pairs; all six applied bodies equal the tested
 draft. The actual SDK pre-effect refusal regression is an ordinary unittest.
 These source checks do not qualify a valid native constructor or acceptance.
 
-Sol is preparing further SDK-free monitor stage/import diagnosis and a narrower
-lazy-import proposal outside the branch. Require ROOT prereview before executing
-or applying it; keep every freshness, authority, readiness and deadline gate.
+ROOT applied the narrower lazy-import correction after source02 original
+`adbdba/session78485` ended `56cd4f`, exit0. Ruff3, independent strict acceptance
+and resources typing, nine ordinary tests and19 configured contracts passed,
+zero skips (19 distinct cases). ROOT audit SHA256
+`cb12f0fd9f873f39350e4e3802362b374b14a92cb46de5c1903bcd6e563cd443`
+verified all1,768 inputs/40 pairs. Both full validation entry points retain the
+reducer imports; both conditional execution-registration branches retain their
+actual rules validator. Every content hash, closure and5s gate remains intact.
+All three applied bodies equal the tested draft. No Linux readiness pass is
+claimed for this new correction.
+
+Sol is preparing complete SDK-free stage/import diagnostic02 staging and
+collection proposals outside the branch. Original diagnostic01 stays UNEXECUTED;
+02 adds an actual4MiB POSIX file bound to the observer. It uses Linux03's frozen
+sources, installed interpreter/cwd and original5s monitor gate; additional
+instrumentation overhead is disclosed. Require ROOT prereview before VM actions.
+Windows public version probe original `93abde/session95052` ended `f41396`,
+exit1 at its60s deadline, original collector returncode-9 and complete cleanup;
+its empty private log is retained. No Windows SSH/kernel result was obtained.
 Functional provider02 passed27 Python and24 Node cases with a ROOT audit, but
 is still outside the branch, evidence-only and not integrated into acceptance.
 All numerical, platform, endurance, authentication and final-distribution gates

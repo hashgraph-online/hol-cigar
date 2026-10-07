@@ -76,12 +76,23 @@ def refuse(*args,**kwargs):raise AssertionError('EagerSourceDiscovery')
 ast.parse=refuse
 import durable_acceptance
 record=durable_acceptance.binding(pathlib.Path(sys.argv[2]))
-assert not {'broker_endurance','broker_load','broker_soak','broker_storage'} & set(sys.modules)
+assert not {'broker_endurance','broker_load','broker_soak','broker_storage','durable_update_evidence','durable_acceptance_rules','statistics','argparse','random'} & set(sys.modules)
 print(json.dumps({'binding':record,'heavy_imports':False}))
 """
         _, record = self.run_original("generic", program, str(path))
         self.assertEqual(record["binding"]["sha256"], hashlib.sha256(b"known generic input").hexdigest())
         self.assertFalse(record["heavy_imports"])
+
+    def test_resource_import_defers_rules_and_reducer_until_validation(self):
+        program = """import json,sys
+sys.path.insert(0,sys.argv[1])
+import durable_acceptance_resources
+assert not {'durable_acceptance_rules','durable_update_evidence','broker_endurance','broker_load','broker_soak','broker_storage','statistics','argparse','random'} & set(sys.modules)
+print(json.dumps({'resource_available':callable(durable_acceptance_resources.monitor),'eager_reduction':False}))
+"""
+        _, record = self.run_original("resources-import", program)
+        self.assertTrue(record["resource_available"])
+        self.assertFalse(record["eager_reduction"])
 
     def test_light_observer_import_has_actual_original_process_birth_rss(self):
         program = """import json,os,sys
@@ -101,6 +112,27 @@ print(json.dumps(first))
             with self.assertRaisesRegex(ValueError, "invalid observed PID"):
                 invalid_observer.sample(0)
             birth.assert_not_called()
+
+    def test_deferred_execution_rules_still_refuse_before_spawn_or_observation(self):
+        import durable_acceptance_resources as resources
+        specification = {"actor_pid": 1, "actor_executable": CONFIG["python"],
+            "deadline_ns": 310000000000, "interval_ns": 100000000, "max_gap_ns": 5000000000,
+            "max_records": 10000, "max_bytes": 33554432, "execution_registration": {},
+            "pressure": {"output": str(OUTPUT / "unused-pressure"), "specification": {"timeout_ns": 1000000000}}}
+        client_directory = OUTPUT / "refused-client"
+        with patch("subprocess.Popen", side_effect=AssertionError("Refused registration must not spawn")) as spawn:
+            with self.assertRaises(ValueError):
+                resources.ResourceClient(client_directory, specification, python=CONFIG["python"]["path"])
+            spawn.assert_not_called()
+        self.assertFalse(client_directory.exists())
+        monitor_directory = OUTPUT / "refused-monitor"
+        monitor_directory.mkdir(mode=0o700)
+        (monitor_directory / "monitor-config.json").write_bytes(json.dumps(specification).encode())
+        with patch.object(resources, "ExecutableObserver", side_effect=AssertionError("Refused registration must not observe")) as identity:
+            with self.assertRaises(ValueError):
+                resources.monitor(monitor_directory)
+            identity.assert_not_called()
+        self.assertFalse((monitor_directory / "samples.jsonl").exists())
 
     def test_moved_os_bodies_and_encoding_are_exact_compatibility(self):
         self.assertEqual(ctypes.sizeof(observer.BsdInfo), 136)
