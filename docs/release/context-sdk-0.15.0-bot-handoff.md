@@ -1,6 +1,6 @@
 # CIGAR 0.15.0 development handoff
 
-Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has qualified source contracts, strict typing and synthetic/benign-child lifecycle checks; fresh archives and actual installed native graceful workflows remain pending. Full acceptance authentication and final release qualification remain pending. The owned Linux guest has completed an audited development native build; this does not qualify installed SDK journeys, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
+Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has reviewed source contracts and four audited fresh installed native Darwin development workflows, with untouched journals and original exit0/stream cleanup. Shared-transport installed compatibility and the context/boundary/race supplement now have completed passing ROOT audits (238 and 53 executions respectively). Full acceptance authentication and final release qualification remain pending. The owned Linux guest has completed an audited development native build; this does not qualify installed SDK journeys, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
 
 The previous October 6 stop was honored: its executor completed, all original runners terminated and the source tree was clean at documentation commit `8a78d05daffb01ef17c7950cc39dc75ae2c18544`. That historical stop inventory remains unchanged. On resume ROOT verified all 22 committed source/document bodies, retained receipts and the ordinary worker against it; `operator-resume-stdio-20261007-01/resume-audit.json` SHA256 `9bde65945c505d618e2dc995c87e349818053289dbe712a75b64caab4df1c4a0` records the baseline and fresh host admission. A later requested checkpoint and stop was also honored. The maintainer subsequently resumed the complete release task, including after the server restart; GPT-6.1 Sol implementation and ROOT review are currently continuing. Historical pause and archive records below describe their original states, not a current instruction to stop. No final platform, endurance, numerical or publication verdict follows from those checkpoints.
 
@@ -23,7 +23,7 @@ The previous October 6 stop was honored: its executor completed, all original ru
 - Previous local work includes lifecycle/deadline/cancellation and bounded request encoding; opt-in ranked retrieval and source revision admission; incremental row storage and migration/backup/restore; reconciliation/freshness; diagnostics/OTEL; PROV adapters; installed development apps/CLI qualification; and prospective endurance/durable/retrieval/task evidence tooling. Exact receipts and limitations are in the tracker.
 - This resumed task changed CIGAR only. HUMIDOR, CEDAR, Honey, pilot folders, signed 0.14 distributions and historical worktrees were preserved.
 
-## Current public graceful-close source milestone
+## Earlier public graceful-close source milestone (superseded by installed evidence below)
 
 Python `close_gracefully(timeout_seconds=5)` and Node
 `closeGracefully({timeoutMs:5000})` latch admission, drain existing calls, refuse
@@ -269,3 +269,57 @@ Bridge CLI and schema details are in the retrieval protocol and reference-app gu
 6. Prepare the maintainer's requested local VM environments after resume, preserving existing workloads and verifying architectures, capacity and isolation/authentication. Resolve the bound parent/child acceptance verifier gap before full controller execution. On appropriately admitted runners, run separate full72h uninterrupted and24h recovery studies, Windows coverage and all seven target checks. Requalify final source/version/artifact bytes, two independent reproducible builds per target, license/advisory/SBOM and signed manifest before preparing separately authorized publication/readback.
 
 The stdio protocol feature and development archive preparation are finished. The maintainer explicitly resumed the full release work after this historical stopping checkpoint. Continue the authoritative plan and latest execution entry; do not declare completion until all current required gates are proved. The maintainer waived the five-unfamiliar-developer trial and four-of-five/15-minute usability gate for0.15 only. Record an approved waiver, never an observed human-trial pass; automated installed app journeys remain required. All other numerical, platform, endurance, authority and artifact gates remain intact.
+
+### October 7 — fresh installed public graceful four-arm development milestone
+
+The fresh Darwin development wheel and npm archive were built from reviewed
+commit `893692e6f94749bd75328c3245267755628e3292`, with the exact previously
+proven native07 host-built debug worker. Metadata remains 0.14.0. Wheel SHA256
+is `f9da98d468def5c302ed98398c1fc75482830d646745538c13472336fd732d43`;
+npm SHA256 is `aaa301fb21f8848c0e60e1ff068b2bfa9ce23544ece0914ea5ccea08cf8e5b1d`.
+ROOT audited all 453 members (67 wheel, 386 npm), RECORD, native bytes,
+licenses and modes before installation.
+
+Installed workflow01 original `d6de1f/session93736` ended `78751f`, exit0,
+in 342.016 seconds. All four actual public Python/Node × checkpoint/rows
+workflows passed. Independent ROOT audit02 original `f2ca3d/session35239`
+ended `b17f8a`, exit0; `root-graceful-four-workflows-audit-02.json` SHA256
+`d862a6d073b7a8e33516a27ef2068dd690fffbb595a59f9e29cb572a4289abb3`
+binds 3,263 inputs and independently reads 200 full SQLite/table/cell/recipe
+states: 184 snapshots and 16 original stores. It verifies 12 actual public
+graceful closes with original exit0 and joined I/O, 24 packaged CLI verifies,
+eight backup/restore operations, and 11 retired-authority refusals at each of
+two boundaries per arm. No journal sealing, deletion or database mutation was
+used for closed-state admission. The exact tested draft04 Python actor, Node
+actor and SDK-free control are promoted to the default tools; the obsolete seal
+implementation and its seal-specific tests are removed, with private control
+publication/profile tests retained. Earlier sealed workflows remain historical.
+
+Audit01 failed only because its reader rejected the Node monitor metadata extra
+pid field. Its original result/log/preregistration remain FAILED and preserved;
+fresh audit02 corrected only the terminal code/signal field reader. Draft
+sourcechecks01 Ruff failure remains preserved; successor checks02 passed before
+installation. Compatibility original `7ac6fc/session98501` ended `ea07d8`,
+exit0: all four exact historical installed suites passed their expected 75 Python
+and 44 Node cases, using the candidate SDK with candidate native and separately
+the explicit signed 0.14 native. ROOT final compatibility audit `graceful-installed-compatibility-01/root-terminal-audit.json`
+SHA256 `750447e89331a0379224457ef6491b376712fb839abe518cbb27d007242fa579`
+verifies 5,051 bindings plus 447 installed SDK files, logs, module origins and
+the exact baseline archive: 238 executions total (75 Python + 44 Node per native).
+This uses the current SDK with two native workers; it does not qualify the old
+signed SDK, performance or a freshly verified signature. The separate context
+supplement original `b43242/session92366` ended `c563f4`, exit0. Its ROOT audit
+SHA256 `6c2b25d19e133f1f1667e518df82d6f8025b1dfc1588b0d990f6f1a935fac293`
+checks 5,071 bindings plus 447 installed SDK files and raw results: 37 Python
+and 16 Node cases, zero skips, with strict Python thread/unraisable warnings.
+
+These are native Darwin local development correctness results, not final 0.15
+artifacts or platform/performance/endurance qualification. Linux development
+worker ELF imports require GLIBC up to 2.34; it must not be labeled
+manylinux_2_28. Its future installed guest journeys require an honest portable
+SDK wheel plus explicit trusted worker path, or a separately reviewed development
+linux_x86_64 tag. Final GNU release artifacts still require a genuinely
+2.28-compatible build and older-ABI execution. Consult the ROOT-owned local VM
+guide for exact Linux build provenance and emulation limits. Full authentication,
+all ten packages, numerical, platform, endurance and final-artifact gates remain
+open; the unfamiliar-developer trial remains the sole waived gate.

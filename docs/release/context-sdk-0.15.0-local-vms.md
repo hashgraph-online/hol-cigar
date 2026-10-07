@@ -169,6 +169,17 @@ This debug worker has not run an installed SDK journey. It remains an emulated
 Linux development artifact, with no platform, numerical, endurance or release
 qualification claim.
 
+The original bounded `readelf --version-info --wide` observation completed with
+return code 0 and complete cleanup. Its retained ELF references require GLIBC
+versions through **2.34**. `linux-native-build-01/root-abi-audit-01.json`, SHA-256
+`a27629c71d58ffeb278f7f7759100fece4a980816cf802daf3b36de7a046df8d`,
+joins that original observation to the audited worker body. These bytes must
+not be packaged with the public `manylinux_2_28_x86_64` tag. Use an explicitly
+bound worker with an SDK-only development package, or separately review an
+honest development tag. The published platform inventory remains unchanged.
+Final GNU qualification needs a pinned GLIBC 2.28-compatible build/sysroot,
+complete ELF dependency checks, and execution on the claimed floor platform.
+
 ## Qualification still required
 
 Freeze and verify guest runtime, compiler, dependency, native build and installed

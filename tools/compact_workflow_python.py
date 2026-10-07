@@ -43,10 +43,10 @@ class ObservedOwner:
         if self.closed:
             return
         record: dict[str, Any] = {"role": self.role, "pid": self.handle.pid, "status": "pending"}
-        seal_requested = self.actor.seal_role == self.role
-        if seal_requested:
-            self.actor.seal_role = None
-        record["sealing_requested"] = seal_requested
+        graceful_requested = self.actor.graceful_role == self.role
+        if graceful_requested:
+            self.actor.graceful_role = None
+        record["public_graceful_requested"] = graceful_requested
         self.actor.result["owners"].append(record)
         primary = None
         try:
@@ -55,15 +55,20 @@ class ObservedOwner:
             primary = error
             record["closing_error_class"] = type(error).__name__
         try:
-            birth_id = self.actor.resources.identities[self.role]["birth_id"]
-            self.owner.close()
+            if graceful_requested:
+                self.owner.close_gracefully(timeout_seconds=5.0)
+                record["public_graceful_returned"] = True
+                record["sdk_cleanup_complete"] = self.owner.cleanup_complete
+                record["io_thread_stopped"] = not self.owner._thread.is_alive()
+                record["original_pipes_closed"] = all(pipe.closed is True for pipe in (self.handle.stdin, self.handle.stdout))
+                if self.handle.returncode != 0 or not all(record[key] for key in (
+                    "sdk_cleanup_complete", "io_thread_stopped", "original_pipes_closed")):
+                    raise ValueError("OriginalPublicGracefulCleanupRequired")
+            else:
+                self.owner.close()
             self.closed = True
             self.actor.resources.terminal(self.role, self.handle)
             record.update(status="closed", returncode=self.handle.returncode)
-            if primary is None and seal_requested:
-                record["sealing"] = self.actor.protocol("seal", {"role": self.role, "pid": self.handle.pid,
-                    "birth_id": birth_id, "returncode": self.handle.returncode,
-                    "terminal_serial": self.actor.resources.serial - 1})
         except Exception as error:
             record["cleanup_error_class"] = type(error).__name__
             primary = primary or error
@@ -90,7 +95,7 @@ class Actor:
             "protocols": [], "updates": [], "snapshots": [], "acceptance_qualified": False,
             "performance_qualified": False, "release_qualified": False}
         self.serial = 0
-        self.seal_role: str | None = None
+        self.graceful_role: str | None = None
         self.handles: list[Any] = []
         self.admitted: dict[str, Any] = {"schedule_profile": "compact-copy-maintenance-resume.v4",
             "execution": {"compacted_store_directory": str(path_for(value, "output"))},
@@ -161,6 +166,7 @@ class Actor:
         return result
 
     def compact(self, options: dict[str, Any], value: dict[str, Any], domain: str) -> dict[str, Any]:
+        self.maintenance("verify", "source")
         deadline = time.monotonic() + 60
         def independently(request: dict[str, Any], directory: Path) -> dict[str, Any]:
             return self.protocol("verify", {"request": request}, deadline=deadline)
@@ -170,14 +176,15 @@ class Actor:
             spawn=self.original_spawn, graph=options.get("graph"), retention=options.get("retention"), deadline=deadline))
 
     def activation_check(self) -> dict[str, Any]:
+        self.maintenance("verify", "output")
         action = decode((self.output / "compaction/action.json").read_bytes(), maximum=4 * 1024**2)
         return self.protocol("activation", {"action": action})
 
-    def maintenance(self, operation: str, source: str, destination: str) -> None:
+    def maintenance(self, operation: str, source: str, destination: str | None = None) -> None:
         """Run the actual installed CLI parser/serializer/reply validator."""
         cli = importlib.import_module("cigar_sdk.store_cli")
         original_execute = getattr(cli, "_execute")
-        directory = self.output / ("cli-" + operation)
+        directory = self.output / ("cli-" + operation + ("-" + str(self.serial) if operation == "verify" else ""))
         directory.mkdir(mode=0o700)
 
         def execute(binary: Path, frame: bytes, timeout: float, flag: str = "--broker-maintenance") -> bytes:
@@ -213,7 +220,8 @@ class Actor:
         try:
             with contextlib.redirect_stdout(rendered):
                 status = cli.main([operation, "--domain", self.value["domain"], "--mode", self.value["mode"],
-                    "--source", str(path_for(self.value, source)), "--destination", str(path_for(self.value, destination)),
+                    "--source", str(path_for(self.value, source)),
+                    *(["--destination", str(path_for(self.value, destination))] if destination is not None else []),
                     "--timeout", "4", "--max-database-bytes", str(self.value["storage_bounds"]["max_database_bytes"]),
                     "--max-checkpoint-bytes", str(self.value["storage_bounds"]["max_checkpoint_bytes"]),
                     "--max-journal-records", "3"])
@@ -239,84 +247,8 @@ def main() -> int:
         @staticmethod
         def create(domain: str, **options: Any) -> Any:
             before = len(actor.handles)
-            directory = actor.output / f"owner-start-{before}"
-            directory.mkdir(mode=0o700)
-            startup: dict[str, Any] = {"status": "pending", "index": before,
-                "declared_constructor": {"domain": domain, "options": options},
-                "declared_constructor_is_raw_stdin": False, "raw_initial_replies": 0}
-            actor.result.setdefault("owner_starts", []).append(startup)
-            private_bytes(directory / "declared-constructor.json", encoded(startup["declared_constructor"]), 65536)
-
-            def initialize(instance: Any, initial_domain: str, **initial_options: Any) -> None:
-                instance._workflow_initializing = True
-                try:
-                    original_factory.__init__(instance, initial_domain, **initial_options)
-                finally:
-                    instance._workflow_initializing = False
-
-            def load_reply(instance: Any, body: bytes) -> Any:
-                if instance._workflow_initializing:
-                    index = startup["raw_initial_replies"]
-                    if type(index) is not int or index != 0:
-                        raise ValueError("ExactlyOneInitialNativeReplyRequired")
-                    private_bytes(directory / "initial-native-reply.raw", body, 4 * 1024**2)
-                    startup["raw_initial_replies"] = index + 1
-                return original_factory._load_reply(instance, body)
-
-            def close_initial(instance: Any) -> None:
-                if not instance._workflow_initializing:
-                    original_factory.close(instance)
-                    return
-                handle = getattr(instance, "_process", None)
-                if handle is None and len(actor.handles) > before:
-                    handle = actor.handles[before]
-                role = ("native-initial", "native-maintenance", "native-final")[before] if before < 3 else None
-                if handle is None:
-                    startup["original_handle_absent"] = True
-                    return
-                startup.update(pid=handle.pid, role=role)
-                registered = role in actor.resources.identities
-                if registered and role is not None:
-                    startup["identity"] = actor.resources.identities[role]
-                    try:
-                        actor.resources.begin_terminal(role, handle)
-                    except BaseException as error:
-                        startup["closing_error_class"] = type(error).__name__
-                # Observer failures never prevent the SDK's original abortive cleanup.
-                try:
-                    original_factory.close(instance)
-                except BaseException as error:
-                    startup["sdk_cleanup_error_class"] = type(error).__name__
-                startup["returncode"] = handle.returncode
-                startup["sdk_cleanup_complete"] = getattr(instance, "cleanup_complete", False)
-                if registered and role is not None and role in actor.resources.identities:
-                    try:
-                        actor.resources.terminal(role, handle)
-                        startup["terminal_acknowledged"] = True
-                    except BaseException as error:
-                        startup["terminal_error_class"] = type(error).__name__
-
-            observed_factory = type("InitialObservedBroker", (original_factory,), {
-                "__init__": initialize, "_load_reply": load_reply, "close": close_initial})
-            try:
-                created = observed_factory(domain, **options)
-                startup["status"] = "initialized"
-                if len(actor.handles) == before + 1:
-                    handle = actor.handles[before]
-                    role = ("native-initial", "native-maintenance", "native-final")[before]
-                    startup.update(pid=handle.pid, role=role, identity=actor.resources.identities[role])
-            except BaseException as error:
-                startup.update(status="constructor-failed", error_class=type(error).__name__,
-                    error_code=getattr(error, "code", None), dispatched=getattr(error, "dispatched", None))
-                diagnostic = traceback.format_exc().encode("utf8")
-                startup["traceback_truncated"] = len(diagnostic) > 65536
-                try:
-                    private_bytes(directory / "constructor-traceback.log", diagnostic[:65536], 65536)
-                    private_bytes(directory / "result.json", encoded(startup), 65536)
-                except BaseException as secondary:
-                    startup["record_error_class"] = type(secondary).__name__
-                raise
-            private_bytes(directory / "result.json", encoded(startup), 65536)
+            # Actual public constructor, with spawn-only process observation.
+            created = original_factory(domain, **options)
             if len(actor.handles) != before + 1:
                 created.close()
                 raise ValueError("ExactlyOneOriginalOwnerRequired")
@@ -364,7 +296,7 @@ def main() -> int:
         actor.result["maintenance"] = witness
         document = next(doc for doc in expected_state(value["recipe"], value["domain"], 14)["state"]["documents"] if doc["id"] == "doc-00019")
         pending = Authority(owner, adapted, document, "small", mutation(value["recipe"], value["domain"], 13)["provenance"], "compact")
-        actor.seal_role = "native-initial"
+        actor.graceful_role = "native-initial"
         handoff = python_maintenance(owner, adapted, value["domain"], options, value["recipe"], actor, witness)
         owner = handoff.owner
         actor.result["compact_authority"] = pending.check(owner)
@@ -386,12 +318,15 @@ def main() -> int:
                 mutate(owner, actor.admitted["config"]["variant"], planned, actor.result)
             actor(owner, f"ack-{index + 1:02d}", index + 1, None)
         pending = Authority(owner, adapted, document, "small", mutation(value["recipe"], value["domain"], 37)["provenance"], "restore")
-        actor.seal_role = "native-maintenance"
+        actor.graceful_role = "native-maintenance"
         owner.close()
         owner = None
         actor.result["snapshots"].append(actor.protocol("capture", {"store": "output", "label": "final-closed", "applied": 38, "sequence": 45}))
+        actor.maintenance("verify", "output")
         actor.maintenance("backup", "output", "backup")
+        actor.maintenance("verify", "backup")
         actor.maintenance("restore", "backup", "restored")
+        actor.maintenance("verify", "restored")
         before_restore = actor.protocol("capture", {"store": "restored", "label": "restored-before-activation", "applied": 38, "sequence": 45})
         actor.result["snapshots"].append(before_restore)
         actor.result["restore_activation_check"] = actor.protocol("restore-activation", {"identity": before_restore["source_before"]["database"]})
@@ -401,9 +336,11 @@ def main() -> int:
         if owner.source_delta_receipt(final_identity) != final_receipt or owner.source_delta_receipt(identity)["status"] != "unknown":
             raise ValueError("RestoreCheckedReceiptChanged")
         actor.result["snapshots"].append(actor.protocol("capture", {"store": "restored", "label": "restored-after-resume", "applied": 38, "sequence": 46}))
-        actor.seal_role = "native-final"
+        actor.graceful_role = "native-final"
         owner.close()
         owner = None
+        actor.maintenance("verify", "restored-final")
+        actor.result["snapshots"].append(actor.protocol("capture", {"store": "restored", "label": "restored-final-closed", "applied": 38, "sequence": 46}))
         actor.result["status"] = "verified-development-workflow"
     except Exception as error:
         actor.result.update(status="error", error_class=type(error).__name__, error_code=getattr(error, "code", None))
@@ -418,7 +355,7 @@ def main() -> int:
         setattr(subprocess, "Popen", actor.original_spawn)
         if owner is not None:
             try:
-                actor.seal_role = None
+                actor.graceful_role = None
                 owner.close()
             except Exception as error:
                 actor.result["cleanup_error_class"] = type(error).__name__

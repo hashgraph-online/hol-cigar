@@ -1338,3 +1338,67 @@ audit and still needs its own exact installed SDK/artifact journeys; consult the
 local VM guide for original process recovery and emulation limitations. Full
 acceptance child authentication, all ten work packages, numerical/platform/
 endurance/final-artifact gates and separately authorized publication remain open.
+
+### October 7 — fresh installed public graceful four-arm development milestone
+
+The fresh Darwin development wheel and npm archive were built from reviewed
+commit `893692e6f94749bd75328c3245267755628e3292`, with the exact previously
+proven native07 host-built debug worker. Metadata remains 0.14.0. Wheel SHA256
+is `f9da98d468def5c302ed98398c1fc75482830d646745538c13472336fd732d43`;
+npm SHA256 is `aaa301fb21f8848c0e60e1ff068b2bfa9ce23544ece0914ea5ccea08cf8e5b1d`.
+ROOT audited all 453 members (67 wheel, 386 npm), RECORD, native bytes,
+licenses and modes before installation.
+
+Installed workflow01 original `d6de1f/session93736` ended `78751f`, exit0,
+in 342.016 seconds. All four actual public Python/Node × checkpoint/rows
+workflows passed. Independent ROOT audit02 original `f2ca3d/session35239`
+ended `b17f8a`, exit0; `root-graceful-four-workflows-audit-02.json` SHA256
+`d862a6d073b7a8e33516a27ef2068dd690fffbb595a59f9e29cb572a4289abb3`
+binds 3,263 inputs and independently reads 200 full SQLite/table/cell/recipe
+states: 184 snapshots and 16 original stores. It verifies 12 actual public
+graceful closes with original exit0 and joined I/O, 24 packaged CLI verifies,
+eight backup/restore operations, and 11 retired-authority refusals at each of
+two boundaries per arm. No journal sealing, deletion or database mutation was
+used for closed-state admission. The exact tested draft04 Python actor, Node
+actor and SDK-free control are promoted to the default tools; the obsolete seal
+implementation and its seal-specific tests are removed, with private control
+publication/profile tests retained. Earlier sealed workflows remain historical.
+
+Audit01 failed only because its reader rejected the Node monitor metadata extra
+pid field. Its original result/log/preregistration remain FAILED and preserved;
+fresh audit02 corrected only the terminal code/signal field reader. Draft
+sourcechecks01 Ruff failure remains preserved; successor checks02 passed before
+installation. Compatibility original `7ac6fc/session98501` ended `ea07d8`,
+exit0: all four exact historical installed suites passed their expected 75 Python
+and 44 Node cases, using the candidate SDK with candidate native and separately
+the explicit signed 0.14 native. ROOT final compatibility audit `graceful-installed-compatibility-01/root-terminal-audit.json`
+SHA256 `750447e89331a0379224457ef6491b376712fb839abe518cbb27d007242fa579`
+verifies 5,051 bindings plus 447 installed SDK files, logs, module origins and
+the exact baseline archive: 238 executions total (75 Python + 44 Node per native).
+This uses the current SDK with two native workers; it does not qualify the old
+signed SDK, performance or a freshly verified signature. The separate context
+supplement original `b43242/session92366` ended `c563f4`, exit0. Its ROOT audit
+SHA256 `6c2b25d19e133f1f1667e518df82d6f8025b1dfc1588b0d990f6f1a935fac293`
+checks 5,071 bindings plus 447 installed SDK files and raw results: 37 Python
+and 16 Node cases, zero skips, with strict Python thread/unraisable warnings.
+
+These are native Darwin local development correctness results, not final 0.15
+artifacts or platform/performance/endurance qualification. Linux development
+worker ELF imports require GLIBC up to 2.34; it must not be labeled
+manylinux_2_28. Its future installed guest journeys require an honest portable
+SDK wheel plus explicit trusted worker path, or a separately reviewed development
+linux_x86_64 tag. Final GNU release artifacts still require a genuinely
+2.28-compatible build and older-ABI execution. Consult the ROOT-owned local VM
+guide for exact Linux build provenance and emulation limits. Full authentication,
+all ten packages, numerical, platform, endurance and final-artifact gates remain
+open; the unfamiliar-developer trial remains the sole waived gate.
+
+The promoted control test retains the exact three original publication/profile
+test bodies, verified by AST comparison. `graceful-promoted-control-checks-01`
+ran those three tests against frozen copies of the promoted controls and helpers:
+original `1f08f8` returned 0 with complete private-process cleanup; 43 source
+pairs remained stable. Result SHA256
+`d57971c92bcf420b06ebf94f7eff21bb1060d8ea82e960f820c0a0cfaa0e1148`.
+This source-only check launched no native worker. Obsolete journal-seal tests
+remain in historical Git/evidence and are intentionally absent from the current
+workflow.

@@ -6,9 +6,6 @@ caller owns every child and supplies an original observed completion gate.
 from __future__ import annotations
 
 from pathlib import Path
-import hashlib
-import os
-import stat
 import sys
 import time
 from typing import Any, cast
@@ -91,111 +88,11 @@ def config(path: Path, digest: str) -> dict[str, Any]:
 
 def path_for(value: dict[str, Any], name: str) -> Path:
     root = Path(value["output"])
-    paths = {"source": root / "source", "output": root / "compacted", "backup": root / "backup",
+    paths = {"source": root / "source", "output": root / "compacted", "backup": root / "backup", "restored-final": root / "restored",
              "restored": root / "restored"}
     if name not in paths:
         raise ValueError("FixedDevelopmentStoreRoleRequired")
     return paths[name]
-
-
-def seal(value: dict[str, Any], arguments: dict[str, Any]) -> dict[str, Any]:
-    """Owned development fixture preparation after an acknowledged owner exit.
-
-    This is not SQLite recovery or a public graceful-close implementation. Only
-    a zero-byte DELETE journal can be removed; every other sidecar refuses.
-    """
-    strict_record(arguments, {"role", "pid", "birth_id", "returncode", "terminal_serial"},
-                  "ClosedDevelopmentSealRequired")
-    stages = {"native-initial": ("source", 14, 20), "native-maintenance": ("output", 38, 45),
-              "native-final": ("restored", 38, 46)}
-    role = arguments["role"]
-    if role not in stages or any(type(arguments[key]) is not int for key in ("pid", "returncode", "terminal_serial")):
-        raise ValueError("OriginalDevelopmentTerminalRequired")
-    if arguments["pid"] <= 0 or not 0 <= arguments["terminal_serial"] < 10000 or arguments["returncode"] not in (0, -9):
-        raise ValueError("OriginalDevelopmentTerminalRequired")
-    if type(arguments["birth_id"]) is not str or not arguments["birth_id"]:
-        raise ValueError("OriginalDevelopmentTerminalRequired")
-    until = time.monotonic() + 30
-    root = Path(value["output"])
-    serial = arguments["terminal_serial"]
-    request_path, response_path = (root / "resources" / f"{name}-{serial:04d}.json" for name in ("request", "response"))
-    terminal_identity, terminal_body = read_bound(request_path, 16384, until, body=True)
-    response_identity, response_body = read_bound(response_path, 16384, until, body=True)
-    expected_terminal = {"operation": "terminal", **{key: arguments[key] for key in ("role", "pid", "birth_id", "returncode")}}
-    if encoded(decode(terminal_body, maximum=16384)) != encoded(expected_terminal) or decode(response_body, maximum=16384) != {"status": "ok"}:
-        raise ValueError("OriginalTerminalAcknowledgementRequired")
-    store, applied, sequence = stages[role]
-    database = path_for(value, store) / "broker.sqlite3"
-    maximum = value["storage_bounds"]["max_database_bytes"]
-    before, _ = read_bound(database, maximum, until)
-    journal = Path(str(database) + "-journal")
-    for suffix in ("-wal", "-shm"):
-        if os.path.lexists(str(database) + suffix):
-            raise ValueError("ClosedSealUnsupportedSidecar")
-    retained = root / "sealing" / role
-    retained.parent.mkdir(mode=0o700, exist_ok=True)
-    retained.mkdir(mode=0o700)
-    descriptor = None
-    journal_identity = None
-    fields = ("st_dev", "st_ino", "st_mode", "st_size", "st_mtime_ns", "st_ctime_ns", "st_uid", "st_nlink")
-    try:
-        if os.path.lexists(journal):
-            visible = journal.lstat()
-            if (journal.resolve(strict=True) != journal or not stat.S_ISREG(visible.st_mode)
-                    or visible.st_size != 0 or visible.st_nlink != 1 or stat.S_IMODE(visible.st_mode) != 0o600
-                    or visible.st_uid != os.getuid() or (visible.st_dev, visible.st_ino) == (int(before["device"]), int(before["inode"]))):
-                raise ValueError("OwnedEmptyRollbackJournalRequired")
-            descriptor = os.open(journal, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            opened = os.fstat(descriptor)
-            if any(getattr(opened, key) != getattr(visible, key) for key in fields) or os.read(descriptor, 1) != b"":
-                raise ValueError("EmptyJournalIdentityChanged")
-            journal_identity = {key: str(getattr(opened, key)) for key in fields}
-            private_bytes(retained / "empty-journal.raw", b"", 1)
-        private_bytes(retained / "before.json", encoded({"terminal": expected_terminal,
-            "terminal_request": terminal_identity, "terminal_response": response_identity,
-            "database": before, "journal_path": str(journal), "journal_identity": journal_identity,
-            "journal_sha256": hashlib.sha256(b"").hexdigest() if descriptor is not None else None,
-            "status": "admitted-not-sealed"}), 16384)
-        copied = snapshot({"database": str(database), "output": str(retained / "closed-copy"),
-            "label": "seal-" + role, "expected": expected_state(value["recipe"], value["domain"], applied),
-            "private_copy_profile": "compact-copy-maintenance-resume.v4",
-            "quiescence": {"primary_status": "ok", "reads_drained": True, "proofs_drained": True, "next_mutation_blocked": True}})
-        if copied["status"] != "verified-development-evidence" or copied["decoder"]["sequence"] != sequence:
-            raise ValueError("IndependentClosedSealStateMismatch")
-        current, _ = read_bound(database, maximum, until)
-        if current != before:
-            raise ValueError("SealDatabaseChanged")
-        for suffix in ("-wal", "-shm"):
-            if os.path.lexists(str(database) + suffix):
-                raise ValueError("ClosedSealUnsupportedSidecar")
-        if descriptor is not None:
-            if journal_identity is None:
-                raise ValueError("EmptyJournalIdentityRequired")
-            current_journal = journal.lstat()
-            current_fd = os.fstat(descriptor)
-            if any(str(getattr(current_journal, key)) != journal_identity[key]
-                   or str(getattr(current_fd, key)) != journal_identity[key] for key in fields):
-                raise ValueError("EmptyJournalIdentityChanged")
-            if time.monotonic() > until:
-                raise ValueError("SealDeadline")
-            journal.unlink()
-        no_sidecars(database)
-        after, _ = read_bound(database, maximum, until)
-        if after != before:
-            raise ValueError("SealDatabaseChanged")
-        no_sidecars(database)
-        result = {"schema": "cigar.development-closed-store-seal.v1", "status": "verified-owned-closed-fixture",
-            "role": role, "store": store, "terminal": expected_terminal,
-            "terminal_request": terminal_identity, "terminal_response": response_identity,
-            "database_before": before, "database_after": after, "journal_path": str(journal),
-            "journal_identity": journal_identity, "journal_sha256": hashlib.sha256(b"").hexdigest() if descriptor is not None else None,
-            "journal_removed": descriptor is not None, "database_modified": False, "copy": copied,
-            "finished_ns": str(time.monotonic_ns()), "production_close_qualified": False}
-        private_bytes(retained / "result.json", encoded(result), 4 * 1024**2)
-        return result
-    finally:
-        if descriptor is not None:
-            os.close(descriptor)
 
 
 def prepare(value: dict[str, Any]) -> dict[str, Any]:
@@ -279,8 +176,6 @@ def control(request: dict[str, Any]) -> dict[str, Any]:
     strict_record(request, {"config", "config_sha256", "operation", "arguments"}, "ClosedDevelopmentControlRequired")
     value = config(Path(request["config"]), request["config_sha256"])
     operation, arguments = request["operation"], request["arguments"]
-    if operation == "seal":
-        return seal(value, arguments)
     if operation == "mutation":
         strict_record(arguments, {"index"}, "ClosedDevelopmentMutationRequired")
         return cast(dict[str, Any], mutation(value["recipe"], value["domain"], arguments["index"]))
@@ -317,7 +212,7 @@ def control(request: dict[str, Any]) -> dict[str, Any]:
         if type(label) is not str or not label.replace("-", "").isalnum() or len(label) > 64:
             raise ValueError("DevelopmentSnapshotLabelRequired")
         database = path_for(value, arguments["store"]) / "broker.sqlite3"
-        closed = label in {"source-closed", "compacted-closed", "final-closed", "restored-before-activation"}
+        closed = label in {"source-closed", "compacted-closed", "final-closed", "restored-before-activation", "restored-final-closed"}
         if closed:
             no_sidecars(database)
         result = snapshot({"database": str(database), "output": str(Path(value["output"]) / "snapshots" / label),
