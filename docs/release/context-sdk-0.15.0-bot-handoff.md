@@ -6,14 +6,17 @@ The previous October 6 stop was honored: its executor completed, all original ru
 
 ## Continue from the resumed checkpoint
 
-Current October 7 continuation: no ROOT test or bootstrap runner is active at
-this checkpoint. The maintainer answered "Resume the existing goal"; get_goal
+Current October 7 continuation: Linux installed04 original execution
+`3953f3/session15410` ended `10a327`, exit1; never reconstruct that handle. No
+ROOT execution is active at this checkpoint. The maintainer answered
+"Resume the existing goal"; get_goal
 still reports the saved app goal paused. Authorized development continues, but
 no automatic goal-resume or completion is claimed from that tool observation.
 Windows bootstrap original `46a377/session4962` ended `19e312`, exit1, with
 collector cleanup complete. Its private logs remain preserved and unread.
-Public status observation `4e4120` reports owned win01 still Running; installation
-and SSH readiness are unqualified. Never reconstruct the finished handle. The
+Later public status observation `877542` confirms owned win01 Stopped after the
+bounded stop attempt timed out. Both original VM processes are absent; installation
+and SSH readiness remain unqualified. Never reconstruct the finished handle. The
 owned Mac guest is stopped, with its complete audited raw evidence preserved.
 Linux is running, but its installed windows01/02/03 remain FAILED. No cases are
 pooled into an installed Linux pass.
@@ -91,9 +94,48 @@ archive membership for full runtime-root membership:203 implicit directories
 and four known archive/helper/inventory files were omitted. Current directory
 modes are newly observed, not historical facts. The corrected prospective full
 runtime inventory has10,555 members; no historical body/type/mode/link mismatch
-was observed. Sol is preparing exclusive window04 from this audit. Original
-diagnostic01 and diagnostic02 actor executions remain UNEXECUTED. Require ROOT
+was observed. Window04 remains UNEXECUTED. Window05 was separately staged and
+executed as recorded below; diagnostic01 remains UNEXECUTED. Require ROOT
 prereview and full fresh pre/post admission; do not rerun or relabel window03.
+
+Window05 original `926449/session26138` ended `462f99`, collector exit0. All
+five collection steps completed, but the actual diagnostic FAILED: parent4097
+exited1 after31.6377s; monitor4098 was killed/reaped before phase logging or
+readiness. No phase, ready or sample journal was produced. This instrumented
+run used frozen Linux03 sources and unchanged5s readiness; its overhead is
+disclosed and it does not establish the cause of the different original03
+failure. No SDK/native execution occurred. Complete receiver `bc7063`, exit0,
+verified all22 members/8,037,790 expanded bytes and full pre/post inventories;
+`linux-monitor-context-window-05/root-complete-receiver-audit-01.json` SHA256
+`35c4d776a4042da91332fd65687286e60e93a31387afd06da1680062b12fd03a`.
+
+Fresh Linux installed04 staging original `f8d525/session94059` ended `53ad52`,
+exit0, all five commands with retained logs and cleanup. Independent full guest
+audit `972c19/session71355` ended `734e6a`, exit0: exact53 file bodies/types/modes,
+six directories and full10,555 runtime/8,285 bindings, excluding only the known
+stage-result.json. Audit SHA256
+`1ad873082dc14a018fbc0c1c5693ff25b72566623155139771d849613acdf17d`
+in `linux-installed-root-collectors-02/root-stage-audit-01.json`.
+Installed execution `3953f3/session15410` ended `10a327`, exit1. The actual parent
+4152 took554.6898s, full initial/final admission remained equal, and its error
+is OriginalWorkflowActorFailed. Bounded controller reader
+`84efef/session11656` ended `930788`, exit0: first Python checkpoint actor4214
+hit the unchanged300s ActorDeadlineExceeded; guardian4210 was separately killed/
+reaped (-9), reserved private-group cleanup and streams completed. Actor return
+code is null, not an observed -9. All four offline installation/dependency commands
+passed. SDK/native effects and state are not inferred; complete raw review is
+pending. This failure differs from original03 monitor readiness failure.
+Its Python adapter
+passed original Ruff/strict typing `510f2b/session23443` -> `29d25f`, exit0.
+ROOT `581138`, exit0, verified1,703 bindings/43 source pairs and the exact two
+public worker-path adaptations; audit SHA256
+`782932709abc8c64c19433fd3ac0da04983a3137541dc12ea4ede18aa525341c`.
+This is adapter source qualification, not installed readiness. Retain failed
+preparation04 and successful successor05 separately. ROOT reviewed all53 payload
+members, full runtime admission and actual workflow bindings before staging;
+historical static-plan and artifact origins stay historical. Do not start
+Windows or change cohort CPU allocation until the original workflow and its
+independent raw audit finish.
 
 Windows public version probe original `93abde/session95052` ended `f41396`,
 exit1 at its60s deadline, original collector returncode-9 and complete cleanup;
@@ -105,8 +147,31 @@ review explains the absent graphics device, without establishing bootstrap
 failure causality. A prospective graphics-only recovery preserves the disk and
 original config. The existing empty completion marker only controls installer
 media selection; it proves neither installation nor SSH. Missing/changed marker
-must refuse restart to avoid unattended installer replay. Stop/edit/start remain
-separate, unexecuted, ROOT-reviewed actions; private logs and secrets stay unread.
+must refuse restart to avoid unattended installer replay. Windows02 stop guard
+refused before stop; Windows03 precheck refused active disk growth. Both are
+retained. Windows04 permits bounded active file growth while retaining exact
+disk identity/48GiB virtual configuration. Original stop `5b0579/session78304`
+ended `5f4d8b`, exit1:120s timeout, original collector29863 killed/reaped,
+cleanup complete. Its588-byte private log remains UNREAD. Fresh read-only
+observer `877542`, exit0, confirms Stopped, original23218/23257 absent, exact
+marker/config and same disk device/inode. See
+`windows-owned-stop-plan-04/root-poststop-observation-01.json`. Do not relabel
+the timed-out command as success. Graphics edit02 `f4e7f8` ended exit1 before any
+edit: public Stopped status omits PID keys and the collector raised KeyError.
+Its sole public status child exited0/reaped; edit_spawned:false. Preserve this
+guard failure. Successor03 `0e1c4c`, exit1, normalized absent Stopped PID fields,
+then public Lima edit60618 failed validation because its restricted PATH lacked
+QEMU. The original748-byte config remained exact; preserve lima.REJECTED.yaml
+without reading or replacing it. Successor04 corrected the public tool path
+and pinned the resolved QEMU executable. Original edit `c0ecab`, exit0, succeeded;
+independent observer `c28997`, exit0, and host audit `b20bff`, exit0, verify exact
+751-byte config SHA256
+`6e9e8a6556d4c50483718304dd54ee9fbdff4aad7d0d0b48b7daf455f34e901d`,
+only video.display none -> default, unchanged disk/marker metadata and Stopped
+state. `windows-graphics-edit-plan-04/root-edit-audit-01.json` SHA256
+`c1d86d432422cba77980f1e5fa437c5d1c6c1fcf1c1c8797d4fb6f66f0230656`.
+Start02 is prepared but UNEXECUTED pending Linux full raw and cleanup review.
+No force, reset, delete or blind retry. Private logs and secrets stay unread.
 Functional provider02 passed27 Python and24 Node cases with a ROOT audit, but
 is still outside the branch, evidence-only and not integrated into acceptance.
 All numerical, platform, endurance, authentication and final-distribution gates

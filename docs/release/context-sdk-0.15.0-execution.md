@@ -1811,3 +1811,91 @@ answered "Resume the existing goal", but get_goal still reports paused; no app
 setting change or automatic continuation is claimed. Development remains
 authorized. All10 packages and mandatory numerical/platform/endurance/final
 artifact gates remain open; only the unfamiliar-developer trial is waived.
+
+### October 7: completed diagnostic failure; fresh adapter checks; Windows stopped
+
+The preceding runtime inventory diagnosis is retained unchanged. Window04 stayed
+UNEXECUTED; exclusive window05 corrected complete-root admission and bounded
+directory enumeration. Original stage `5d2824/session87626` ended `4e9cbb`,
+exit0. ROOT prereview bound all8 payload members/32 execution inputs and the
+complete10,555 runtime members. Original execution `926449/session26138` ended
+`462f99`, collector exit0: all five collection steps completed. The diagnostic
+itself FAILED: parent4097 exit1 after31.6377s, monitor4098 killed/reaped with
+initialization witness and complete cleanup. No phase observations, ready file
+or samples journal were produced; SDK/native did not execute. This import-time
+instrumented run retains the original5s readiness limit and discloses added
+overhead. It is not evidence of the cause of original installed03, whose actor
+journal existed. ROOT execution audit `0a0da8`, exit0, verifies all original
+logs/cleanup and unchanged complete pre/post inventories. Transfer `43954d`,
+exit0, retained the exact archive; full receiver `bc7063`, exit0, independently
+verified22 members/8,037,790 expanded bytes, all staged bodies and raw inventories.
+Receiver SHA256 `35c4d776a4042da91332fd65687286e60e93a31387afd06da1680062b12fd03a`
+in `linux-monitor-context-window-05/root-complete-receiver-audit-01.json`.
+
+Linux installed04 is frozen, not staged or executed. Its unchanged public
+constructor assertions gain exactly two Linux worker-path environment bindings.
+Fresh adapter checks original `510f2b/session23443` ended `29d25f`, exit0:
+Ruff and strict typing with real harness imports. ROOT audit `581138`, exit0,
+verified all1,703 bindings/43 source pairs and original commands/cleanup;
+SHA256 `782932709abc8c64c19433fd3ac0da04983a3137541dc12ea4ede18aa525341c`
+in `linux-installed-adapter-source-checks-01/root-terminal-audit-01.json`.
+The failed preparation04 and successful successor05 remain distinct. Its
+development worker still requires GLIBC2.34 on emulated Linux; historical SDK
+artifacts retain0.14 metadata and cannot qualify final0.15 distributions. Full
+fresh ROOT admission and actual installed execution remain pending.
+
+Windows02 stop guard refused changed disk mtime before stop. Windows03 precheck
+refused active growable-image size changes before stop. Their original receipts
+are retained. Prospective Windows04 permits file size/mtime changes within64GiB
+while requiring the same path/device/inode/mode/UID, unchanged48GiB virtual
+configuration, exact marker/config/process births and200GiB reserve. This makes
+no claim that an active disk body is unchanged. ROOT reviewed the correction and
+all12 frozen inputs; original precheck `87c5c3`, exit0, verified owned states and
+all helper cleanup. Original stop `5b0579/session78304` ended `5f4d8b`, exit1,
+after120s: collector29863 killed/reaped (-9), complete cleanup. The588-byte private
+output remains UNREAD. Do not retry, force, reset or relabel this attempt.
+
+Subsequent independent read-only observation `877542`, exit0, confirms win01
+Stopped and original host-agent23218/QEMU23257 absent. Marker device/inode/mode/
+mtime and config hash remain exact; disk identity remains unchanged. Metadata is
+retained in `windows-owned-stop-plan-04/root-poststop-observation-01.json`.
+Graphics-only edit and a new bounded start remain separate UNEXECUTED actions.
+No Windows installation/SSH/native, Linux installed readiness, endurance,
+performance or release gate passed. All ten packages remain incomplete.
+
+Linux04 stage original `f8d525/session94059` ended `53ad52`, exit0; all five
+original command logs/hash/terminal cleanup checked by `c070af`, exit0.
+Independent guest audit `972c19/session71355` ended `734e6a`, exit0: all53 actual
+file bodies/types/modes, exact six directory membership and full10,555 runtime/
+8,285 declared inputs verified. Only known stage-result.json was excluded from
+payload file membership. Audit SHA256
+`1ad873082dc14a018fbc0c1c5693ff25b72566623155139771d849613acdf17d`
+in `linux-installed-root-collectors-02/root-stage-audit-01.json`.
+Fresh owned states/capacity `0db453`, exit0, bound this audit. Installed execution
+original `3953f3/session15410` ended `10a327`, exit1. Parent4152 failed
+OriginalWorkflowActorFailed after554.6898s, with complete initial/final admission
+and all source bindings stable. Host original collector54424 exited1/reaped with
+complete cleanup and exact1,739-byte public terminal log. Bounded controller
+reader `84efef/session11656` ended `930788`, exit0: first Python checkpoint
+actor4214 reached the unchanged300s ActorDeadlineExceeded. Guardian4210 was
+separately killed/reaped (-9), reserved private-group cleanup/streams completed.
+Actor returncode remains null; do not assign it the guardian's exit code or infer
+SDK/native mutation outcomes. Four offline installation/dependency checks passed.
+This is a different failure from prior monitor readiness. Complete raw review,
+actual descendant absence and any state interpretation remain pending; keep
+Windows stopped until those original records are audited.
+
+Windows graphics edit02 `f4e7f8`, exit1, refused before edit because public Stopped
+Lima status omitted PID keys. Only its public status child ran/exited0/reaped.
+Successor03 `0e1c4c`, exit1, normalized those absent fields but its original edit
+child60618 failed public validation: restricted PATH lacked QEMU. Config stayed
+exact748 bytes/bf7be2; preserve the rejected buffer untouched. Successor04 only
+added the public Homebrew path and pinned resolved QEMU11.0.3 executable before
+effects. ROOT `e93394`, exit0, reviewed all19 inputs and exact source differences.
+Fresh state permission `f2aea7`, exit0, preceded original edit `c0ecab`, exit0.
+Independent observer `c28997`, exit0, and host audit `b20bff`, exit0, verify exact
+751-byte successor body/hash6e9e8a, solely video.display none -> default,
+unchanged disk/marker metadata, old processes absent and Stopped state.
+Audit SHA256 `c1d86d432422cba77980f1e5fa437c5d1c6c1fcf1c1c8797d4fb6f66f0230656`
+in `windows-graphics-edit-plan-04/root-edit-audit-01.json`. Start02 remains
+UNEXECUTED; original stop timeout and both edit failures remain failed.

@@ -10,7 +10,7 @@ bootstrap environments. Their creation does not pass a release gate.
 | --- | --- | --- | --- |
 | macOS ARM64 | Four installed development workflows audited; now stopped with raw evidence preserved | `.../lima-02` | `cigar015-macos01` |
 | Linux x86-64 | Boot completed; SSH reports Linux 6.8.0-142-generic, x86_64 | `.../lin` | `lin01` |
-| Windows x86-64 | Guest Running; original bootstrap FAILED, installation unqualified | `.../win` | `win01` |
+| Windows x86-64 | Stopped; display-only edit independently verified, installation/SSH unqualified | `.../win` | `win01` |
 
 The table abbreviates only the common workspace prefix. Every executable command
 must use its full path. macOS uses Apple's Virtualization framework; Linux uses
@@ -20,6 +20,14 @@ is four virtual CPUs, 8 GiB RAM and a 48 GiB system disk per guest, with at most
 two new guests running together. Host mounts, SSH agent forwarding, imported
 host SSH keys, containerd and guest agents are disabled. Bootstrap networking
 is available; test egress and final isolation need separate admission.
+
+Windows display recovery changed only `video.display` from `none` to `default`
+through the public Lima edit command. Exact config readback, stopped status and
+unchanged disk/installation-marker metadata are independently verified in
+`windows-graphics-edit-plan-04/root-edit-audit-01.json`. The preceding stop
+timeout and edit failures remain retained. A new bounded start is prepared but
+not executed while Linux installed04 and its raw review are active. Neither the
+marker nor graphics configuration proves Windows installation or SSH readiness.
 
 ## Inspect the newly owned guests
 
