@@ -171,6 +171,17 @@ tuning and workflow execution. These public teaching fixtures cannot supply the
 held-out comparison. Live-model evaluation and external actions need their own
 authorization, frozen contracts and evidence.
 
+For a deterministic evidence-extraction study, the
+[structured-task bridge](../../benchmarks/structured_task_producer.py) can assemble
+those outputs from original retrieval histories. Follow the
+[producer protocol](../proposals/context-sdk-0.15.0-retrieval-protocol.md#producing-structured-tasks-from-original-retrieval)
+to freeze label-free JSON-pointer recipes before the run, keep target answers
+separate, replay original compile/counter/process records, and bind generated
+attempt/output files into the evaluator manifest. Missing evidence abstains;
+invalid histories stop publication. This is a Python assembler over separately
+identified Python/Node retrieval results, not paired model workflows or proof of
+held-out task benefit. The source fixtures remain synthetic.
+
 ## Resource limits, cleanup and recovery
 
 Each broker limits the graph to 32 documents, 4 KiB per document, 64 KiB text,

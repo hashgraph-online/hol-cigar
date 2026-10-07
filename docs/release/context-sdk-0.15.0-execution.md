@@ -889,3 +889,63 @@ goal's status accurate across turns and compactions.
   remain required as applicable. All ten packages and mandatory numerical,
   pressure, platform, full 72h/24h endurance and final-artifact gates remain open.
   Private workspace receipts still need the final distributable evidence bundle.
+
+- WP09 structured-task producer checkpoint: added the label-blind
+  [offline bridge](../../benchmarks/structured_task_producer.py), ten source
+  regression methods and
+  [recipe/setup instructions](../proposals/context-sdk-0.15.0-retrieval-protocol.md#producing-structured-tasks-from-original-retrieval).
+  The retrieval producer previously exported selected evidence and proofs but
+  supplied no task attempt/output records for the independent task evaluator.
+  This bridge closes that deterministic extraction path while keeping target
+  answers and scorer plans separate from production.
+
+  Prospective recipes bind authorized document IDs and bounded JSON pointers
+  before any original retrieval run/export exists. The bridge retains its source
+  closure and replays the complete registration/cell/envelope/attempt, registered
+  actor command, guardian birth/terminal, ownership and stdout/stderr bindings.
+  Registered compile requests and flat trial order, original journal/raw results,
+  citations/full text/dependency closure/rendering/snapshot commitment and external
+  token-counter command/request/terminal/response must agree. Both original streams
+  enter the final stability ledger. Exported success summaries cannot substitute
+  for these joins. Extraction receipts preserve field provenance and original
+  retrieval/counter links; evaluator-compatible states carry empty claim/effect
+  lists and one primary attempt per cell.
+
+  Missing required evidence/value abstains; malformed selected JSON remains a task
+  error with valid original links retained. A clean native required/budget refusal
+  joins its nonzero terminal and `ActorExitNonzero` ownership classification.
+  Transport uncertainty stays unknown; cleanup failure cannot become success or
+  refusal. Inconsistent histories stop final publication with retained integrity
+  failure records. File identities, incremental state limits and source origins
+  are rechecked. Assembly is Python for both original retrieval runtimes; its
+  timestamps cannot establish paired workflow implementations or model latency.
+
+  Three failed source windows are retained. Source01 reaches the existing
+  protected-input guard because of a fixture directory layout mistake; source02
+  reaches an incorrect helper import; source03 passes all ten methods and Ruff
+  but reports seven typing diagnostics. The corresponding repairs preserve the
+  production guard, derive verified citation IDs independently, correct native
+  refusal handling, add failure-status coverage and resolve the typing diagnostics.
+  Source04 additionally admits both original streams into final stability checks
+  and asserts counter-stderr ledger membership.
+
+  [Source04 plan](../../../releases/cigar-0.15.0-development/structured-task-source-checks-04/plan.json)
+  SHA-256 `1a740160a7114c5b08737fcdbf551104016acded6b4c71283bf242770ac60355`
+  binds 1,202 stable inputs and ten source/frozen pairs. Original session `22760`
+  (`0ee6b0` → `9fec16`, exit 0) passes all ten actual methods with zero skips,
+  scoped two-file Ruff and strict production-module typing. Timeout, overflow,
+  reader and cleanup checks pass.
+  [Result](../../../releases/cigar-0.15.0-development/structured-task-source-checks-04/result.json)
+  SHA-256 `ca77e78c4e6f181a3733d71cd0327096197d071f649e20c1a38c898e0c1f684e`;
+  [root audit](../../../releases/cigar-0.15.0-development/structured-task-source-checks-04/root-terminal-audit.json)
+  SHA-256 `6e775fe5db52220d7b97ef319bfe4985cc95c0441ca6989d071ca35b54e72d67`.
+
+  These tests use 72-cell matrices with fake graphs, character counters and
+  synthetic original process histories. No actual SDK, native worker, token-counter
+  process, model, cloud action, held-out target inventory or performance study
+  runs. Consistent synthetic records do not prove OS execution or tokenizer parity.
+  Independent recipe/target/split/dedup/power review, actual installed-consumer
+  task execution, user benefit and unfamiliar-developer trials remain required.
+  All ten work packages and full numerical, pressure, platform, 72h/24h endurance
+  and exact-final-artifact gates remain mandatory; the goal stays active and
+  incomplete. Private receipts require a final distributable evidence bundle.

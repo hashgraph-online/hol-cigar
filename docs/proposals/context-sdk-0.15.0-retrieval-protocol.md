@@ -524,3 +524,107 @@ at most the declared file length plus one byte, with a 512-MiB individual artifa
 bound, 50,000 unique-input bound and 2-GiB total-input bound. The reader rechecks
 original file identity and hashes; symlinks, special files, changed bytes and
 protected credential paths are refused. Final reports are limited to 64 MiB.
+
+## Producing structured tasks from original retrieval
+
+The [structured-task bridge](../../benchmarks/structured_task_producer.py) supplies
+a deterministic, model-free producer for the separate task evaluator. It extracts
+registered JSON values from selected, authorized, independently replayed evidence.
+It does not read target inventories, expected answers, claim annotations or scorer
+plans. Its output is an actual assembled state, rather than a supplied success
+metric. This profile evaluates evidence extraction; general reasoning and model
+answer quality require their own producers and studies.
+
+Before any retrieval run or export exists, prepare a label-free recipe inventory:
+
+```json
+{
+  "schema": "cigar.structured-task-recipes.v1",
+  "tasks": [
+    {
+      "id": "registered-task-id",
+      "fields": [
+        {"name": "owner", "document_id": "authorized-record-id", "pointer": "/owner"}
+      ]
+    }
+  ]
+}
+```
+
+Include exactly one recipe for every registered task. Each field has exactly
+`name`, `document_id` and `pointer`; names are unique and document IDs must belong
+to that task's authorized view. Every field is required. Recipes must be authored
+without access to held-out target labels, then independently reviewed; merely
+hashing a recipe does not establish its independence or prospective timing.
+
+Pointers use the string form of [JSON Pointer (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901.html).
+An empty string selects the document root. Tokens decode `~1` to `/` and `~0` to
+`~`, with no Unicode normalization. Array indexes are unsigned ASCII decimal
+without leading zeros; `-` and URI-fragment pointers are outside this profile.
+Invalid syntax is rejected during preparation. Missing members or indexes produce
+abstention. Duplicate keys, nonfinite numbers and invalid JSON produce task errors.
+
+Freeze the retrieval registration first, then the bridge plan, before executing
+the original retrieval matrix. All paths below are canonical absolute paths;
+the four output directories must be fresh, distinct, nonnested and contained in
+the evidence root. Their parent directories must already exist.
+
+```sh
+python3 -I -B benchmarks/structured_task_producer.py freeze \
+  --registration /absolute/study/registration/registration.json \
+  --recipes /absolute/study/recipes.json \
+  --tool-access /absolute/study/tool-access.json \
+  --authorized-context /absolute/study/authorized-context.json \
+  --evidence-root /absolute/study \
+  --plan-directory /absolute/study/task-plan \
+  --run-directory /absolute/study/retrieval-run \
+  --export-directory /absolute/study/retrieval-export \
+  --output-directory /absolute/study/task-output
+```
+
+Preregister the evaluator's independent target/control/artifact plan before the
+run as well. Its primary paths can name the bridge's predictable
+`task-output/attempt-000000.json` and `task-output/output-000000.json` files in
+retrieval registration order. Use those relative paths within the evaluator's
+evidence root. Target files and the evaluator plan must remain inaccessible to
+the producer. The bridge is a fixed Python assembler for both original retrieval
+runtimes: `cell.runtime` identifies retrieval, not a second Node assembler.
+
+After the separately authorized original retrieval run and external-counter
+export finish, assemble without invoking an SDK, worker, tokenizer or model:
+
+```sh
+python3 -I -B benchmarks/structured_task_producer.py run \
+  --plan /absolute/study/task-plan/plan.json
+```
+
+The bridge joins the frozen registration and source closure with the original
+cell, envelope, attempt, actor command, guardian birth/terminal, process ownership,
+stream identities and compile journal. It replays registered requests and flat
+trial order, verifies authorization/dependency closure, full text, citations,
+canonical rendering and snapshot commitment, then joins the registered counter
+request, command, ownership, terminal and raw token response. Exported success
+flags or selected-ID summaries alone are insufficient. These joins establish
+record consistency; synthetic histories are not evidence of actual OS execution.
+
+Successful extraction emits `cigar.structured-task-output.v1` and
+`cigar.task-attempt.v1`, with empty claim/effect lists. Missing selected evidence
+or required values abstains with null state. Malformed selected JSON yields an
+error while preserving retrieval/counter links. Clean native required/budget
+refusals remain refusals; transport uncertainty remains unknown and cleanup
+failure prevents success. There is one primary attempt per registered cell and
+no retry. A recipe cannot execute document code or external effects.
+
+Each receipt preserves field pointers, citations, text/value digests and original
+replay links. The final result retains admitted input bindings and identities.
+Changed or inconsistent histories halt publication with an integrity-failure
+record and any preceding outputs retained; they are not converted into ordinary
+scoreable task errors. Treat a missing final result as an invalid bridge run.
+
+Bounds include 64 fields per recipe, 1,024-byte/32-segment pointers, 1-MiB selected
+JSON documents, a 2-MiB assembled state checked incrementally, 16-MiB raw actor
+JSON, 256-MiB journals with 8-MiB rows, and the evaluator reader's aggregate input
+limits. Original files and source identities are rechecked before final
+publication. Assembly timestamps describe offline replay work, not workflow or
+model latency. Release/task-benefit qualification stays false until independent
+study, executed-artifact origin, tokenizer, platform and release gates pass.
