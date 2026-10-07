@@ -1096,3 +1096,28 @@ authentication, full 72h/24h endurance, held-out evaluation, human usability and
 exact final 0.15.0 distributions remain mandatory. All ten packages are active;
 this checkpoint establishes no measured 2× ACK benefit, 80% BLOB reduction,
 acceptance or release readiness.
+
+The subsequent independent replay checkpoint fixes three source-level gaps.
+Conditional cell scores now bind the registered profile's analysis policy;
+metric-only scores still report no compaction coverage. The whole consumer
+passes that profile only after raw case adaptation. Historical default scoring
+and noncompaction resource output remain unchanged. Compaction replay requires
+the exact verified phase and closed-action profile/status/outcome, with plain
+activation booleans. Each controlled helper's original PID/birth is joined to its
+ending intent, monitor acknowledgement and recorded closing chronology before
+terminal; missing or altered evidence refuses replay.
+
+The retained baseline runs ten methods: four pass (including the positive loop
+over both codecs and runtimes), with 15 failed assertions and one unsupported
+profile-keyword TypeError, zero loader errors or skips. The candidate passes the
+same ten methods, two-file benchmark Ruff and strict reducer-only typing. Its
+SQLite comparisons and independent verifier calls are real closed-file checks;
+native frames and process histories are explicitly synthetic, with no compactor
+invocation or OS observation. The baseline failure remains unchanged. Candidate
+result `1aa4baf35c970e9bedcf52f271254aa4e5d11306dec7a52cf2c6f5e5ee672413`
+and root terminal audit
+`5b151a991403ead838a62ad5781e49dc46ffc03772fa41d2c2a5b7a4714f1547`
+bind all 7,514 stable inputs. These checks establish no authenticated origin,
+actual native compaction, evaluated matrix or numerical benefit. All native,
+256-case matrix, duration, supported-platform, held-out, human and exact-final
+artifact gates above remain mandatory and pending.

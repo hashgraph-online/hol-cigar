@@ -22,7 +22,7 @@ from durable_logical_write_evidence import Ledger, account_pair, copy_binding
 from store_state_evidence import MAX_FILE, file_identity
 from durable_update_evidence import observations, ratio_summary, within_bounds, validate_plan, schedule, first_variant
 
-from durable_acceptance_rules import PROFILE, RULES as RULES, RULES_SHA256, EXECUTION_SCHEMA, COMPACT_PROFILE, COMPACT_EXECUTION_SCHEMA, analysis_policy, validate_rules
+from durable_acceptance_rules import PROFILE, RULES as RULES, RULES_SHA256 as RULES_SHA256, EXECUTION_SCHEMA, COMPACT_PROFILE, COMPACT_EXECUTION_SCHEMA, analysis_policy, validate_rules
 
 
 def require(value: bool, code: str) -> None:
@@ -304,9 +304,11 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
     require(all(role in starts for role in ("native-initial", "native-maintenance", "native-final")), "AllNativeOwnerBirthsRequired")
     if compactor is not None:
         require(all(role in starts for role in ("compactor-preflight", "compactor-copy")), "BothActualCompactorBirthsRequired")
+        require(all(role in closing for role in starts if role.startswith("protocol-")),
+                "OriginalCompactionProtocolClosingJoin")
     require(type(result.get("records")) is int and result["records"] == len(journal_body.splitlines()), "ResourceRecordedCountMismatch")
     require(encoded(peaks) == encoded(result["sampled_peak_rss_bytes"]) and type(result["sampled_total_peak_rss_bytes"]) is int and peak == result["sampled_total_peak_rss_bytes"], "RawRssPeakMismatch")
-    return peak, {"sampled_total_peak_rss_bytes": peak, "role_peaks": peaks, "samples": binding(journal), "births": {role: value["birth_id"] for role, value in starts.items()}, **({"compactor_starts": {role: starts[role] for role in ("compactor-preflight", "compactor-copy")}, "compactor_closing": {role: closing[role] for role in ("compactor-preflight", "compactor-copy")}, "compactor_terminals": {role: terminals[role] for role in ("compactor-preflight", "compactor-copy")}, "protocol_starts": {role: value for role, value in starts.items() if role.startswith("protocol-")}, "protocol_terminals": {role: value for role, value in terminals.items() if role.startswith("protocol-")}} if compactor is not None else {})}
+    return peak, {"sampled_total_peak_rss_bytes": peak, "role_peaks": peaks, "samples": binding(journal), "births": {role: value["birth_id"] for role, value in starts.items()}, **({"compactor_starts": {role: starts[role] for role in ("compactor-preflight", "compactor-copy")}, "compactor_closing": {role: closing[role] for role in ("compactor-preflight", "compactor-copy")}, "compactor_terminals": {role: terminals[role] for role in ("compactor-preflight", "compactor-copy")}, "protocol_starts": {role: value for role, value in starts.items() if role.startswith("protocol-")}, "protocol_terminals": {role: value for role, value in terminals.items() if role.startswith("protocol-")}, "protocol_closing": {role: closing[role] for role in starts if role.startswith("protocol-")}} if compactor is not None else {})}
 
 
 def adapt_case(config_binding: dict[str, Any], actor_binding: dict[str, Any], ownership_binding: dict[str, Any], *, execution_binding: dict[str, Any]) -> dict[str, Any]:
@@ -410,6 +412,12 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
     root = directory / "compaction"
     saved = decode((root / "action.json").read_bytes(), maximum=1024 * 1024)
     require(encoded(action.get("compaction")) == encoded(saved), "OriginalCompactionActionFidelity")
+    require(saved.get("profile") == COMPACT_PROFILE and
+            saved.get("status") == "verified-closed-before-activation" and saved.get("activated") is False,
+            "ClosedCompactionActionRequired")
+    require(action.get("profile") == COMPACT_PROFILE and action.get("status") == "verified" and
+            action.get("outcome") == "ok" and action.get("activated") is True,
+            "VerifiedCompactionPhaseRequired")
     request = decode((root / "comparison/compact-request.json").read_bytes(), maximum=65536)
     spec = manifest["compactor"]
     limits = {"max_database_bytes": manifest["store_max_database_bytes"], "max_cells": spec["max_cells"],
@@ -503,6 +511,20 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
         role = gate["role"]
         start, terminal = resources["protocol_starts"][role], resources["protocol_terminals"][role]
         require(gate["pid"] == start["pid"] == terminal["pid"] and gate["identity"]["birth_id"] == start["birth_id"] == terminal["birth_id"] and terminal["returncode"] == 0, "OriginalCompactionProtocolHandleJoin")
+        ending_path = directory / "resources" / (role + ".ending.json")
+        acknowledgement_path = directory / "resources" / (role + ".ending-observed.json")
+        require(all(path.is_file() and not path.is_symlink() and path.stat().st_size <= 16 * 1024
+                    for path in (ending_path, acknowledgement_path)), "OriginalCompactionProtocolClosingJoin")
+        ending = decode(ending_path.read_bytes(), maximum=16 * 1024)
+        acknowledged = decode(acknowledgement_path.read_bytes(), maximum=16 * 1024)
+        expected_ending = {"pid": gate["pid"], "role": role, "birth_id": start["birth_id"],
+                           "completion_profile": COMPACT_PROFILE}
+        closing = resources.get("protocol_closing", {}).get(role)
+        require(type(gate.get("pid")) is int and gate.get("completion_profile") == COMPACT_PROFILE and
+                encoded(ending) == encoded(expected_ending) and
+                encoded(acknowledged) == encoded({**expected_ending, "closing_recorded": True}) and
+                type(closing) is int and stamp(start["monotonic_ns"]) <= closing <= stamp(terminal["monotonic_ns"]),
+                "OriginalCompactionProtocolClosingJoin")
         output = decode(Path(str(prefix) + ".stdout").read_bytes(), maximum=4 * 1024 * 1024)
         require(encoded(output) == encoded(expected_output), "OriginalCompactionProtocolOutputJoin")
         if operation == "activation-check":
@@ -511,8 +533,9 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
     return {"comparison": comparison, "original_window": finals, "native_attempts": [binding(root / name / "terminal.json") for name in ("preflight", "copy")], "physical_write_bytes": None, "origin_authenticated": False}
 
 
-def score_pairs(reference: list[dict[str, float]], candidate: list[dict[str, float]], *, seed: int, benefit_required: bool) -> dict[str, Any]:
+def score_pairs(reference: list[dict[str, float]], candidate: list[dict[str, float]], *, seed: int, benefit_required: bool, profile: str = PROFILE) -> dict[str, Any]:
     """Conditional whole-process score; raw adapter and trust are prerequisites."""
+    _, policy_hash = analysis_policy(profile)
     require(len(reference) == len(candidate) == 8 and type(seed) is int and 0 <= seed < 2**32,
             "EightPreregisteredPairsRequired")
     require(type(benefit_required) is bool and all(type(value) in (int, float) and math.isfinite(value) and value > 0 for item in reference + candidate for value in item.values()), "PositiveFiniteProcessMetricsRequired")
@@ -522,7 +545,7 @@ def score_pairs(reference: list[dict[str, float]], candidate: list[dict[str, flo
     benefit = not benefit_required or (all(within_bounds(scores[name], .5) for name in ("ack_median_ms", "steady_ack_median_ms")) and within_bounds(scores["application_bytes_per_update"], .2))
     tails = all(within_bounds(scores[phase + "_read_p99_ms"], 1.2) for phase in ("steady", "maintenance", "pressure"))
     restore = within_bounds(scores["restore_ms"], 1.2)
-    return {"rules_sha256": RULES_SHA256, "metrics": scores, "conditional_numeric_gates_passed": benefit and tails and restore,
+    return {"rules_sha256": policy_hash, "metrics": scores, "conditional_numeric_gates_passed": benefit and tails and restore,
             "acceptance_authenticated": False, "release_qualified": False, "compaction_covered": False}
 
 
@@ -703,7 +726,7 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
         for cohort in range(8):
             left, right = members[cohort, "reference"], members[cohort, "candidate"]
             require(left["states"] == right["states"] and left["intents"] == right["intents"], "PairedPermanentStateOrIntentMismatch")
-        scores[f"{count}/{runtime}/{workload}"] = score_pairs([members[index, "reference"]["metrics"] for index in range(8)], [members[index, "candidate"]["metrics"] for index in range(8)], seed=plan["seed"], benefit_required=workload == "small-source" and count in (5000, 10000))
+        scores[f"{count}/{runtime}/{workload}"] = score_pairs([members[index, "reference"]["metrics"] for index in range(8)], [members[index, "candidate"]["metrics"] for index in range(8)], seed=plan["seed"], benefit_required=workload == "small-source" and count in (5000, 10000), profile=execution["schedule_profile"])
     require(binding(Path(execution_binding["path"])) == execution_binding and binding(Path(result_binding["path"])) == result_binding, "MatrixInputsChangedDuringReplay")
     return {"schema": "cigar.independent-acceptance-reduction.v3" if compact else "cigar.independent-acceptance-reduction.v2", "rules": policy, "rules_sha256": policy_hash, "prospective_rules_bound": prospective, "original_registration_profile": execution["schema"], "primary_matrix_complete": True, "cells": scores, "raw_case_proofs": proofs, "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False, "compaction_covered": compact, "required_gate_dispositions": {"child_authentication": "unavailable", "compaction": "raw evidence replayed; native/platform qualification pending" if compact else "unsupported", "platform_endurance_human_final_artifacts": "pending"}, "preregistration_authentication": "external original-run review pending" if prospective else "historical v2 has no prospective rule binding; descriptive only", "recorded_original_paths_required": True}
 

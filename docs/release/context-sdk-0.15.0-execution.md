@@ -665,3 +665,22 @@ goal's status accurate across turns and compactions.
   unchanged. All ten packages and numerical, pressure, supported-platform,
   full 72h/24h endurance, held-out, human, external authentication and exact final
   artifact gates remain mandatory; no local source check confers release readiness.
+
+- Independent compact replay source checkpoint: conditional scores use the
+  registered profile's policy hash while metric-only compaction coverage stays
+  false; default legacy outputs remain unchanged. Replay now requires exact
+  phase/closed-action states and plain activation booleans, and joins each
+  controlled helper's PID/birth-bound ending intent and monitor acknowledgement
+  to original closing/terminal chronology. The retained ten-method baseline
+  has four passes, 15 failed assertions and one profile-keyword TypeError, with
+  zero loader errors or skips. Its positive loop covers both codecs and both
+  runtimes through actual closed SQLite verification; all native frames/process
+  histories are synthetic. Candidate ten methods, two-file Ruff and strict
+  reducer typing pass, without invoking a compactor or OS observer. Original
+  candidate session 72655 terminates zero; result
+  `1aa4baf35c970e9bedcf52f271254aa4e5d11306dec7a52cf2c6f5e5ee672413`
+  and root audit
+  `5b151a991403ead838a62ad5781e49dc46ffc03772fa41d2c2a5b7a4714f1547`
+  retain 7,514 stable inputs and the baseline failure evidence. All ten packages
+  and native/matrix/numerical, duration, platform, held-out, human, authentication
+  and final-artifact gates remain pending; this is source qualification only.
