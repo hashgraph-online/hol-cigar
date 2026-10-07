@@ -68,6 +68,19 @@ claim. The soak's fixed 12 cycles/second was an offered load, not maximum capaci
 
 ## Recommended release commitments
 
+### Maintainer exception for 0.15.0 — October 7, 2026
+
+The maintainer explicitly instructed **“skip that requirement for this release”**
+when asked for five unfamiliar developers or independently recorded usability
+trials. The five-person trial and its four-of-five/15-minute acceptance gate are
+waived for this release only. Retain the original proposed trial below as a
+future usability target, with this exception taking precedence for 0.15.0.
+This is an approved waiver, not an observed pass. Automated clean-install
+positive/negative journeys for every reference application remain required.
+Do not claim measured first-result times or unfamiliar-developer usability from
+synthetic or agent-run checks. No other work package, numerical threshold,
+platform, endurance, authority, artifact or publication gate is waived.
+
 P0 means required for release confidence. P1 means a required user benefit in the
 recommended 0.15.0 scope. P2 is valuable follow-on work that must not displace P0
 or silently expand the release.

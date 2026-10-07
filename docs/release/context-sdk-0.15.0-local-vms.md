@@ -1,0 +1,119 @@
+# Local VMs for CIGAR 0.15.0 qualification
+
+The maintainer authorized local VMs for release qualification. On October 7,
+2026, ROOT created an owner-private workspace at
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification`. Existing VMs, other projects
+and the signed 0.14.0 distributions remain untouched. These are synthetic
+bootstrap environments. Their creation does not pass a release gate.
+
+| Guest | Current evidence | Private Lima home | Instance |
+| --- | --- | --- | --- |
+| macOS ARM64 | Boot completed; SSH reports macOS 15.6.1, build 24G90 | `.../lima-02` | `cigar015-macos01` |
+| Linux x86-64 | Boot completed; SSH reports Linux 6.8.0-142-generic, x86_64 | `.../lin` | `lin01` |
+| Windows x86-64 | Media downloaded; no guest created or qualified | Not yet assigned | Not yet assigned |
+
+The table abbreviates only the common workspace prefix. Every executable command
+must use its full path. macOS uses Apple's Virtualization framework; Linux uses
+QEMU x86-64 emulation on the ARM64 host. Record that emulation in every result;
+it does not establish native x86-64 hardware performance. The initial allocation
+is four virtual CPUs, 8 GiB RAM and a 48 GiB system disk per guest, with at most
+two new guests running together. Host mounts, SSH agent forwarding, imported
+host SSH keys, containerd and guest agents are disabled. Bootstrap networking
+is available; test egress and final isolation need separate admission.
+
+## Inspect the newly owned guests
+
+Read `~/.hol-support/SAFETY.md` first. These commands select only the new private
+Lima homes and retain the host's original `HOME` setting. Do not add
+`--preserve-env` or use the default Lima home.
+
+```sh
+/usr/bin/env LIMA_HOME=/Volumes/BlackThread_4/cigar-0.15.0-qualification/lima-02 /opt/homebrew/bin/limactl --yes shell --workdir / cigar015-macos01 /usr/bin/sw_vers
+/usr/bin/env LIMA_HOME=/Volumes/BlackThread_4/cigar-0.15.0-qualification/lin /opt/homebrew/bin/limactl --yes shell --workdir / lin01 /usr/bin/uname -srm
+```
+
+Do not read generated guest password files or existing credential stores. Keep
+the downloaded images and original failure records. Stop or restart a guest
+only through a separately recorded, bounded action selecting its exact private
+Lima home and instance; interruption invalidates an uninterrupted study.
+
+## Retained bootstrap evidence
+
+All paths below are relative to the development evidence directory,
+`/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`.
+
+- `local-qualification-vm-setup-01`: original frozen image plan. The Apple image
+  passed its pinned digest; the historical Ubuntu URL redirected to HTTP and
+  the HTTPS-only downloader refused it.
+- `local-qualification-vm-setup-02`: the official Ubuntu archive connection
+  reset; its partial image and failed receipt remain retained.
+- `local-qualification-vm-setup-03`: replacement Ubuntu image passed the digest
+  from the independently fetched official `SHA256SUMS` file.
+- `local-qualification-vm-start-01` through `-05`: original validation/startup
+  attempts, including missing original `HOME`, the Linux UNIX socket path limit
+  and the copied read-only guest disk permission. No guard was disabled.
+- `local-qualification-vm-start-03/result.json`: original successful macOS start,
+  private control-process terminal and log bindings.
+- `local-qualification-vm-recovery-01/result.json`: successful Linux recovery.
+  ROOT verified that the newly created stopped guest disk was a separate file
+  with the original image bytes, granted owner-write on that disk only, resized
+  it to the registered 48 GiB and started it. The source image remains read-only.
+- `local-qualification-vm-setup-04`: Windows media preparation. The Microsoft
+  ISO download completed over the exact official HTTPS redirect, but its
+  observed SHA-256 did not equal the candidate digest inferred from the HTTP
+  ETag. That inference was incorrect; the failed digest receipt remains failed.
+  Keep the downloaded ISO pending a separate provenance/admission review. The
+  VirtIO ISO passed the digest pinned in the installed Lima template. Neither
+  media receipt authorizes Windows execution or establishes a publisher signature.
+- `local-qualification-toolchains-01`: exact Python 3.14.7 standalone and Node
+  24.19.0 macOS ARM64/Linux x86-64 archives passed their registered digests. Python
+  digests came from immutable upstream asset metadata; Node digests came from
+  its official HTTPS checksum file. Both guests now have private Python and
+  Node runtime directories. Complete archive-to-file inventories passed as
+  described below; compiler/dependency and final toolchain admission remain
+  pending.
+
+## Installed public runtimes
+
+The guest directories are `/Users/construct.guest/cigar-runtime-01` on macOS and
+`/home/construct.guest/cigar-runtime-01` on Linux. Exact archive checksums were
+verified again after SCP transfer, before extraction. No host filesystem is
+mounted into either guest. Python reports 3.14.7; Node reports v24.19.0.
+
+`linux-guest-runtime-inventory-01.json`, SHA-256
+`9cc783058cf255c037fff6df608eea6f90eb9bc6962437b05de5a21ff136fc5e`,
+records 10,348 members with exact archive file bodies, modes and symbolic-link
+targets. Its original guest process completed successfully. Linux's
+case-sensitive filesystem preserves the upstream Python terminfo names that
+caused the earlier host staging attempt to refuse 25 case collisions. The
+failed host stage remains failed.
+
+`macos-guest-runtime-inventory-02.json`, SHA-256
+`35ae3cb50d0c13a4706dc0f5ffbb68583557813fd7ce356ae273bd26a5f4cfe4`,
+records 7,477 members with exact file bodies and symbolic-link targets. The
+first inventory refused exact mode equality: macOS tar applied umask 0022,
+removing group-write permissions from Python's 1,689 regular files. The
+successor explicitly requires archive modes with group/other write removed,
+inside a private 0700 parent. Files were not repaired or silently relabelled;
+the original refusal and successor admission remain retained.
+
+Both inventories include the actual running Python kernel executable and its
+hash. These are bootstrap observations only. They do not establish final SDK
+compatibility, performance, endorsement of upstream signatures or endurance.
+
+## Qualification still required
+
+Freeze and verify guest runtime, compiler, dependency, native build and installed
+SDK bytes. Admit the actual OS process executable and birth identity, kernel
+boot identity, clocks, telemetry, storage capacity, egress and host contention.
+The framework Python launcher and the actual macOS Python application are
+different executable files: ROOT's `runtime-kernel-observation-01` and `-02`
+retain the original live-kernel observations and direct-application/venv chain.
+Use the prospectively bound actual executable; preserve strict mismatch refusal.
+
+Complete all numerical, authority, exact-artifact and supported-platform checks
+in the [release plan](../proposals/context-sdk-0.15.0-release-plan.md), including
+separate final-build 72-hour uninterrupted and 24-hour recovery studies. Never
+pool interrupted runs or use boot success as endurance evidence. The maintainer
+waived only the unfamiliar-developer trial for this release; automated clean
+installation and application journeys remain required.

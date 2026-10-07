@@ -1,6 +1,6 @@
 # CIGAR 0.15.0 execution goal
 
-Status: paused at the maintainer's October 7, 2026 stopping request; full0.15.0 release goal remains incomplete. The stdio feature is committed, fresh development archives are built/audited, and incomplete installed-workflow drafts are retained outside the worktree. Read [the current bot handoff](context-sdk-0.15.0-bot-handoff.md) and the latest execution entry. Executor requested by the maintainer:
+Status: implementation resumed at the maintainer's October 7, 2026 instruction to complete, qualify and release0.15.0. The release remains incomplete. The stdio feature is committed, fresh development archives are built/audited, and installed compaction/restore workflows are being completed. The unfamiliar-developer trial is waived for this release only; automated application qualification and all other gates remain required. Read [the current bot handoff](context-sdk-0.15.0-bot-handoff.md) and the latest execution entry. Executor requested by the maintainer:
 `gpt-6.1-sol`. Branch: `release/0.15.0`.
 
 Implement and qualify every P0 and P1 work package in the
@@ -1137,3 +1137,98 @@ raw evidence and terminal bindings are retained in
 `operator-pause-handoff-workflow-artifacts-01/source-inventory.json`.
 Pause the active goal at the maintainer's request after this documentation
 checkpoint; stop until explicit resume. No remote push, merge or publication.
+
+## Release completion resumed — October 7, 2026
+
+The maintainer explicitly revoked the stop by instructing completion of0.15.0,
+qualification and release. Continue the full plan. Historical pause inventories
+remain unchanged. Resume source audit
+`release-execution-resume-20261007-02/source-audit.json` SHA256
+`47bdabc0571232b22d474f9411edb30ee4fc0f3a73691aa817013e5a82cff22e`
+verifies all22committed/frozen source pairs,19raw receipts, native worker and
+retained drafts at HEAD236b884e. A clean-tree assertion in the first audit08ba7f
+raced the executor's exclusive restoration of its two untracked drafts; it is
+retained as an admission failure, with no committed/evidence body drift.
+GPT-6.1Sol is implementing paired installed compaction/activation/fresh-authority/
+backup/restore workflows. No passing workflow verdict exists yet.
+
+Host observation `release-execution-resume-20261007-02/host-observation.json`,
+SHA256 `2bf5161b4b7fdfe777c94144bae39a06bf99cc6db53408ee8a7d5797b8ffe1ab`,
+records512GiB/32CPU/load15.27,13.83,13.56 and existing VM executable/birth rows,
+excluding arguments and environment. Default-sandbox process inspection bd0159
+failed before any VM action; explicitly reviewed read-only inspection succeeded.
+The internal data volume is98%used with about83GiBfree. External mounted volumes
+have capacity for exclusive new VM workspaces; existing guests/other projects
+must remain untouched. Local VM provisioning is authorized by the maintainer's
+earlier runner reply. No new guest has yet been created or qualified.
+
+The maintainer answered the usability question with “skip that requirement for
+this release.” The release plan records an explicit0.15-only waiver for five
+unfamiliar-developer trials and the four-of-five/15-minute gate. Retain it as a
+waiver, never a measured pass. Automated installed application journeys and all
+other mandatory checks remain required. No claimed human usability benefit.
+
+
+### Resumed workflow and VM qualification checkpoint
+
+Private macOS ARM64 and Linux x86-64 guests now run in the separately owned
+external-disk workspace. The earlier statement that no guest existed describes
+its recorded initial-resume checkpoint. See the local VM guide for exact names,
+limits, retained failed starts, Windows media provenance and runtime inventories.
+No existing VM or signed release was modified. No endurance run has started.
+
+Source window08 passed three deliberately synthetic sealing refusal tests,
+affected Ruff, strict two-module typing and Node actor syntax. Original runner
+400dfb/session56744 ended92ae42 exit0; all four attempts had complete cleanup
+and stable registered sources. Plan SHA256
+`4ec9e662122c41c012449bab4cc36c549a783390678ec87a77bda909d680c8df`;
+ROOT prereview `07d8074ebb23cb1286dfe954b9dfbfd78648d09a655db966db3b90f661a42c1b`.
+These checks establish source/refusal behavior only.
+
+Installed workflow windows01–04 failed and retain their original evidence:
+incorrect helper import, duplicate source membership, actual Python launcher
+versus kernel-executable mismatch, and a live empty rollback journal at a
+closed-sidecar check. Window05 was held UNEXECUTED. Window06 includes an explicit
+owned-fixture sealing hook, but its original runner40aaca/session83261 ended
+3b069a exit1 before reaching the hook. The first broker constructor refused
+Unavailable; raw resource records identify the original native-initial child,
+although the owners array remained empty because construction did not finish.
+SQLite creation preceded failure. ROOT launched06 with default restricted
+networking, while the broker requires a localhost listener. This is a candidate
+admission cause, not a proven native defect. Preserve the failed result and
+incomplete native-terminal observation; a separately reviewed successor must
+admit local listener creation and retain failed-constructor terminal cleanup.
+Plan06 SHA256
+`6be09cd4f4ba902235af82394aa87010b7db54a5f6f6b939de15731c6e4e7e5a`;
+ROOT prereview `f1d5d167eec178ddca3a3e118b7b4622013c5f0fdce4b4671643e596142d5df0`.
+No complete four-case workflow verdict exists at this checkpoint.
+
+A separate product issue remains: public Python/Node close kills the worker and
+can leave an empty rollback journal, while closed maintenance requires no
+sidecars. Fixture sealing retains raw journal/terminal/full-state proofs and
+removes only the same owned empty file; it does not qualify production close.
+An explicit bounded graceful-close API using existing HostCommand::Close needs
+implementation, fault/concurrency tests and actual both-codec observation.
+
+The maintainer explicitly answered Resume the existing goal. The goal API still
+reports paused and exposes no resume operation. Development remains authorized;
+do not recreate the unfinished goal or ask for the same development permission.
+All ten packages and mandatory release gates remain incomplete. No publication
+or release-ready assertion follows from these local checkpoints.
+
+
+Window07 received explicit reviewed host localhost admission. Original runner
+cb27f9/session64659 endeda2f162 exit1 with stable inputs and complete guardian
+cleanup. All four offline setup commands passed. Python checkpoint initialized
+native owner60783, admitted all14updates and captured15independent snapshots;
+sealing then refused PrivateClosedFileRequired on a resource terminal record.
+The underlying producer/monitor writer creates0644, whereas the sealing reader
+requires0600. Preserve strict refusal. A successor private-control writer
+profile is in development, with legacy behavior unchanged and actual0600 file
+creation rather than post-hoc chmod. The same run exposed a harness assumption
+that stateless LocalContextClient exposes close(); it does not. Explicit local
+reference invalidation needs an adapter, with no invented socket-cleanup claim.
+Window07 is not a passing workflow. Source09 passed only changed-actor Ruff and
+strict typing, original9cc808/session75472 ended56c79b exit0; raw result SHA256
+`39be3113f3ddb02990820dfb56fc422dc2956615dcc97724420646513fbac90d`.
+No complete workflow, final artifact, platform or endurance verdict yet.
