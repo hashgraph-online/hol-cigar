@@ -995,13 +995,17 @@ No native worker, real pressure or full actor/controller integration ran.
 Actual native compaction integration and all ten numerical, physical, supported-platform,
 72h/24h endurance, held-out, human and exact final-artifact gates remain pending.
 
-## Actual compact-copy maintenance wiring (source-qualified only)
+## Actual compact-copy maintenance wiring
 
-The separately selected `compact-copy-maintenance-resume.v3` schedule uses
-execution registration/result v4 and its own prospectively bound analysis record.
+The active separately selected `compact-copy-maintenance-resume.v4` schedule uses
+execution registration/result v5 and its own prospectively bound analysis record.
+Historical `compact-copy-maintenance-resume.v3` / execution v4 records retain
+their original FD-gate and policy meaning for read-only replay; live admission
+rejects them rather than translating their commands into the new protocol.
 The original checkpoint-maintenance-resume v2 schedule, execution v3, scoring
 policy and historical evidence keep their meanings. The new source wiring is a
-development path; it has not executed a native compaction or acceptance cohort.
+development path; it has not executed a full SDK actor/controller acceptance
+cohort. The small actual native copies described below use synthetic SQL inputs.
 It requires an explicitly bound capable candidate compactor, used for both the
 reference checkpoint layout and candidate rows layout. That worker binding must
 equal the candidate inventory binding covered by the artifact registration.
@@ -1042,19 +1046,30 @@ The new private snapshot roles enforce their 4 MiB body limits at creation;
 files are mode 0600 and directories 0700 before identity capture. Old snapshot
 defaults are preserved. No reserve admission is evidence of allocated pressure.
 
-The new Linux/macOS gated flags are `--broker-compact-capabilities-gated` and
-`--broker-compact-copy-gated`. They admit only registered anonymous pipes or
-unnamed connected Unix socketpairs on bounded nonstandard FDs before storage
-effects. Preflight requires empty stdin. After flushing one bounded result frame,
+The active Linux/macOS gated commands are:
+
+```text
+WORKER --broker-compact-capabilities-stdio-v2 owned-stdio-release-byte.v2
+WORKER --broker-compact-copy-stdio-v2 owned-stdio-release-byte.v2
+```
+
+They use one persistent bounded stdin reader, without adopting arbitrary FDs or
+relaxing `unsafe_code = forbid`. Preflight requires exactly one empty newline.
+Copy accepts one JSON body of at most 65,536 bytes followed by a newline
+(65,537 framed bytes). The original handle is registered before sending that
+frame, and the actor retains its stdin. After flushing one bounded result frame,
 the original child waits for exactly one release byte followed by EOF; the actor
 samples live RSS, records closing, releases the gate and joins the original
-terminal. Input and completion waits are finite, and parent operations share an
+terminal. The release must be exactly byte `0x01` followed by EOF. The initial
+input and post-result release waits each have a ten-second bound; the release
+wait begins after result flush, not while compaction is running. Parent operations share an
 absolute deadline with separately bounded cleanup. Protocol helpers in this new
 profile likewise wait for a birth-bound monitor acknowledgement that closing
 was recorded before exiting. Missing, truncated, extra or refused frames retain
-failure evidence. These Rust flags are source-formatted but uncompiled and
-unexecuted; OS/platform behavior and native gate success/refusal probes remain
-pending. Sampled RSS is not a high-water mark or physical-write measurement.
+failure evidence. Legacy FD flags and mixed protocol operands refuse before
+storage effects. Ordinary ungated operator commands remain unchanged. A failed
+post-operation gate leaves retained output uncertainty, without a rollback or
+activation claim. Sampled RSS is not a high-water mark or physical-write measurement.
 
 The independent reducer joins raw command/worker/stdin hashes, all original
 native attempts, PID/birth/executable resource records, completion sample
@@ -1066,7 +1081,7 @@ remain in the maintenance timeline; physical write bytes stay unavailable.
 Compactor request discovery reads only its fixed control/verification roles,
 without applying their 64 KiB cap to large snapshot expectation requests.
 
-Qualification is source-only: source05 executes 28 distinct methods (15 new
+The historical integration qualification is source-only: source05 executes 28 distinct methods (15 new
 integration contracts, seven activation-evidence cases and six affected legacy
 contracts), with zero skips. These use mocked SDK/native handles, pure Node
 contracts and synthetic closed SQLite files; they are not native samples or OS
@@ -1089,15 +1104,69 @@ preparation is separately audited by
 `ddb5c2fd6d066081c6eb7532a9cc02f9fe77e7f15e1de1903491816824ec7665`;
 it is not compilation or native qualification.
 
-Actual compact-copy build/parity, gate and ownership tests, supported-platform
-behavior, complete moved-work/RSS and physical cost, dedicated pressure and the
+The bounded local correctness follow-up retains failed native01–05 windows and
+the unexecuted native06 runner review hold. Native04 passes eleven maintenance
+methods (including all seven compact-copy methods); native05 reruns the one
+corrected migration caller and passes, yielding twelve distinct maintenance
+passes. Its normal-worker build fails on an unused Unix-test helper; native07
+builds the normal worker after narrowly restricting that helper to Unix tests.
+The private executable SHA is
+`7b6ddde3dc556276d19fee25493de6b8049f03f694f5524697994e0f8611e738`
+(25,743,144 bytes). Native07 result
+`da6ff8ac0afb65fac056893198b096c37cea3da121e274b5ba45bfc6580dd2a5`
+and root audit
+`f290f43bef517d2f6a112832f6e95a2b01d6eaddcf4e7914527b7e6bce9895c8`
+bind the strict offline single-job build and stable inputs. Installed and signed
+artifacts were not replaced. This is local correctness, not final native parity.
+
+The new stdio source02 window passes 36 selected methods, benchmark Ruff,
+strict typing of eight modules, Node syntax and three isolated Rust formatting
+checks, with zero skips and stable 7,504 inputs. It includes explicit historical
+FD and new stdio full-replay fixtures across both codecs and runtimes; native
+histories in these source fixtures remain synthetic. Source01 remains unexecuted.
+Source02 result
+`ff55950bfda0323d3b4c01476455750538a553cf09570561050931b4f622a826`
+and root terminal audit
+`c8a70f4037c5a1da672ee5180833924763e5586cd752c68d02a205ee9d947573`
+retain all five actual command outcomes. Real paired stdio gate probes are
+separately preregistered; their outcome is not inferred from these fixtures.
+
+The separately preregistered native probe window passes eight methods with zero
+skips, scoped two-file benchmark Ruff and Node probe syntax. It runs 21 original
+private-worker children, four Node probe processes and eight separately recorded
+Python observation helpers. Both actual Python and Node invokers retain original
+PID, executable, OS birth and positive RSS observations before input and at live
+completion, then closing, release and original terminal. Four successful copies
+(two runtimes × two codecs) pass the independent full typed-cell/receipt/manifest
+and page comparison. Three additional actual copies deliberately fail wrong,
+extra or empty release after emitting a successful raw proof; their outputs remain
+retained and unactivated, with source hashes unchanged. This is output uncertainty,
+not rollback. Paired injected observation faults test owned-child cleanup without
+release; those faults are explicitly synthetic while the processes are real.
+
+The same window checks legacy/mixed flags, empty, oversized and unterminated
+input, nonempty preflight, malformed JSON, the exact 65,536-byte body boundary,
+and the actual initial/completion ten-second timeout. Raw initial bytes, stdout,
+stderr, commands, helper observations and original terminals are retained. Probe
+result `57c730fa4172e15fbd4f29589a3aa83cf9600c1b487c2faed01a0db29f29c336`
+comes from original session 72998, terminal `c75f81`, exit zero, with all 6,363
+registered inputs stable. The tests do not reopen/activate outputs or run a full
+fresh-Resume/restore/controller cohort, and establish no measured task or ACK
+benefit, high-water RSS, physical durability or general tokenizer/platform parity.
+Root terminal audit
+`c4cad0752fcc0e2bb7ab81719f0a5b3327fef697a3cb88fd24a096db18172d04`
+independently verifies the raw original command/terminal/observation joins and
+replays all four closed-copy proofs. Source02's additional exact-attempt audit is
+`c3c19399e3a1d31b8de298a046a1c8ada682cb324504d24fbda6d7837999bbfc`.
+
+Supported-platform behavior, complete moved-work/RSS and physical cost, dedicated pressure and the
 isolated 256-case numerical matrix remain pending. External host/artifact/child
 authentication, full 72h/24h endurance, held-out evaluation, human usability and
-exact final 0.15.0 distributions remain mandatory. All ten packages are active;
+exact final 0.15.0 distributions remain mandatory. All ten packages remain required;
 this checkpoint establishes no measured 2× ACK benefit, 80% BLOB reduction,
 acceptance or release readiness.
 
-The subsequent independent replay checkpoint fixes three source-level gaps.
+The earlier independent replay checkpoint fixed three source-level gaps.
 Conditional cell scores now bind the registered profile's analysis policy;
 metric-only scores still report no compaction coverage. The whole consumer
 passes that profile only after raw case adaptation. Historical default scoring
@@ -1117,7 +1186,8 @@ invocation or OS observation. The baseline failure remains unchanged. Candidate
 result `1aa4baf35c970e9bedcf52f271254aa4e5d11306dec7a52cf2c6f5e5ee672413`
 and root terminal audit
 `5b151a991403ead838a62ad5781e49dc46ffc03772fa41d2c2a5b7a4714f1547`
-bind all 7,514 stable inputs. These checks establish no authenticated origin,
-actual native compaction, evaluated matrix or numerical benefit. All native,
-256-case matrix, duration, supported-platform, held-out, human and exact-final
-artifact gates above remain mandatory and pending.
+bind all 7,514 stable inputs. Those historical checks establish no authenticated
+origin, actual native compaction, evaluated matrix or numerical benefit. The
+bounded native follow-up above now verifies local protocol correctness only.
+Complete native controller integration, the 256-case matrix, duration,
+supported-platform, held-out, human and exact-final artifact gates remain pending.

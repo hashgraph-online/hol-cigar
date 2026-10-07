@@ -23,10 +23,10 @@ if __name__ == "__main__":
 
 from durable_acceptance import MAX_RUNTIME_FILE, binding, canonical, decode, inventory, strict_binding, strict_record, verify_registration, write
 from durable_acceptance_fixture import encoded
-from durable_acceptance_phases import SCHEDULE, COMPACT_SCHEDULE
+from durable_acceptance_phases import SCHEDULE, STDIO_COMPACT_SCHEDULE as COMPACT_SCHEDULE
 from durable_acceptance_resources import integer
 from durable_update_ownership import control_encoded, read_control, run_actor, validate_birth
-from durable_acceptance_rules import EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, analysis_policy, emit_rules, rule_body, validate_rules
+from durable_acceptance_rules import EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA as COMPACT_EXECUTION_SCHEMA, analysis_policy, emit_rules, rule_body, validate_rules
 
 SCHEMA = EXECUTION_SCHEMA
 SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")
@@ -323,7 +323,7 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
         raise ValueError("FreshControllerOutputRequired")
     output.mkdir(mode=0o700)
     _, policy_hash = analysis_policy(manifest["schedule_profile"])
-    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v4" if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": policy_hash, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
+    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v5" if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": policy_hash, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
                            "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
     primary = None
     try:

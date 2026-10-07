@@ -54,9 +54,9 @@ class Capture:
             raise ValueError("ObservationCaseTerminal")
         try:
             restored = label == "restored-closed"
-            compact = self.admitted.get("schedule_profile") == "compact-copy-maintenance-resume.v3"
+            compact = self.admitted.get("schedule_profile") == "compact-copy-maintenance-resume.v4"
             labels = ("source-closed", "compacted-closed", "maintenance-after") if compact else ("maintenance-before", "maintenance-after")
-            controlled = self.admitted.get("schedule_profile") in ("checkpoint-maintenance-resume.v2", "compact-copy-maintenance-resume.v3")
+            controlled = self.admitted.get("schedule_profile") in ("checkpoint-maintenance-resume.v2", "compact-copy-maintenance-resume.v4")
             maintenance = controlled and label in labels
             if maintenance:
                 if applied != 14 or self.next_applied != 15 or self.maintenance_stage != labels.index(label):

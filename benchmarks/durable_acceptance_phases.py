@@ -17,21 +17,22 @@ from durable_acceptance_resources import integer
 
 SCHEDULE = "checkpoint-maintenance-resume.v2"
 COMPACT_SCHEDULE = "compact-copy-maintenance-resume.v3"
+STDIO_COMPACT_SCHEDULE = "compact-copy-maintenance-resume.v4"
 
 
 def sequence(applied: int, label: str, profile: str) -> int:
     if type(applied) is not int or not 0 <= applied <= 38:
         raise ValueError("PhaseScheduleIndexRequired")
-    if profile not in ("original.v1", SCHEDULE, COMPACT_SCHEDULE):
+    if profile not in ("original.v1", SCHEDULE, COMPACT_SCHEDULE, STDIO_COMPACT_SCHEDULE):
         raise ValueError("RegisteredPhaseScheduleRequired")
     if profile == "original.v1":
         return 45 if label == "restored-closed" else 6 + applied
     if label in ("maintenance-before", "maintenance-after", "source-closed", "compacted-closed"):
         if applied != 14:
             raise ValueError("MaintenanceBoundaryRequired")
-        if label in ("source-closed", "compacted-closed") and profile != COMPACT_SCHEDULE:
+        if label in ("source-closed", "compacted-closed") and profile not in (COMPACT_SCHEDULE, STDIO_COMPACT_SCHEDULE):
             raise ValueError("ActualCompactionScheduleRequired")
-        if label == "maintenance-before" and profile == COMPACT_SCHEDULE:
+        if label == "maintenance-before" and profile in (COMPACT_SCHEDULE, STDIO_COMPACT_SCHEDULE):
             raise ValueError("ExplicitSourceClosedCompactionBoundaryRequired")
         return 21 if label == "maintenance-after" else 20
     return 46 if label == "restored-closed" else 6 + applied + int(applied > 14)
@@ -83,7 +84,7 @@ def compact_copy_maintenance(owner: Any, reopen: Callable[[], Any], *,
                              clock: Callable[[], int] = time.monotonic_ns) -> MaintenanceHandoff:
     """Explicit new output activation only after actual offline proof/copy capture."""
     fresh = None
-    witness.update(phase="maintenance", operation="compact-copy-and-resume", profile=COMPACT_SCHEDULE,
+    witness.update(phase="maintenance", operation="compact-copy-and-resume", profile=STDIO_COMPACT_SCHEDULE,
                    outcome="pending", primary_application_bytes_excluded=True, activated=False)
     try:
         witness["started_ns"] = str(clock())

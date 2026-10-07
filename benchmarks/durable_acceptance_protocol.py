@@ -156,7 +156,7 @@ def observe(request: dict[str, Any]) -> dict[str, Any]:
         if request["output"] != execution["output"]:
             raise ValueError("RegisteredControlledOutputRequired")
     expected_label = "seeded" if applied == 0 else f"ack-{applied:02d}"
-    compact = execution is not None and execution["schedule_profile"] == "compact-copy-maintenance-resume.v3"
+    compact = execution is not None and execution["schedule_profile"] == "compact-copy-maintenance-resume.v4"
     maintenance_labels = ("source-closed", "compacted-closed", "maintenance-after") if compact else ("maintenance-before", "maintenance-after")
     maintenance = execution is not None and label in maintenance_labels and applied == 14
     if label != expected_label and not (label == "restored-closed" and applied == 38) and not maintenance:
@@ -171,7 +171,7 @@ def observe(request: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("ActualNativeCounterRequired")
     snapshot_request = {"database": request["database"], "output": str(output / ("snapshot-" + label)), "label": label, "expected": expected_state(value, domain, applied), "quiescence": {"primary_status": "ok", "reads_drained": True, "proofs_drained": True, "next_mutation_blocked": True}}
     if compact:
-        snapshot_request["private_copy_profile"] = "compact-copy-maintenance-resume.v3"
+        snapshot_request["private_copy_profile"] = "compact-copy-maintenance-resume.v4"
     request_bytes = encoded(snapshot_request)
     if len(request_bytes) > 4 * 1024 * 1024:
         raise ValueError("SnapshotHelperInputBound")
@@ -210,7 +210,7 @@ def verify_compaction(request: dict[str, Any]) -> dict[str, Any]:
     validate_execution_rules(request["execution_registration"])
     execution = execution_case(Path(request["execution_registration"]["path"]), request["registered_case_binding"])
     case, _ = registered_case(request["registered_case"], request["registered_case_binding"])
-    if execution["schedule_profile"] != "compact-copy-maintenance-resume.v3":
+    if execution["schedule_profile"] != "compact-copy-maintenance-resume.v4":
         raise ValueError("ActualCompactionProfileRequired")
     comparison = Path(execution["output"]) / "compaction/comparison"
     value = request["verification_request"]
@@ -252,7 +252,7 @@ def compact_control(request: dict[str, Any]) -> dict[str, Any]:
     validate_execution_rules(request["execution_registration"])
     execution = execution_case(Path(request["execution_registration"]["path"]), request["registered_case_binding"])
     case, _ = registered_case(request["registered_case"], request["registered_case_binding"])
-    if execution["schedule_profile"] != "compact-copy-maintenance-resume.v3" or request["operation"] not in ("prepare", "finish", "activation-check"):
+    if execution["schedule_profile"] != "compact-copy-maintenance-resume.v4" or request["operation"] not in ("prepare", "finish", "activation-check"):
         raise ValueError("RegisteredCompactionControlRequired")
     maximum = execution["store_max_database_bytes"]
     spec = admit_compactor(execution["compactor"], maximum)
@@ -309,17 +309,19 @@ def compact_control(request: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("OriginalNativeCompactorTerminalRequired")
         _, command_bytes = read_bound(root / name / "command.json", 65536, until, body=True)
         command = decode(command_bytes, maximum=65536)
-        _, native_input = read_bound(root / name / "stdin.json", 65536, until, body=True)
+        _, native_input = read_bound(root / name / "stdin.json", 65537, until, body=True)
         argv = command.get("argv")
         flag = spec["preflight_flag"] if name == "preflight" else spec["copy_flag"]
-        if type(argv) is not list or len(argv) != 4 or argv[:2] != [spec["worker"]["path"], flag] or argv[2] not in ("pipe", "unix-socketpair") or type(argv[3]) is not str or not argv[3].isdecimal() or not 3 <= int(argv[3]) <= 1024:
-            raise ValueError("OriginalGatedCompactorCommandRequired")
+        if argv != [spec["worker"]["path"], flag, "owned-stdio-release-byte.v2"] or command.get("completion_protocol") != "owned-stdio-release-byte.v2":
+            raise ValueError("OriginalStdioCompactorCommandRequired")
+        if not native_input.endswith(b"\n") or native_input.count(b"\n") != 1:
+            raise ValueError("SingleNativeCompactorRequestRequired")
         if encoded(command.get("worker")) != encoded(spec["worker"]) or command.get("stdin_sha256") != hashlib.sha256(native_input).hexdigest() or encoded(attempt.get("argv")) != encoded(argv):
             raise ValueError("OriginalCompactorCommandReceiptJoin")
         if name == "preflight":
             _, capability_bytes = read_bound(root / name / "stdout", 65536, until, body=True)
             capability = decode(capability_bytes, maximum=65536)
-            if native_input != b"" or encoded(capability) != encoded({"schema": "cigar.storage-compact-capabilities.v1", "capability": "storage.compact-copy.v1", "supported": True}):
+            if native_input != b"\n" or encoded(capability) != encoded({"schema": "cigar.storage-compact-capabilities.v1", "capability": "storage.compact-copy.v1", "supported": True}):
                 raise ValueError("ActualCompactorCapabilityRequired")
         elif native_input != encoded(prepared["native_request"]):
             raise ValueError("OriginalPreparedNativeRequestRequired")

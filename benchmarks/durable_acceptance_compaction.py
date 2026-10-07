@@ -21,14 +21,14 @@ from durable_acceptance_fixture import encoded
 from durable_acceptance_trust import executable_binding
 from compact_copy_evidence import read_bound, strict_identity
 
-PROFILE = "compact-copy-maintenance-resume.v3"
-EXECUTION_SCHEMA = "cigar.acceptance-execution-registration.v4"
-RESULT_SCHEMA = "cigar.acceptance-controller-result.v4"
+PROFILE = "compact-copy-maintenance-resume.v4"
+EXECUTION_SCHEMA = "cigar.acceptance-execution-registration.v5"
+RESULT_SCHEMA = "cigar.acceptance-controller-result.v5"
 MAX_STDIO = 1024 * 1024
 COMPACTION_FIELDS = {"worker", "timeout_seconds", "max_checkpoint_bytes", "max_cells", "max_proof_bytes", "preflight_flag", "copy_flag", "completion_protocol"}
 
 
-def admit_compactor(value: Any, maximum_database_bytes: int) -> dict[str, Any]:
+def admit_compactor(value: Any, maximum_database_bytes: int, *, historical: bool = False) -> dict[str, Any]:
     strict_record(value, COMPACTION_FIELDS, "ClosedMatchedCompactorRequired")
     executable_binding(value["worker"])
     worker_path = Path(value["worker"]["path"])
@@ -42,9 +42,16 @@ def admit_compactor(value: Any, maximum_database_bytes: int) -> dict[str, Any]:
             raise ValueError("MatchedCompactorBoundsRequired")
     if type(maximum_database_bytes) is not int or not 4096 <= maximum_database_bytes <= 1024**3:
         raise ValueError("IndependentCompactorDatabaseBound")
-    if value["max_proof_bytes"] < 65536 or value["preflight_flag"] != "--broker-compact-capabilities-gated" or value["copy_flag"] != "--broker-compact-copy-gated" or value["completion_protocol"] != "owned-fd-release-byte.v1":
+    protocols = {
+        "owned-fd-release-byte.v1": ("--broker-compact-capabilities-gated", "--broker-compact-copy-gated"),
+        "owned-stdio-release-byte.v2": ("--broker-compact-capabilities-stdio-v2", "--broker-compact-copy-stdio-v2"),
+    }
+    pair = protocols.get(value["completion_protocol"]) if type(value["completion_protocol"]) is str else None
+    if value["max_proof_bytes"] < 65536 or pair != (value["preflight_flag"], value["copy_flag"]):
         raise ValueError("ObservedGatedCompactorRequired")
-    if sys.platform not in ("darwin", "linux") or any(not hasattr(os, name) for name in ("waitid", "WNOWAIT", "WEXITED", "WNOHANG", "P_PID")):
+    if not historical and value["completion_protocol"] != "owned-stdio-release-byte.v2":
+        raise ValueError("LegacyCompactorExecutionUnavailable")
+    if not historical and (sys.platform not in ("darwin", "linux") or any(not hasattr(os, name) for name in ("waitid", "WNOWAIT", "WEXITED", "WNOHANG", "P_PID"))):
         raise ValueError("ObservedCompactorPlatformUnavailable")
     return cast(dict[str, Any], value)
 
@@ -70,37 +77,37 @@ def original_reservation(handle: Any) -> Any:
 def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Path,
                   resources: Any, *, until: float, spawn: Callable[..., Any] = subprocess.Popen) -> dict[str, Any]:
     """Observe before releasing stdin; retain bounded partial streams on every failure."""
-    if flag not in ("--broker-compact-capabilities-gated", "--broker-compact-copy-gated") or len(frame) > 65536:
+    if flag not in ("--broker-compact-capabilities-stdio-v2", "--broker-compact-copy-stdio-v2") or len(frame) > 65537:
         raise ValueError("ClosedNativeCompactorCommandRequired")
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
         raise ValueError("ExclusiveCompactorChildOwnershipRequired")
     role = "compactor-preflight" if "capabilities" in flag else "compactor-copy"
     directory.mkdir(mode=0o700)
-    gate_read, gate_write = os.pipe()
-    if not 3 <= gate_read <= 1024:
-        os.close(gate_read)
-        os.close(gate_write)
-        raise ValueError("BoundedCompactorCompletionDescriptorRequired")
-    command = [worker["path"], flag, "pipe", str(gate_read)]
+    frame = frame if frame else b"\n"
+    if not frame.endswith(b"\n") or frame.count(b"\n") != 1:
+        raise ValueError("SingleNativeCompactorRequestRequired")
+    command = [worker["path"], flag, "owned-stdio-release-byte.v2"]
     receipt: dict[str, Any] = {"role": role, "argv": command, "started_ns": str(time.monotonic_ns()),
                                "status": "pending", "cleanup_complete": False}
     handle = None
     threads: list[threading.Thread] = []
     errors: list[str] = []
     stdout_ready = threading.Event()
+    release_ready = threading.Event()
+    stop_input = threading.Event()
+    release_written = threading.Event()
     stdout_frame = bytearray()
     gate_released = False
     terminal_requested = False
     primary: BaseException | None = None
     try:
         private_bytes(directory / "command.json", encoded({"argv": command, "stdin_sha256": hashlib.sha256(frame).hexdigest(),
-                                                           "worker": worker, "group": "inherited-private-guardian"}), 65536)
-        private_bytes(directory / "stdin.json", frame, 65536)
+                                                           "worker": worker, "completion_protocol": "owned-stdio-release-byte.v2",
+                                                           "group": "inherited-private-guardian"}), 65536)
+        private_bytes(directory / "stdin.json", frame, 65537)
         if binding(Path(worker["path"]), maximum=MAX_RUNTIME_FILE) != worker:
             raise ValueError("MatchedCompactorExecutableChanged")
-        handle = spawn(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(gate_read,))
-        os.close(gate_read)
-        gate_read = -1
+        handle = spawn(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         receipt["pid"] = handle.pid
         # Gated metadata / request-waiting copy cannot race past this OS observation.
         receipt["identity"] = resources.register(role, handle, worker)
@@ -136,6 +143,15 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
                         raise ValueError("NativeCompactorInputShortWrite")
                     remaining = remaining[written:]
                 handle.stdin.flush()
+                if not release_ready.wait(max(0.0, until - time.monotonic())):
+                    raise ValueError("NativeCompactorReleaseDeadline")
+                if stop_input.is_set():
+                    return
+                if handle.stdin.write(b"\x01") != 1:
+                    raise ValueError("NativeCompactorReleaseShortWrite")
+                handle.stdin.flush()
+                handle.stdin.close()
+                release_written.set()
             except BaseException as error:
                 errors.append(type(error).__name__)
             finally:
@@ -158,9 +174,9 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
                 receipt["completion_sample"] = resources.request({"operation": "sample", "role": role, "pid": handle.pid})
                 resources.begin_terminal(role, handle)
                 receipt["closing_ns"] = str(time.monotonic_ns())
-                os.write(gate_write, b"\x01")
-                os.close(gate_write)
-                gate_write = -1
+                release_ready.set()
+                if not release_written.wait(max(0.0, until - time.monotonic())):
+                    raise ValueError("NativeCompactorReleaseDeadline")
                 gate_released = True
                 receipt["gate_released_ns"] = str(time.monotonic_ns())
             if state is not None and all(not thread.is_alive() for thread in threads):
@@ -190,13 +206,9 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
         setattr(error, "compactor_witness", receipt)
         raise
     finally:
+        stop_input.set()
+        release_ready.set()
         cleanup_errors = []
-        for descriptor in (gate_read, gate_write):
-            if descriptor >= 0:
-                try:
-                    os.close(descriptor)
-                except OSError as error:
-                    cleanup_errors.append(type(error).__name__)
         if handle is not None:
             try:
                 if handle.returncode is None:

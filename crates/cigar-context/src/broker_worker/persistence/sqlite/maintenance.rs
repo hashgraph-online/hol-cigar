@@ -109,9 +109,6 @@ impl FileOwner {
     fn database(&self) -> &Path {
         self.owner.database()
     }
-    fn connection(&self) -> &Connection {
-        self.owner.connection()
-    }
     fn verify(&self) -> Result<(), BrokerError> {
         self.owner.verify()?;
         let actual = self.raw.metadata().map_err(|_| BrokerError::Unavailable)?;
@@ -254,6 +251,7 @@ fn protected_open(path: &Path, write_new: bool) -> Result<File, BrokerError> {
     }
 }
 
+#[cfg(all(test, unix))]
 fn file_hash(path: &Path, bound: usize) -> Result<String, BrokerError> {
     let mut file = protected_open(path, false)?;
     if file.metadata().map_err(|_| BrokerError::Unavailable)?.len() > bound as u64 {
@@ -562,7 +560,7 @@ mod tests {
                 "sqlite-checkpoint.v1",
             ),
             (
-                "migrate-to-rows",
+                "migrate_to_rows",
                 "backup",
                 "rows",
                 "sqlite-checkpoint.v1",

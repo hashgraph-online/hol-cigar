@@ -33,9 +33,10 @@ fn deadline(at: Instant) -> Result<(), BrokerError> {
 
 fn statistics(connection: &Connection) -> Result<(u64, u64, u64), BrokerError> {
     let query = |name| {
-        connection
-            .pragma_query_value(None, name, |row| row.get::<_, u64>(0))
-            .map_err(unavailable)
+        let value = connection
+            .pragma_query_value(None, name, |row| row.get::<_, i64>(0))
+            .map_err(unavailable)?;
+        u64::try_from(value).map_err(|_| integrity())
     };
     let page = query("page_size")?;
     let pages = query("page_count")?;

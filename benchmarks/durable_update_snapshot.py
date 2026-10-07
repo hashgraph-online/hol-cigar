@@ -191,7 +191,7 @@ def snapshot(config: dict[str, Any]) -> dict[str, Any]:
     source, output = Path(config["database"]), Path(config["output"])
     private = "private_copy_profile" in config
     if private:
-        require(config["private_copy_profile"] == "compact-copy-maintenance-resume.v3", "PrivateSnapshotProfile")
+        require(config["private_copy_profile"] in ("compact-copy-maintenance-resume.v3", "compact-copy-maintenance-resume.v4"), "PrivateSnapshotProfile")
     require(source.is_absolute() and output.is_absolute(), "CanonicalSnapshotPath")
     require(
         output.parent.resolve(strict=True) == output.parent

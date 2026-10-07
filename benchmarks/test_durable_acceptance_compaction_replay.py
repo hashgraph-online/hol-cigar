@@ -14,7 +14,7 @@ import unittest
 import compact_copy_evidence as evidence
 import durable_acceptance_reduce as subject
 from durable_acceptance import binding, encoded
-from durable_acceptance_rules import COMPACT_PROFILE, analysis_policy
+from durable_acceptance_rules import COMPACT_PROFILE, STDIO_COMPACT_PROFILE, analysis_policy
 from test_compact_copy_evidence import identity, prepared, private_write
 from test_durable_acceptance_reduce import resource_fixture
 
@@ -28,8 +28,11 @@ def replace(path, value):
     path.write_bytes(encoded(value))
 
 
-def replay_fixture(root, runtime, version):
+def replay_fixture(root, runtime, version, profile=COMPACT_PROFILE):
     """Build every consumed original record directly, without invocation mocks."""
+    if profile not in (COMPACT_PROFILE, STDIO_COMPACT_PROFILE):
+        raise ValueError("synthetic fixture profile")
+    stdio = profile == STDIO_COMPACT_PROFILE
     case = root / "case"
     comparison = case / "compaction/comparison"
     comparison.mkdir(parents=True)
@@ -57,9 +60,10 @@ def replay_fixture(root, runtime, version):
     worker_binding = binding(worker)
     spec = {"worker": worker_binding, "max_cells": 100000, "max_proof_bytes": 1024**2,
             "timeout_seconds": 30, "max_checkpoint_bytes": 1024**2,
-            "preflight_flag": "--broker-compact-capabilities-gated",
-            "copy_flag": "--broker-compact-copy-gated"}
-    manifest = {"compactor": spec, "store_max_database_bytes": 1024**2}
+            "preflight_flag": "--broker-compact-capabilities-stdio-v2" if stdio else "--broker-compact-capabilities-gated",
+            "copy_flag": "--broker-compact-copy-stdio-v2" if stdio else "--broker-compact-copy-gated",
+            "completion_protocol": "owned-stdio-release-byte.v2" if stdio else "owned-fd-release-byte.v1"}
+    manifest = {"schedule_profile": profile, "compactor": spec, "store_max_database_bytes": 1024**2}
     registered = {"store_directory": str(original_dirs["source"]),
                   "compacted_store_directory": str(original_dirs["output"]),
                   "prepared_config": {"synthetic": "case-binding"}}
@@ -89,7 +93,7 @@ def replay_fixture(root, runtime, version):
         write(case / f"resources/response-{index:04d}.json", response)
         journal.append({"kind": "sample", "monotonic_ns": str(start_ns + 4), "processes": sample})
         storage = {"max_database_bytes": 1024**2, "max_checkpoint_bytes": 1024**2, "max_journal_records": 3}
-        stdin = b"" if index == 0 else encoded({"schema": "cigar.storage-compact-request.v1",
+        stdin = (b"\n" if stdio else b"") if index == 0 else encoded({"schema": "cigar.storage-compact-request.v1",
             "required_capability": "storage.compact-copy.v1", "domain": "fixture", "mode": request["mode"],
             "source": {"directory": registered["store_directory"], "create_directory": False, **storage},
             "destination": {"directory": registered["compacted_store_directory"], "create_directory": True, **storage},
@@ -99,21 +103,21 @@ def replay_fixture(root, runtime, version):
         private_write(folder / "stdin.json", stdin)
         stdout = encoded({"schema": "cigar.storage-compact-capabilities.v1", "capability": "storage.compact-copy.v1", "supported": True}) if index == 0 else native_report.read_bytes()
         private_write(folder / "stdout", stdout)
-        argv = [str(worker), spec["preflight_flag" if index == 0 else "copy_flag"], "pipe", "3"]
-        write(folder / "command.json", {"argv": argv, "worker": worker_binding, "stdin_sha256": hashlib.sha256(stdin).hexdigest()})
+        argv = [str(worker), spec["preflight_flag" if index == 0 else "copy_flag"], *(["owned-stdio-release-byte.v2"] if stdio else ["pipe", "3"])]
+        write(folder / "command.json", {"argv": argv, "worker": worker_binding, "stdin_sha256": hashlib.sha256(stdin).hexdigest(), **({"completion_protocol": "owned-stdio-release-byte.v2"} if stdio else {})})
         attempt = {"argv": argv, "role": role, "status": "ok", "cleanup_complete": True,
                    "identity": {"birth_id": birth, "executable": worker_binding}, "pid": pid,
                    "started_ns": str(start_ns - 1), "finished_ns": str(start_ns + 19),
                    "returncode": 0, "completion_sample": response}
         write(folder / "terminal.json", attempt)
         attempts.append(attempt)
-    saved = {"profile": COMPACT_PROFILE, "status": "verified-closed-before-activation", "activated": False,
+    saved = {"profile": profile, "status": "verified-closed-before-activation", "activated": False,
              "comparison": verified, "source_pre_operation": {**originals["source"], "observed_ns": "1"},
              "source_post_operation": {**originals["source"], "observed_ns": "70"},
              "retained_files": {role: {"original": value} for role, value in originals.items()},
              "native_attempts": attempts, "verification_finished_ns": "80",
              "originals_before_activation": {role: {**value, "observed_ns": "90"} for role, value in originals.items()}}
-    action = {"profile": COMPACT_PROFILE, "status": "verified", "outcome": "ok", "activated": True,
+    action = {"profile": profile, "status": "verified", "outcome": "ok", "activated": True,
               "closed_ns": "2", "source_closed_finished_ns": "3", "compacted_closed_finished_ns": "100",
               "reopened_ns": "130", "compaction": saved}
     activation = {"activated": False, "originals": deepcopy(saved["originals_before_activation"]), "checked_ns": "115"}
@@ -144,8 +148,8 @@ def replay_fixture(root, runtime, version):
         write(Path(str(prefix) + ".request.json"), request_body)
         write(Path(str(prefix) + ".stdout"), output)
         write(Path(str(prefix) + ".spawn-gate.json"), {"pid": pid, "parent_pid": 999, "role": role,
-              "identity": {"birth_id": birth}, "monitor_directory": str(case / "resources"), "completion_profile": COMPACT_PROFILE})
-        ending = {"pid": pid, "role": role, "birth_id": birth, "completion_profile": COMPACT_PROFILE}
+              "identity": {"birth_id": birth}, "monitor_directory": str(case / "resources"), "completion_profile": profile})
+        ending = {"pid": pid, "role": role, "birth_id": birth, "completion_profile": profile}
         write(case / f"resources/{role}.ending.json", ending)
         write(case / f"resources/{role}.ending-observed.json", {**ending, "closing_recorded": True})
     private_write(case / "resources/samples.jsonl", b"".join(encoded(item) for item in journal))
@@ -158,6 +162,16 @@ def replay(values):
 
 
 class CompactionReplayTests(unittest.TestCase):
+    def test_new_stdio_four_runtime_codec_full_closed_sql_replays(self):
+        for runtime in ("python", "node"):
+            for version in (1, 3):
+                with self.subTest(runtime=runtime, version=version), tempfile.TemporaryDirectory() as temporary:
+                    values = replay_fixture(Path(temporary).resolve(), runtime, version, STDIO_COMPACT_PROFILE)
+                    result = replay(values)
+                    self.assertEqual(values[2]["schedule_profile"], STDIO_COMPACT_PROFILE)
+                    self.assertFalse(result["comparison"]["native_runtime_parity_qualified"])
+                    self.assertFalse(result["origin_authenticated"])
+
     def test_new_profile_resource_parser_retains_protocol_closing(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve() / "case"

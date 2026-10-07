@@ -20,14 +20,16 @@ const stamp = () => process.hrtime.bigint().toString();
 const peerDirectory=dirname(fileURLToPath(import.meta.url));
 const settle=(promise,milliseconds)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("OwnedTerminalDeadline")),milliseconds)})]).finally(()=>clearTimeout(timer));};
 export async function invokeNativeCompactor(worker,flag,frame,directory,resources,originalSpawn,timeoutMs,deadlineNs=null){
-  if(!["--broker-compact-capabilities-gated","--broker-compact-copy-gated"].includes(flag)||!Buffer.isBuffer(frame)||frame.length>65536||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>60000)fail("ClosedNativeCompactorInvocationRequired");
+  if(!["--broker-compact-capabilities-stdio-v2","--broker-compact-copy-stdio-v2"].includes(flag)||!Buffer.isBuffer(frame)||frame.length>65537||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>60000)fail("ClosedNativeCompactorInvocationRequired");
+  frame=frame.length===0?Buffer.from("\n"):frame;
+  if(frame.at(-1)!==10||frame.indexOf(10)!==frame.length-1)fail("SingleNativeCompactorRequestRequired");
   const localUntil=process.hrtime.bigint()+BigInt(timeoutMs)*1000000n;
   if(deadlineNs!==null&&typeof deadlineNs!=="bigint")fail("PlainAbsoluteCompactorDeadlineRequired");
   const until=deadlineNs===null?localUntil:(deadlineNs<localUntil?deadlineNs:localUntil),remainingMs=()=>{const left=Number((until-process.hrtime.bigint())/1000000n);if(left<=0)fail("NativeCompactorDeadline");return left;};
   remainingMs();verifyFile(worker,512*1024*1024);remainingMs();
   mkdirSync(directory,{mode:0o700});
-  const role=flag==="--broker-compact-capabilities-gated"?"compactor-preflight":"compactor-copy",argv=[flag,"unix-socketpair","3"];
-  writeFileSync(join(directory,"command.json"),canonical({argv:[worker.path,...argv],worker,stdin_sha256:createHash("sha256").update(frame).digest("hex"),completion_protocol:"owned-fd-release-byte.v1"})+"\n",{flag:"wx",mode:0o600});
+  const role=flag==="--broker-compact-capabilities-stdio-v2"?"compactor-preflight":"compactor-copy",argv=[flag,"owned-stdio-release-byte.v2"];
+  writeFileSync(join(directory,"command.json"),canonical({argv:[worker.path,...argv],worker,stdin_sha256:createHash("sha256").update(frame).digest("hex"),completion_protocol:"owned-stdio-release-byte.v2"})+"\n",{flag:"wx",mode:0o600});
   writeFileSync(join(directory,"stdin.json"),frame,{flag:"wx",mode:0o600});
   remainingMs();
   const receipt={role,argv:[worker.path,...argv],started_ns:stamp(),status:"pending",cleanup_complete:false},descriptors=[];
@@ -35,13 +37,13 @@ export async function invokeNativeCompactor(worker,flag,frame,directory,resource
   try{
     const stdout=openSync(join(directory,"stdout"),"wx",0o600);descriptors.push(stdout);
     const stderr=openSync(join(directory,"stderr"),"wx",0o600);descriptors.push(stderr);
-    child=originalSpawn(worker.path,argv,{stdio:["pipe","pipe","pipe","pipe"]});
+    child=originalSpawn(worker.path,argv,{stdio:["pipe","pipe","pipe"]});
     receipt.pid=child.pid;
     closed=new Promise(resolve=>{child.once("close",(code,signal)=>{terminal={code,signal};resolve(terminal);});});
     let rejectFrame,resolveFrame;
     const available=new Promise((resolve,reject)=>{resolveFrame=resolve;rejectFrame=reject;});
     child.on("error",error=>{receipt.spawn_error_class=error.constructor.name;rejectFrame(new Error("NativeCompactorSpawnFailure"));});
-    for(const endpoint of [child.stdin,child.stdio[3]])endpoint.on("error",error=>{receipt.input_error_class=error.constructor.name;rejectFrame(new Error("NativeCompactorControlFailure"));});
+    for(const endpoint of [child.stdin])endpoint.on("error",error=>{receipt.input_error_class=error.constructor.name;rejectFrame(new Error("NativeCompactorControlFailure"));});
     child.stdout.on("data",chunk=>{
       try{
         const retained=chunk.subarray(0,Math.max(0,1024*1024-outputBytes));outputBytes+=chunk.length;
@@ -53,13 +55,13 @@ export async function invokeNativeCompactor(worker,flag,frame,directory,resource
     });
     child.stderr.on("data",chunk=>{try{const retained=chunk.subarray(0,Math.max(0,1024*1024-errorBytes));errorBytes+=chunk.length;writeFileSync(stderr,retained);receipt.stderr_observed_bytes=errorBytes;receipt.stderr_retained_bytes=Math.min(errorBytes,1024*1024);if(errorBytes>1024*1024)fail("NativeCompactorDiagnosticBound");}catch(error){receipt.output_error_class=error.constructor.name;rejectFrame(error);}});
     receipt.identity=resources.register(role,child,worker);receipt.observed_ns=stamp();
-    child.stdin.end(frame);
+    await settle(new Promise((resolve,reject)=>child.stdin.write(frame,error=>error?reject(error):resolve())),remainingMs());
     await Promise.race([available,closed.then(()=>fail("NativeCompactorExitedBeforeCompletionGate")),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("NativeCompactorDeadline")),remainingMs());})]);
     if(terminal!==null||receipt.input_error_class||receipt.output_error_class)fail("NativeCompactorGateNotAlive");
     receipt.completion_sample=resources.request({operation:"sample",role,pid:child.pid});
     remainingMs();
     resources.beginTerminal(role,child);receipt.closing_started_ns=stamp();
-    child.stdio[3].end(Buffer.from([1]));receipt.release_ns=stamp();
+    await settle(new Promise((resolve,reject)=>child.stdin.end(Buffer.from([1]),error=>error?reject(error):resolve())),remainingMs());receipt.release_ns=stamp();
     terminal=await settle(closed,remainingMs());
     terminalRequested=true;resources.terminal(role,child,terminal);receipt.terminal=terminal;receipt.terminal_ns=stamp();receipt.cleanup_complete=true;
     const body=Buffer.concat(output);if(body.length===0||body.indexOf(10)!==body.length-1||body.lastIndexOf(10)!==body.length-1||receipt.output_error_class||receipt.input_error_class)fail("SingleNativeResultFrameRequired");
@@ -81,9 +83,9 @@ export function validateBootstrap(envelope,argv){
   if(!envelope||Object.keys(envelope).sort().join()!=="execution_registration,output,protocol_sha256,registered_case,registered_case_binding,schema,snapshot_python"||envelope.schema!=="cigar.acceptance-actor-envelope.v2")fail("ClosedControlledEnvelopeRequired");
   if(argv.length!==4||argv[0]!=="--snapshot-bootstrap"||!Number.isSafeInteger(Number(argv[3])))fail("RegisteredBootstrapArgumentsRequired");
   const registrationPath=verifyFile(envelope.execution_registration,4*1024*1024),registration=JSON.parse(readFileSync(registrationPath,"utf8"));
-  const compact=registration.schema==="cigar.acceptance-execution-registration.v4";
+  const compact=registration.schema==="cigar.acceptance-execution-registration.v5";
   if(!compact&&registration.schema!=="cigar.acceptance-execution-registration.v3")fail("VersionedExecutionProfileRequired");
-  if(compact&&registration.schedule_profile!=="compact-copy-maintenance-resume.v3")fail("VersionedCompactionProfileRequired");
+  if(compact&&registration.schedule_profile!=="compact-copy-maintenance-resume.v4")fail("VersionedCompactionProfileRequired");
   const preparedPath=verifyFile(registration.prepared,4*1024*1024),preparedBody=JSON.parse(readFileSync(preparedPath,"utf8"));
   const rulePath=verifyFile(registration.analysis_rules,512*1024),ruleBody=JSON.parse(readFileSync(rulePath,"utf8")),ruleIdentity=registration.analysis_rules_identity,ruleStat=statSync(rulePath,{bigint:true});
   const ruleFields=["authentication","execution_schema","ordered_cases","original_reducer_plan","prepared_registration","rules","rules_sha256","schedule_profile","schema","source_closure",...(compact?["matched_compactor"]:[])].sort().join();
@@ -94,13 +96,13 @@ export function validateBootstrap(envelope,argv){
   if(compact){
     if(canonical(registration.compactor.worker)!==canonical(registration.inventory.variants.candidate.worker))fail("MatchedCandidateCompactorRequired");
     const policy=ruleBody.rules,base={...policy};
-    if(policy.schema!=="cigar.acceptance-analysis-rules.v2"||policy.profile!=="compact-copy-maintenance-resume.v3"||policy.maintenance!=="closed source20 / actual compact-copy / independently verified closed output20 / explicit reopen Resume21"||policy.maintenance_cost!=="close + gated preflight + actual copy + retained hashes + independent verification + reopen + authority"||policy.compact_bridge!=="same-sequence full unnormalized cell/receipt comparison; never a primary ledger entry")fail("ClosedCompactionAnalysisPolicyRequired");
-    delete base.maintenance_cost;delete base.compact_bridge;base.schema="cigar.acceptance-analysis-rules.v1";base.profile="checkpoint-maintenance-resume.v2";base.maintenance="checkpoint close/load/reopen/Resume; compaction unsupported";
+    if(policy.schema!=="cigar.acceptance-analysis-rules.v3"||policy.profile!=="compact-copy-maintenance-resume.v4"||policy.maintenance!=="closed source20 / actual compact-copy / independently verified closed output20 / explicit reopen Resume21"||policy.maintenance_cost!=="close + gated preflight + actual copy + retained hashes + independent verification + reopen + authority"||policy.compact_bridge!=="same-sequence full unnormalized cell/receipt comparison; never a primary ledger entry")fail("ClosedCompactionAnalysisPolicyRequired");
+    if(policy.completion_protocol!=="owned-stdio-release-byte.v2")fail("ClosedCompactorCompletionProtocolRequired");delete base.completion_protocol;delete base.maintenance_cost;delete base.compact_bridge;base.schema="cigar.acceptance-analysis-rules.v1";base.profile="checkpoint-maintenance-resume.v2";base.maintenance="checkpoint close/load/reopen/Resume; compaction unsupported";
     if(createHash("sha256").update(canonical(base)+"\n").digest("hex")!==registeredRulesSha256||canonical(ruleBody.matched_compactor)!==canonical(registration.compactor))fail("CompactionBasePolicyMismatch");
     policyHash=createHash("sha256").update(canonical(policy)+"\n").digest("hex");verifyFile(registration.compactor.worker,512*1024*1024);
   }
   if(ruleBody.rules_sha256!==policyHash||createHash("sha256").update(canonical(ruleBody.rules)+"\n").digest("hex")!==policyHash||canonical(ruleBody.original_reducer_plan)!==canonical(preparedBody.reducer_plan)||canonical(ruleBody.ordered_cases)!==canonical(preparedBody.cases))fail("ProspectiveAnalysisPolicyMismatch");
-  if(ruleBody.schema!==(compact?"cigar.prospective-analysis-registration.v2":"cigar.prospective-analysis-registration.v1")||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
+  if(ruleBody.schema!==(compact?"cigar.prospective-analysis-registration.v3":"cigar.prospective-analysis-registration.v1")||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
   const python=registration.inventory.runtimes.python.resolved,node=registration.inventory.runtimes.node.resolved;
   if(python.path!==envelope.snapshot_python||python.path!==argv[1]||python.sha256!==argv[2]||python.bytes!==Number(argv[3]))fail("RegisteredBootstrapInterpreterMismatch");
   if(!Array.isArray(registration.sources)||registration.sources.length<4||registration.sources.length>128)fail("RegisteredBootstrapSourcesRequired");
@@ -282,11 +284,11 @@ export async function checkpointMaintenance(owner,sdk,domain,options,recipe,back
     const oldRevision=await owner.sourceRevision(recipe.target_source),old=await grant(owner,"maintenance-old",["small","corpus"]);
     oldClient=new sdk.LocalContextClient(old,{timeoutMs:120000});
     const context=await oldClient.compile({query:"",required:[`doc-${String(recipe.documents-1).padStart(5,"0")}`],max_tokens:512,max_blocks:1}),privateConfig=old.export();
-    const compact=backend.admitted.schedule_profile==="compact-copy-maintenance-resume.v3";
+    const compact=backend.admitted.schedule_profile==="compact-copy-maintenance-resume.v4";
     if(!compact)witness.before=await backend.capture("maintenance-before",14,null);
     witness.started_ns=String(clock());await owner.close();Object.assign(witness,{close_outcome:"ok",closed_ns:String(clock())});
     if(compact){
-      Object.assign(witness,{profile:"compact-copy-maintenance-resume.v3",operation:"compact-copy-and-resume",activated:false});
+      Object.assign(witness,{profile:"compact-copy-maintenance-resume.v4",operation:"compact-copy-and-resume",activated:false});
       delete witness.compaction_performed;
       witness.before=await backend.capture("source-closed",14,null);
       witness.source_closed_finished_ns=String(clock());
@@ -351,7 +353,7 @@ export class ControlledFileBackend extends FileBackend{
       terminalPromise=new Promise(resolve=>{child.on("error",error=>{this.spawn_error_class=error.constructor.name;});child.once("close",(code,signal)=>{terminalRecord={code,signal};resolve(terminalRecord);});});
       child.stdin.on("error",error=>{this.stdin_error_class=error.constructor.name;this.failure??="ProtocolInputFailure";});
       const identity=this.resources.register(role,child,this.admitted.execution.runtime_bindings.python);
-      publishControl(gate,{pid:child.pid,parent_pid:process.pid,identity,monitor_directory:this.resources.directory,role,...(this.admitted.schedule_profile==="compact-copy-maintenance-resume.v3"?{completion_profile:"compact-copy-maintenance-resume.v3"}:{})});child.stdin.end(body);
+      publishControl(gate,{pid:child.pid,parent_pid:process.pid,identity,monitor_directory:this.resources.directory,role,...(this.admitted.schedule_profile==="compact-copy-maintenance-resume.v4"?{completion_profile:"compact-copy-maintenance-resume.v4"}:{})});child.stdin.end(body);
       const milliseconds=until===null?120000:Number((until-process.hrtime.bigint())/1000000n);if(milliseconds<=0)fail("SeparateObservationDeadline");
       const terminal=await Promise.race([terminalPromise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("SeparateObservationDeadline")),milliseconds)})]);
       this.resources.terminal(role,child,terminal);if(this.stdin_error_class)fail("ProtocolInputFailure");if(terminal.code!==0)fail("SeparateObservationProcessFailed");
@@ -365,7 +367,7 @@ export class ControlledFileBackend extends FileBackend{
   async compact(options,recipe,domain){
     if(this.failure)fail("ObservationCaseTerminal");
     const execution=this.admitted.execution,spec=execution.compactor,directory=join(this.admitted.output,"compaction");
-    if(this.admitted.schedule_profile!=="compact-copy-maintenance-resume.v3")fail("ActualCompactionProfileRequired");
+    if(this.admitted.schedule_profile!=="compact-copy-maintenance-resume.v4")fail("ActualCompactionProfileRequired");
     mkdirSync(directory,{mode:0o700});
     const request={schema:"cigar.acceptance-compact-control.v1",registered_case:this.admitted.registered_case,
       registered_case_binding:this.admitted.registered_case_binding,execution_registration:execution.execution_registration};
@@ -393,7 +395,7 @@ export class ControlledFileBackend extends FileBackend{
   async capture(label,applied,counter){
     if(this.failure)fail("ObservationCaseTerminal");
     try{
-      const compact=this.admitted.schedule_profile==="compact-copy-maintenance-resume.v3",labels=compact?["source-closed","compacted-closed","maintenance-after"]:["maintenance-before","maintenance-after"];
+      const compact=this.admitted.schedule_profile==="compact-copy-maintenance-resume.v4",labels=compact?["source-closed","compacted-closed","maintenance-after"]:["maintenance-before","maintenance-after"];
       const maintenance=labels.includes(label),restored=label==="restored-closed";
       if(maintenance){if(applied!==14||this.nextApplied!==15||this.maintenanceStage!==labels.indexOf(label))fail("ObservationMaintenanceContinuity");}
       else if(!Number.isSafeInteger(applied)||applied!==(restored?38:this.nextApplied)||label!==(restored?"restored-closed":applied===0?"seeded":`ack-${String(applied).padStart(2,"0")}`)||(restored&&this.nextApplied!==39)||(applied>14&&!restored&&this.maintenanceStage!==labels.length))fail("ObservationCaseContinuity");

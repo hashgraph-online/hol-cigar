@@ -22,7 +22,7 @@ from durable_logical_write_evidence import Ledger, account_pair, copy_binding
 from store_state_evidence import MAX_FILE, file_identity
 from durable_update_evidence import observations, ratio_summary, within_bounds, validate_plan, schedule, first_variant
 
-from durable_acceptance_rules import PROFILE, RULES as RULES, RULES_SHA256 as RULES_SHA256, EXECUTION_SCHEMA, COMPACT_PROFILE, COMPACT_EXECUTION_SCHEMA, analysis_policy, validate_rules
+from durable_acceptance_rules import PROFILE, RULES as RULES, RULES_SHA256 as RULES_SHA256, EXECUTION_SCHEMA, COMPACT_PROFILE, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_PROFILE, STDIO_COMPACT_EXECUTION_SCHEMA, analysis_policy, validate_rules
 
 
 def require(value: bool, code: str) -> None:
@@ -102,7 +102,7 @@ def read_policy(updates: list[dict[str, Any]], reads: list[dict[str, Any]]) -> t
 
 
 def replay_copies(directory: Path, config: dict[str, Any], actor: dict[str, Any], profile: str = PROFILE) -> list[dict[str, Any]]:
-    compact = profile == COMPACT_PROFILE
+    compact = profile in (COMPACT_PROFILE, STDIO_COMPACT_PROFILE)
     value = recipe(config["documents"], config["workload"])
     ordered = [("seeded", 0, 6)]
     for applied in range(1, 39):
@@ -333,7 +333,7 @@ def adapt_case(config_binding: dict[str, Any], actor_binding: dict[str, Any], ow
     for index, item in enumerate(actor["updates"]):
         require(item.get("source") == planned[index]["source"] and item.get("accounting_eligible") is True, "RecipeSourceAndAccountingRequired")
     maintenance = [item for item in actor["phase_actions"] if item.get("phase") == "maintenance"]
-    compact = manifest["schedule_profile"] == COMPACT_PROFILE
+    compact = manifest["schedule_profile"] in (COMPACT_PROFILE, STDIO_COMPACT_PROFILE)
     require(len(maintenance) == 1 and maintenance[0].get("operation") == ("compact-copy-and-resume" if compact else "checkpoint-load-and-resume") and maintenance[0].get("close_outcome") == "ok" and maintenance[0].get("reopen_outcome") == "ok", "ActualCheckpointMaintenanceRequired")
     check_authority(maintenance[0]["authority"])
     check_authority(actor["restore"])
@@ -373,7 +373,13 @@ def adapt_case(config_binding: dict[str, Any], actor_binding: dict[str, Any], ow
 def compactor_command_join(command: dict[str, Any], attempt: dict[str, Any], worker: dict[str, Any], flag: str, retained_input: bytes) -> None:
     """Join original command and terminal records without interpreting success flags."""
     argv = command.get("argv")
-    require(type(argv) is list and len(argv) == 4 and argv[:2] == [worker["path"], flag] and argv[2] in ("pipe", "unix-socketpair") and type(argv[3]) is str and argv[3].isdecimal() and str(int(argv[3])) == argv[3] and 3 <= int(argv[3]) <= 1024, "OriginalGatedCompactorCommandRequired")
+    if flag in ("--broker-compact-capabilities-stdio-v2", "--broker-compact-copy-stdio-v2"):
+        require(argv == [worker["path"], flag, "owned-stdio-release-byte.v2"] and
+                command.get("completion_protocol") == "owned-stdio-release-byte.v2" and
+                len(retained_input) <= 65537 and retained_input.endswith(b"\n") and retained_input.count(b"\n") == 1,
+                "OriginalStdioCompactorCommandRequired")
+    else:
+        require(type(argv) is list and len(argv) == 4 and argv[:2] == [worker["path"], flag] and argv[2] in ("pipe", "unix-socketpair") and type(argv[3]) is str and argv[3].isdecimal() and str(int(argv[3])) == argv[3] and 3 <= int(argv[3]) <= 1024, "OriginalGatedCompactorCommandRequired")
     require(encoded(command.get("worker")) == encoded(worker) and command.get("stdin_sha256") == hashlib.sha256(retained_input).hexdigest() and encoded(attempt.get("argv")) == encoded(argv), "OriginalCompactorCommandReceiptJoin")
 
 
@@ -412,10 +418,10 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
     root = directory / "compaction"
     saved = decode((root / "action.json").read_bytes(), maximum=1024 * 1024)
     require(encoded(action.get("compaction")) == encoded(saved), "OriginalCompactionActionFidelity")
-    require(saved.get("profile") == COMPACT_PROFILE and
+    require(saved.get("profile") == manifest["schedule_profile"] and
             saved.get("status") == "verified-closed-before-activation" and saved.get("activated") is False,
             "ClosedCompactionActionRequired")
-    require(action.get("profile") == COMPACT_PROFILE and action.get("status") == "verified" and
+    require(action.get("profile") == manifest["schedule_profile"] and action.get("status") == "verified" and
             action.get("outcome") == "ok" and action.get("activated") is True,
             "VerifiedCompactionPhaseRequired")
     request = decode((root / "comparison/compact-request.json").read_bytes(), maximum=65536)
@@ -467,11 +473,11 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
         sample_records = [decode(line, maximum=16 * 1024) for line in (directory / "resources/samples.jsonl").read_bytes().splitlines()]
         require(any(item.get("kind") == "sample" and encoded(item.get("processes")) == encoded(sampled) and stamp(start["monotonic_ns"]) <= stamp(item["monotonic_ns"]) <= resources["compactor_closing"][role] for item in sample_records), "OriginalLiveCompactorJournalSampleJoin")
         if name == "preflight":
-            require((root / name / "stdin.json").read_bytes() == b"", "EmptyPreflightInputRequired")
+            require(retained_input == (b"\n" if manifest["schedule_profile"] == STDIO_COMPACT_PROFILE else b""), "EmptyPreflightInputRequired")
             cap = decode((root / name / "stdout").read_bytes(), maximum=65536)
             require(encoded(cap) == encoded({"schema": "cigar.storage-compact-capabilities.v1", "capability": "storage.compact-copy.v1", "supported": True}), "ActualCompactorCapabilityRequired")
         else:
-            native = decode((root / name / "stdin.json").read_bytes(), maximum=65536)
+            native = decode(retained_input[:-1] if manifest["schedule_profile"] == STDIO_COMPACT_PROFILE else retained_input, maximum=65536)
             storage = {"max_database_bytes": manifest["store_max_database_bytes"], "max_checkpoint_bytes": spec["max_checkpoint_bytes"], "max_journal_records": 3}
             expected_native = {"schema": "cigar.storage-compact-request.v1", "required_capability": "storage.compact-copy.v1", "domain": config["domain"], "mode": mode,
                 "source": {"directory": registered["store_directory"], "create_directory": False, **storage},
@@ -518,9 +524,9 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
         ending = decode(ending_path.read_bytes(), maximum=16 * 1024)
         acknowledged = decode(acknowledgement_path.read_bytes(), maximum=16 * 1024)
         expected_ending = {"pid": gate["pid"], "role": role, "birth_id": start["birth_id"],
-                           "completion_profile": COMPACT_PROFILE}
+                           "completion_profile": manifest["schedule_profile"]}
         closing = resources.get("protocol_closing", {}).get(role)
-        require(type(gate.get("pid")) is int and gate.get("completion_profile") == COMPACT_PROFILE and
+        require(type(gate.get("pid")) is int and gate.get("completion_profile") == manifest["schedule_profile"] and
                 encoded(ending) == encoded(expected_ending) and
                 encoded(acknowledged) == encoded({**expected_ending, "closing_recorded": True}) and
                 type(closing) is int and stamp(start["monotonic_ns"]) <= closing <= stamp(terminal["monotonic_ns"]),
@@ -608,10 +614,10 @@ def historical_registration(record: dict[str, Any], config_binding: dict[str, An
     """Closed recorded admission, deliberately separate from live execution."""
     from durable_acceptance import strict_record
     execution = bound_record(record, 4 * 1024 * 1024)
-    compact = execution.get("schema") == COMPACT_EXECUTION_SCHEMA
-    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA)
+    compact = execution.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
+    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
     strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"} | ({"analysis_rules", "analysis_rules_identity"} if prospective else set()) | ({"compactor"} if compact else set()), "ClosedHistoricalExecutionRequired")
-    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA) and execution["schedule_profile"] == (COMPACT_PROFILE if compact else PROFILE) and execution["mode"] in ("development", "acceptance") and
+    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA) and execution["schedule_profile"] == (STDIO_COMPACT_PROFILE if execution.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE) and execution["mode"] in ("development", "acceptance") and
             type(execution["actor_timeout_seconds"]) is int and execution["actor_timeout_seconds"] == 300 and
             type(execution["guardian_timeout_seconds"]) is int and execution["guardian_timeout_seconds"] == 310,
             "HistoricalProfileBoundsRequired")
@@ -677,14 +683,14 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
     execution = bound_record(execution_binding, 4 * 1024 * 1024)
     result = bound_record(result_binding, 4 * 1024 * 1024)
     policy, policy_hash = analysis_policy(execution["schedule_profile"])
-    compact = execution.get("schema") == COMPACT_EXECUTION_SCHEMA
+    compact = execution.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
     require(result.get("analysis_rules_sha256") == policy_hash, "OriginalRunAnalysisRulesMismatch")
     require(result.get("status") == "requires-independent-reduction" and type(result.get("cases")) is list and len(result["cases"]) == 256, "CompleteOriginalMatrixRequired")
     prepared = bound_record(execution["prepared"], 4 * 1024 * 1024)
-    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA)
+    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
     if prospective:
         validate_rules(execution, prepared)
-        require(result.get("schema") == ("cigar.acceptance-controller-result.v4" if compact else "cigar.acceptance-controller-result.v3") and encoded(result.get("analysis_rules")) == encoded(execution["analysis_rules"]), "OriginalRunRuleRecordMismatch")
+        require(result.get("schema") == ("cigar.acceptance-controller-result.v5" if execution.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v4" if compact else "cigar.acceptance-controller-result.v3") and encoded(result.get("analysis_rules")) == encoded(execution["analysis_rules"]), "OriginalRunRuleRecordMismatch")
     plan = validate_plan(prepared["reducer_plan"])
     require(plan["purpose"] == "acceptance" and plan["cohorts"] == 8, "RegisteredEightCohortAnalysisRequired")
     expected_order = []

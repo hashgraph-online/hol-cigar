@@ -407,7 +407,7 @@ def monitor(directory: Path) -> None:
                     record = decode(ending.read_bytes(), maximum=1024)
                     expected: dict[str, Any] = {"pid": item["pid"], "role": role}
                     if "completion_profile" in record:
-                        expected.update(birth_id=item["birth_id"], completion_profile="compact-copy-maintenance-resume.v3")
+                        expected.update(birth_id=item["birth_id"], completion_profile="compact-copy-maintenance-resume.v4")
                     if record != expected or type(record["pid"]) is not int:
                         raise ValueError("ProtocolClosingIdentityMismatch")
                     journal.begin_terminal(role, item["pid"])

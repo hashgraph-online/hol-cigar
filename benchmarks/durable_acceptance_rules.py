@@ -42,12 +42,21 @@ COMPACT_RULES = {**RULES, "schema": "cigar.acceptance-analysis-rules.v2", "profi
                  "compact_bridge": "same-sequence full unnormalized cell/receipt comparison; never a primary ledger entry"}
 COMPACT_RULES_SHA256 = hashlib.sha256(encoded(COMPACT_RULES)).hexdigest()
 
+STDIO_COMPACT_PROFILE = "compact-copy-maintenance-resume.v4"
+STDIO_COMPACT_EXECUTION_SCHEMA = "cigar.acceptance-execution-registration.v5"
+STDIO_COMPACT_RULES = {**COMPACT_RULES, "schema": "cigar.acceptance-analysis-rules.v3",
+                       "profile": STDIO_COMPACT_PROFILE,
+                       "completion_protocol": "owned-stdio-release-byte.v2"}
+STDIO_COMPACT_RULES_SHA256 = hashlib.sha256(encoded(STDIO_COMPACT_RULES)).hexdigest()
+
 
 def analysis_policy(profile: str) -> tuple[dict[str, Any], str]:
     if profile == PROFILE:
         policy, digest = RULES, RULES_SHA256
     elif profile == COMPACT_PROFILE:
         policy, digest = COMPACT_RULES, COMPACT_RULES_SHA256
+    elif profile == STDIO_COMPACT_PROFILE:
+        policy, digest = STDIO_COMPACT_RULES, STDIO_COMPACT_RULES_SHA256
     else:
         raise ValueError("ClosedAnalysisScheduleProfileRequired")
     if hashlib.sha256(encoded(policy)).hexdigest() != digest:
@@ -57,7 +66,7 @@ def analysis_policy(profile: str) -> tuple[dict[str, Any], str]:
 
 
 def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]], *, profile: str = PROFILE,
-              compactor: dict[str, Any] | None = None) -> dict[str, Any]:
+              compactor: dict[str, Any] | None = None, historical: bool = False) -> dict[str, Any]:
     if hashlib.sha256(encoded(RULES)).hexdigest() != RULES_SHA256:
         raise ValueError("AnalysisRuleConstantDrift")
     strict_binding(prepared_binding)
@@ -90,17 +99,20 @@ def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], source
             raise ValueError("ProspectiveDuplicateSource")
         names.add(item["path"])
     policy, policy_hash = analysis_policy(profile)
-    compact = profile == COMPACT_PROFILE
+    compact = profile in (COMPACT_PROFILE, STDIO_COMPACT_PROFILE)
     if compact:
         from durable_acceptance_compaction import admit_compactor
         if compactor is None:
             raise ValueError("ProspectiveMatchedCompactorRequired")
-        admit_compactor(compactor, 1024**3)
+        admit_compactor(compactor, 1024**3, historical=historical or profile == COMPACT_PROFILE)
+        expected_protocol = "owned-fd-release-byte.v1" if profile == COMPACT_PROFILE else "owned-stdio-release-byte.v2"
+        if compactor["completion_protocol"] != expected_protocol:
+            raise ValueError("ProspectiveCompactorProtocolMismatch")
         if encoded(compactor["worker"]) != encoded(prepared["sdk_runtime_inventory"]["variants"]["candidate"]["worker"]):
             raise ValueError("MatchedCandidateCompactorRequired")
     elif compactor is not None:
         raise ValueError("LegacyRulesCannotDeclareCompactor")
-    body = {"schema": "cigar.prospective-analysis-registration.v2" if compact else "cigar.prospective-analysis-registration.v1", "execution_schema": COMPACT_EXECUTION_SCHEMA if compact else EXECUTION_SCHEMA,
+    body = {"schema": "cigar.prospective-analysis-registration.v3" if profile == STDIO_COMPACT_PROFILE else "cigar.prospective-analysis-registration.v2" if compact else "cigar.prospective-analysis-registration.v1", "execution_schema": STDIO_COMPACT_EXECUTION_SCHEMA if profile == STDIO_COMPACT_PROFILE else COMPACT_EXECUTION_SCHEMA if compact else EXECUTION_SCHEMA,
             "schedule_profile": profile, "rules": policy, "rules_sha256": policy_hash,
             "prepared_registration": prepared_binding, "original_reducer_plan": plan,
             "ordered_cases": admitted, "source_closure": sources,
@@ -132,9 +144,9 @@ def emit_rules(path: Path, prepared_binding: dict[str, Any], prepared: dict[str,
 
 
 def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[str, Any]:
-    compact = manifest.get("schema") == COMPACT_EXECUTION_SCHEMA
+    compact = manifest.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
     profile = manifest.get("schedule_profile") if compact else manifest.get("schedule_profile", PROFILE)
-    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA) or profile != (COMPACT_PROFILE if compact else PROFILE):
+    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA) or profile != (STDIO_COMPACT_PROFILE if manifest.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE):
         raise ValueError("ProspectiveRulesProfileRequired")
     prepared_record = strict_binding(manifest["prepared"])
     prepared_path = Path(prepared_record["path"])
@@ -162,7 +174,7 @@ def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[s
         raise ValueError("ProspectiveRulesBindingChanged")
     raw = path.read_bytes()
     body = cast(dict[str, Any], decode(raw, maximum=MAX_RULES))
-    expected = rule_body(manifest["prepared"], prepared, manifest["sources"], profile=profile, compactor=manifest.get("compactor") if compact else None)
+    expected = rule_body(manifest["prepared"], prepared, manifest["sources"], profile=profile, compactor=manifest.get("compactor") if compact else None, historical=True)
     if raw != encoded(body) or encoded(body) != encoded(expected):
         raise ValueError("ProspectiveRulesContentMismatch")
     if encoded(rule_identity(path)) != encoded(identity):

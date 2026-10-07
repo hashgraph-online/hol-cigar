@@ -402,71 +402,65 @@ fn run(input: &mut impl BufRead, output: &mut impl Write) -> std::io::Result<()>
 
 #[cfg(all(feature = "broker", any(target_os = "linux", target_os = "macos")))]
 fn observed_compactor(args: &[String]) -> std::io::Result<()> {
-    use std::os::fd::{FromRawFd, OwnedFd};
-    use std::os::unix::fs::FileTypeExt;
-    use std::os::unix::net::UnixStream;
-    unsafe extern "C" {
-        fn fcntl(fd: i32, command: i32, ...) -> i32;
-    }
+    use std::io::BufRead;
+    use std::sync::mpsc::sync_channel;
+    use std::time::Duration;
     let refuse = || std::io::Error::other("compact observer gate refused");
-    if args.len() != 3 {
+    if args.len() != 2 || args[1] != "owned-stdio-release-byte.v2" {
         return Err(refuse());
     }
-    let fd = args[2].parse::<i32>().map_err(|_| refuse())?;
-    // F_GETFD is the POSIX value 1 on the declared Linux/macOS profiles.
-    if !(3..=1024).contains(&fd) || fd.to_string() != args[2] || unsafe { fcntl(fd, 1) } < 0 {
-        return Err(refuse());
-    }
-    // The valid inherited descriptor is adopted once, before any input/storage work.
-    let file = unsafe { std::fs::File::from_raw_fd(fd) };
-    let kind = file.metadata()?.file_type();
-    let completion: Box<dyn Read + Send> = match args[1].as_str() {
-        "pipe" if kind.is_fifo() => Box::new(file),
-        "unix-socketpair" if kind.is_socket() => {
-            let stream = UnixStream::from(OwnedFd::from(file));
-            if !stream.local_addr()?.is_unnamed() || !stream.peer_addr()?.is_unnamed() {
-                return Err(refuse());
-            }
-            stream.set_read_timeout(Some(std::time::Duration::from_secs(10)))?;
-            Box::new(stream)
+    let preflight = args[0] == "--broker-compact-capabilities-stdio-v2";
+    let (initial_send, initial_receive) = sync_channel(1);
+    let (continue_send, continue_receive) = sync_channel(1);
+    let (release_send, release_receive) = sync_channel(1);
+    // One reader retains buffered bytes and stdin ownership across both phases.
+    // A blocked reader is bounded by the main thread's timeout and process exit.
+    let reader = std::thread::spawn(move || {
+        let stdin = std::io::stdin();
+        let mut input = stdin.lock();
+        let mut frame = Vec::new();
+        let initial = input
+            .by_ref()
+            .take(65538)
+            .read_until(b'\n', &mut frame)
+            .and_then(|_| {
+                if frame.last() != Some(&b'\n') || frame.len() > 65537 {
+                    Err(std::io::Error::other("compact initial frame refused"))
+                } else {
+                    Ok(frame)
+                }
+            });
+        if initial_send.send(initial).is_err() {
+            return;
         }
-        _ => return Err(refuse()),
-    };
-    let (send, receive) = std::sync::mpsc::sync_channel(1);
-    let bound = if args[0] == "--broker-compact-capabilities-gated" {
-        1
-    } else {
-        65537
-    };
-    std::thread::spawn(move || {
-        let mut bytes = Vec::new();
-        let result = std::io::stdin().take(bound).read_to_end(&mut bytes);
-        let _ = send.send(result.map(|_| bytes));
+        if continue_receive.recv().is_err() {
+            return;
+        }
+        let mut release = Vec::with_capacity(2);
+        let result = input
+            .take(2)
+            .read_to_end(&mut release)
+            .map(|_| release == [1]);
+        let _ = release_send.send(result);
     });
-    let bytes = receive
-        .recv_timeout(std::time::Duration::from_secs(10))
+    let bytes = initial_receive
+        .recv_timeout(Duration::from_secs(10))
         .map_err(|_| refuse())??;
-    if args[0] == "--broker-compact-capabilities-gated" {
-        if !bytes.is_empty() {
+    if preflight {
+        if bytes != b"\n" {
             return Err(refuse());
         }
         broker_worker::compact_capabilities()?;
     } else {
-        broker_worker::compact_frame(bytes)?;
+        let mut body = bytes;
+        body.pop();
+        broker_worker::compact_frame(body)?;
     }
     std::io::stdout().write_all(b"\n")?;
     std::io::stdout().flush()?;
-    let (send, receive) = std::sync::mpsc::sync_channel(1);
-    std::thread::spawn(move || {
-        let mut release = Vec::with_capacity(2);
-        let result = completion
-            .take(2)
-            .read_to_end(&mut release)
-            .map(|_| release == [1]);
-        let _ = send.send(result);
-    });
-    match receive.recv_timeout(std::time::Duration::from_secs(10)) {
-        Ok(Ok(true)) => Ok(()),
+    continue_send.send(()).map_err(|_| refuse())?;
+    match release_receive.recv_timeout(Duration::from_secs(10)) {
+        Ok(Ok(true)) => reader.join().map_err(|_| refuse()),
         _ => Err(refuse()),
     }
 }
@@ -475,6 +469,13 @@ fn main() -> std::io::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|flag| {
         flag == "--broker-compact-capabilities-gated" || flag == "--broker-compact-copy-gated"
+    }) {
+        return Err(std::io::Error::other(
+            "legacy compact observer protocol unavailable",
+        ));
+    }
+    if args.first().is_some_and(|flag| {
+        flag == "--broker-compact-capabilities-stdio-v2" || flag == "--broker-compact-copy-stdio-v2"
     }) {
         #[cfg(all(feature = "broker", any(target_os = "linux", target_os = "macos")))]
         return observed_compactor(&args);
