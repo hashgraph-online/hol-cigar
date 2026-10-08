@@ -543,7 +543,26 @@ def advisories(sbom: dict) -> dict:
     }
 
 
+def require_feature_release_qualification() -> None:
+    """Prevent the legacy compatibility matrix from qualifying the new scope.
+
+    The 0.15.0 plan requires benefit, endurance and exact-artifact evidence beyond
+    this module's existing installed compatibility checks. Until their independent
+    validators are integrated, neither assembly nor verification may report a
+    qualified feature release. A caller-supplied passed summary is insufficient.
+    """
+    require(
+        distribution.VERSION != "0.15.0",
+        "CIGAR 0.15.0 feature qualification is unavailable: the mandatory memory, "
+        "retrieval, durability, telemetry, platform/endurance, reference-application "
+        "and final-artifact evidence validators must be integrated before release. "
+        "See docs/proposals/context-sdk-0.15.0-release-plan.md; "
+        "the legacy installed compatibility matrix cannot qualify this scope.",
+    )
+
+
 def assemble(args) -> None:
+    require_feature_release_qualification()
     require(
         re.fullmatch(r"[0-9a-f]{40}", args.commit) is not None
         and re.fullmatch(r"[0-9]+", args.run_id or "") is not None,
@@ -677,6 +696,7 @@ def assemble(args) -> None:
 def verify(
     directory: Path, commit: str, attestations: bool, manifest_sha256: str | None = None
 ) -> dict:
+    require_feature_release_qualification()
     document = legacy.verify(directory, commit, attestations, manifest_sha256, PROFILE)
     require(
         document["platforms"] == sorted(context_platforms.platforms())

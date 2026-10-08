@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,6 +15,36 @@ import context_distribution_release as release  # noqa: E402
 import context_registry_readback as registry  # noqa: E402
 from context_sdk_cases import build_cases  # noqa: E402
 from release_lib import ReleaseError, canonical_json_bytes  # noqa: E402
+
+
+class FeatureReleaseBoundaryTests(unittest.TestCase):
+    def test_015_assembly_refuses_before_old_matrix_network_or_output(self):
+        with (
+            mock.patch.object(distribution, "VERSION", "0.15.0"),
+            mock.patch.object(distribution, "compare_candidates") as compared,
+            mock.patch.object(release, "advisories") as queried,
+            mock.patch.object(Path, "mkdir") as created,
+        ):
+            # Intentionally omit all assembly fields: no candidate or output
+            # access is allowed before independent feature qualification exists.
+            with self.assertRaisesRegex(ReleaseError, "feature qualification is unavailable"):
+                release.assemble(SimpleNamespace())
+            compared.assert_not_called()
+            queried.assert_not_called()
+            created.assert_not_called()
+
+    def test_015_verification_cannot_trust_a_legacy_passed_manifest(self):
+        with (
+            mock.patch.object(distribution, "VERSION", "0.15.0"),
+            mock.patch.object(release.legacy, "verify", return_value={"release": "0.15.0"}) as verified,
+        ):
+            with self.assertRaisesRegex(ReleaseError, "legacy installed compatibility matrix"):
+                release.verify(Path("unused-fixture"), "1" * 40, True, "2" * 64)
+            verified.assert_not_called()
+
+    def test_014_profile_has_no_015_feature_gate(self):
+        with mock.patch.object(distribution, "VERSION", "0.14.0"):
+            release.require_feature_release_qualification()
 
 
 class InstalledEvidenceTests(unittest.TestCase):

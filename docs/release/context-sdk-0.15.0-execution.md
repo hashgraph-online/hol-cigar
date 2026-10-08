@@ -1,5 +1,23 @@
 # CIGAR 0.15.0 execution goal
 
+The distribution assembler/verifier now refuses 0.15.0 qualification at entry:
+the older installed compatibility matrix cannot qualify the expanded feature
+scope. Three boundary cases plus the existing18 release tests pass in
+`E/feature-release-gate-checks-01` (21 total, no errors/failures/skips/unraisables).
+Original `35cd7c/session99195` ended `ad3a6f`, exit0. Plan SHA256
+`e5bd646c49bf66da5653352cde2f69e0303e96e8a81040b21e0b09223cad8c66`
+binds1,859 inputs. Independent ROOT audit `325766`, SHA256
+`79cbafbb9773cf3edc7d9e69fa119918afb6ea9b03fe92d69206c8fcd5ed1614`,
+checks three original terminals and PIDs absent. This guard blocks premature
+qualification before candidate/network/output actions; it is not a completed
+feature-evidence validator and does not waive any criterion. Integrate actual
+independent benefit, endurance, lifecycle, telemetry, reference-app and final
+artifact evidence before replacing it. The separate0.14 profile is unaffected.
+The Node220 milestone below is committed34de5718; its seven tested source bodies
+and three documents match Git and the worktree (postcommit f882aa, SHA256
+`4ff000821f8dc286e806fc16fffb8e70abe79cbc2c0a8e52b650e04067775a7d`).
+All ROOT handles are closed. Goal remains active with final gates pending.
+
 The first live Node-owned protocol increment now passes the full 220-case Darwin
 HOST diagnostic suite. ROOT guarded application `fae591` uses frozen proposal02
 SHA256 `25e66bffa0e5033d584f7cfc42f804ea159829b8eb7fd6ccbe556da213e7052c`.

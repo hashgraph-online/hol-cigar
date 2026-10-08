@@ -1,5 +1,28 @@
 # CIGAR 0.15.0 development handoff
 
+Release boundary checkpoint: the legacy distribution assembler/verifier now
+explicitly refuses 0.15.0 feature qualification at entry, before candidate access,
+advisory queries or output creation. The older installed compatibility matrix
+alone cannot emit a qualified or verified feature release. This is a temporary
+fail-closed boundary, not the completed mandatory feature-evidence validator;
+integrate independent source/artifact-bound benefit, lifecycle, telemetry,
+reference-application and platform/endurance evidence before replacing it.
+The 0.14.0 profile is not subjected to this 0.15.0-only guard.
+
+`E/feature-release-gate-checks-01` freezes 1,859 inputs with plan SHA256
+`e5bd646c49bf66da5653352cde2f69e0303e96e8a81040b21e0b09223cad8c66`.
+Original `35cd7c/session99195` ended `ad3a6f`, exit0; all three commands and
+21 targeted release tests pass with no failures/errors/skips/unraisables.
+Independent ROOT audit `325766`, SHA256
+`79cbafbb9773cf3edc7d9e69fa119918afb6ea9b03fe92d69206c8fcd5ed1614`,
+joins all bindings, original logs/terminals, three new release-boundary cases
+and three command PIDs absent. Full220 Node diagnostics below were committed as
+`34de5718ebf1bb31e123b8396b9a78164bc8ad97`; postcommit `f882aa`, SHA256
+`4ff000821f8dc286e806fc16fffb8e70abe79cbc2c0a8e52b650e04067775a7d`,
+verifies all seven tested source bodies, three documents and clean worktree.
+All ROOT handles are closed; never repoll99195 or7675. Node archive successor
+remains source-only outside W. Goal active; final release is not qualified.
+
 Latest checkpoint: the first actual Node-owned nested protocol passes the full
 220-case Darwin HOST diagnostic regression. ROOT applied seven guarded bodies
 from `E/provider-node-nested-route-proposal-02` (`fae591`), proposal SHA256
