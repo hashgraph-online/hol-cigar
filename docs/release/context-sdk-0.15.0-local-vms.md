@@ -292,3 +292,12 @@ separate final-build 72-hour uninterrupted and 24-hour recovery studies. Never
 pool interrupted runs or use boot success as endurance evidence. The maintainer
 waived only the unfamiliar-developer trial for this release; automated clean
 installation and application journeys remain required.
+
+Latest Windows archive-tool observation: tar-path query01 original
+`ec6e1b/session9650` -> `e660bf`, exit0, reports only
+`C:\Windows\System32\tar.exe`. ROOT audit `207f7c`, exit0, checks18pins and
+original child51385 exit0/reaped. Audit SHA256
+`c29b719a259cf5cc01cc7d05c383950751454b90bbc8ccbb910827b05defb9ae`.
+Extractor hash/version/signature remain pending; no extraction/install ran.
+Private stderr is0bytes by metadata and unread. Preserve every failed public
+probe and original start record alongside this successful path observation.

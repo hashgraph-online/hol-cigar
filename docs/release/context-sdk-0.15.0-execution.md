@@ -2063,3 +2063,60 @@ cohort, performance improvement or acceptance verdict exists yet.
 No ROOT original execution is live at this checkpoint. The last fresh Windows
 observation retains the original Running host-agent34339/QEMU34366; no endurance
 has started, and no release was published.
+
+### October7 persistent development observer source windows02–04
+
+Source01 remains **UNEXECUTED**. Source02 failed Ruff before other checks;
+ROOT audit `8206e6` verified1,771 input bindings and original terminal/log
+records. Source03 corrected helper formatting without changing production
+bodies; Ruff passed but strict typing failed19diagnostics. ROOT audit `b9215a`
+verified1,838 bindings. Both failed windows remain intact. Strict successor04
+adds six OS-observer annotations and removes one redundant return cast; ROOT
+full-AST normalization verified runtime bodies unchanged. Its startup
+regression comparison strips only argument/return annotations, retaining the
+runtime, encoder and ABI assertions. No rules were relaxed.
+
+Frozen04 plan SHA256
+`67382287c31fff689ba32bc27c7b7aa022807c36e525081067ac83a23f6e8e6a`
+pins1,952 inputs/45 equal draft-source pairs and10 bounded commands. ROOT
+prereview `29628f`, exit0, verifies all pins/pairs and unchanged command
+arguments/timeouts. Prior ROOT assertion `91530b` was overstrict about an
+accurately changed regression-scope label; no checks ran under that refusal.
+
+Original execution `4eb16b/session84436` ended `26d852`, exit1. Original parent
+92919 and all eight command handles were reaped, with complete collector
+cleanup. Ruff11, strict9 and five Node syntax checks passed. Python27 ran in
+26.030s with16passing/1failure/10errors. The default one-shot gate incorrectly
+required development transport/config fields. The successful-state fixtures
+used a domain rejected by the unchanged synthetic-domain validator, so their
+original servers exited and requests saw EOF. These are failures, not benefit
+or platform evidence. Node behavior and resource24/startup9 regressions were
+not executed. All raw logs and478 synthetic records remain intact.
+
+ROOT failure audit `9c750f`, exit0, verifies all1,952 input bindings, eight
+inner terminal/log records and original parent terminal/log. Audit597bytes
+SHA256 `4c043775b3a8021c43c426522c1b4c47e487955569f4e8994e184ea08de42260`.
+Fresh read-only PID observation `7fb023`, exit0, confirms all42 witnessed test
+PIDs absent, with original birth identities retained. Observation23,737bytes
+SHA256 `6f7120176127a50150abde3fcec2feaf5539f37272d17a60bddf9522bb8449d7`.
+The initial sandbox ps refusal `41693e` remains visible; the explicit read-only
+escalation succeeded. No command-line/credential inspection or signals.
+
+Successor05 is being prepared for separate review. In addition to those
+narrow fixes, actual actor teardown must explicitly dispose the retained
+original observer after sticky close failure, with a separately bounded5s
+final disposal, truthful earlier/final cleanup receipts and no protocol
+retry/respawn. No observer source is applied to the release branch yet; no
+observer cohort, numerical benefit, native/SDK/VM or release verdict follows.
+
+### October7 Windows built-in archive tool path
+
+Public tar-path query01 original `ec6e1b/session9650` ended `e660bf`, exit0,
+with original child51385 exit0/reaped. Sole29byte output is
+`C:\Windows\System32\tar.exe` plus CRLF. ROOT audit `207f7c`, exit0, verifies
+all18 input pins and the public output/terminal:507bytes SHA256
+`c29b719a259cf5cc01cc7d05c383950751454b90bbc8ccbb910827b05defb9ae`.
+Private stderr is0bytes by metadata, unread. The original Running host-agent
+34339/QEMU34366 identities remain bound. This is path existence only;
+extractor version/hash/signature, guest staging/install and MSVC/Windows SDK
+qualification remain pending. No guest mutation or vendor code ran.

@@ -2,11 +2,28 @@
 
 Latest October7 checkpoint: Windows AMD64 and seven complete toolchain archive
 inventories are independently audited; guest installation remains pending.
-Persistent observer source-checks01 is frozen UNEXECUTED and successor02 is
-being prepared after ROOT found startup/concurrency/config-binding issues.
-No persistent observer source was applied or tested yet. The saved goal is
+Persistent observer source-checks01 is frozen UNEXECUTED;02/03/04 failed and
+remain preserved. Window04 passed lint/types/syntax, then Python behavior
+failed; successor05 is being prepared. No persistent observer source has been
+applied to the release branch. The saved goal is
 active; the release is incomplete. See the newest execution-tracker entry for
 exact terminal handles, audit hashes and retained failures.
+
+Latest source run04 original `4eb16b/session84436` ended `26d852`, exit1;
+never reconstruct that handle. ROOT audited all1,952 input bindings, original
+command terminals/logs and478 synthetic records (`9c750f`, exit0). Python27
+ran16passing/1failure/10errors; Node behavior and33regressions were not run.
+Fresh PID-only observation `7fb023`, exit0, confirms all42 witnessed test
+process IDs absent. Its initial sandbox refusal `41693e` is retained; the
+explicit read-only escalation succeeded. Root causes are an invalid synthetic
+fixture domain and default one-shot gate selection. Also repair/test explicit
+actor disposal after sticky failure before applying source. Successor05 is
+unexecuted until independently reviewed. No native/SDK/VM test ran in04.
+
+Windows tar-path query01 original `ec6e1b/session9650` ended `e660bf`, exit0;
+independent ROOT audit `207f7c`, exit0, verifies the sole public path
+`C:\Windows\System32\tar.exe`. No extractor version/hash/signature was verified
+and no archive was extracted. Private stderr is0bytes by metadata and unread.
 
 Updated October 7, 2026, after the maintainer resumed development and instructed completion, qualification and release. **Work is continuing; CIGAR 0.15.0 remains incomplete.** The stdio compactor and four installed development storage workflows have independent local correctness evidence. Public graceful shutdown now has reviewed source contracts and four audited fresh installed native Darwin development workflows, with untouched journals and original exit0/stream cleanup. Shared-transport installed compatibility and the context/boundary/race supplement now have completed passing ROOT audits (238 and 53 executions respectively). Full acceptance authentication and final release qualification remain pending. The owned Mac ARM64 guest has also completed the four audited installed graceful development workflows. Linux has an audited development native build and SDK-only artifacts with a separately trusted GLIBC2.34 worker; its first installed guest window failed before SDK/native execution on runtime input-role classification, and successor02 subsequently failed resource-monitor initialization before SDK/native execution. These milestones do not qualify final artifacts, platforms or performance. See [the local VM guide](context-sdk-0.15.0-local-vms.md) for guest identities, build provenance and limitations. All ten packages and full release gates remain required, except the unfamiliar-developer trial explicitly waived for this release below.
 
