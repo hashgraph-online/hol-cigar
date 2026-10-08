@@ -35,7 +35,7 @@ def bound_record(record: dict[str, Any], maximum: int) -> dict[str, Any]:
     require(record["bytes"] <= maximum, "RawEvidenceBound")
     path = Path(record["path"])
     require(binding(path) == record, "RawEvidenceChanged")
-    return cast(dict[str, Any], decode(path.read_bytes(), maximum=maximum))
+    return decode(path.read_bytes(), maximum=maximum)
 
 
 def stamp(value: Any) -> int:
@@ -190,7 +190,7 @@ def metrics(updates: list[dict[str, Any]], reads: list[dict[str, Any]], ledger: 
                                    {"updates_per_phase": 12, "min_reads_per_phase": 32})
     require(not failures and values is not None, "CohortMetricsIncomplete")
     assert values is not None
-    return cast(dict[str, float], values)
+    return values
 
 
 def verify_executable(record: dict[str, Any]) -> None:
@@ -242,7 +242,11 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
         now = stamp(record.get("monotonic_ns"))
         require(now >= previous, "ResourceJournalChronologyRequired")
         previous = now
-        kind, role = record.get("kind"), record.get("role")
+        kind, role_value = record.get("kind"), record.get("role")
+        if kind != "sample" and type(role_value) is not str:
+            raise ValueError("ResourceRoleRequired")
+        # Whole-set sample records have no role; only role-bearing events use it.
+        role = role_value if type(role_value) is str else ""
         if kind == "start":
             require(type(role) is str and role not in starts and type(record.get("pid")) is int and
                     type(record.get("birth_id")) is str and re.fullmatch(r"[0-9a-f]{64}", record["birth_id"]) is not None,
@@ -251,6 +255,8 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
             require(identity not in seen, "ResourceBirthReused")
             seen.add(identity)
             exe = record.get("executable")
+            if type(exe) is not dict:
+                raise ValueError("RegisteredRoleExecutableRequired")
             verify_executable(exe)
             wanted = compactor if role in ("compactor-preflight", "compactor-copy") else worker if role.startswith("native-") else executable if role == "actor" else protocol_python
             require(encoded(exe) == encoded(wanted), "RegisteredRoleExecutableRequired")
@@ -266,6 +272,8 @@ def resource_evidence(directory: Path, actor: dict[str, Any], owned: dict[str, A
             processes = record.get("processes")
             require(type(processes) is dict and set(processes) == set(active) - {key for key, value in missing.items() if value == now}, "ResourceSampleCoverageRequired")
             total = 0
+            if type(processes) is not dict:
+                raise ValueError("ResourceSampleCoverageRequired")
             for key, sample in processes.items():
                 require(type(sample) is dict and type(sample.get("pid")) is int and sample.get("pid") == active[key]["pid"] and sample.get("birth_id") == active[key]["birth_id"] and
                         type(sample.get("rss_bytes")) is int and sample["rss_bytes"] > 0, "ResourceSampleBirthMismatch")
@@ -461,7 +469,10 @@ def replay_compaction(directory: Path, config: dict[str, Any], manifest: dict[st
         require(type(attempt.get("pid")) is int and attempt["pid"] == start["pid"] == terminal["pid"] and encoded(attempt["identity"]["executable"]) == encoded(start["executable"]) == encoded(spec["worker"]), "OriginalCompactorHandleResourceJoin")
         require(terminal["returncode"] == 0 and stamp(attempt["started_ns"]) <= stamp(start["monotonic_ns"]) <= resources["compactor_closing"][role] <= stamp(terminal["monotonic_ns"]) <= stamp(attempt["finished_ns"]), "CompactorResourceChronologyRequired")
         require(attempt.get("returncode") == 0 if "returncode" in attempt else attempt.get("terminal") == {"code": 0, "signal": None}, "OriginalCompactorTerminalSuccess")
-        sampled = compactor_sample_join(attempt.get("completion_sample"), role, start)
+        completion_sample = attempt.get("completion_sample")
+        if type(completion_sample) is not dict:
+            raise ValueError("OriginalCompactorSampleControlJoin")
+        sampled = compactor_sample_join(completion_sample, role, start)
         controls = []
         for control_path in sorted((directory / "resources").glob("request-*.json")):
             control = decode(control_path.read_bytes(), maximum=16 * 1024)
@@ -565,6 +576,8 @@ def pressure_evidence(directory: Path, specification: dict[str, Any], updates: l
     cleanup = result.get("cleanup")
     require(type(cleanup) is dict and cleanup.get("cleanup_complete") is True and cleanup.get("cleanup_errors") == [] and
             cleanup.get("failure") is None and cleanup.get("synthetic") is False and cleanup.get("samples") == binding(journal), "PressureCleanupAndJournalRequired")
+    if type(cleanup) is not dict:
+        raise ValueError("PressureCleanupAndJournalRequired")
     samples = [decode(line, maximum=16 * 1024) for line in body.splitlines()]
     require(type(result.get("sample_count")) is int and result["sample_count"] == len(samples) == cleanup["sample_count"] and
             1 <= len(samples) <= specification["max_samples"], "PressureSampleCountMismatch")
@@ -678,10 +691,25 @@ def allowed_artifact(path: Path) -> bool:
             return path.name == "broker.sqlite3" or (path.parts[2] == "output" and path.name == "manifest.json")
     return False
 
-def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[str, Any]) -> dict[str, Any]:
-    """Reload and independently reduce the full registered primary matrix."""
+def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[str, Any], *,
+                      actor_ledger_pin: dict[str, Any] | None = None,
+                      actor_node_pin: dict[str, Any] | None = None,
+                      actor_replay_program: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Reload and independently reduce primary matrix or explicit actor diagnostic."""
     execution = bound_record(execution_binding, 4 * 1024 * 1024)
     result = bound_record(result_binding, 4 * 1024 * 1024)
+    if execution.get("schema") == "cigar.signed-actor-diagnostic.v1":
+        from provider_actor_replay import replay_actor
+        if actor_ledger_pin is None or actor_node_pin is None or actor_replay_program is None:
+            raise ValueError("IndependentRootActorReplayPinsRequired")
+        require(result.get("schema") == "cigar.signed-actor-diagnostic-result.v1"
+            and result.get("registration") == execution_binding and result.get("completed") is True,
+            "CompletedOriginalActorDiagnosticRequired")
+        ownership = bound_record(result["ownership"], 4 * 1024 * 1024)
+        return replay_actor(ledger_pin=actor_ledger_pin, ownership=ownership,
+            node=actor_node_pin, program=actor_replay_program)
+    require(actor_ledger_pin is None and actor_node_pin is None and actor_replay_program is None,
+            "ExplicitActorDiagnosticProfileRequired")
     policy, policy_hash = analysis_policy(execution["schedule_profile"])
     compact = execution.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
     require(result.get("analysis_rules_sha256") == policy_hash, "OriginalRunAnalysisRulesMismatch")

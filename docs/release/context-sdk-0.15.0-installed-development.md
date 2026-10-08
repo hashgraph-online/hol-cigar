@@ -76,3 +76,19 @@ independent held-out retrieval benefit, the full durable update study, telemetry
 overhead/redaction qualification, original admission of all execution roles,
 and the separate uninterrupted/recovery endurance studies. Publication and
 registry readback have not occurred. Historical 0.14.0 artifacts remain unchanged.
+
+The same installed packages also pass the fresh `installed-015-prov-01` check:
+original `37bd7d/session83859` ended `81e10d`, exit 0. All 34 Python and 33 Node
+PROV cases pass, including bundled-native authorization rechecks and refusal to
+export denied lineage. Both runtimes produce matching JSON and Turtle for three
+public fixtures. Separate SDK-free readers use PROV 3.2.2 and RDFLib 7.6.0 to
+validate the expected semantics. ROOT `105338` independently checks 7,391
+public source/runtime/parser inputs, 491 installed SDK files, all four original
+commands/logs and canonical installed Node package origins. Audit SHA256:
+`565bdc07ba9d238e0160fd804b5624d8925638fd872770f54f86a8456ac44f79`.
+Its initial audit `0c363d` rejected a valid Node file URI because Python's
+`Path.as_uri` percent-encodes `@`; the corrected audit parses the URI and checks
+its canonical path. No SDK or test output changed, and the first audit failure
+is retained. Parser libraries were copied from existing pinned public package
+files; no installation or download occurred. This check does not qualify other
+platforms, telemetry overhead, endurance or publication.

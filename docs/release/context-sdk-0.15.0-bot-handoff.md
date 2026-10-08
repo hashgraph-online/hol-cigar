@@ -1,5 +1,40 @@
 # CIGAR 0.15.0 development handoff
 
+Current actor integration: source-only actor gate/controller/reducer wiring is
+locally verified. Fresh checks05 original `c62e56/session16282` ended `26efe1`,
+exit0: all138 ordinary cases, strict32-source typing, lint and four Node syntax
+checks pass with zero errors/failures/skips/unraisables. ROOT audit `5f1e5a`
+SHA256 `33b7ce523254272bb5599e0fbdf4f02a6ffc5a5418c4a54ac861aaa6e5bbe858`
+checks1,653 inputs, eight original terminals/logs,35 original fixture cases,
+14 raw verifier streams and114 witnessed PIDs absent. Exact plan SHA256
+`6596e4de5a0cbffb89c806fb89fdc3cb9f6554dc9b2bc10aa0231ca6dced6ad8`.
+No live ROOT handle remains from this check; never repoll session16282.
+
+Preserve failed checks01–04: strict typing, fixture expectations/float
+serialization, then original five-second admission deadlines. Isolated timing
+diagnostic01 original `59a87d/session30489` ended `56e822`, exit0, actual gate
+3.684s, all original source inputs stable; measured hashing costs do not establish
+the earlier timeout cause. No cache, gate extension or same-window retry was used.
+First checks05 auditor `dce997` failed on its same-line-ok assumption; corrected
+reader `5f1e5a` checks the same logs. Correction04 remains unexecuted; correction05
+was applied, including strict Optional narrowing and deadline propagation.
+Raw actual invalid-signature streams are retained in the actor fixture.
+See [actor guide](context-sdk-0.15.0-actor-role-diagnostic.md).
+
+Fresh installed PROV15 also passes34Python/33Node, paired three-corpus outputs,
+six native authority refusals and two independent SDK-free PROV/RDF readers.
+Original `37bd7d/session83859` ended `81e10d`, exit0. ROOT `105338` verifies7,391
+inputs/491 installed files/four original terminals; audit SHA256
+`565bdc07ba9d238e0160fd804b5624d8925638fd872770f54f86a8456ac44f79`.
+First reader URL-escaping failure remains retained. Installed artifact source is
+still a9703e35; benchmark/docs commits do not change those package source pins.
+
+Next: review the guarded monitor-role proposal outside the worktree, then apply
+and run actual monitor work-release/replay/refusal tests with its existing startup
+and cleanup bounds. Default full acceptance remains unavailable; all remaining
+roles, independently admitted prerequisites, full256 study, numerical/platform/
+endurance and final-artifact gates are required. The goal remains active.
+
 Latest installed milestone: `sdk-015-artifacts-02` contains actual 0.15.0 wheel
 and npm archives with the fresh native worker, all frozen from committed SDK/native
 a9703e35. Construction `a83c60/session75954` ended `7a9b87`, exit 0; ROOT member

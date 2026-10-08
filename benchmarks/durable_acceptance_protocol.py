@@ -239,7 +239,7 @@ def verify_compaction(request: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("OriginalRecipeCompactionExpectationRequired")
     from durable_acceptance_compaction import private_bytes
     private_bytes(comparison / "independent-result.json", encoded(result), 4 * 1024 * 1024)
-    return cast(dict[str, Any], result)
+    return result
 
 
 def compact_control(request: dict[str, Any]) -> dict[str, Any]:
@@ -375,7 +375,7 @@ def recipe_request(request: dict[str, Any], *, mutating: bool) -> dict[str, Any]
         execution_case(Path(request["execution_registration"]["path"]), request["registered_case_binding"])
     case, _ = registered_case(request["registered_case"], request["registered_case_binding"])
     value = recipe(case["documents"], case["workload"])
-    return cast(dict[str, Any], mutation(value, case["domain"], request["index"]) if mutating else expected_state(value, case["domain"], request["index"]))
+    return mutation(value, case["domain"], request["index"]) if mutating else expected_state(value, case["domain"], request["index"])
 
 
 def main() -> None:

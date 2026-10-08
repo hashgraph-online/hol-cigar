@@ -313,7 +313,7 @@ def run_capsule(node: dict[str, Any], program: dict[str, Any], capsule: bytes, b
             and not stat.S_IMODE(info.st_mode) & 0o022, "RootOwnedNodeRuntimeRequired")
     require(binding(Path(node["path"]), end) == node, "PinnedCapsuleNodeOrigin")
     def original(child: subprocess.Popen[bytes]) -> dict[str, Any]:
-        observed = observer.observe(child.pid)
+        observed = observer.observe(child.pid, original_deadline=end)
         require(observed["pid"] == child.pid and observed["executable"] == node and observed["argv"] == argv,
                 "OriginalCapsuleKernelOrigin")
         inventory.deadline(end)
@@ -337,12 +337,21 @@ def run_capsule(node: dict[str, Any], program: dict[str, Any], capsule: bytes, b
     return output, receipt
 
 
+def caller_deadline(value: float | None) -> float:
+    end = time.monotonic() + 5
+    if value is not None:
+        require(type(value) in (int, float) and 0 < value < float("inf"), "OriginalCallerDeadline")
+        end = min(end, value)
+    inventory.deadline(end)
+    return end
+
+
 class RootPinnedVerifier:
     """Observation-only bridge. Never connect this object as an acceptance bool."""
     def __init__(self, policy_path: Path, *, policy_sha256: str, key_sha256: str,
-                 bootstrap: dict[str, Any]) -> None:
+                 bootstrap: dict[str, Any], deadline: float | None = None) -> None:
         require(sys.platform in ("darwin", "linux"), "RootVerifierPlatformUnsupported")
-        end = time.monotonic() + 5
+        end = caller_deadline(deadline)
         self.policy_path = policy_path
         self.policy_sha256, self.key_sha256 = checksum(policy_sha256), checksum(key_sha256)
         self.policy = read_policy(policy_path, policy_sha256, end)
@@ -392,7 +401,7 @@ class RootPinnedVerifier:
         self.used: set[str] = set()
         self.attempts = 0
         self.revalidate(end)
-        require(identity_fields(observer.observe(original["pid"])) == original, "RootLiveOriginalProviderMismatch")
+        require(identity_fields(observer.observe(original["pid"], original_deadline=end)) == original, "RootLiveOriginalProviderMismatch")
         self.check_clock(end)
 
     def check_clock(self, end: float) -> int:
@@ -406,8 +415,8 @@ class RootPinnedVerifier:
         for row in [self.policy["node"], self.policy["provider"], self.policy["verifier"], *self.policy["sources"]]:
             require(binding(Path(row["path"]), end) == row, "RootOriginDrift")
 
-    def verify(self, envelope: dict[str, Any], value: dict[str, Any]) -> dict[str, Any]:
-        end = time.monotonic() + 5
+    def verify(self, envelope: dict[str, Any], value: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+        end = caller_deadline(deadline)
         requested = request(value)
         require(requested["nonce"] not in self.used and self.attempts < self.policy["max_requests"], "OriginalNonceReplayOrCount")
         self.used.add(requested["nonce"])
@@ -419,13 +428,13 @@ class RootPinnedVerifier:
                 and now < ns(requested["expiry_ns"]) <= ns(self.policy["expiry_ns"]), "OriginalRequestExpired")
         self.revalidate(end)
         require(binding(Path(requested["registration"]["path"]), end) == requested["registration"], "OriginalRegistrationDrift")
-        observed = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"])
+        observed = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
         for name in ("child", "parent"):
             require(identity_fields(observed[name]) == requested[name], "OriginalRequestIdentityMismatch")
         inventories = []
         for pin in requested["inventories"]:
             inventory.deadline(end)
-            inventories.append(inventory.verify_inventory(pin, timeout_seconds=5))
+            inventories.append(inventory.verify_inventory(pin, timeout_seconds=5, original_deadline=end))
         now = self.check_clock(end)
         body = canonical({"envelope": envelope, "request": requested, "public_spki": self.bootstrap["public_spki"],
                           "policy_sha256": self.policy_sha256, "key_sha256": self.key_sha256, "now_ns": str(now),
@@ -438,9 +447,9 @@ class RootPinnedVerifier:
             "acceptance_enabled": False, "request_sha256": hashlib.sha256(canonical(requested)).hexdigest(),
             "policy_sha256": self.policy_sha256, "key_sha256": self.key_sha256}, "OriginalVerifierReplyMismatch")
         self.revalidate(end)
-        require(identity_fields(observer.observe(self.policy["provider_identity"]["pid"])) == self.policy["provider_identity"],
+        require(identity_fields(observer.observe(self.policy["provider_identity"]["pid"], original_deadline=end)) == self.policy["provider_identity"],
                 "RootProviderIdentityDrift")
-        final = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"])
+        final = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
         for name in ("child", "parent"):
             require(identity_fields(final[name]) == requested[name], "OriginalRequestIdentityDrift")
         require(self.check_clock(end) < ns(requested["expiry_ns"]), "OriginalRequestExpired")

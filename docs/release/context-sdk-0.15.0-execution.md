@@ -1,5 +1,30 @@
 # CIGAR 0.15.0 execution goal
 
+Latest actor checkpoint: the actual guardian/controller work-release gate and
+independent archived-signature reducer pass all138 ordinary HOST cases, strict
+typing of32 runtime sources, lint and four Node syntax checks. Checks05 plan SHA256
+`6596e4de5a0cbffb89c806fb89fdc3cb9f6554dc9b2bc10aa0231ca6dced6ad8`;
+original `c62e56/session16282` ended `26efe1`, exit0. ROOT `5f1e5a` independently
+verifies1,653 inputs, eight original terminals/logs,35 fixture cases,14 bounded raw
+verifier streams, actual work/cleanup chronology and114 witnessed PIDs absent.
+Audit SHA256 `33b7ce523254272bb5599e0fbdf4f02a6ffc5a5418c4a54ac861aaa6e5bbe858`.
+The original five-second admission and cleanup limits remain; failed checks01–04
+and the first auditor's output-parser failure remain retained. Isolated timing
+`59a87d/session30489` ended `56e822`, exit0 with3.684s admission; it does not prove
+the cause of checks04's deadline refusals. No executable cache or timeout extension
+was introduced. See [actor diagnostic](context-sdk-0.15.0-actor-role-diagnostic.md).
+All acceptance flags remain false: seven roles, independent actual prerequisites,
+the full256 study and numerical/platform/endurance/final artifact gates are open.
+
+Fresh installed0.15 PROV checkpoint `37bd7d/session83859` ended `81e10d`, exit0:
+34Python and33Node cases, six native authority refusals, paired three-corpus JSON/
+Turtle outputs and two SDK-free PROV/RDF readers pass. ROOT `105338` verifies
+7,391 input bindings,491 installed files and four original terminals/logs; audit
+SHA256 `565bdc07ba9d238e0160fd804b5624d8925638fd872770f54f86a8456ac44f79`.
+The first auditor's percent-escaped file-URL comparison failure remains preserved;
+the corrected reader decodes equivalent origins without changing SDK/test bytes.
+This is development compatibility evidence; final platform qualification remains.
+
 Latest installed checkpoint: fresh 0.15.0 Darwin ARM64 Python and npm development
 archives pass all 62 offline installation/workflow commands, six reference-app
 journeys and four maintenance cases. ROOT `2f7300` verifies 4,473 runtime/source

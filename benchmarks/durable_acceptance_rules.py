@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from durable_acceptance import binding, canonical, decode, strict_binding, strict_record, write
 from durable_acceptance_fixture import encoded
@@ -61,7 +61,7 @@ def analysis_policy(profile: str) -> tuple[dict[str, Any], str]:
         raise ValueError("ClosedAnalysisScheduleProfileRequired")
     if hashlib.sha256(encoded(policy)).hexdigest() != digest:
         raise ValueError("AnalysisRuleConstantDrift")
-    return cast(dict[str, Any], decode(encoded(policy))), digest
+    return decode(encoded(policy)), digest
 
 
 
@@ -112,14 +112,16 @@ def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], source
             raise ValueError("MatchedCandidateCompactorRequired")
     elif compactor is not None:
         raise ValueError("LegacyRulesCannotDeclareCompactor")
-    body = {"schema": "cigar.prospective-analysis-registration.v3" if profile == STDIO_COMPACT_PROFILE else "cigar.prospective-analysis-registration.v2" if compact else "cigar.prospective-analysis-registration.v1", "execution_schema": STDIO_COMPACT_EXECUTION_SCHEMA if profile == STDIO_COMPACT_PROFILE else COMPACT_EXECUTION_SCHEMA if compact else EXECUTION_SCHEMA,
+    body: dict[str, Any] = {"schema": "cigar.prospective-analysis-registration.v3" if profile == STDIO_COMPACT_PROFILE else "cigar.prospective-analysis-registration.v2" if compact else "cigar.prospective-analysis-registration.v1", "execution_schema": STDIO_COMPACT_EXECUTION_SCHEMA if profile == STDIO_COMPACT_PROFILE else COMPACT_EXECUTION_SCHEMA if compact else EXECUTION_SCHEMA,
             "schedule_profile": profile, "rules": policy, "rules_sha256": policy_hash,
             "prepared_registration": prepared_binding, "original_reducer_plan": plan,
             "ordered_cases": admitted, "source_closure": sources,
             "authentication": "external original-run review required, never a hash verdict"}
     if compact:
+        if compactor is None:
+            raise ValueError("ProspectiveMatchedCompactorRequired")
         body["matched_compactor"] = compactor
-    return cast(dict[str, Any], decode(encoded(body), maximum=MAX_RULES))
+    return decode(encoded(body), maximum=MAX_RULES)
 
 
 def rule_identity(path: Path) -> dict[str, Any]:
@@ -173,7 +175,7 @@ def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[s
     if record["bytes"] > MAX_RULES or binding(path) != record or encoded(rule_identity(path)) != encoded(identity):
         raise ValueError("ProspectiveRulesBindingChanged")
     raw = path.read_bytes()
-    body = cast(dict[str, Any], decode(raw, maximum=MAX_RULES))
+    body = decode(raw, maximum=MAX_RULES)
     expected = rule_body(manifest["prepared"], prepared, manifest["sources"], profile=profile, compactor=manifest.get("compactor") if compact else None, historical=True)
     if raw != encoded(body) or encoded(body) != encoded(expected):
         raise ValueError("ProspectiveRulesContentMismatch")
@@ -187,12 +189,12 @@ def validate_execution_rules(registration: dict[str, Any]) -> dict[str, Any]:
     path = Path(record["path"])
     if record["bytes"] > 4 * 1024 * 1024 or binding(path) != record:
         raise ValueError("ProspectiveExecutionBindingChanged")
-    manifest = cast(dict[str, Any], decode(path.read_bytes(), maximum=4 * 1024 * 1024))
+    manifest = decode(path.read_bytes(), maximum=4 * 1024 * 1024)
     prepared_record = strict_binding(manifest["prepared"])
     prepared_path = Path(prepared_record["path"])
     if prepared_record["bytes"] > 4 * 1024 * 1024 or binding(prepared_path) != prepared_record:
         raise ValueError("ProspectivePreparedBindingChanged")
-    prepared = cast(dict[str, Any], decode(prepared_path.read_bytes(), maximum=4 * 1024 * 1024))
+    prepared = decode(prepared_path.read_bytes(), maximum=4 * 1024 * 1024)
     body = validate_rules(manifest, prepared)
     from durable_acceptance_controller import runtime_sources
     if [item["path"] for item in manifest["sources"]] != [str(path) for path in runtime_sources()]:

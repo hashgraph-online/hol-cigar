@@ -94,11 +94,22 @@ def executable(pid: int) -> Path:
     return Path(os.fsdecode(output.value)).resolve(strict=True)
 
 
-def executable_hash(path: Path) -> dict[str, Any]:
+def observation_deadline(original_deadline: float | None = None) -> float:
+    end = time.monotonic() + 5
+    if original_deadline is not None:
+        require(type(original_deadline) in (int, float) and 0 < original_deadline <= end,
+                "OriginalObservationDeadline")
+        end = original_deadline
+    inventory.deadline(end)
+    return end
+
+
+def executable_hash(path: Path, *, original_deadline: float | None = None) -> dict[str, Any]:
     """Fresh bounded streamed bytes; path replacement and read drift are refused."""
+    end = observation_deadline(original_deadline)
     require(path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),
             "CanonicalObservedExecutable")
-    end = time.monotonic() + 5
+    inventory.deadline(end)
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         before = os.fstat(fd)
@@ -113,18 +124,24 @@ def executable_hash(path: Path) -> dict[str, Any]:
         os.close(fd)
 
 
-def observe(pid: int) -> dict[str, Any]:
+def observe(pid: int, *, original_deadline: float | None = None) -> dict[str, Any]:
     require(type(pid) is int and 0 < pid < 2**31, "OriginalPidRequired")
+    end = observation_deadline(original_deadline)
     observer, clock = ProcessObserver(), ClockObserver()
     before = observer.birth(pid)
     path = executable(pid)
-    executable_binding = executable_hash(path)
+    inventory.deadline(end)
+    executable_binding = executable_hash(path, original_deadline=end)
+    inventory.deadline(end)
     argv = command(pid)
+    inventory.deadline(end)
     boot = (Path("/proc/sys/kernel/random/boot_id").read_text().strip() if sys.platform == "linux"
             else sysctl_name(b"kern.bootsessionuuid").decode("ascii"))
     require(re.fullmatch(r"[a-fA-F0-9-]{36}", boot), "BootObservationUnavailable")
+    inventory.deadline(end)
     sample = clock.sample()
     require(before == observer.birth(pid) and path == executable(pid) and argv == command(pid), "ProcessObservationDrift")
+    inventory.deadline(end)
     return {"pid": pid, "birth": before, "executable": executable_binding, "argv": argv, "boot": boot,
             "monotonic_ns": str(sample["monotonic_ns"]), "monotonic_end_ns": str(sample["monotonic_end_ns"]),
             "continuous_ns": str(sample["boot_time_ns"])}

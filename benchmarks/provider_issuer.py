@@ -11,15 +11,15 @@ import sys
 import time
 from typing import Any, cast
 
-import provider_signed_bridge as bridge
 import provider_inventory as inventory
 import provider_lineage as lineage
 import provider_process as observer
+import provider_signed_bridge as bridge
 
 
 class OriginalIssuer:
     """One original handle, one enrollment, sticky failure; never respawn or retry."""
-    def __init__(self, *, node: dict[str, Any], program: dict[str, Any]) -> None:
+    def __init__(self, *, node: dict[str, Any], program: dict[str, Any], deadline: float | None = None) -> None:
         bridge.require(sys.platform in ("darwin", "linux"), "IssuerUnsupportedPlatform")
         self.node = bridge.descriptor(node)
         self.program = bridge.descriptor(program)
@@ -33,7 +33,7 @@ class OriginalIssuer:
         self.stderr = bytearray()
         self.records: list[dict[str, Any]] = []
         self.receipt: dict[str, Any] = {"returncode": None, "cleanup_complete": False, "primary": None}
-        startup_end = min(self.end, time.monotonic() + 5)
+        startup_end = min(self.end, bridge.caller_deadline(deadline))
         verifier_path = Path(__file__).resolve().with_name("provider_verify.mjs")
         verifier_pin = bridge.binding(verifier_path, startup_end)
         self.origins = [(pin, inventory.identity(Path(pin["path"]).lstat()))
@@ -47,7 +47,7 @@ class OriginalIssuer:
             assert self.child.stdin is not None and self.child.stdout is not None and self.child.stderr is not None
             for stream in (self.child.stdin, self.child.stdout, self.child.stderr):
                 os.set_blocking(stream.fileno(), False)
-            self.original = bridge.identity_fields(observer.observe(self.child.pid))
+            self.original = bridge.identity_fields(observer.observe(self.child.pid, original_deadline=startup_end))
             bridge.require(self.original["executable"] == node and self.original["argv"] == self.receipt["argv"],
                            "RootOriginalIssuerOrigin")
             self.receipt["original_observation"] = self.original
@@ -87,7 +87,7 @@ class OriginalIssuer:
                 except BlockingIOError:
                     stale = None
                 bridge.require(stale is None, "IssuerObservableTrailingOutputOrEOF")
-                bridge.require(bridge.identity_fields(observer.observe(self.child.pid)) == self.original,
+                bridge.require(bridge.identity_fields(observer.observe(self.child.pid, original_deadline=end)) == self.original,
                                "IssuerOriginalIdentityDrift")
             with selectors.DefaultSelector() as selected:
                 selected.register(self.child.stdout, selectors.EVENT_READ, "stdout")
@@ -111,12 +111,12 @@ class OriginalIssuer:
                             bridge.require(offset == len(body) and self.buffer.count(10) == 1
                                 and self.buffer.endswith(b"\n"), "IssuerResponseOrder")
                             reply = bridge.decode(bytes(self.buffer))
-                            bridge.require(type(reply) is dict, "IssuerResponseObjectRequired")
                             self.buffer.clear()
                             self.revalidate(end)
                             inventory.deadline(end)
                             self.records.append({"request": packet, "reply": reply,
                                 "received_ns": str(time.monotonic_ns()), "original_pid": self.child.pid})
+                            bridge.require(type(reply) is dict, "IssuerClosedReply")
                             return cast(dict[str, Any], reply)
         except BaseException as error:
             self.failed = True
@@ -124,16 +124,16 @@ class OriginalIssuer:
             self.dispose()
             raise
 
-    def enroll(self, *, policy_sha256: str, requests: list[dict[str, Any]], expiry_ns: str) -> dict[str, Any]:
-        end = min(self.end, time.monotonic() + 5)
+    def enroll(self, *, policy_sha256: str, requests: list[dict[str, Any]], expiry_ns: str, deadline: float | None = None) -> dict[str, Any]:
         try:
+            end = min(self.end, bridge.caller_deadline(deadline))
             bridge.require(not self.enrolled, "IssuerEnrollmentAlreadyCommitted")
             bridge.require(type(requests) is list and 0 < len(requests) <= 128, "IssuerEnrollmentBound")
             self.revalidate(end)
             for request in requests:
                 inventory.deadline(end)
                 bridge.request(request)
-                observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"])
+                observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"], original_deadline=end)
                 bridge.require(bridge.identity_fields(observed["child"]) == request["child"]
                     and bridge.identity_fields(observed["parent"]) == request["parent"], "IssuerEnrollmentOriginalLineage")
                 inventory.deadline(end)
@@ -151,9 +151,9 @@ class OriginalIssuer:
             self.dispose()
             raise
 
-    def issue(self, request: dict[str, Any]) -> dict[str, Any]:
+    def issue(self, request: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
         try:
-            return self._issue(request, min(self.end, time.monotonic() + 5))
+            return self._issue(request, min(self.end, bridge.caller_deadline(deadline)))
         except BaseException as error:
             self.failed = True
             if self.receipt["primary"] is None:
@@ -165,7 +165,7 @@ class OriginalIssuer:
         self.revalidate(end)
         bridge.request(request)
         bridge.require(self.enrolled, "IssuerRootEnrollmentRequired")
-        observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"])
+        observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"], original_deadline=end)
         bridge.require(bridge.identity_fields(observed["child"]) == request["child"]
                        and bridge.identity_fields(observed["parent"]) == request["parent"],
                        "IssuerRequestOriginalLineage")
@@ -176,14 +176,15 @@ class OriginalIssuer:
             inventory.deadline(end)
         return self.exchange({"operation": "issue", "request": request}, deadline=end)
 
-    def close(self) -> dict[str, Any]:
-        reply = self.exchange({"operation": "close"})
+    def close(self, *, deadline: float | None = None) -> dict[str, Any]:
+        end = min(self.end, bridge.caller_deadline(deadline))
+        reply = self.exchange({"operation": "close"}, deadline=end)
         bridge.require(reply["schema"] == "cigar.original-issuer-closed.v1", "IssuerClosingProfile")
         self.closed = True
         assert self.child.stdin is not None
         self.child.stdin.close()
         try:
-            self.receipt["returncode"] = self.child.wait(timeout=5)
+            self.receipt["returncode"] = self.child.wait(timeout=max(0.001, end - time.monotonic()))
             bridge.require(self.child.returncode == 0, "IssuerOriginalClosingTerminal")
         finally:
             self.dispose()

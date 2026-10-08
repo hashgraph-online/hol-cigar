@@ -1,0 +1,147 @@
+"""Controller-owned cross-window ledger and actual original actor work gate."""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import time
+import sys
+from typing import Any
+
+import provider_inventory as inventory
+import provider_lineage as lineage
+import provider_process as observer
+import process_observer
+import endurance_clock_evidence
+import provider_issuer
+import provider_role_admission
+import provider_signed_bridge as bridge
+
+
+def publish(path: Path, value: dict[str, Any], *, original_deadline: float | None = None) -> dict[str, Any]:
+    end = bridge.caller_deadline(original_deadline)
+    body = bridge.canonical(value)
+    bridge.require(len(body) <= bridge.LIMIT, "PublicRoleProofBound")
+    inventory.deadline(end)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(body)
+    inventory.deadline(end)
+    return bridge.binding(path, end)
+
+
+class ActorGateLedger:
+    """ROOT supplies pins; ledger persists across all original issuer windows.
+
+    Only a descriptive actor diagnostic is connected here. Missing seven roles
+    and the full256-case study prevent any acceptance or numerical qualification.
+    """
+    def __init__(self, *, registration: dict[str, Any], node: dict[str, Any],
+                 issuer_program: dict[str, Any], prerequisites: dict[str, dict[str, Any]], root: Path) -> None:
+        for pin in (registration, node, issuer_program):
+            bridge.descriptor(pin)
+        bridge.require(root.is_absolute() and root.resolve(strict=True) == root
+            and root.is_dir() and root.stat().st_uid == os.getuid()
+            and root.stat().st_mode & 0o777 == 0o700, "RootPrivateLedgerDirectory")
+        bridge.require(type(prerequisites) is dict and set(prerequisites) == provider_role_admission.PREREQUISITES,
+                       "IndependentHostVolumeIsolationArchiveAdmissionsRequired")
+        for pin in prerequisites.values():
+            bridge.descriptor(pin)
+        self.registration = bridge.decode(bridge.canonical(registration))
+        self.node = bridge.decode(bridge.canonical(node))
+        self.program = bridge.decode(bridge.canonical(issuer_program))
+        self.prerequisites = {category: bridge.decode(bridge.canonical(pin)) for category, pin in prerequisites.items()}
+        self.root = root
+        self.attempted: set[tuple[str, str, int]] = set()
+        self.nonces: set[str] = set()
+        self.records: list[dict[str, Any]] = []
+        self.record_pins: list[dict[str, Any]] = []
+
+    def snapshot(self, path: Path) -> dict[str, Any]:
+        return publish(path, {"schema": "cigar.controller-role-ledger.v1", "registration": self.registration,
+                              "windows": self.record_pins})
+
+    def authorize_actor(self, birth: dict[str, Any], *, case: str, inventories: list[dict[str, Any]],
+                        end: float) -> dict[str, Any]:
+        end = bridge.caller_deadline(end)
+        bridge.checksum(case)
+        identity = (case, "actor", 0)
+        bridge.require(identity not in self.attempted and len(self.attempted) < 256,
+                       "AuthoritativeCrossWindowRoleReplay")
+        self.attempted.add(identity)
+        nonce = os.urandom(32).hex()
+        bridge.require(nonce not in self.nonces, "AuthoritativeCrossWindowNonceReplay")
+        self.nonces.add(nonce)
+        window = self.root / f"window-{len(self.attempted):03d}"
+        window.mkdir(mode=0o700)
+        issuer: provider_issuer.OriginalIssuer | None = None
+        record_pin: dict[str, Any] | None = None
+        record: dict[str, Any] = {"schema": "cigar.controller-actor-window.v1", "ordinal": len(self.attempted),
+            "case": case, "nonce": nonce, "previous_sha256": hashlib.sha256(bridge.canonical(self.records[-1])).hexdigest()
+                if self.records else "0" * 64, "released": False, "acceptance_enabled": False}
+        try:
+            observed = lineage.observe_lineage(birth["actor_pid"], birth["supervisor_pid"], original_deadline=end)
+            child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
+            started = time.monotonic_ns()
+            expiry = started + 30000000000
+            request = {"schema": "cigar.child-authentication-request.v2", "registration": self.registration,
+                "case": case, "role": "actor", "ordinal": 0, "child": child, "parent": parent,
+                "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
+            bridge.request(request)
+            issuer = provider_issuer.OriginalIssuer(node=self.node, program=self.program, deadline=end)
+            verifier_path = Path(bridge.__file__).resolve().with_name("provider_verify.mjs")
+            sources: set[Path] = set()
+            for module in (bridge, inventory, lineage, observer, process_observer,
+                           endurance_clock_evidence, provider_issuer, provider_role_admission):
+                filename = module.__file__
+                if filename is None:
+                    raise ValueError("OriginalModuleSourceUnavailable")
+                sources.add(Path(filename).resolve())
+            sources |= {Path(self.program["path"]), verifier_path, Path(__file__).resolve()}
+            policy = {"schema": "cigar.root-signed-observation-policy.v1", "scope": "signed-observation-only",
+                "acceptance_enabled": False, "platform": sys.platform, "provider": self.program,
+                "provider_identity": issuer.original, "node": self.node, "verifier": bridge.binding(verifier_path, end),
+                "sources": [bridge.binding(path, end) for path in sorted(sources)], "inventories": inventories,
+                "allowed": [bridge.request_binding(request)], "started_ns": str(started),
+                "expiry_ns": str(expiry), "max_requests": 1}
+            policy_path = window / "policy.json"
+            policy_pin = publish(policy_path, policy, original_deadline=end)
+            bootstrap = {"schema": "cigar.root-public-observation-bootstrap.v1", "scope": policy["scope"],
+                "acceptance_enabled": False, "policy_sha256": policy_pin["sha256"],
+                "key_sha256": issuer.ready["key_sha256"], "public_spki": issuer.ready["public_spki"],
+                "provider_identity": issuer.original}
+            issuer.enroll(policy_sha256=policy_pin["sha256"], requests=[request], expiry_ns=str(expiry), deadline=end)
+            envelope = issuer.issue(request, deadline=end)
+            verifier = bridge.RootPinnedVerifier(policy_path, policy_sha256=policy_pin["sha256"],
+                key_sha256=bootstrap["key_sha256"], bootstrap=bootstrap, deadline=end)
+            admission = provider_role_admission.RootRoleAdmission(verifier, registration=self.registration,
+                admitted_prerequisites=self.prerequisites, deadline=end)
+            verification_started = time.monotonic_ns()
+            proof = admission.admit_role(envelope, request, deadline=end)
+            verification_finished = time.monotonic_ns()
+            receipt = issuer.close(deadline=end)
+            bridge.require(receipt["returncode"] == 0 and receipt["cleanup_complete"] is True,
+                           "OriginalIssuerTerminalRequired")
+            inventory.deadline(end)
+            record.update(request=request, envelope=envelope, bootstrap=bootstrap, policy=policy,
+                policy_pin=policy_pin, role_proof=proof, issuer_receipt=receipt,
+                verification_started_ns=str(verification_started), verification_finished_ns=str(verification_finished),
+                released=True)
+        except BaseException as error:
+            record["primary"] = type(error).__name__ + ":" + str(error)[:128]
+            raise
+        finally:
+            if issuer is not None:
+                issuer.dispose()
+                record["final_issuer_receipt"] = issuer.receipt
+            self.records.append(record)
+            try:
+                record_pin = publish(window / "role-proof.json", record, original_deadline=end)
+                self.record_pins.append(record_pin)
+            except BaseException as publication_error:
+                record["publication_failure"] = type(publication_error).__name__
+                if "primary" not in record:
+                    raise
+        if record_pin is None:
+            raise ValueError("RetainedRoleProofPublicationUnavailable")
+        return record_pin

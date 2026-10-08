@@ -220,7 +220,7 @@ def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> 
     capacity, available = data.f_blocks * data.f_frsize, data.f_bavail * data.f_frsize
     if not specification["capacity_min_bytes"] <= capacity <= specification["capacity_max_bytes"] or available < specification["reserve_bytes"] + specification["retained_growth_bytes"]:
         raise ValueError("ExecutionVolumeCapacityOrReserve")
-    return cast(Path, root)
+    return root
 
 
 def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None, fresh_paths: bool = True) -> dict[str, Any]:
@@ -315,7 +315,31 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
             "sdk_roots": {runtime: selected[runtime]["root"] for runtime in ("python", "node")}}
 
 
-def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> dict[str, Any]:
+def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None,
+                  actor_gate: Any = None) -> dict[str, Any]:
+    if actor_gate is not None:
+        from provider_actor_gate import ActorGateLedger
+        if type(actor_gate) is not ActorGateLedger:
+            raise ValueError("RootOwnedActorGateLedgerRequired")
+        gate: ActorGateLedger = actor_gate
+        registered = bound_json(gate.registration, 64 * 1024)
+        if canonical(path) != Path(gate.registration["path"]):
+            raise ValueError("RootActorDiagnosticRegistrationMismatch")
+        strict_record(registered, {"schema", "command", "payload", "case", "inventories"}, "ClosedActorDiagnosticRequired")
+        if registered["schema"] != "cigar.signed-actor-diagnostic.v1":
+            raise ValueError("ActorOnlyDiagnosticProfileRequired")
+        if output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
+            raise ValueError("FreshActorDiagnosticOutputRequired")
+        output.mkdir(mode=0o700)
+        def before_work(birth: dict[str, Any], end: float) -> dict[str, Any]:
+            return gate.authorize_actor(birth, case=registered["case"], inventories=registered["inventories"], end=end)
+        owned = run_actor(registered["command"], encoded(registered["payload"]), output,
+            timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024, before_work=before_work)
+        result = {"schema": "cigar.signed-actor-diagnostic-result.v1", "registration": gate.registration,
+            "ownership": binding(output / "actor-ownership.json"), "completed": owned["complete"],
+            "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False}
+        write(output / "diagnostic-result.json", result)
+        return result
     manifest = admit_execution(path, authentication=authentication)
     if manifest["mode"] == "acceptance":
         # Parent callbacks cannot authenticate independent child processes.
@@ -722,7 +746,7 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                 terminal = self.run_protocol(body, stdout, stderr, prefix)
             if terminal.returncode != 0:
                 raise ValueError("OriginalCompactionActivationCheckFailed")
-            return cast(dict[str, Any], decode(prefix.with_suffix(".stdout").read_bytes(), maximum=65536))
+            return decode(prefix.with_suffix(".stdout").read_bytes(), maximum=65536)
 
         def compact(self, options: dict[str, Any], value: dict[str, Any], domain: str) -> dict[str, Any]:
             from durable_acceptance_compaction import compact_closed
@@ -739,7 +763,7 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                     terminal = self.run_protocol(body, stdout, stderr, prefix, deadline=deadline)
                 if terminal.returncode != 0:
                     raise ValueError("SeparateCompactionVerificationFailed")
-                return cast(dict[str, Any], decode(prefix.with_suffix(".stdout").read_bytes(), maximum=4 * 1024 * 1024))
+                return decode(prefix.with_suffix(".stdout").read_bytes(), maximum=4 * 1024 * 1024)
             return compact_closed(execution["compactor"], Path(execution["store_directory"]),
                 Path(execution["compacted_store_directory"]), Path(admitted["output"]) / "compaction",
                 expected_state(value, domain, 14), domain,

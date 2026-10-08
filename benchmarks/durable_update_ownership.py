@@ -11,7 +11,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Any, BinaryIO, cast
+from typing import Any, BinaryIO, Callable, cast
 
 CONTROL_LIMIT = 65536
 PID_LIMIT = (1 << 31) - 1
@@ -298,6 +298,7 @@ def run_actor(
     timeout: float = 300,
     stdout_limit: int = 64 * 1024 * 1024,
     stderr_limit: int = 1024 * 1024,
+    before_work: Callable[[dict[str, Any], float], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     require(os.name == "posix", "PrivateSessionQualificationRequiresPosix")
     require(
@@ -398,6 +399,7 @@ def run_actor(
     }
     started = time.monotonic()
     deadline = started + timeout
+    gate_end = min(deadline, started + 5)
     process: subprocess.Popen[bytes] | None = None
     workers: list[threading.Thread] = []
     started_workers: list[threading.Thread] = []
@@ -424,6 +426,8 @@ def run_actor(
                 handles[name] = path.open("xb")
             with command_path.open("xb") as config_stream:
                 config_stream.write(config_body)
+            if before_work is not None:
+                require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
             process = subprocess.Popen(
                 supervisor_command,
                 cwd=directory,
@@ -469,6 +473,9 @@ def run_actor(
                 assert process is not None and process.stdin is not None
                 try:
                     position = 0
+                    if before_work is not None:
+                        require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
+                        record["work_released_ns"] = str(time.monotonic_ns())
                     while position < len(payload):
                         position += os.write(
                             process.stdin.fileno(), payload[position : position + 65536]
@@ -496,6 +503,16 @@ def run_actor(
                 ),
                 threading.Thread(target=send, daemon=True),
             ]
+            if before_work is not None:
+                while not birth_path.exists():
+                    require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
+                    time.sleep(0.005)
+                birth = validate_birth(read_control(birth_path), process.pid, command_digest)
+                record.update(actor_birth=birth, actor_pid=birth["actor_pid"], pid=birth["actor_pid"])
+                proof = before_work(birth, gate_end)
+                require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
+                require(type(proof) is dict and set(proof) == {"path", "bytes", "sha256"}, "RetainedOriginalRoleProofRequired")
+                record["work_admission"] = proof
             for worker in workers:
                 worker.start()
                 started_workers.append(worker)

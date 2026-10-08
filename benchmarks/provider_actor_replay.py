@@ -1,0 +1,137 @@
+"""Independent recorded actor-role signature replay, never full acceptance."""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import stat
+import time
+from typing import Any, cast
+
+import provider_inventory as inventory
+import provider_role_admission
+import provider_signed_bridge as bridge
+
+
+def read(pin: dict[str, Any], end: float) -> dict[str, Any]:
+    bridge.descriptor(pin)
+    path = Path(pin["path"])
+    bridge.require(pin["bytes"] <= bridge.LIMIT and bridge.binding(path, end) == pin, "RecordedProofPinDrift")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        before = os.fstat(fd)
+        bridge.require(stat.S_ISREG(before.st_mode) and before.st_uid == os.getuid()
+            and stat.S_IMODE(before.st_mode) == 0o600 and before.st_size == pin["bytes"], "PrivateRecordedProofFile")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            raw = stream.read(bridge.LIMIT + 1)
+        bridge.require(inventory.identity(before) == inventory.identity(os.fstat(fd))
+            == inventory.identity(path.lstat()), "RecordedProofReadIdentityDrift")
+    finally:
+        os.close(fd)
+    bridge.require(len(raw) == pin["bytes"] and hashlib.sha256(raw).hexdigest() == pin["sha256"]
+        and bridge.binding(path, end) == pin, "RecordedProofReadDrift")
+    value = bridge.decode(raw)
+    bridge.require(type(value) is dict, "RecordedProofObject")
+    return cast(dict[str, Any], value)
+
+
+def replay_actor(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
+                 node: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]:
+    end = bridge.caller_deadline(None)
+    ledger = read(ledger_pin, end)
+    inventory.closed(ledger, {"schema", "registration", "windows"})
+    bridge.require(ledger["schema"] == "cigar.controller-role-ledger.v1" and type(ledger["windows"]) is list
+        and 0 < len(ledger["windows"]) <= 256, "RootRecordedLedgerRequired")
+    bridge.require(bridge.binding(Path(ledger["registration"]["path"]), end) == ledger["registration"],
+                   "RecordedRegistrationDrift")
+    registration = read(ledger["registration"], end)
+    bridge.require(registration["schema"] == "cigar.signed-actor-diagnostic.v1", "RecordedDiagnosticProfile")
+    bridge.require(program["path"] == str(Path(__file__).resolve().with_name("provider_recorded_verify.mjs")),
+                   "RootActualRecordedVerifierRequired")
+    previous = "0" * 64
+    identities: set[tuple[str, str, int]] = set()
+    nonces: set[str] = set()
+    matched: dict[str, Any] | None = None
+    for ordinal, pin in enumerate(ledger["windows"], 1):
+        record = read(pin, end)
+        bridge.require(record["schema"] == "cigar.controller-actor-window.v1" and record["ordinal"] == ordinal
+            and record["previous_sha256"] == previous and record["released"] is True
+            and record["acceptance_enabled"] is False, "RecordedLedgerChainOrFailedWindow")
+        request = bridge.request(record["request"])
+        identity = (request["case"], request["role"], request["ordinal"])
+        bridge.require(identity not in identities and request["nonce"] not in nonces
+            and request["registration"] == ledger["registration"] and request["role"] == "actor",
+            "RecordedAuthoritativeLedgerReplay")
+        identities.add(identity)
+        nonces.add(request["nonce"])
+        previous = hashlib.sha256(bridge.canonical(record)).hexdigest()
+        if pin == ownership.get("work_admission"):
+            bridge.require(matched is None, "UniqueOriginalActorProofRequired")
+            matched = record
+    if matched is None:
+        raise ValueError("OriginalOwnershipRoleProofMissing")
+    record = matched
+    request = record["request"]
+    bridge.require(request["case"] == registration["case"] and record["case"] == request["case"]
+        and record["nonce"] == request["nonce"] and request["child"]["argv"] == ownership["command"]
+        == registration["command"], "RecordedCaseCommandOrNonceJoin")
+    proof = record["role_proof"]["signed_proof"]
+    receipt = proof["receipt"]
+    issuer = record["issuer_receipt"]
+    policy, bootstrap = record["policy"], record["bootstrap"]
+    bridge.require(ownership["complete"] is True and ownership["cleanup_complete"] is True
+        and type(ownership["actor_returncode"]) is int and ownership["actor_returncode"] == 0
+        and type(ownership["actor_pid"]) is int and type(ownership["supervisor_pid"]) is int
+        and request["child"]["pid"] == ownership["actor_pid"]
+        and request["parent"]["pid"] == ownership["supervisor_pid"]
+        and type(issuer["returncode"]) is int and issuer["returncode"] == 0 and issuer["cleanup_complete"] is True
+        and record["final_issuer_receipt"]["cleanup_complete"] is True
+        and issuer["original_observation"] == policy["provider_identity"] == bootstrap["provider_identity"]
+        and type(receipt["returncode"]) is int and receipt["returncode"] == 0 and receipt["cleanup_complete"] is True
+        and receipt["capsule_sha256"] == policy["verifier"]["sha256"], "OriginalRoleTerminalOrOriginJoin")
+    expected_argv = [policy["node"]["path"], "--input-type=module", "--eval", bridge.CAPSULE_DRIVER,
+                     "--", policy["verifier"]["sha256"], str(policy["verifier"]["bytes"])]
+    bridge.require(receipt["original_observation"]["pid"] == receipt["pid"]
+        and receipt["original_observation"]["executable"] == policy["node"]
+        and receipt["original_observation"]["argv"] == receipt["argv"] == expected_argv
+        and issuer["original_observation"]["pid"] == issuer["pid"]
+        and issuer["argv"] == [policy["node"]["path"], policy["provider"]["path"]]
+        and record["role_proof"]["request"] == request and record["role_proof"]["envelope"] == record["envelope"]
+        and proof["policy_sha256"] == bootstrap["policy_sha256"]
+        and proof["key_sha256"] == bootstrap["key_sha256"], "RetainedOriginalVerifierIssuerOrRequestJoin")
+    started, finished = (bridge.ns(record[name]) for name in ("verification_started_ns", "verification_finished_ns"))
+    issued = bridge.ns(record["envelope"]["verdict"]["issued_ns"])
+    bridge.require(issued <= started <= finished < bridge.ns(request["expiry_ns"])
+        and finished <= bridge.ns(ownership["work_released_ns"])
+        and bootstrap["policy_sha256"] == record["policy_pin"]["sha256"]
+        == hashlib.sha256(bridge.canonical(policy)).hexdigest(), "OriginalVerificationClockOrPolicyJoin")
+    prerequisites = record["role_proof"]["independent_prerequisites"]
+    bridge.require(type(prerequisites) is list and len(prerequisites) == 5
+        and {item["category"] for item in prerequisites} == provider_role_admission.PREREQUISITES,
+        "RecordedIndependentPrerequisitesRequired")
+    for item in prerequisites:
+        body = read(item["root_pin"], end)
+        bridge.require(body == item["body"] and body["registration"] == request["registration"]
+            and body["category"] == item["category"] and body["boot"] == request["child"]["boot"]
+            and bridge.ns(body["expiry_ns"]) > finished
+            and bridge.binding(Path(body["evidence"]["path"]), end) == body["evidence"],
+            "RecordedIndependentAdmissionBindingOrLease")
+    # This checks an archived signed lease at its retained original verification
+    # time. It deliberately does not claim a presently live provider or host.
+    packet_body = bridge.canonical({"schema": "cigar.recorded-signature-replay.v1", "envelope": record["envelope"],
+        "request": request, "public_spki": bootstrap["public_spki"], "policy_sha256": bootstrap["policy_sha256"],
+        "key_sha256": bootstrap["key_sha256"], "now_ns": str(finished), "expected_node": node,
+        "expected_verifier": program})
+    capsule = bridge.load_capsule(program, end)
+    output, replay_receipt = bridge.run_capsule(node, program, capsule, packet_body, timeout=end - time.monotonic())
+    reply = bridge.decode(output)
+    bridge.require(reply["schema"] == "cigar.recorded-signature-verified.v1"
+        and reply["request_sha256"] == hashlib.sha256(bridge.canonical(request)).hexdigest()
+        and reply["policy_sha256"] == bootstrap["policy_sha256"]
+        and reply["key_sha256"] == bootstrap["key_sha256"]
+        and reply["acceptance_enabled"] is False, "RecordedSignatureReply")
+    return {"schema": "cigar.actor-diagnostic-independent-reduction.v1", "actor_signature_verified": True,
+        "original_role_joined": True, "replay_receipt": replay_receipt,
+        "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False,
+        "missing_roles": ["resource-monitor", "protocol", "native-initial", "native-maintenance", "native-final",
+                          "compactor-preflight", "compactor-copy"], "full256_case_study_complete": False}

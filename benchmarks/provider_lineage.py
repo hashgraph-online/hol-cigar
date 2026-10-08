@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import provider_inventory as inventory
 import provider_process as OBSERVER
 
 
@@ -40,17 +41,21 @@ def parent_pid(pid: int) -> int:
     return value
 
 
-def observe_lineage(pid: int, expected_parent: int) -> dict[str, Any]:
+def observe_lineage(pid: int, expected_parent: int, *, original_deadline: float | None = None) -> dict[str, Any]:
     require(type(pid) is int and 0 < pid < 2**31, "LineageOriginalPid")
     require(type(expected_parent) is int and 0 < expected_parent < 2**31 and expected_parent != pid, "LineageExpectedParent")
+    end = OBSERVER.observation_deadline(original_deadline)
     process = OBSERVER.ProcessObserver()
     child_birth, parent_birth = process.birth(pid), process.birth(expected_parent)
     require(parent_pid(pid) == expected_parent, "OriginalParentMismatch")
-    child = OBSERVER.observe(pid)
-    parent = OBSERVER.observe(expected_parent)
+    inventory.deadline(end)
+    child = OBSERVER.observe(pid, original_deadline=end)
+    inventory.deadline(end)
+    parent = OBSERVER.observe(expected_parent, original_deadline=end)
     require(child["birth"] == child_birth and parent["birth"] == parent_birth and child["boot"] == parent["boot"], "LineageIdentityDrift")
     require(parent_pid(pid) == expected_parent and process.birth(pid) == child_birth and process.birth(expected_parent) == parent_birth,
             "LineageIdentityDrift")
+    inventory.deadline(end)
     return {"schema": "cigar.provider-lineage-observation.v1", "child": child, "parent": parent,
             "kernel_parent_pid": expected_parent, "acceptance_enabled": False}
 

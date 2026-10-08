@@ -8,8 +8,8 @@ import stat
 import time
 from typing import Any
 
-import provider_signed_bridge as bridge
 import provider_inventory as inventory
+import provider_signed_bridge as bridge
 
 ROLES = frozenset({"actor", "resource-monitor", "protocol", "native-initial", "native-maintenance",
                    "native-final", "compactor-preflight", "compactor-copy"})
@@ -23,20 +23,19 @@ class RootRoleAdmission:
     binding/lease/joins, not physical isolation or publisher identity by itself.
     """
     def __init__(self, verifier: bridge.RootPinnedVerifier, *, registration: dict[str, Any],
-                 admitted_prerequisites: dict[str, dict[str, Any]]) -> None:
+                 admitted_prerequisites: dict[str, dict[str, Any]], deadline: float | None = None) -> None:
         bridge.descriptor(registration)
         bridge.require(type(admitted_prerequisites) is dict and set(admitted_prerequisites) == PREREQUISITES,
                        "IndependentHostVolumeIsolationArchiveAdmissionsRequired")
         self.verifier = verifier
         self.registration = bridge.decode(bridge.canonical(registration))
-        self.pins = {category: bridge.decode(bridge.canonical(pin))
-                     for category, pin in admitted_prerequisites.items()}
+        self.pins = {category: bridge.decode(bridge.canonical(pin)) for category, pin in admitted_prerequisites.items()}
         self.proofs: list[dict[str, Any]] = []
         self.consumed: set[tuple[str, str, int]] = set()
-        self.validate_prerequisites()
+        self.validate_prerequisites(deadline=deadline)
 
-    def validate_prerequisites(self) -> list[dict[str, Any]]:
-        end = time.monotonic() + 5
+    def validate_prerequisites(self, *, deadline: float | None = None) -> list[dict[str, Any]]:
+        end = bridge.caller_deadline(deadline)
         bridge.require(bridge.binding(Path(self.registration["path"]), end) == self.registration,
                        "RootRegisteredStudyDrift")
         verified = []
@@ -74,15 +73,16 @@ class RootRoleAdmission:
             verified.append({"category": category, "root_pin": pin, "body": value})
         return verified
 
-    def admit_role(self, envelope: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    def admit_role(self, envelope: dict[str, Any], request: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+        end = bridge.caller_deadline(deadline)
         bridge.request(request)
         bridge.require(request["role"] in ROLES and request["registration"] == self.registration,
                        "RootRegisteredOriginalRoleRequired")
         identity = (request["case"], request["role"], request["ordinal"])
         bridge.require(identity not in self.consumed, "RootRoleAdmissionReplay")
         self.consumed.add(identity)
-        prerequisites = self.validate_prerequisites()
-        proof = self.verifier.verify(envelope, request)
+        prerequisites = self.validate_prerequisites(deadline=end)
+        proof = self.verifier.verify(envelope, request, deadline=end)
         bridge.require(proof["receipt"]["returncode"] == 0 and proof["receipt"]["cleanup_complete"] is True,
                        "OriginalVerifierTerminalRequired")
         record = {"schema": "cigar.root-signed-role-admission.v1", "request": request, "envelope": envelope,
