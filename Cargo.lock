@@ -897,6 +897,7 @@ name = "cigar-context"
 version = "0.15.0"
 dependencies = [
  "cigar-windows-ipc",
+ "ed25519-dalek",
  "getrandom 0.4.3",
  "hmac 0.13.0",
  "rusqlite",

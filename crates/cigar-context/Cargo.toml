@@ -21,6 +21,7 @@ workspace = true
 [features]
 default = []
 bpe = ["dep:tiktoken-rs"]
+native-initial-admission = ["dep:ed25519-dalek", "dep:rustix", "rustix/time"]
 broker = ["dep:getrandom", "dep:hmac", "dep:zeroize"]
 broker-persistence = ["broker", "dep:rusqlite", "dep:rustix", "dep:cigar-windows-ipc"]
 
@@ -28,6 +29,7 @@ broker-persistence = ["broker", "dep:rusqlite", "dep:rustix", "dep:cigar-windows
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+ed25519-dalek = { workspace = true, optional = true }
 getrandom = { workspace = true, optional = true }
 hmac = { workspace = true, optional = true }
 zeroize = { workspace = true, optional = true }

@@ -1,6 +1,209 @@
 # CIGAR 0.15.0 development handoff
 
-Current authoritative checkpoint: complete240 Darwin HOST diagnostic regression
+Current development checkpoint: signed native initial admission and original-child
+cleanup pass local correctness checks on `release/0.15.0`. This increment's parent
+is `a55cf4ed6c3a1630633739407c599a0c546f8ca4`; the containing branch-local commit
+and exact source correspondence are recorded in
+`E/native-startup-commit-01/postcommit-audit.json` after commit verification.
+It includes seven native paths from proposal03/corrections06/07 and four benchmark
+paths from launcher02/type03/cleanup04/tests06/07, plus these two release records.
+Native100, default-broker9 and full shared247 pass with independent audits.
+The goal remains active. SDK wiring and final release qualification remain open.
+
+Native06 SHA256 `f1d065e729650e77c5a78ffd1aa61fa940010f0122e3183e3e82ba010458e164`
+adds bounded first-frame admission, preserved buffered stdin, genuine typed Init
+checks and original clock/parent checks immediately before initialization. Input
+receipts distinguish confirmed writes from partial/failed late attempts. Actual
+checks04 failed compile with two E0308 errors: rustix parent PID i32 versus new
+u32 annotations. `0d5382/session99806` ended `854517`, exit1, before tests.
+Failure audit SHA256
+`d58993e81a98cf412fefb20407d738f3584ae9875dd5bb5c97273fa9a38a90c3`
+verifies14,775 inputs, one terminal and the recorded Cargo PID absent.
+Native07 SHA256 `ade7655c61cee60379465d0f009f16bbe393c1f10b0376a0e3f771308fbaadfd`
+corrects only four annotations to i32, with no casts or changed semantics.
+Applied by ROOT `519252` after guards `46d135`.
+
+Fresh `E/native-initial-build-checks-05` plan SHA256
+`9af086c112b4bdb5b5cb70bd137285218526b1e227dd48e0a37a20d890074d69`
+binds14,775 inputs. Original `fc3abb/session33547` ended `fc680a`, exit0.
+Six commands passed100 main tests; six ignored helper entries are invoked by
+parent tests. ROOT audit `b296cb/session56919` ended `396a7c`, exit0, SHA256
+`e084f3f133a7b2561bfea17fa4593a7e94707bb174523fc710c0b3ab63583aa7`.
+It verifies all inputs, six terminals,33 native fixture receipts and41 recorded
+PIDs absent. Five actual signed initializations, three late-init refusals, three
+signed non-init refusals and one actual broker-error caught panic are retained.
+Fresh gated worker:9,000,432 bytes, SHA256
+`e2afa138d8aa449339bd8c41687543f133c653df49b25a41aa12a9fa4328a623`.
+These tests bound admission/start of first Init, not initialization completion.
+Preserved retention04 and first-init05 drafts were not applied or executed.
+
+Launcher preflight01 passed lint, then found34 type errors in the two new files.
+Failure audit SHA256
+`4f5937381db5b9f4565c3d7612baa00f8bbb830ee8ff148479fb52c088c60b25`
+verifies1,838 inputs/two terminals and absent recorded PIDs; no behavioral tests.
+Type-only launcher03 SHA256
+`b7c95468b72cabd61bd41abba97502aada904b15b315da4770169d66614dd348`
+was applied `cf1d27`. Fresh preflight02 `cb596f/session73292` ended `c68fc1`,
+exit0: lint, strict40 covering35 runtime modules, six Node syntax checks pass.
+ROOT audit SHA256
+`c4f31fcc4a54b8737f94964580112344cd5bdff957468ab4d56124f78fca8136`
+verifies1,841 inputs/eight terminals and recorded PIDs absent.
+
+Full246 `E/provider-native-initial-checks-01`, plan SHA256
+`a5d79aa1330531633931a8bf34cab9d81dcc2f3ac557b953d3478c05db5a75fd`,
+ran `9dff14/session42737` to `ac6faa`, exit1:245 passed, one early-exit test
+failed and one unraisable ResourceWarning, no test errors or skips,267.297s.
+The original native PID74688 has no returncode field or original reaping terminal;
+cleanup retained only PermissionError class. Do not infer its syscall or errno.
+ROOT failure auditor01 itself failed `a930fd` on that missing returncode field;
+successor auditor02 `c4e606` passed. Audit SHA256
+`3150b3cbb568a4c91b4b8ff8372fb5eecf23bbeb074c2880d3f54ef1e1b5229b`
+verifies1,851 inputs,ten terminals,86 fixture pairs,five native terminals and194
+recorded PIDs currently absent. Current absence does not repair missing original
+reaping; this scoped audit does not claim all historical240 archive assertions.
+The success-only auditor remains unexecuted against this failure.
+
+Cleanup04 SHA256
+`403b0543f25f8544767697fc3dcfa2a78e7b12399e71e5610b37b1f0f939490b`
+was applied `3ea85c` after guards `78bbed` and the original failure audit. It first
+waits on the original child, probes/signals only after timeout, and independently
+attempts final original wait even when probing/signaling fails. Stage/errno receipts
+retain diagnostics without replacing primary errors. Test06 SHA256
+`2d1b4f1e78bf637e3e3bbf8f944f76f121caacac77593c449f81d26746ff6386`
+was applied `cc43b8` after `7f9014`:six unchanged cases plus an actual stopped
+native child killed during injected probe refusal; original wait must reap its−9
+terminal, preserve primary drift and record incomplete cleanup. Proposal05 is
+preserved unapplied/unexecuted;06 corrects its optional kill-receipt lookup.
+
+Retained `E/provider-native-initial-checks-02` plan SHA256
+`033401f3ca9088c29ebaec14533ca968e6feb19a6d87e0da57a389b6083d071e`
+binds1,858 inputs; expects247 tests,seven native cases,87 fixture pairs,strict40
+covering35 runtime modules and six Node syntax checks. Original
+`6532ad/session69601` ended `188a07`, exit1:246 passed,one fixture assertion failed,
+no errors/skips/unraisables,260.099s. The fault hook ran during the post-lineage
+live reservation probe, before registration drift and the intended cleanup path.
+The genuine native−9 terminal and complete cleanup were retained. ROOT failure
+audit `393792`, SHA256
+`b9fb8a1f3f5f1938a121bad7fe3c2ca15753a8bfdf5aee9517a9eebc6b5a1f66`,
+verifies1,858 inputs,ten terminals,87 fixture pairs,six native terminals and198
+recorded PIDs absent; it does not claim all historical240 archive assertions.
+Its success auditor was not executed against this failed window.
+
+Fixture07 SHA256
+`3d7f187ad74714ee23ecab937192dce3d4cc34ece9960a7f78c19abbc1c0a250`
+was applied `7defd9` after guards `cc8ac6` and the failure audit. It preserves
+the actual post-lineage live OS sample, stops the original only after that call,
+then injects real SIGKILL and PermissionError at the second, cleanup probe.
+Two target calls are asserted; production source and seven case names unchanged.
+Fresh `E/provider-native-initial-checks-03` plan SHA256
+`3cde4e83897a682449919ba5dfa7ebb876a8d2e73c5cb11ca6f1049099a64f20`
+binds1,862 inputs. Full247 original `787f22/session45401` ended `cd1340`, exit0:
+247 passed in263.030s, no failures/errors/skips/unraisables. Ten commands pass,
+including lint, strict40/all35 runtime modules, six Node syntax checks and discovery.
+ROOT audit `74f1ad/session18373` ended `349087`, exit0, SHA256
+`6ec9edc9e432bfcf4bb7d15b4803f473474a2f0b58047225b2b693a07a80f47b`.
+It verifies all input bindings, ten original command terminals,87 fixture pairs,
+all prior full240 archive/replay/boundary assertions, seven actual native cases
+and513 recorded PIDs absent. The two actual Node-to-Rust signed initializations
+and actual probe-refusal independent wait are joined to retained original records.
+All acceptance/performance/release flags remain false; failed windows are separate.
+Read-only rustfmt1.92 checks passed on all five changed Rust bodies (`b20e8b`),
+recorded in `E/native-startup-commit-01/format-check.json`, SHA256
+`c82573236713643f46e49c9cb8e4ca6273873467f516099ada3926a969e76dda`.
+Native05 was built from frozen uncommitted source before this local commit;
+verified body correspondence does not assert a build originally at the commit.
+Targeted `E/provider-native-initial-targeted-01` plan SHA256
+`996b6196f9ddf0b0f4bdb112d8c1214125d72eadf486e00db7e7ca87b8dbd692`
+binds1,867 inputs; original `4cabe4/session59486` ended `484842`, exit0:
+all seven pass with no skips/errors/failures/unraisables. ROOT audit `7d7c29`,
+SHA256 `05bf4eb6cc0aee3f807510edb79d2e0b36972d10fd868e604182a2fe8c16cb47`,
+verifies all inputs, seven fixture pairs, six native terminals, the separately
+retained failed-publication receipt and31 recorded PIDs absent. The real cleanup
+probe fault retains original−9 and primary drift, with incomplete cleanup as
+required. This is targeted correctness, not a replacement for the full regression.
+
+Default broker regression `E/native-default-broker-regression-01` separately
+passed nine actual IPC tests after the default startup refactor. Original
+`a26ede/session92527` ended `d1ec5d`, exit0. Plan SHA256
+`803dd3ff266f51299365b246c147b3397c4004e4930d9d7c087fa20d3822020a`;
+ROOT audit `d1503e/session17101` ended `437204`, exit0, SHA256
+`f9d1373f45b5497bfc4c6152e500ee4da08b6c5fd23a2ce0d329de25cfa7f597`.
+It verifies14,779 inputs and unchanged original cache files. Only the recorded
+Cargo PID has independent absence evidence; existing tests assert child cleanup
+internally but retain no individual child PID records. This isolated cache-copy
+correctness run supplies no performance or final distribution qualification.
+
+Preserve these separate original native check windows:
+
+- `E/native-initial-build-checks-01`: Cargo failed before tests with sha2 0.11
+  digest `LowerHex` error. Failure audit SHA256
+  `af2103ecb76f90a38469b218cba8514958d76173a4e01ed5bb0d6641ee9843f3`.
+- `E/native-initial-build-checks-02`: corrected code passed 34 worker tests,
+  but ROOT runner incorrectly expected four. Failure audit SHA256
+  `18041b2710b7c5a86f572b2594e1ba9052f6047fa1b86e7e85126b3f22950a5d`.
+  The three ignored auxiliary entries are helpers invoked by parent tests.
+- `E/native-initial-build-checks-03`: frozen plan SHA256
+  `b0b5a9e2d70031e561b54a358256f01bf9a120b3b1243c5f10799fe8f6a685b7`.
+  Original `915830/session24217` ended `323c85`, exit1. Worker tests passed34;
+  native tests passed10/failed1 (broker initialization returned status error).
+  Default and graph-only steps did not run. Independent failure audit
+  `592aa3/session32691` ended `73010d`, exit0, SHA256
+  `d3fc96d0b0f256632fcb76dce3a22edea1520dea78e2514d145f5f6a839d40ed`:
+  14,775 input bindings, two terminals, 12 retained fixtures, 15 recorded PIDs
+  absent. The failed broker fixture discarded its raw reply; do not claim its
+  error code or full PID closure. The success-only `root-audit.py` draft was
+  never executed against this failure.
+
+Owned ephemeral loopback bind separately returned EPERM in the sandbox.
+`E/native-initial-broker-loopback-diagnostic-01` ran the unchanged compiled
+11-case native suite with approved local loopback access, clean explicit env
+and exclusive records. Original `b3f017/session68804` ended `5e7bb1`, exit0:
+11 passed, including broker startup, 13 retained fixtures. ROOT audit SHA256
+`c2f1ef6f7be809d9d53f03c1914a74ab7e04911a699c37b9dba696481f0c1fc1`
+verifies six inputs, one terminal and 14 recorded PIDs absent. This explicitly
+different environment diagnostic does not relabel failed checks03 or prove its
+discarded error code. Its worker SHA256 is
+`196b4a64cf8a90bc2120d3a5f734d16165ec60aa10ec015237e9cf3999c25720`;
+it is not the final candidate.
+
+Native clocks require `posix-clock-monotonic.v1`. Actual local sampling showed
+Framework/Mach monotonic and POSIX CLOCK_MONOTONIC differ by about13.36 seconds;
+do not substitute epochs, calibrate offsets or renew deadlines. Native proposal03
+SHA256 `2d25b29cc77ff0a2a99430fcefd44da0c4fa25d5b7052d15d4dae6de6c58e19d`
+strictly verifies RAM-only signed PID/parent/argv/case/nonce/mode/end before ACK
+and dispatch. Source review subsequently found standard graph/broker first-init
+reads could block after that dispatch check; corrections06/07 and native05 above
+now verify bounded first-init handoff and actual late-init/pipelined-input tests.
+
+Retention proposal04 SHA256
+`ba8e55802ebca91392574845f307fa9163b7b4dc45ca7c26bbc428d5d2fea85f`
+is preserved unapplied/unexecuted. It owns child/streams before ready parsing and
+retains panic frames, but still only prints publication failures. The requested
+successor must fail terminal checks when required records cannot be published,
+while preserving a primary panic and using one original cleanup deadline.
+Implementation agent `/root/cigar_015_recovery` supplied the guarded successors;
+no agent builds/tests/worktree writes are authorized.
+
+Launcher02 SHA256
+`f069fbc4334f187b7b7ec2ede638b1db3cdb299ae89f8b6008d0440a358f609a`
+was applied by ROOT `46dd78` after exact four guards `29d0e8`. The direct
+ROOT-owned launcher uses distinct original five-second observation/native windows,
+fresh pre/post kernel observations, enrolled Node signing and actual Rust signature
+verification. It preserves cleanup-only primary failures before terminal publication.
+The first full246 execution failed as retained above; fresh247 checks passed on
+the corrected bodies and the added real probe-refusal case. SDK actor-owned spawn
+hooks, remaining roles and full studies are still pending; no physical authority
+is granted by synthetic diagnostics. `/root/cigar_015_recovery` is preparing
+source-only successor relay/capsule and SDK adapter drafts outside W; no agent
+worktree mutations, builds or tests are authorized.
+
+Closed ROOT sessions: 94282,13362,54700,82416,78849,25652,10555,24217,
+32691,68804,31648,73292,64259,99806,33203,53978,33547,56919,42737,92527,
+17101,69601,59486,45401,18373. Do not repoll them. No ROOT run remains active.
+The older Windows diagnostic permission was
+already fulfilled; generated password/key/cidata/transcript files remain unread.
+
+Previous committed checkpoint: complete240 Darwin HOST diagnostic regression
 passes after Node archive retention, fresh boundary consolidation and the legacy
 successful evidence-schema correction. Worktree is
 `/Users/construct/Documents/projects/cigar-project/CIGAR/hol-cigar-0.15.0`, branch
@@ -90,8 +293,10 @@ It was not applied or qualified; do not extrapolate its small timing difference.
 All superseded source/audit proposals remain preserved, including the first
 full-pass auditor draft that was never executed against the failed full226 run.
 
-Next mandatory work: actual native-worker spawn-before-work admission, remaining
-native/compactor/resource/workflow roles, full256 paired durable workload and
+Next mandatory work: connect the now-tested direct native start barrier to actual
+actor-owned Python/Node SDK spawns through a ROOT-authenticated relay/capsule.
+Diagnostic nested adapters alone do not establish public SDK wiring. Continue
+remaining native/compactor/resource/workflow roles, full256 paired durable workload and
 general scheduler admission, and actual host/volume/isolation/baseline/candidate
 origin prerequisites. Keep unavailable providers fail-closed. Complete source
 implementation and meaningful checks across all ten packages, then freeze final

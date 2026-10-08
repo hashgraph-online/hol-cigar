@@ -1,6 +1,94 @@
 # CIGAR 0.15.0 execution goal
 
-Current checkpoint: independent Node archival verification and original failure
+Current development: signed native initial admission and original-child cleanup
+pass local correctness checks. This source checkpoint's parent is
+`a55cf4ed6c3a1630633739407c599a0c546f8ca4`; the containing branch-local commit
+is recorded in `E/native-startup-commit-01/postcommit-audit.json` after verification.
+Full release qualification and actual SDK-native relay wiring remain incomplete.
+Native checks03 passed34 worker tests and10 of11 native tests; the broker init
+failed in the loopback-restricted sandbox. The original failed window remains
+retained and independently audited: 14,775 inputs, two terminals,12 fixtures,
+15 recorded PIDs absent. Failure audit SHA256
+`d3fc96d0b0f256632fcb76dce3a22edea1520dea78e2514d145f5f6a839d40ed`.
+The missing failed-broker raw reply prevents a proven error-code diagnosis.
+
+A separate unchanged-binary run with approved local loopback access passed all
+11 native cases, including broker init;13 fixture receipts and14 recorded PIDs
+were audited. Audit SHA256
+`c2f1ef6f7be809d9d53f03c1914a74ab7e04911a699c37b9dba696481f0c1fc1`.
+That environment diagnostic is not a successor-source qualification. Earlier
+compile and ROOT test-count failures are also preserved. Default and graph-only
+checks in that failed window did not run. A real first-init deadline gap was found
+after signed dispatch; corrections06/07 below now address bounded first-frame
+handoff, pipelined input and reliable failure-record publication.
+
+Native corrections06/07 now enforce first-frame admission under the original
+clocks with buffered pipelined input preserved. Earlier checks04 failed compile
+before tests (raw PID type mismatch); the failure audit is
+`d58993e81a98cf412fefb20407d738f3584ae9875dd5bb5c97273fa9a38a90c3`.
+Fresh native checks05 passed100 main tests in six commands, with six auxiliary
+helper entries intentionally ignored and invoked by parent tests. Original
+`fc3abb/session33547` ended `fc680a`, exit0. ROOT audit SHA256
+`e084f3f133a7b2561bfea17fa4593a7e94707bb174523fc710c0b3ab63583aa7`
+verifies14,775 inputs,33 native fixtures and41 recorded PIDs absent. This includes
+gated, default-feature and graph-only tests, late-init and pipelined-input cases.
+First-init admission/start is bounded; initialization completion is not claimed.
+Nine separate actual default broker IPC regressions also pass. Their ROOT audit
+SHA256 `f9d1373f45b5497bfc4c6152e500ee4da08b6c5fd23a2ce0d329de25cfa7f597`
+verifies14,779 inputs and the recorded Cargo PID absent; individual broker child
+PIDs are not retained independently. The original compiled cache stays unchanged.
+
+ROOT launcher/issuer proposal02 plus type correction03 are applied. Fresh source
+preflight02 passes lint, strict40 covering35 runtime modules and six Node syntax
+checks, audited at SHA256
+`c4f31fcc4a54b8737f94964580112344cd5bdff957468ab4d56124f78fca8136`.
+Original preflight01's34 type errors are retained and audited. The first full246
+run passed245 and failed one early-exit cleanup test, with one unraisable resource
+warning (no errors/skips). The original child terminal lacked a returncode and
+reaping proof. Failure audit SHA256
+`3150b3cbb568a4c91b4b8ff8372fb5eecf23bbeb074c2880d3f54ef1e1b5229b`
+preserves1,851 inputs,ten terminals,86 fixture pairs,five native terminals and194
+recorded PIDs currently absent; absence does not repair the missing original wait.
+The initial auditor's missing-field assertion failure is also preserved.
+Cleanup04 now waits independently of probe/signal errors. Test06 adds an actual
+stopped native child killed during injected probe refusal, requiring its genuine
+original−9 wait result while preserving primary drift and incomplete cleanup.
+Full247 `E/provider-native-initial-checks-02` ended `188a07`, exit1, from original
+`6532ad/session69601`, plan SHA256
+`033401f3ca9088c29ebaec14533ca968e6feb19a6d87e0da57a389b6083d071e`.
+It bound1,858 inputs and ran247 cases:246 passed, one new fixture assertion failed,
+no errors/skips/unraisables. The fixture faulted the post-lineage reservation probe
+before the intended cleanup; it retained actual−9 and complete cleanup. ROOT
+failure audit SHA256
+`b9fb8a1f3f5f1938a121bad7fe3c2ca15753a8bfdf5aee9517a9eebc6b5a1f66`
+verifies all inputs,ten terminals,87 fixture pairs,six native terminals and198
+recorded PIDs absent. Fixture07 now preserves the actual first live sample and
+faults only the second cleanup probe, asserting two target calls. Fresh full247
+checks03 plan SHA256
+`3cde4e83897a682449919ba5dfa7ebb876a8d2e73c5cb11ca6f1049099a64f20`
+binds1,862 inputs. Original `787f22/session45401` ended `cd1340`, exit0:
+all247 passed in263.030s, no failures/errors/skips/unraisables. All ten commands
+pass, including lint, strict40/all35 runtime modules, six Node syntax checks and
+discovery. ROOT audit `74f1ad/session18373` ended `349087`, exit0, SHA256
+`6ec9edc9e432bfcf4bb7d15b4803f473474a2f0b58047225b2b693a07a80f47b`
+verifies all inputs,ten terminals,87 fixture pairs,prior full240 archive/replay
+assertions,seven actual native cases and513 recorded PIDs absent. The real failed
+cleanup probe retains−9 through independent original wait and preserves primary
+drift with incomplete cleanup. All authority/performance/release flags stay false.
+Read-only rustfmt1.92 checks pass on all five changed Rust bodies. Targeted
+seven-case verification passed at `4cabe4/session59486` → `484842`, exit0, with
+no skips/errors/failures/unraisables. ROOT audit SHA256
+`05bf4eb6cc0aee3f807510edb79d2e0b36972d10fd868e604182a2fe8c16cb47`
+verifies1,867 inputs,seven fixture pairs,six native terminals,one separate failed
+publication receipt and31 recorded PIDs absent. Both failed full windows remain
+failed; targeted evidence is separate from the passing full regression.
+Framework and POSIX clock epochs are handled
+separately; local sampling showed they cannot be substituted. No SDK actor-owned
+native route, remaining-role qualification or numerical gate is claimed. Goal
+remains active; only the five-human trial is waived. Exact proposals, original
+execution handles, evidence paths and next steps are in the bot handoff.
+
+Previous committed checkpoint: independent Node archival verification and original failure
 retention pass the complete 240-case Darwin HOST regression. Evidence is
 `E/provider-complete-checks-02`; frozen plan SHA256
 `e409224a873448164001ee28a4cf3529aa19c557d2a1a9fcb0d276daad2b4786`

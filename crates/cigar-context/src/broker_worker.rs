@@ -430,12 +430,30 @@ pub(super) fn run() -> std::io::Result<()> {
     let Some(first) = host_frame(&mut input)? else {
         return Ok(());
     };
+    run_with_first(&mut input, &mut output, first, |_| Ok(()))
+}
+
+#[cfg(all(
+    feature = "native-initial-admission",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub(super) fn admitted_frame_limit() -> usize {
+    MAX_HOST_FRAME
+}
+
+pub(super) fn run_with_first(
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+    first: Vec<u8>,
+    before_init: impl FnOnce(&HostCommand) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let request = decode_host(&first).map_err(|_| unavailable())?;
+    before_init(&request.command)?;
     let id = request.id;
     let (runtime, hello) = match Runtime::start(request.command) {
         Ok(runtime) => runtime,
         Err(error) => {
-            write_host(&mut output, packet_error(id, error, false)?)?;
+            write_host(output, packet_error(id, error, false)?)?;
             return Ok(());
         }
     };
@@ -450,16 +468,16 @@ pub(super) fn run() -> std::io::Result<()> {
     )
     .map_err(|_| unavailable())?;
     write_host(
-        &mut output,
+        output,
         Packet {
             bytes: encoded,
             _reservation: None,
         },
     )?;
-    while let Some(frame) = host_frame(&mut input)? {
+    while let Some(frame) = host_frame(input)? {
         let request = decode_host(&frame).map_err(|_| unavailable())?;
         let close = matches!(request.command, HostCommand::Close {});
-        write_host(&mut output, runtime.call(request, frame.len())?)?;
+        write_host(output, runtime.call(request, frame.len())?)?;
         if close {
             break;
         }

@@ -11,6 +11,12 @@ use std::io::{BufRead, Read, Write};
 #[cfg(feature = "broker")]
 mod broker_worker;
 
+#[cfg(all(
+    feature = "native-initial-admission",
+    any(target_os = "linux", target_os = "macos")
+))]
+mod native_initial;
+
 const PROTOCOL: &str = "cigar.context-worker.v1";
 const MAX_FRAME: usize = 32 * 1024 * 1024;
 const MAX_RESPONSE: usize = 64 * 1024 * 1024;
@@ -365,7 +371,14 @@ fn handle(session: &mut Option<Session>, command: Command) -> Result<Value, Cont
 }
 
 fn run(input: &mut impl BufRead, output: &mut impl Write) -> std::io::Result<()> {
-    let mut session = None;
+    run_session(input, output, None)
+}
+
+fn run_session(
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+    mut session: Option<Session>,
+) -> std::io::Result<()> {
     loop {
         let mut frame = Vec::new();
         let bytes = input
@@ -465,8 +478,107 @@ fn observed_compactor(args: &[String]) -> std::io::Result<()> {
     }
 }
 
+#[cfg(all(
+    feature = "native-initial-admission",
+    any(target_os = "linux", target_os = "macos")
+))]
+fn run_admitted(
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+    first: &[u8],
+    args: &[String],
+    started: std::time::Instant,
+    parent: i32,
+) -> std::io::Result<()> {
+    let request: Request = serde_json::from_slice(first)
+        .map_err(|_| std::io::Error::other("native initial codec refused"))?;
+    if !matches!(&request.command, Command::Init { .. }) {
+        return Err(std::io::Error::other("native initial command refused"));
+    }
+    let mut session = None;
+    // Typed decode is complete; check immediately before the first initialization.
+    native_initial::check_initial(args, started, parent)?;
+    let result = handle(&mut session, request.command)
+        .map_err(|_| std::io::Error::other("native initial graph unavailable"))?;
+    let reply = json!({"id": request.id, "ok": true, "result": result});
+    let mut bytes = serde_json::to_vec(&reply)?;
+    if bytes.len() + 1 > MAX_RESPONSE {
+        return Err(std::io::Error::other("native initial response bound"));
+    }
+    bytes.push(b'\n');
+    output.write_all(&bytes)?;
+    output.flush()?;
+    run_session(input, output, session)
+}
+
 fn main() -> std::io::Result<()> {
+    #[cfg(all(
+        feature = "native-initial-admission",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let native_started = std::time::Instant::now();
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if args
+        .first()
+        .is_some_and(|flag| flag.starts_with("--native-initial"))
+    {
+        #[cfg(all(
+            feature = "native-initial-admission",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        {
+            let admission = native_initial::wait(&args, native_started)?;
+            let mode = admission.mode;
+            native_initial::check_dispatch(&args, native_started)?;
+            if mode == "--graph" {
+                let (first, mut input) =
+                    native_initial::initial(&args, native_started, MAX_FRAME, admission.parent)?;
+                return run_admitted(
+                    &mut input,
+                    &mut std::io::stdout().lock(),
+                    &first,
+                    &args,
+                    native_started,
+                    admission.parent,
+                );
+            }
+            #[cfg(feature = "broker")]
+            if mode == "--broker" {
+                native_initial::check_dispatch(&args, native_started)?;
+                let (first, mut input) = native_initial::initial(
+                    &args,
+                    native_started,
+                    broker_worker::admitted_frame_limit(),
+                    admission.parent,
+                )?;
+                return broker_worker::run_with_first(
+                    &mut input,
+                    &mut std::io::stdout().lock(),
+                    first,
+                    |command| {
+                        if !matches!(
+                            command,
+                            cigar_context::broker::protocol::HostCommand::Init { .. }
+                                | cigar_context::broker::protocol::HostCommand::InitRows { .. }
+                        ) {
+                            return Err(std::io::Error::other(
+                                "native initial broker command refused",
+                            ));
+                        }
+                        native_initial::check_initial(&args, native_started, admission.parent)
+                    },
+                );
+            }
+            return Err(std::io::Error::other("native initial mode unavailable"));
+        }
+        #[cfg(not(all(
+            feature = "native-initial-admission",
+            any(target_os = "linux", target_os = "macos")
+        )))]
+        return Err(std::io::Error::other(
+            "native initial admission unavailable",
+        ));
+    }
     if args.first().is_some_and(|flag| {
         flag == "--broker-compact-capabilities-gated" || flag == "--broker-compact-copy-gated"
     }) {

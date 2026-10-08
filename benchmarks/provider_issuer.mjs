@@ -43,7 +43,7 @@ try {
         policy = packet.policy_sha256;
         process.stdout.write(canonical({schema: 'cigar.original-issuer-enrolled.v1', policy_sha256: policy,
           enrollments: enrollments.size}));
-      } else if (packet.operation === 'issue') {
+      } else if (packet.operation === 'issue' || packet.operation === 'issue_native_initial') {
         closed(packet, ['operation', 'request']);
         validateRequest(packet.request);
         const request = packet.request, requestHash = sha(canonical(request));
@@ -58,8 +58,26 @@ try {
         const verdict = {schema: 'cigar.root-signed-observation-verdict.v1', scope: 'signed-observation-only',
           acceptance_enabled: false, request, request_sha256: requestHash, policy_sha256: policy,
           key_sha256: keyPin, issued_ns: String(issued), expiry_ns: request.expiry_ns};
-        process.stdout.write(canonical({schema: 'cigar.root-signed-observation-envelope.v1', public_spki: publicSpki,
-          signature: sign(null, canonical(verdict), privateKey).toString('base64'), verdict}));
+        const envelope = {schema: 'cigar.root-signed-observation-envelope.v1', public_spki: publicSpki,
+          signature: sign(null, canonical(verdict), privateKey).toString('base64'), verdict};
+        if (packet.operation === 'issue_native_initial') {
+          const argv = request.child.argv;
+          requireValue(request.role === 'native-initial' && request.ordinal === 0 && argv.length === 8
+            && argv[0] === request.child.executable.path && argv[1] === '--native-initial-root-signed-v1'
+            && spki.length === 44 && spki.subarray(0, 12).toString('hex') === '302a300506032b6570032100'
+            && argv[2] === spki.subarray(12).toString('hex') && argv[3] === request.case
+            && argv[4] === request.nonce && argv[5] === 'posix-clock-monotonic.v1'
+            && /^[1-9][0-9]{0,19}$/.test(argv[6]) && ['--graph', '--broker'].includes(argv[7]),
+            'IssuerNativeInitialRegisteredCommand');
+          const argvHash = sha(canonical(argv).subarray(0, canonical(argv).length - 1));
+          const message = ['cigar.native-initial-release.v1', String(request.child.pid), String(request.parent.pid),
+            argvHash, request.case, request.nonce, 'native-initial', '0', argv[7], argv[5], argv[6], ''].join('\n');
+          process.stdout.write(canonical({schema: 'cigar.original-issuer-native-initial.v1', envelope,
+            native_signature: sign(null, Buffer.from(message, 'ascii'), privateKey).toString('hex'),
+            native_message_sha256: sha(Buffer.from(message, 'ascii'))}));
+        } else {
+          process.stdout.write(canonical(envelope));
+        }
       } else {
         closed(packet, ['operation']);
         requireValue(packet.operation === 'close' && policy !== null && buffer.length === 0, 'IssuerClosedOperation');

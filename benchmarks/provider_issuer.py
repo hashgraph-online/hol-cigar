@@ -183,7 +183,23 @@ class OriginalIssuer:
             self.dispose()
             raise
 
-    def _issue(self, request: dict[str, Any], end: float) -> dict[str, Any]:
+    def issue_native_initial(self, request: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+        """Closed diagnostic purpose; enrolled identity supplies every signed native field."""
+        try:
+            bridge.request(request)
+            bridge.require(request["role"] == "native-initial" and request["ordinal"] == 0,
+                           "IssuerNativeInitialRoleRequired")
+            return self._issue(request, min(self.end, bridge.caller_deadline(deadline)),
+                               operation="issue_native_initial")
+        except BaseException as error:
+            self.failed = True
+            if self.receipt["primary"] is None:
+                self.receipt["primary"] = type(error).__name__ + ":" + str(error)[:128]
+            self.dispose()
+            raise
+
+    def _issue(self, request: dict[str, Any], end: float, *, operation: str = "issue") -> dict[str, Any]:
+        bridge.require(operation in ("issue", "issue_native_initial"), "IssuerClosedOperation")
         self.revalidate(end)
         bridge.request(request)
         bridge.require(self.enrolled, "IssuerRootEnrollmentRequired")
@@ -196,7 +212,7 @@ class OriginalIssuer:
             inventory.deadline(end)
             inventory.verify_inventory(pin, timeout_seconds=5, original_deadline=end)
             inventory.deadline(end)
-        return self.exchange({"operation": "issue", "request": request}, deadline=end)
+        return self.exchange({"operation": operation, "request": request}, deadline=end)
 
     def close(self, *, deadline: float | None = None) -> dict[str, Any]:
         end = min(self.end, bridge.caller_deadline(deadline))
