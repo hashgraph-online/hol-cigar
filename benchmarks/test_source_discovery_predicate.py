@@ -2,26 +2,31 @@
 from __future__ import annotations
 
 import inspect
+import ast
 from pathlib import Path
 import tempfile
 from typing import Any, Callable, cast
 import unittest
+from unittest.mock import patch
 
 import durable_acceptance as acceptance
 import durable_acceptance_controller as controller
 
 NEW = 'type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value'
+HISTORICAL_RUNTIME_SOURCE = 'def runtime_sources() -> list[Path]:\n    from durable_acceptance import preparation_sources\n    acceptance_sources = preparation_sources()\n    root = Path(__file__).resolve().parent\n    pending = [root / name for name in (*acceptance_sources, *SOURCES)]\n    seen: set[Path] = set()\n    while pending:\n        path = pending.pop()\n        if path in seen:\n            continue\n        canonical(path)\n        seen.add(path)\n        if len(seen) > 128:\n            raise ValueError("ExecutionSourceClosureBound")\n        if path.suffix != ".py":\n            continue\n        tree = ast.parse(path.read_bytes())\n        names: set[str] = set()\n        for node in ast.walk(tree):\n            if isinstance(node, ast.Import):\n                names.update(alias.name.split(".")[0] + ".py" for alias in node.names)\n            elif isinstance(node, ast.ImportFrom) and node.module:\n                names.add(node.module.split(".")[0] + ".py")\n            elif isinstance(node, ast.Constant) and type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value:\n                names.add(node.value)\n        pending.extend(root / name for name in names if (root / name).exists())\n    return sorted(seen)\n'
+
 OLD = 'type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs"))'
 
 
 def extracted(function: Callable[..., Any], *, historical: bool, root: Path | None = None,
               path_factory: Callable[..., Any] | None = None) -> Callable[..., Any]:
-    source = inspect.getsource(function)
+    source = HISTORICAL_RUNTIME_SOURCE if function is controller.runtime_sources else inspect.getsource(function)
     if source.count(NEW) != 1:
         raise ValueError("ExactReviewedDiscoveryPredicateRequired")
     if historical:
         source = source.replace(NEW, OLD)
     namespace = dict(function.__globals__)
+    namespace["ast"] = ast
     if root is not None:
         namespace["__file__"] = str(root / "collector.py")
     if path_factory is not None:
@@ -53,6 +58,61 @@ class SourceDiscoveryPredicateTests(unittest.TestCase):
             (root / "new_peer.py").write_text('value = 1\n')
             self.assertEqual(current(("entry.py",)), ("entry.py", "new_peer.py"))
             self.assertEqual(current(("entry.py",)), historical(("entry.py",)))
+
+    def test_actual_runtime_parses_each_python_body_once(self) -> None:
+        parse = ast.parse
+        bodies: list[bytes] = []
+        def observed(source: Any, *args: Any, **kwargs: Any) -> ast.AST:
+            bodies.append(source)
+            return cast(ast.AST, parse(source, *args, **kwargs))
+        with patch.object(ast, "parse", observed):
+            current = controller.runtime_sources()
+        expected = [path.read_bytes() for path in current if path.suffix == ".py"]
+        self.assertEqual(len(bodies), len(expected))
+        self.assertCountEqual(bodies, expected)
+        self.assertEqual(current, extracted(controller.runtime_sources, historical=True)())
+
+    def test_extra_runtime_root_and_fresh_mutation_are_retained(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            (root / "preparation.py").write_text("import shared\n")
+            (root / "shared.py").write_text("value = 1\n")
+            (root / "runtime.py").write_text("import shared\nfrom extra import value\n")
+            (root / "extra.py").write_text("value = 2\n")
+            with patch.object(acceptance, "__file__", str(root / "collector.py")), \
+                 patch.object(controller, "__file__", str(root / "collector.py")), \
+                 patch.object(acceptance, "SOURCES", ("preparation.py",)), \
+                 patch.object(controller, "SOURCES", ("runtime.py",)):
+                historical = extracted(controller.runtime_sources, historical=True)
+                self.assertEqual(controller.runtime_sources(), historical())
+                self.assertEqual([path.name for path in controller.runtime_sources()],
+                                 ["extra.py", "preparation.py", "runtime.py", "shared.py"])
+                (root / "extra.py").write_text("import fresh\n")
+                (root / "fresh.py").write_text("value = 3\n")
+                self.assertEqual(controller.runtime_sources(), historical())
+                self.assertIn(root / "fresh.py", controller.runtime_sources())
+                (root / "runtime.py").write_text("value = 4\n")
+                self.assertEqual(controller.runtime_sources(), historical())
+                self.assertNotIn(root / "fresh.py", controller.runtime_sources())
+
+    def test_extra_runtime_root_is_bounded_and_not_symlinked(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            (root / "preparation.py").write_text("value = 1\n")
+            actual = root / "actual.py"
+            actual.write_text("value = 2\n")
+            selected = root / "runtime.py"
+            selected.symlink_to(actual)
+            with patch.object(acceptance, "__file__", str(root / "collector.py")), \
+                 patch.object(controller, "__file__", str(root / "collector.py")), \
+                 patch.object(acceptance, "SOURCES", ("preparation.py",)), \
+                 patch.object(controller, "SOURCES", ("runtime.py",)):
+                with self.assertRaisesRegex(ValueError, "^BoundedPreparationSourceRequired$"):
+                    controller.runtime_sources()
+                selected.unlink()
+                selected.write_bytes(b"#" + b"x" * (1024 * 1024))
+                with self.assertRaisesRegex(ValueError, "^BoundedPreparationSourceRequired$"):
+                    controller.runtime_sources()
 
     def test_non_source_literals_do_not_construct_paths(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

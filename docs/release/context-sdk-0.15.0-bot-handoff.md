@@ -1,86 +1,128 @@
 # CIGAR 0.15.0 development handoff
 
-Current checkpoint (2026-10-08): the ordinary actor/monitor integration,
-original-owner cancellation, compact signed-admission controls and reviewed source
-discovery optimization are applied on base
-`60f1b9d0a1354fef538fcee9b736ae75106a71b1`. This implementation increment
-changes seventeen benchmark paths and these two documents on `release/0.15.0`.
-Read the branch log for its commit identity; it is not a qualified release.
-Estimated readiness: **40%** (`████░░░░░░`), a judgment rather than a measured
-fraction of gates. **Zero of ten packages is fully release-qualified.** All ten
-packages and final gates remain mandatory; only the five-human trial is waived.
-The goal is active and incomplete.
+Current checkpoint (2026-10-08): combined-root source discovery is implemented
+on `release/0.15.0`, based on committed actor/monitor integration
+`25b66a6e8682c53947616f53d877d1f5ed376021`. This increment changes two benchmark
+paths and these two handoffs. Read the branch log for the increment's commit.
+Estimated readiness remains **40%** (`████░░░░░░`), an engineering judgment,
+not a measured fraction of release gates. **Zero of ten packages is fully
+release-qualified.** The goal is active and incomplete. All ten packages and
+their complete gates remain required; only the five-human installation trial
+was explicitly waived. The package table below records the remaining scope.
 
-Current source09 passed strict58/lint15, complete41 local imports, two Node syntax
-checks and18 targeted tests, including three actual discovery-equivalence cases.
-Original47502 (`aca30e` → `30a16b`) exited0. Independent audit81781
-(`2bb620` → `cb29b6`) verified19,875 pins and eight original checker PIDs absent.
-Plan SHA256 `6679d126e7e9c620ae3eb0fa46d8cd17755bd9bdd55ef8e6fac13b93e4f60333`;
-result SHA256 `9b58bc23052c76b56ea016d5b13b12ad7cfab742a9d3e72185786e76d6a5b332`;
-audit1984B SHA256 `c3052f78b226bd2bb397f41a5ebbc2c51b608a7ab57124fc5563eecd78f58ac7`.
-These are finite source checks, not full runtime or release qualification.
+Current source11 passed strict typing for 58 files, lint for 15, all 41 local
+imports, two Node syntax checks and 21 targeted tests. Its six discovery cases
+verify the actual full closure, one parse per Python body, extra runtime roots,
+fresh source mutation, symlink/size refusal and cheap non-source predicates.
+Original44122 (`3e5f5c` → `71ded8`) exited0. Independent22893
+(`5b48ac` → `5d9299`) verified 19,889 pins and all eight checker PIDs absent.
+Plan SHA256 `0547f956b2af8e154aeb2aef6160cd11778b8802509476bc870ca1dc05da8f44`;
+result SHA256 `374d8b9582b2acfb48f5c31a8a163a7089b82e3ec4a7fcacfbef21141e15f089`;
+audit SHA256 `a6d1f76bdab6c7862e806e4a3276908579d4a85838c2c750b1477dbc6c92ee9a`.
+Source10 originally passed all 21 cases but failed one strict test instrumentation
+return annotation. Original29261 (`f366ec` → `ada65d`) exited1; its independently
+verified failure and raw logs are retained. The sole follow-up is an explicit
+AST cast in the test wrapper, with no additional controller behavior change.
+Typing application: `E/controller-study-discovery-typing-application-root01`.
 
-Actual case05 completed8 methods in95.356s: **7 pass/1 fail**, no errors/skips.
-Original51028 (`8d2132` → `f2943e`) exited1. Independent failure audit12755
-(`c6926a` → `895a90`) verified25,108 pins, all8×256 original orders and61
-recorded PIDs absent. Audit8410351B SHA256
-`82d58a037a2e00771c1b9fbd729d716ab0adeef664ef10c913be82bb99924f8b`.
-Python positive reached genuine monitor READY after local crypto and original R;
-the original owning main thread cancelled its reserved group and cleanup completed.
-The actor returncode remains null/unknown; empty raw.json is retained as empty.
-Node positive completed original admission verification/R and bounded compact
-input publication, but never reached READY. It retained initialization failure,
-empty monitor stdout/stderr and completed cleanup; the only failed assertion is
-the expected ActorOrCleanupFailure versus actual ResourceObservationsIncomplete.
-The invalid-signature and other negative cases passed. This run predates discovery
-optimization and cannot qualify the updated source. Full eight-method rerun pending.
+The controller now performs one fresh discovery walk of preparation plus runtime
+roots, replacing two overlapping traversals. It caches neither bodies nor
+digests across calls. Canonical checks, fresh hashing, signature-before-input
+ordering and original role deadlines remain intact. Runtime-only sources now
+also receive the preparation 1 MiB source bound and combined 128-file bound;
+exception labels/precedence therefore become stricter on invalid inputs.
+Guarded discovery application SHA256
+`d7efe3a36c73b8f642461db869facfeeca7820ad467069154cf9eb916591f265`.
+This is a structural optimization with correctness evidence; actual signed
+monitor startup benefit and paired performance improvement remain unmeasured.
 
-Timing evidence at case05 admission completion: Node had0.401192584s and Python
-had1.342639291s remaining in their original role deadlines. A separate cold
-archived validation took1.000102417s; cProfile attributed about95% of validation
-to fresh source discovery. The guarded correction only tests file suffix before
-constructing a basename Path in two predicates. Both traversals, fresh hashing,
-canonical bounds and original deadlines remain intact. Application2965B SHA256
-`58aad4de472bfc339ac9eecf0949c42c33f40cdf10e76bc47ae89015deff9591`.
-Actual signed-monitor root cause and speed improvement remain unproven.
+Fresh current-source shared255 at `E/controller-study-regression-checks-root05`
+passed 255 tests in 258.367s, with no failures/errors/skips/unraisables.
+Original6731 (`8f0fbe` → `2049d9`)
+exited 0. Its independent audit verified 19,881 pins, 69 actual suite imports,
+95 issuer fixture pairs and 570 recorded original PIDs absent. Plan SHA256
+`b9f89aa7784d826a72e6c9a7ae70eaabfb5680d9022088cc55095002e20f3cd0`;
+result SHA256 `027cb70a0b0ba5e2367b253899a5badf53868c12b95cf534cf71f3002da1bcd1`;
+audit SHA256 `8a5911f8f5a1acbd2ee1cd10b7c5733718c8c4b64d266574357f76957278279b`.
+This covers shared/default correctness, separate from ordinary controller
+positives, full256, numerical benefits, platform/endurance and release gates.
+The earlier sandboxed run04 completed all 255 with 112 errors: 97 boot-identity
+probe denials and 15 EPERM errors. It is retained, not counted as a pass. Its
+failure audit, 54,021 bytes, SHA256
+`7f034dcf665538912258b311598c6f625938b13c514739d54194aab20ea59e01`
+verified 19,872 inputs and 106 recorded original terminal PIDs absent. The first
+two failure-audit attempts are also retained: malformed negative fixtures and
+fixture PID values prevented those attempts from completing. Audit03 limits
+PID observations to recorded original terminals and preserves malformed bodies.
 
-The separate two-child Node EOF diagnostic did not reproduce the hypothesized
-stdin stall: both original R+EOF markers existed, both handles were reaped, and
-independent audit verified the two recorded PIDs absent. No EOF fix was applied.
-Diagnostic audit2485B SHA256
-`46f89dcb255cef77a2a3073ecc6eded4a944f3a7fde4b45667723e4f03216a2d`.
-Post-change cold archived validation correctly refused obsolete source hashes
-with ProspectiveSourceBindingChanged. Original `7b3938` exited1, PID26126 absent;
-failure audit1458B SHA256
-`79b5dd90af33f74a832ab4e121e24ff4a5d3b941e55f4181d442b50d7b17ecc9`.
-Its early-refusal timing is not a successful validation or improvement measure.
-Never repin or renew that archived authority to turn this refusal into a pass.
+Actual ordinary controller case06 predates combined-root discovery. It ran
+eight methods in 118.553s: **6 passed/2 failed**, with no errors/skips/unraisables.
+Original41356 (`b4746d` → `1ba0d2`) exited1. Independent83928
+(`c30b61` → `ffe8b3`) verified 25,115 pins, all 8×256 original orders and 59
+recorded PIDs absent. Failure audit, 8,411,380 bytes, SHA256
+`611f243ec794e498f7daa8cd43a69d384171adfc23ec3e55c8736873e4ba5470`.
+Node positive stopped before admission/R with RootStudyMonitorAdmissionFailed;
+ROOT recorded OS process start unavailable. Python positive verified local
+crypto, completed admission/R and compact input, but never reached READY before
+its original end, retaining ResourceObservationsIncomplete. Both original
+monitor cleanup receipts completed; neither positive reached actual cancellation.
+Six signature/substitution/cancellation/listener negative cases passed.
+Actor process exit 0 and cleanup success do not mean successful workflow startup.
+The first case06 audit11 made an incorrect both-failures-same assertion and
+failed; corrected audit12 preserves the actual different phases and causes.
+The all-eight-PASS audit wrapper and fresh archival crypto were not executed.
 
-The prior-source shared255 regression passed and was independently audited,
-including570 recorded PIDs absent. It preceded compact-control/discovery changes.
-Fresh current-source shared255 at `E/controller-study-regression-checks-root03`
-passed255 tests in326.394s, no failures/errors/skips/unraisables. Original46052
-(`e7dfb6` → `e592ff`) exited0; independent audit81876 (`56b3c5` → `90e240`)
-verified19,862 pins/69 actual suite imports/95 issuer pairs/570 recorded PIDs absent.
-Plan SHA256 `6c5e5c95888dbd8961a9aafd652dc58630f0f57c9a386cef220ae623d42d21e2`;
-result1843B SHA256 `517a6ebad168aeab62b43f21b117e5a2b265e0e0927bdba0cf7646a039293367`;
-audit SHA256 `5cb277960e1a5d4f4971720bcf3608ef2f60b87f2d41e4f4c97f6a26e61cb94b`.
-This covers shared/default correctness against current source, not the pending
-ordinary controller/full256/native performance/endurance/release qualification.
-All source09/case05/preparation05/diagnostic/shared255 sessions are closed.
+An additional archived Node-clock diagnostic joined the original open completion,
+delegate terminals and withheld monitor input. The client original end is
+936266667251041ns; ROOT's is 936267244148416ns, 0.576897375s later. The admit
+delegate retained StudyMonitorOriginalDeadline and SIGKILL with empty output;
+monitor input remained null. The PID, errno and time of the failed ROOT kernel
+probe were not recorded, so this does not prove a kernel-probe defect or its
+causal relationship to cleanup. No birth retry or deadline renewal was applied.
+Diagnostic, 2,877 bytes, SHA256
+`75b38a41331f0678a03e3b50d612dd974111f3743755de3d1bd23bccc0fa31f9`.
 
-All64 synthetic test mounts remain preserved, including16 fresh volume04 mounts.
-Preparation05 completed and all8×256 registrations were independently audited.
-Their case000 fixtures are used; preserve them without deleting or renewing leases.
-Fixture-adapter08 is frozen source-only for fresh volume05/fixture06/socket06/case06.
-Source09 evidence is available. Volume05 plan/namespace are prepared; no image
-create/attach, marker preparation, audit or fixture06 execution has run.
-The next ordinary protocol implementation remains source-only. Remaining roles,
-full256 studies, numerical benefits, endurance, platforms and final distributions
-are unqualified. Next: create and audit fresh volume05,
-materialize adapter08 against actual source09 evidence, run all eight
-controller cases and independently audit their original evidence before crypto
-replay or further ordinary-role integration.
+Before combined-root discovery, successful cold validation against fresh source09
+registration took 0.940713416s. A separate instrumented run attributed 2.4946s of
+2.6178s validation to runtime discovery: 96 parse calls and 317,364 AST walk calls.
+Both original diagnostics and their independent audits are retained in
+`E/monitor-validation-profile-root04` and `root05`. They are finite host
+diagnostics, not paired performance or release qualification. They motivated
+the reviewed one-walk correction. Do not reuse their old registration as
+current-source authority or treat an obsolete-hash refusal as a speed gain.
+
+All 80 synthetic APFS mounts are preserved: 16 fresh volume05 plus 64 prior mounts.
+Volume05 original 32 create/attach actions exited 0, and independent audit verified
+the 16 distinct mounts and all 64 prior mounts unchanged/disjoint. Audit SHA256
+`5ad07552051b4ba0748854b85a0bb9294eeb79c30af2d34d46b313f2ac40dc88`.
+Preparation06 completed all 8×256 prospective registrations; its independent
+audit verified 24,985 pins, original orders/seeds/first variants and original
+preparation PID absent. Audit, 3,495 bytes, SHA256
+`54bdc0555d5caf8260a80c42ec123803f5c9effbc02cf6c8b99700ed1f6f1e8a`.
+Case000 fixtures are used and their source binding is superseded. Preserve every
+failure, fixture, lease and disk; do not reuse/repin them, renew authority, detach,
+delete or reformat to obtain a pass. These virtual filesystems establish neither
+physical/publisher prerequisites nor numerical qualification.
+
+Next work: diagnose the pre-admission Node time budget using narrowly scoped
+evidence with original PIDs/errno/timestamps; qualify both positive controller
+startups on fresh source-bound fixtures without changing original deadlines.
+Only after all eight methods pass, independently join their original evidence
+and replay archive crypto before advancing ordinary protocol integration.
+The protocol draft remains outside W in
+`E/controller-study-ordinary-protocol-proposal-01`; it is not yet applied or
+qualified. Six ordinary roles remain missing. Native initial SDK factory,
+on-demand per-role relay, the full 256 matched matrix, all numerical benefits,
+separate 72h/24h macOS/Linux studies, Windows 24h, seven-target/two-build package
+qualification, final 0.15 metadata/archives, SBOM and signed manifests remain
+required. Earlier standalone role positives do not qualify this full composition.
+No endurance run, VM restart, publisher action, registry push or main merge was
+performed by this increment. All ROOT original check/fixture/profile sessions
+are closed. Goal status remains active; the historical evidence below is not
+current-source release qualification.
+
+
+## Prior implementation evidence (historical)
 
 ROOT applied owned-cancellation03 proposal
 `ce65b654dcd919ae64a16f438ef1e6c57864c0b04e96da98bf4bcda53a77d532`

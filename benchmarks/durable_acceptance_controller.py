@@ -14,7 +14,6 @@ import sys
 import time
 import subprocess
 import importlib
-import ast
 from types import SimpleNamespace
 from typing import Any, Callable, cast
 
@@ -72,33 +71,14 @@ def execution_environment(value: dict[str, Any], artifact_root: Path, *, actual:
 
 
 def runtime_sources() -> list[Path]:
-    from durable_acceptance import preparation_sources
-    acceptance_sources = preparation_sources()
+    # One invocation-local walk of the combined original roots. Every call reads
+    # and parses the complete closure freshly; no source body or digest survives.
+    from durable_acceptance import SOURCES as preparation_roots, source_names
     root = Path(__file__).resolve().parent
-    pending = [root / name for name in (*acceptance_sources, *SOURCES)]
-    seen: set[Path] = set()
-    while pending:
-        path = pending.pop()
-        if path in seen:
-            continue
+    paths = [root / name for name in source_names((*preparation_roots, *SOURCES))]
+    for path in paths:
         canonical(path)
-        seen.add(path)
-        if len(seen) > 128:
-            raise ValueError("ExecutionSourceClosureBound")
-        if path.suffix != ".py":
-            continue
-        tree = ast.parse(path.read_bytes())
-        names: set[str] = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                names.update(alias.name.split(".")[0] + ".py" for alias in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                names.add(node.module.split(".")[0] + ".py")
-            elif isinstance(node, ast.Constant) and type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value:
-                names.add(node.value)
-        pending.extend(root / name for name in names if (root / name).exists())
-    return sorted(seen)
-
+    return paths
 
 def lease_evidence(manifest: dict[str, Any], authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> bool:
     host = bound_json(manifest["host_evidence"], 64 * 1024)
