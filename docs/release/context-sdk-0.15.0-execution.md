@@ -1,5 +1,20 @@
 # CIGAR 0.15.0 execution goal
 
+Latest Linux component checkpoint: the exact d4855361 peer transport source
+passes all 12 ordinary cases in owned x86-64 QEMU guest lin01, exercising actual
+SO_PEERCRED with original five-second deadlines. Original `63b1cb/session78062`
+ended `59ecec`, exit0; zero failures/errors/skips/unraisables. ROOT `bfead4`
+joins 11 frozen members/eight committed bodies, 15 host-plan inputs, three
+original host terminals, 48 collected files, 12 peer terminals, 24 raw streams,
+nine control frames and all 12 guest peer PIDs absent. Audit SHA256
+`0761d96eb66ea261fe8b803a066e0ad2e98d551a4768b707e607bf4950b91a51`.
+Manifest SHA256 `8e26e8109eaab70066dc7449e716c84cdb4a88c748a591f2e8d417606052ed4a`.
+The Linux branch's earlier unexecuted status below is superseded by this result.
+This is component correctness in an emulated guest; native performance, final
+platform distributions and endurance remain pending. Windows unsupported.
+The protocol admission proposal is still outside-tree and unexecuted. All ten
+mandatory packages remain open; no final acceptance or release claim is made.
+
 Latest component: the new POSIX kernel-peer/frame transport passes 12 actual
 original-process cases, lint and strict typing of all seven runtime imports on
 Darwin HOST. Original `8b9a09/session12968` ended `1647d4`,exit0. ROOT `aaee0c`

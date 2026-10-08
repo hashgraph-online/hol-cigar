@@ -1,5 +1,35 @@
 # CIGAR 0.15.0 development handoff
 
+Latest ROOT checkpoint: peer transport Linux checks01 passes all12 ordinary
+cases on owned x86-64 QEMU guest lin01. Original `63b1cb/session78062` ended
+`59ecec`,exit0; stage `a39876/session77664` ended `c01463`,exit0; collection
+`49fbb5/session19700` ended `0fda4e`,exit0. All handles closed; never repoll.
+Guest test original child5466 exited0 with complete cleanup, 28.990s suite,
+zero failures/errors/skips/unraisables. Original5s peer bounds are unchanged.
+ROOT `bfead4` independently joins11 frozen members/eight d4855361 committed
+bodies/15 host-plan inputs/three original host terminals/48 collected files/
+12 peers/24 streams/nine control frames/all12 guest peer PIDs absent.
+Audit SHA256 `0761d96eb66ea261fe8b803a066e0ad2e98d551a4768b707e607bf4950b91a51`;
+manifest SHA256 `8e26e8109eaab70066dc7449e716c84cdb4a88c748a591f2e8d417606052ed4a`.
+Evidence directory `linux-peer-transport-checks-01` under E retains all plans,
+original logs/terminals, frozen payload and independently retained guest files.
+Collection controller emitted a Python invalid-escape SyntaxWarning; execution
+completed and its exact source remains frozen. It is not a test finalization error.
+The Linux branch's earlier unexecuted status below is now historical. Native
+performance/platform distribution/endurance gates remain open; Windows unsupported.
+No package installation, private diagnostic or credential reading occurred.
+
+Agent `/root/cigar_015_recovery` is preparing
+`provider-protocol-exchange-proposal-01` outside W: ROOT guardian reservation,
+bounded authenticated reply, first actual nested Python protocol admission and
+seven real-process cases. Still UNEXECUTED and not applied. ROOT requested
+bounded raw protocol streams, accurate wrong-peer scope and an independent
+signed-proof/first-input reducer before verification claims. Review original
+actor5s budget during on_reserved, and independent ROOT-opened protocol5s;
+never extend either or claim a directly ROOT-spawned child has actor parentage.
+No open ROOT execution handles. Goal active, all ten packages remain required;
+only the unfamiliar-developer trial is waived.
+
 Latest component: ROOT applied POSIX peer transport proposal02 `d8e901`, with
 one source-only typing.cast narrowing after closed runtime validation. Actual
 checks01 original `8b9a09/session12968` ended `1647d4`,exit0: all12 original-peer

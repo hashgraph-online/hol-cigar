@@ -5,6 +5,27 @@ Unix-socket frame against an identity supplied independently by the ROOT caller.
 It is a building block for nested launcher admission; it does not issue a role
 proof, deliver operational input or enable full release acceptance.
 
+The same committed d4855361 component now passes all 12 ordinary cases in the
+owned Linux x86-64 QEMU guest `lin01`, exercising actual `SO_PEERCRED`. Original
+execution `63b1cb/session78062` ended `59ecec`, exit0; the guest test controller
+retains its original child exit0 and complete cleanup. Tests ran in 28.990s with
+zero failures, errors, skips or unraisables. The original five-second transport
+deadlines remain unchanged. This emulated guest qualifies component behavior;
+native platform performance, installed distributions and endurance remain open.
+
+Evidence lives under `releases/cigar-0.15.0-development/linux-peer-transport-checks-01`
+outside this worktree. Manifest SHA256
+`8e26e8109eaab70066dc7449e716c84cdb4a88c748a591f2e8d417606052ed4a` freezes
+eight committed runtime/test bodies and three controllers. ROOT audit `bfead4`,
+SHA256 `0761d96eb66ea261fe8b803a066e0ad2e98d551a4768b707e607bf4950b91a51`,
+joins all 11 members, 15 host-plan inputs, three original host terminals, 48
+collected files, 12 peer terminals, 24 raw streams and nine control frames.
+It verifies three host PIDs absent and the original guest observation of all
+12 peer PIDs absent. Guest Python3.14.7 executable is 78,311,360B, SHA256
+`603ff8941f40436010e722ac58cec430d52f6d00f09c988e1b0956b872335a9b`;
+boot `e6b328f6-e70f-4d3d-ad7d-7027cd004ea1`. No package installation or secret
+inspection was performed. Windows remains unsupported by this transport.
+
 Actual Darwin HOST checks01 passed all 12 ordinary cases, lint and strict typing
 of the complete seven-source runtime import closure. Original
 `8b9a09/session12968` ended `1647d4`, exit0; no skips, failures, errors or
@@ -26,8 +47,8 @@ These filesystem permissions protect against other users; they do not establish
 isolation between arbitrary processes running as the same user.
 
 Darwin obtains the actual kernel peer PID through `LOCAL_PEERPID` and UID/GID
-through `getpeereid`. Linux uses `SO_PEERCRED`; that branch is implemented but has
-not run in this qualification. Unsupported platforms fail before binding.
+through `getpeereid`. Linux uses `SO_PEERCRED`, exercised by the separate guest
+qualification above. Unsupported platforms fail before binding.
 Kernel peer PID must match the ROOT-supplied expected original; fresh observations
 before and after the frame must match its PID, OS birth, full argv, executable
 body hash and boot identity. A PID in the frame cannot select the expected
@@ -61,5 +82,5 @@ authority. ROOT keeps signing keys, enrollment and prerequisite ledger. The
 current receive-only API closes the accepted connection; a bounded authenticated
 response path is still required before actor release. Protocol, native brokers,
 compactors and actor-internal monitors remain unconnected. No publisher or
-physical admission, Linux/Windows, performance, endurance or final release gate
+physical admission, final Linux/Windows packages, performance, endurance or final release gate
 is qualified by this component.
