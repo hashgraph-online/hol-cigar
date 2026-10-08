@@ -1,5 +1,26 @@
 # CIGAR 0.15.0 execution goal
 
+Latest original issuer checkpoint: actual HOST issuer/signature/role-proof
+checks04 pass112 ordinary cases, lint, strict eight-source typing and three Node
+syntax checks. ROOT `46feb7` verifies1,648 bindings, seven original terminals/logs,
+28 fixture cases,11 original issuer terminals and88 witnessed PIDs absent;
+audit SHA256 `b773d10fec33afb559c88a494b70eb6a1f67a99f7a8669325c8155b5e3bf06f4`.
+Memory-only keys, ROOT-only enrollment, nonce refusal and original deadline/cleanup
+handling are functional. Default full-study execution/reduction remains disabled.
+All-role launcher wiring, independent recorded-proof replay and actual admissions
+remain required. See [original issuer](context-sdk-0.15.0-original-issuer.md).
+
+Fresh native0.15 construction now passes on Darwin ARM64 from frozen committed
+a9703e35 source: `native-015-build-03` original `332fa4/session6013` ended
+`0c3dd8`, exit0. One-job offline locked release-profile build and exact CLI version
+pass. ROOT `08d786` audit verifies14,426 bindings/two original terminals/logs;
+audit SHA256 `dab3c03c8a62113ab6ff3e22580cd07d7cefea33bff7e49ee6d44bcc1c0c3431`.
+Worker8,931,776B SHA256
+`9550060f02d8570537c1ab1bf88c14e6db9f6e3ae86d4818f25cb585c22cda53`.
+Native attempts01/02 failed workspace target discovery before compiler execution
+and remain retained. This is construction/version evidence only; correctness,
+installed SDK, reproducibility and all final qualification remain pending.
+
 Latest candidate identity checkpoint: the local Rust core, Python/Node SDKs,
 runtime constants, Cargo/uv locks and four stable workflows now target0.15.0.
 Remote/Honey0.9.4 and context ABI/worker protocol v1 remain unchanged. The SDK

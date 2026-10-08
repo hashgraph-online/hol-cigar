@@ -1,5 +1,47 @@
 # CIGAR 0.15.0 development handoff
 
+Latest original issuer milestone: ROOT `e5c768` applied proposal02 after all five
+before/body guards; proposal SHA256
+`c2665bc1de8a690bb4885e38433e90ddd9afbfff2daec342e793e1faeb77db59`.
+ROOT then corrected explicit module imports/response typing, the inventory
+integer-timeout mismatch using a separate original deadline, individual pin
+deepcopies and Darwin repeated-kill cleanup. HOST checks04 actual
+`56d40e/session98263` ended `59cce0`, exit0:112 ordinary cases, lint, strict eight
+sources, three Node syntax checks and discovery pass with zero failures/errors/
+skips/unraisables. Plan SHA256
+`3613207511f1989e33c6ac9c306da3d7a112da8dc5a5b55cf7cf4c04003c5687`.
+ROOT `46feb7` replays1,648 bindings, seven original terminals/logs,28 fixtures,
+11 issuer terminals and88 witnessed PIDs absent; audit SHA256
+`b773d10fec33afb559c88a494b70eb6a1f67a99f7a8669325c8155b5e3bf06f4`.
+Guide: [original issuer](context-sdk-0.15.0-original-issuer.md).
+
+Retain issuer checks01 `5d3512/session34121` ended `29b906`, exit1 (explicit
+module export/response typing); checks02 `3ca1af` exit1 (fractional timeout API);
+checks03 `4f4f8a/session12294` ended `df0738`, exit1 (110passes, canonical pin-key
+error and cleanup failure). Single diagnostic `300614/session88235` ended
+`299d1b`, exit1, independently records second cleanup's PermissionError while
+reaping the original child successfully. Checks04 fixes the successful original
+kill as sticky, preserving the first injected wait failure. Full-study default
+execution/refusal and reducer flags are unchanged. Proposal03 is separately
+being prepared for an actual actor gate and independent recorded-proof reducer;
+other seven roles,256-case study and all acceptance/numerical gates remain open.
+
+Fresh native0.15 worker: committed source `a9703e356478712d1a0cc80f1668614acdcbb5db`,
+offline/locked one-job release-profile build in `native-015-build-03`, original
+`332fa4/session6013` ended `0c3dd8`, exit0. Exact --version reports0.15.0/v1.
+Worker8,931,776B SHA256
+`9550060f02d8570537c1ab1bf88c14e6db9f6e3ae86d4818f25cb585c22cda53`.
+ROOT audit `ad605c/session4231` ended `08d786`, exit0:14,426 input bindings and
+both original terminals/logs replay; audit SHA256
+`dab3c03c8a62113ab6ff3e22580cd07d7cefea33bff7e49ee6d44bcc1c0c3431`.
+Attempts01 `7e48e0/session19037` ended `68b77a` and02 `f6a5f4/session32377`
+ended `c0c61e`, both exit1 during workspace discovery before any compiler ran.
+The successful frozen closure includes513 actual tracked source files plus
+pinned compiler/runtime/cache inputs. No native correctness/platform/performance
+or final artifact qualification is implied. SDK archive construction continues
+against the same a970 committed SDK source and this actual worker; old artifacts
+remain immutable and are not relabelled.
+
 Latest source identity checkpoint: Rust `cigar-context`, Python `hol-cigar`,
 Node `@hol-org/cigar`, runtime constants/release JSON, Cargo/uv local lock entries
 and four stable workflows now target0.15.0 on release/0.15.0. Remote/Honey0.9.4,

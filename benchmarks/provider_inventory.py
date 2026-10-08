@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import posixpath
 import stat
@@ -217,12 +218,18 @@ def parse_manifest(path: Path, pin: dict[str, Any], end: float) -> tuple[dict[st
         os.close(fd)
 
 
-def verify_inventory(pin: dict[str, Any], *, timeout_seconds: int = 30) -> dict[str, Any]:
+def verify_inventory(pin: dict[str, Any], *, timeout_seconds: int = 30,
+                     original_deadline: float | None = None) -> dict[str, Any]:
     require(sys.platform in ("darwin", "linux"), "InventoryPlatformUnsupported")
     closed(pin, {"path", "bytes", "sha256", "profile"})
     integer(timeout_seconds, 1, 120)
     started = time.monotonic_ns()
     end = time.monotonic() + timeout_seconds
+    if original_deadline is not None:
+        require(type(original_deadline) in (int, float) and math.isfinite(original_deadline)
+                and 0 < original_deadline <= end, "OriginalInventoryDeadline")
+        end = original_deadline
+    deadline(end)
     header, rows = parse_manifest(Path(pin["path"]), pin, end)
     root = Path(header["root"])
     fd = open_root(root)

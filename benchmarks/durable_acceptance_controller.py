@@ -856,3 +856,29 @@ if __name__ == "__main__":
         prepare_execution(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
         raise ValueError("RegisteredControllerModeRequired")
+
+
+def admit_original_execution_role(path: Path, *, admission: Any, envelope: dict[str, Any],
+                                  request: dict[str, Any]) -> dict[str, Any]:
+    """Explicit ROOT-owned role boundary; no old acceptance-default bypass.
+
+    Returns retained signed and independent admission evidence, not an authentication
+    boolean. Original role launch sites must call this before releasing their work gate.
+    """
+    from provider_role_admission import RootRoleAdmission
+    if type(admission) is not RootRoleAdmission:
+        raise ValueError("RootPinnedOriginalRoleAdmissionRequired")
+    if binding(canonical(path)) != admission.registration:
+        raise ValueError("RootRoleExecutionRegistrationMismatch")
+    # Read actual registered case identity before accepting a signed role request.
+    value = bound_json(admission.registration, 4 * 1024 * 1024)
+    if value.get("schema") not in (SCHEMA, COMPACT_EXECUTION_SCHEMA):
+        raise ValueError("RegisteredExecutionProfileRequired")
+    if type(value.get("cases")) is not list or len(value["cases"]) != 256:
+        raise ValueError("All256RegisteredExecutionCasesRequired")
+    prepared = [case["prepared_config"]["sha256"] for case in value["cases"]]
+    if request.get("case") not in prepared:
+        raise ValueError("RootRegisteredExecutionCaseRequired")
+    proof = admission.admit_role(envelope, request)
+    return {"schema": "cigar.controller-original-role-admission.v1", "registration": admission.registration,
+            "retained_role_proof": proof, "release_qualified": False, "execution_enabled": False}

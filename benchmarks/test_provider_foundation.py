@@ -7,6 +7,7 @@ from pathlib import Path
 import select
 import subprocess
 import tempfile
+import time
 from types import SimpleNamespace
 from typing import Any
 import unittest
@@ -73,6 +74,23 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(result["hashed_bytes"], len(b"independent fixture\n"))
         self.assertEqual(result["origin"]["kind"], "synthetic-fixture")
         self.assertIs(result["acceptance_enabled"], False)
+
+    def test_original_deadline_expiry_refuses_before_manifest_io(self) -> None:
+        pin = self.manifest()
+        with patch.object(inventory, "parse_manifest") as parse:
+            with self.assertRaises(ValueError):
+                inventory.verify_inventory(pin, original_deadline=time.monotonic() - 1)
+            parse.assert_not_called()
+
+    def test_original_deadline_aliases_and_extension_refuse(self) -> None:
+        pin = self.manifest()
+        for value in (True, float("nan"), float("inf"), "1", -1, time.monotonic() + 60):
+            with self.subTest(value=value), patch.object(inventory, "parse_manifest") as parse:
+                with self.assertRaisesRegex(ValueError, "OriginalInventoryDeadline"):
+                    inventory.verify_inventory(pin, timeout_seconds=5, original_deadline=value)
+                parse.assert_not_called()
+        self.assertFalse(inventory.verify_inventory(
+            pin, timeout_seconds=5, original_deadline=time.monotonic() + 1)["acceptance_enabled"])
 
     def test_large_runtime_and_byte_beyond_ordinary_bound(self) -> None:
         (self.root / "body").unlink()
