@@ -1,5 +1,38 @@
 # CIGAR 0.15.0 execution goal
 
+The first live Node-owned protocol increment now passes the full 220-case Darwin
+HOST diagnostic suite. ROOT guarded application `fae591` uses frozen proposal02
+SHA256 `25e66bffa0e5033d584f7cfc42f804ea159829b8eb7fd6ccbe556da213e7052c`.
+Evidence: `E/provider-node-protocol-checks-01`; plan SHA256
+`ba38f916311407e77651df2f5fd552cf524782924aad968ae5533010a62c3b9b`.
+Original `dfbdb6/session7675` ended `8597be`, exit0; 214.037 seconds, no failures,
+errors, skips or unraisables. Ten commands pass, including strict37/all33 runtime
+imports and six Node syntax checks. Independent ROOT audit `8ed337`, exit0,
+SHA256 `668e82e58e85e27e275ddea940f391504ca7f189239860d62a8f5615bd769956`,
+joins 1,723 input bindings, 65 fixture pairs, twelve Node-owned child handles,
+32 additional raw streams and 374 recorded PIDs absent, preserving all old replay
+and retention checks. The original auditor schema failure `e4c44e` is preserved;
+successor02 truthfully distinguishes two owned component receipts without kernel
+birth observations from the ROOT verifier's fully observed capsule receipt.
+
+Node keeps its original delegate and protocol handles. ROOT separately verifies
+the delegate peer and its admitted Node parent; the signed protocol parent is
+Node, never the delegate. Node verifies ROOT's public bootstrap/signature before
+input within the original five-second window. Seven new cases include actual
+success, expiry, foreign-parent and invalid-signature refusals, plus precisely
+labeled command/bootstrap/key metadata refusals. This is diagnostic correctness,
+not release or enterprise qualification. Independent archived Node replay is next:
+retain local crypto timing/source/event and ROOT's actual delegate-lineage checks,
+then join both original handles and independent verifier receipts. The agent is
+preparing that successor outside W; current02 also needs primary-preserving
+cleanup/publication failure handling. Existing Python archives correctly refuse
+delegate peer != actor. Native start barrier, other roles, full256, real admission
+prerequisites, final benefit/artifact/platform studies and separate72h/24h runs
+remain open. Release assembler must enforce all0.15 gates. Goal active; only the
+five-human trial is waived. All completed ROOT handles are closed. No publication.
+
+Previous retained-verifier checkpoint (superseded by the 220-case run above):
+
 Latest checkpoint: original archival verifier receipts survive later cryptographic
 or archive-publication failure. ROOT applied guarded retention proposal03
 `097697`, SHA256

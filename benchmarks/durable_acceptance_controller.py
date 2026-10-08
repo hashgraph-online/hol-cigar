@@ -334,7 +334,8 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
         strict_record(registered, {"schema", "command", "payload", "case", "inventories"}, "ClosedActorDiagnosticRequired")
         if protocol_gate is not None:
             from provider_protocol_exchange import RootProtocolRoute
-            if type(protocol_gate) is not RootProtocolRoute or protocol_gate.ledger is not gate:
+            from provider_node_protocol_route import RootNodeProtocolRoute
+            if type(protocol_gate) not in (RootProtocolRoute, RootNodeProtocolRoute) or protocol_gate.ledger is not gate:
                 raise ValueError("RootOwnedProtocolRouteRequired")
         if registered["schema"] != ("cigar.signed-protocol-diagnostic.v1" if protocol_gate is not None else "cigar.signed-actor-diagnostic.v1"):
             raise ValueError("ActorOnlyDiagnosticProfileRequired")
@@ -344,8 +345,13 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
         def before_work(birth: dict[str, Any], end: float) -> dict[str, Any]:
             return gate.authorize_actor(birth, case=registered["case"], inventories=registered["inventories"], end=end)
         protocol_error = None
+        payload = registered["payload"]
+        if protocol_gate is not None and type(protocol_gate).__name__ == "RootNodeProtocolRoute":
+            if "root_registration" in payload:
+                raise ValueError("ActorSuppliedRootRegistrationRefused")
+            payload = {**payload, "root_registration": gate.registration}
         try:
-            owned = run_actor(registered["command"], encoded(registered["payload"]), output,
+            owned = run_actor(registered["command"], encoded(payload), output,
                 timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024, before_work=before_work,
                 on_reserved=None if protocol_gate is None else protocol_gate.reserve)
         finally:

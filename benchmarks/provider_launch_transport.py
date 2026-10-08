@@ -97,8 +97,16 @@ class RootPeerTransport:
                  handler: Callable[[dict[str, Any], float], str]) -> dict[str, Any]:
         return self._exchange(expected, nonce, original_deadline=original_deadline, handler=handler)
 
+    def exchange_delegate(self, admitted_actor: dict[str, Any], nonce: str, *, original_deadline: float,
+                          derive: Callable[[int, float], dict[str, Any]],
+                          handler: Callable[[dict[str, Any], float], str]) -> dict[str, Any]:
+        """ROOT derives delegate identity from actual kernel peer, never actor claims."""
+        return self._exchange(admitted_actor, nonce, original_deadline=original_deadline,
+                              handler=handler, derive=derive)
+
     def _exchange(self, expected: dict[str, Any], nonce: str, *, original_deadline: float,
-                  handler: Callable[[dict[str, Any], float], str] | None) -> dict[str, Any]:
+                  handler: Callable[[dict[str, Any], float], str] | None,
+                  derive: Callable[[int, float], dict[str, Any]] | None = None) -> dict[str, Any]:
         end = bridge.caller_deadline(original_deadline)
         bridge.require(type(expected) is dict, "RootAdmittedIdentityRequired")
         expected = bridge.identity_fields(expected)
@@ -112,6 +120,8 @@ class RootPeerTransport:
         connection, _ = self.listener.accept()
         with connection:
             pid, uid, gid = peer_identity(connection)
+            if derive is not None:
+                expected = bridge.identity_fields(derive(pid, end))
             bridge.require(pid == expected["pid"], "OriginalAdmittedPeerRequired")
             before = bridge.identity_fields(observer.observe(pid, original_deadline=end))
             bridge.require(before == expected, "OriginalAdmittedPeerIdentityChanged")
@@ -135,6 +145,8 @@ class RootPeerTransport:
             after = bridge.identity_fields(observer.observe(pid, original_deadline=end))
             bridge.require(after == expected and peer_identity(connection) == (pid, uid, gid)
                            and self.socket_pin() == self.pin, "OriginalPeerFrameIdentityChanged")
+            if derive is not None:
+                bridge.require(bridge.identity_fields(derive(pid, end)) == expected, "OriginalDelegateLineageChanged")
             inventory.deadline(end)
             if handler is not None:
                 payload = handler(cast(dict[str, Any], value), end)
@@ -147,6 +159,8 @@ class RootPeerTransport:
                 final = bridge.identity_fields(observer.observe(pid, original_deadline=end))
                 bridge.require(final == expected and peer_identity(connection) == (pid, uid, gid)
                                and self.socket_pin() == self.pin, "OriginalPeerHandlerIdentityChanged")
+                if derive is not None:
+                    bridge.require(bridge.identity_fields(derive(pid, end)) == expected, "OriginalDelegateLineageChanged")
                 connection.settimeout(remaining(end))
                 first_write_ns = time.monotonic_ns()
                 connection.sendall(encoded)
@@ -172,6 +186,8 @@ class RootPeerTransport:
                 authenticated = bridge.identity_fields(observer.observe(pid, original_deadline=end))
                 bridge.require(authenticated == expected and peer_identity(connection) == (pid, uid, gid)
                                and self.socket_pin() == self.pin, "OriginalPeerAckIdentityChanged")
+                if derive is not None:
+                    bridge.require(bridge.identity_fields(derive(pid, end)) == expected, "OriginalDelegateLineageChanged")
                 inventory.deadline(end)
                 completion = dict(wanted_ack, schema="cigar.root-peer-complete.v1",
                                   ack_sha256=hashlib.sha256(ack_body).hexdigest())

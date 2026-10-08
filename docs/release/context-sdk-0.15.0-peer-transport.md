@@ -1,5 +1,35 @@
 # Original POSIX peer transport component
 
+The first Node-owned diagnostic protocol now passes all 220 shared Darwin HOST
+cases. Original `dfbdb6/session7675` ended `8597be`, exit0, after 214.037 seconds;
+lint, strict37/all33 runtime imports and six Node syntax checks also pass. Plan
+SHA256 `ba38f916311407e77651df2f5fd552cf524782924aad968ae5533010a62c3b9b`
+and independent ROOT audit `8ed337`, SHA256
+`668e82e58e85e27e275ddea940f391504ca7f189239860d62a8f5615bd769956`,
+live under `E/provider-node-protocol-checks-01`. The audit joins 1,723 inputs,
+65 fixture pairs, twelve original Node child handles, 32 additional raw streams
+and 374 recorded PIDs absent. Failed auditor01 remains preserved: its successor
+checks the different actual schema of two owned crypto components without
+claiming retained kernel observations those receipts do not contain.
+
+`exchange_delegate` derives the actual kernel delegate peer through ROOT's
+original admitted Node reservation and checks fresh delegate parentage, argv,
+executable and sources at the existing exchange boundaries. The signed protocol
+parent remains Node. The delegate authenticates ROOT and returns only ROOT-created
+public evidence; Node locally verifies the signed bindings before writing the
+first protocol byte using its original handle. Reply/ACK/completion/EOF and the
+original five-second deadline remain mandatory. Seven new cases exercise live
+success and expiry/signature/parent refusals, with separate command/bootstrap/key
+metadata cases. Linux parity has not yet been executed for this increment.
+
+Current02 lacks a retained local Node verification-event receipt and actual
+delegate-lineage observation list. Independent Node archive replay is pending,
+and the Python archive reducer deliberately refuses delegate peer != actor.
+The source-only successor will retain those observations and preserve primary
+errors if cleanup/publication fails. Native start barrier, remaining roles,
+full256 acceptance and final release gates remain open; all qualification flags
+are false. Earlier checkpoints below retain their original narrower scope.
+
 The new `provider_launch_transport.RootPeerTransport` authenticates one bounded
 Unix-socket frame against an identity supplied independently by the ROOT caller.
 It is a building block for nested launcher admission; it does not issue a role

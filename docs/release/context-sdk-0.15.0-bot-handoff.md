@@ -1,5 +1,55 @@
 # CIGAR 0.15.0 development handoff
 
+Latest checkpoint: the first actual Node-owned nested protocol passes the full
+220-case Darwin HOST diagnostic regression. ROOT applied seven guarded bodies
+from `E/provider-node-nested-route-proposal-02` (`fae591`), proposal SHA256
+`25e66bffa0e5033d584f7cfc42f804ea159829b8eb7fd6ccbe556da213e7052c`.
+The frozen plan at `E/provider-node-protocol-checks-01/provider-check-plan.json`
+has SHA256 `ba38f916311407e77651df2f5fd552cf524782924aad968ae5533010a62c3b9b`.
+Original `dfbdb6/session7675` ended `8597be`, exit0. Tests took 214.037 seconds;
+all 220 ran with zero failures, errors, skips or unraisable exceptions. All ten
+commands passed: lint, strict37 covering all33 runtime imports, six Node syntax
+checks, discovery and regression. No ROOT execution handle remains open.
+
+Independent ROOT audit `8ed337`, exit0, SHA256
+`668e82e58e85e27e275ddea940f391504ca7f189239860d62a8f5615bd769956`,
+joins 1,723 frozen inputs, ten original command terminals, 65 fixture pairs,
+all previous Python replay/retention assertions, twelve original Node-owned child
+handles, 32 additional Node/foreign-peer/verifier streams and 374 recorded PIDs
+absent. The first auditor `e4c44e` failed because it incorrectly required a
+kernel observation on two component-only run_owned receipts. Its source and
+failure record are preserved; root-audit-02.py checks those actual PID/argv,
+cleanup and raw-stream schemas and explicitly labels their missing kernel birth
+observations. It retains full original observations for the ROOT capsule verifier.
+Never repoll the completed session7675 or earlier completed handles below.
+
+ROOT observes the actual delegate as a registered direct child of the admitted
+Node actor, using fresh kernel identity, parentage, argv, executable and source
+checks at existing exchange boundaries. The signed protocol parent remains the
+Node actor; the transport peer is the separate Python delegate. ROOT creates the
+public bootstrap, and Node locally verifies exact Ed25519 request/envelope/key/
+policy bindings before its original protocol handle receives its first input.
+The existing ROOT five-second window and one shared child-cleanup window remain
+bounded. Supported diagnostic transport platforms are Darwin/Linux; this run
+establishes Darwin behavior only. Seven new cases cover live success, inconsistent
+command metadata before spawn, actual expiry, invalid signature, foreign parent,
+missing bootstrap and substituted public-key metadata. The latter two are separate
+actual Node components, not newly admitted protocol roles or signature-failure claims.
+
+Next: `/root/cigar_015_recovery` is preparing source-only
+`E/provider-node-protocol-replay-proposal-01` outside W. Current02 does not retain
+a separate local verification-event receipt or the live delegate-parentage
+observation list. Those must be added before independent Node archive reduction;
+the existing Python reducer correctly refuses peer != actor. Cleanup/publication
+must also preserve the primary exception if later retention fails. No independent
+archived Node replay, native worker start barrier, general role/scheduler admission,
+actual platform prerequisites or full256 acceptance is claimed. All authority,
+numeric and release flags remain false. Final benefit/platform/artifact/endurance
+gates and release-assembler integration remain mandatory; only the five-human
+trial is waived. Goal active. No push, tag, main merge or publication.
+
+Previous retained-verifier checkpoint (superseded by the 220-case run above):
+
 Latest checkpoint: original archival verifier receipts survive later cryptographic
 or archive-publication failure. ROOT applied guarded retention proposal03
 `097697`, SHA256
