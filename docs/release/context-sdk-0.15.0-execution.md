@@ -1,5 +1,20 @@
 # CIGAR 0.15.0 execution goal
 
+Latest installed checkpoint: fresh 0.15.0 Darwin ARM64 Python and npm development
+archives pass all 62 offline installation/workflow commands, six reference-app
+journeys and four maintenance cases. ROOT `2f7300` verifies 4,473 runtime/source
+bindings and independently replays 14 closed stores; audit SHA256
+`86c8bc32baa84ccf4f5ec5f3dce4e792d9599fb1e37cf1130e79e3a59ff17516`.
+Archive member audit SHA256
+`85ccc0a34f70dc858ea134ee1e79f92ea3b0eb2e2e406a2f95351f62e5ed50e4`.
+SDK/native source commit is a9703e35; issuer checkpoint is committed separately
+at b3adc4a4, with postcommit audit SHA256
+`6e15a718a5e18ec288a814fce752816d5d1e640dec387ca91dd0a88949ce511a`.
+All failed preparations and sandbox-restricted predecessors are retained.
+This is development correctness, not final release/platform/endurance evidence;
+the installed helper's existing 10-second cleanup does not qualify the required
+five-second acceptance bound. See [installed checkpoint](context-sdk-0.15.0-installed-development.md).
+
 Latest original issuer checkpoint: actual HOST issuer/signature/role-proof
 checks04 pass112 ordinary cases, lint, strict eight-source typing and three Node
 syntax checks. ROOT `46feb7` verifies1,648 bindings, seven original terminals/logs,

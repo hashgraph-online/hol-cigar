@@ -1,9 +1,11 @@
 # CIGAR 0.15.0 candidate release notes
 
 Status: unreleased development candidate. Local SDK and native core source
-identities are 0.15.0; existing development archives remain historical 0.14.0
-artifacts until rebuilt. These notes describe changes being prepared for 0.15.0;
-they do not establish release qualification or authorize publication.
+identities are 0.15.0. Fresh Darwin ARM64 development packages with a 0.15.0
+worker pass offline installation, six reference-app journeys and four maintenance
+cases; see [installed development evidence](context-sdk-0.15.0-installed-development.md).
+Older 0.14.0 archives remain unchanged. These notes describe changes being
+prepared for 0.15.0; they do not establish final qualification or publication.
 
 CIGAR remains an Apache-2.0 local context graph and scoped broker. Python and
 Node clients expose context compilation, citations and durable graph workflows.

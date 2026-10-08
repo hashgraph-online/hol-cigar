@@ -1,5 +1,41 @@
 # CIGAR 0.15.0 development handoff
 
+Latest installed milestone: `sdk-015-artifacts-02` contains actual 0.15.0 wheel
+and npm archives with the fresh native worker, all frozen from committed SDK/native
+a9703e35. Construction `a83c60/session75954` ended `7a9b87`, exit 0; ROOT member
+audit `ae3519` SHA256
+`85ccc0a34f70dc858ea134ee1e79f92ea3b0eb2e2e406a2f95351f62e5ed50e4`
+checks 3,668 bindings, five original terminals/logs, 67 wheel and 386 npm members,
+complete RECORD, development manifests and Apache notice/license bodies.
+`sdk-015-installed-plan-05` binds 4,473 public inputs. Original clean-install run
+`ad5dd8/session31315` ended `a46de4`, exit 0: all 62 commands, six reference-app
+journeys, four maintenance cases and archive-to-install body checks pass.
+ROOT `2f7300` independently replays 14 closed stores; audit SHA256
+`86c8bc32baa84ccf4f5ec5f3dce4e792d9599fb1e37cf1130e79e3a59ff17516`.
+See [installed development](context-sdk-0.15.0-installed-development.md) for exact
+archives, failed/unexecuted predecessors and limits. Helper cleanup remains 10s,
+not final acceptance 5s. No final platform/performance/endurance gate is passed.
+Issuer checkpoint committed locally at b3adc4a466320de6eb71376ac697cc754ed23b3b;
+ROOT `3a2644` postcommit audit matches all ten Git bodies and seven tested sources,
+SHA256 `6e15a718a5e18ec288a814fce752816d5d1e640dec387ca91dd0a88949ce511a`.
+Proposal 03's 11 guarded paths were applied by `f2858c`; actual actor-only work
+gate/reducer wiring is present but untested. ROOT identified publication deadline
+and crypto-negative test gaps; agent correction 04 is being prepared. Do not
+describe this diagnostic connection as acceptance. Next: review/apply correction
+04, freeze and run `connected-actor-repository-checks-01`, including actual typing
+closure, all original issuer/bridge/controller regressions and ownership tests.
+ROOT froze proposal 03 for ordinary regressions: checks 01 plan SHA256
+`8705195945600c265a4062c51cbfe15f219400ad2f1644f3805cf58fe851b5d4`,
+1,653 bindings and 136 discovered cases (112 existing, five actor gates and 19
+ownership cases). Original `70c5d2/session95478` ended `9a511a`, exit 1 after
+lint passed and strict typing found 30 errors in the actual 32-source closure.
+No Node syntax or runtime tests ran. Three errors are in new gate/replay code;
+27 concern redundant casts and missing Optional narrowing in existing imported
+rules, protocol, controller and reducer code. Agent correction 04 must resolve
+these without ignores, alongside original deadline propagation and stronger
+crypto-negative tests. Source changes require a fresh check window; retain 01.
+All eight-role and 256-case release acceptance requirements remain open.
+
 Latest original issuer milestone: ROOT `e5c768` applied proposal02 after all five
 before/body guards; proposal SHA256
 `c2665bc1de8a690bb4885e38433e90ddd9afbfff2daec342e793e1faeb77db59`.
