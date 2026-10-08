@@ -1,5 +1,95 @@
 # CIGAR 0.15.0 execution goal
 
+Current checkpoint: the first nested Python protocol diagnostic passes the full
+208-case Darwin HOST regression. Original `995ac0/session94053` ended `853080`,
+exit0: 208 passed in157.967s, zero failures/errors/skips/unraisables. All eight
+commands passed: lint, strict34 covering every30 runtime import, four Node syntax
+checks, discovery and actual tests. Independent ROOT audit `f06ac0`, SHA256
+`32125105ea9588dfc022d8f9bd829be4e7c79187c7c27d26738b42a00b83998a`,
+verifies1,678 input bindings/eight original command terminals/53 fixture pairs,
+24 fixture/verifier/postmortem streams, 12 peer terminals/24 peer streams/nine
+controls, ten nested protocol terminals/20 streams and256 recorded PIDs absent.
+The positive original child receives work after the ROOT reply, bound ACK and
+explicit completion within its original five-second window. Wrong argv, actual
+foreign parent, same-ordinal replay, expired exchange, wrong ROOT identity,
+same-UID fake listener, real invalid signature, malformed ACK and extra ACK all
+refuse operational input in the relevant original child. All acceptance,
+numerical and release-qualified flags remain false.
+
+Evidence: `E/provider-protocol-exchange-checks-05`; plan SHA256
+`ffe0cd0f76b6a5c5ecfb12ed8ca4d4622ff3ed3d881f448a7380a63cb0dff00d`.
+The frozen plan's prose says protocol8; actual discovery and its expected208
+include protocol10. Preserve the plan; the ROOT audit records this erratum.
+Original audit `1312ee` failed because fake-listener records use their own schema;
+its source remains unchanged. Successor `root-audit-02.py` verifies that explicit
+schema and all earlier actor/monitor/disposal assertions. All execution handles
+are closed; never repoll94053,75403,78740 or51334.
+
+Correction03 was applied by guarded ROOT action `a411be`: the request connection
+stays open through fresh kernel ROOT identity/proof validation, then the client
+sends ACK plus half-close. ROOT validates ACK+EOF and fresh peer identity before
+sending explicit completion; the client requires completion+final EOF before
+input. Receive-only behavior and all original five-second bounds are preserved.
+Ordinary ownership is retained by its bound original file; the test ledger uses
+its compact pinned snapshot rather than two full role bodies exceeding64KiB.
+No signed parser limit was relaxed. Correction02 remains unexecuted because its
+two new tests were accidentally outside the test class. Checks04 is retained
+FAILED (204pass/four64KiB-retention errors), although its original positive child
+completed work. Checks01/02/03 failures below retain their original verdicts.
+
+Next: review guarded `E/provider-protocol-replay-proposal-02` (UNEXECUTED), SHA256
+`a6db8e3cc7d18131651a9d39ab63902d379116b9af0c0bf8d31599102b2df4a3`.
+It proposes retaining actual issuer enrollment replies and verifying archived
+actor/protocol signatures plus original guardian/actor/protocol and handshake
+chronology independently of live ledger objects. Agent source review confirms
+its five before guards match and compact-ledger retention needs no adaptation.
+ROOT must review all five bodies, apply guarded changes and run fresh checks.
+Current positive proof verification is live; independent archival protocol
+cryptography is still pending. ROOT observations are not a signed wire transcript
+or evidence of publisher authenticity/physical isolation. General512-role
+sequencing, Node proxy and remaining native/compactor/monitor roles remain open.
+All ten packages and final platform/endurance/numerical/distribution gates remain
+mandatory. Only the unfamiliar-developer trial is waived. Existing installed
+SDK/native evidence still belongs to a9703e35; this source change does not relabel
+those artifacts. Local branch checkpoint only; no publication or tag is enabled.
+
+Historical failed protocol checkpoint (superseded by208 above):
+
+Current protocol integration is FAILED and remains uncommitted. ROOT applied
+guarded proposal01 (`9c2cf2`, six paths; proposal SHA256
+`8a71b6a1e2149f5bd48734a101ac172dcefb16a830e4f2d800a7cf776cdc5209`).
+HOST checks03 original `0e25e3/session78740` ended `ddb9c1`, exit1: all206 cases
+ran in160.150s, 199 passed, seven errors, zero failures/skips/unraisables. Lint,
+strict34 (all30 runtime imports), four Node syntax checks and discovery pass.
+The seven protocol assertions did not finish because ordinary ownership reports
+were sent through the signed canonical serializer, which refuses their floats.
+That retention error also hid a real positive-work failure: after ROOT closed
+the reply socket, Darwin LOCAL_PEERPID returned ENOTCONN during client checking.
+The nested child received no input and exited-9; actor exited1, original cleanup
+completed. No protocol qualification is claimed.
+
+ROOT failure audit `80cc34`, SHA256
+`454c316b5183bd82a25780b69473c03ecdd7d0b1e508ad67b669ece43a0dd733`,
+verifies1,673 frozen inputs/eight original terminals, the full failed result,
+positive original child/actor evidence and11 recorded PIDs absent. Plan SHA256
+`c61926881ad8f699c8e0d0d5f2193d1d8e11aed11e0a56728c7d5a7b5826ebfe`.
+Checks01 retains ROOT helper formatting failure; checks02 ran206 with139
+passes/67 setup errors caused by restricted OS/socket
+access. Its verdict stays FAILED. Neither failure is overwritten or counted as
+a successful regression. All ROOT handles are closed.
+
+Next: review correction02's bounded request/reply/ACK/completion handshake.
+Keep ROOT's connection open through client kernel-peer and proof checks; require
+explicit ROOT completion after valid ACK+EOF, since EOF alone also occurs on
+refusal. First child input must follow completion and final EOF within the same
+original five-second window. Keep receive-only framing unchanged. Retain ordinary
+ownership by its bound original file. Add malformed/extra-ACK refusal cases and
+rerun the full regression. The implementation agent is drafting this outside W;
+no correction is applied yet. Independent protocol archival crypto reduction
+also remains pending; the issuer's actual enrollment reply must be retained.
+All ten packages and final numerical/platform/endurance/distribution gates remain
+required. No acceptance, publication or final release claim is enabled.
+
 Latest Linux component checkpoint: the exact d4855361 peer transport source
 passes all 12 ordinary cases in owned x86-64 QEMU guest lin01, exercising actual
 SO_PEERCRED with original five-second deadlines. Original `63b1cb/session78062`

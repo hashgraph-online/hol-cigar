@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import os
 from pathlib import Path
 import socket
@@ -9,13 +10,25 @@ import stat
 import struct
 import sys
 import time
-from typing import Any, cast
+from typing import Any, Callable, cast
 
 import provider_inventory as inventory
 import provider_process as observer
 import provider_signed_bridge as bridge
 
 LIMIT = 65536
+
+
+def socket_path_pin(path: Path) -> tuple[int, int, int, int, int, int]:
+    bridge.require(path.is_absolute() and len(os.fsencode(path)) <= 100, "RootSocketPathRequired")
+    metadata = path.lstat()
+    bridge.require(stat.S_ISSOCK(metadata.st_mode) and metadata.st_uid == os.getuid()
+                   and stat.S_IMODE(metadata.st_mode) == 0o600, "RootSocketIdentityRequired")
+    parent = path.parent.lstat()
+    bridge.require(stat.S_ISDIR(parent.st_mode) and stat.S_IMODE(parent.st_mode) == 0o700
+                   and parent.st_uid == os.getuid() and path.parent.resolve(strict=True) == path.parent,
+                   "RootPrivateSocketDirectoryRequired")
+    return metadata.st_dev, metadata.st_ino, metadata.st_uid, metadata.st_mode, parent.st_dev, parent.st_ino
 
 
 def remaining(end: float) -> float:
@@ -62,6 +75,7 @@ class RootPeerTransport:
         self.path = path
         self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.closed = False
+        self.last_exchange: dict[str, Any] | None = None
         self.nonces: set[str] = set()
         try:
             self.listener.bind(str(path))
@@ -74,16 +88,17 @@ class RootPeerTransport:
             raise
 
     def socket_pin(self) -> tuple[int, int, int, int, int, int]:
-        metadata = self.path.lstat()
-        bridge.require(stat.S_ISSOCK(metadata.st_mode) and metadata.st_uid == os.getuid()
-                       and stat.S_IMODE(metadata.st_mode) == 0o600, "RootSocketIdentityRequired")
-        parent = self.path.parent.lstat()
-        bridge.require(stat.S_ISDIR(parent.st_mode) and stat.S_IMODE(parent.st_mode) == 0o700
-                       and parent.st_uid == os.getuid() and self.path.parent.resolve(strict=True) == self.path.parent,
-                       "RootPrivateSocketDirectoryRequired")
-        return metadata.st_dev, metadata.st_ino, metadata.st_uid, metadata.st_mode, parent.st_dev, parent.st_ino
+        return socket_path_pin(self.path)
 
     def receive(self, expected: dict[str, Any], nonce: str, *, original_deadline: float) -> dict[str, Any]:
+        return self._exchange(expected, nonce, original_deadline=original_deadline, handler=None)
+
+    def exchange(self, expected: dict[str, Any], nonce: str, *, original_deadline: float,
+                 handler: Callable[[dict[str, Any], float], str]) -> dict[str, Any]:
+        return self._exchange(expected, nonce, original_deadline=original_deadline, handler=handler)
+
+    def _exchange(self, expected: dict[str, Any], nonce: str, *, original_deadline: float,
+                  handler: Callable[[dict[str, Any], float], str] | None) -> dict[str, Any]:
         end = bridge.caller_deadline(original_deadline)
         bridge.require(type(expected) is dict, "RootAdmittedIdentityRequired")
         expected = bridge.identity_fields(expected)
@@ -91,6 +106,7 @@ class RootPeerTransport:
         bridge.require(not self.closed and nonce not in self.nonces and len(self.nonces) < 2048,
                        "OriginalTransportNonceReplay")
         self.nonces.add(nonce)
+        self.last_exchange = None
         bridge.require(self.socket_pin() == self.pin, "OriginalSocketReplaced")
         self.listener.settimeout(remaining(end))
         connection, _ = self.listener.accept()
@@ -107,8 +123,9 @@ class RootPeerTransport:
                 body.extend(chunk)
                 bridge.require(len(body) <= LIMIT, "OriginalTransportFrameBound")
             bridge.require(body.endswith(b"\n") and body.count(b"\n") == 1, "OriginalTransportTrailingBytes")
-            connection.settimeout(remaining(end))
-            bridge.require(connection.recv(1) == b"", "OriginalTransportTrailingBytes")
+            if handler is None:
+                connection.settimeout(remaining(end))
+                bridge.require(connection.recv(1) == b"", "OriginalTransportTrailingBytes")
             value = bridge.decode(bytes(body))
             bridge.require(type(value) is dict and set(value) == {"schema", "nonce", "payload"}
                            and value["schema"] == "cigar.root-peer-frame.v1" and value["nonce"] == nonce
@@ -119,6 +136,58 @@ class RootPeerTransport:
             bridge.require(after == expected and peer_identity(connection) == (pid, uid, gid)
                            and self.socket_pin() == self.pin, "OriginalPeerFrameIdentityChanged")
             inventory.deadline(end)
+            if handler is not None:
+                payload = handler(cast(dict[str, Any], value), end)
+                bridge.require(type(payload) is str and len(payload) <= 4096, "OriginalClosedResponsePayloadRequired")
+                reply = {"schema": "cigar.root-peer-reply.v1", "nonce": nonce,
+                         "request_sha256": hashlib.sha256(body).hexdigest(),
+                         "original_deadline_ns": str(int(end * 1000000000)), "payload": payload}
+                encoded = bridge.canonical(reply)
+                bridge.require(len(encoded) <= LIMIT, "OriginalTransportFrameBound")
+                final = bridge.identity_fields(observer.observe(pid, original_deadline=end))
+                bridge.require(final == expected and peer_identity(connection) == (pid, uid, gid)
+                               and self.socket_pin() == self.pin, "OriginalPeerHandlerIdentityChanged")
+                connection.settimeout(remaining(end))
+                first_write_ns = time.monotonic_ns()
+                connection.sendall(encoded)
+                inventory.deadline(end)
+                reply_finished_ns = time.monotonic_ns()
+                ack_body = bytearray()
+                while b"\n" not in ack_body:
+                    connection.settimeout(remaining(end))
+                    chunk = connection.recv(min(4096, LIMIT + 1 - len(ack_body)))
+                    bridge.require(bool(chunk), "OriginalTransportAckEOF")
+                    ack_body.extend(chunk)
+                    bridge.require(len(ack_body) <= LIMIT, "OriginalTransportFrameBound")
+                bridge.require(ack_body.endswith(b"\n") and ack_body.count(b"\n") == 1,
+                               "OriginalTransportAckTrailingBytes")
+                ack = bridge.decode(bytes(ack_body))
+                wanted_ack = {"schema": "cigar.root-peer-ack.v1", "nonce": nonce,
+                    "request_sha256": reply["request_sha256"],
+                    "response_sha256": hashlib.sha256(encoded).hexdigest(),
+                    "original_deadline_ns": reply["original_deadline_ns"]}
+                bridge.require(ack == wanted_ack, "OriginalTransportAckBindingRequired")
+                connection.settimeout(remaining(end))
+                bridge.require(connection.recv(1) == b"", "OriginalTransportAckTrailingBytes")
+                authenticated = bridge.identity_fields(observer.observe(pid, original_deadline=end))
+                bridge.require(authenticated == expected and peer_identity(connection) == (pid, uid, gid)
+                               and self.socket_pin() == self.pin, "OriginalPeerAckIdentityChanged")
+                inventory.deadline(end)
+                completion = dict(wanted_ack, schema="cigar.root-peer-complete.v1",
+                                  ack_sha256=hashlib.sha256(ack_body).hexdigest())
+                completion_body = bridge.canonical(completion)
+                connection.settimeout(remaining(end))
+                connection.sendall(completion_body)
+                inventory.deadline(end)
+                self.last_exchange = {"nonce": nonce, "peer": expected,
+                    "request_sha256": hashlib.sha256(body).hexdigest(),
+                    "response_sha256": hashlib.sha256(encoded).hexdigest(),
+                    "response_first_write_ns": str(first_write_ns),
+                    "response_write_complete_ns": str(reply_finished_ns),
+                    "ack_sha256": hashlib.sha256(ack_body).hexdigest(),
+                    "completion": completion, "completion_sha256": hashlib.sha256(completion_body).hexdigest(),
+                    "completion_write_complete_ns": str(time.monotonic_ns()),
+                    "original_deadline_ns": str(int(end * 1000000000)), "response": reply}
             return cast(dict[str, Any], value)
 
     def close(self) -> None:

@@ -316,7 +316,9 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None,
-                  actor_gate: Any = None, resource_gate: Any = None) -> dict[str, Any]:
+                  actor_gate: Any = None, resource_gate: Any = None, protocol_gate: Any = None) -> dict[str, Any]:
+    if protocol_gate is not None and actor_gate is None:
+        raise ValueError("PreviouslyRootAdmittedActorRouteRequired")
     if resource_gate is not None:
         if actor_gate is not None:
             raise ValueError("OneDiagnosticRoleRouteRequired")
@@ -330,18 +332,38 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
         if canonical(path) != Path(gate.registration["path"]):
             raise ValueError("RootActorDiagnosticRegistrationMismatch")
         strict_record(registered, {"schema", "command", "payload", "case", "inventories"}, "ClosedActorDiagnosticRequired")
-        if registered["schema"] != "cigar.signed-actor-diagnostic.v1":
+        if protocol_gate is not None:
+            from provider_protocol_exchange import RootProtocolRoute
+            if type(protocol_gate) is not RootProtocolRoute or protocol_gate.ledger is not gate:
+                raise ValueError("RootOwnedProtocolRouteRequired")
+        if registered["schema"] != ("cigar.signed-protocol-diagnostic.v1" if protocol_gate is not None else "cigar.signed-actor-diagnostic.v1"):
             raise ValueError("ActorOnlyDiagnosticProfileRequired")
         if output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
             raise ValueError("FreshActorDiagnosticOutputRequired")
         output.mkdir(mode=0o700)
         def before_work(birth: dict[str, Any], end: float) -> dict[str, Any]:
             return gate.authorize_actor(birth, case=registered["case"], inventories=registered["inventories"], end=end)
-        owned = run_actor(registered["command"], encoded(registered["payload"]), output,
-            timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024, before_work=before_work)
-        result = {"schema": "cigar.signed-actor-diagnostic-result.v1", "registration": gate.registration,
-            "ownership": binding(output / "actor-ownership.json"), "completed": owned["complete"],
+        protocol_error = None
+        try:
+            owned = run_actor(registered["command"], encoded(registered["payload"]), output,
+                timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024, before_work=before_work,
+                on_reserved=None if protocol_gate is None else protocol_gate.reserve)
+        finally:
+            if protocol_gate is not None:
+                try:
+                    protocol_gate.finish()
+                except Exception as error:
+                    protocol_error = type(error).__name__ + ":" + str(error)[:256]
+        result = {"schema": "cigar.signed-protocol-diagnostic-result.v1" if protocol_gate is not None else "cigar.signed-actor-diagnostic-result.v1", "registration": gate.registration,
+            "ownership": binding(output / "actor-ownership.json"), "completed": owned["complete"] and protocol_error is None and (protocol_gate is None or not protocol_gate.errors),
             "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False}
+        if protocol_gate is not None:
+            result["protocol_finish_error"] = protocol_error
+            try:
+                result["protocol_evidence"] = protocol_gate.retain(output)
+            except Exception as error:
+                result["protocol_evidence_error"] = type(error).__name__ + ":" + str(error)[:256]
+                result["completed"] = False
         write(output / "diagnostic-result.json", result)
         return result
     manifest = admit_execution(path, authentication=authentication)

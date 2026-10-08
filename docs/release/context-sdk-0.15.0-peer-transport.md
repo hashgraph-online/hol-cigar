@@ -5,6 +5,35 @@ Unix-socket frame against an identity supplied independently by the ROOT caller.
 It is a building block for nested launcher admission; it does not issue a role
 proof, deliver operational input or enable full release acceptance.
 
+The subsequent bidirectional exchange now passes the full208-case Darwin HOST
+regression, including10 nested-protocol cases. Original `995ac0/session94053`
+ended `853080`,exit0; strict34/all30runtime imports, lint and four Node syntax
+checks pass. ROOT audit `f06ac0`, SHA256
+`32125105ea9588dfc022d8f9bd829be4e7c79187c7c27d26738b42a00b83998a`,
+joins original terminals, handshake hashes/chronology and256 recorded PIDs absent.
+The actual actor owns its blocked protocol child; ROOT keeps the original
+private-session guardian handle and separately authenticates actor kernel peer,
+registered child argv/executable/birth and actual actor parentage before signing.
+The child receives its first work byte after reply validation, ACK and explicit
+completion, within the original ROOT-opened five-second window. EOF alone does
+not authorize work. Wrong argv/parent/ROOT peer, replay, expiry, real invalid
+signature and malformed/extra ACK cases withhold input. Independent archival
+protocol signature reduction and Linux protocol parity remain pending. This is
+a diagnostic integration, with all final acceptance/release flags false.
+
+Earlier checks03 remains FAILED:199pass/seven errors, ordinary ownership floats
+rejected by signed serialization and real Darwin ENOTCONN57 after reply close.
+ROOT failure audit SHA256
+`454c316b5183bd82a25780b69473c03ecdd7d0b1e508ad67b669ece43a0dd733`
+preserves that original disposal. Correction03 keeps the exchange connection
+open through fresh kernel-peer/proof checking and requires bound ACK, explicit
+ROOT completion and final EOF. Ordinary reports retain their own bound files;
+compact ledger snapshots avoid overflowing64KiB without weakening signed limits.
+Checks04 also remains FAILED because four test archives exceeded64KiB.
+Apple's [XNU socket source](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/uipc_usrreq.c)
+returns ENOTCONN for LOCAL_PEERPID without a connected peer, consistent with the
+observed traceback; it is not evidence of the exact installed kernel source.
+
 The same committed d4855361 component now passes all 12 ordinary cases in the
 owned Linux x86-64 QEMU guest `lin01`, exercising actual `SO_PEERCRED`. Original
 execution `63b1cb/session78062` ended `59ecec`, exit0; the guest test controller
@@ -73,14 +102,15 @@ in private files. The timeout cannot authorize work or become a successful
 retry. ROOT applied guarded proposal02 (`d8e901`) and narrowed a validated dict
 return for strict typing; proposal01 remains unexecuted.
 
-Remaining integration must keep the original ROOT-admitted actor handle and
+The implemented first Python protocol integration keeps the original ROOT-admitted actor identity and
 identity, authenticate the connection, derive the exact nested role/ordinal/
 command from registration, and independently observe the candidate child's birth,
 runtime, argv and actual actor parent before signing. Actor-owned original child
 reservation and terminal receipts must join the ROOT proof without supplying
 authority. ROOT keeps signing keys, enrollment and prerequisite ledger. The
-current receive-only API closes the accepted connection; a bounded authenticated
-response path is still required before actor release. Protocol, native brokers,
-compactors and actor-internal monitors remain unconnected. No publisher or
+receive-only API still closes its accepted connection; exchange adds a bounded
+request/reply/ACK/completion route. Independent archived protocol signature
+verification, general sequencing, Node proxy, native brokers, compactors and
+actor-internal monitors remain unconnected. No publisher or
 physical admission, final Linux/Windows packages, performance, endurance or final release gate
 is qualified by this component.

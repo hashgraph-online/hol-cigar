@@ -299,7 +299,9 @@ def run_actor(
     stdout_limit: int = 64 * 1024 * 1024,
     stderr_limit: int = 1024 * 1024,
     before_work: Callable[[dict[str, Any], float], dict[str, Any]] | None = None,
+    on_reserved: Callable[[subprocess.Popen[bytes], dict[str, Any], dict[str, Any], float, float], None] | None = None,
 ) -> dict[str, Any]:
+    require(on_reserved is None or before_work is not None, "OriginalSignedBeforeWorkRequiredForReservation")
     require(os.name == "posix", "PrivateSessionQualificationRequiresPosix")
     require(
         signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL,
@@ -514,6 +516,9 @@ def run_actor(
                 require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
                 require(type(proof) is dict and set(proof) == {"path", "bytes", "sha256"}, "RetainedOriginalRoleProofRequired")
                 record["work_admission"] = proof
+                if on_reserved is not None:
+                    on_reserved(process, birth, proof, gate_end, deadline)
+                    require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
             for worker in workers:
                 io_start_attempted = True
                 worker.start()

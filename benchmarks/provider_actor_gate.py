@@ -67,7 +67,8 @@ class ActorGateLedger:
                                    role="actor", ordinal=0, inventories=inventories, end=end)
 
     def authorize_role(self, child_pid: int, parent_pid: int, *, case: str, role: str,
-                       ordinal: int, inventories: list[dict[str, Any]], end: float) -> dict[str, Any]:
+                       ordinal: int, inventories: list[dict[str, Any]], end: float,
+                       root_nonce: str | None = None) -> dict[str, Any]:
         end = bridge.caller_deadline(end)
         bridge.checksum(case)
         bridge.require(role in provider_role_admission.ROLES and type(ordinal) is int
@@ -76,7 +77,8 @@ class ActorGateLedger:
         bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
                        "AuthoritativeCrossWindowRoleReplay")
         self.attempted.add(identity)
-        nonce = os.urandom(32).hex()
+        nonce = os.urandom(32).hex() if root_nonce is None else root_nonce
+        bridge.checksum(nonce)
         bridge.require(nonce not in self.nonces, "AuthoritativeCrossWindowNonceReplay")
         self.nonces.add(nonce)
         window = self.root / f"window-{len(self.attempted):03d}"
