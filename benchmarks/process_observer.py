@@ -5,7 +5,9 @@ import hashlib
 import json
 import re
 import sys
+import time
 from pathlib import Path
+from typing import cast
 
 
 def require(condition: object, message: str) -> None:
@@ -32,6 +34,31 @@ class BsdInfo(ctypes.Structure):
 
 class TaskInfo(ctypes.Structure):
     _fields_ = [("wide", ctypes.c_uint64 * 6), ("counters", ctypes.c_int32 * 12)]
+
+
+def birth_failure_details(error: BaseException) -> dict[str, int | str | bool] | None:
+    """Bounded diagnostic fields only; never infer absence or grant authority."""
+    if type(error) is not ValueError or str(error) != "OS process start unavailable":
+        return None
+    value = getattr(error, "darwin_birth_failure", None)
+    keys = {"schema", "pid", "errno", "returned_bytes", "expected_bytes",
+            "pid_matches", "start_time_present", "observed_ns"}
+    if type(value) is not dict or set(value) != keys:
+        return None
+    if type(value["schema"]) is not str or value["schema"] != "cigar.darwin-birth-failure.v1":
+        return None
+    for name, low, high in (("pid", 1, 2**31 - 1), ("errno", 0, 4096),
+                            ("returned_bytes", -1, 65536), ("expected_bytes", 1, 65536)):
+        if type(value[name]) is not int or not low <= value[name] <= high:
+            return None
+    if value["expected_bytes"] != ctypes.sizeof(BsdInfo):
+        return None
+    if any(type(value[name]) is not bool for name in ("pid_matches", "start_time_present")):
+        return None
+    observed = value["observed_ns"]
+    if type(observed) is not str or re.fullmatch(r"[1-9][0-9]{0,19}", observed) is None:
+        return None
+    return cast(dict[str, int | str | bool], dict(value))
 
 
 def linux_birth(stat: str, boot_id: str, pid: int) -> str:
@@ -71,12 +98,21 @@ class ProcessObserver:
         if sys.platform == "darwin":
             info = BsdInfo()
             size = ctypes.sizeof(info)
-            require(
-                self.lib.proc_pidinfo(pid, 3, 0, ctypes.byref(info), size) == size
-                and info.words[3] == pid
-                and info.start_seconds > 0,
-                "OS process start unavailable",
-            )
+            # Capture errno immediately from this one original probe. No retry,
+            # PID scan, process name/environment or raw start identity is emitted.
+            ctypes.set_errno(0)
+            returned = self.lib.proc_pidinfo(pid, 3, 0, ctypes.byref(info), size)
+            error_number = ctypes.get_errno()
+            if returned != size or info.words[3] != pid or info.start_seconds <= 0:
+                error = ValueError("OS process start unavailable")
+                setattr(error, "darwin_birth_failure", {
+                    "schema": "cigar.darwin-birth-failure.v1", "pid": pid,
+                    "errno": error_number, "returned_bytes": returned, "expected_bytes": size,
+                    "pid_matches": info.words[3] == pid,
+                    "start_time_present": info.start_seconds > 0,
+                    "observed_ns": str(time.monotonic_ns()),
+                })
+                raise error
             return hashlib.sha256(encoded(["darwin", pid, info.start_seconds, info.start_microseconds])).hexdigest()
         data = Path(f"/proc/{pid}/stat").read_text()
         require(len(data) <= 8192, "unbounded process stat")

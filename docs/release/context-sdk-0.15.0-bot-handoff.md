@@ -1,5 +1,134 @@
 # CIGAR 0.15.0 development handoff
 
+Current checkpoint (2026-10-08): bounded Darwin process-birth failure
+diagnostics are implemented on `release/0.15.0`, based on committed source-discovery
+optimization `a76c5161290a1165f0dd425dedbcf257dc4dc1e4`. This increment changes
+four benchmark paths and these two handoffs; read the branch log for its commit.
+Estimated readiness remains **40%** (`████████░░░░░░░░░░░░`), an engineering
+judgment, not a measured fraction of release gates. **Zero of ten packages is
+fully release-qualified.** The goal is active and incomplete. All ten packages
+and their full gates remain required; only the five-human installation trial
+was explicitly waived.
+
+`ProcessObserver.birth` preserves the original single Darwin kernel call,
+birth digest and ValueError refusal. On failure it captures errno immediately,
+requested PID, returned/expected byte counts, two validity predicates and the
+monotonic observation time. A closed bounded validator admits only those fields
+to optional ROOT study failure metadata. No process names, owners, environment,
+raw start identity, retry, authority or absence inference is introduced. Linux
+behavior and original deadlines are unchanged. Six new tests cover immediate
+errno, single-call refusal, success digest, omitted sensitive fields, malformed
+metadata and actual diagnostic-file serialization. Guarded application SHA256
+`68e274d622612a69a52324466fcabef4dc25137a5b347507906570e2c6b024a4`.
+
+Current source13 passed strict typing for 59 files, lint for 17, all 42 local
+imports, two Node syntax checks and 27 targeted tests. Original1829
+(`076be2` → `a0ec2f`) exited0. Independent72173 (`bf7a82` → `66d365`)
+verified 19,903 input pins and all nine checker PIDs absent. Plan SHA256
+`5078b79d5c79ec2a27ed45064ab2457a20eee749c2bd39bff77f7b9d7ec1b890`;
+result SHA256 `49523805637f0b4c970889b83ca8951ad7fedf6423b72ee999e93975983db2ad`;
+audit SHA256 `85b85f0ed534ee9734d713b004e073f4420a9176f8f7fd39bd7d5ffb048a233f`.
+Source12 originally passed all 27 cases and failed three test-only typing
+annotations; its original failure and independent audit remain at
+`E/controller-study-source-checks-root12`. The correction imports sys directly
+and annotates the heterogeneous malformed-value test roster, without runtime
+changes. Its receipt explicitly labels exact old test-body reconstruction from
+frozen12 hashes rather than pretending to have captured it before editing.
+
+Fresh current-source shared255 at `E/controller-study-regression-checks-root07`
+passed all 255 in236.472s with no failures/errors/skips/unraisables. Original session
+5723 (`afa07f` → `dd8607`)
+exited0. Its independent audit verified 19,909 input pins,
+69 actual suite imports, 95 issuer fixture pairs and
+570 recorded original PIDs absent. Plan
+SHA256 `fa457a1338d984409fa85ab7501ea386018581a26b9a8ff6af120bd7c2e0b895`;
+result SHA256 `2938ac48f810907411026cc40b57be25e47b53a0860f48e327a62d7d6b4e497b`;
+audit SHA256 `c2b8fb2c8944e5edbbcff6302ba3f497e59616fb9562ecd6bfde7f34638b0123`.
+These are shared/default correctness checks, separate from the ordinary
+controller positives, full256 matrix, numerical benefits and release gates.
+Independent22796 (`adf36b` → `75a7da`) completed the audit without launching
+new workload or signalling historical PIDs.
+
+Regression06 originally ran all255 in236.145s:254 passed, one failed, with zero
+errors/skips/unraisables. The historical extraction test expected the complete
+ProcessObserver AST to remain identical; only the intentional Darwin failure
+diagnostics violated that assertion. Original4057 (`a67d0d` → `20af63`) exited1.
+Independent47415 (`a54179` → `7ee315`) verified19,894 pins, all95 issuer pairs
+and570 original PIDs absent. Failure audit SHA256
+`ec713b221ff765544dfa3686a35d31e2e0538cd0a363c96c6ad7be0ec55c7599`.
+That run remains failed. The test now compares every unchanged observer member,
+signature, Linux branch and Darwin success digest to the original extraction;
+the separate six behavior tests verify changed failure diagnostics. No runtime
+change followed this failure. Its actual original-fixture check and lint passed
+and were independently audited at `E/observer-compatibility-checks-root01`:
+plan SHA256 `786640919ea4ebf6772fda62944947fc22280146399be99c0d8923df6071e490`;
+result SHA256 `b5f86c0f7dbc9ac049ac503953e7dcd0b4b32d239f9a944220f63fdf59fb8410`;
+audit SHA256 `290d7a810f1ffb0c9672fc2d8a0bccb2148a47096a890425f9e291ceb64e66a2`.
+The historical source13 check remains applicable to its unchanged runtime and
+27 targeted tests; the additional changed test has its own checks above.
+
+An actual owned-child diagnostic on the current process observer observed a
+stable live birth twice, closed its input, reaped the original child with exit0,
+then retained the one failed original-PID probe: errno3/ESRCH, returned0,
+expected136 bytes and validity predicates false. Independent replay joined the
+original clock, child terminal and absence observation. Plan SHA256
+`71e39ee31aeb34836577b60277a476725dc5c0ea11c2d6814fe6f60ee8aa69ac`;
+result SHA256 `cbacdf17f60f8b3d6b59d0df359947b552018abdd9757a2214988dfce497ac91`;
+audit SHA256 `b43b328ad5bcd06d04a43205462a7d08c49bfe9d1f3265aa3125cefdab5234c5`.
+Only lengths/hashes of the benign child streams were retained, not raw stream
+files; this finite diagnostic is not full forensic replay or release evidence.
+It validates the new diagnostics, not the cause of the archived case06 failure.
+
+The last actual eight-method ordinary controller run06 predates both current
+increments: **6 passed/2 failed** in 118.553s. Its independent failure audit
+SHA256 `611f243ec794e498f7daa8cd43a69d384171adfc23ec3e55c8736873e4ba5470`
+verified 25,115 pins, all 8×256 prepared orders and 59 original PIDs absent.
+Node failed before monitor admission with a generic ROOT kernel-birth error;
+Python completed admission/R but did not reach READY before its original end.
+Both cleaned up, neither reached actual positive cancellation. Old logs lack
+the failed kernel PID/errno/time; do not invent a root cause. Current-source
+positive controller execution and archive-crypto replay remain pending.
+
+Next work: prepare fresh source-bound controller fixtures and qualify both
+positive startups using these diagnostics while preserving original role and
+workflow deadlines. After all eight pass, independently join original evidence
+and replay archive crypto before applying ordinary protocol integration.
+Frozen source-only recipe: `E/controller-study-resource-rerun-proposal-01`,
+manifest SHA256 `60858df2ce1b56ce0b3a243e16b332562b8be5241297c8d2f2b6c63890973621`.
+It preserves the eight methods and all8×256 registrations. Current mount-point
+and fixed root/case/controller-output contracts require16 genuinely fresh
+mounted devices; disjoint subdirectories on used mounts do not qualify. The
+prospective volume06/fixture07 namespaces have not been materialized or granted
+authority. Its source-plan locator/volume markers are templates, not actual
+proofs; ROOT must supply genuine current checks and a fresh volume audit.
+Protocol proposal02 is frozen outside W and remains unqualified: eight guarded
+paths and six proposed real first-case methods, manifest SHA256
+`08ae0137ecd56bd84ea5282ccb5cfdb79bd3591ccf37268e452a7c00e447d9ee`.
+Its finite captured-source entry retains local crypto before input, original
+child ownership and bounded capsule reads. It has not been applied or tested.
+Six ordinary roles
+remain missing. The proposed Python protocol needs approximately43 ledger
+windows per case, exceeding the existing2048-window ledger across256 cases.
+A registration-derived paged ledger and compatible independent reducer must
+be implemented and verified: immutable bounded pages, contiguous global window
+ordinals, exact registered256 case/role order and protocol sequences, global
+nonce/tuple uniqueness across pages, chained page hashes and independent
+signature replay. Legacy2048 profiles must remain compatible; missing/truncated,
+substituted and cross-page replay cases must refuse. A finite first case or
+raised global limit cannot replace the required full256 study.
+
+Preserve all80 mounted synthetic disks, used fixtures, expired leases and every
+failure. Do not reuse/repin case06 authority, renew deadlines or detach/reformat
+disks to obtain a pass. No VM restart, endurance run, publisher action, registry
+push or main merge was performed. Native SDK factory/on-demand role relay,
+remaining ordinary roles, full matched matrix and performance/physical/held-out
+benefits, separate72h/24h macOS/Linux studies, Windows24h, seven targets with two
+byte-identical builds, final0.15 archives/metadata, SBOM and signed manifests
+remain required. No finite local diagnostic qualifies those gates. All original
+ROOT check sessions are closed after this increment; goal remains active.
+
+## Previous checkpoint (historical; superseded by the checkpoint above)
+
 Current checkpoint (2026-10-08): combined-root source discovery is implemented
 on `release/0.15.0`, based on committed actor/monitor integration
 `25b66a6e8682c53947616f53d877d1f5ed376021`. This increment changes two benchmark

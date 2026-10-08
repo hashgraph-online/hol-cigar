@@ -270,10 +270,14 @@ class RootStudyCase:
             raise primary
 
     def retain(self, directory: Path) -> dict[str, Any]:
+        from process_observer import birth_failure_details
         end = bridge.caller_deadline(None)
         failures: list[dict[str, Any]] = []
         for index, error in enumerate(self.errors):
             row: dict[str, Any] = {"class": type(error).__name__, "message": str(error)[:256]}
+            observation = birth_failure_details(error)
+            if observation is not None:
+                row["process_observation"] = observation
             if isinstance(error, bridge.OwnedFailure):
                 streams = {}
                 for name, raw in (("stdout", error.stdout), ("stderr", error.stderr)):

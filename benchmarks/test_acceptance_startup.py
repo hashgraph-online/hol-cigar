@@ -161,9 +161,33 @@ print(json.dumps(first))
             return {node.name: ast.dump(node, include_attributes=False) for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))}
         old = nodes(CONFIG["original_broker"])
         new = nodes(Path(observer.__file__))
-        for name in ("BsdInfo", "TaskInfo", "linux_birth", "ProcessObserver", "require"):
+        for name in ("BsdInfo", "TaskInfo", "linux_birth", "require"):
             self.assertEqual(new[name], old[name])
         self.assertEqual(new["encoded"], nodes(CONFIG["original_storage"])["encoded"])
+
+        def observer_class(path):
+            tree = AnnotationOnly().visit(ast.parse(Path(path).read_bytes()))
+            return next(node for node in tree.body
+                        if isinstance(node, ast.ClassDef) and node.name == "ProcessObserver")
+
+        original = observer_class(CONFIG["original_broker"])
+        current = observer_class(Path(observer.__file__))
+        original_birth = next(node for node in original.body
+                              if isinstance(node, ast.FunctionDef) and node.name == "birth")
+        current_birth = next(node for node in current.body
+                             if isinstance(node, ast.FunctionDef) and node.name == "birth")
+        original_darwin, current_darwin = original_birth.body[0], current_birth.body[0]
+        self.assertIsInstance(original_darwin, ast.If)
+        self.assertIsInstance(current_darwin, ast.If)
+        self.assertEqual(ast.dump(current_darwin.test), ast.dump(original_darwin.test))
+        self.assertIsInstance(current_darwin.body[-1], ast.Return)
+        self.assertEqual(ast.dump(current_darwin.body[-1]), ast.dump(original_darwin.body[-1]))
+        # Only Darwin's failed-probe diagnostics intentionally changed. Their
+        # single-call refusal and metadata semantics have separate behavior tests.
+        # Compare every other method, signature, Linux branch and success digest
+        # exactly to the original extraction without running or changing either.
+        current_darwin.body = original_darwin.body
+        self.assertEqual(ast.dump(current), ast.dump(original))
 
     def test_endurance_reexports_identical_os_objects(self):
         import broker_endurance
