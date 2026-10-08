@@ -1,5 +1,25 @@
 # CIGAR 0.15.0 development handoff
 
+Latest release-source milestone: tracked stable and alpha release notes are now
+included in the source binding, and the exact bound local SDK identity must name
+a tracked notes file. Invalid versions, ignored/untracked current notes and an
+identity changed after hashing are refused. Current SDK/core metadata remains
+0.14; this change does not qualify or relabel development artifacts as0.15.
+Original HOST checks `release-notes-source-checks-01`,
+`2cfcf3/session69447`, ended `2f0c66`, exit0: lint, exact discovery and31
+ordinary tests pass, including five actual local Git fixtures. No skips,
+failures or ignored finalization errors were recorded. ROOT `eb4bd6` verifies
+all1,747 input bindings and three original command terminals/logs; audit SHA256
+`d31f505d32eacffa4b115348dc046f8bc0921d5667a380fa6ae12f35bbf0ff10`.
+This is source/archive-boundary evidence, not SDK/native/platform qualification.
+
+Signed bridge proposal01 is retained UNEXECUTED outside the repository. ROOT
+review identified that executing a mutable verifier path plus pre/post hashes
+does not bind the program body actually executed. The requested successor must
+execute pinned module bytes and independently observe the original verifier
+child before delivering signed input. Existing acceptance refusals stay in
+place; neither proposal is release or endurance evidence.
+
 Latest integration milestone: the SDK-free provider inventory, bounded executable
 observer and original-parent lineage helpers now live in the repository, with
 23 ordinary unittest cases. Their original HOST checks02

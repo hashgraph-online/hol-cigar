@@ -1,5 +1,8 @@
 from pathlib import Path
+import hashlib
+import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -94,6 +97,103 @@ class SourceBindingTests(unittest.TestCase):
             b"sdk/python/.env\0sdk/python/.venv/hidden.py\0sdk/python/private.pem\0"
         )
         self.assertEqual(set(inputs.capture(self.root)["files"]), {"Cargo.toml"})
+
+
+class ReleaseNotesSourceBindingTests(unittest.TestCase):
+    """Use a real tracked checkout to verify the release-claims source closure."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="cigar-release-notes-binding-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.git_program = shutil.which("git")
+        self.assertIsNotNone(self.git_program)
+        values = {
+            "PATH": os.environ.get("PATH", os.defpath), "LANG": "C",
+            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_AUTHOR_NAME": "Source fixture", "GIT_COMMITTER_NAME": "Source fixture",
+            "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+            "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+            "GIT_TERMINAL_PROMPT": "0",
+        }
+        if os.name == "nt":
+            values["SystemRoot"] = os.environ["SystemRoot"]
+        environment = mock.patch.dict(os.environ, values, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.git("init")
+        (self.root / "Cargo.toml").write_text("fixture source\n")
+        self.identity = self.root / "sdk/local-context-release.v1.json"
+        self.identity.parent.mkdir()
+        self.identity.write_text(json.dumps({"core_version": "0.15.0"}) + "\n")
+        self.notes = {}
+        for version in ("0.14.0", "0.15.0", "0.15.0-alpha.1"):
+            path = self.root / f"docs/release/context-sdk-{version}-notes.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"Authored claims for {version}\n")
+            self.notes[version] = path
+        self.git("add", "--", "Cargo.toml", "sdk", "docs")
+        self.git("commit", "-m", "Synthetic release source fixture")
+        required = mock.patch.object(inputs, "EXACT_INPUTS", (
+            "Cargo.toml", "sdk/local-context-release.v1.json",
+        ))
+        required.start()
+        self.addCleanup(required.stop)
+
+    def git(self, *arguments):
+        return subprocess.run(
+            [self.git_program, "-c", f"core.hooksPath={os.devnull}", "-c",
+             "commit.gpgSign=false", "-c", "core.autocrlf=false", *arguments],
+            cwd=self.root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, timeout=10, check=True,
+        ).stdout
+
+    def test_stable_and_alpha_notes_are_bound_from_actual_git_tree(self):
+        binding = inputs.capture(self.root)
+        self.assertTrue(binding["clean"])
+        for path in self.notes.values():
+            name = path.relative_to(self.root).as_posix()
+            self.assertEqual(binding["files"][name], hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_notes_changes_are_rehashed_for_diagnostic_builds(self):
+        first = inputs.capture(self.root)
+        path = self.notes["0.15.0"]
+        path.write_text("Changed claims must change the source binding\n")
+        second = inputs.capture(self.root, allow_dirty=True)
+        name = path.relative_to(self.root).as_posix()
+        self.assertNotEqual(first["files"][name], second["files"][name])
+        self.assertEqual(second["files"][name], hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_ignored_untracked_current_notes_cannot_be_omitted(self):
+        name = self.notes["0.15.0"].relative_to(self.root).as_posix()
+        self.git("rm", "--cached", "--", name)
+        (self.root / ".gitignore").write_text(name + "\n")
+        with self.assertRaisesRegex(ReleaseError, "missing the declared release notes"):
+            inputs.capture(self.root, allow_dirty=True)
+
+    def test_invalid_version_never_selects_a_claims_path(self):
+        for version in ("../outside", True, None, "0.15.0/extra", "0.15.0-alpha.0"):
+            with self.subTest(version=version):
+                self.identity.write_text(json.dumps({"core_version": version}) + "\n")
+                with self.assertRaisesRegex(ReleaseError, "invalid local SDK source release identity"):
+                    inputs.capture(self.root, allow_dirty=True)
+
+    def test_identity_mutation_after_hashing_is_refused(self):
+        original = inputs.digest_secure_file
+        changed = False
+
+        def mutate(path):
+            nonlocal changed
+            result = original(path)
+            if path == self.identity:
+                self.identity.write_text(json.dumps({"core_version": "0.14.0"}) + "\n")
+                changed = True
+            return result
+
+        with mock.patch.object(inputs, "digest_secure_file", side_effect=mutate):
+            with self.assertRaisesRegex(ReleaseError, "identity changed during source binding"):
+                inputs.capture(self.root)
+        self.assertTrue(changed)
 
 
 class DiagnosticEntrypointTests(unittest.TestCase):

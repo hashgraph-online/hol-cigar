@@ -5,11 +5,12 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import re
 import stat
 import subprocess
 
 from evidence_workspace import digest_secure_file
-from release_lib import ReleaseError, canonical_json_bytes
+from release_lib import ReleaseError, canonical_json_bytes, load_json_bytes
 
 
 EXACT_INPUTS = (
@@ -73,6 +74,10 @@ SOURCE_DIRECTORIES = (
     "sdk/python",
     "sdk/typescript",
 )
+# The version checker requires the declared release's notes. Bind every tracked
+# notes file so changing the release identity cannot leave its claims outside
+# the source closure. Historical notes stay bound by EXACT_INPUTS as before.
+RELEASE_NOTES_INPUTS = ("docs/release/context-sdk-*-notes.md",)
 SOURCE_SUFFIXES = {
     ".rs",
     ".py",
@@ -159,7 +164,10 @@ def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
         raise ReleaseError(
             "SDK release build requires a clean checkout; --allow-dirty is diagnostic only"
         )
-    tracked = _git(root, "ls-files", "-z", "--", *EXACT_INPUTS, *SOURCE_DIRECTORIES)
+    tracked = _git(
+        root, "ls-files", "-z", "--", *EXACT_INPUTS, *SOURCE_DIRECTORIES,
+        *RELEASE_NOTES_INPUTS,
+    )
     names = sorted(name.decode("utf-8") for name in tracked.split(b"\0") if name)
     source = {}
     for name in names:
@@ -179,6 +187,28 @@ def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
         )
     if not set(EXACT_INPUTS) <= set(source):
         raise ReleaseError("SDK source binding is missing a tracked build input")
+    identity_name = "sdk/local-context-release.v1.json"
+    if identity_name in source:
+        # Parse exactly the identity bytes already bound above, rather than
+        # choosing claims from a changed file or a version-shaped path input.
+        path = root / identity_name
+        descriptor = os.open(
+            path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        )
+        with os.fdopen(descriptor, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ReleaseError("SDK source release identity must be a regular file")
+            payload = stream.read(64 * 1024 + 1)
+        if len(payload) > 64 * 1024 or hashlib.sha256(payload).hexdigest() != source[identity_name]:
+            raise ReleaseError("SDK release identity changed during source binding")
+        identity = load_json_bytes(payload, identity_name)
+        version = identity.get("core_version") if type(identity) is dict else None
+        if type(version) is not str or len(version) > 64 or re.fullmatch(
+            r"0\.\d+\.\d+(?:-alpha\.[1-9]\d*)?", version
+        ) is None:
+            raise ReleaseError("invalid local SDK source release identity")
+        if f"docs/release/context-sdk-{version}-notes.md" not in source:
+            raise ReleaseError("SDK source binding is missing the declared release notes")
     epoch = int(_git(root, "show", "-s", "--format=%ct", "HEAD").decode().strip())
     if not 0 <= epoch <= 253_402_300_799:
         raise ReleaseError("invalid source commit timestamp")
