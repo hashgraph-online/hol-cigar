@@ -1,6 +1,7 @@
 """ROOT-owned original issuer; no request-selected executable or physical authority."""
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 import selectors
@@ -8,6 +9,7 @@ import signal
 import stat
 import subprocess
 import sys
+import threading
 import time
 from typing import Any, cast
 
@@ -19,8 +21,13 @@ import provider_signed_bridge as bridge
 
 class OriginalIssuer:
     """One original handle, one enrollment, sticky failure; never respawn or retry."""
-    def __init__(self, *, node: dict[str, Any], program: dict[str, Any], deadline: float | None = None) -> None:
+    def __init__(self, *, node: dict[str, Any], program: dict[str, Any], deadline: float | None = None,
+                 shared_cleanup_budget: bool = False) -> None:
         bridge.require(sys.platform in ("darwin", "linux"), "IssuerUnsupportedPlatform")
+        bridge.require(type(shared_cleanup_budget) is bool, "OriginalIssuerCleanupProfileRequired")
+        self.shared_cleanup_budget = shared_cleanup_budget
+        self._cleanup_end: float | None = None
+        self._cleanup_lock = threading.Lock()
         self.node = bridge.descriptor(node)
         self.program = bridge.descriptor(program)
         bridge.require(program["path"] == str(Path(__file__).resolve().with_name("provider_issuer.mjs")),
@@ -228,7 +235,26 @@ class OriginalIssuer:
             self.dispose()
         return self.receipt
 
-    def dispose(self) -> None:
+    def begin_cleanup(self) -> float:
+        """ROOT opt-in: every internal/external cleanup shares its first budget."""
+        bridge.require(self.shared_cleanup_budget, "OriginalIssuerSharedCleanupRequired")
+        with self._cleanup_lock:
+            if self._cleanup_end is None:
+                started = time.monotonic_ns()
+                end_ns = started + 5_000_000_000
+                self._cleanup_end = end_ns / 1_000_000_000
+                self.receipt.update(original_cleanup_started_ns=str(started), original_cleanup_deadline_ns=str(end_ns))
+            return self._cleanup_end
+
+    def dispose(self, *, original_cleanup_deadline: float | None = None) -> None:
+        if original_cleanup_deadline is not None:
+            bridge.require(type(original_cleanup_deadline) in (int, float)
+                           and math.isfinite(original_cleanup_deadline)
+                           and 0 < original_cleanup_deadline <= time.monotonic() + 5,
+                           "OriginalIssuerCleanupDeadlineRequired")
+        if self.shared_cleanup_budget:
+            sticky_end = self.begin_cleanup()
+            original_cleanup_deadline = sticky_end if original_cleanup_deadline is None else min(sticky_end, original_cleanup_deadline)
         self.closed = True
         errors = []
         if self.child.returncode is None:
@@ -243,7 +269,7 @@ class OriginalIssuer:
                 except OSError as error:
                     errors.append(type(error).__name__)
             try:
-                self.child.wait(timeout=5)
+                self.child.wait(timeout=5 if original_cleanup_deadline is None else max(0, original_cleanup_deadline - time.monotonic()))
             except (OSError, subprocess.TimeoutExpired) as error:
                 errors.append(type(error).__name__)
         for stream in (self.child.stdin, self.child.stdout, self.child.stderr):
@@ -254,3 +280,10 @@ class OriginalIssuer:
                     errors.append(type(error).__name__)
         self.receipt.update(returncode=self.child.returncode, cleanup_errors=errors,
                             cleanup_complete=self.child.returncode is not None and not errors)
+        if self.shared_cleanup_budget:
+            attempts = self.receipt.setdefault("original_cleanup_attempts", [])
+            if len(attempts) < 16:
+                attempts.append({"finished_ns": str(time.monotonic_ns()), "returncode": self.child.returncode,
+                                 "cleanup_errors": list(errors), "cleanup_complete": self.receipt["cleanup_complete"]})
+            else:
+                self.receipt["original_cleanup_attempts_truncated"] = True

@@ -1,6 +1,107 @@
 # CIGAR 0.15.0 development handoff
 
-Current development checkpoint: signed native initial admission and original-child
+Current development checkpoint: ROOT-owned nested native admission relay passes
+local correctness on `release/0.15.0`. Parent commit:
+`52e9a50038b53ce7ba582e00a75a58b1139f31b5`. Exact containing commit, seven
+tested source bodies and these two records are bound in
+`E/native-relay-commit-01/plan.json` and `postcommit-audit.json` after verification.
+The active goal still requires all ten packages and final qualification; only
+the five-human usability trial is waived. No remote release action is authorized
+by this checkpoint. Public SDK integration remains next required source work.
+
+Applied guarded proposals: relay03 SHA256
+`5157e8faf4bacd30cee597dc0bad6174a88120c7214239b938080452bf405823`,
+type04 `2827bc73651fe1da790251bd85657437906dccfcf0b56fd78462b64bc27a7bc8`,
+fixture05 `58db730bfcbc3f434942abed1673e6e860eff5aa6720c4d5aa38cac26c85ee9f`.
+Seven source paths: provider_actor_gate.py, provider_issuer.py, new
+provider_native_relay.py, provider_native_delegate.py, provider_native_spawn.py,
+provider_native_spawn.mjs and native_relay_qualification.py, all under benchmarks.
+ROOT relay03 applied `8c25d4` after guards `c45daa`; type04 applied `d199ec`
+after `b0b2fe`; fixture05 applied `c3f1f2` after `0f0aba`. Each application
+namespace retains its exact source guards and application record.
+
+The relay owns the actual prepared issuer and opaque ledger token, consumes a
+native-initial ordinal-zero slot before actor release, and opens Framework and
+POSIX windows once. It joins the existing ROOT-admitted guardian/actor and
+registered native worker. Python owns the original native pipes before normal
+readers; Node owns its original native/delegate handles. Genuine signed-envelope
+verification precedes the first write; Rust independently verifies the signature
+and first typed Init. The optional shared issuer cleanup clock starts at first
+disposal, including internal failure, and is reused by explicit disposal and
+relay-thread joining. Bounded failed verifier streams, capture overflow and
+confirmed versus partial/unknown writes remain distinct. This is a diagnostic
+route; neither it nor its callbacks establishes publisher/physical authority.
+The unchanged gated Rust artifact remains the native05 worker described below.
+
+Preserved preflight01: original `172735/session91548` ended `6de768`, exit1;
+lint passed, two no-any-return errors, zero Node syntax or behavioral checks.
+Failure audit SHA256
+`2911946f52180f417fe430f4a72c6f6ba99ec10ccefcbe9be5036762b322190f`
+verifies 1,879 inputs and two terminals. Type04 changes only checked dict return
+typing and actual imported ledger annotations. Fresh preflight02 original
+`8be690/session25691` ended `2bca37`, exit0: lint, strict44/all38 runtime imports
+and seven Node syntax commands pass. ROOT audit `d16929`, SHA256
+`5e85bbd342a5061d91e856a2f951c80007ec2afef2e06ccf138f4dc13053baab`,
+verifies 1,886 inputs and nine original terminals/PIDs absent.
+
+Preserved targeted01 plan SHA256
+`cc8af151bde17df015fbb58f812a0dde0ab10930c6fa2a02749ed8fa9cac0d82`:
+original `0c5521/session94908` ended `116e39`, exit1. Eight cases ran in
+36.664 seconds: seven passed, one cleanup-fixture error, no failures/skips or
+unraisables. Original exchange preserved ValueError:InventoryDeadline, while
+the fixture incorrectly expected OwnedFailure. Its issuer receipt was not
+published before the assertion, so that case's original issuer PID closure is
+not independently provable. Failure audit04 `072943`, SHA256
+`bfc4cdebd2c96de15f9ca2190e2a210789fa495a1914fb6d398fdbfaf89b1666`,
+verifies 1,894 inputs, eight fixture pairs, six native terminals, two actual
+signed initializations and 42 retained-terminal PIDs absent. Auditors01/02/03
+remain preserved: historical unused fixture registration assertion and subsequent
+JSON decoding failures. Auditor04 explicitly pins six deliberately empty raw
+outputs and verifies final records/referenced descriptors; it does not claim
+independent archived native cryptographic reduction.
+
+Fixture05 preserves actual exception semantics and publishes both first cleanup
+and final sticky receipts even if a later assertion fails. Fresh targeted02 plan
+SHA256 `43242d442bc30d49d846e7c185f365ce154f079566abf996e445b9d0243f6216`
+binds 1,903 inputs. Original `f1420c/session36490` ended `2bb915`, exit0:
+eight cases, lint and strict44 pass with no errors/failures/skips/unraisables.
+ROOT audit `38e76b`, SHA256
+`3e96660e18ca0c3d2217065debf9d555ec3f936148ff71a7cff43a05f419c47c`,
+joins the eight fixture pairs, six native terminals, two signed initializations,
+original error/cleanup receipts and 51 recorded-terminal PIDs absent.
+
+Full `E/provider-native-relay-checks-01` plan SHA256
+`dd650eebbc0ba52a2a9a9e16cdcfe7e673e4a2d8606af795a6546881fbce339f`
+binds 1,913 inputs and eleven commands. Original `7c7fc0/session81826` ended
+`b40ba2`, exit0: all 255 cases passed in 267.505 seconds, zero errors/failures/
+skips/unraisables. Strict44 covers all38 runtime modules; seven Node syntax
+checks and discovery pass. ROOT `945da9/session9125` ended `8f8ca8`, exit0,
+audit SHA256
+`4abfe5f7fcbb72053aaaa28363c4c07e3ca899460521df67a417925a5e1d0e87`.
+It verifies all inputs, eleven original terminals, 95 fixture pairs, prior
+Python/Node archival/replay/boundary assertions, direct native tests, relay
+retained-record chronology and 579 recorded PIDs absent. The relay audit body is
+frozen in both targeted02 and full checks01. All authority/performance/release
+flags remain false. All ROOT execution and audit handles above are closed;
+do not repoll them or signal historical PIDs. Recorded absence cannot repair
+the failed predecessor's missing original issuer receipt.
+
+Next source work is assigned to the existing user-authorized GPT-6.1 Sol agent
+`/root/cigar_015_recovery`: draft actual SDK channel wiring separately, with no
+worktree edits or tests. Python must finish genuine ROOT admission before its
+receive thread starts. Node must prepend a private readiness promise to its
+request tail and remove bounded ready/ACK listeners before standard receive.
+Default APIs/behavior remain unchanged. ROOT must independently review exact
+source guards, freeze runtime/source/artifact inputs, execute meaningful actual
+SDK positives and negatives, and audit original failures before successors.
+Public packages must not silently depend on unshipped benchmark modules.
+Independent native archival signature reduction, remaining launch roles and
+actual admission prerequisites remain required. Then complete the full durable
+matrix, final artifacts/platforms, independent retrieval/durability/telemetry
+benefits and separate 72-hour/24-hour studies without pooling or relabeling.
+Current local correctness does not satisfy any final numerical or release gate.
+
+Previous native startup checkpoint: signed native initial admission and original-child
 cleanup pass local correctness checks on `release/0.15.0`. This increment's parent
 is `a55cf4ed6c3a1630633739407c599a0c546f8ca4`; the containing branch-local commit
 and exact source correspondence are recorded in

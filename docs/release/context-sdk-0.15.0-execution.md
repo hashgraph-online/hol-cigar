@@ -1,6 +1,60 @@
 # CIGAR 0.15.0 execution goal
 
-Current development: signed native initial admission and original-child cleanup
+Current development: ROOT-owned nested native admission relay passes the complete
+255-case Darwin HOST diagnostic regression. The source checkpoint's parent is
+`52e9a50038b53ce7ba582e00a75a58b1139f31b5`; its containing branch-local commit
+is recorded in `E/native-relay-commit-01/postcommit-audit.json` after verification.
+Public SDK integration and final release qualification remain incomplete.
+
+The relay prepares its RAM-only issuer key before registered native argv exists,
+reserves a once-only native slot before actor work, and joins the actual admitted
+guardian, actor and native child. Python authenticates the ROOT Unix peer;
+Node uses its registered Python delegate and retained ROOT boundary observations.
+Both adapters verify the signed envelope before the first native write. The
+existing Rust gate independently verifies the native signature and first typed
+Init under the original clocks. Confirmed writes are distinct from partial or
+unknown delivery; overflow retains bounded prefixes and observed-byte counters.
+The optional shared issuer cleanup profile starts one five-second deadline at
+the first internal or explicit disposal. Subsequent disposal and relay joining
+consume that same deadline. The default issuer profile remains unchanged.
+These are diagnostic adapters, not public SDK channel wiring or release evidence.
+
+`E/provider-native-relay-preflight-02` passes lint, strict typing of 44 sources
+covering 38 runtime modules, and seven Node syntax checks. ROOT audit SHA256
+`5e85bbd342a5061d91e856a2f951c80007ec2afef2e06ccf138f4dc13053baab`
+verifies 1,886 inputs and nine original terminals. Original preflight01's two
+return-type errors remain failed and audited. Targeted01 ran eight cases:
+seven passed and one errored because the cleanup fixture expected OwnedFailure
+instead of the issuer's preserved ValueError:InventoryDeadline. Failure audit
+SHA256 `bfc4cdebd2c96de15f9ca2190e2a210789fa495a1914fb6d398fdbfaf89b1666`
+verifies 1,894 inputs, eight fixture pairs, six native terminals and 42 recorded
+terminal PIDs absent. That failed fixture did not publish its issuer receipt;
+its original issuer PID closure remains independently unproven.
+
+Fixture-only correction05 retains the original error and cleanup receipt before
+assertions and checks sticky deadlines, original reaping and bounded history.
+Fresh targeted02 passes all eight cases plus lint and strict typing. ROOT audit
+SHA256 `3e96660e18ca0c3d2217065debf9d555ec3f936148ff71a7cff43a05f419c47c`
+verifies 1,903 inputs, three terminals, eight fixture pairs, two actual signed
+initializations and 51 recorded terminal PIDs absent. Full shared checks01 plan
+SHA256 `dd650eebbc0ba52a2a9a9e16cdcfe7e673e4a2d8606af795a6546881fbce339f`
+binds 1,913 inputs. Original `7c7fc0/session81826` ended `b40ba2`, exit0:
+all 255 passed in 267.505 seconds, with no failures/errors/skips/unraisables.
+All eleven commands pass. ROOT audit `945da9/session9125` ended `8f8ca8`, exit0,
+SHA256 `4abfe5f7fcbb72053aaaa28363c4c07e3ca899460521df67a417925a5e1d0e87`.
+It verifies the prior archive/replay assertions, 95 fixture pairs, the new retained
+relay records and 579 recorded PIDs absent. Recorded absence is not a proof for
+unrecorded processes. Earlier failed runs and auditor failures remain retained.
+
+Next: wire genuine ROOT-delivered admission into Python and Node SDK channels
+before their readers or first request, and add independent native archival
+cryptographic reduction. Then complete remaining roles, actual prerequisite
+authority, full durable studies, final artifacts and all ten release gates.
+Only the five-human usability trial is waived. Acceptance, performance and release
+flags remain false; the goal remains active. The handoff below records exact
+namespaces and continuation constraints.
+
+Previous committed checkpoint: signed native initial admission and original-child cleanup
 pass local correctness checks. This source checkpoint's parent is
 `a55cf4ed6c3a1630633739407c599a0c546f8ca4`; the containing branch-local commit
 is recorded in `E/native-startup-commit-01/postcommit-audit.json` after verification.

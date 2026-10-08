@@ -9,6 +9,7 @@ import sys
 from typing import Any
 
 import provider_inventory as inventory
+import provider_actor_replay as replay
 import provider_lineage as lineage
 import provider_process as observer
 import process_observer
@@ -56,6 +57,7 @@ class ActorGateLedger:
         self.nonces: set[str] = set()
         self.records: list[dict[str, Any]] = []
         self.record_pins: list[dict[str, Any]] = []
+        self.native_reservations: dict[tuple[str, str, int], dict[str, Any]] = {}
 
     def snapshot(self, path: Path) -> dict[str, Any]:
         return publish(path, {"schema": "cigar.controller-role-ledger.v1", "registration": self.registration,
@@ -66,38 +68,80 @@ class ActorGateLedger:
         return self.authorize_role(birth["actor_pid"], birth["supervisor_pid"], case=case,
                                    role="actor", ordinal=0, inventories=inventories, end=end)
 
+    def reserve_native(self, case: str, issuer: provider_issuer.OriginalIssuer) -> tuple[object, str]:
+        """ROOT-only opaque reservation, sticky even if no native child arrives."""
+        bridge.checksum(case)
+        bridge.require(type(issuer) is provider_issuer.OriginalIssuer and issuer.node == self.node
+                       and issuer.program == self.program and not issuer.closed and not issuer.failed
+                       and not issuer.enrolled and issuer.shared_cleanup_budget, "RootPreparedOriginalNativeIssuerRequired")
+        identity = (case, "native-initial", 0)
+        bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
+                       "AuthoritativeCrossWindowRoleReplay")
+        self.attempted.add(identity)
+        nonce = os.urandom(32).hex()
+        bridge.require(nonce not in self.nonces, "AuthoritativeCrossWindowNonceReplay")
+        self.nonces.add(nonce)
+        token = object()
+        self.native_reservations[identity] = {"token": token, "issuer": issuer, "nonce": nonce,
+                                             "ordinal": len(self.attempted), "used": False}
+        return token, nonce
+
     def authorize_role(self, child_pid: int, parent_pid: int, *, case: str, role: str,
                        ordinal: int, inventories: list[dict[str, Any]], end: float,
-                       root_nonce: str | None = None) -> dict[str, Any]:
+                       root_nonce: str | None = None,
+                       native_issuer: provider_issuer.OriginalIssuer | None = None,
+                       native_token: object | None = None) -> dict[str, Any]:
         end = bridge.caller_deadline(end)
         bridge.checksum(case)
         bridge.require(role in provider_role_admission.ROLES and type(ordinal) is int
                        and 0 <= ordinal <= 512 and (role == "protocol" or ordinal == 0), "RegisteredOriginalRoleOrdinalRequired")
+        if native_issuer is not None:
+            bridge.require(role == "native-initial" and ordinal == 0
+                           and type(native_issuer) is provider_issuer.OriginalIssuer
+                           and native_issuer.node == self.node and native_issuer.program == self.program
+                           and not native_issuer.closed and not native_issuer.failed and not native_issuer.enrolled
+                           and native_issuer.shared_cleanup_budget,
+                           "RootPreparedOriginalNativeIssuerRequired")
         identity = (case, role, ordinal)
-        bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
-                       "AuthoritativeCrossWindowRoleReplay")
-        self.attempted.add(identity)
-        nonce = os.urandom(32).hex() if root_nonce is None else root_nonce
-        bridge.checksum(nonce)
-        bridge.require(nonce not in self.nonces, "AuthoritativeCrossWindowNonceReplay")
-        self.nonces.add(nonce)
-        window = self.root / f"window-{len(self.attempted):03d}"
+        if native_issuer is not None:
+            reserved = self.native_reservations.get(identity)
+            bridge.require(reserved is not None and reserved["token"] is native_token
+                           and reserved["issuer"] is native_issuer and not reserved["used"]
+                           and reserved["nonce"] == root_nonce, "RootOriginalNativeReservationRequired")
+            assert reserved is not None
+            reserved["used"] = True
+            nonce = reserved["nonce"]
+            window_ordinal = reserved["ordinal"]
+        else:
+            bridge.require(native_token is None, "NativeReservationRoleRequired")
+            bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
+                           "AuthoritativeCrossWindowRoleReplay")
+            self.attempted.add(identity)
+            nonce = os.urandom(32).hex() if root_nonce is None else root_nonce
+            bridge.checksum(nonce)
+            bridge.require(nonce not in self.nonces, "AuthoritativeCrossWindowNonceReplay")
+            self.nonces.add(nonce)
+            window_ordinal = len(self.attempted)
+        window = self.root / f"window-{window_ordinal:03d}"
         window.mkdir(mode=0o700)
         issuer: provider_issuer.OriginalIssuer | None = None
         record_pin: dict[str, Any] | None = None
-        record: dict[str, Any] = {"schema": "cigar.controller-role-window.v2", "ordinal": len(self.attempted),
+        record: dict[str, Any] = {"schema": "cigar.controller-role-window.v2", "ordinal": window_ordinal,
             "case": case, "role": role, "role_ordinal": ordinal, "nonce": nonce, "previous_sha256": hashlib.sha256(bridge.canonical(self.records[-1])).hexdigest()
                 if self.records else "0" * 64, "released": False, "acceptance_enabled": False}
         try:
             observed = lineage.observe_lineage(child_pid, parent_pid, original_deadline=end)
             child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
             started = time.monotonic_ns()
-            expiry = started + 30000000000
+            expiry = min(started + 30000000000, int(end * 1_000_000_000)) if native_issuer is not None else started + 30000000000
             request = {"schema": "cigar.child-authentication-request.v2", "registration": self.registration,
                 "case": case, "role": role, "ordinal": ordinal, "child": child, "parent": parent,
                 "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
             bridge.request(request)
-            issuer = provider_issuer.OriginalIssuer(node=self.node, program=self.program, deadline=end)
+            issuer = native_issuer if native_issuer is not None else provider_issuer.OriginalIssuer(
+                node=self.node, program=self.program, deadline=end)
+            if native_issuer is not None:
+                issuer.revalidate_original_input(end)
             verifier_path = Path(bridge.__file__).resolve().with_name("provider_verify.mjs")
             sources: set[Path] = set()
             for module in (bridge, inventory, lineage, observer, process_observer,
@@ -107,6 +151,16 @@ class ActorGateLedger:
                     raise ValueError("OriginalModuleSourceUnavailable")
                 sources.add(Path(filename).resolve())
             sources |= {Path(self.program["path"]), verifier_path, Path(__file__).resolve()}
+            if native_issuer is not None:
+                native_registration = replay.read(self.registration, end)
+                native_sources = native_registration["payload"]["native_sources"]
+                bridge.require(type(native_sources) is list and 2 <= len(native_sources) <= 16,
+                               "RootNativeSourceClosureRequired")
+                for source_pin in native_sources:
+                    bridge.descriptor(source_pin)
+                    source_path = Path(source_pin["path"])
+                    bridge.require(bridge.binding(source_path, end) == source_pin, "RootNativeSourceDrift")
+                    sources.add(source_path)
             policy = {"schema": "cigar.root-signed-observation-policy.v1", "scope": "signed-observation-only",
                 "acceptance_enabled": False, "platform": sys.platform, "provider": self.program,
                 "provider_identity": issuer.original, "node": self.node, "verifier": bridge.binding(verifier_path, end),
@@ -127,7 +181,15 @@ class ActorGateLedger:
             record["enrollment"] = {"requests": [request], "policy_sha256": policy_pin["sha256"],
                 "expiry_ns": str(expiry), "reply": enrollment_reply,
                 "started_ns": str(enrollment_started), "finished_ns": str(enrollment_finished)}
-            envelope = issuer.issue(request, deadline=end)
+            if native_issuer is None:
+                envelope = issuer.issue(request, deadline=end)
+            else:
+                signed_native = issuer.issue_native_initial(request, deadline=end)
+                inventory.closed(signed_native, {"schema", "envelope", "native_signature", "native_message_sha256"})
+                bridge.require(signed_native["schema"] == "cigar.original-issuer-native-initial.v1",
+                               "RootNativeReleasePacketRequired")
+                envelope = signed_native["envelope"]
+                record["native_release"] = signed_native
             verifier = bridge.RootPinnedVerifier(policy_path, policy_sha256=policy_pin["sha256"],
                 key_sha256=bootstrap["key_sha256"], bootstrap=bootstrap, deadline=end)
             admission = provider_role_admission.RootRoleAdmission(verifier, registration=self.registration,
