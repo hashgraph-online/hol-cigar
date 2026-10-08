@@ -1,3 +1,4 @@
+import type {NativeAdmissionOptions} from "./native-admission.js";
 import { WorkerChannel } from "./local-worker.js";
 import { LocalContextError, LOCAL_CONTEXT_PROTOCOL, LOCAL_CONTEXT_CORE_VERSION } from "./local-runtime.js";
 export { LocalContextError, LOCAL_CONTEXT_PROTOCOL, LOCAL_CONTEXT_CORE_VERSION,
@@ -18,6 +19,8 @@ const CORE_ERRORS = new Set(["InvalidInput", "LimitExceeded", "RequiredUnavailab
   "Tokenizer", "Integrity", "BaseMismatch"]);
 
 export type LocalContextOptions = Readonly<{
+  /** POSIX development-only ROOT admission, default absent. */
+  nativeAdmission?: NativeAdmissionOptions;
   /** Explicit trusted executable; never searched in PATH or downloaded. */
   workerPath?: string;
   limits?: LocalContextLimits;

@@ -1,10 +1,10 @@
+import {admitNative, finishNativeReceipt, finishNativeInitialAttempt, nativeInitialAttempt, nativeBounded, nativeCleanupDeadline, retainNativeClose, prepareNativeAdmission} from "./native-admission.js";
+import type {NativeAdmissionOptions, NativeChild, NativePlan} from "./native-admission.js";
 import { spawn } from "node:child_process";
-import type { ChildProcessByStdio } from "node:child_process";
-import type { Readable, Writable } from "node:stream";
 import { LocalContextError, resolveLocalWorker } from "./local-runtime.js";
 
 /** Internal lifecycle shared by the local graph and private broker host. */
-export type WorkerOptions = Readonly<{workerPath?: string; timeoutMs?: number; maxPending?: number}>;
+export type WorkerOptions = Readonly<{workerPath?: string; timeoutMs?: number; maxPending?: number; nativeAdmission?: NativeAdmissionOptions}>;
 export type WorkerReply = {ok: true; result: unknown} | {ok: false; error: Error};
 const MAX_FRAME = 32 * 1024 * 1024;
 const MAX_RESPONSE = 64 * 1024 * 1024;
@@ -16,7 +16,7 @@ export class WorkerTransportError extends LocalContextError {
 }
 
 export class WorkerChannel implements AsyncDisposable {
-  private readonly child: ChildProcessByStdio<Writable, Readable, null>;
+  private readonly child: NativeChild;
   private readonly exited: Promise<{code: number | null; signal: NodeJS.Signals | null}>;
   private closing = false;
   private closeSent = false;
@@ -33,6 +33,11 @@ export class WorkerChannel implements AsyncDisposable {
   private queuedBytes = 0;
   private tail: Promise<unknown> = Promise.resolve();
   private pending: Pending | undefined;
+  private nativePlan: NativePlan | undefined;
+  private nativeInitialDeadline: bigint | undefined;
+  private admissionFailure: unknown;
+  private nativeFirstInput = true;
+  private nativeCloseRecorded = false;
   private fragments: Buffer[] = [];
   private received = 0;
 
@@ -44,7 +49,9 @@ export class WorkerChannel implements AsyncDisposable {
       throw new LocalContextError("InvalidInput");
     }
     const binary = resolveLocalWorker(options.workerPath);
-    this.child = spawn(binary, [...arguments_], {stdio: ["pipe", "pipe", "ignore"], shell: false, windowsHide: true});
+    const nativePlan = options.nativeAdmission === undefined ? undefined : prepareNativeAdmission(options.nativeAdmission, binary, arguments_);
+    this.nativePlan = nativePlan;
+    this.child = spawn(binary, nativePlan ? nativePlan.command.slice(1) : [...arguments_], {stdio: ["pipe", "pipe", nativePlan ? "pipe" : "ignore"], shell: false, windowsHide: true}) as NativeChild;
     this.exited = new Promise((resolve) => { this.child.once("close", (code, signal) => {
       if (this.closing && this.closeSent && (!this.closeAck || code !== 0 || signal !== null)) this.fail("Transport");
       resolve({code, signal});
@@ -53,11 +60,29 @@ export class WorkerChannel implements AsyncDisposable {
     this.child.on("exit", () => { if (!(this.closing && this.closeSent)) this.fail("Transport"); });
     this.child.stdin.on("error", () => this.fail("Transport"));
     this.child.stdout.on("error", () => this.fail("Transport"));
-    this.child.stdout.on("data", (data: Buffer) => this.receive(data));
+    if (nativePlan) {
+      // No ordinary receiver owns ready/ACK. Queue entries wait for the same
+      // original admission promise; construction remains synchronous.
+      const readiness = admitNative(this.child, nativePlan).then(end => {
+        if (this.closed || this.closing) throw new WorkerTransportError("Closed", false);
+        this.nativeInitialDeadline = end;
+        this.child.stdout.on("data", (data: Buffer) => this.receive(data));
+      }).catch(error => {
+        this.admissionFailure = error;
+        this.fail("WorkerUnavailable");
+        throw error;
+      });
+      this.tail = readiness;
+      // A caller may dispose without ever issuing a command.
+      void readiness.catch(() => undefined);
+    } else {
+      this.child.stdout.on("data", (data: Buffer) => this.receive(data));
+    }
   }
 
   private fail(code: string): void {
     this.closed = true;
+    if(this.nativePlan)this.nativePlan.cancelled=true;
     this.transportFailure ??= code;
     const pending = this.pending;
     this.pending = undefined;
@@ -116,6 +141,16 @@ export class WorkerChannel implements AsyncDisposable {
     this.queuedBytes += frame.length;
     const result = this.tail.then(() => {
       if (this.closed || this.closing) throw new WorkerTransportError("Closed", false);
+      if (this.nativeInitialDeadline !== undefined) {
+        // ACK grants no renewed init deadline. Native also checks typed first
+        // init against its separately declared POSIX original window.
+        const end = this.nativeInitialDeadline;
+        this.nativeInitialDeadline = undefined;
+        if (process.hrtime.bigint() >= end) {
+          this.fail("Timeout");
+          throw new WorkerTransportError("Timeout", false);
+        }
+      }
       return this.exchange(frame, id, this.timeoutMs);
     });
     this.tail = result.catch(() => undefined);
@@ -128,7 +163,14 @@ export class WorkerChannel implements AsyncDisposable {
       if (this.closed) { reject(new WorkerTransportError("Closed", false)); return; }
       const timer = setTimeout(() => this.fail("Timeout"), timeoutMs);
       this.pending = {id, resolve, reject, timer};
-      try { this.child.stdin.write(frame, error => { if (error) this.fail("Transport"); }); }
+      try {
+        const attempt=this.nativePlan&&this.nativeFirstInput?nativeInitialAttempt(this.nativePlan,frame):undefined;
+        this.nativeFirstInput=false;
+        this.child.stdin.write(frame,error=>{
+          if(attempt&&this.nativePlan){try{finishNativeInitialAttempt(this.nativePlan,attempt,error);}catch{this.fail("Transport");}}
+          if(error)this.fail("Transport");
+        });
+      }
       catch { this.fail("Transport"); }
     });
   }
@@ -167,12 +209,31 @@ export class WorkerChannel implements AsyncDisposable {
         const terminal = await wait(this.exited);
         if (!this.closeAck || terminal.code !== 0 || terminal.signal !== null || this.transportFailure)
           throw new WorkerTransportError("Transport", null);
+        if(this.nativePlan)await wait(finishNativeReceipt(this.nativePlan));
         this.closed = true;
       } catch (error) {
         this.fail(error instanceof LocalContextError ? error.code : "Transport");
         // Cleanup has a separate finite budget; it cannot convert uncertainty into success.
         let timer: NodeJS.Timeout | undefined;
-        try { await Promise.race([this.exited, new Promise<void>(resolve => { timer = setTimeout(resolve, 5000); })]); }
+        try { if(this.nativePlan)await nativeBounded(this.exited,nativeCleanupDeadline(this.nativePlan));else await Promise.race([this.exited, new Promise<void>(resolve => { timer = setTimeout(resolve, 5000); })]); }
+        catch (cleanupError) {
+          this.cleanupFailures.push("GracefulCleanupWaitError");
+          // Secondary cleanup cannot replace the original graceful failure.
+          if (error instanceof Error) {
+            try { Object.defineProperty(error, "nativeCleanupError", {value: cleanupError}); }
+            catch { this.cleanupFailures.push("GracefulCleanupAttachmentError"); }
+          }
+          if (this.nativePlan && !this.nativeCloseRecorded) {
+            try { retainNativeClose(this.nativePlan, this.child, cleanupError); this.nativeCloseRecorded = true; }
+            catch (publicationError) {
+              this.cleanupFailures.push("GracefulCleanupPublicationError");
+              if (error instanceof Error) {
+                try { Object.defineProperty(error, "nativeCleanupPublicationError", {value: publicationError}); }
+                catch { this.cleanupFailures.push("GracefulPublicationAttachmentError"); }
+              }
+            }
+          }
+        }
         finally { if (timer) clearTimeout(timer); }
         throw error;
       }
@@ -180,6 +241,17 @@ export class WorkerChannel implements AsyncDisposable {
     return this.graceful;
   }
 
-  async close(): Promise<void> { this.fail("Closed"); await this.exited; }
+  async close(): Promise<void> {
+    this.fail("Closed");
+    if(!this.nativePlan){await this.exited;return;}
+    const end=nativeCleanupDeadline(this.nativePlan);let primary: unknown;
+    try {
+      await nativeBounded(this.exited,end);
+      await nativeBounded(this.tail.catch(()=>undefined),end);
+      await nativeBounded(finishNativeReceipt(this.nativePlan),end);
+    } catch(error){primary=this.admissionFailure??error;}
+    try{if(!this.nativeCloseRecorded){retainNativeClose(this.nativePlan,this.child,primary);this.nativeCloseRecorded=true;}}catch(error){primary??=error;}
+    if(primary!==undefined)throw primary;
+  }
   async [Symbol.asyncDispose](): Promise<void> { await this.close(); }
 }

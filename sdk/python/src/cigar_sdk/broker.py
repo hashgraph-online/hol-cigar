@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import cigar_sdk.native_admission as _native_admission
+
 import copy
 import errno
 import hashlib
@@ -238,6 +240,7 @@ class LocalContextBroker(_WorkerChannel):
         *,
         worker_path: str | Path | None = None,
         timeout: float = 30.0,
+        native_admission: _native_admission.NativeAdmissionOptions | None = None,
         graph: LocalContextLimits | None = None,
         retention: LocalBrokerLimits | None = None,
         queues: LocalBrokerQueueLimits | None = None,
@@ -250,7 +253,7 @@ class LocalContextBroker(_WorkerChannel):
         ):
             raise LocalBrokerError("InvalidInput")
         try:
-            super().__init__(worker_path, timeout, ("--broker",))
+            super().__init__(worker_path, timeout, ("--broker",), native_admission)
         except LocalContextError as error:
             raise LocalBrokerError(error.code) from None
         try:

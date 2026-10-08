@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -13,6 +14,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self, cast
 
+import cigar_sdk.native_admission as _native_admission
 from cigar_sdk.broker_types import LocalBudgetPreflight, LocalModelBudget, LocalRankedExplanation
 from cigar_sdk.context_types import (
     LocalAnswerAssessment,
@@ -85,6 +87,7 @@ class _WorkerChannel:
         worker_path: str | Path | None,
         timeout: float,
         arguments: tuple[str, ...],
+        native_admission: _native_admission.NativeAdmissionOptions | None = None,
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0 or timeout > threading.TIMEOUT_MAX:
             raise LocalContextError("InvalidInput")
@@ -114,21 +117,39 @@ class _WorkerChannel:
             maxsize=1
         )
         self._thread = threading.Thread(target=self._exchange_loop, name="cigar-context-stdio", daemon=True)
+        self._native_attempt: _native_admission.Attempt | None = None
+        self._native_initial_deadline: float | None = None
+        native_window = None
+        spawn_arguments = [str(binary), *arguments]
+        if native_admission is not None:
+            native_window, spawn_arguments, self._native_initial_deadline = _native_admission.prepare(native_admission, Path(binary), arguments)
         try:
             self._process = subprocess.Popen(
-                [str(binary), *arguments],
+                spawn_arguments,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL if native_admission is None else subprocess.PIPE,
                 shell=False,
                 close_fds=True,
             )
         except OSError:
             raise LocalContextError("WorkerUnavailable") from None
         try:
+            if native_admission is not None and native_window is not None:
+                self._native_initial_deadline, self._native_attempt = _native_admission.admit(self._process, native_admission, native_window, self._native_initial_deadline or 0)
             self._thread.start()
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            try:
+                if native_admission is None:
+                    self.close()
+                else:
+                    deadline = getattr(primary, "native_admission_cleanup_deadline", None)
+                    if deadline is None:
+                        deadline = time.monotonic() + 5.0
+                    self._abort_cleanup(deadline)
+                    _native_admission.finish_failure(self._process, primary)
+            except BaseException as secondary:
+                setattr(primary, "native_admission_cleanup_error", type(secondary).__name__)
             raise
 
     def _exchange_loop(self) -> None:
@@ -146,6 +167,9 @@ class _WorkerChannel:
                 with self._state_lock:
                     if self._closed:
                         break
+                    if self._native_initial_deadline is not None:
+                        self._response_deadline = min(self._response_deadline, self._native_initial_deadline)
+                        self._native_initial_deadline = None
                     if time.monotonic() >= self._response_deadline:
                         response.put_nowait(_WorkerTransportError("Timeout", False))
                         continue
@@ -154,16 +178,37 @@ class _WorkerChannel:
                     # Synchronize permission to attempt a write with close. Once
                     # granted, delivery is uncertain even if the write fails.
                     self._transfer_started = True
+                first_native_input = self._native_attempt is not None and not self._native_attempt.writes[-1].get("sdk_init", False)
+                attempt: dict[str, Any] | None = None
+                if first_native_input and self._native_attempt is not None:
+                    attempt = {"sdk_init": True, "bytes": len(frame), "sha256": hashlib.sha256(frame).hexdigest(),
+                               "started_ns": str(time.monotonic_ns()), "accepted_bytes": None, "flushed": False}
+                    self._native_attempt.writes.append(attempt)
                 try:
-                    stdin.write(frame)
+                    accepted = stdin.write(frame)
+                    if attempt is not None:
+                        attempt["accepted_bytes"] = accepted
                     stdin.flush()
+                    if attempt is not None and self._native_attempt is not None:
+                        attempt["flushed"] = True
+                        attempt["finished_ns"] = str(time.monotonic_ns())
+                        self._native_attempt.publish("first-init-attempt.json", _native_admission.canonical(attempt))
+                        self._native_attempt.init_recorded = True
                     value = stdout.readline(_MAX_RESPONSE + 1)
                     if frame == self._grace_frame and stdout.read(1):
                         value = b""  # Close must end the original stream, without an extra frame.
                     with self._state_lock:
                         if response.empty():
                             response.put_nowait(value)
-                except (OSError, ValueError):  # fmt: skip
+                except (OSError, ValueError) as primary:  # fmt: skip
+                    if attempt is not None and self._native_attempt is not None and not self._native_attempt.init_recorded:
+                        attempt["finished_ns"] = str(time.monotonic_ns())
+                        attempt["error_class"] = type(primary).__name__
+                        try:
+                            self._native_attempt.publish("first-init-attempt.json", _native_admission.canonical(attempt))
+                            self._native_attempt.init_recorded = True
+                        except BaseException as secondary:
+                            self._native_attempt.publication_errors.append(type(secondary).__name__)
                     with self._state_lock:
                         if response.empty():
                             response.put_nowait(None)
@@ -299,8 +344,12 @@ class _WorkerChannel:
             self._jobs.put_nowait(None)
             self._process.wait(timeout=max(0.0, deadline - time.monotonic()))
             self._thread.join(timeout=max(0.0, deadline - time.monotonic()))
+            native_streams_closed = True
+            if self._native_attempt is not None:
+                native_streams_closed = _native_admission.finish_channel(self._process, self._native_attempt, deadline)
+                self._native_attempt = None
             self._cleanup_complete = (
-                self._process.returncode == 0 and not self._thread.is_alive() and self._io_streams_closed
+                native_streams_closed and self._process.returncode == 0 and not self._thread.is_alive() and self._io_streams_closed
             )
             if not self._cleanup_complete or self._io_cleanup_errors or not self._io_streams_closed:
                 raise _WorkerTransportError("Transport", None)
@@ -358,6 +407,8 @@ class _WorkerChannel:
 
     def _abort_cleanup(self, deadline: float | None = None) -> None:
         self._ensure_process_owner()
+        if deadline is None and self._native_attempt is not None:
+            deadline = self._native_attempt.cleanup_deadline()
         if deadline is None:
             self._close_lock.acquire()
         elif not self._close_lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
@@ -410,7 +461,12 @@ class _WorkerChannel:
                 pipe is None or getattr(pipe, "closed", False) is True
                 for pipe in (self._process.stdin, self._process.stdout)
             )
-            self._cleanup_complete = reaped and not self._thread.is_alive() and self._io_streams_closed
+            native_streams_closed = True
+            if self._native_attempt is not None and reaped and not self._thread.is_alive():
+                native_streams_closed = _native_admission.finish_channel(self._process, self._native_attempt, deadline)
+                if native_streams_closed:
+                    self._native_attempt = None
+            self._cleanup_complete = reaped and not self._thread.is_alive() and self._io_streams_closed and native_streams_closed
         finally:
             self._close_lock.release()
 
@@ -450,8 +506,9 @@ class LocalContextGraph(_WorkerChannel):
         limits: LocalContextLimits | None = None,
         worker_path: str | Path | None = None,
         timeout: float = 30.0,
+        native_admission: _native_admission.NativeAdmissionOptions | None = None,
     ) -> None:
-        super().__init__(worker_path, timeout, ())
+        super().__init__(worker_path, timeout, (), native_admission)
         try:
             hello = self._call({"op": "init", "domain": domain, "limits": limits or {}})
             if (

@@ -1,5 +1,100 @@
 # CIGAR 0.15.0 execution goal
 
+Current checkpoint: optional ROOT native admission is wired into the actual
+Python and Node graph/broker SDKs on `release/0.15.0`. Source checkpoint parent:
+`b92d68709bfb735e7a66efe22f3e6f4e6eaf7d5c`. The containing commit will be bound in
+`E/sdk-native-commit-01/postcommit-audit.json`. All ten mandatory packages and
+final release gates remain active; only the five-human usability trial is waived.
+
+Python authenticates READY/ACK before its ordinary I/O thread starts. Node queues
+ordinary requests behind admission; pending close cancels release and leaves
+queued Init undelivered. Both consume genuine ROOT-delivered, registered delegate
+proofs and retain bounded streams, original terminals and first-Init acceptance.
+The Framework/Node deadline and native POSIX deadline remain separate original
+windows, without clock conversion or renewal. Python buffer acceptance is recorded
+separately from flush completion. Failed admission shares one five-second cleanup
+budget and preserves the primary error. The default route remains available when
+the optional setting is omitted. Windows refuses this diagnostic opt-in before
+spawn. See [the diagnostic guide](../../sdk/NATIVE_ADMISSION_DIAGNOSTIC.md).
+
+Guarded proposals01–05 live under `E/sdk-native-channel-proposal-*`; ROOT receipts
+are in `E/sdk-native-application-01`. The latest correction05 manifest SHA256 is
+`c7b7356d094431b1dc6e1c9f52eb9a3527de76ef62b220042c009b236166e4bc`.
+It repairs the retained original Node close callback so handshake listener removal
+cannot erase the final cleanup evidence. Fixture assertions and deadlines remain
+strict. Application receipt SHA256:
+`f1adf78918b2fa001f2f7d5a084d549d6b0893de6c623132388fb9779e96c4c3`.
+
+Fresh `E/sdk-native-source-checks-05` passes lint, strict typing of eight Python
+sources (including actual error-class/platform imports), and full TypeScript
+compilation. Plan SHA256:
+`bb4ee679e9e533ae62250534847a172f8b7e93442ef9f82b3ffc9fcc763da7d2`;
+result `d05bd11e3552bc4b0d07ec1176bfa58ced689d096416dafa50577c80e0a76011`;
+ROOT audit `729e49e94abb36bc3a4667bb2241fce9b4b947d0ff2cc981525c8cd695b8304e`
+verifies 4,548 inputs, three original terminals/PIDs absent and 380 outputs.
+Source windows01–03 retain their lint/typing failures;04 passed before correction05.
+A missing proposal argument in the first05 preparation is retained separately;
+it executed zero checks.
+
+Fresh `E/sdk-native-targeted-03` passes all seven actual SDK cases: Python/Node
+graph and broker, both bad-native-signature denials, and Node pending close.
+Plan SHA256 `c38df03053e3bd856ff2f128d165bee466006f1615cdc7943912077868b6f801`;
+result `a89baa422982d693f340846418602f2356f6bc9a86699ebe6e3e2fbf138acc4f`;
+ROOT audit `cceddf63a2ce86b9deb16042025d9b0b3f114e3ccbf50c579e08c610ec22a744`
+verifies 4,940 inputs, two original commands, seven fixture pairs, raw-descriptor
+and chronology joins, and 73 recorded PIDs absent. Zero failures/errors/skips/
+unraisables. The seven unused initial root-policy registration descriptors remain
+explicitly unqualified; actual controller role policies are checked normally.
+This audit does not independently replay native cryptographic authority.
+
+Targeted01 retains seven setup errors caused by ROOT's noncanonical, mode0644
+fixture config; no SDK handshake ran. Its audit SHA256 is
+`2b52342074fa5ff937350e3d3537ab83f4e08b0a07ca953db89559739b831583`.
+Targeted02 retains five passes and two genuine Node final-record failures; its
+corrected failure audit SHA256 is
+`c5e3b5dcff29d5c938356196b42a99f9c87475dab637eb9c022416f22da06577`.
+The first auditor's unused historical policy assertion failure remains preserved.
+Neither predecessor is relabeled as passing.
+
+`E/sdk-native-default-checks-02` passes 98 Python cases plus two subtests and
+46 Node cases, including four metadata tests and existing graph/broker/lifecycle,
+blocked-write, refusal and dispatch semantics. It builds the stalled-worker
+fixture with the corrected0.15 hello and uses the previously audited matching0.15
+native-default worker SHA256
+`cb9720f856716e6667ee4ad110bc8a54f14584f742cce0c9c45e71ec0a38b775`.
+Plan SHA256 `ac6e47fcfeb753705c655ff8e03f80ee49fd8796c376c476f56d01847adb1bbb`;
+result `7f7effeb68b1e8d869247019a60705fcc318c7ad338225753e3ea10b50c27a49`;
+ROOT audit `23a60309fe79ed338e48bae820f60ed74fe0acd692a0903cbfff2bdb475004ad`
+verifies 19,724 inputs, three original commands, produced fixture, exact counts
+and three original driver PIDs absent. Individual pytest worker cleanup is asserted
+by tests; all child PIDs are not independently archived by this driver.
+Default01 preserves ROOT's incorrect selection of historical0.14 worker/staller:
+35 passed,11 failed,52 setup errors, Node unexecuted. Failure audit SHA256
+`c37272bea5498a7110da184e273f89d6c7364e147159f4ea91a54209dbf772be`.
+Default02's first preparation refused the intentionally changed fixture in the
+old native build closure; the fresh plan explicitly records its before/after pin.
+
+All checks here are Darwin HOST source/development correctness. No final installed
+archives, physical prerequisites, platform, numerical or endurance qualification
+is claimed. The preceding255-case shared relay regression remains historical;
+it was not rerun or renamed262. All ROOT execution handles for these windows are
+closed. Preserve failures and raw evidence; never signal historical PIDs.
+
+Next: independently reduce archived native signatures and original ROOT/actor/
+delegate/window/enrollment evidence, then complete remaining study roles and real
+host/volume/isolation/publisher prerequisites. Existing authorized agent
+`/root/cigar_015_recovery` is preparing an archive proposal outside the worktree;
+proposal01 is REVIEW_DRAFT, unexecuted, with explicit schema/control/issuer gaps.
+Do not apply or qualify it without ROOT review and meaningful tamper checks.
+First-Init archives currently retain hashes/counts/acceptance/times, not complete
+frame bytes or independent physical-delivery transcripts. Final freeze, seven
+platform targets, matched benefit evaluations,72h uninterrupted and separate24h
+recovery studies, Windows fault run, Apache/SBOM/signing and all other ten-package
+gates remain required. No push, tag, merge, registry publication, live model,
+company-data or billable cloud action occurred.
+
+Previous checkpoint follows (historical relay-only state):
+
 Current development: ROOT-owned nested native admission relay passes the complete
 255-case Darwin HOST diagnostic regression. The source checkpoint's parent is
 `52e9a50038b53ce7ba582e00a75a58b1139f31b5`; its containing branch-local commit

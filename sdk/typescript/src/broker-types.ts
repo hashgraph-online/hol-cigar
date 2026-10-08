@@ -1,3 +1,4 @@
+import type {NativeAdmissionOptions} from "./native-admission.js";
 import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContextLimits, LocalDocument, LocalSelectionExplanation, LocalViewAssessment, LocalViewContext } from "./context-types.js";
 
 export interface LocalRankedCandidateDisposition {
@@ -64,6 +65,8 @@ export type LocalBrokerStorageDiagnostics = Readonly<{
       application_bytes: number; source_rows_updated: number; document_rows_updated: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us?: number}> | null;
 }>;
 export type LocalBrokerOptions = Readonly<{
+  /** POSIX development-only ROOT admission, default absent. */
+  nativeAdmission?: NativeAdmissionOptions;
   workerPath?: string; timeoutMs?: number; maxPending?: number;
   graph?: LocalContextLimits; retention?: LocalBrokerLimits; queues?: LocalBrokerQueueLimits;
   transport?: LocalBrokerTransportLimits;
