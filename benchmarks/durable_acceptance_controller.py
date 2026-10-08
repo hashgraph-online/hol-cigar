@@ -316,7 +316,11 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None,
-                  actor_gate: Any = None) -> dict[str, Any]:
+                  actor_gate: Any = None, resource_gate: Any = None) -> dict[str, Any]:
+    if resource_gate is not None:
+        if actor_gate is not None:
+            raise ValueError("OneDiagnosticRoleRouteRequired")
+        return run_resource_diagnostic(path, output, resource_gate=resource_gate)
     if actor_gate is not None:
         from provider_actor_gate import ActorGateLedger
         if type(actor_gate) is not ActorGateLedger:
@@ -668,6 +672,138 @@ def stop_original_child(handle: Any) -> None:
         elif state.si_pid != handle.pid:
             raise ValueError("OriginalChildReservationMismatch")
         handle.wait(timeout=5)
+
+
+
+def run_resource_diagnostic(path: Path, output: Path, *, resource_gate: Any) -> dict[str, Any]:
+    """ROOT directly owns the original monitor; no actor callback grants authority."""
+    from provider_actor_gate import ActorGateLedger
+    from durable_acceptance_resources import ResourceClient, ResourceStartFailure
+    import provider_process
+    if type(resource_gate) is not ActorGateLedger:
+        raise ValueError("RootOwnedResourceGateLedgerRequired")
+    gate: ActorGateLedger = resource_gate
+    registered = bound_json(gate.registration, 64 * 1024)
+    strict_record(registered, {"schema", "python", "case", "inventories", "monitor_specification"},
+                  "ClosedResourceDiagnosticRequired")
+    if registered["schema"] != "cigar.signed-resource-diagnostic.v1" or canonical(path) != Path(gate.registration["path"]):
+        raise ValueError("ResourceOnlyDiagnosticProfileRequired")
+    if output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
+        raise ValueError("FreshResourceDiagnosticOutputRequired")
+    python = registered["python"]
+    actual = provider_process.observe(os.getpid())
+    if actual["executable"] != python:
+        raise ValueError("RootActualMonitorInterpreterRequired")
+    specification = registered["monitor_specification"]
+    strict_record(specification, {"interval_ns", "max_gap_ns", "max_records", "max_bytes", "deadline_ns", "pressure"},
+                  "ClosedResourceDiagnosticSpecificationRequired")
+    output.mkdir(mode=0o700)
+    resources: ResourceClient | None = None
+    owned: dict[str, Any] = {"complete": False, "cleanup_complete": False}
+    def before_work(child_pid: int, parent_pid: int, end: float) -> dict[str, Any]:
+        return gate.authorize_role(child_pid, parent_pid, case=registered["case"], role="resource-monitor",
+                                   ordinal=0, inventories=registered["inventories"], end=end)
+    final: dict[str, Any] = {}
+    diagnostic_started_ns = str(time.monotonic_ns())
+    failed_cause: BaseException | None = None
+    try:
+        records_before = len(gate.records)
+        resources = ResourceClient(output / "resources", {**specification, "actor_pid": os.getpid(),
+            "actor_executable": python}, python=python["path"], private_controls=True, before_work=before_work)
+        final = resources.close()
+    except ResourceStartFailure as error:
+        failed_cause = error.__cause__ if error.__cause__ is not None else error
+        owned.update(primary_error=type(failed_cause).__name__, startup_failure=error.witness,
+                     cleanup_complete=error.witness["cleanup_complete"])
+    except BaseException as error:
+        failed_cause = error
+        owned["primary_error"] = type(error).__name__
+    finally:
+        if resources is not None:
+            cleanup: dict[str, Any] = {"pid": resources.process.pid, "cleanup_complete": False}
+            try:
+                if resources.process.returncode is None:
+                    state = os.waitid(os.P_PID, resources.process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                    if state is not None and state.si_pid != resources.process.pid:
+                        raise ValueError("OriginalMonitorReservationLost")
+                    if state is None or state.si_code not in (os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED):
+                        resources.process.kill()
+                    resources.process.wait(timeout=5)
+                cleanup.update(returncode=resources.process.returncode, cleanup_complete=True)
+            except BaseException as cleanup_error:
+                cleanup["error_class"] = type(cleanup_error).__name__
+            stream_errors = []
+            for name, stream in (("stdin", resources.process.stdin), ("stdout", resources.stdout),
+                                 ("stderr", resources.stderr)):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except BaseException as stream_error:
+                        stream_errors.append({"stream": name, "error_class": type(stream_error).__name__})
+            cleanup["stream_errors"] = stream_errors
+            cleanup["cleanup_complete"] = cleanup["cleanup_complete"] is True and not stream_errors
+            owned.update(original_monitor_cleanup=cleanup, command=resources.command,
+                actor_pid=resources.process.pid, supervisor_pid=os.getpid(),
+                actor_returncode=resources.process.returncode, work_admission=resources.work_admission,
+                work_released_ns=resources.work_released_ns, ready=resources.ready,
+                cleanup_complete=cleanup["cleanup_complete"], complete=False)
+            try:
+                owned.update(monitor_result=binding(output / "resources/monitor-result.json"),
+                             monitor_config=binding(output / "resources/monitor-config.json"))
+            except BaseException as receipt_error:
+                owned["evidence_error_class"] = type(receipt_error).__name__
+            owned["complete"] = ("primary_error" not in owned and "evidence_error_class" not in owned
+                and final.get("observations_complete") is True and final.get("error_class") is None
+                and resources.process.returncode == 0 and cleanup["cleanup_complete"] is True)
+    if failed_cause is not None:
+        # Postmortem scope only: never a role proof, gate renewal or input release.
+        import provider_signed_bridge as signed_bridge
+        import provider_inventory
+        from durable_acceptance_compaction import private_bytes
+        diagnostic_end = time.monotonic() + 5
+        owned["primary_error_detail"] = str(failed_cause)[:256]
+        try:
+            diagnostic_finished_ns = time.monotonic_ns()
+            summary: dict[str, Any] = {"schema": "cigar.resource-failed-window-diagnostic.v1",
+                "acceptance_enabled": False, "work_admission_renewed": False,
+                "started_ns": diagnostic_started_ns, "finished_ns": str(diagnostic_finished_ns),
+                "elapsed_ns": str(diagnostic_finished_ns - int(diagnostic_started_ns)),
+                "cause_class": type(failed_cause).__name__, "cause": str(failed_cause)[:256],
+                "attempted_count": len(gate.attempted),
+                "attempted_roles": [list(item) for item in sorted(gate.attempted)
+                    if item[0] == registered["case"] and item[1] == "resource-monitor"], "failed_window": None}
+            if len(gate.records) > records_before:
+                record = gate.records[-1]
+                summary["failed_window"] = {key: record[key] for key in
+                    ("case", "role", "role_ordinal", "ordinal", "nonce", "released", "primary", "publication_failure",
+                     "final_issuer_receipt") if key in record}
+            cause: BaseException | None = failed_cause
+            for _ in range(4):
+                if isinstance(cause, signed_bridge.OwnedFailure):
+                    streams = {}
+                    for name, body in (("stdout", cause.stdout), ("stderr", cause.stderr)):
+                        provider_inventory.deadline(diagnostic_end)
+                        destination = output / ("failed-original-verifier." + name)
+                        private_bytes(destination, body, signed_bridge.LIMIT)
+                        streams[name] = binding(destination)
+                    summary["owned_failure"] = {"receipt": cause.receipt, "streams": streams}
+                    break
+                if cause is None:
+                    break
+                cause = cause.__cause__
+            provider_inventory.deadline(diagnostic_end)
+            destination = output / "failed-window-diagnostic.json"
+            private_bytes(destination, encoded(summary), signed_bridge.LIMIT)
+            provider_inventory.deadline(diagnostic_end)
+            owned["failed_window_diagnostic"] = binding(destination)
+        except BaseException as diagnostic_error:
+            owned["diagnostic_write_error_class"] = type(diagnostic_error).__name__
+    write(output / "resource-ownership.json", owned)
+    result = {"schema": "cigar.signed-resource-diagnostic-result.v1", "registration": gate.registration,
+        "ownership": binding(output / "resource-ownership.json"), "completed": owned["complete"],
+        "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False}
+    write(output / "diagnostic-result.json", result)
+    return result
 
 
 def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:

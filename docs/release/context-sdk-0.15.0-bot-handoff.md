@@ -1,5 +1,58 @@
 # CIGAR 0.15.0 development handoff
 
+Current monitor checkpoint: applied proposal01 (`b7238e`), correction04 (`b94cb8`)
+and postmortem08 (`722099`), six runtime/test paths. Eight actual monitor cases
+pass: admitted work/independent crypto replay, actual bad signature, cross-window
+replay, post-admission exit 1, expired input withheld, malformed release,
+unexpected-close original reaping and ordinary/signed parser boundary with pin
+tamper. All original five-second admission/readiness/cleanup limits remain.
+
+Full checks04 remains FAILED. Original `938655/session13886` ended `2aaca7`, exit 1:
+183 ran, 180 pass, one failure/two errors, zero skips/unraisables. Actor positive,
+archived-tamper setup and cross-window setup hit `OwnedFailure:ValueError:OwnedDeadline`
+before input at about 5.013s. Their original ownership reports cleanup_complete
+false and guardian -9. Preserve that verdict; later PID absence is separate
+evidence. All eight monitor cases and 37 old resource/startup/witness cases pass.
+Strict32 includes all28 actual runtime imports; seven legacy test-only utilities
+are separately bound/exercised, without a strict typing claim.
+
+ROOT partial audit `846237` verifies 1,665 input pins, eight original command
+terminals/logs,43 fixture cases,16 raw verifier streams, five bounded postmortems
+and150 witnessed PIDs absent. Audit SHA256
+`b097b55b50c1b643524a03283ff2375bde6b60b53766f6f9573a79881a9366ec` records
+workflow FAILED and monitor cases PASS. Exact checks04 plan SHA256
+`3fed187eed07754c59ccc14747c8d033820facd5e9fa529b421827fad3094d50`.
+First partial auditor `245b6c` failed on a success-only result-field assumption;
+corrected reader uses retained records/unittest-result.json, unchanged source/logs.
+No ROOT execution handles remain; never repoll 13886/17991/71308/68519/16282.
+
+Preserve failed monitor checks01 (739 errors in seven old test-only utilities;
+no runtime execution), checks02 (180/181 passed, CanonicalKey ordinary JSON;
+failure audit SHA256138ee3dfe00a37c7913e78188136db11200247bfc2bb609cf0f0009375428d32)
+and checks03 (181/183 passed, two monitor admission refusals with insufficient
+original cause detail; failure audit SHA256
+1d0e5553f46ce3af6ea67a671ce66bdca4923ec2c996c43bb5cc92ef2bd8b822).
+Unexecuted correction proposals02/03/05/06/07 remain immutable. The new postmortem
+retains original cause, elapsed ns, newly created window and actual verifier
+streams after cleanup, under a separate diagnostic bound; it never renews work.
+See [monitor guide](context-sdk-0.15.0-monitor-role-diagnostic.md).
+
+Next action: investigate actual actor admission latency and pre-input disposal
+evidence on the exact current source. Do not rerun a failed window or extend its
+deadline. The generic ownership cleanup flag currently requires all IO threads
+to have started/completed, so the false pre-input result must be understood and
+retained rather than relabelled. Any new disposal profile needs meaningful tests
+and must preserve existing partial-thread/refused-cleanup behavior. Then rerun a
+fresh full regression only when new diagnostics or a change justify it.
+
+Next integration dependency: full-case launchers run inside actors. Native broker
+initialization waits for its first host frame; Python/Node protocol and compactor
+routes also have useful input gates. A ROOT-owned transport must independently
+validate candidate child and registered actor parent, role/ordinal/argv/runtime;
+actors must not receive signing keys, enrollment ledger or prerequisite authority.
+The full eight-role/256-case and actual admission, numerical/platform/endurance/
+final artifact gates remain open. Goal active; no VM or remote actions this turn.
+
 Current actor integration: source-only actor gate/controller/reducer wiring is
 locally verified. Fresh checks05 original `c62e56/session16282` ended `26efe1`,
 exit0: all138 ordinary cases, strict32-source typing, lint and four Node syntax

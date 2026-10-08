@@ -12,6 +12,14 @@ absent. Audit SHA256 is
 `33b7ce523254272bb5599e0fbdf4f02a6ffc5a5418c4a54ac861aaa6e5bbe858`.
 This qualifies local diagnostic correctness, not full-study or release acceptance.
 
+The later shared monitor integration checks04 ran 183 cases and remains FAILED
+because three actor admission cases reached their original five-second bound
+before intended work. Its original cleanup verdicts remain false. See the current
+[handoff](context-sdk-0.15.0-bot-handoff.md) and
+[monitor guide](context-sdk-0.15.0-monitor-role-diagnostic.md) for exact source scope
+and retained evidence. The earlier 138-case pass is a historical source checkpoint;
+it does not supersede this newer failed full regression.
+
 Checks01–04 remain failed and retained: typing errors, fixture serialization
 errors and admission deadlines were separately observed. The unchanged runtime
 passed an isolated timing diagnostic with a 3.684-second admission before checks05.

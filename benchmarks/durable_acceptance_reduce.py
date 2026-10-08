@@ -698,6 +698,16 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
     """Reload and independently reduce primary matrix or explicit actor diagnostic."""
     execution = bound_record(execution_binding, 4 * 1024 * 1024)
     result = bound_record(result_binding, 4 * 1024 * 1024)
+    if execution.get("schema") == "cigar.signed-resource-diagnostic.v1":
+        from provider_actor_replay import replay_resource
+        if actor_ledger_pin is None or actor_node_pin is None or actor_replay_program is None:
+            raise ValueError("IndependentRootResourceReplayPinsRequired")
+        require(result.get("schema") == "cigar.signed-resource-diagnostic-result.v1"
+            and result.get("registration") == execution_binding and result.get("completed") is True,
+            "CompletedOriginalResourceDiagnosticRequired")
+        ownership = bound_record(result["ownership"], 4 * 1024 * 1024)
+        return replay_resource(ledger_pin=actor_ledger_pin, ownership=ownership,
+            node=actor_node_pin, program=actor_replay_program)
     if execution.get("schema") == "cigar.signed-actor-diagnostic.v1":
         from provider_actor_replay import replay_actor
         if actor_ledger_pin is None or actor_node_pin is None or actor_replay_program is None:

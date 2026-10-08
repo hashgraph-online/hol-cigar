@@ -13,7 +13,8 @@ import provider_role_admission
 import provider_signed_bridge as bridge
 
 
-def read(pin: dict[str, Any], end: float) -> dict[str, Any]:
+def read_bytes(pin: dict[str, Any], end: float) -> bytes:
+    inventory.deadline(end)
     bridge.descriptor(pin)
     path = Path(pin["path"])
     bridge.require(pin["bytes"] <= bridge.LIMIT and bridge.binding(path, end) == pin, "RecordedProofPinDrift")
@@ -30,22 +31,47 @@ def read(pin: dict[str, Any], end: float) -> dict[str, Any]:
         os.close(fd)
     bridge.require(len(raw) == pin["bytes"] and hashlib.sha256(raw).hexdigest() == pin["sha256"]
         and bridge.binding(path, end) == pin, "RecordedProofReadDrift")
-    value = bridge.decode(raw)
+    inventory.deadline(end)
+    return raw
+
+
+def read(pin: dict[str, Any], end: float) -> dict[str, Any]:
+    value = bridge.decode(read_bytes(pin, end))
     bridge.require(type(value) is dict, "RecordedProofObject")
+    inventory.deadline(end)
     return cast(dict[str, Any], value)
+
+
+def read_resource_record(pin: dict[str, Any], end: float) -> dict[str, Any]:
+    # Ordinary monitor records contain native role labels; signed profiles stay closed.
+    import durable_acceptance
+    value = durable_acceptance.decode(read_bytes(pin, end), maximum=bridge.LIMIT)
+    inventory.deadline(end)
+    return value
 
 
 def replay_actor(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
                  node: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]:
+    return replay_role(ledger_pin=ledger_pin, ownership=ownership, node=node, program=program, role="actor")
+
+
+def replay_resource(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
+                    node: dict[str, Any], program: dict[str, Any]) -> dict[str, Any]:
+    return replay_role(ledger_pin=ledger_pin, ownership=ownership, node=node, program=program, role="resource-monitor")
+
+
+def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: dict[str, Any],
+                program: dict[str, Any], role: str) -> dict[str, Any]:
+    bridge.require(role in ("actor", "resource-monitor"), "ConnectedOriginalRoleRequired")
     end = bridge.caller_deadline(None)
     ledger = read(ledger_pin, end)
     inventory.closed(ledger, {"schema", "registration", "windows"})
     bridge.require(ledger["schema"] == "cigar.controller-role-ledger.v1" and type(ledger["windows"]) is list
-        and 0 < len(ledger["windows"]) <= 256, "RootRecordedLedgerRequired")
+        and 0 < len(ledger["windows"]) <= 2048, "RootRecordedLedgerRequired")
     bridge.require(bridge.binding(Path(ledger["registration"]["path"]), end) == ledger["registration"],
                    "RecordedRegistrationDrift")
     registration = read(ledger["registration"], end)
-    bridge.require(registration["schema"] == "cigar.signed-actor-diagnostic.v1", "RecordedDiagnosticProfile")
+    bridge.require(registration["schema"] == ("cigar.signed-actor-diagnostic.v1" if role == "actor" else "cigar.signed-resource-diagnostic.v1"), "RecordedDiagnosticProfile")
     bridge.require(program["path"] == str(Path(__file__).resolve().with_name("provider_recorded_verify.mjs")),
                    "RootActualRecordedVerifierRequired")
     previous = "0" * 64
@@ -54,13 +80,20 @@ def replay_actor(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
     matched: dict[str, Any] | None = None
     for ordinal, pin in enumerate(ledger["windows"], 1):
         record = read(pin, end)
-        bridge.require(record["schema"] == "cigar.controller-actor-window.v1" and record["ordinal"] == ordinal
+        bridge.require(record["schema"] in ("cigar.controller-actor-window.v1", "cigar.controller-role-window.v2") and record["ordinal"] == ordinal
             and record["previous_sha256"] == previous and record["released"] is True
             and record["acceptance_enabled"] is False, "RecordedLedgerChainOrFailedWindow")
         request = bridge.request(record["request"])
+        legacy = record["schema"] == "cigar.controller-actor-window.v1"
+        bridge.require(not legacy or request["role"] == "actor" and request["ordinal"] == 0,
+                       "LegacyActorWindowRoleRequired")
+        recorded_role = "actor" if legacy else record["role"]
+        recorded_ordinal = 0 if legacy else record["role_ordinal"]
         identity = (request["case"], request["role"], request["ordinal"])
         bridge.require(identity not in identities and request["nonce"] not in nonces
-            and request["registration"] == ledger["registration"] and request["role"] == "actor",
+            and request["registration"] == ledger["registration"] and request["role"] in provider_role_admission.ROLES
+            and recorded_role == request["role"] and type(recorded_ordinal) is int
+            and recorded_ordinal == request["ordinal"],
             "RecordedAuthoritativeLedgerReplay")
         identities.add(identity)
         nonces.add(request["nonce"])
@@ -73,8 +106,32 @@ def replay_actor(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
     record = matched
     request = record["request"]
     bridge.require(request["case"] == registration["case"] and record["case"] == request["case"]
-        and record["nonce"] == request["nonce"] and request["child"]["argv"] == ownership["command"]
-        == registration["command"], "RecordedCaseCommandOrNonceJoin")
+        and record["nonce"] == request["nonce"] and request["role"] == role
+        and request["child"]["argv"] == ownership["command"], "RecordedCaseCommandOrNonceJoin")
+    if role == "actor":
+        bridge.require(ownership["command"] == registration["command"], "RecordedActorCommandJoin")
+    else:
+        from durable_acceptance_resources import __file__ as monitor_source
+        if monitor_source is None:
+            raise ValueError("ActualMonitorSourceUnavailable")
+        config = read_resource_record(ownership["monitor_config"], end)
+        monitor_result = read_resource_record(ownership["monitor_result"], end)
+        bridge.require(ownership["command"] == [registration["python"]["path"], "-I", "-B",
+            str(Path(monitor_source).resolve()), "--signed-monitor", str(Path(ownership["monitor_config"]["path"]).parent)]
+            and request["child"]["executable"] == registration["python"]
+            and ownership["ready"]["monitor"]["pid"] == request["child"]["pid"]
+            and ownership["ready"]["monitor"]["birth_id"] == request["child"]["birth"]
+            and ownership["ready"]["monitor"]["executable"] == request["child"]["executable"]
+            and ownership["ready"]["actor"]["pid"] == request["parent"]["pid"]
+            and ownership["ready"]["actor"]["birth_id"] == request["parent"]["birth"]
+            and ownership["ready"]["actor"]["executable"] == request["parent"]["executable"]
+            and ownership["original_monitor_cleanup"]["pid"] == request["child"]["pid"]
+            and ownership["original_monitor_cleanup"]["returncode"] == 0
+            and ownership["original_monitor_cleanup"]["cleanup_complete"] is True
+            and config["actor_pid"] == request["parent"]["pid"]
+            and all(config[key] == value for key, value in registration["monitor_specification"].items())
+            and monitor_result["primary_error_class"] is None,
+            "OriginalResourceConfigReadyTerminalJoin")
     proof = record["role_proof"]["signed_proof"]
     receipt = proof["receipt"]
     issuer = record["issuer_receipt"]
@@ -130,8 +187,7 @@ def replay_actor(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
         and reply["policy_sha256"] == bootstrap["policy_sha256"]
         and reply["key_sha256"] == bootstrap["key_sha256"]
         and reply["acceptance_enabled"] is False, "RecordedSignatureReply")
-    return {"schema": "cigar.actor-diagnostic-independent-reduction.v1", "actor_signature_verified": True,
+    return {"schema": "cigar.actor-diagnostic-independent-reduction.v1", "actor_signature_verified": role == "actor", "resource_signature_verified": role == "resource-monitor",
         "original_role_joined": True, "replay_receipt": replay_receipt,
         "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False,
-        "missing_roles": ["resource-monitor", "protocol", "native-initial", "native-maintenance", "native-final",
-                          "compactor-preflight", "compactor-copy"], "full256_case_study_complete": False}
+        "missing_roles": sorted(provider_role_admission.ROLES - {role}), "full256_case_study_complete": False}

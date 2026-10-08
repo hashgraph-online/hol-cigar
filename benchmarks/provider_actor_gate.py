@@ -33,7 +33,7 @@ def publish(path: Path, value: dict[str, Any], *, original_deadline: float | Non
 class ActorGateLedger:
     """ROOT supplies pins; ledger persists across all original issuer windows.
 
-    Only a descriptive actor diagnostic is connected here. Missing seven roles
+    Only descriptive actor/resource diagnostics are connected here. Missing roles
     and the full256-case study prevent any acceptance or numerical qualification.
     """
     def __init__(self, *, registration: dict[str, Any], node: dict[str, Any],
@@ -63,10 +63,17 @@ class ActorGateLedger:
 
     def authorize_actor(self, birth: dict[str, Any], *, case: str, inventories: list[dict[str, Any]],
                         end: float) -> dict[str, Any]:
+        return self.authorize_role(birth["actor_pid"], birth["supervisor_pid"], case=case,
+                                   role="actor", ordinal=0, inventories=inventories, end=end)
+
+    def authorize_role(self, child_pid: int, parent_pid: int, *, case: str, role: str,
+                       ordinal: int, inventories: list[dict[str, Any]], end: float) -> dict[str, Any]:
         end = bridge.caller_deadline(end)
         bridge.checksum(case)
-        identity = (case, "actor", 0)
-        bridge.require(identity not in self.attempted and len(self.attempted) < 256,
+        bridge.require(role in provider_role_admission.ROLES and type(ordinal) is int
+                       and 0 <= ordinal <= 512 and (role == "protocol" or ordinal == 0), "RegisteredOriginalRoleOrdinalRequired")
+        identity = (case, role, ordinal)
+        bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
                        "AuthoritativeCrossWindowRoleReplay")
         self.attempted.add(identity)
         nonce = os.urandom(32).hex()
@@ -76,16 +83,16 @@ class ActorGateLedger:
         window.mkdir(mode=0o700)
         issuer: provider_issuer.OriginalIssuer | None = None
         record_pin: dict[str, Any] | None = None
-        record: dict[str, Any] = {"schema": "cigar.controller-actor-window.v1", "ordinal": len(self.attempted),
-            "case": case, "nonce": nonce, "previous_sha256": hashlib.sha256(bridge.canonical(self.records[-1])).hexdigest()
+        record: dict[str, Any] = {"schema": "cigar.controller-role-window.v2", "ordinal": len(self.attempted),
+            "case": case, "role": role, "role_ordinal": ordinal, "nonce": nonce, "previous_sha256": hashlib.sha256(bridge.canonical(self.records[-1])).hexdigest()
                 if self.records else "0" * 64, "released": False, "acceptance_enabled": False}
         try:
-            observed = lineage.observe_lineage(birth["actor_pid"], birth["supervisor_pid"], original_deadline=end)
+            observed = lineage.observe_lineage(child_pid, parent_pid, original_deadline=end)
             child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
             started = time.monotonic_ns()
             expiry = started + 30000000000
             request = {"schema": "cigar.child-authentication-request.v2", "registration": self.registration,
-                "case": case, "role": "actor", "ordinal": 0, "child": child, "parent": parent,
+                "case": case, "role": role, "ordinal": ordinal, "child": child, "parent": parent,
                 "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
             bridge.request(request)
             issuer = provider_issuer.OriginalIssuer(node=self.node, program=self.program, deadline=end)

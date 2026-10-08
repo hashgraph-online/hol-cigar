@@ -233,7 +233,11 @@ class ResourceStartFailure(RuntimeError):
 
 class ResourceClient:
     """Original monitor handle; finite file controls contain no SDK authorities."""
-    def __init__(self, directory: Path, specification: dict[str, Any], *, python: str, private_controls: bool = False) -> None:
+    def __init__(self, directory: Path, specification: dict[str, Any], *, python: str, private_controls: bool = False,
+                 before_work: Callable[[int, int, float], dict[str, Any]] | None = None) -> None:
+        startup_end = time.monotonic() + 5 if before_work is not None else None
+        self.work_admission: dict[str, Any] | None = None
+        self.work_released_ns: str | None = None
         if type(private_controls) is not bool or "private_control_profile" in specification:
             raise ValueError("ExplicitPrivateResourceControlsRequired")
         self.private_controls = private_controls
@@ -255,8 +259,28 @@ class ResourceClient:
             self.stdout.close()
             raise
         try:
-            self.process = subprocess.Popen([python, "-I", "-B", str(Path(__file__).resolve()), "--monitor", str(directory)], stdout=self.stdout, stderr=self.stderr)
-            self.ready = self._await(directory / "ready.json", 5)
+            self.command = [python, "-I", "-B", str(Path(__file__).resolve()),
+                            "--signed-monitor" if before_work is not None else "--monitor", str(directory)]
+            if startup_end is not None and time.monotonic() >= startup_end:
+                raise ValueError("ResourceControlDeadline")
+            self.process = subprocess.Popen(self.command, stdout=self.stdout, stderr=self.stderr,
+                                            stdin=subprocess.PIPE if before_work is not None else None)
+            if before_work is not None:
+                assert startup_end is not None
+                self.work_admission = before_work(self.process.pid, os.getpid(), startup_end)
+                if time.monotonic() >= startup_end:
+                    raise ValueError("ResourceControlDeadline")
+                if self.process.stdin is None:
+                    raise ValueError("OriginalMonitorInputUnavailable")
+                self.work_released_ns = str(time.monotonic_ns())
+                self.process.stdin.write(b"R")
+                self.process.stdin.close()
+            remaining = 5 if startup_end is None else startup_end - time.monotonic()
+            if remaining <= 0:
+                raise ValueError("ResourceControlDeadline")
+            self.ready = self._await(directory / "ready.json", remaining)
+            if startup_end is not None and time.monotonic() >= startup_end:
+                raise ValueError("ResourceControlDeadline")
             if self.ready["monitor"]["pid"] != self.process.pid:
                 raise ValueError("OriginalMonitorHandleMismatch")
         except BaseException as error:
@@ -275,6 +299,13 @@ class ResourceClient:
                     witness.update(returncode=handle.returncode, cleanup_complete=True)
                 except Exception as cleanup:
                     witness["cleanup_error_class"] = type(cleanup).__name__
+            if handle is not None and handle.stdin is not None:
+                try:
+                    handle.stdin.close()
+                except Exception as cleanup:
+                    witness.update(stdin_close_error_class=type(cleanup).__name__, cleanup_complete=False)
+            witness.update(work_admission=self.work_admission, work_released_ns=self.work_released_ns,
+                           work_blocked=self.work_released_ns is None)
             self.stdout.close()
             self.stderr.close()
             try:
@@ -470,6 +501,10 @@ def monitor(directory: Path) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] != ["--monitor"] or len(sys.argv) != 3:
+    if len(sys.argv) != 3 or sys.argv[1] not in ("--monitor", "--signed-monitor"):
         raise ValueError("ExplicitMonitorModeRequired")
+    if sys.argv[1] == "--signed-monitor":
+        # No identity, observation journal or ready file exists before ROOT release.
+        if sys.stdin.buffer.read(2) != b"R":
+            raise ValueError("RootOriginalMonitorWorkReleaseRequired")
     monitor(Path(sys.argv[2]))

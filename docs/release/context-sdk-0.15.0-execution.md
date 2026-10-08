@@ -1,5 +1,29 @@
 # CIGAR 0.15.0 execution goal
 
+Latest monitor checkpoint: actual signed monitor work gating, independent archived
+signature replay, unexpected-close cleanup and bounded failed-admission evidence
+pass all eight monitor cases. Checks04 original `938655/session13886` ended
+`2aaca7`, exit 1: full 183-case result is 180 pass, one failure and two errors.
+Three actor cases failed before intended work on original admission deadlines;
+their retained ownership reports `OwnedFailure:ValueError:OwnedDeadline`, no input
+release, approximately 5.013s elapsed, guardian returncode -9 and
+`cleanup_complete: false`. This field remains false; later PID absence does not
+replace its original cleanup verdict. Full regression qualification is pending.
+
+ROOT partial-scope audit `846237` verifies 1,665 inputs, eight original command
+terminals/logs, 43 fixture cases, 16 raw verifier streams, five postmortem receipts
+and 150 witnessed PIDs absent. Audit SHA256
+`b097b55b50c1b643524a03283ff2375bde6b60b53766f6f9573a79881a9366ec` explicitly
+retains workflow FAILED while passing only the eight monitor cases. Strict typing
+checks all 28 runtime imports plus four previously checked helpers; seven additional
+legacy test-only utilities are bound and exercised, with no strict typing claim.
+No gate extension, hash cache, acceptance waiver or publication occurred.
+See [monitor diagnostic](context-sdk-0.15.0-monitor-role-diagnostic.md) for retained
+predecessors and the separate postmortem scope. Next: diagnose actor admission
+latency and pre-input disposal evidence before full regression qualification, then
+connect a ROOT-owned admission transport to the remaining original launchers.
+All numerical, platform, endurance and final-distribution gates remain required.
+
 Latest actor checkpoint: the actual guardian/controller work-release gate and
 independent archived-signature reducer pass all138 ordinary HOST cases, strict
 typing of32 runtime sources, lint and four Node syntax checks. Checks05 plan SHA256
