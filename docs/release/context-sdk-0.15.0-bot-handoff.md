@@ -1,5 +1,39 @@
 # CIGAR 0.15.0 development handoff
 
+Latest component: ROOT applied POSIX peer transport proposal02 `d8e901`, with
+one source-only typing.cast narrowing after closed runtime validation. Actual
+checks01 original `8b9a09/session12968` ended `1647d4`,exit0: all12 original-peer
+cases/lint/strictall7runtimeimports, zero errors/failures/skips/unraisables.
+ROOT `aaee0c` verifies1,618 inputs/four original command terminals/12 peer
+terminals/24 streams/nine synthetic control bodies/16 PIDs absent. Audit SHA256
+`c85841900d5524c18237862b36a83041abafdf81ecacb21f383f97fccde6391c`;
+plan SHA256 `1ce862e437658fbc89901b1821ef5aa4bb1682812f9368bc3acbe708fb3b2f1c`.
+Proposal02 SHA256 `8ef6780b2f87070ea27eb3ed02d97e67628a8a98660284f06be10151cc05f7b7`;
+application SHA256 `6df9d9d9f6f141f203949542edc8f61ccd684c0a35409498faec30a639e9d833`.
+Proposal01 remains UNEXECUTED. Linux is implemented but unexecuted; Windows
+unsupported. No role work input/release or acceptance authority is added.
+The12 cases are separate from the earlier186; do not claim a combined198 run.
+See [peer guide](context-sdk-0.15.0-peer-transport.md).
+
+Next ROOT action: review the implementation agent's outside-tree bidirectional
+protocol admission proposal. Current receive closes the accepted connection;
+add a bounded authenticated response under the same original5s before wiring
+work release. Expected actor identity/handle comes from ROOT's original admitted
+actor, never request fields. Derive nested command/role/ordinal from registration,
+observe actual child parent/birth/runtime/argv independently, join original
+actor-owned child reservation and terminal proof. Keys/enrollment/prerequisite
+authority stayROOT. Agent `/root/cigar_015_recovery` is preparing this proposal
+outside W; no tests/build/VM/worktree actions are authorized to it. Default full
+acceptance remains unavailable. All ten mandatory release packages remain open.
+All ROOT execution handles are closed; never repoll12968.
+
+The earlier shared regression and disposal feature is locally committed as
+`691230670fb1773e35dc565b9d57f9ab359e5249`, original `772893`. ROOT postcommit
+`1bfea9` verifies all seven Git/current bodies, three exact tested bodies and
+clean tree at that checkpoint; audit SHA256
+`560439ee2308e34139287888c144b31e3b8c03b870d522be93cbfdd5425fbf47`.
+Subsequent component source does not relabel installed SDK/native a9703e35 bytes.
+
 Current source checkpoint is the separate pre-work disposal profile and a fresh
 successful shared actor/monitor regression. Checks05 original
 `47ebee/session90260` ended `04cdfd`, exit0: 186 ordinary cases, lint, strict32
@@ -36,7 +70,7 @@ Do not sum inclusive stages or infer historical cause/performance acceptance.
 All fresh hashing and original5s bounds remain. All ROOT handles are closed;
 never repoll77596/74133/51195/90260 or earlier completed sessions.
 
-Next: review/apply/qualify the outside-tree POSIX peer transport proposal against
+Historical next instruction, now superseded above: review/apply/qualify the outside-tree POSIX peer transport proposal against
 the actual original ROOT-admitted actor identity. Existing implementation agent
 `/root/cigar_015_recovery` is preparing this component, without worktree edits or
 tests. Design01 is at `root-launch-admission-design-01/design.md`, SHA256

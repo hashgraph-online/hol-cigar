@@ -1,5 +1,20 @@
 # CIGAR 0.15.0 execution goal
 
+Latest component: the new POSIX kernel-peer/frame transport passes 12 actual
+original-process cases, lint and strict typing of all seven runtime imports on
+Darwin HOST. Original `8b9a09/session12968` ended `1647d4`,exit0. ROOT `aaee0c`
+verifies1,618 inputs/four original terminals/12 peers/24 raw streams/nine controls/
+16 known PIDs absent; audit SHA256
+`c85841900d5524c18237862b36a83041abafdf81ecacb21f383f97fccde6391c`.
+Plan SHA256 `1ce862e437658fbc89901b1821ef5aa4bb1682812f9368bc3acbe708fb3b2f1c`.
+Expected peer identity comes independently from ROOT, with kernel PID/UID/GID
+and fresh birth/argv/runtime/boot checks before/after one bounded canonical frame.
+This is a separate component check, not a combined198-case run or role admission.
+Linux branch and Windows support are unqualified. See
+[peer guide](context-sdk-0.15.0-peer-transport.md) for exact scope and tests.
+Next: connect an authenticated response and ROOT-owned protocol role admission
+while preserving the actor's original nested child reservation and parent.
+
 Current checkpoint: shared actor/monitor checks05 passes all 186 ordinary HOST
 cases, lint, strict typing of 32 sources (all 28 runtime imports) and four Node
 syntax checks, with zero failures/errors/skips/unraisables. Original
@@ -26,7 +41,7 @@ actor-internal monitor launchers before work input. ROOT keeps keys, enrollment
 and prerequisite authority; actor-reported PIDs alone cannot authorize a launch.
 A ROOT-spawned child has a different actual parent and cannot substitute for the
 registered nested actor topology. Design01 remains unexecuted outside the tree;
-the transport implementation is being prepared separately. Full eight-role/256
+the transport component is now verified above; role integration remains open. Full eight-role/256
 acceptance, actual prerequisite admissions, numerical/platform/endurance studies,
 the 0.15 release assembler and final artifacts remain open. Goal active; no VM,
 remote publication or registry action in this checkpoint.
