@@ -1,5 +1,16 @@
 # Original monitor work gate and recorded replay
 
+Current shared checks05 passes all 186 ordinary cases, including all eight monitor
+cases, on the explicitly pinned native ARM64 Node 24.19.0 runtime. Original
+`47ebee/session90260` ended `04cdfd`, exit 0. ROOT audit `48a1f6`, SHA256
+`3eb6235bc7279bde7efa28defc42ed2649fb0437d57bb88ebcd22af9e89f78c7`, verifies
+1,670 inputs, eight original terminals/logs, 43 fixture pairs, 18 raw verifier
+streams, five postmortems and 166 witnessed PIDs absent. The original admission
+and cleanup bounds remain. See [actor guide](context-sdk-0.15.0-actor-role-diagnostic.md)
+for runtime/body provenance and separate pre-work disposal semantics. The failed
+checks04 below remains retained; its verdict is not rewritten by this new run.
+Full acceptance, nested launchers and release qualification remain pending.
+
 Development status: proposal01, correction04 and postmortem08 are applied. All
 eight monitor cases pass in checks04. The full 183-case run remains FAILED:
 180 passed, with one failure and two errors caused by three actor admission

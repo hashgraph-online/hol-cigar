@@ -192,6 +192,8 @@ class OwnershipTests(unittest.TestCase):
             result = self.run_case("import time;time.sleep(3)")
         self.assertFalse(result["complete"])
         self.assertIn("registered thread start failure", result["primary_error"])
+        self.assertNotIn("pre_work_disposal", result)
+        self.assertFalse(result["cleanup_complete"])
         self.assertEqual(result["supervisor_returncode"], -signal.SIGKILL)
         self.assertEqual(result["started_threads"], 0)
         for stream in (

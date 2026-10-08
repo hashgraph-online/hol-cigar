@@ -1,5 +1,54 @@
 # Connected original actor diagnostic
 
+Current shared regression: checks05 passes all 186 ordinary HOST cases, including
+the actor, monitor and three new pre-work disposal cases. Original
+`47ebee/session90260` ended `04cdfd`, exit 0. ROOT audit `48a1f6` verifies 1,670
+input bindings, eight original terminals/logs, 43 original fixture pairs, 18 raw
+verifier streams and 166 witnessed PIDs absent. Audit SHA256:
+`3eb6235bc7279bde7efa28defc42ed2649fb0437d57bb88ebcd22af9e89f78c7`.
+Exact plan SHA256:
+`1ab4a2119c5f659838045390a0391d8e5955119a1cf7288d6e439d208c8d1f42`.
+Strict typing still covers all 28 runtime imports plus four checked helpers.
+
+This check uses an explicitly pinned ARM64 Node 24.19.0 runtime: 121,306,800 bytes,
+SHA256 `be9d3ef06b5e767a6f8e55a20a0ea1fc656bb494d0ceed94c1363c119a87a481`.
+It is byte-for-byte the ARM64 slice of the existing 244,989,616-byte universal
+runtime, at offset 123,682,816; it adds no runtime code. The preparation retains
+source/tool/helper hashes, the original lipo/version terminals and the exact
+slice proof in `node-arm64-runtime-01`. The original universal executable is
+unchanged. This is a runtime variant, not a fix to or qualification of that
+universal runtime. Strict code-signature verification of the original runtime
+failed; body identity and synthetic diagnostics do not establish publisher trust.
+No Node binary is added to the source repository or SDK distributions.
+
+Actual timing diagnostic02 failed before input with `ValueError:InventoryDeadline`
+after 5.012 seconds. Its 118 full-file hash calls used 4.497 seconds wall and
+4.490 seconds of the calling thread's CPU. Diagnostic03 on the same source with
+the native slice completed work and cleanup in 3.267 seconds; 125 hash calls used
+2.785 seconds wall and 2.781 seconds of thread CPU. All fresh full-byte, path,
+inode, birth and argv checks and the original five-second admission/cleanup
+limits remain. ROOT timing audit `cd09dc`, SHA256
+`f61ed070147508622443463362a2fcb4ecfb9d19df49110ffe5d73d50229ac7a`, verifies
+1,665 original inputs, both original receipts and 11 witnessed PIDs absent.
+Inclusive stage times overlap; do not sum them. These single diagnostics do not
+establish the cause of historical failures or satisfy performance release gates.
+
+The optional `pre_work_disposal` receipt describes physical disposal only after
+a failed opt-in admission, with no input release and no IO thread start ever
+attempted. It records original reserved-group signaling/reaping and closed pipes
+and output files. Unread pipe output remains unqualified. Existing `complete`
+and `cleanup_complete` remain false for these failed cases. Actual refusal and
+malformed-proof tests exercise this separate receipt; an opt-in `Thread.start`
+failure proves an attempted start cannot qualify it, even when zero thread
+identities were observed. The old partial-thread and ungated failure contracts
+are unchanged. Proposal03 was applied after exact guards (`9b06f4`); proposals01
+and02 remain unexecuted. No prior failed receipt was rewritten.
+
+All acceptance flags remain false. ROOT-authenticated nested protocol/native/
+compactor transport and independently admitted prerequisites, the full 256-case
+study, numerical, platform, endurance and final artifact qualification are still
+required. The checkpoints below retain historical source scope and failures.
+
 Development status: proposal 03 was applied, then correction 05 (04 remains
 unexecuted). The actual controller and reducer diagnostic branches are connected;
 full acceptance is disabled. Strict typing of the actual 32-source import closure
@@ -18,7 +67,8 @@ before intended work. Its original cleanup verdicts remain false. See the curren
 [handoff](context-sdk-0.15.0-bot-handoff.md) and
 [monitor guide](context-sdk-0.15.0-monitor-role-diagnostic.md) for exact source scope
 and retained evidence. The earlier 138-case pass is a historical source checkpoint;
-it does not supersede this newer failed full regression.
+it did not qualify that later failed regression. The current 186-case pass above
+uses a separately pinned native runtime; it preserves checks04's failed verdict.
 
 Checks01–04 remain failed and retained: typing errors, fixture serialization
 errors and admission deadlines were separately observed. The unchanged runtime

@@ -1,5 +1,39 @@
 # CIGAR 0.15.0 execution goal
 
+Current checkpoint: shared actor/monitor checks05 passes all 186 ordinary HOST
+cases, lint, strict typing of 32 sources (all 28 runtime imports) and four Node
+syntax checks, with zero failures/errors/skips/unraisables. Original
+`47ebee/session90260` ended `04cdfd`, exit 0. ROOT `48a1f6` verifies 1,670 frozen
+inputs, eight original command terminals/logs, 43 fixture pairs, 18 raw verifier
+streams, original work/cleanup chronology and 166 witnessed PIDs absent.
+Audit SHA256 `3eb6235bc7279bde7efa28defc42ed2649fb0437d57bb88ebcd22af9e89f78c7`;
+plan SHA256 `1ab4a2119c5f659838045390a0391d8e5955119a1cf7288d6e439d208c8d1f42`.
+
+The new separate pre-work disposal profile preserves failed execution and generic
+cleanup flags. Three actual-process cases cover hook refusal, malformed proof and
+an attempted IO thread start. This run explicitly uses an exact native ARM64
+slice of Node 24.19.0; every fresh full-byte check and original five-second
+admission/cleanup limit remains. Universal-runtime diagnostic02 failed before
+input at its deadline; native-runtime diagnostic03 completed in 3.267 seconds.
+ROOT timing audit SHA256
+`f61ed070147508622443463362a2fcb4ecfb9d19df49110ffe5d73d50229ac7a` retains both.
+See [actor guide](context-sdk-0.15.0-actor-role-diagnostic.md) for exact runtime
+body/slice pins, original signature limits and the unchanged failed predecessors.
+
+Next required work: qualify the POSIX kernel-peer transport against the original
+ROOT-admitted actor identity, then connect nested protocol/native/compactor and
+actor-internal monitor launchers before work input. ROOT keeps keys, enrollment
+and prerequisite authority; actor-reported PIDs alone cannot authorize a launch.
+A ROOT-spawned child has a different actual parent and cannot substitute for the
+registered nested actor topology. Design01 remains unexecuted outside the tree;
+the transport implementation is being prepared separately. Full eight-role/256
+acceptance, actual prerequisite admissions, numerical/platform/endurance studies,
+the 0.15 release assembler and final artifacts remain open. Goal active; no VM,
+remote publication or registry action in this checkpoint.
+
+Earlier checkpoints below are historical. Their pending/next instructions are
+superseded by the current checkpoint above; retained failures keep their verdicts.
+
 Latest monitor checkpoint: actual signed monitor work gating, independent archived
 signature replay, unexpected-close cleanup and bounded failed-admission evidence
 pass all eight monitor cases. Checks04 original `938655/session13886` ended

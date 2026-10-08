@@ -1,5 +1,60 @@
 # CIGAR 0.15.0 development handoff
 
+Current source checkpoint is the separate pre-work disposal profile and a fresh
+successful shared actor/monitor regression. Checks05 original
+`47ebee/session90260` ended `04cdfd`, exit0: 186 ordinary cases, lint, strict32
+(all28 runtime imports), four Node syntax checks; zero failures/errors/skips/
+unraisables. ROOT `48a1f6` verifies1,670 inputs/eight terminals/43 fixture pairs/
+18 raw verifier streams/166 known PIDs absent. Audit SHA256
+`3eb6235bc7279bde7efa28defc42ed2649fb0437d57bb88ebcd22af9e89f78c7`;
+plan SHA256 `1ab4a2119c5f659838045390a0391d8e5955119a1cf7288d6e439d208c8d1f42`.
+The new three cases verify physical disposal after refusal/malformed proof and
+refuse that profile after any attempted Thread.start. Original complete and
+cleanup_complete remain false for failed pre-input cases. Applied proposal03
+`9b06f4` has receipt SHA256
+`ee61a842ccc65683ed7500812227ae8d3bb55509ea7c33c1e3321adc1cd5c98e`;
+proposals01/02 remain unexecuted.
+
+Runtime for checks05 is the exact nativeARM64 slice of Node24.19.0,121,306,800B,
+SHA256 `be9d3ef06b5e767a6f8e55a20a0ea1fc656bb494d0ceed94c1363c119a87a481`,
+at `releases/cigar-0.15.0-development/node-arm64-runtime-01/node` under CIGAR.
+Preparation original `760fa5/session77596` ended `c491ee`,exit0; exact slice
+offset123,682,816 of unchanged universal node244,989,616B SHA256
+`1f08f0e5b8d9a0136c6219f4cea4d3b4fb8ffa4d96e0ff64869ce0dda6dd6a35`.
+Do not silently replace this runtime with the universal file. Neither body pins
+nor these synthetic tests qualify publisher authenticity; original strict
+codesign observation failed. The source repository ships neither Node binary.
+
+Timing02 original `6669bd/session74133` ended `b015db`,exit0 as collector, but
+actual workflow FAILED: no marker/input, InventoryDeadline, original cleanup
+false,5.012s; hashing4.490s own-threadCPU. Native timing03 original
+`5d3b89/session51195` ended `2b2345`,exit0, work/cleanup completed3.267s,
+hashing2.781s CPU. ROOT `cd09dc` verifies1,665 source pins/both original receipts/
+11 witnessed PIDs absent; audit SHA256
+`f61ed070147508622443463362a2fcb4ecfb9d19df49110ffe5d73d50229ac7a`.
+Do not sum inclusive stages or infer historical cause/performance acceptance.
+All fresh hashing and original5s bounds remain. All ROOT handles are closed;
+never repoll77596/74133/51195/90260 or earlier completed sessions.
+
+Next: review/apply/qualify the outside-tree POSIX peer transport proposal against
+the actual original ROOT-admitted actor identity. Existing implementation agent
+`/root/cigar_015_recovery` is preparing this component, without worktree edits or
+tests. Design01 is at `root-launch-admission-design-01/design.md`, SHA256
+`e00300d821e8bd5ba37ca9d0bd9afc23edb173cd32355472556ae432b8762387`.
+Protocol is the first nested role: authenticate kernel peer plus birth/argv/
+runtime/boot, hold original child reservation, independently observe actual
+registered actor parent and exact child before input. ROOT keeps signing keys,
+ledger and prerequisites. A child spawned directly by ROOT cannot satisfy the
+existing actor-parent topology. Defaults/full acceptance remain unavailable.
+
+All ten mandatory packages remain in scope. Full roles/256cases, actual independent
+prerequisites, numerical/platform/endurance and exact final artifacts/0.15
+assembler are pending; only the five-human trial is waived. Goal active; no VM
+or remote action here. Installed SDK/native artifact source remains a9703e35;
+these benchmark/docs changes do not relabel its body pins. Historical checkpoints
+below retain provenance; use this current next action instead of their old next
+instructions. No failed check, receipt or unexecuted proposal is overwritten.
+
 Current monitor checkpoint: applied proposal01 (`b7238e`), correction04 (`b94cb8`)
 and postmortem08 (`722099`), six runtime/test paths. Eight actual monitor cases
 pass: admitted work/independent crypto replay, actual bad signature, cross-window

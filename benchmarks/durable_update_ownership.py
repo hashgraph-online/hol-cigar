@@ -403,6 +403,7 @@ def run_actor(
     process: subprocess.Popen[bytes] | None = None
     workers: list[threading.Thread] = []
     started_workers: list[threading.Thread] = []
+    io_start_attempted = False
     io_errors: list[str] = []
     overflow = threading.Event()
     writer_done = threading.Event()
@@ -514,6 +515,7 @@ def run_actor(
                 require(type(proof) is dict and set(proof) == {"path", "bytes", "sha256"}, "RetainedOriginalRoleProofRequired")
                 record["work_admission"] = proof
             for worker in workers:
+                io_start_attempted = True
                 worker.start()
                 started_workers.append(worker)
             while True:
@@ -704,6 +706,30 @@ def run_actor(
             and record.get("actor_terminal_before_cleanup") is True
             and record.get("supervisor_alive_before_cleanup") is True
         )
+        if (before_work is not None and process is not None and record["primary_error"] is not None
+                and not io_start_attempted and not started_workers and not any(worker.ident is not None or worker.is_alive() for worker in workers)
+                and "work_released_ns" not in record):
+            pipes_closed = {name: stream is not None and stream.closed for name, stream in
+                (("stdin", process.stdin), ("stdout", process.stdout), ("stderr", process.stderr))}
+            output_files_closed = {name: handle.closed for name, handle in handles.items()}
+            disposal_complete = bool(not record["cleanup_errors"] and all(pipes_closed.values())
+                and set(output_files_closed) == {"stdout", "stderr"} and all(output_files_closed.values())
+                and record["private_session_launch"] is True
+                and record.get("reservation_checked_before_signal") is True
+                and record["cleanup_pgid"] == process.pid
+                and (record.get("group_signal_sent") is True or record.get("group_already_gone") is True)
+                and record["supervisor_returncode"] == -signal.SIGKILL)
+            record["pre_work_disposal"] = {"schema": "cigar.original-pre-work-disposal.v1",
+                "profile": "reserved-private-group-zero-io.v1", "complete": disposal_complete,
+                "supervisor_pid": process.pid, "supervisor_returncode": process.returncode,
+                "started_threads": 0, "input_delivered": False, "pipes_closed": pipes_closed,
+                "output_files_closed": output_files_closed,
+                "reservation_checked_before_signal": record.get("reservation_checked_before_signal") is True,
+                "cleanup_pgid": record["cleanup_pgid"], "group_signal_sent": record["group_signal_sent"],
+                "group_already_gone": record.get("group_already_gone") is True,
+                "cleanup_errors": list(record["cleanup_errors"]), "output_capture_started": False,
+                "unread_pipe_output_qualified": False, "case_execution_complete": False,
+                "acceptance_authenticated": False, "release_qualified": False}
         with receipt_handle:
             receipt_handle.write(json.dumps(record, indent=2) + "\n")
     return record
