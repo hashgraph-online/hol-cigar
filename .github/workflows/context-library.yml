@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
   push:
-    branches: [main, codex/cigar-0.14.0]
+    branches: [main, codex/cigar-0.14.0, release/0.15.0]
 
 permissions:
   contents: read
@@ -82,7 +82,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: "0.12.18"
-      - name: Build SDKs and test independent broker consumers and crash recovery
+      - name: Build SDKs and test all local contracts and reference applications
         shell: bash
         env:
           CIGAR_ALLOW_PORTABLE_WHEEL: "1"
@@ -94,9 +94,9 @@ jobs:
           corepack enable
           corepack pnpm install --frozen-lockfile --ignore-scripts
           corepack pnpm --dir sdk/typescript run build
-          node --test sdk/typescript/dist/tests/broker*.test.js sdk/typescript/dist/tests/context-effects.test.js sdk/typescript/dist/tests/selection-explanation.test.js sdk/typescript/dist/tests/syntax-ingestion.test.js
+          node --test sdk/typescript/dist/tests/*.test.js
           uv sync --project sdk/python --frozen
-          uv run --project sdk/python --no-sync python -m pytest -q sdk/python/tests/test_broker*.py sdk/python/tests/test_context_effects.py sdk/python/tests/test_selection_explanation.py sdk/python/tests/test_syntax_ingestion.py sdk/python/tests/test_scoped_retrieval.py
+          uv run --project sdk/python --no-sync python -m pytest -q sdk/python/tests
       - name: Qualify independent mixed-client faults on the built SDKs
         if: runner.os != 'Windows'
         shell: bash

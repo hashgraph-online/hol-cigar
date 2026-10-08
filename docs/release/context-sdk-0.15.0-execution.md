@@ -1,5 +1,15 @@
 # CIGAR 0.15.0 execution goal
 
+Latest October 7 integration: reusable SDK-free provider inventory/process/lineage
+helpers are now repository modules, with23 passing ordinary unittest cases,
+lint and strict typing. ROOT audit `05ebae` verifies1,614 frozen input bindings,
+four original commands and three owned child dispositions. Acceptance remains
+unavailable; no guest/platform/numerical/endurance/final-artifact gate is passed.
+The context-library workflow now runs for release/0.15.0 pushes and selects the
+complete54 Python/41 Node SDK test modules. YAML and source discovery pass;
+actual CI execution remains pending. See the current handoff for exact receipts,
+retained failed predecessor and next release-critical implementation work.
+
 Status: implementation resumed at the maintainer's October 7, 2026 instruction to complete, qualify and release0.15.0. The release remains incomplete. The stdio feature is committed, fresh development archives are built/audited, and installed compaction/restore workflows are being completed. The unfamiliar-developer trial is waived for this release only; automated application qualification and all other gates remain required. Read [the current bot handoff](context-sdk-0.15.0-bot-handoff.md) and the latest execution entry. Executor requested by the maintainer:
 `gpt-6.1-sol`. Branch: `release/0.15.0`.
 

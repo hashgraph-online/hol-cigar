@@ -10,7 +10,7 @@ bootstrap environments. Their creation does not pass a release gate.
 | --- | --- | --- | --- |
 | macOS ARM64 | Four installed development workflows audited; now stopped with raw evidence preserved | `.../lima-02` | `cigar015-macos01` |
 | Linux x86-64 | Boot completed; SSH reports Linux 6.8.0-142-generic, x86_64 | `.../lin` | `lin01` |
-| Windows x86-64 | Running; corrected start/QMP/media and authenticated basic command passed; architecture/toolchain/platform pending | `.../win` | `win01` |
+| Windows x86-64 | Stopped; earlier corrected start and authenticated basic command passed; toolchain installation/platform qualification pending | `.../win` | `win01` |
 
 The table abbreviates only the common workspace prefix. Every executable command
 must use its full path. macOS uses Apple's Virtualization framework; Linux uses

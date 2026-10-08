@@ -1,5 +1,40 @@
 # CIGAR 0.15.0 development handoff
 
+Latest integration milestone: the SDK-free provider inventory, bounded executable
+observer and original-parent lineage helpers now live in the repository, with
+23 ordinary unittest cases. Their original HOST checks02
+`376708/session72501` ended `aa0f01`, exit0: lint, strict five-module typing,
+exact discovery count and all23 cases pass, with zero skips or ignored errors.
+ROOT `05ebae` independently verifies1,614 input bindings, four original command
+terminals/logs, all three witnessed children absent,8,194 fully inventoried
+members and an actual post128MiB mutation. Audit SHA256
+`cfea98473145f5ddbc833f50d63257899a0c710c6605e856874848fd5c801544`.
+Guide: [provider foundation](context-sdk-0.15.0-provider-foundation.md).
+Acceptance remains unavailable; no SDK/native, guest, performance or endurance
+qualification follows. Proposals01/02 remain UNEXECUTED. Check01 remains FAILED
+at an unused test import, before types/count/tests; ROOT removed only that import
+for02. Preserve the original failed result and never reconstruct finished handles.
+
+The context-library workflow now triggers on release/0.15.0 pushes and selects
+all54 Python and41 Node SDK test modules. ROOT `15cf7c` validated YAML and local
+suite discovery; this is not an executed GitHub Actions or SDK-suite result.
+Fresh read-only VM queries `72a1ed` observe MacStopped, LinuxRunning57999/58046,
+WindowsStopped; all three original query children exited0/reaped. Initial
+query `7be223` used incorrect instance names and failed; no VM mutation followed.
+The local VM guide's stale WindowsRunning table entry is corrected.
+
+Next release-critical work: connect the independent ROOT bootstrap/policy and
+Node signing transport to these conventional imports, qualify actual guest
+observers and held-input role admission, then remove the controller refusal only
+for a verified new profile. The source foundation alone cannot authenticate
+publisher/build/isolation evidence. Prepare the exact0.15 version/input/release
+profiles and seven-target artifact builds; current SDK/core identities remain
+0.14 development inputs and the remote Honey workspace stays0.9.4. Preserve the
+signed0.14 controls. Independent held-out/task/durable benefits and final-runtime
+72h uninterrupted,24h recovery and Windows studies remain required. The prepared
+Linux monitor diagnostic04 is UNEXECUTED and diagnostic-only; prioritize these
+shared release prerequisites over further broad harness-only windows.
+
 Latest source milestone: qualification monitor startup failures now retain a
 bounded exclusive0600 original-child receipt, including receipt-write failures
 without masking the primary error. Cleanup distinguishes actual exit events
