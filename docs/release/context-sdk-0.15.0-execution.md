@@ -1,5 +1,57 @@
 # CIGAR 0.15.0 execution goal
 
+Latest checkpoint: original archival verifier receipts survive later cryptographic
+or archive-publication failure. ROOT applied guarded retention proposal03
+`097697`, SHA256
+`a1c70317e842cecaef6842d2bd861ee75784ffc5ee52d1bc7915eaa6106fd8d2`.
+Fresh full213 Darwin HOST regression `73391e/session56313` ended `fae7a9`,exit0;
+158.449s, zero failures/errors/skips/unraisables. All eight commands pass,
+including lint and strict35/all31 runtime imports. Independent ROOT audit
+`bd4323/session71098` ended `92350f`,exit0; audit SHA256
+`1bb5d428594328cb2fcc9b3647c956bbbf015863e95989f59f7b575702a0cb66`.
+It joins1,704 frozen bindings/eight original command terminals/58 fixture pairs,
+28 fixture/verifier/postmortem streams, 12 peer terminals/24 streams/nine controls,
+15 nested protocol terminals/30 streams and307 recorded PIDs absent.
+Evidence: `E/provider-protocol-retention-checks-01`; frozen plan SHA256
+`4ec1e85617ddf85aa5b8a25e9d0ac30876c64f91a691042400bfd230f8a892fc`.
+All ROOT handles closed; never repoll56313/71098 or earlier45504/66654.
+
+Protocol archival reduction now requires an explicit ROOT-supplied empty canonical
+0700 archive directory. It publishes the completed actor verifier receipt before
+starting protocol signature replay; successful completion retains both original
+receipts and a bound completion archive. On failed protocol signature, it retains
+the earlier actor receipt, exact failed protocol receipt/stdout/stderr and an
+origin-bound failure archive, then rethrows the identical original exception.
+One absolute postmortem deadline governs failure streams, receipts, archive and
+outer fallback; it never renews either original verification or work window.
+Metadata rejection before either verifier archives null receipts truthfully.
+Publication failure leaves an explicit secondary error and no fabricated completion.
+
+The five existing archival test methods are extended, not counted twice. The
+invalid-signature case includes a second fresh actual verifier pair with only
+failure.json publication refused; it checks object-identical OwnedFailure,
+original crypto stderr, prior actor and failed protocol receipts, no completion
+and explicit secondary publication error. ROOT independently verifies six actual
+owned receipt files/four raw failed-verifier streams, one completion/four failure
+archives and three no-verifier metadata refusals. Proposal01/02 remain preserved
+UNEXECUTED; no executed retention-check failure occurred. The outer first-actor
+OwnedFailure archive branch is implemented but not exercised by a new actual
+first-actor signature-failure case in this213 run; do not infer that extra coverage.
+
+This closes the earlier documented receipt loss on later protocol crypto failure.
+All final authority/numerical/release flags remain false. The implementation agent
+is again preparing the first actual Node delegate increment outside W; Node,
+native start barrier, other roles and actual admission prerequisites remain open.
+ROOT source inspection also confirms the release assembler still accepts its
+older7platform×2runtime/172-case matrix without0.15 benefit/endurance reductions;
+final assembler integration must enforce all new mandatory gates before any
+qualified release claim. Final platform artifacts, independent held-out benefit,
+matched durability/memory/telemetry studies and separate72h/24h endurance remain
+required. Existing installed/native a9703e35 evidence is not relabeled. Goalactive;
+only the five-human trial is waived. No push, tag, main merge or publication.
+
+Previous audited213 archive checkpoint (superseded by retained receipts above):
+
 Latest checkpoint: independent archived Python actor/protocol signature replay
 passes a fresh full213-case Darwin HOST regression. Original
 `c9c81b/session45504` ended `41518c`,exit0; tests took184.587s with zero

@@ -42,9 +42,26 @@ def ordinary(pin: dict[str, Any], end: float) -> dict[str, Any]:
     return value
 
 
-def replay_protocol(*, registration_pin: dict[str, Any], result_pin: dict[str, Any],
+def retain_archive(directory: Path, name: str, value: dict[str, Any], *, original_deadline: float) -> dict[str, Any]:
+    """Independent bounded postmortem publication; never renews verification."""
+    end = bridge.caller_deadline(original_deadline)
+    metadata = directory.lstat()
+    bridge.require(directory.is_absolute() and directory.resolve(strict=True) == directory
+                   and stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == os.getuid()
+                   and stat.S_IMODE(metadata.st_mode) == 0o700, "RootPrivateReplayArchiveRequired")
+    body = bridge.canonical(value)
+    path = directory / name
+    inventory.deadline(end)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(body)
+    inventory.deadline(end)
+    return bridge.binding(path, end)
+
+
+def _replay_protocol(*, registration_pin: dict[str, Any], result_pin: dict[str, Any],
                     ledger_pin: dict[str, Any], node: dict[str, Any], program: dict[str, Any],
-                    terminal_pin: dict[str, Any], terminal_origin: str) -> dict[str, Any]:
+                    terminal_pin: dict[str, Any], terminal_origin: str, archive_directory: Path) -> dict[str, Any]:
     """Caller supplies independently pinned ROOT archive, never ledger objects.
 
     Each archived signature uses the existing original five-second owned verifier
@@ -145,16 +162,123 @@ def replay_protocol(*, registration_pin: dict[str, Any], result_pin: dict[str, A
     for name in ("stdout", "stderr"):
         archived.read_bytes(terminal[name], end)
     inventory.deadline(end)
+    metadata = archive_directory.lstat()
+    bridge.require(archive_directory.is_absolute() and archive_directory.resolve(strict=True) == archive_directory
+                   and stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == os.getuid()
+                   and stat.S_IMODE(metadata.st_mode) == 0o700, "RootPrivateReplayArchiveRequired")
+    with os.scandir(archive_directory) as members:
+        bridge.require(next(members, None) is None, "ExclusiveReplayArchiveRequired")
+    origins = {"registration": registration_pin, "result": result_pin, "ledger": ledger_pin,
+               "terminal": terminal_pin, "terminal_origin": terminal_origin, "node": node, "program": program}
     # Independent signatures join original actor admission and protocol admission.
     actor = archived.replay_actor(ledger_pin=ledger_pin, ownership=owner, node=node, program=program)
+    actor_receipt_pin = retain_archive(archive_directory, "actor-verifier.json",
+        {"schema": "cigar.protocol-replay-owned-receipt.v1", "role": "actor", "origins": origins,
+         "receipt": actor["replay_receipt"], "acceptance_authenticated": False},
+        original_deadline=bridge.caller_deadline(None))
     normalized = {"command": terminal["argv"], "work_admission": admission["proof"],
         "parent_admission": owner["work_admission"], "complete": True, "cleanup_complete": terminal["streams_closed"],
         "actor_returncode": terminal["returncode"], "actor_pid": terminal["pid"],
         "supervisor_pid": owner["actor_pid"], "work_released_ns": str(input_ns)}
-    child = archived.replay_role(ledger_pin=ledger_pin, ownership=normalized, node=node, program=program, role="protocol")
+    try:
+        child = archived.replay_role(ledger_pin=ledger_pin, ownership=normalized, node=node, program=program, role="protocol")
+    except BaseException as error:
+        failure: dict[str, Any] = {"schema": "cigar.protocol-replay-failure-archive.v1", "origins": origins,
+            "actor_receipt": actor_receipt_pin, "primary_error_class": type(error).__name__,
+            "primary_error": str(error)[:256], "acceptance_authenticated": False}
+        postmortem_end = bridge.caller_deadline(None)
+        setattr(error, "_protocol_archive_deadline", postmortem_end)
+        try:
+            if isinstance(error, bridge.OwnedFailure):
+                streams = {}
+                end = postmortem_end
+                for name, raw in (("stdout", error.stdout), ("stderr", error.stderr)):
+                    bridge.require(len(raw) <= bridge.LIMIT, "OriginalReplayFailureStreamBound")
+                    path = archive_directory / ("protocol-verifier." + name)
+                    inventory.deadline(end)
+                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(raw)
+                    streams[name] = bridge.binding(path, end)
+                failure["protocol_receipt"] = retain_archive(archive_directory, "protocol-verifier.json",
+                    {"schema": "cigar.protocol-replay-owned-receipt.v1", "role": "protocol", "origins": origins,
+                     "receipt": error.receipt, "streams": streams, "acceptance_authenticated": False},
+                    original_deadline=postmortem_end)
+            archive_pin = retain_archive(archive_directory, "failure.json", failure, original_deadline=postmortem_end)
+            setattr(error, "protocol_replay_archive", archive_pin)
+        except BaseException as publication_error:
+            setattr(error, "protocol_replay_archive_error", type(publication_error).__name__ + ":" + str(publication_error)[:128])
+        raise
+    completion_end = bridge.caller_deadline(None)
+    child_receipt_pin = retain_archive(archive_directory, "protocol-verifier.json",
+        {"schema": "cigar.protocol-replay-owned-receipt.v1", "role": "protocol", "origins": origins,
+         "receipt": child["replay_receipt"], "acceptance_authenticated": False}, original_deadline=completion_end)
+    completion_pin = retain_archive(archive_directory, "completion.json",
+        {"schema": "cigar.protocol-replay-completion-archive.v1", "origins": origins,
+         "actor_receipt": actor_receipt_pin, "protocol_receipt": child_receipt_pin, "acceptance_authenticated": False},
+        original_deadline=completion_end)
     return {"schema": "cigar.protocol-diagnostic-independent-reduction.v1",
         "actor_signature_verified": actor["actor_signature_verified"],
         "protocol_signature_verified": child["protocol_signature_verified"],
         "actor_replay_receipt": actor["replay_receipt"], "protocol_replay_receipt": child["replay_receipt"],
-        "root_reply_and_original_input_joined": True, "acceptance_authenticated": False,
+        "root_reply_and_original_input_joined": True, "archive": completion_pin, "acceptance_authenticated": False,
         "numeric_acceptance": False, "release_qualified": False, "full256_case_study_complete": False}
+
+
+def replay_protocol(*, registration_pin: dict[str, Any], result_pin: dict[str, Any],
+                    ledger_pin: dict[str, Any], node: dict[str, Any], program: dict[str, Any],
+                    terminal_pin: dict[str, Any], terminal_origin: str, archive_directory: Path) -> dict[str, Any]:
+    """Archive actual completed handles even when a later phase refuses."""
+    metadata = archive_directory.lstat()
+    bridge.require(archive_directory.is_absolute() and archive_directory.resolve(strict=True) == archive_directory
+                   and stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == os.getuid()
+                   and stat.S_IMODE(metadata.st_mode) == 0o700, "RootPrivateReplayArchiveRequired")
+    with os.scandir(archive_directory) as entries:
+        bridge.require(next(entries, None) is None, "ExclusiveReplayArchiveRequired")
+    origins = {"registration": registration_pin, "result": result_pin, "ledger": ledger_pin,
+               "terminal": terminal_pin, "terminal_origin": terminal_origin, "node": node, "program": program}
+    try:
+        return _replay_protocol(registration_pin=registration_pin, result_pin=result_pin, ledger_pin=ledger_pin,
+            node=node, program=program, terminal_pin=terminal_pin, terminal_origin=terminal_origin,
+            archive_directory=archive_directory)
+    except BaseException as error:
+        if getattr(error, "protocol_replay_archive", None) is not None:
+            raise
+        # No completion inference: only files actually published by the prior phase.
+        failure: dict[str, Any] = {"schema": "cigar.protocol-replay-failure-archive.v1", "origins": origins,
+            "actor_receipt": None, "protocol_receipt": None,
+            "primary_error_class": type(error).__name__, "primary_error": str(error)[:256],
+            "acceptance_authenticated": False}
+        try:
+            prior_end = getattr(error, "_protocol_archive_deadline", None)
+            end = bridge.caller_deadline(None) if prior_end is None else bridge.caller_deadline(prior_end)
+            actor_path = archive_directory / "actor-verifier.json"
+            if actor_path.exists():
+                failure["actor_receipt"] = bridge.binding(actor_path, end)
+            elif isinstance(error, bridge.OwnedFailure):
+                # The first verifier itself failed: no successful actor receipt is fabricated.
+                streams = {}
+                for name, raw in (("stdout", error.stdout), ("stderr", error.stderr)):
+                    bridge.require(len(raw) <= bridge.LIMIT, "OriginalReplayFailureStreamBound")
+                    path = archive_directory / ("actor-verifier." + name)
+                    inventory.deadline(end)
+                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(raw)
+                    streams[name] = bridge.binding(path, end)
+                failure["actor_receipt"] = retain_archive(archive_directory, "actor-verifier.json",
+                    {"schema": "cigar.protocol-replay-owned-receipt.v1", "role": "actor", "origins": origins,
+                     "receipt": error.receipt, "streams": streams, "acceptance_authenticated": False},
+                    original_deadline=end)
+            # A previous postmortem attempt may have failed after writing some originals.
+            protocol_path = archive_directory / "protocol-verifier.json"
+            if protocol_path.exists():
+                failure["protocol_receipt"] = bridge.binding(protocol_path, end)
+            earlier = getattr(error, "protocol_replay_archive_error", None)
+            if earlier is not None:
+                failure["earlier_publication_error"] = earlier
+            archive_pin = retain_archive(archive_directory, "failure.json", failure, original_deadline=end)
+            setattr(error, "protocol_replay_archive", archive_pin)
+        except BaseException as publication_error:
+            setattr(error, "protocol_replay_archive_error", type(publication_error).__name__ + ":" + str(publication_error)[:128])
+        raise

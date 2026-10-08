@@ -6,6 +6,7 @@ import hashlib
 from pathlib import Path
 from typing import Any
 import unittest
+from unittest.mock import patch
 
 import durable_acceptance
 import durable_acceptance_reduce as reducer
@@ -29,13 +30,16 @@ class ProtocolReplayTests(unittest.TestCase):
         self.result = self.base.bind(self.base.root / "nested-protocol-output/diagnostic-result.json")
         self.terminal = self.base.bind(self.base.root / "0.protocol-terminal.json")
         self.ledger = self.live.fixture.ledger.snapshot(self.base.root / "archived-ledger.json")
+        self.archive = self.base.root / "owned-replay-archive"
+        self.archive.mkdir(mode=0o700)
         self.node = self.base.policy["node"]
         self.program = self.base.bind(Path(gates.__file__).resolve().with_name("provider_recorded_verify.mjs"))
 
     def reduce(self) -> dict[str, Any]:
         return reducer.reduce_controller(self.registration, self.result,
             actor_ledger_pin=self.ledger, actor_node_pin=self.node, actor_replay_program=self.program,
-            protocol_terminal_pin=self.terminal, protocol_terminal_origin=str(self.base.root / "0.protocol-terminal.json"))
+            protocol_terminal_pin=self.terminal, protocol_terminal_origin=str(self.base.root / "0.protocol-terminal.json"),
+            protocol_archive_directory=self.archive)
 
     def publish_ordinary(self, name: str, value: dict[str, Any]) -> dict[str, Any]:
         path = self.base.root / name
@@ -91,6 +95,50 @@ class ProtocolReplayTests(unittest.TestCase):
         self.live.fixture.retain_failure("actual-archived-signature-failure", observed.exception)
         self.assertIn(b"InvalidOriginalSignature", observed.exception.stderr)
         self.assertTrue(observed.exception.receipt["input_started"])
+        retained = replay.archived.read(getattr(observed.exception, "protocol_replay_archive"), bridge.caller_deadline(None))
+        earlier = replay.archived.read(retained["actor_receipt"], bridge.caller_deadline(None))
+        failed = replay.archived.read(retained["protocol_receipt"], bridge.caller_deadline(None))
+        self.assertEqual(earlier["role"], "actor")
+        self.assertEqual(earlier["receipt"]["returncode"], 0)
+        self.assertTrue(earlier["receipt"]["cleanup_complete"])
+        self.assertIs(type(earlier["receipt"]["pid"]), int)
+        self.assertEqual(failed["receipt"], observed.exception.receipt)
+        self.assertNotEqual(earlier["receipt"]["pid"], failed["receipt"]["pid"])
+        self.assertEqual(replay.archived.read_bytes(failed["streams"]["stdout"], bridge.caller_deadline(None)), observed.exception.stdout)
+        self.assertEqual(replay.archived.read_bytes(failed["streams"]["stderr"], bridge.caller_deadline(None)), observed.exception.stderr)
+        self.assertFalse(retained["acceptance_authenticated"])
+        self.archive = self.base.root / "failed-publication-archive"
+        self.archive.mkdir(mode=0o700)
+        original_publish = replay.retain_archive
+        original_role = replay.archived.replay_role
+        actual_failures: list[bridge.OwnedFailure] = []
+        def fail_completion(directory: Path, name: str, value: dict[str, Any], *, original_deadline: float) -> dict[str, Any]:
+            if name == "failure.json":
+                raise OSError("SyntheticFailureArchivePublicationRefusal")
+            return original_publish(directory, name, value, original_deadline=original_deadline)
+        def retain_original_failure(**arguments: Any) -> dict[str, Any]:
+            try:
+                return original_role(**arguments)
+            except bridge.OwnedFailure as original_failure:
+                actual_failures.append(original_failure)
+                raise
+        with patch.object(replay, "retain_archive", fail_completion), patch.object(replay.archived, "replay_role", retain_original_failure):
+            with self.assertRaises(bridge.OwnedFailure) as persistence:
+                self.reduce()
+        self.assertEqual(len(actual_failures), 1)
+        self.assertIs(persistence.exception, actual_failures[0])
+        self.live.fixture.retain_failure("crypto-failure-with-publication-refusal", persistence.exception)
+        self.assertIn(b"InvalidOriginalSignature", persistence.exception.stderr)
+        self.assertIn("SyntheticFailureArchivePublicationRefusal", getattr(persistence.exception, "protocol_replay_archive_error"))
+        self.assertFalse((self.archive / "completion.json").exists())
+        self.assertFalse((self.archive / "failure.json").exists())
+        persisted_actor = replay.archived.read(self.base.bind(self.archive / "actor-verifier.json"), bridge.caller_deadline(None))
+        persisted_protocol = replay.archived.read(self.base.bind(self.archive / "protocol-verifier.json"), bridge.caller_deadline(None))
+        self.assertTrue(persisted_actor["receipt"]["cleanup_complete"])
+        self.assertEqual(persisted_actor["receipt"]["returncode"], 0)
+        self.assertEqual(persisted_protocol["receipt"], persistence.exception.receipt)
+
+
 
     def test_root_reply_hash_tamper_is_metadata_refusal(self) -> None:
         result = replay.ordinary(self.result, bridge.caller_deadline(None))
@@ -114,8 +162,14 @@ class ProtocolReplayTests(unittest.TestCase):
         evidence["exchanges"][0]["completion"]["ack_sha256"] = "0" * 64
         result["protocol_evidence"] = self.publish_ordinary("wrong-completion-evidence.json", evidence)
         self.result = self.publish_ordinary("wrong-completion-result.json", result)
-        with self.assertRaisesRegex(ValueError, "OriginalRootAckCompletionJoin"):
+        with self.assertRaisesRegex(ValueError, "OriginalRootAckCompletionJoin") as refused:
             self.reduce()
+        archive = replay.archived.read(getattr(refused.exception, "protocol_replay_archive"), bridge.caller_deadline(None))
+        self.assertIsNone(archive["actor_receipt"])
+        self.assertIsNone(archive["protocol_receipt"])
+        self.assertFalse((self.archive / "actor-verifier.json").exists())
+        self.assertFalse((self.archive / "protocol-verifier.json").exists())
+        self.assertFalse(archive["acceptance_authenticated"])
 
 
 if __name__ == "__main__":

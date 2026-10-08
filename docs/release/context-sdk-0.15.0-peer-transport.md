@@ -5,6 +5,21 @@ Unix-socket frame against an identity supplied independently by the ROOT caller.
 It is a building block for nested launcher admission; it does not issue a role
 proof, deliver operational input or enable full release acceptance.
 
+Original archival verifier receipts now persist before subsequent protocol replay.
+The fresh213-case retention regression passes (`73391e/session56313`→`fae7a9`),
+with independent ROOT audit SHA256
+`1bb5d428594328cb2fcc9b3647c956bbbf015863e95989f59f7b575702a0cb66`:
+1,704 frozen bindings, six original verifier records and307 recorded PIDs absent.
+An actual invalid protocol signature retains the earlier successful actor receipt
+and original failed-verifier streams. A second actual pair refuses only failure
+archive publication and preserves the object-identical primary OwnedFailure,
+explicit secondary error and both receipt files without completion. Three early
+metadata refusals retain truthful null verifier receipts. One bounded postmortem
+end is separate from and never renews verification/work. The first-actor failure
+archive branch is implemented but lacks a new actual first-actor fault case here.
+All final acceptance/release flags remain false; Node/Linux protocol parity,
+native start barrier, actual prerequisite admission and final studies remain open.
+
 Independent archived actor/protocol replay now passes the full213-case Darwin
 HOST regression, including five new archived-proof cases. Original
 `c9c81b/session45504` ended `41518c`,exit0; strict35/all31 runtime imports and
