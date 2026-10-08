@@ -499,9 +499,13 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
                 raw["acceptance_eligible"] = False
                 raw["authentication_verified"] = False
                 raw["numeric_acceptance"] = False
-                raw["role_ledger"] = write(output / "study-role-ledger.json", {"schema": "cigar.controller-role-ledger.v1",
-                    "registration": study_session.ledger.registration, "windows": study_session.ledger.record_pins},
-                    maximum=4 * 1024 * 1024)
+                if study_session.ledger.paging is not None:
+                    raw["role_ledger"] = study_session.ledger.snapshot(output / "study-role-ledger.json",
+                        original_deadline=time.monotonic() + 5)
+                else:
+                    raw["role_ledger"] = write(output / "study-role-ledger.json", {"schema": "cigar.controller-role-ledger.v1",
+                        "registration": study_session.ledger.registration, "windows": study_session.ledger.record_pins},
+                        maximum=4 * 1024 * 1024)
             if not stable:
                 raw.update(status="error", acceptance_eligible=False)
         except BaseException as error:

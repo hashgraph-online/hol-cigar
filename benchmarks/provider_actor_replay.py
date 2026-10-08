@@ -226,3 +226,18 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
     if role == "protocol":
         result["protocol_signature_verified"] = True
     return result
+
+
+def reduce_study_ledger(*, ledger_pin: dict[str, Any], registration: dict[str, Any],
+                        timeout_seconds: int = 300) -> dict[str, Any]:
+    """Independent bounded archival chain replay; original role authority unchanged.
+
+    This 300s maximum is a separate explicit bulk metadata audit clock. Every
+    original live issuer/admission remains at its own unchanged5s boundary.
+    This does not independently authenticate signatures or grant acceptance.
+    """
+    bridge.require(type(timeout_seconds) is int and 1 <= timeout_seconds <= 300,
+                   "StudyArchiveAuditTimeoutRequired")
+    from provider_study_ledger import validate_archive
+    return validate_archive(ledger_pin=ledger_pin, registration=registration,
+                            end=time.monotonic() + timeout_seconds)

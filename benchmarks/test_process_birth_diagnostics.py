@@ -113,7 +113,7 @@ class ProcessBirthDiagnosticTests(unittest.TestCase):
             # Serialization fixture only: no constructor, actor, signature or role.
             case = study.RootStudyCase.__new__(study.RootStudyCase)
             setattr(case, "errors", [error, ValueError("OtherFailure")])
-            setattr(case, "session", SimpleNamespace(ledger=SimpleNamespace(registration={"fixture": True})))
+            setattr(case, "session", SimpleNamespace(ledger=SimpleNamespace(registration={"fixture": True}), paged_ledger=False))
             setattr(case, "ledger", case.session.ledger)
             setattr(case, "case", {"prepared_config": {"fixture": True}})
             setattr(case, "case_id", "serialization-fixture-only")

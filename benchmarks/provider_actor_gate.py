@@ -17,6 +17,7 @@ import endurance_clock_evidence
 import provider_issuer
 import provider_role_admission
 import provider_signed_bridge as bridge
+import provider_study_ledger as study_pages
 
 
 def publish(path: Path, value: dict[str, Any], *, original_deadline: float | None = None) -> dict[str, Any]:
@@ -61,10 +62,45 @@ class ActorGateLedger:
         self.records: list[dict[str, Any]] = []
         self.record_pins: list[dict[str, Any]] = []
         self.native_reservations: dict[tuple[str, str, int], dict[str, Any]] = {}
+        self.paging: study_pages.PagedStudyLedger | None = None
 
-    def snapshot(self, path: Path) -> dict[str, Any]:
+    def bind_study(self, manifest: dict[str, Any], *, end: float) -> None:
+        bridge.require(self.paging is None and not self.attempted and not self.records,
+                       "StudyLedgerAlreadyConsumed")
+        self.paging = study_pages.PagedStudyLedger(registration=self.registration, manifest=manifest,
+                                                 root=self.root, end=end)
+
+    def begin_study_case(self, index: int, case: str) -> None:
+        if self.paging is None:
+            return
+        bridge.require(len(self.attempted) == self.paging.count
+                       and all(record.get("released") is True for record in self.records),
+                       "StudyPriorCaseUnpublishedOrFailed")
+        self.paging.begin_case(index, case)
+        # Retain only the current case's <=94 full original windows. Global
+        # identity/nonce sets and private immutable page chains never reset.
+        self.records.clear()
+        self.record_pins.clear()
+
+    def check_study_attempt(self, case: str, role: str, ordinal: int) -> None:
+        if self.paging is not None:
+            bridge.require(len(self.attempted) == self.paging.count, "StudyPendingOriginalReservationRequired")
+            self.paging.check_attempt(case, role, ordinal, self.attempted)
+
+    def retain_study_case(self, path: Path, *, end: float) -> dict[str, Any]:
+        bridge.require(self.paging is not None, "StudyPagedLedgerRequired")
+        assert self.paging is not None
+        return publish(path, {"schema": "cigar.controller-study-case-ledger.v1",
+            "registration": self.registration, "plan": self.paging.plan_pin,
+            "index": self.paging.case_index, "case": self.paging.plan["cases"][self.paging.case_index]["case"],
+            "windows": self.record_pins, "acceptance_enabled": False}, original_deadline=end)
+
+    def snapshot(self, path: Path, *, original_deadline: float | None = None) -> dict[str, Any]:
+        end = bridge.caller_deadline(original_deadline)
+        if self.paging is not None:
+            return self.paging.snapshot(path, attempted_count=len(self.attempted), end=end)
         return publish(path, {"schema": "cigar.controller-role-ledger.v1", "registration": self.registration,
-                              "windows": self.record_pins})
+                              "windows": self.record_pins}, original_deadline=end)
 
     def authorize_actor(self, birth: dict[str, Any], *, case: str, inventories: list[dict[str, Any]],
                         end: float) -> dict[str, Any]:
@@ -78,8 +114,9 @@ class ActorGateLedger:
                        and issuer.program == self.program and not issuer.closed and not issuer.failed
                        and not issuer.enrolled and issuer.shared_cleanup_budget, "RootPreparedOriginalNativeIssuerRequired")
         identity = (case, "native-initial", 0)
-        bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
+        bridge.require(identity not in self.attempted and len(self.attempted) < (2048 if self.paging is None else self.paging.maximum),
                        "AuthoritativeCrossWindowRoleReplay")
+        self.check_study_attempt(case, "native-initial", 0)
         self.attempted.add(identity)
         nonce = os.urandom(32).hex()
         bridge.require(nonce not in self.nonces, "AuthoritativeCrossWindowNonceReplay")
@@ -112,13 +149,18 @@ class ActorGateLedger:
                            and reserved["issuer"] is native_issuer and not reserved["used"]
                            and reserved["nonce"] == root_nonce, "RootOriginalNativeReservationRequired")
             assert reserved is not None
+            if self.paging is not None:
+                bridge.require(reserved["ordinal"] == self.paging.count + 1
+                               and len(self.attempted) == reserved["ordinal"] and not self.paging.failed,
+                               "StudyPendingOriginalReservationRequired")
             reserved["used"] = True
             nonce = reserved["nonce"]
             window_ordinal = reserved["ordinal"]
         else:
             bridge.require(native_token is None, "NativeReservationRoleRequired")
-            bridge.require(identity not in self.attempted and len(self.attempted) < 2048,
+            bridge.require(identity not in self.attempted and len(self.attempted) < (2048 if self.paging is None else self.paging.maximum),
                            "AuthoritativeCrossWindowRoleReplay")
+            self.check_study_attempt(case, role, ordinal)
             self.attempted.add(identity)
             nonce = os.urandom(32).hex() if root_nonce is None else root_nonce
             bridge.checksum(nonce)
@@ -131,7 +173,7 @@ class ActorGateLedger:
         record_pin: dict[str, Any] | None = None
         record: dict[str, Any] = {"schema": "cigar.controller-role-window.v2", "ordinal": window_ordinal,
             "case": case, "role": role, "role_ordinal": ordinal, "nonce": nonce, "previous_sha256": hashlib.sha256(bridge.canonical(self.records[-1])).hexdigest()
-                if self.records else "0" * 64, "released": False, "acceptance_enabled": False}
+                if self.paging is None and self.records else self.paging.previous_window if self.paging is not None else "0" * 64, "released": False, "acceptance_enabled": False}
         try:
             observed = lineage.observe_lineage(child_pid, parent_pid, original_deadline=end)
             child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
@@ -148,7 +190,7 @@ class ActorGateLedger:
             verifier_path = Path(bridge.__file__).resolve().with_name("provider_verify.mjs")
             sources: set[Path] = set()
             for module in (bridge, inventory, lineage, observer, process_observer,
-                           endurance_clock_evidence, provider_issuer, provider_role_admission):
+                           endurance_clock_evidence, provider_issuer, provider_role_admission, study_pages):
                 filename = module.__file__
                 if filename is None:
                     raise ValueError("OriginalModuleSourceUnavailable")
@@ -230,8 +272,12 @@ class ActorGateLedger:
             self.records.append(record)
             try:
                 record_pin = publish(window / "role-proof.json", record, original_deadline=end)
+                if self.paging is not None:
+                    self.paging.append(record, record_pin, end)
                 self.record_pins.append(record_pin)
             except BaseException as publication_error:
+                if self.paging is not None:
+                    self.paging.failed = True
                 record["publication_failure"] = type(publication_error).__name__
                 if "primary" not in record:
                     raise

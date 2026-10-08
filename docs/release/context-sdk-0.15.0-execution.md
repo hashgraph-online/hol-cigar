@@ -1,6 +1,100 @@
 # CIGAR 0.15.0 execution goal
 
-Current checkpoint (2026-10-08): source commit
+Current checkpoint (2026-10-08): the seven-path paging increment is implemented
+and locally verified on top of parent commit
+`96a0e782e5bdfaec2f40aaf40d8f0705c60bbdc8`. The new12 metadata tests passed,
+including an actual file-backed **17,792-window** ordinary study. Corrected
+lint21/strict61 and six process-birth tests passed. A fresh original255 regression
+passed in **398.533s**, with zero failures/errors/skips/unraisables; an independent
+ROOT audit verified70 imported sources, original receipts and limited recorded
+process absence. Read the branch log for the commit containing this checkpoint.
+
+Estimated readiness remains **40%** (`████████░░░░░░░░░░░░`), an engineering
+estimate. **Zero of ten mandatory packages is fully release-qualified.** The
+complete release goal remains active. Only the five-human trial is waived.
+
+The opt-in `RootStudySession(paged_ledger=True)` derives its exact capacity and
+case order from the original256 registration:128 Python and128 Node cases;
+17,792 ordinary or18,688 compaction windows. Default legacy mode retains its
+2,048-window cap and previous snapshot schema. Immutable private files contain
+at most32 window references per page,64 pages per index and16 indexes per root;
+each page/index/root is at most64KiB. Full records remain bounded to the current
+case. Global ordinals, nonce/role-tuple replay sets, attempted reservations and
+hash chains persist across pages and cases. Publication collisions and failed
+windows seal the run against further attempts. The controller can retain a paged
+snapshot and a bounded current-case ledger. No original live role deadline is
+extended by the separate, explicitly bounded archival metadata audit clock.
+
+The independent archive reader rederives the original plan and streams the full
+chain, checking exact case/role/ordinal limits, identity uniqueness, hashes,
+counts, private file identity and deadlines. Its output explicitly does not
+authenticate signatures or enable numerical/release acceptance. The12 tests
+exercise cross-page nonce/tuple/gap refusal, original file tamper, coherently
+repinned missing pages, publication collisions, pending native reservations,
+expired deadlines and exact registration allowances. Full-role cryptographic
+paging and ordinary protocol/native integration remain pending.
+
+Original source checks session73993 (`18d5f3` → `3ccd5b`) exited1:38 of39
+targeted tests passed, strict typing reported seven narrowing errors, and an
+older serialization fixture lacked the new explicit selector. Audit SHA256
+`e858e27035ab136834c13b3e4897f26cc47739d1deb48c9708719dee7317c22f`
+verified19,931 pins and eight recorded PIDs absent. Four identity casts were
+added after existing validation; independently stripping only those four cast
+assignments yields the identical runtime AST. The fixture adds only
+`paged_ledger=False`; every previous assertion is retained. Correction application
+SHA256 `030f28e9616a1490e7bd3af17be07aa3da5b80c2294c70b46285147b4b237fd5`.
+Corrected session69819 (`903249` → `e61060`) exited0; independent audit SHA256
+`19d4a51d9dd7c478796d2a592a2e88b68bb2f47faf7cb0ab657dafe3946c628c`
+verified19,937 pins and11 recorded PIDs absent. The already passing12 metadata
+tests were retained without an unnecessary repeat after these corrections.
+
+First regression session57636 (`b3dbff` → `56d80f`) exited1 after attempting
+all255 methods:134 setup errors because the preparation recipe omitted its
+private `records` and `bridge-records` parents. No unittest result could be
+published. Audit SHA256
+`9a11b7d306c70a642cc1b89ac226afaa24c91410598edde41ded6bad21e707b6`
+verified19,936 pins and every actual exception as missing fixture paths;
+its limited observation covers two runner and three retained startup PIDs.
+The failure is preserved; no directories or reports were backfilled there.
+Recipe02 creates fresh private fixture parents before execution. Source recipe01
+also had a descriptor-size schema mismatch caught before execution;02 normalizes
+exactly one `bytes`/`size_bytes` field. A ROOT AST review script initially matched
+preexisting casts too broadly and failed before source/output mutation; its
+preserved successor removes only the four reviewed identity casts. These are
+retained tooling failures, not passing qualification measurements. The first
+checkpoint writer also rejected its own incorrect assumption that the actual
+structured test-result object was an integer; this occurred before any document
+change. Its successor compares the exact recorded result object.
+
+The fresh passing regression is `E/controller-study-paged-regression-checks-root02`.
+Plan SHA256 `ec232edad69bfd9d955026bcf39c07449079a9389fb5bef3851335d10255c960`;
+result SHA256 `67fcb40a29833dd5872d1c7cac8b7f0b8cc545318ccb11e7ff611471594f3d1e`;
+independent audit SHA256 `90963b9e46b3ca40f5202dc08d2b9b1c6d9559bbae6560da62fa90381517d165`.
+The unchanged original20-module255 roster imports70 actual sources including
+the new ledger module. The12 new metadata tests remain a separate proof.
+All proof descriptors and current source pins are recorded in
+`E/controller-study-paged-ledger-checkpoint-root01/checkpoint.json`.
+
+Next: finish the rebased ordinary protocol producer/consumer and independent
+cryptographic replay against paged study ledgers, then qualify the remaining
+native roles and full256 controller cases. Historical protocol02 remains
+unapplied; do not apply stale before-images over this increment. The historical
+case08 actor/monitor and six archival signature proofs below apply to its older
+source, not this new module. New published014 first-work research is at
+`E/controller-study-native-firstwork-research-root01/research.json`; the macOS
+suspended-spawn mechanism is an untested hypothesis, with no process or VM run.
+
+Keep112 existing synthetic APFS mounts and all historical failures intact.
+Still pending: Node retention bounds; held-out retrieval and durable-update
+benefit; independent PROV consumers, telemetry and clean-installed applications;
+published014 compatibility; seven target/final archive qualification; separate
+72h uninterrupted/24h recovery studies; Windows sustained load. No ROOT test
+session remains live at this checkpoint. No push, tag or publication occurred.
+
+The prior checkpoint is preserved below as history; its prospective paging
+instructions are superseded by this actual implementation and evidence.
+
+Historical checkpoint before paging (2026-10-08): source commit
 `2adc6147acb94a21aa54471b65fced55ccc0ca4a` now has a fresh actor/monitor
 controller run08: **all eight methods passed in42.793s**, followed by independent
 metadata verification and actual archival Ed25519 verification of **four valid

@@ -32,7 +32,7 @@ MISSING = sorted(roles.ROLES - {"actor", "resource-monitor"})
 class RootStudySession:
     """One ROOT-only ledger across the original 256 case/role sequence."""
     def __init__(self, *, ledger: gates.ActorGateLedger, socket_directory: Path,
-                 inventories: list[dict[str, Any]]) -> None:
+                 inventories: list[dict[str, Any]], paged_ledger: bool = False) -> None:
         bridge.require(sys.platform in {"darwin", "linux"}, "RootStudyPlatformUnsupported")
         bridge.require(type(ledger) is gates.ActorGateLedger and ledger.shared_cleanup_budget, "RootStudyOriginalLedgerRequired")
         metadata = socket_directory.lstat()
@@ -42,6 +42,8 @@ class RootStudySession:
         bridge.require(type(inventories) is list and 0 < len(inventories) <= 16, "RootStudyInventoriesRequired")
         for pin in inventories:
             inventory.closed(pin, {"path", "bytes", "sha256", "profile"})
+        bridge.require(type(paged_ledger) is bool, "RootStudyPagingSelectorRequired")
+        self.paged_ledger = paged_ledger
         self.ledger = ledger
         self.socket_directory = socket_directory
         self.inventories = bridge.decode(bridge.canonical(inventories))
@@ -56,6 +58,8 @@ class RootStudySession:
         from durable_acceptance_fixture import encoded
         bridge.require(binding(path) == self.ledger.registration and manifest["mode"] == "development"
                        and len(manifest["cases"]) == 256, "RootStudyDevelopmentRegistrationRequired")
+        if self.paged_ledger:
+            self.ledger.bind_study(manifest, end=bridge.caller_deadline(None))
         self.expected = [dict(item) for item in manifest["cases"]]
         bridge.require(len({hashlib.sha256(encoded(item["prepared_config"])).hexdigest()
                             for item in self.expected}) == 256, "RootStudyUniqueCaseRegistrationRequired")
@@ -66,6 +70,9 @@ class RootStudySession:
                        and type(index) is int and 0 <= index < 256
                        and case == self.expected[index], "RootStudyOriginalCaseOrderRequired")
         bridge.require(runtime in {"python", "node"}, "RootStudyRuntimeRequired")
+        if self.paged_ledger:
+            from durable_acceptance_fixture import encoded
+            self.ledger.begin_study_case(index, hashlib.sha256(encoded(case["prepared_config"])).hexdigest())
         original = RootStudyCase(self, index=index, case=case, command=command,
                                  python=python, source_pins=source_pins, runtime=runtime)
         self.cases.append(original)
@@ -311,6 +318,8 @@ class RootStudyCase:
                  "failures": failures, "connected_roles": ["actor", "resource-monitor"],
                  "missing_roles": MISSING, "acceptance_authenticated": False,
                  "numeric_acceptance": False, "release_qualified": False}
+        if self.session.paged_ledger:
+            value["case_ledger"] = self.ledger.retain_study_case(directory / "study-role-case-ledger.json", end=end)
         return gates.publish(directory / "study-role-evidence.json", value, original_deadline=end)
 
 
