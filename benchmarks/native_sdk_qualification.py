@@ -8,10 +8,11 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 import unittest
 from unittest.mock import patch
 
+import durable_acceptance_controller as controller
 import durable_update_ownership as ownership
 import provider_actor_gate as gates
 import provider_actor_replay as replay
@@ -94,7 +95,7 @@ class NativeSdkQualification(unittest.TestCase):
         self.python_sdk = Path(self.sdk["python_sdk"]).resolve(strict=True)
         self.node_sdk = Path(self.sdk["node_sdk"]).resolve(strict=True)
 
-    def actual(self, *, node: bool, broker: bool = False, cancel: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+    def actual(self, *, node: bool, broker: bool = False, cancel: bool = False, via_controller: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
         ledger: gates.ActorGateLedger = self.live.fixture.ledger
         actor = self.base.root / ("native-actor.mjs" if node else "native-actor.py")
         if node:
@@ -136,36 +137,66 @@ class NativeSdkQualification(unittest.TestCase):
         relay = relay_module.RootNativeRelay(ledger, self.live.server)
         route = relay_module.RootNativeRoute(relay, Path(payload["window_path"]))
         output = self.base.root / "nested-native-ownership"
-        output.mkdir(mode=0o700)
+        if not via_controller:
+            output.mkdir(mode=0o700)
 
         def before_work(birth: dict[str, Any], end: float) -> dict[str, Any]:
             result = ledger.authorize_actor(birth, case=registration["case"], inventories=registration["inventories"], end=end)
             bridge.require(type(result) is dict, "OriginalActorAdmissionRecordRequired")
-            return cast(dict[str, Any], result)
+            return result
 
+        self.controller_result: dict[str, Any] = {}
+        self.controller_route = route
+        actual_primary: BaseException | None = None
         try:
-            owned = ownership.run_actor(command, bridge.canonical(payload), output, timeout=300,
-                stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024,
-                before_work=before_work, on_reserved=route.reserve)
+            if via_controller:
+                self.controller_result = controller.run_execution(self.live.fixture.registration, output,
+                    actor_gate=ledger, native_gate=route)
+                owned = json.loads((output / "actor-ownership.json").read_bytes())
+            else:
+                owned = ownership.run_actor(command, bridge.canonical(payload), output, timeout=300,
+                    stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024,
+                    before_work=before_work, on_reserved=route.reserve)
+        except BaseException as error:
+            actual_primary = error
+            if via_controller:
+                retained = getattr(error, "native_controller_diagnostic", {})
+                if type(retained) is dict:
+                    self.controller_result = retained
+            raise
         finally:
             try:
-                route.finish()
+                if not via_controller or not self.controller_result:
+                    route.finish()
             except BaseException as error:
-                if not cancel:
+                if via_controller and actual_primary is not None:
+                    setattr(actual_primary, "native_fixture_finish_error", type(error).__name__)
+                elif not cancel:
                     raise
-                self.base.keep("actual-sdk-cancel-root-failure", {"error_class": type(error).__name__, "error": str(error)[:128]})
+                else:
+                    self.base.keep("actual-sdk-cancel-root-failure", {"error_class": type(error).__name__, "error": str(error)[:128]})
             finally:
-                evidence_pin = route.retain(output)
-                self.base.keep("actual-native-relay-ledger", {"ledger": ledger.snapshot(self.base.root / "native-ledger.json")})
+                evidence_pin = self.controller_result.get("native_evidence") if via_controller else route.retain(output)
+                try:
+                    self.base.keep("actual-native-relay-ledger", {"ledger": ledger.snapshot(self.base.root / "native-ledger.json")})
+                except BaseException as error:
+                    if not via_controller or actual_primary is None:
+                        raise
+                    setattr(actual_primary, "native_fixture_ledger_error", type(error).__name__)
         failure = records / ("admission-failure.json" if node else "admission.json")
         terminal_path = failure if failure.exists() else records / "admission.json"
+        if via_controller and not terminal_path.exists():
+            self.base.keep("actual-native-relay-no-sdk-start", {
+                "ownership": self.base.bind(output / "actor-ownership.json"),
+                "controller": self.base.bind(output / "diagnostic-result.json")})
+            return owned, {}
         terminal = json.loads(terminal_path.read_bytes())
         self.base.keep("actual-native-relay-result", {"ownership": self.base.bind(output / "actor-ownership.json"),
             "relay": evidence_pin, "native": self.base.bind(terminal_path)})
         return owned, terminal
 
-    def positive(self, *, node: bool, broker: bool) -> None:
-        owned, terminal = self.actual(node=node, broker=broker)
+    def positive(self, *, node: bool, broker: bool, via_controller: bool = False) -> None:
+        owned, terminal = self.actual(node=node, broker=broker, via_controller=via_controller)
         self.assertTrue(owned["complete"])
         self.assertTrue(terminal["handed_off"])
         self.assertFalse(terminal["release_qualified"])
@@ -190,13 +221,13 @@ class NativeSdkQualification(unittest.TestCase):
     def test_actual_node_sdk_broker_before_request_tail(self) -> None:
         self.positive(node=True, broker=True)
 
-    def denied(self, *, node: bool) -> None:
+    def denied(self, *, node: bool, via_controller: bool = False) -> None:
         original = provider_issuer.OriginalIssuer.issue_native_initial
         def changed(issuer: provider_issuer.OriginalIssuer, *args: Any, **kwargs: Any) -> dict[str, Any]:
             result = original(issuer, *args, **kwargs)
             return {**result, "native_signature": "0" * 128}
         with patch.object(provider_issuer.OriginalIssuer, "issue_native_initial", changed):
-            owned, terminal = self.actual(node=node)
+            owned, terminal = self.actual(node=node, via_controller=via_controller)
         self.assertFalse(owned["complete"])
         self.assertFalse(terminal["handed_off"])
         self.assertEqual(terminal["writes"], [])

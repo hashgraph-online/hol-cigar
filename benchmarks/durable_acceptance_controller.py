@@ -316,7 +316,14 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None,
-                  actor_gate: Any = None, resource_gate: Any = None, protocol_gate: Any = None) -> dict[str, Any]:
+                  actor_gate: Any = None, resource_gate: Any = None, protocol_gate: Any = None,
+                  native_gate: Any = None) -> dict[str, Any]:
+    if native_gate is not None:
+        if resource_gate is not None or protocol_gate is not None:
+            raise ValueError("OneDiagnosticRoleRouteRequired")
+        if actor_gate is None:
+            raise ValueError("PreviouslyRootAdmittedActorRouteRequired")
+        return run_native_diagnostic(path, output, actor_gate=actor_gate, native_gate=native_gate)
     if protocol_gate is not None and actor_gate is None:
         raise ValueError("PreviouslyRootAdmittedActorRouteRequired")
     if resource_gate is not None:
@@ -482,6 +489,211 @@ def execution_summary(actor: dict[str, Any]) -> dict[str, Any]:
     return {"status": actor["status"], "updates": 38, "started_reads": 144, "overlapping_reads": overlapping,
             "nonoverlap_supplemental_reads": supplemental, "snapshots_in_raw": 40,
             "retained_copy_count": 45 if any(item.get("operation") == "compact-copy-and-resume" for item in actor.get("phase_actions", [])) else 42, "reducer_rows_available": False}
+
+
+
+def native_ordinary_receipt(path: Path, end: float) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Read a small ordinary receipt; never admits signed proof or renews work."""
+    import stat
+    import provider_inventory as provider_inventory
+
+    provider_inventory.deadline(end)
+    parent = path.parent
+    parent_before = parent.lstat()
+    if (not path.is_absolute() or parent.resolve(strict=True) != parent
+            or not stat.S_ISDIR(parent_before.st_mode)
+            or parent_before.st_uid != os.getuid()
+            or stat.S_IMODE(parent_before.st_mode) != 0o700):
+        raise ValueError("NativeReceiptPrivateParentRequired")
+    directory_fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        if provider_inventory.identity(os.fstat(directory_fd)) != provider_inventory.identity(parent_before):
+            raise ValueError("NativeReceiptParentDrift")
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory_fd)
+        try:
+            original = os.fstat(fd)
+            if (not stat.S_ISREG(original.st_mode) or original.st_uid != os.getuid()
+                    or stat.S_IMODE(original.st_mode) not in (0o600, 0o644)
+                    or original.st_size > 64 * 1024):
+                raise ValueError("NativeOrdinaryReceiptRequired")
+            body = bytearray()
+            while True:
+                provider_inventory.deadline(end)
+                chunk = os.read(fd, min(8192, 64 * 1024 + 1 - len(body)))
+                if not chunk:
+                    break
+                body.extend(chunk)
+                if len(body) > 64 * 1024:
+                    raise ValueError("NativeReceiptSizeBound")
+            after = os.fstat(fd)
+            named = os.stat(path.name, dir_fd=directory_fd, follow_symlinks=False)
+            absolute = path.lstat()
+            if (provider_inventory.identity(original) != provider_inventory.identity(after)
+                    or provider_inventory.identity(original) != provider_inventory.identity(named)
+                    or provider_inventory.identity(original) != provider_inventory.identity(absolute)
+                    or any(item.st_uid != os.getuid() for item in (after, named, absolute))
+                    or len(body) != original.st_size):
+                raise ValueError("NativeReceiptReadDrift")
+        finally:
+            os.close(fd)
+        parent_after = parent.lstat()
+        if (provider_inventory.identity(parent_before) != provider_inventory.identity(os.fstat(directory_fd))
+                or provider_inventory.identity(parent_before) != provider_inventory.identity(parent_after)
+                or parent_after.st_uid != os.getuid()):
+            raise ValueError("NativeReceiptParentDrift")
+    finally:
+        os.close(directory_fd)
+    provider_inventory.deadline(end)
+    raw = bytes(body)
+    descriptor = {"path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+    value = decode(raw, maximum=64 * 1024)
+    provider_inventory.deadline(end)
+    return descriptor, value
+
+
+def run_native_diagnostic(path: Path, output: Path, *, actor_gate: Any,
+                          native_gate: Any) -> dict[str, Any]:
+    """Connect the ROOT native-initial route to original controller execution.
+
+    This explicit diagnostic consumes a ROOT actor admission and real SDK child
+    work route. It does not enter the registered 256-case acceptance scheduler.
+    Neither a completed actor nor a cancellation establishes native work.
+    """
+    from provider_actor_gate import ActorGateLedger, publish
+    from provider_native_relay import RootNativeRoute
+
+    if sys.platform not in ("darwin", "linux"):
+        raise ValueError("NativeControllerPlatformUnsupported")
+    if type(actor_gate) is not ActorGateLedger or type(native_gate) is not RootNativeRoute:
+        raise ValueError("RootOwnedNativeControllerRouteRequired")
+    gate: ActorGateLedger = actor_gate
+    route: RootNativeRoute = native_gate
+    if route.relay.ledger is not gate:
+        raise ValueError("RootNativeControllerLedgerMismatch")
+    if canonical(path) != Path(gate.registration["path"]):
+        raise ValueError("RootActorDiagnosticRegistrationMismatch")
+    registered = bound_json(gate.registration, 64 * 1024)
+    strict_record(registered, {"schema", "command", "payload", "case", "inventories"},
+                  "ClosedNativeControllerDiagnosticRequired")
+    if registered["schema"] != "cigar.signed-native-relay-diagnostic.v1":
+        raise ValueError("NativeOnlyDiagnosticProfileRequired")
+    if registered["payload"].get("window_path") != str(route.bootstrap_path):
+        raise ValueError("RootNativeWindowDestinationRequired")
+    if output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
+        raise ValueError("FreshActorDiagnosticOutputRequired")
+    records = canonical(Path(registered["payload"]["records"]), directory=True)
+    records_stat = records.stat()
+    if records_stat.st_uid != os.getuid() or records_stat.st_mode & 0o777 != 0o700:
+        raise ValueError("RootPrivateNativeRecordsRequired")
+    output.mkdir(mode=0o700)
+
+    def before_work(birth: dict[str, Any], end: float) -> dict[str, Any]:
+        return gate.authorize_actor(birth, case=registered["case"],
+                                    inventories=registered["inventories"], end=end)
+
+    owned: dict[str, Any] | None = None
+    primary: BaseException | None = None
+    finish_error = None
+    try:
+        owned = run_actor(registered["command"], encoded(registered["payload"]), output,
+                          timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024,
+                          before_work=before_work, on_reserved=route.reserve)
+    except BaseException as error:
+        primary = error
+    finally:
+        try:
+            # The route owns its original sticky cleanup budget; no new admission
+            # deadline or independent issuer-disposal window is opened here.
+            route.finish()
+        except BaseException as error:
+            finish_error = type(error).__name__ + ":" + str(error)[:256]
+    try:
+        bootstrap = route.relay.bootstrap
+        native_nonce = None if bootstrap is None else bootstrap["nonce"]
+        role_released = bootstrap is not None and len(route.relay.exchanges) == 1 and any(
+            record.get("role") == "native-initial" and record.get("case") == registered["case"]
+            and record.get("released") is True and record.get("nonce") == native_nonce
+            for record in gate.records)
+        result: dict[str, Any] = {
+            "schema": "cigar.signed-native-controller-diagnostic-result.v1",
+            "registration": gate.registration,
+            "ownership": None,
+            "completed": owned is not None and owned["complete"] and primary is None
+                and finish_error is None and role_released and not route.relay.errors
+                and not route.relay.cleanup_errors and route.relay.issuer.receipt.get("cleanup_complete") is True,
+            "native_role_released": role_released,
+            "native_finish_error": finish_error,
+            "controller_primary_error": None if primary is None else type(primary).__name__ + ":" + str(primary)[:256],
+            "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False,
+        }
+        # Read-only postmortem scope. No previous admission clock is renewed and
+        # these SDK attempts establish reported buffer acceptance, not physical Init.
+        diagnostic_end = time.monotonic() + 5
+        try:
+            result["ownership"], _ = native_ordinary_receipt(output / "actor-ownership.json", diagnostic_end)
+        except Exception as error:
+            result["ownership_error"] = type(error).__name__
+            result["completed"] = False
+        try:
+            result["native_ledger"] = publish(output / "controller-native-ledger.json",
+                {"schema": "cigar.controller-role-ledger.v1", "registration": gate.registration,
+                 "windows": gate.record_pins}, original_deadline=diagnostic_end)
+        except BaseException as error:
+            result["native_ledger_error"] = type(error).__name__ + ":" + str(error)[:128]
+            result["completed"] = False
+        result["native_first_init"] = None
+        initial_path = records / "first-init-attempt.json"
+        if initial_path.exists() or initial_path.is_symlink():
+            try:
+                initial_pin, initial = native_ordinary_receipt(initial_path, diagnostic_end)
+                python_record = "flushed" in initial
+                strict_record(initial, {"sdk_init", "bytes", "sha256", "started_ns", "finished_ns", "accepted_bytes"}
+                              | ({"flushed"} if python_record else {"error_class"}), "ClosedSdkNativeInitialAttempt")
+                if (bootstrap is None or initial["sdk_init"] is not True
+                        or type(initial["bytes"]) is not int or not 0 < initial["bytes"] <= 64 * 1024
+                        or type(initial["accepted_bytes"]) is not int or initial["accepted_bytes"] != initial["bytes"]
+                        or type(initial["sha256"]) is not str or len(initial["sha256"]) != 64
+                        or any(character not in "0123456789abcdef" for character in initial["sha256"])
+                        or any(type(initial[field]) is not str or not initial[field].isdecimal()
+                               for field in ("started_ns", "finished_ns"))
+                        or not int(bootstrap["framework_started_ns"]) <= int(initial["started_ns"])
+                            <= int(initial["finished_ns"]) < int(bootstrap["framework_deadline_ns"])
+                        or (initial["flushed"] is not True if python_record else initial["error_class"] is not None)):
+                    raise ValueError("OriginalSdkNativeInitialAttemptRequired")
+                result["native_first_init"] = initial_pin
+            except Exception as error:
+                result["native_first_init_error"] = type(error).__name__ + ":" + str(error)[:128]
+        if result["native_first_init"] is None:
+            result["completed"] = False
+        try:
+            result["native_evidence"] = route.retain(output)
+        except BaseException as error:
+            result["native_evidence_error"] = type(error).__name__ + ":" + str(error)[:256]
+            result["completed"] = False
+        try:
+            write(output / "diagnostic-result.json", result)
+        except BaseException as error:
+            if primary is None:
+                raise
+            setattr(primary, "native_controller_publication_error", type(error).__name__)
+        if primary is not None:
+            setattr(primary, "native_controller_diagnostic", result)
+            raise primary
+        return result
+    except BaseException as postmortem_error:
+        if primary is None or postmortem_error is primary:
+            raise
+        fallback = {"schema": "cigar.signed-native-controller-diagnostic-result.v1",
+            "registration": gate.registration, "completed": False,
+            "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False,
+            "controller_primary_error": type(primary).__name__,
+            "postmortem_error": type(postmortem_error).__name__}
+        setattr(primary, "native_controller_diagnostic", fallback)
+        try:
+            write(output / "diagnostic-result.json", fallback)
+        except BaseException as publication_error:
+            setattr(primary, "native_controller_publication_error", type(publication_error).__name__)
+        raise primary
 
 
 def join_resource_terminals(directory: Path, actor: dict[str, Any], owned: dict[str, Any], executable: dict[str, Any]) -> dict[str, Any]:

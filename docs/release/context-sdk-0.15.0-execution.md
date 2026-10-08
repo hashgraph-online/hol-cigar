@@ -1,5 +1,107 @@
 # CIGAR 0.15.0 execution goal
 
+Current checkpoint: the existing controller now connects its explicit native-initial
+route to the real Python/Node source-SDK broker, with the same ROOT-owned actor
+ledger and original guardian reservation. Worktree branch is `release/0.15.0`;
+parent is `52cacde78725b59f26507a730c350da7f02cfea1`. The containing commit and
+all six exact Git blobs will be recorded in `E/controller-native-commit-01/postcommit-audit.json`.
+All ten work packages and final release gates remain required. Only the exact
+five-human usability trial is waived; six clean-installed reference applications
+and their independent checks remain required.
+
+`E` is `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`.
+The route rejects mixed role routes, a foreign actor ledger and a non-native profile
+before actor spawn. Completion requires the released native role, original actor
+and issuer cleanup, and an actual successful SDK first-Init receipt within the
+original Framework window. Pending Node close cannot become completed work.
+Original actor exceptions survive cleanup and postmortem publication failures.
+Neither SDK buffer acceptance nor these signed diagnostic roles establishes physical
+Init delivery, full256 study authentication, numeric acceptance or release qualification;
+those flags remain false. Framework/Node and native POSIX clock profiles stay separate.
+
+The new ordinary receipt reader keeps original0600/0644 producer modes, a private
+canonical0700 parent, directory-relative O_NOFOLLOW,64KiB actual-read bounds,
+fd/name/absolute/parent identities, a full content hash, strict ordinary JSON decode
+and the supplied postmortem deadline. Shared binding and signed-proof APIs are unchanged.
+No SDK or native runtime body changed in this checkpoint; the pinned gated0.15 worker
+and380 previously emitted Node SDK outputs were reused as source-SDK diagnostic inputs.
+These are not final installed distributions or publisher/physical qualification.
+
+Final verification, in separate original execution windows:
+
+| Window | Result | Plan SHA256 | Result SHA256 | Independent audit SHA256 |
+| --- | --- | --- | --- | --- |
+| controller-native-source-checks-root04 | lint, strict49 selected Python sources, Node syntax;19,804 input pins | 1b5cf67d043d1c5c2e59919123bf95d08144fcf6d754bc9c2675b7918d2f2e32 | 88a26883e121549b69058461b37c6154e033b0e93214173b485d7e4cffd579c2 | e23f2464f6a244830bccfc5be2005803f35260289e0a58f67a35962d62fc0ea3 |
+| controller-native-initial-targeted-02 | controller12 + existingSDK7 + receipt-boundary12; all31 pass;19,824 input pins;172 recorded PIDs absent | 569014f75b941f0dabd84a3eb324104287d8b1282949702279774643de914ed2 | 69d9db9170ac9f995a5eb5ee9d4cabc51a703d1586530afff5ecdc99db8b4db2 | 218eb3ad4b737fa3e79ba81b4184e561fd6d8055190bcad8c2886aeb212491f6 |
+| controller-native-regression-checks-02 | shared255 pass;19,816 input pins;95 issuer fixture pairs;570 recorded PIDs absent | e7c93a2fcab019323581e8eb1019df2c3b3356cdbf801571d0184ca9ec6ef8ff | c7c67cd077550d0b98ad51ca4e4e92e2dfcde869ea5f9d904fa82ad1e4cfffcf | 74cd8025f612dc16759ea27af40abf837471a4c51ac0c2b9aadfa7d4f432f5f5 |
+
+The focused31 actual local import closure is41 modules; the shared255 closure is67.
+Their source bodies are pinned; this does not claim strict typing of every legacy
+test utility. All runs have zero failures/errors/skips/unraisables at their final
+windows. The31 and255 counts describe separate runs, not endurance or pooled
+numerical qualification. The nineteen unused initial fixture policy registration
+bodies remain unavailable and explicitly unqualified. Focused audits validate raw
+original joins; earlier archive22 independent signature replay remains its own
+historical checkpoint and was not rerun here.
+
+Retain all failures. SourceRoot01 had two strict typing errors, audited by
+`2e434febb9e0d15c8c3937515dc9069ebf189fd90adc6d39971b9ccc8703bd1f`.
+Focused01 ran19 with8 failures/1 error because ROOT's reviewed controller used an
+unsupported64KiB argument to the shared binding API; failure audit is
+`e83b709a8366188e41fbfdd19e7721e366f2869f3a43c68b38e9fcd2a6066df8`.
+Correction03 introduced the dedicated bounded ordinary reader, without weakened
+assertions, ignored typing errors or changes to original record modes.
+
+Shared regression01 executed246 of the expected255 cases, with1 failure/1 setup
+error. ROOT copied a historical startup output setting; exclusive mkdir refused
+that directory, preserving prior evidence and preventing nine startup checks.
+The fresh02 profile changes only that fixture output to its own directory and
+fresh loader paths; source/runtimes/deadlines remain unchanged. Failure audit is
+`d41946f41aa15ac2353b9401c370cf1661601d2dff994c77b9c4fd15a0981104`.
+One real Node archive-positive case refused `OriginalNodeRoleDeadline`, with all
+protocol input withheld and both original child cleanups retained. ROOT completion
+had13.352250ms left, versus3.099086958s in the prior passing archive. Comparison
+`E/controller-native-node-reproduction-proposal-01/comparison.json` SHA256
+`ae376f6d3719240651abde9f1234f6e349b3e054c1ea14fd2c82159bce8aad6f`
+is bound to original records. Exact slowdown/client-stage cause remains unproven.
+The fresh255 pass does not erase that timing finding, prove long-term stability or
+justify extending any original window. The one-case reproduction proposal remains
+UNEXECUTED; it was not run concurrently with the fresh255.
+
+All ROOT execution/audit handles are closed. Final source90657/34935, focused48494/35166,
+and shared32346/4829 exited0. Earlier failed source36451, focused78068 and shared37369
+are closed with exit1; their audits6576/90493/85385 exited0. Source85747/17090 and
+21548/70440 are closed with exit0. No historical handle/PID may be signaled or rebuilt.
+All source/adapters/application originals remain underE; guard each next source change
+against the current committed Git blob and its independently retained source digest.
+
+Next finite implementation is the real ROOT-owned actor/resource session in the
+ordinary256-case `run_execution` loop, with original before-work/reservation hooks
+and authenticated actor-owned monitor startup before actual SDK factory creation.
+`E/controller-native-next-work-proposal01/source-map.md` SHA256
+`e383683b13018b3bf7f568341f0ea1115c0ebd71e015cc5a502d2901e82c9c83`
+identifies the actual producer/consumer and reducer callsites. Its older generic
+unfamiliar-developer line is superseded by the exact five-human waiver above.
+Do not add another disconnected diagnostic route or qualify a deliberately stopped
+first-case run as a completed256 study. Compose protocol, all three fresh native
+owner roles and signed compactor preflight/copy through the same ROOT case ledger.
+The immutable published0.14 baseline cannot accept the new signed-native CLI and
+must not be rebuilt; its sound external first-work control remains unresolved.
+
+Final gates still pending: independent host/volume/isolation/candidate/publisher
+proofs; Node RSS root cause; final7-target twice-built installed artifacts, signed
+manifest/Apache SBOM/advisories; native-platform72h uninterrupted and separate24h
+recovery/Windows fault studies; eight matched cohorts and all memory/performance
+limits; held-out retrieval benefit; genuine full256 durable-update/read/restore,
+physical write/power-loss evidence; telemetry overhead/outage/redaction, independent
+PROV consumers, six clean-installed apps, and exact artifact upgrade/migration/
+downgrade/regrant/capability checks. Preserve original0.14 worktrees/evidence and
+all failed windows. The release assembler stays fail-closed until every required
+concrete gate is independently verified. No push, tag, main merge, registry release,
+company-data access, live-model evaluation or billable cloud action occurred.
+
+## Prior checkpoint (preserved historical evidence)
+
 Current checkpoint: independent archived native-admission replay passes22 focused
 cases on `release/0.15.0`. Source checkpoint parent:
 `1b58e8f7cace64bd259fcde8ee3da00531d66891`; the containing commit will be bound
