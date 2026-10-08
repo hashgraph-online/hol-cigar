@@ -288,6 +288,22 @@ class RootStudyCase:
                     inventory.deadline(end)
                     streams[name] = bridge.binding(path, end)
                 row.update(receipt=error.receipt, streams=streams)
+                if error.original_verifier_packet is not None:
+                    try:
+                        packet = error.original_verifier_packet
+                        bridge.require(len(packet) <= bridge.LIMIT, "FailedOriginalVerifierPacketBound")
+                        expected = error.receipt["verifier_packet"]
+                        bridge.require(expected["bytes"] == len(packet)
+                            and expected["sha256"] == hashlib.sha256(packet).hexdigest()
+                            and expected["delivery"] == "attempted", "FailedOriginalVerifierPacketIdentity")
+                        path = directory / f"study-role-{index}-verifier-packet.raw"
+                        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                        with os.fdopen(fd, "wb") as stream:
+                            stream.write(packet)
+                        inventory.deadline(end)
+                        row["verifier_packet"] = bridge.binding(path, end)
+                    except BaseException as secondary:
+                        row["packet_retention_error_class"] = type(secondary).__name__
             failures.append(row)
         value = {"schema": "cigar.root-study-case-evidence.v1", "profile": PROFILE,
                  "execution_registration": self.ledger.registration, "case_config": self.case["prepared_config"],

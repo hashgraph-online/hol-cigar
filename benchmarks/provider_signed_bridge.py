@@ -73,6 +73,8 @@ class OwnedFailure(ValueError):
         self.receipt = receipt
         self.stdout = stdout
         self.stderr = stderr
+        # Public exact attempted verifier packet; absent for failures before formation.
+        self.original_verifier_packet: bytes | None = None
 
 
 def run_owned(argv: list[str], body: bytes, *, timeout: float = 1.0, maximum: int = LIMIT,
@@ -458,8 +460,17 @@ class RootPinnedVerifier:
                           "policy_sha256": self.policy_sha256, "key_sha256": self.key_sha256, "now_ns": str(now),
                           "expected_node": self.policy["node"], "expected_verifier": self.policy["verifier"]})
         capsule = load_capsule(self.policy["verifier"], end)
-        output, receipt = run_capsule(self.policy["node"], self.policy["verifier"], capsule, body,
-                                      timeout=min(5, end - time.monotonic()))
+        try:
+            output, receipt = run_capsule(self.policy["node"], self.policy["verifier"], capsule, body,
+                                          timeout=min(5, end - time.monotonic()))
+        except OwnedFailure as error:
+            # Exact public packet formed above, not a reconstruction of a lost signature.
+            # Retention adds no work authority and makes no confirmed-delivery inference.
+            error.original_verifier_packet = body
+            error.receipt["verifier_packet"] = {"bytes": len(body),
+                "sha256": hashlib.sha256(body).hexdigest(), "delivery": "attempted",
+                "input_started": error.receipt.get("input_started") is True}
+            raise
         result = inventory.closed(decode(output), {"schema", "scope", "acceptance_enabled", "request_sha256", "policy_sha256", "key_sha256"})
         require(result == {"schema": "cigar.root-signed-observation-verified.v1", "scope": "signed-observation-only",
             "acceptance_enabled": False, "request_sha256": hashlib.sha256(canonical(requested)).hexdigest(),

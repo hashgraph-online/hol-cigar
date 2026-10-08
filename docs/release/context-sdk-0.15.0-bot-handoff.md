@@ -1,6 +1,142 @@
 # CIGAR 0.15.0 development handoff
 
-Current checkpoint (2026-10-08): bounded Darwin process-birth failure
+Current checkpoint (2026-10-08): the actor/monitor controller run07 passed
+all eight original methods in42.486s on source commit
+`2951fc4ecb971745ac55b5c7deee5a64af5d76d7`.
+Its four positive archived signatures have now passed actual independent
+Ed25519 replay. The next guarded increment retains exact public failed-verifier
+packets and has passed strict typing, lint, targeted and shared regression
+checks. Read the branch log for this increment's commit. Estimated release
+readiness remains **40%** (`████████░░░░░░░░░░░░`), an engineering judgment;
+**zero of ten mandatory packages is fully release-qualified**. Goal active and
+incomplete. Only the five-human trial is waived.
+
+The current five-path increment retains actual canonical public verifier bytes
+only after an OwnedFailure from the original attempted capsule call. It records
+their length/hash and attempted input state, preserving the same primary error.
+Failed role windows retain the public packet as observation-only diagnostics.
+Study postmortems publish bounded0600 raw packets under the existing deadline;
+secondary collisions are recorded without replacing the original error or
+inventing a successful pin. The existing actual bad-signature shared test now
+checks envelope/request/public-key fidelity. Both ordinary bad-signature methods
+also require the raw packet and failed-window joins and exercise a real immutable
+publication collision; these changed ordinary methods still need fresh execution.
+No private issuer keys, original work authority, retries or old packets are added.
+Guarded application SHA256
+`3df88f43ea384e5838b348d3ef14fe0acac2891fffc95cf67261e6f6f1d6c4c5`.
+
+Current checks at `E/controller-study-packet-source-checks-root01`: strict59,
+lint18, complete42 local import closure and27 targeted tests passed. Original
+64389 (`ca9502` → `8008e7`) exited0. Independent35358 (`ec67b5` → `8d971f`)
+verified19,908 inputs and all seven checker PIDs absent. Unchanged Node syntax
+checks were not rerun. Plan SHA256 `4df5ad6822c803ca89ad5bea96925fe2cc6d5f764e837f695892ea5d83f72158`;
+result SHA256 `ca36bc310464750e5e0a59a3742366ccd02a3cdd0d4748f7f5b3d7c7ae5ef24e`;
+audit SHA256 `7236c206a6ae2c23936e6464dee8b1f781571bab7c2406938e307b770be037ad`.
+
+Fresh current shared255 at `E/controller-study-regression-checks-root08`
+passed all255 in234.694s with zero errors/failures/skips/unraisables. Original
+91061 (`2b8b83` → `adb9df`) exited0. Independent60283 (`2664ab` → `94a248`)
+verified19,922 inputs,69 actual suite sources,95 issuer fixture pairs and570
+recorded PIDs absent. Its independent
+original-terminal, source, fixture and process audit is
+SHA256 `55979f49281048056a4a9a9d12cef5d189a299da436854ea9aaa370f10dfd4c1`;
+plan SHA256 `d4cd89ace3c67f199ecbe0dde092219f90748bdecc3059b289c41d1bd431ea7b`;
+result SHA256 `81e86ce0305d607c8e8eb04da64bfd775ef9184a0e122eda0d93160d4510d7c4`.
+The separate original failed-packet audit is
+SHA256 `5dbbd4e8f3bad04a09b63274cef714f2007b9f627516fe9e5d6cca8a395bdaef`.
+It joins all five actual failed public packets/raw streams/original attempt
+receipts and five original verifier PIDs absent. The first packet auditor8f770b
+failed a KeyError from reading a nonexistent top-level verdict in the actual
+bootstrap/envelope/request wrapper; corrected auditorc85caa joins that wrapper
+explicitly and passed. Both source bodies and the actual first failure remain
+retained; no runtime change or test rerun followed this audit correction.
+These shared cases are separate from current-source fresh ordinary8, negative2
+archival replay, full256, numerical benefits and final release qualification.
+
+Run07 prepared eight fresh256-case registrations with original order/seeds,
+source-bound constructor leases and16 new synthetic APFS devices. Volume06
+audit SHA256 `c910f41ddaff72d23f318ccb5f4e36115f487775959f13c8ab125ad8b15edcd9`
+verified all16 fresh mounts and all80 previous devices preserved. There are now
+**96 preserved synthetic mounts**. Preparation07 audit SHA256
+`cf83f6d2b43cb8f1e4c94ef1535eda752aa7e31022348c3d88da565090180ae9`
+verified25,015 pins/all8×256 orders. All eight original case methods passed in
+42.486s, original19545 (`fc8d29` → `615719`) exited0. Test summary SHA256
+`d31fe0d9000db9a650761f9470cd8e9c1298e44c7adc994ad776877bda773c69`;
+plan SHA256 `ca6067ccafaf19bed1b4f1c73619f21b3efcbdbb9f74aecc17fe21cd14907838`.
+Python and Node reached READY after local signature verification/input ordering,
+then observed original-main-thread cancellation and cleanup. Only first cases
+ran; full256 and six ordinary roles remain missing.
+
+The first pass-metadata audit failed `AuditInterruptedActorRequired`: its blanket
+interrupted-actor assertion conflicted with actual graceful no-work refusal
+actors. Both actual bad-signature methods and command substitution returned0
+with completeIO cleanup/no primary error; this is actor transport completion,
+not workflow acceptance. Narrow auditor02 requires exactly those original facts
+for those three methods, retaining all noREADY/noR/signature/parent/deadline and
+cleanup checks. Original63956 (`6eac65` → `f9cbbe`) exited0 and verified22,354
+pins. Audit SHA256
+`0ff42a3021dbe8883b61a3eb87193e530fe303f9c5b67ea3f3d3b808619ee992`.
+The original failed audit remains immutable. ROOT read-only observation3bb49e
+found none of its31 enumerated original PIDs; see case07/pid-absence-root01.json.
+That limited observation did not enumerate every historical issuer.
+
+Actual four-signature replay at
+`E/controller-study-case07-signature-replay-checks-root03` used immutable archived
+verifier capsules, actual original signed envelopes/public keys/policies and
+recorded verification time. Each fresh diagnostic verifier had its own bounded5s
+scope; expired original work was never renewed. Raw public replay packets,
+actual receipts and raw replies were retained. Command80797 (`9a0192` → `6c48ce`)
+exited0 after lint/strict checks. Independent19175 (`b012f9` → `9ed8fc`)
+verified19,947 pins and38 enumerated command/issuer/actor/verifier PIDs absent.
+Crypto audit SHA256
+`37ed79c152c522f5b5dfb4f297e019996c264d39b87f61491d01b58e6284515c`.
+Replay checker01 failed46 style errors; checker02 passed lint and failed one
+annotation; both failed windows preceded any replay and remain retained. The
+formatted successor and single annotation correction preserve runtime bounds.
+
+Historical run07 negatives retain actual InvalidOriginalSignature refusal,
+input-started receipt, raw failure streams and noREADY/noR. Their exact failed
+packets were absent, so independent historical negative cryptographic replay
+remains unavailable. Do not backfill or relabel them. This source increment
+closes future retention only; a fresh current-source ordinary8 plus negative2
+archival replay must still execute with fresh registrations, genuine current
+source proof and new disjoint devices. Record any changed archived-verifier
+framing explicitly: exact original packet bytes and original signed crypto inputs
+are distinct from a deterministically transformed replay frame.
+
+Frozen source-only next-step recipe:
+`E/controller-study-resource-rerun-proposal-02/proposal.json`, SHA256
+`f610beabe0708127a14ef81e7bb61647d004b7e377bccf6f91210ae1e1959238`.
+Its69 current guards include the five exact source deltas; original8 methods,
+256-case order/seeds and original deadlines remain unchanged. Prospective fresh
+volume07/fixture08/socket08/case08 are unmaterialized; require actual current
+shared255 proof and a genuine new16-device volume audit. The preserved pass
+auditor must receive the reviewed three graceful-refusal ownership assertions.
+Future negative replay01 manifest at
+`E/controller-study-negative-signature-replay-proposal-01/proposal.json`, SHA256
+`a9b8b8cd69f81abde69f30ebdc0cfceaf7bfac00622769aabffb839031b9b34c`,
+captures actual future descriptors only after all8 pass and metadata audit.
+It explicitly records changed archived-verifier framing and exact signed-input
+fidelity, both public raw packet hashes, actual failed verifier receipts and
+InvalidOriginalSignature streams. Source-only, unexecuted: ROOT must review,
+lint/strict-check, freeze actual pins and independently audit execution.
+
+Next work: obtain current-source fresh ordinary8 and independent negative2
+replay; then qualify ordinary protocol/native roles and implement registration-
+derived bounded paged ledgers/reducers for the full256 sequence. Protocol02 remains
+source-only/unapplied; its2048-window cap cannot cover full256. Keep published014
+external first-work compatibility, physical/publisher prerequisites, held-out
+retrieval, durable-update numerical benefit, memory bounds, seven supported
+targets/exact final archives, six installed reference apps, separate72h/24h
+endurance and Windows qualification pending. Do not pool interrupted runs or
+present virtual mounts/shared tests as those gates. Preserve all96 mounts,
+historical failures and leases. No active ROOT test session remains at checkpoint.
+
+The following archived checkpoint predates this increment. Its source pins and
+failure records are historical; the current state and next action above supersede
+its prospective controller/volume instructions.
+
+Historical checkpoint (2026-10-08): bounded Darwin process-birth failure
 diagnostics are implemented on `release/0.15.0`, based on committed source-discovery
 optimization `a76c5161290a1165f0dd425dedbcf257dc4dc1e4`. This increment changes
 four benchmark paths and these two handoffs; read the branch log for its commit.

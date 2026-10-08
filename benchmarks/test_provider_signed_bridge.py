@@ -112,8 +112,16 @@ class SignedBridgeTests(unittest.TestCase):
                     stream.write(body)
                 streams[name] = {"path": str(path), "bytes": len(body),
                                  "sha256": hashlib.sha256(body).hexdigest()}
-            self.keep("verifier-failure", {"receipt": error.receipt, "streams": streams,
-                                         "acceptance_enabled": False})
+            failed: dict[str, Any] = {"receipt": error.receipt, "streams": streams, "acceptance_enabled": False}
+            if error.original_verifier_packet is not None:
+                packet = error.original_verifier_packet
+                path = self.root / f"{self.records + 1:03d}-verifier-packet.raw"
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(packet)
+                failed["verifier_packet"] = {"path": str(path), "bytes": len(packet),
+                    "sha256": hashlib.sha256(packet).hexdigest()}
+            self.keep("verifier-failure", failed)
             raise
         self.keep("verified", result)
         return result
@@ -215,6 +223,15 @@ class SignedBridgeTests(unittest.TestCase):
         self.assertTrue(failure.exception.receipt["cleanup_complete"])
         self.assertEqual(failure.exception.receipt["returncode"], 1)
         self.assertIn(b"Error: InvalidOriginalSignature\n", failure.exception.stderr)
+        packet = failure.exception.original_verifier_packet
+        self.assertIsNotNone(packet)
+        assert packet is not None
+        attempted = bridge.decode(packet)
+        self.assertEqual(attempted["envelope"], envelope)
+        self.assertEqual(attempted["request"], self.request)
+        self.assertEqual(attempted["public_spki"], self.bootstrap["public_spki"])
+        self.assertEqual(failure.exception.receipt["verifier_packet"]["sha256"], hashlib.sha256(packet).hexdigest())
+        self.assertEqual(failure.exception.receipt["verifier_packet"]["delivery"], "attempted")
         with self.assertRaisesRegex(ValueError, "OriginalNonceReplayOrCount"):
             self.checked(verifier, self.signed(), self.request)
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -204,6 +205,40 @@ class StudyResourceQualification(unittest.TestCase):
         self.assertFalse((resources / "study-monitor-input.json").exists())
         self.assertFalse(self.ledger.records[-1]["released"])
         self.assertTrue((Path(case.case["output"]) / "study-role-0-stderr.raw").exists())
+        error = failures[0]
+        packet = error.original_verifier_packet
+        self.assertIsNotNone(packet)
+        assert packet is not None
+        public = bridge.decode(packet)
+        self.assertEqual(public["request"]["role"], "resource-monitor")
+        self.assertEqual(public["request"], self.ledger.records[-1]["enrollment"]["requests"][0])
+        self.assertEqual(public["envelope"]["verdict"]["request"], public["request"])
+        retained = Path(case.case["output"]) / "study-role-0-verifier-packet.raw"
+        self.assertEqual(retained.read_bytes(), packet)
+        self.assertEqual(retained.stat().st_mode & 0o777, 0o600)
+        metadata = error.receipt["verifier_packet"]
+        self.assertEqual(metadata["delivery"], "attempted")
+        self.assertEqual(metadata["bytes"], len(packet))
+        self.assertEqual(metadata["sha256"], hashlib.sha256(packet).hexdigest())
+        failed_window = self.ledger.records[-1]["failed_verifier_packet"]
+        self.assertEqual(failed_window["packet"], public)
+        self.assertEqual(failed_window["original_receipt"], error.receipt)
+        self.assertIs(failed_window["acceptance_enabled"], False)
+        # One secondary postmortem attempt on a fresh private directory with a real collision.
+        # The same original failed child is reused as evidence, never respawned/re-admitted.
+        collision_root = self.fixture.root / "packet-retention-collision"
+        collision_root.mkdir(mode=0o700)
+        collision = collision_root / "study-role-0-verifier-packet.raw"
+        collision.write_bytes(b"immutable diagnostic collision\n")
+        collision.chmod(0o600)
+        secondary_pin = case.retain(collision_root)
+        secondary = bridge.decode(Path(secondary_pin["path"]).read_bytes())
+        secondary_failure = secondary["failures"][0]
+        self.assertEqual(secondary_failure["packet_retention_error_class"], "FileExistsError")
+        self.assertNotIn("verifier_packet", secondary_failure)
+        self.assertEqual(collision.read_bytes(), b"immutable diagnostic collision\n")
+        self.assertEqual(secondary_failure["receipt"], error.receipt)
+        self.assertIs(case.errors[0], error)
 
     def test_ordinary_python_monitor_admitted_then_original_cancel(self) -> None:
         self.positive("python")

@@ -210,6 +210,18 @@ class ActorGateLedger:
                 released=True)
         except BaseException as error:
             record["primary"] = type(error).__name__ + ":" + str(error)[:128]
+            if isinstance(error, bridge.OwnedFailure) and error.original_verifier_packet is not None:
+                try:
+                    packet = error.original_verifier_packet
+                    bridge.require(len(packet) <= bridge.LIMIT, "FailedOriginalVerifierPacketBound")
+                    diagnostic = bridge.decode(packet)
+                    bridge.require(bridge.canonical(diagnostic) == packet, "FailedOriginalVerifierPacketCanonical")
+                    record["failed_verifier_packet"] = {"schema": "cigar.failed-original-verifier-packet.v1",
+                        "packet": diagnostic, "bytes": len(packet), "sha256": hashlib.sha256(packet).hexdigest(),
+                        "original_receipt": error.receipt, "delivery": "attempted", "acceptance_enabled": False}
+                except BaseException as secondary:
+                    # Preserve the actual verifier failure even if diagnostic formation refuses.
+                    record["packet_retention_error_class"] = type(secondary).__name__
             raise
         finally:
             if issuer is not None:
