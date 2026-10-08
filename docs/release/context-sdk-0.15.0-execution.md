@@ -1,13 +1,28 @@
 # CIGAR 0.15.0 execution goal
 
+Latest signed bridge integration: actual Darwin HOST checks04 pass17 ordinary
+tests, lint, strict six-source typing and two Node syntax checks. ROOT `fd7978`
+verifies1,635 frozen bindings, six original terminals/logs,11 pre-input kernel
+observations,10 raw verifier streams and all126 witnessed PIDs absent across
+retained runs. Audit SHA256
+`cd790860079a5e5ddb17aba68a5b3147935fe05526e3925b41b6d665c369776c`.
+Immutable source execution closes the verifier path-substitution gap; one
+deadline spans hashing, spawn, observation and I/O. Specific signature,
+request and expiry refusals are verified. Existing acceptance defaults remain
+byte-unchanged. Real issuer/enrollment/nonce lifecycle, all-role controller
+connection and independent origin/isolation admission remain required. See
+the handoff and [bridge guide](context-sdk-0.15.0-signed-observation-bridge.md)
+for retained unexecuted proposals, three failed check predecessors and exact
+original handles. No release or platform/endurance gate is passed by this work.
+
 Latest release-source check: versioned stable/alpha notes are tracked build
 inputs, and the exact bound SDK identity must select tracked release notes.
 HOST `release-notes-source-checks-01` passes31 ordinary tests, including five
 real Git fixtures, plus lint and exact discovery. Independent ROOT `eb4bd6`
 verifies1,747 bindings and all three original terminals/logs; audit SHA256
 `d31f505d32eacffa4b115348dc046f8bc0921d5667a380fa6ae12f35bbf0ff10`.
-Current0.14 development identities remain unchanged. Signed bridge proposal01
-is UNEXECUTED pending a successor that binds the actual executed verifier body.
+Current0.14 development identities remain unchanged. Candidate0.15 notes are
+now tracked and bound by the actual clean source capture at074f1876.
 Acceptance, final artifacts, platform studies and numerical gates remain open.
 
 Latest October 7 integration: reusable SDK-free provider inventory/process/lineage

@@ -1,5 +1,46 @@
 # CIGAR 0.15.0 development handoff
 
+Latest bridge milestone: the ROOT-pinned signed observation bridge is applied,
+including immutable Node module execution and kernel observation of the owned
+verifier before any signed input. Actual HOST checks04 original
+`35cefe/session23830` ended `53c95e`, exit0: lint, strict six-source typing,
+two Node syntax checks, exact discovery and all17 ordinary tests pass, with
+zero skips, failures, errors or ignored finalization errors. ROOT `fd7978`
+independently verifies1,635 input bindings, six original terminals/logs,
+17 fixture dispositions,11 original pre-input observations,10 bounded raw
+verifier streams and all126 witnessed PIDs absent across retained attempts.
+Audit SHA256 `cd790860079a5e5ddb17aba68a5b3147935fe05526e3925b41b6d665c369776c`;
+checks04 plan SHA256
+`b3909458797ff95c06aedcd65035a3c880d82f6e0b7e1d01faea4bb9cae11728`.
+Guide: [signed observation bridge](context-sdk-0.15.0-signed-observation-bridge.md).
+This is Darwin HOST observation/signature evidence. Default controller/trust
+refusals are byte-unchanged; no acceptance, guest, SDK, native, benefit, memory,
+platform, endurance or final-release gate follows.
+
+Keep all bridge predecessors: proposals01/02 UNEXECUTED; proposal03 applied
+by ROOT `cb69ca` after exact five-path absence and seven old-source guards.
+ROOT corrected its fixture annotation, missing helper-source handling and
+fixture evidence serialization, and retained bounded raw verifier failures
+with specific signature/request/expiry error assertions. Checks01 original
+`cada5a/session78028` ended `1d4590`, exit1 at strict typing after lint;
+Node/count/tests had not run. Checks02 `851b65/session36730` ended `c54a39`,
+exit1: first five checks pass,17 setup errors at the sandbox-denied public
+boot UUID query. Read-only permission probe `3ac0f9` succeeds. Checks03
+`b1ae2b/session15537` ended `addf48`, exit1:16 tests pass, one calibration
+receipt attempted a float outside the integer-only canonical profile.
+Checks04 uses integer nanosecond evidence and the reviewed kernel permissions.
+ROOT audit `b67aa9` first failed when the sandbox denied its PID-only ps;
+`fd7978` completed the read-only audit with that permission. No automatic
+approval rejection occurred. Never reconstruct these finished handles.
+
+Next bridge work: implement the actual issuer's original lifetime, authoritative
+nonce/enrollment ledger and separate ROOT pin delivery to every controller and
+original actor/resource/protocol/native role. Join those proofs to independent
+host/volume/isolation and archive-origin admission in an explicit new profile;
+do not wire this observation-only verifier as an acceptance boolean. The runtime
+and source pins assume a trusted immutable ROOT execution environment, not
+universal loaded-image attestation or physical isolation.
+
 Latest release-source milestone: tracked stable and alpha release notes are now
 included in the source binding, and the exact bound local SDK identity must name
 a tracked notes file. Invalid versions, ignored/untracked current notes and an
@@ -13,12 +54,16 @@ all1,747 input bindings and three original command terminals/logs; audit SHA256
 `d31f505d32eacffa4b115348dc046f8bc0921d5667a380fa6ae12f35bbf0ff10`.
 This is source/archive-boundary evidence, not SDK/native/platform qualification.
 
-Signed bridge proposal01 is retained UNEXECUTED outside the repository. ROOT
-review identified that executing a mutable verifier path plus pre/post hashes
-does not bind the program body actually executed. The requested successor must
-execute pinned module bytes and independently observe the original verifier
-child before delivering signed input. Existing acceptance refusals stay in
-place; neither proposal is release or endurance evidence.
+Candidate notes are committed at `074f1876fbae67e591b3c29d6e0adb398429ef88`,
+after source fix `3c65d651`. Actual clean capture `1b387f` binds364 tracked
+inputs, including0.15 notes SHA256
+`ace798706fb590e24855a80f235cff9e3207ad53612151b111238dc80c14f2e4`.
+The retained `release-source-binding-01/source-binding.json` SHA256 is
+`480dd36b1dc8d47599afaee41ab1b195db55816483b3f3198aba1f4287d4dcd4`.
+ROOT `cb2b79` verifies five committed file bodies and both tested source hashes;
+postcommit audit SHA256
+`a3219ab73670d29d9789192136add6bc0693b7c906287d15f52371e0840ff08a`.
+These are exact source receipts, not final0.15 package evidence.
 
 Latest integration milestone: the SDK-free provider inventory, bounded executable
 observer and original-parent lineage helpers now live in the repository, with
