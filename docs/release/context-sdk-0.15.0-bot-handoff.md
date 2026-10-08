@@ -1,5 +1,73 @@
 # CIGAR 0.15.0 development handoff
 
+Current checkpoint: independent archived native-admission replay passes22 focused
+cases on `release/0.15.0`. Source checkpoint parent:
+`1b58e8f7cace64bd259fcde8ee3da00531d66891`; the containing commit will be bound
+in `E/sdk-native-archive-commit-01/postcommit-audit.json`. All ten packages and
+final release gates remain required; only the five-human usability trial is waived.
+
+The reducer joins original ROOT registration, actor/native role chain, delegate,
+enrollment, separate Framework/POSIX windows, READY/ACK, SDK Init acceptance and
+terminal records. It independently replays actor, native ordinary and custom
+Ed25519 signatures against four real Python/Node graph/broker source-SDK archives.
+Unsigned ownership/guardian receipts use a separate bounded reader for original
+0600/0644 files in a canonical private0700 directory. Signed canonical proof
+readers remain strict. The shared actor reducer explicitly accepts only the
+native-relay diagnostic profile for actors and requires its original enrollment.
+
+`E/sdk-native-archive-checks-04` passes22/22: four real positive archives, two
+coherently re-pinned signature faults, two actual malformed-packet faults, ten
+specific metadata refusals and four unsigned-file safety checks. ROOT independently
+verifies20,027 input pins,19 verifier receipts (15accepted/4refused), bounded raw
+refusal streams, origin/enrollment/window joins and21 original PIDs absent.
+Plan SHA256 `b45131bd34fa78fc6106170e7a034d8b536451329a538a44a32ececd0694d0b3`;
+result `3febc56c2bd31b4169755eb973bdd58c1dd3899da9ebbdd6a8993d49880d693a`;
+audit `ba0ad42f2eb21ca61a3325484df11d2d5ad9ec1d4e336ea27f4c74ac9227cb0d`.
+
+Final source preflight05 passes lint, strict46 Python files with32 actual archive
+runtime modules, and Node syntax checks. ROOT verifies19,774 input pins and three
+original driver PIDs absent. Its audit SHA256 is
+`3c31d83ed2f7205a3c87381e6a1b5f8673f6198bf48bd22d1abbb4187a3dca7f`.
+Fresh broad current regression `E/sdk-native-archive-regression-checks-01`
+passes all255 existing cases with zero failures/errors/skips/unraisables. ROOT
+verifies19,785 input pins,67 actual suite source modules, two original command
+records,95 fixture pairs, actor/resource/protocol/native/relay joins and570 recorded
+PIDs absent. The67 source closure is pinned; it is not a claim of67 strict-typed
+modules. Plan `5240ec7b7117f89d6c762047e93bc5d5156a427a24e9d7fc7badd7c4fe9a3bda`;
+result `293dfd6a2274224654e28addf810a49983aad0bbfb70382ec872dd1381e0a336`;
+audit `5d2d52ce31fbf8b8273edb1e9e8e46896383dca42596607c7f6cb7e48444a88f`.
+The255 shared cases and22 archive cases are separate runs; SDK7 was not rerun.
+All ROOT execution and audit handles for this checkpoint are closed.
+
+Preserve the failed windows. Checks01 refused0644 unsigned ownership records,
+ran zero crypto capsules, and its ten generic negative assertions are unqualified.
+Checks02 exposed the missing native actor profile and ROOT's incorrect07 nonce
+assertion correction;09 restored the observed code. Checks03 reached positive
+crypto but completion rejected hyphenated canonical map keys;10 fixes the keys,
+preserving strict canonical validation. Checks03 retains18 original receipts;
+the custom failed capsule's handle receipt was lost during postmortem publication,
+so its PID/cleanup is explicitly unqualified. Raw stderr remains. Audits:
+`502bc0839ed9dd5e8ba46e5d817314a6076845a6bfd84d38eb87ebef1874c20e`,
+`78b2f955d92ee884c16ed9f2696996fa49203de2c25dea607f6d5d1e8ee423cf`,
+`4f0d9d74d4706a74c682702f315a1d21cc44ce71ea6bd2a99e2b0f62c6ef6399`.
+Preflight01's typing failure and all unexecuted predecessor drafts remain intact.
+
+These are Darwin HOST synthetic/source diagnostics. Unused original root-policy
+registration descriptors remain unqualified; actual role policies are consumed
+normally. Full first-Init bytes and independent physical delivery are absent.
+No acceptance authentication, installed/platform/physical/numerical/endurance/
+final-release qualification is claimed. The prior SDK7/default98Python+2subtests/
+46Node results remain historical and were not rerun here.
+
+Next complete the remaining study roles and genuine host/volume/isolation/
+publisher prerequisites, then exact distribution freeze, seven-platform checks,
+held-out retrieval/durable benefits,72h uninterrupted and separate24h recovery,
+Windows faults and all other mandatory gates. Preserve raw failures; never signal
+historical PIDs. No push/tag/merge/registry/live-model/company-data/cloud action.
+The resumable exact evidence record is `E/sdk-native-archive-commit-01/next-work.md`.
+
+Previous SDK checkpoint follows (historical state):
+
 Current checkpoint: optional ROOT native admission is wired into the actual
 Python and Node graph/broker SDKs on `release/0.15.0`. Source checkpoint parent:
 `b92d68709bfb735e7a66efe22f3e6f4e6eaf7d5c`. The containing commit will be bound in

@@ -71,7 +71,8 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
     bridge.require(bridge.binding(Path(ledger["registration"]["path"]), end) == ledger["registration"],
                    "RecordedRegistrationDrift")
     registration = read(ledger["registration"], end)
-    profiles = {"actor": {"cigar.signed-actor-diagnostic.v1", "cigar.signed-protocol-diagnostic.v1"},
+    profiles = {"actor": {"cigar.signed-actor-diagnostic.v1", "cigar.signed-protocol-diagnostic.v1",
+                          "cigar.signed-native-relay-diagnostic.v1"},
                 "resource-monitor": {"cigar.signed-resource-diagnostic.v1"},
                 "protocol": {"cigar.signed-protocol-diagnostic.v1"}}
     bridge.require(registration["schema"] in profiles[role], "RecordedDiagnosticProfile")
@@ -154,7 +155,7 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
     receipt = proof["receipt"]
     issuer = record["issuer_receipt"]
     policy, bootstrap = record["policy"], record["bootstrap"]
-    if registration["schema"] == "cigar.signed-protocol-diagnostic.v1":
+    if registration["schema"] in ("cigar.signed-protocol-diagnostic.v1", "cigar.signed-native-relay-diagnostic.v1"):
         enrollment = record.get("enrollment")
         bridge.require(type(enrollment) is dict, "RecordedOriginalEnrollmentRequired")
         enrollment = cast(dict[str, Any], enrollment)
