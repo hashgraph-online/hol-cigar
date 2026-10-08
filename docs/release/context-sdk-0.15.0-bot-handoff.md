@@ -1,5 +1,29 @@
 # CIGAR 0.15.0 development handoff
 
+Latest source identity checkpoint: Rust `cigar-context`, Python `hol-cigar`,
+Node `@hol-org/cigar`, runtime constants/release JSON, Cargo/uv local lock entries
+and four stable workflows now target0.15.0 on release/0.15.0. Remote/Honey0.9.4,
+dependency pins, ABI and protocol remain unchanged. Five generated broker-guide
+copies now contain canonical graceful-close and prelaunch store-limit guidance;
+READMEs explicitly scope historical installs and receipts to0.14.0.
+
+Actual HOST `version-identity-checks-03` original `fef1dd/session47501` ended
+`a6709f`, exit0. Lint, exact version/tool policy, generated asset equality,
+discovery and42 ordinary tests pass with zero failures/errors/skips/unraisables.
+Plan SHA256 `b37861c314bba1fdead04cdf787b629ef0a56f5dbb966e25010015b56971f3a8`.
+Independent ROOT `43731f` replays1,807 bindings and five original terminals/logs;
+audit SHA256 `16522e9378a8fc4114f6d3718e52b8e37ba2de93ce7b0bfad7758912874f8d98`.
+Checks01 `43955d` failed only ROOT fixture import lint before version/tests;
+checks02 `b5bdb8` passed lint/version then found stale packaged broker guides.
+Both failed windows remain immutable. Preliminary direct isolated entrypoint
+`ebcc86` failed because `-I` omits script imports; the retained loader explicitly
+selects the release module directory. This is no native/SDK/artifact qualification.
+All existing development archives/workers remain0.14.0 and must be rebuilt,
+never relabelled. Full0.15 assembler feature/numerical gate integration is still
+required alongside final installed/platform/endurance studies. No publication,
+tag, push or VM action occurred in this checkpoint. New issuer proposal01 is
+unexecuted; ROOT requested bounded lifecycle corrections in proposal02.
+
 Latest bridge milestone: the ROOT-pinned signed observation bridge is applied,
 including immutable Node module execution and kernel observation of the owned
 verifier before any signed input. Actual HOST checks04 original

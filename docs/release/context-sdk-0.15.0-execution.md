@@ -1,5 +1,22 @@
 # CIGAR 0.15.0 execution goal
 
+Latest candidate identity checkpoint: the local Rust core, Python/Node SDKs,
+runtime constants, Cargo/uv locks and four stable workflows now target0.15.0.
+Remote/Honey0.9.4 and context ABI/worker protocol v1 remain unchanged. The SDK
+READMEs distinguish published0.14 evidence from this unqualified candidate;
+five packaged broker guides are synced to the canonical graceful-close and
+store-limit instructions. HOST `version-identity-checks-03` original
+`fef1dd/session47501` ended `a6709f`, exit0: lint, exact version/tool policy,
+generated assets, discovery and all42 ordinary release/source tests pass with
+zero failures, errors, skips or ignored finalization errors. ROOT `43731f`
+replays1,807 input bindings and five original terminals/logs; audit SHA256
+`16522e9378a8fc4114f6d3718e52b8e37ba2de93ce7b0bfad7758912874f8d98`.
+Checks01 fixture lint failure and checks02 stale generated-guide failure are
+retained. This checkpoint changes source identity only: old development workers
+and archives still identify0.14.0. New native/artifact builds, complete0.15
+assembler feature/numerical gates, installed/platform/endurance qualification
+and publication remain pending. Do not relabel old workers or reuse their passes.
+
 Latest signed bridge integration: actual Darwin HOST checks04 pass17 ordinary
 tests, lint, strict six-source typing and two Node syntax checks. ROOT `fd7978`
 verifies1,635 frozen bindings, six original terminals/logs,11 pre-input kernel

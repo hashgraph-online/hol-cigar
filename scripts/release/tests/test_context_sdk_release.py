@@ -83,7 +83,7 @@ class StableReleaseTests(unittest.TestCase):
                 argv = call.args[0]
                 for flag, expected in (
                     ("--signer-workflow", self.profile.workflow),
-                    ("--source-ref", "refs/tags/v0.14.0"),
+                    ("--source-ref", "refs/tags/v0.15.0"),
                     ("--source-digest", self.commit),
                     ("--signer-digest", self.commit),
                 ):
@@ -111,6 +111,15 @@ class StableReleaseTests(unittest.TestCase):
                 "hol_cigar-0.11.0-py3-none-macosx_11_0_arm64.whl",
             },
         )
+        self.assertEqual(
+            release.handoff.artifact_names("0.15.0"),
+            {
+                "cigar-context-0.15.0.crate",
+                "hol-org-cigar-0.15.0.tgz",
+                "hol_cigar-0.15.0.tar.gz",
+                "hol_cigar-0.15.0-py3-none-macosx_11_0_arm64.whl",
+            },
+        )
         for version in ("0.10.2", "0.11.0-beta.1", "0.11.0+substitution", "../0.11.0"):
             with self.subTest(version=version), self.assertRaises(ReleaseError):
                 release.handoff.artifact_names(version)
@@ -119,14 +128,14 @@ class StableReleaseTests(unittest.TestCase):
         source = (
             release.ROOT / ".github/workflows/context-sdk-release.yml"
         ).read_text()
-        self.assertIn("branches: [codex/cigar-0.14.0]", source)
+        self.assertIn("branches: [release/0.15.0]", source)
         self.assertIn("uses: ./.github/workflows/context-distribution.yml", source)
         matrix = (
             release.ROOT / ".github/workflows/context-distribution.yml"
         ).read_text()
         self.assertIn("builder: [first, second]", matrix)
         self.assertIn("runtime: [minimum, current]", matrix)
-        self.assertIn("github.ref == 'refs/tags/v0.14.0'", source)
+        self.assertIn("github.ref == 'refs/tags/v0.15.0'", source)
         self.assertIn("--verify-attestations", source)
         self.assertNotIn("--prerelease", source)
 

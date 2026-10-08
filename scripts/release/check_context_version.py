@@ -38,6 +38,14 @@ def validate(root: Path = ROOT, expected: str | None = None) -> dict:
         node["version"] == cargo["package"]["version"] == version
         and python["project"]["version"] == python_version
     ), "package version drift"
+    python_lock = tomllib.loads((root / "sdk/python/uv.lock").read_text())
+    local_python = [
+        item for item in python_lock["package"]
+        if item["name"] == "hol-cigar" and item.get("source") == {"editable": "."}
+    ]
+    assert len(local_python) == 1 and local_python[0]["version"] == python_version, (
+        "Python lock identity drift"
+    )
     assert node["publishConfig"]["tag"] == (
         "alpha" if channel == "alpha" else "latest"
     ), "npm tag drift"

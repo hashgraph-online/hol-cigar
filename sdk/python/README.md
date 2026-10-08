@@ -4,6 +4,11 @@ Local context graphs, exact token budgets, source citations and reviewed answers
 Python applications. **No HOL service, account, API key, daemon or database is required.**
 CIGAR owns a Rust graph in a persistent local worker process.
 
+This checkout prepares the unreleased **0.15.0 candidate**. Its package and native
+core identities are 0.15.0; final artifact, performance and endurance qualification
+is pending. The published install instructions and measurements below describe
+0.14.0 only. See the [candidate notes](../../docs/release/context-sdk-0.15.0-notes.md).
+
 Version 0.14.0 contains a broker for independent agent processes. See the
 packaged [broker guide](BROKER_GUIDE.md) for host/client authority, provenance,
 reviews and failure semantics. Installed package tests have passed across seven
@@ -172,15 +177,18 @@ pool where possible. `close()` is idempotent and preserves ordinary primary erro
 If OS cleanup fails, `cleanup_complete` remains false and another close retries.
 
 The native inventory covers macOS ARM64/x64, Linux glibc/musl ARM64/x64 and
-Windows x64. Installed tests and independent archive comparison pass for this
-inventory. The macOS ARM64 24-hour soak passed; downstream application qualification
-remains open. Use the receipt for your exact archive to identify completed checks.
+Windows x64. For the released 0.14.0 artifacts, installed tests and independent
+archive comparison passed for this inventory, and the macOS ARM64 24-hour soak
+passed. Those receipts do not qualify 0.15.0. Use the receipt for your exact archive
+to identify completed checks.
 
 Building a wheel from the portable source distribution without native staging
 requires explicit `CIGAR_ALLOW_PORTABLE_WHEEL=1`. This also applies to intentional
 `pip install --no-binary hol-cigar` source installs. These builds retain all SDK APIs,
 but local graphs require an **explicit trusted absolute** `worker_path`. Build it from the matching
-0.14.0 Rust source using Rust 1.92+:
+Rust source using Rust 1.92+: use this 0.15.0 checkout for candidate SDKs, or the
+`v0.14.0` tag for the published 0.14.0 SDK. Never pair a candidate SDK with an older
+worker simply by changing its manifest version.
 
 ```sh
 cargo build --locked --release -p cigar-context --features bpe,broker-persistence --bin cigar-context-worker

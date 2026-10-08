@@ -64,6 +64,7 @@ class PolicyTests(unittest.TestCase):
         paths = [
             "sdk/local-context-release.v1.json",
             "sdk/python/pyproject.toml",
+            "sdk/python/uv.lock",
             "sdk/typescript/package.json",
             "crates/cigar-context/Cargo.toml",
             "Cargo.lock",
@@ -98,6 +99,15 @@ class PolicyTests(unittest.TestCase):
                 with self.subTest(path=path), self.assertRaises(AssertionError):
                     versions.validate(root)
                 target.write_bytes(original)
+            target = root / "sdk/python/uv.lock"
+            original = target.read_text()
+            target.write_text(original.replace(
+                f'name = "hol-cigar"\nversion = "{identity["versions"]["python"]}"',
+                'name = "hol-cigar"\nversion = "0.0.0"',
+            ))
+            with self.assertRaisesRegex(AssertionError, "Python lock identity drift"):
+                versions.validate(root)
+            target.write_text(original)
             if identity["channel"] == "stable":
                 for name in (
                     "context-sdk-release.yml",

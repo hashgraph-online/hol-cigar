@@ -1,7 +1,8 @@
 # CIGAR 0.15.0 candidate release notes
 
-Status: unreleased development candidate. Package identities currently remain
-0.14.0. These notes describe implemented changes being prepared for 0.15.0;
+Status: unreleased development candidate. Local SDK and native core source
+identities are 0.15.0; existing development archives remain historical 0.14.0
+artifacts until rebuilt. These notes describe changes being prepared for 0.15.0;
 they do not establish release qualification or authorize publication.
 
 CIGAR remains an Apache-2.0 local context graph and scoped broker. Python and

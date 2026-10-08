@@ -4,6 +4,11 @@ Local context graphs, exact token budgets, source citations and reviewed answers
 Node.js applications. **No HOL service, account, API key, daemon or database is required.**
 CIGAR owns a Rust graph in a persistent local worker process.
 
+This checkout prepares the unreleased **0.15.0 candidate**. Its package and native
+core identities are 0.15.0; final artifact, performance and endurance qualification
+is pending. The published install instructions and measurements below describe
+0.14.0 only. See the [candidate notes](../../docs/release/context-sdk-0.15.0-notes.md).
+
 Version 0.14.0 contains a broker for independent agent processes. See the
 packaged [broker guide](BROKER_GUIDE.md) for host/client authority, provenance,
 reviews and failure semantics. Installed package tests have passed across seven
@@ -103,12 +108,14 @@ the expected authorized snapshot. A separate exact budget fails without truncati
 Token savings depend on citation overhead. Source replacement reuses unchanged indexed documents.
 
 The native inventory covers macOS ARM64/x64, Linux glibc/musl ARM64/x64 and
-Windows x64. Candidate installed tests and independent archive comparison pass
-for this inventory; complete release qualification is still in progress. Browser,
+Windows x64. Installed tests and independent archive comparison passed for the
+released 0.14.0 artifacts; those receipts do not qualify 0.15.0. Browser,
 edge runtimes that prohibit subprocesses, and
 CommonJS are outside this package's runtime contract. On an unsupported platform,
 an explicitly supplied, trusted absolute `workerPath` can select a worker built from
-the matching Rust 0.14.0 source. There is no install script, runtime download, PATH
+the matching Rust source: this 0.15.0 checkout for candidate SDKs, or the `v0.14.0`
+tag for the published 0.14.0 SDK. Never relabel an older worker as a candidate.
+There is no install script, runtime download, PATH
 lookup, shell, or implicit file ingestion. The worker is a persistent subprocess, not a native
 Node addon or sandbox; it inherits your environment and OS privileges. Bundled bytes are checked
 against their package manifest, not independently authenticated. Reuse a graph to amortize

@@ -342,6 +342,27 @@ The host must close the broker; Python context managers and Node `await using`
 do so. Clients own no persistent worker or socket. Explicit ticket/proposal
 forget operations release retained records, subject to their ownership checks.
 
+For an orderly offline-maintenance boundary, the broker now offers Python
+`broker.close_gracefully(timeout_seconds=5.0)` and Node
+`await broker.closeGracefully({timeoutMs: 5000})`. The finite bound covers draining
+host calls, one close command, its acknowledgement, the original worker's
+successful exit and stream cleanup. New and queued host calls refuse without
+being sent once closing begins. Concurrent graceful callers share one attempt;
+each follower has its own bounded wait and cannot cancel that attempt. A failed
+attempt is retained and never resends the close command. Failure after transfer
+leaves the close outcome uncertain; cleanup does not establish rollback.
+On failure, best-effort abort cleanup has an additional budget of at most five
+seconds beyond the requested graceful deadline. Cleanup may remain incomplete;
+an explicit `close()` remains available to retry cleanup. Python
+`cleanup_complete` reports process, I/O-thread and pipe cleanup, and does not
+prove a close acknowledgement or successful graceful exit.
+
+Existing `close()`, context-manager exit and `await using` remain abortive cleanup.
+A successful graceful terminal is not a closed-file, compaction or recovery proof:
+offline tools still enforce their store/sidecar checks. These new APIs are under
+source and native correctness qualification; no release or platform qualification
+is implied by this development documentation.
+
 This is a same-host application boundary. It does not encrypt traffic or sandbox
 code with access to host memory, pipes or credentials. Separate unrelated hostile
 tenants using OS/container isolation and distinct brokers. HUMIDOR owns model
@@ -434,7 +455,12 @@ absolute caller-trusted executable. The worker deadline defaults to 30 seconds;
 `--timeout` accepts a finite positive duration up to 300 seconds. Optional
 `--max-checkpoint-bytes`, `--max-database-bytes` and `--max-journal-records`
 apply the same bounds to source verification and output creation. The receipt
-bound is 1..4096; native validation also checks supported byte-limit ranges.
+bound is 1..4096. Both CLIs check effective byte limits before resolving or
+launching a worker: checkpoint bytes must be 1 KiB..512 MiB, database bytes at
+most 2 GiB and at least twice checkpoint bytes plus 65,536. Omitted limits use
+64 MiB checkpoint and 256 MiB database defaults for this check; only submitted
+limits are included in the request. Invalid combinations return `InvalidInput`
+with `output_state: not_started`. Native validation remains in place.
 Increasing a bound cannot recover journal records already pruned.
 
 Output is a fixed JSON report without source text, paths, credentials or worker
