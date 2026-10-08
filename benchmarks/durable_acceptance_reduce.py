@@ -694,10 +694,20 @@ def allowed_artifact(path: Path) -> bool:
 def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[str, Any], *,
                       actor_ledger_pin: dict[str, Any] | None = None,
                       actor_node_pin: dict[str, Any] | None = None,
-                      actor_replay_program: dict[str, Any] | None = None) -> dict[str, Any]:
+                      actor_replay_program: dict[str, Any] | None = None,
+                      protocol_terminal_pin: dict[str, Any] | None = None,
+                      protocol_terminal_origin: str | None = None) -> dict[str, Any]:
     """Reload and independently reduce primary matrix or explicit actor diagnostic."""
     execution = bound_record(execution_binding, 4 * 1024 * 1024)
     result = bound_record(result_binding, 4 * 1024 * 1024)
+    if execution.get("schema") == "cigar.signed-protocol-diagnostic.v1":
+        from provider_protocol_replay import replay_protocol
+        if actor_ledger_pin is None or actor_node_pin is None or actor_replay_program is None or protocol_terminal_pin is None or protocol_terminal_origin is None:
+            raise ValueError("IndependentRootProtocolReplayPinsRequired")
+        return replay_protocol(registration_pin=execution_binding, result_pin=result_binding,
+            ledger_pin=actor_ledger_pin, node=actor_node_pin, program=actor_replay_program,
+            terminal_pin=protocol_terminal_pin, terminal_origin=protocol_terminal_origin)
+    require(protocol_terminal_pin is None and protocol_terminal_origin is None, "ExplicitProtocolDiagnosticProfileRequired")
     if execution.get("schema") == "cigar.signed-resource-diagnostic.v1":
         from provider_actor_replay import replay_resource
         if actor_ledger_pin is None or actor_node_pin is None or actor_replay_program is None:

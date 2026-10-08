@@ -5,6 +5,21 @@ Unix-socket frame against an identity supplied independently by the ROOT caller.
 It is a building block for nested launcher admission; it does not issue a role
 proof, deliver operational input or enable full release acceptance.
 
+Independent archived actor/protocol replay now passes the full213-case Darwin
+HOST regression, including five new archived-proof cases. Original
+`c9c81b/session45504` ended `41518c`,exit0; strict35/all31 runtime imports and
+all eight commands pass. ROOT audit `017fb8`, SHA256
+`db16d3ce5cd7f5ae54efc3d5f057cb61c79ed6160ad0bf353c27f711efb82212`,
+verifies1,694 exact bindings and304 recorded PIDs absent. Actual enrollment
+replies, both signed original roles and guardian/protocol terminal chronology
+are reloaded from independently supplied ROOT archive pins after live ledger
+objects are cleared. Invalid Ed25519 signature, incorrect reply hash, early
+input and completion drift are refused. These synthetic archived observations
+do not confer renewed work, publisher or physical admission. Earlier successful
+replay receipts must also survive a later replay exception in final integration;
+current cleanup count covers recorded processes. Linux protocol parity and Node
+route remain pending; all final acceptance and release flags remain false.
+
 The subsequent bidirectional exchange now passes the full208-case Darwin HOST
 regression, including10 nested-protocol cases. Original `995ac0/session94053`
 ended `853080`,exit0; strict34/all30runtime imports, lint and four Node syntax
@@ -18,7 +33,7 @@ The child receives its first work byte after reply validation, ACK and explicit
 completion, within the original ROOT-opened five-second window. EOF alone does
 not authorize work. Wrong argv/parent/ROOT peer, replay, expiry, real invalid
 signature and malformed/extra ACK cases withhold input. Independent archival
-protocol signature reduction and Linux protocol parity remain pending. This is
+protocol signature reduction now passes213 above; Linux protocol parity remains pending. This is
 a diagnostic integration, with all final acceptance/release flags false.
 
 Earlier checks03 remains FAILED:199pass/seven errors, ordinary ownership floats
@@ -109,8 +124,7 @@ runtime, argv and actual actor parent before signing. Actor-owned original child
 reservation and terminal receipts must join the ROOT proof without supplying
 authority. ROOT keeps signing keys, enrollment and prerequisite ledger. The
 receive-only API still closes its accepted connection; exchange adds a bounded
-request/reply/ACK/completion route. Independent archived protocol signature
-verification, general sequencing, Node proxy, native brokers, compactors and
+request/reply/ACK/completion route. General sequencing, Node proxy, native brokers, compactors and
 actor-internal monitors remain unconnected. No publisher or
 physical admission, final Linux/Windows packages, performance, endurance or final release gate
 is qualified by this component.

@@ -1,5 +1,70 @@
 # CIGAR 0.15.0 development handoff
 
+Latest checkpoint: independent archived Python actor/protocol signature replay
+passes a fresh full213-case Darwin HOST regression. Original
+`c9c81b/session45504` ended `41518c`,exit0; tests took184.587s with zero
+failures/errors/skips/unraisables. All eight commands passed: lint, strict35
+covering all31 runtime imports, four Node syntax checks, discovery and tests.
+ROOT audit `017fb8`, SHA256
+`db16d3ce5cd7f5ae54efc3d5f057cb61c79ed6160ad0bf353c27f711efb82212`,
+joins1,694 frozen bindings/eight original command terminals/58 fixture pairs,
+26 fixture/verifier/postmortem streams, 12 original peers/24 raw streams/nine
+controls, 15 original nested protocols/30 streams and304 recorded PIDs absent.
+Evidence: `E/provider-protocol-replay-checks-03`; plan SHA256
+`bc0988c14a3d93c543ab68987e733c995e1d26879994faf33565796f2800269c`.
+All ROOT execution handles are closed; never repoll45504 or66654.
+
+ROOT applied archival proposal02 (`92d82c`), then explicitly narrowed its
+validated enrollment dict for strict typing. Current provider_actor_replay.py
+SHA256 `8ca6a351f6b27cd89b5f1f4b559f830eb7f554eca8ac5c775d27a2d5376865c3`.
+The five new cases verify both archived signatures after clearing live ledger
+objects, reach actual InvalidOriginalSignature with coherently repinned metadata,
+and refuse incorrect reply hash, input before verification and completion
+binding drift. The reducer consumes ROOT-supplied file pins and a separate
+original terminal origin, retains actual issuer enrollment replies, and joins
+original guardian controls, actor/protocol identity and handshake/input chronology.
+Each cryptographic archive replay keeps its original owned five-second verifier
+scope; it does not renew observation/work authority. All acceptance/numerical/
+release-qualified flags stay false. Public source-bound observation records
+remain distinct from a signed wire transcript or physical/publisher admission.
+
+Preserved archival failures: checks01 `ecea23/session66654` ended `ca1ec0`,exit1,
+lint passed but strict35 found six optional-dict indexing errors; no tests ran.
+ROOT failure audit `075d8a`, SHA256
+`68113beb0379daad0fe39cb0edb9c4fce1c201b2803c152e53ccd4e7f15983e9`,
+verifies1,692 frozen bindings/two original terminals/two PIDs absent before the
+source correction. Checks02 `4e897f`,exit1 failed lint after ROOT introduced a
+duplicate cast import while narrowing; no tests ran. Its exact record/source
+remain preserved. Checks03 removes only that duplicate, preserving the runtime
+validation and signed limits. No historical failed verdict is overwritten.
+
+Next source work: `/root/cigar_015_recovery` is preparing the first actual Node
+nested-protocol delegate proposal outside W, based on source-pinned
+`E/provider-node-nested-route-design-01/design.md`, SHA256
+`3e18ee2226ffbd4fd0a2db0b8d4a11f52d4a58b24632979385776714a33b72e5`.
+ROOT must distinguish the kernel Python delegate PID from the admitted Node actor,
+observe both delegate and protocol as actual direct Node children, and retain
+Node's original handles/streams/terminals. ROOT-created public bootstrap comes
+through the registered immutable delegate authenticating the original ROOT peer;
+Node must locally verify exact envelope/request/policy/key bindings before input.
+No actor-selected key, proxy-as-actor identity or new native authority is allowed.
+The actual native worker still needs its own spawn-before-work barrier; this
+protocol increment does not solve it. Agent scope remains source-only outside W:
+no tests/builds/VM/network or W edits. ROOT reviews/applies and runs checks.
+
+Final integration also needs failure-path archival receipt retention: if actor
+signature replay succeeds and later protocol replay throws, retain that earlier
+successful verifier receipt rather than losing it with the thrown result. Current
+ROOT cleanup claim covers304 recorded PIDs, not every unrecorded intermediate
+verifier. General512-role sequencing, Node/native/compactor/internal-monitor roles,
+actual independently admitted prerequisites/origins, full256 studies, final
+platform artifacts, separate72h/24h endurance and numerical benefit gates remain
+mandatory. Existing installed SDK/native artifacts retain sourcea9703e35; these
+benchmark commits do not relabel them. Only five-human usability trial is waived.
+Goal remains active; local commits do not authorize publication, tags or main merge.
+
+Previous audited208 checkpoint (superseded by213 above):
+
 Current checkpoint: the first nested Python protocol diagnostic passes the full
 208-case Darwin HOST regression. Original `995ac0/session94053` ended `853080`,
 exit0: 208 passed in157.967s, zero failures/errors/skips/unraisables. All eight

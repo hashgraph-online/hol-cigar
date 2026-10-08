@@ -62,7 +62,7 @@ def replay_resource(*, ledger_pin: dict[str, Any], ownership: dict[str, Any],
 
 def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: dict[str, Any],
                 program: dict[str, Any], role: str) -> dict[str, Any]:
-    bridge.require(role in ("actor", "resource-monitor"), "ConnectedOriginalRoleRequired")
+    bridge.require(role in ("actor", "resource-monitor", "protocol"), "ConnectedOriginalRoleRequired")
     end = bridge.caller_deadline(None)
     ledger = read(ledger_pin, end)
     inventory.closed(ledger, {"schema", "registration", "windows"})
@@ -71,7 +71,10 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
     bridge.require(bridge.binding(Path(ledger["registration"]["path"]), end) == ledger["registration"],
                    "RecordedRegistrationDrift")
     registration = read(ledger["registration"], end)
-    bridge.require(registration["schema"] == ("cigar.signed-actor-diagnostic.v1" if role == "actor" else "cigar.signed-resource-diagnostic.v1"), "RecordedDiagnosticProfile")
+    profiles = {"actor": {"cigar.signed-actor-diagnostic.v1", "cigar.signed-protocol-diagnostic.v1"},
+                "resource-monitor": {"cigar.signed-resource-diagnostic.v1"},
+                "protocol": {"cigar.signed-protocol-diagnostic.v1"}}
+    bridge.require(registration["schema"] in profiles[role], "RecordedDiagnosticProfile")
     bridge.require(program["path"] == str(Path(__file__).resolve().with_name("provider_recorded_verify.mjs")),
                    "RootActualRecordedVerifierRequired")
     previous = "0" * 64
@@ -110,7 +113,7 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
         and request["child"]["argv"] == ownership["command"], "RecordedCaseCommandOrNonceJoin")
     if role == "actor":
         bridge.require(ownership["command"] == registration["command"], "RecordedActorCommandJoin")
-    else:
+    elif role == "resource-monitor":
         from durable_acceptance_resources import __file__ as monitor_source
         if monitor_source is None:
             raise ValueError("ActualMonitorSourceUnavailable")
@@ -132,10 +135,38 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
             and all(config[key] == value for key, value in registration["monitor_specification"].items())
             and monitor_result["primary_error_class"] is None,
             "OriginalResourceConfigReadyTerminalJoin")
+    else:
+        specifications = registration["payload"]["protocols"]
+        bridge.require(type(specifications) is list and len(specifications) == 1,
+                       "SingleOriginalProtocolDiagnosticRequired")
+        specification = specifications[0]
+        bridge.require(request["ordinal"] == specification["ordinal"] == 0
+                       and request["nonce"] == specification["nonce"]
+                       and ownership["command"] == specification["command"]
+                       and request["child"]["executable"] == specification["executable"],
+                       "RecordedRegisteredProtocolJoin")
+        actor_records = [read(pin, end) for pin in ledger["windows"] if pin == ownership["parent_admission"]]
+        bridge.require(len(actor_records) == 1 and actor_records[0]["role"] == "actor"
+                       and actor_records[0]["released"] is True
+                       and actor_records[0]["request"]["child"] == request["parent"],
+                       "RecordedOriginalActorParentJoin")
     proof = record["role_proof"]["signed_proof"]
     receipt = proof["receipt"]
     issuer = record["issuer_receipt"]
     policy, bootstrap = record["policy"], record["bootstrap"]
+    if registration["schema"] == "cigar.signed-protocol-diagnostic.v1":
+        enrollment = record.get("enrollment")
+        bridge.require(type(enrollment) is dict, "RecordedOriginalEnrollmentRequired")
+        enrollment = cast(dict[str, Any], enrollment)
+        inventory.closed(enrollment, {"requests", "policy_sha256", "expiry_ns", "reply", "started_ns", "finished_ns"})
+        bridge.require(enrollment["requests"] == [request]
+                       and enrollment["policy_sha256"] == bootstrap["policy_sha256"]
+                       and enrollment["expiry_ns"] == request["expiry_ns"]
+                       and enrollment["reply"] == {"schema": "cigar.original-issuer-enrolled.v1",
+                           "policy_sha256": bootstrap["policy_sha256"], "enrollments": 1}
+                       and bridge.ns(request["started_ns"]) <= bridge.ns(enrollment["started_ns"])
+                       <= bridge.ns(enrollment["finished_ns"]) <= bridge.ns(record["envelope"]["verdict"]["issued_ns"]),
+                       "RecordedOriginalEnrollmentJoin")
     bridge.require(ownership["complete"] is True and ownership["cleanup_complete"] is True
         and type(ownership["actor_returncode"]) is int and ownership["actor_returncode"] == 0
         and type(ownership["actor_pid"]) is int and type(ownership["supervisor_pid"]) is int
@@ -187,7 +218,10 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
         and reply["policy_sha256"] == bootstrap["policy_sha256"]
         and reply["key_sha256"] == bootstrap["key_sha256"]
         and reply["acceptance_enabled"] is False, "RecordedSignatureReply")
-    return {"schema": "cigar.actor-diagnostic-independent-reduction.v1", "actor_signature_verified": role == "actor", "resource_signature_verified": role == "resource-monitor",
+    result = {"schema": "cigar.actor-diagnostic-independent-reduction.v1", "actor_signature_verified": role == "actor", "resource_signature_verified": role == "resource-monitor",
         "original_role_joined": True, "replay_receipt": replay_receipt,
         "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False,
         "missing_roles": sorted(provider_role_admission.ROLES - {role}), "full256_case_study_complete": False}
+    if role == "protocol":
+        result["protocol_signature_verified"] = True
+    return result

@@ -119,7 +119,14 @@ class ActorGateLedger:
                 "acceptance_enabled": False, "policy_sha256": policy_pin["sha256"],
                 "key_sha256": issuer.ready["key_sha256"], "public_spki": issuer.ready["public_spki"],
                 "provider_identity": issuer.original}
-            issuer.enroll(policy_sha256=policy_pin["sha256"], requests=[request], expiry_ns=str(expiry), deadline=end)
+            enrollment_started = time.monotonic_ns()
+            enrollment_reply = issuer.enroll(policy_sha256=policy_pin["sha256"], requests=[request], expiry_ns=str(expiry), deadline=end)
+            enrollment_finished = time.monotonic_ns()
+            bridge.require(enrollment_reply == {"schema": "cigar.original-issuer-enrolled.v1",
+                "policy_sha256": policy_pin["sha256"], "enrollments": 1}, "OriginalIssuerEnrollmentReceiptRequired")
+            record["enrollment"] = {"requests": [request], "policy_sha256": policy_pin["sha256"],
+                "expiry_ns": str(expiry), "reply": enrollment_reply,
+                "started_ns": str(enrollment_started), "finished_ns": str(enrollment_finished)}
             envelope = issuer.issue(request, deadline=end)
             verifier = bridge.RootPinnedVerifier(policy_path, policy_sha256=policy_pin["sha256"],
                 key_sha256=bootstrap["key_sha256"], bootstrap=bootstrap, deadline=end)
