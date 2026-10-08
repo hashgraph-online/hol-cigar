@@ -1,5 +1,451 @@
 # CIGAR 0.15.0 development handoff
 
+Current checkpoint (2026-10-08): the ordinary actor/monitor integration,
+original-owner cancellation, compact signed-admission controls and reviewed source
+discovery optimization are applied on base
+`60f1b9d0a1354fef538fcee9b736ae75106a71b1`. This implementation increment
+changes seventeen benchmark paths and these two documents on `release/0.15.0`.
+Read the branch log for its commit identity; it is not a qualified release.
+Estimated readiness: **40%** (`████░░░░░░`), a judgment rather than a measured
+fraction of gates. **Zero of ten packages is fully release-qualified.** All ten
+packages and final gates remain mandatory; only the five-human trial is waived.
+The goal is active and incomplete.
+
+Current source09 passed strict58/lint15, complete41 local imports, two Node syntax
+checks and18 targeted tests, including three actual discovery-equivalence cases.
+Original47502 (`aca30e` → `30a16b`) exited0. Independent audit81781
+(`2bb620` → `cb29b6`) verified19,875 pins and eight original checker PIDs absent.
+Plan SHA256 `6679d126e7e9c620ae3eb0fa46d8cd17755bd9bdd55ef8e6fac13b93e4f60333`;
+result SHA256 `9b58bc23052c76b56ea016d5b13b12ad7cfab742a9d3e72185786e76d6a5b332`;
+audit1984B SHA256 `c3052f78b226bd2bb397f41a5ebbc2c51b608a7ab57124fc5563eecd78f58ac7`.
+These are finite source checks, not full runtime or release qualification.
+
+Actual case05 completed8 methods in95.356s: **7 pass/1 fail**, no errors/skips.
+Original51028 (`8d2132` → `f2943e`) exited1. Independent failure audit12755
+(`c6926a` → `895a90`) verified25,108 pins, all8×256 original orders and61
+recorded PIDs absent. Audit8410351B SHA256
+`82d58a037a2e00771c1b9fbd729d716ab0adeef664ef10c913be82bb99924f8b`.
+Python positive reached genuine monitor READY after local crypto and original R;
+the original owning main thread cancelled its reserved group and cleanup completed.
+The actor returncode remains null/unknown; empty raw.json is retained as empty.
+Node positive completed original admission verification/R and bounded compact
+input publication, but never reached READY. It retained initialization failure,
+empty monitor stdout/stderr and completed cleanup; the only failed assertion is
+the expected ActorOrCleanupFailure versus actual ResourceObservationsIncomplete.
+The invalid-signature and other negative cases passed. This run predates discovery
+optimization and cannot qualify the updated source. Full eight-method rerun pending.
+
+Timing evidence at case05 admission completion: Node had0.401192584s and Python
+had1.342639291s remaining in their original role deadlines. A separate cold
+archived validation took1.000102417s; cProfile attributed about95% of validation
+to fresh source discovery. The guarded correction only tests file suffix before
+constructing a basename Path in two predicates. Both traversals, fresh hashing,
+canonical bounds and original deadlines remain intact. Application2965B SHA256
+`58aad4de472bfc339ac9eecf0949c42c33f40cdf10e76bc47ae89015deff9591`.
+Actual signed-monitor root cause and speed improvement remain unproven.
+
+The separate two-child Node EOF diagnostic did not reproduce the hypothesized
+stdin stall: both original R+EOF markers existed, both handles were reaped, and
+independent audit verified the two recorded PIDs absent. No EOF fix was applied.
+Diagnostic audit2485B SHA256
+`46f89dcb255cef77a2a3073ecc6eded4a944f3a7fde4b45667723e4f03216a2d`.
+Post-change cold archived validation correctly refused obsolete source hashes
+with ProspectiveSourceBindingChanged. Original `7b3938` exited1, PID26126 absent;
+failure audit1458B SHA256
+`79b5dd90af33f74a832ab4e121e24ff4a5d3b941e55f4181d442b50d7b17ecc9`.
+Its early-refusal timing is not a successful validation or improvement measure.
+Never repin or renew that archived authority to turn this refusal into a pass.
+
+The prior-source shared255 regression passed and was independently audited,
+including570 recorded PIDs absent. It preceded compact-control/discovery changes.
+Fresh current-source shared255 at `E/controller-study-regression-checks-root03`
+passed255 tests in326.394s, no failures/errors/skips/unraisables. Original46052
+(`e7dfb6` → `e592ff`) exited0; independent audit81876 (`56b3c5` → `90e240`)
+verified19,862 pins/69 actual suite imports/95 issuer pairs/570 recorded PIDs absent.
+Plan SHA256 `6c5e5c95888dbd8961a9aafd652dc58630f0f57c9a386cef220ae623d42d21e2`;
+result1843B SHA256 `517a6ebad168aeab62b43f21b117e5a2b265e0e0927bdba0cf7646a039293367`;
+audit SHA256 `5cb277960e1a5d4f4971720bcf3608ef2f60b87f2d41e4f4c97f6a26e61cb94b`.
+This covers shared/default correctness against current source, not the pending
+ordinary controller/full256/native performance/endurance/release qualification.
+All source09/case05/preparation05/diagnostic/shared255 sessions are closed.
+
+All64 synthetic test mounts remain preserved, including16 fresh volume04 mounts.
+Preparation05 completed and all8×256 registrations were independently audited.
+Their case000 fixtures are used; preserve them without deleting or renewing leases.
+Fixture-adapter08 is frozen source-only for fresh volume05/fixture06/socket06/case06.
+Source09 evidence is available. Volume05 plan/namespace are prepared; no image
+create/attach, marker preparation, audit or fixture06 execution has run.
+The next ordinary protocol implementation remains source-only. Remaining roles,
+full256 studies, numerical benefits, endurance, platforms and final distributions
+are unqualified. Next: create and audit fresh volume05,
+materialize adapter08 against actual source09 evidence, run all eight
+controller cases and independently audit their original evidence before crypto
+replay or further ordinary-role integration.
+
+ROOT applied owned-cancellation03 proposal
+`ce65b654dcd919ae64a16f438ef1e6c57864c0b04e96da98bf4bcda53a77d532`
+to five guarded paths. Application4998B SHA256
+`e90a954e580834a3d6d1c812d724bac2cde18ccf38c3a1f7ce64cb72ec3356b1`
+records all before/after bodies. Watcher requests cancellation only after READY,
+within the original300s workflow; the original owning main thread signals its
+reserved group before wait/reap. Default event=None remains unchanged.
+Opt-in events require a signed gate and main-thread ownership, refuse preset
+cancellation before launch, and recheck before IO/write. Concurrent cancellation
+and writes are cooperative, without any claim of atomic prevention.
+Role5s/workflow300s/guardian310s stay intact; actor terminal may remain unknown.
+The first ROOT application (`8f8ea9`) stopped after the first exact reviewed
+body because its guard compared access timestamps. The failure/program and empty
+root01 receipt namespace remain; guarded root02 verified the exact partial state,
+excluded atime from stable identity, and applied only the remaining paths.
+
+Prior source06 original92328 (`471c22` → `4218ff`) passed strict56/lint12,
+both Node syntax checks, seven Darwin and four no-launch cancellation guard cases.
+Independent audit86058 (`d13893` → `d620b1`) verified19,853 input pins,
+complete39 local imports and six original checker PIDs absent.
+Plan SHA256 `ad44a84805b3356db7165052155a7c31e214060043961cbf738019a55d71a593`;
+result SHA256 `966bb05d07e5689fec54d4afb057cb246b015cabda4453a414ca4d5f45209d59`;
+audit1991B SHA256 `b28c17df87349363dffa4b42a814024252b03bffe3cf26b684252d40e8b8d9c5`.
+
+Fresh volume03 independent audit2424 (`f9720f` → `7043bf`) verified16 real
+mounts disjoint from all32 retained prior mounts and48 original command PIDs absent.
+Audit65117B SHA256
+`b37856f5c28460eb4fbb22ce868cd431c259a35f06968fad8ec1a7925f072b41`.
+All48 total test mounts remain preserved. Preparation04 original28486
+(`d7e671` → `8edac7`) exited0; audit64687 (`3597ca` → `1f5d96`) verified
+24,962 pins and eight full256 orders, seeds and first runtimes, with preparation PID absent.
+Audit3494B SHA256
+`2cecc7ebb693eaee9f22c81b296b94e427971830742884b6cfcf0729c409256e`.
+The prep04 outer660s alarm is explicitly enforced and separately pinned; its
+child remains600s plus original cleanup5s. No actor/native/pressure work during preparation.
+
+Case04 materialization5255 (`daf209` → `c0e24d`) exited0.
+Original21717 (`11d6df` → `92470c`) exited1:8 methods in61.417s,
+6 pass/2 fail, zero errors/skips/unraisables. Independent failure audit94588
+(`8285e0` → `a994e1`) verified25,092 pins/eight full256 original orders
+and61 recorded PIDs absent. Audit8405975B SHA256
+`64021ce758de1308bd13f4ee2e98bffbe786f3c85a749f869c13e7a000a6c3a7`.
+Both positives retained complete owned cleanup, actual open/admit exchanges,
+local verification and completed R byte. Neither READY nor input control exists;
+actor exit0/process-complete does not establish workflow success. Watchers made no
+cancellation request before READY. Exact monitor stderr/stdout are empty.
+Failure-auditor07's payload-shape KeyError is preserved; successor08 joined the
+original response payload descriptor rather than inventing an embedded proof.
+
+Prior-source shared255 at `E/controller-study-regression-checks-root02`:
+original71386 (`25d096` → `999a88`) passed255 in356.110s.
+Audit47092 (`3b659d` → `be8a1a`) verified19,850 pins,69 actual suite imports,
+95 issuer pairs and570 recorded PIDs absent. Plan SHA256
+`f2bbb07fae3d253df1d0fb3690d5d0701e4a078c63bd4a26008b09a79512fa51`;
+audit SHA256 `4511c9190846c8b4829f2173b8703ad3dd7b9f4f92ffcc929c4c7065daba3ce1`.
+This complete original run preceded the next compact-admission source change.
+
+ROOT applied startup correction02 proposal
+`c28bd595620171bb9022d5e1966ac002f212a39561ab7da19300f420359b8bc3`
+to resources.py/Node client/new four-case test, keeping16KiB controls and64KiB
+full-proof caps. Exact application3882B SHA256
+`04021d6649b6a3b553a6c4b81a29f2e82046fa1831eeb602db300dfc490147d5`.
+ROOT application01 rejected its assumed scalar test-count shape before any mutation;
+script02 verified the actual complete255 summary and applied all exact paths.
+Source07 original82553 (`44c4cc` → `5e0452`) preserved four new setup errors:
+a17,000-character test string violates the existing8,192-character canonical bound.
+All six other commands passed. Failure audit56254 (`27f0e1` → `3e5ea6`)
+verified19,861 pins/40 imports/seven original command PIDs absent.
+Audit1485B SHA256 `6668cf440a843781cfaa2facb15c874a3b7888d89b52bd190953f51712aa421a`.
+ROOT changed only that fixture to three legal6,000-character chunks, remaining
+larger than16KiB overall. Application1761B SHA256
+`2de00eeeed654fa9f0b87c8a91663cb7e10d993d92f397edf94a128005453ba8`.
+
+Prior source08 original73966 (`787824` → `1129e3`) exited0;
+independent3183 (`7a8975` → `d95b21`) verified19,867 pins/40 local imports,
+strict57/lint13/Node2/all15 metadata cases/seven original command PIDs absent.
+Plan SHA256 `7f5b84d3fc561c68ba81c82f3bbedf62e1a9bba8f115974745abe24236bf2cb5`;
+result SHA256 `2c3f6ef0b74e6dc855572c377fc36eabcbc50ec25019276a3100450faa2a1e3c`;
+audit2034B SHA256 `3dec2370268e55bdf9afe44adb67c72af4ca619966bd8ba06112e4834590f717`.
+No ordinary workflow/native/pressure or release acceptance is inferred from this pass.
+
+Fixture-adapter07 was used for completed preparation05/case05. Its old
+source pins are historical after discovery optimization. Fresh volume04 independent
+audit27957 (`6fd9e5` → `5516a1`) verified16 new distinct APFS mounts disjoint from
+48 prior mounts, original48 command PIDs absent, ownership/capacity and disk-image
+bindings. Audit65395B SHA256
+`8fb2beec3826762b2311e3655fb445659714ca72111b82cc43bf20a07fe970fa`.
+Virtual filesystem declarations do not establish physical/publisher authority.
+
+Preparation05 original15877 (`2f6a82` → `162176`) exited0. Independent68543
+(`e67f30` → `448f6a`) verified24,977 pins/eight full256 orders, seeds and first
+runtimes, with original preparation PID absent. Audit3495B SHA256
+`441a60141221fe805ab9a33fa2373d507f52e4a99462d64e7574d0058fdba520`.
+Outer660s alarm/child600s/cleanup5s remained intact; no SDK/native/pressure work
+during preparation. Independent case05 failure auditor09 incorrectly required
+the normal-return ownership field on early cancellation; its original failure is
+preserved. Successor10 checks the actual reserved-group ownership fields on that
+branch. The eight-pass wrapper and archival crypto replay remain unexecuted.
+
+Fixture-adapter08 proposal2890B SHA256
+`cd77c6b09afc6d222d4809cf9eec4615d37a18a30047b099ce0b53250625d178`
+pins67 current source bodies and unchanged8×256 orders/seeds/first variants.
+It uses fresh volume05/fixture06/socket06/intendedcase06 and has explicit pending
+source09/volume05 evidence placeholders. ROOT must replace those placeholders
+with actual completed evidence in a new materialized config. No lease renewal,
+used-case reuse, deadline change or predicted pass. Existing mounts cannot use
+fresh subdirectories under the mount-root/marker/fixed-case000 contract.
+
+Fresh volume05 source recipe original `3831ae` changed only the two owned
+namespace paths. volumes.py7222B SHA256
+`2452e49c01611b5d17e60cb9cc0a6453fcc5aac6fe1e0bfc163990c0f43be8d5`.
+Plan preparation `8714d4` exited0; plan17902B SHA256
+`e731b9e5f7b04d2910c75b92531a72eeabaf86503c582793d8bb5ff3b43b9d67`.
+Namespace `d4011e` exited0 after200GiB reserve check, creating only18 directories
+under `/Volumes/BlackThread_4/cigar-0.15.0-qualification/controller-study-resource-volumes-05`
+and `/private/tmp/cigar-study-volumes-05`. No image actions have run.
+Source-only marker successor2383B SHA256
+`0b2a8047f56515a91d94316e177147cf9c7eb69371c47c75475832a8a8b62362`;
+source-only independent audit successor10120B SHA256
+`2fffe54698e25f72c25e6cb2c91f7a65ac6d103e59e58bdc4f19c05fc225ad8d`.
+The audit requires actual32 original create/attach records, tool evidence, all
+16 live mount observations and64 prior devices stable/disjoint. Neither script
+has executed. Never synthesize those original terminals or a completed audit.
+
+Prior source checks at `E/controller-study-source-checks-root05` passed lint11,
+strict55, both Node syntax checks, and all seven Darwin metadata cases. The
+independent audit verified the complete38 local import closure,19,845 original
+input pins and five original command PIDs absent. Plan SHA256:
+`be90aea69546e8e99ac1a9941d7681e1cd2fa9faa2c36bcc753a16e0ecc92e71`;
+result SHA256 `a91844bdb13be0a6b5f4d6a4b48cb6a264f20ab224c93d9b4a8f10469144ad53`;
+audit1911B SHA256 `ef52eab1222dd28928ebc99f6b750b41e2662aae894109cce6b6ce9eb06fc2aa`.
+Source04's five test-module export typing errors are preserved; the reviewed
+direct sys import correction fixed them. Neither source pass qualifies runtime
+integration, platform, memory, numerical benefits or release artifacts.
+
+All16 fresh owned APFS images in `/private/tmp/cigar-study-volumes-02` were
+created and attached by32 original bounded commands, then independently audited.
+Volume audit64831B SHA256
+`9589bb104e9272bc5f08f32aa467519e52ecb7eb4349e3476ac497e3266994c2`
+verified16 live distinct mounts disjoint from the16 retained volume01 mounts,
+original create/attach terminals, ownership, capacity, markers and48 recorded
+PIDs absent. `GlobalPermissionsEnabled=false` remains honestly recorded; these
+virtual images do not establish physical traffic, publisher or release authority.
+
+Fresh preparation03 original session88325 (`35697b` → `fee38b`) exited0.
+Independent audit43559 (`9187d9` → `db5506`) verified24,952 pins and eight
+unchanged full256 registration orders, seeds and first runtimes; the preparation
+PID is absent. Audit3495B SHA256
+`ea6dbe3526fcab22c7f2fcdf2fd4e6ba8099dabd85ef4b1b5a40156a7d244580`.
+Fixture03 explicitly preregisters the Darwin startup field before child start.
+No SDK/native workload or pressure allocation ran during preparation.
+
+Case03 (`E/controller-study-resource-case-checks-root03`) original session41533
+(`d5f8fe` → `42583a`) exited1: eight methods in127.419s, six pass/two fail,
+zero errors/skips/unraisables. Plan SHA256
+`1db495df25a24f7c5ae25c58b7146c1bdb0651b5c4284fc5ed32ea21f35b0c29`.
+Independent failure audit64302 (`3f09b1` → `621874`) exited0;
+audit8398939B SHA256
+`1111a3966cb3827915359cd0a5561c5cd5e75ed438c4029fb572583870c7c33b`
+verified25,070 original pins, eight full256 orders and52 recorded PIDs absent.
+The two actual invalid-signature verifiers now run and reject before monitor
+work; substitution and constructor closure also pass. Both cancellation cases
+retain the original BaseException and genuine complete pre-work disposal.
+Their generic cleanup flags remain false and actor status remains null.
+
+Both positive cases fail with `RootStudyMonitorAdmissionFailed`. Their watcher
+kills the original guardian group after an arbitrary10s even when READY is absent.
+They retain no open exchange, no resources directory and empty raw/stderr streams.
+Python positive ends at13.096s, whereas the passing Python invalid-signature route
+takes21.851s and reaches actual monitor crypto. This demonstrates the old fixture
+can interrupt pre-open admission; exact phase latency is not independently measured.
+Positive ownership honestly records a subsequent killpg PermissionError,
+cleanup_complete=false and actor_returncode=null. Preserve those records.
+
+Watcher proposal01 (`7a1144377befef0cbb066d06ba5bd23294b3ff7b7e26f3a8d2f212b98fc819fc`)
+is source-only and unapplied. It waits within the original workflow deadline,
+but still directly kills the group after READY. A safe successor is being drafted:
+watcher requests cancellation, original owning main thread signals its reserved
+group before wait/reap. Direct actor PID signaling is unsafe here because the
+guardian can reap/reuse the actor PID between observation and signal. Do not
+swallow EPERM, infer actor status or claim cleanup success from PID absence.
+
+Before the Darwin correction, `E/controller-study-source-checks-root03` passed lint9, strict54, both Node
+syntax checks, and independently audited the complete37 local import closure
+(controller, qualification and delegate),19,832 input pins and four original
+command PIDs absent. Result SHA256:
+`7ec6a979310fa8be9a501e3d84186730b8724004cb6980593742179d9dbe02c9`;
+audit2176B SHA256:
+`007fb518bec2dab6f8127ec1d99717081344a1e03467f7eff56ebcc64c882136`.
+The broad strict64/866-error failure remains retained and unqualified. The
+intermediate strict54 one-error window remains at sourcechecksroot02, independently
+audited by `bfd5abf3a50b65472d2cdde989b950c2033ca66c7e96bb1787b924d6cde14a4d`.
+
+`E/controller-study-regression-checks-root01` separately passed the unchanged255
+shared/default cases with no failures, errors, skips or unraisables. Independent
+audit43200B SHA256:
+`3d7a039aca39a72583fbae5626ede4fca8c2dfd07732fd39212a9ecc36bce92e`
+verified19,837 input pins,69 suite imports,95 issuer fixture pairs and570 recorded
+PIDs absent. Result1844B SHA256:
+`190f4333956fc68c3993b433d666a7d427ad9941eb143ec5da68801c86f61983`.
+Source75046/audit47410 and shared13531/audit21138 are all closed with exit0.
+These are finite source/default regressions; they do not qualify new study
+integration, full256, platform/endurance, memory, numerical or final release gates.
+
+ROOT has now prepared eight genuine full256 registrations at
+`E/controller-study-resource-fixtures-root02`, using real ordinary constructors,
+the current candidate and an archive-exact published0.14 control copy. Original
+preparation session88457 exited0; independent audit45868 exited0. Audit3495B
+SHA256 `398ecef90f423208e57150ed05e7003377ccb1534dfe3aedc621643755481de6`
+verified24,938 pins, all eight original256-case orders, seeds and first runtimes,
+and the original preparation PID absent. No actor, SDK/native or pressure work
+was launched by preparation. The first case-run harness omitted the explicit
+pinned Node selection and failed all eight setup methods with
+`BenchmarkNodeUnavailable`. Original session29559 (`6bdae1` → `f673a8`) exited1;
+the original process was reaped with successful cleanup. ROOT failure audit4861B
+SHA256 `939d8b7d5cc3eafeaf9671e2e5d1c8eb52e8842f7e986279436cc466c4b96def`
+verified22,166 original pins, all eight empty original fixture terminals,
+no actor/monitor case outputs or socket launches, and original PID absent.
+The source, runtime bodies, original registrations and role deadlines are unchanged.
+A fresh `case-checks-root02` plan adds only the already-pinned
+`CIGAR_BENCHMARK_TEST_NODE` setting and separate output paths. Preserve root01.
+ROOT's first failure-audit attempt also refused an incorrect assumed empty-array
+terminal schema; its script and tool terminal remain intact, and the successor
+validates the actual closed empty-terminal object instead.
+
+The failed preparation01 remains intact. Its real host boot query returned
+EPERM inside the sandbox; the same public `kern.boottime` ABI query succeeded
+outside it. ROOT failure audit2770B SHA256
+`cb89c77b642e086506acdb3aaa5a445bcdb5af3b2f4b2c91e066df844333288d`
+verified20,107 original pins, the failed terminal/log, zero execution registrations,
+no launched SDK/native/pressure and original PID absent. Fresh02 used a separate
+socket/output namespace and actual public kernel observation, with unchanged
+source, role clocks and candidate bodies; no boot mock or deadline renewal.
+
+The first baseline materializer refused before mutation because the historical
+published extraction contained seven extra cached Python files. Preserve that
+extraction and refusal. `E/controller-study-clean-baseline-root01` instead contains
+233 exact original wheel/npm member bodies copied from pinned published0.14
+archives. Copy audit106551B SHA256
+`cf7e76143f517d9a09535505d0d2b42812f054a80bc0824e1c40bb96a65c818d`
+records every archive/member join; the reference worker remains byte-identical.
+This copy does not establish publisher signature or final release qualification.
+
+The corrected second case run (`E/controller-study-resource-case-checks-root02`)
+ran eight actual methods in46.032s: three pass/five fail/no errors/skips/unraisables.
+Original session5173 (`0067bc` → `ef706c`) exited1. Independent failure audit
+8398859B SHA256 `76946cdab611d1d95a881a0decbd4f4c69b0d44c96fa09a9075006553302c542`
+verified25,066 pins and45 original recorded PIDs absent. Every original256-case
+registration/order remains intact. Python monitor cases failed before monitor open
+with `InheritedExecutionEnvironmentMismatch`; Node retained only the wrapping
+`ActorAdmissionFailed`. All monitor exchanges were empty, no READY was published,
+and no actual invalid-signature verifier ran. These routes remain unqualified.
+
+A separate closed-environment runtime probe (`e1f5b1`) demonstrated that the exact
+Framework kernel adds only `__CF_USER_TEXT_ENCODING`. Formula probe `7fbd8b`
+refused the assumed UID:0:0 spelling; `8b3444` confirmed the exact upper-hex
+`0xUID:0x0:0x0` spelling with UID501. Both actual owned probe children exited0 and
+were reaped; no unrelated host environment names or values were reported.
+ROOT applied the reviewed optional Darwin-only preregistration guard and seven
+metadata tests. Application2256B SHA256
+`bcec03a854330920b2b30c98c9fd9a0eeca310efea30f42b5abef3380b12da6d`
+retains full exact inherited-environment equality and rejects unexpected fields,
+wrong platform and wrong CF values. New full256 registrations must explicitly
+preregister the field before any child start; old records are never rewritten.
+
+The two cancellation tests in the failed second run passed their then-current assertions, but original ownership
+honestly retains cleanup_complete=false, actor_returncode=null and zero started
+IO threads. The original guardian was signalled/reaped and every recorded PID is
+now absent. Do not promote those flags to qualified cleanup: source review found
+the inner `except Exception` misses the deliberately thrown BaseException, so the
+original pre-work disposal witness is omitted. ROOT has now applied the reviewed
+BaseException correction and stronger genuine cancellation assertions.
+Application2115B SHA256
+`468b798fd72ab53fdfa1039921ab32290c99f8ac888a7e5fe9de8f537829fde0`.
+The original exception is rethrown; generic cleanup flags remain false and unknown
+actor status remains null. Only the conservative original pre-work disposal
+witness may qualify that path after fresh actual tests. ROOT failure
+audit refusals02–04 remain preserved; successor05 keeps access time outside file
+identity, validates the exact plain synthetic registration bytes, and records these
+unqualified cleanup flags rather than fabricating completion.
+
+Next, finish case04 materialization, run the original eight methods on fresh fixture04,
+and independently audit metadata, PID absence and four archived positive signatures
+after a genuine pass. Then execute/audit the frozen shared255 against current code.
+The next required implementation increment connects ordinary protocol launches
+to the same retained case server and ledger; the six-role integration map is
+source-only. Do not apply a new runtime increment during either active suite.
+Freeze the original
+command, cleanup, raw test and signature receipts; audit original PIDs separately.
+Preserve mounts while live device registrations require them. All acceptance,
+numeric and release flags remain false.
+
+## Initial application and retained failures (historical)
+
+
+In-progress checkpoint (2026-10-08): ROOT has applied the ten-path ordinary
+actor/first-monitor proposal against commit
+`60f1b9d0a1354fef538fcee9b736ae75106a71b1`. These changes are uncommitted
+and not yet runtime-qualified. The goal remains active, with all ten work packages
+and final gates intact. Only the exact five-human trial is waived.
+
+The frozen proposal is `E/controller-study-resource-proposal-01/proposal.json`,
+SHA256 `8e124f75f98457338388d0902a2660da3ed304c1bfdbde10208cf6ec66c65265`.
+ROOT independently verified every before/after body, all63 static discovery inputs
+(51 Python,12 Node bodies), and the exact eight fixture methods.
+`E/controller-study-resource-application-root01/application.json` is22734 bytes,
+SHA256 `7a671a960d1bc61322e99577f53e97c6d9e664b07703360ea1ec58c0d5d9ba29`.
+AST parsing is not strict typing or a runtime pass.
+
+The first source preflight failed: lint found one unused import; strict64
+(full named-sibling discovery plus prior49 sources) found866 errors in14 files,
+including candidate errors and older untyped workload/test utilities. Both actual
+Node syntax checks passed. Preserve the original failure and raw logs at
+`E/controller-study-source-checks-root01`; independent failure audit SHA256 is
+`bccd076c149c36625f0d3079e01cab76ea136aee12ce969a772af14002c702df`.
+Original execution session89910 exited1; audit59214 exited0. All four original
+command processes were reaped and independently observed absent. No fixture
+workload has run. Candidate and imported fixture corrections are being drafted
+outside the worktree by the existing GPT-6.1 Sol implementation agent; ROOT alone
+reviews, applies and executes. An independent AST-import-only closure contains36
+Python modules; the larger static discovery also includes named sibling workload
+files. A narrower future pass must state its scope and retain this broader failure.
+
+Eight fresh genuine artifact/pressure volume pairs are mounted under
+`/private/tmp/cigar-study-volumes-01`: `artifact-01`..`artifact-08`
+and `pressure-01`..`pressure-08`. All16 st_dev values are distinct. ROOT verified
+original create/attach terminals, live APFS mount/device identities, capacity,
+private namespace and marker bytes;48 original preparation/inspection processes
+are absent. The independent audit is
+`E/controller-study-resource-volumes-01/root-audit.json`,64267 bytes, SHA256
+`660b742a3c15978b319b545f0a79b25cdd0ade568b306e314424f9f193fd5d89`.
+Backings are exclusively new synthetic images in
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/controller-study-resource-volumes-01`.
+They remain mounted intentionally for pending ordinary-loop tests. No pressure
+allocation or benchmark study occurred. GlobalPermissionsEnabled=false is
+recorded; private namespace access and markers are not independent host isolation,
+publisher authority or physical-write proof. Keep the mounts while registrations
+pin live devices. Detach only these verified owned images after tests, using a
+separate bounded operation and retaining original evidence; never delete/reformat
+images or unmount unrelated devices.
+
+The unchanged one-case Node deadline reproduction now passed in its separate
+original window, `E/controller-native-node-reproduction-checks-01`; independent
+audit17889 bytes SHA256
+`1def6065a6efe6f82764c71afd1276a9b2076b16c51400a37fa92723bdee05fc`.
+It verified actual actor/guardian/delegate/protocol streams, independent signature
+replays and13 original PIDs absent. Completion had3.085153458s left in its original
+window. This does not identify the prior slowdown's cause, prove timing stability,
+bound Node RSS, or replace endurance/platform/numerical/final-artifact gates.
+The old UNEXECUTED proposal remains historical; actual execution evidence above
+supersedes only that proposal's execution status. The prior failure remains intact.
+
+Next: correct concrete candidate/imported-fixture source failures; freeze fresh
+checks against actual current bodies; prepare eight genuine full256 development
+registrations through ordinary constructors using the mounted pairs; execute the
+eight real first-case fixtures with original windows and independent raw/process
+audit, then warranted shared/default regressions. Do not shorten registrations,
+mock admission, reorder registered cases, renew role deadlines, or claim intentional
+first-case cancellation completes256 cases. Six additional role integrations,
+independent full-study reduction and every listed final release gate remain pending.
+
+## Previous committed checkpoint (historical)
+
+
 Current checkpoint: the existing controller now connects its explicit native-initial
 route to the real Python/Node source-SDK broker, with the same ROOT-owned actor
 ledger and original guardian reservation. Worktree branch is `release/0.15.0`;

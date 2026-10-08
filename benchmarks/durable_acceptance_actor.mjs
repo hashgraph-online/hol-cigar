@@ -1,3 +1,4 @@
+import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
 // Private acceptance actor primitives. No default collectors or execution admission.
 import {createHash} from "node:crypto";
 import {readFileSync,readSync,writeFileSync,openSync,closeSync,statSync,fsyncSync,linkSync,unlinkSync,mkdirSync,existsSync,realpathSync,lstatSync} from "node:fs";
@@ -80,7 +81,9 @@ export async function invokeNativeCompactor(worker,flag,frame,directory,resource
 function canonicalFile(path){if(typeof path!=="string"||!isAbsolute(path)||realpathSync(path)!==path)fail("CanonicalBootstrapFileRequired");for(let parent=path;;parent=dirname(parent)){if(lstatSync(parent).isSymbolicLink())fail("BootstrapSymlinkRefused");if(dirname(parent)===parent)break;}if(!lstatSync(path).isFile())fail("BootstrapRegularFileRequired");return path;}
 function verifyFile(record,maximum){if(!record||Object.keys(record).sort().join()!=="bytes,path,sha256"||!Number.isSafeInteger(record.bytes)||record.bytes<0||record.bytes>maximum||typeof record.sha256!=="string"||!/^[0-9a-f]{64}$/.test(record.sha256))fail("StrictBootstrapBindingRequired");const path=canonicalFile(record.path),before=statSync(path,{bigint:true});if(before.size!==BigInt(record.bytes))fail("BootstrapFileSizeMismatch");const digest=createHash("sha256").update(readFileSync(path)).digest("hex"),after=statSync(path,{bigint:true});if(digest!==record.sha256||["dev","ino","size","mtimeNs","ctimeNs"].some(key=>before[key]!==after[key]))fail("BootstrapFileIdentityMismatch");return path;}
 export function validateBootstrap(envelope,argv){
-  if(!envelope||Object.keys(envelope).sort().join()!=="execution_registration,output,protocol_sha256,registered_case,registered_case_binding,schema,snapshot_python"||envelope.schema!=="cigar.acceptance-actor-envelope.v2")fail("ClosedControlledEnvelopeRequired");
+  const study=envelope?.schema==="cigar.acceptance-actor-envelope.v3";
+  const keys="execution_registration,output,protocol_sha256,registered_case,registered_case_binding,schema,snapshot_python"+(study?",study_resource":"");
+  if(!envelope||Object.keys(envelope).sort().join()!==keys||(!study&&envelope.schema!=="cigar.acceptance-actor-envelope.v2"))fail("ClosedControlledEnvelopeRequired");
   if(argv.length!==4||argv[0]!=="--snapshot-bootstrap"||!Number.isSafeInteger(Number(argv[3])))fail("RegisteredBootstrapArgumentsRequired");
   const registrationPath=verifyFile(envelope.execution_registration,4*1024*1024),registration=JSON.parse(readFileSync(registrationPath,"utf8"));
   const compact=registration.schema==="cigar.acceptance-execution-registration.v5";
@@ -326,18 +329,51 @@ export class ResourceBridge{
     const execution=admitted.execution;
     const specification={...execution.observer,deadline_ns:310000000000,pressure:{specification:execution.pressure.specification,output:execution.pressure_output},actor_pid:process.pid,actor_executable:execution.runtime_bindings.node,execution_registration:execution.execution_registration};
     publishControl(join(this.directory,"monitor-config.json"),specification);
+    if(admitted.study_resource){this.studyBootstrap=admitted.study_resource;this.child=null;this.closed=null;this.ready=null;return;}
     let stdout=null,stderr=null;
     try{stdout=openSync(join(this.directory,"monitor.stdout"),"wx");stderr=openSync(join(this.directory,"monitor.stderr"),"wx");this.child=originalSpawn(admitted.snapshot_python,["-I","-B",join(peerDirectory,"durable_acceptance_resources.py"),"--monitor",this.directory],{stdio:["ignore",stdout,stderr]});}finally{if(stdout!==null)closeSync(stdout);if(stderr!==null)closeSync(stderr);}
     this.child.on("error",error=>{this.spawn_error_class=error.constructor.name;});
     this.closed=new Promise(resolve=>this.child.once("close",(code,signal)=>resolve({code,signal})));
     try{this.ready=this.awaitRecord(join(this.directory,"ready.json"),5000);if(this.ready.monitor.pid!==this.child.pid)fail("OriginalMonitorHandleMismatch");}catch(error){this.failure="ResourceInitializationFailed";error.resourceBridge=this;throw error;}
   }
-  awaitRecord(path,timeout){const deadline=process.hrtime.bigint()+BigInt(Math.ceil(timeout*1e6));while(!existsSync(path)){if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");pause(5);}const bytes=readFileSync(path);if(bytes.length>16*1024)fail("ResourceControlBound");const result=JSON.parse(bytes);if(result.status!=="ok"){this.failure="ResourceMonitorFailure";fail(this.failure);}return result;}
+  async startStudy(originalSpawn){
+    const bootstrap=this.studyBootstrap;
+    let primary=null,stdout=null,stderr=null;
+    try{
+      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,process.hrtime.bigint()+5000000000n);
+      const end=await openStudyWindow(bootstrap,this.directory);this.studyEnd=end;
+      stdout=openSync(join(this.directory,"monitor.stdout"),"wx",0o600);stderr=openSync(join(this.directory,"monitor.stderr"),"wx",0o600);
+      const command=bootstrap.monitor_command;
+      this.child=originalSpawn(command[0],command.slice(1),{stdio:["pipe",stdout,stderr]});
+      this.child.stdin.on("error",error=>{this.studyInputError=error.constructor.name;});
+      this.child.on("error",error=>{this.spawn_error_class=error.constructor.name;});
+      this.closed=new Promise(resolve=>this.child.once("close",(code,signal)=>{this.studyTerminal={code,signal};resolve(this.studyTerminal);}));
+      const admission=await admitStudyMonitor(bootstrap,this.child,end,this.directory);
+      this.studyInput=await releaseStudyMonitor(this.child,admission,end);
+      publishControl(join(this.directory,"study-monitor-input.json"),this.studyInput);
+      this.ready=this.awaitRecord(join(this.directory,"ready.json"),5000,end);
+      if(this.ready.monitor.pid!==this.child.pid)fail("OriginalMonitorHandleMismatch");
+    }catch(error){primary=error;this.failure="ResourceInitializationFailed";this.studyStartupFailure=error;this.studyInput??=error.study_input_attempt??null;error.resourceBridge=this;
+      await this.disposeStudy();
+      try{publishControl(join(this.directory,"study-monitor-startup-failure.json"),{schema:"cigar.study-monitor-startup-failure.v1",primary_error_class:error.constructor.name,input_attempt:this.studyInput,terminal:this.studyTerminal??null,cleanup_complete:this.studyCleanupComplete===true,cleanup_errors:this.studyCleanupErrors??[],acceptance_authenticated:false});}catch(secondary){error.study_publication_error_class=secondary.constructor.name;}
+      throw primary;
+    }finally{for(const fd of [stdout,stderr])if(fd!==null)try{closeSync(fd);}catch(error){if(primary)primary.study_stream_cleanup_error_class=error.constructor.name;else throw error;}}
+  }
+  async disposeStudy(){
+    this.studyCleanupEnd??=process.hrtime.bigint()+5000000000n;this.studyCleanupErrors??=[];
+    if(!this.child){this.studyCleanupComplete=true;return;}
+    if(!this.studyTerminal)try{this.child.kill("SIGKILL");}catch(error){this.studyCleanupErrors.push(error.constructor.name);}
+    let timer;
+    try{if(!this.studyTerminal)await Promise.race([this.closed,new Promise((_,reject)=>{const left=this.studyCleanupEnd-process.hrtime.bigint();if(left<=0n){reject(new Error("StudyMonitorCleanupDeadline"));return;}timer=setTimeout(()=>reject(new Error("StudyMonitorCleanupDeadline")),Math.max(1,Number(left/1000000n)));})]);}catch(error){this.studyCleanupErrors.push(error.constructor.name);}finally{clearTimeout(timer);}
+    try{this.child.stdin.destroy();}catch(error){this.studyCleanupErrors.push(error.constructor.name);}
+    this.studyCleanupComplete=this.studyTerminal!==undefined&&this.studyCleanupErrors.length===0;
+  }
+  awaitRecord(path,timeout,originalEnd=null){const local=process.hrtime.bigint()+BigInt(Math.ceil(timeout*1e6));const deadline=originalEnd===null||local<originalEnd?local:originalEnd;while(!existsSync(path)){if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");pause(5);}const bytes=readFileSync(path);if(bytes.length>16*1024)fail("ResourceControlBound");const result=JSON.parse(bytes);if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");if(result.status!=="ok"){this.failure="ResourceMonitorFailure";fail(this.failure);}return result;}
   request(value){if(this.failure)fail("ResourceCaseTerminal");const serial=this.serial++;publishControl(join(this.directory,`request-${String(serial).padStart(4,"0")}.json`),value);try{return this.awaitRecord(join(this.directory,`response-${String(serial).padStart(4,"0")}.json`),value.operation==="pressure-start"?this.ready.pressure_timeout_ns/1e6:5000);}catch(error){this.failure=error.constructor.name;throw error;}}
   register(role,child,executable){if(child.exitCode!==null||child.signalCode!==null)fail("OriginalLiveSpawnHandleRequired");const identity=this.request({operation:"register",role,pid:child.pid,executable}).identity;this.identities.set(role,identity);return identity;}
   beginTerminal(role,child){return this.request({operation:"closing",role,pid:child.pid});}
   terminal(role,child,terminal){const identity=this.identities.get(role);const returncode=Number.isSafeInteger(terminal.code)?terminal.code:terminal.signal==="SIGKILL"?-9:terminal.signal==="SIGTERM"?-15:null;if(returncode===null)fail("KnownOwnedTerminalRequired");this.request({operation:"terminal",role,pid:child.pid,birth_id:identity.birth_id,returncode});this.identities.delete(role);}
-  async close(){let result={observations_complete:false,complete:false},error=null;try{result=this.request({operation:"stop"});}catch(failure){error=failure;}let timeout;try{const terminal=await Promise.race([this.closed,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("MonitorTerminalDeadline")),5000)})]);result.monitor_terminal={pid:this.child.pid,...terminal};result.observations_complete=result.observations_complete===true&&terminal.code===0;}catch(failure){error??=failure;result.observations_complete=false;}finally{clearTimeout(timeout);}return {...result,complete:false,actor_terminal_pending:true,ready:this.ready,...(error?{error_class:error.constructor.name}:{})};}
+  async close(){if(this.studyStartupFailure){await this.disposeStudy();return {complete:false,observations_complete:false,initialization_failed:true,primary_error_class:this.studyStartupFailure.constructor.name,monitor_terminal:this.child?{pid:this.child.pid,...this.studyTerminal}:null,cleanup_complete:this.studyCleanupComplete,cleanup_errors:this.studyCleanupErrors,input_attempt:this.studyInput??null};}let result={observations_complete:false,complete:false},error=null;try{result=this.request({operation:"stop"});}catch(failure){error=failure;}let timeout;try{const terminal=await Promise.race([this.closed,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("MonitorTerminalDeadline")),5000)})]);result.monitor_terminal={pid:this.child.pid,...terminal};result.observations_complete=result.observations_complete===true&&terminal.code===0;}catch(failure){error??=failure;result.observations_complete=false;}finally{clearTimeout(timeout);}return {...result,complete:false,actor_terminal_pending:true,ready:this.ready,...(error?{error_class:error.constructor.name}:{})};}
 }
 
 export class ControlledFileBackend extends FileBackend{
@@ -413,6 +449,7 @@ export async function runControlledNode(admitted){
   let raw={status:"error",release_qualified:false,performance_qualified:false},bootstrapFailure=null,resources=null,backend=null;
   try{
     resources=new ResourceBridge(admitted,originalSpawn);
+    if(admitted.study_resource)await resources.startStudy(originalSpawn);
     childProcess.spawn=function(...args){const child=originalSpawn(...args);if(args[0]===admitted.config.worker.path){const record={child,terminal:null};handles.push(record);child.on("error",error=>{record.spawn_error_class=error.constructor.name;});record.closed=new Promise(resolve=>child.once("close",(code,signal)=>{record.terminal={code,signal};resolve(record.terminal)}));if(handles.length>3)fail("UnexpectedNativeOwnerSpawn");resources.register(roles[handles.length-1],child,admitted.config.worker);}return child;};syncBuiltinESMExports();
     const origin=pathToFileURL(join(admitted.execution.sdk_roots.node,"context-api.js")).href,sdk=await import(origin);
     const wrapped={...sdk,LocalContextBroker:{async create(domain,options){
@@ -459,7 +496,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(length>16*1024)fail("ActorInputBound");
   // No SDK is imported at the intentionally unavailable standalone entrypoint.
   const envelope=JSON.parse(bytes.subarray(0,length).toString("utf8"));
-  if(envelope.schema!=="cigar.acceptance-actor-envelope.v2")fail("FunctionalAcceptanceHooksUnavailable");
+  if(!["cigar.acceptance-actor-envelope.v2","cigar.acceptance-actor-envelope.v3"].includes(envelope.schema))fail("FunctionalAcceptanceHooksUnavailable");
   const bootstrap=validateBootstrap(envelope,process.argv.slice(2));
   const protocol=join(peerDirectory,"durable_acceptance_protocol.py"),response=spawnSync(bootstrap,["-I","-B",protocol,"--admit"],{input:bytes.subarray(0,length),encoding:"utf8",timeout:30000,maxBuffer:16*1024});
   if(response.error||response.status!==0)fail("ActorAdmissionFailed");

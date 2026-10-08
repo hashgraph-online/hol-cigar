@@ -44,9 +44,21 @@ def execute_development_cli(registration: Path, output: Path) -> None:
     raise SystemExit(development_exit_code(run_execution(registration, output)))
 
 
+def darwin_text_encoding() -> str:
+    """Public UID-derived CF startup field; never selects admission authority."""
+    if sys.platform != "darwin":
+        raise ValueError("DarwinStartupEnvironmentPlatformRequired")
+    return f"0x{os.getuid():X}:0x0:0x0"
+
+
 def execution_environment(value: dict[str, Any], artifact_root: Path, *, actual: bool) -> None:
     """Require a preregistered clean inherited environment, without reading credentials."""
-    strict_record(value, {"HOME", "TMPDIR", "PATH", "PYTHONDONTWRITEBYTECODE", "LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONCOERCECLOCALE", "PYTHONUTF8"}, "ClosedExecutionEnvironmentRequired")
+    required = {"HOME", "TMPDIR", "PATH", "PYTHONDONTWRITEBYTECODE", "LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONCOERCECLOCALE", "PYTHONUTF8"}
+    startup_field = "__CF_USER_TEXT_ENCODING"
+    includes_startup = startup_field in value
+    strict_record(value, required | ({startup_field} if includes_startup else set()), "ClosedExecutionEnvironmentRequired")
+    if includes_startup and value[startup_field] != darwin_text_encoding():
+        raise ValueError("RegisteredDarwinStartupEnvironmentRequired")
     if any(type(item) is not str or not item or len(item) > 4096 or "\x00" in item for item in value.values()):
         raise ValueError("BoundedExecutionEnvironmentRequired")
     if value["PYTHONDONTWRITEBYTECODE"] != "1" or value["PYTHONHASHSEED"] != "0" or value["LANG"] != "C" or value["LC_ALL"] != "C" or value["PYTHONCOERCECLOCALE"] != "0" or value["PYTHONUTF8"] != "1":
@@ -82,7 +94,7 @@ def runtime_sources() -> list[Path]:
                 names.update(alias.name.split(".")[0] + ".py" for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names.add(node.module.split(".")[0] + ".py")
-            elif isinstance(node, ast.Constant) and type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs")):
+            elif isinstance(node, ast.Constant) and type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value:
                 names.add(node.value)
         pending.extend(root / name for name in names if (root / name).exists())
     return sorted(seen)
@@ -317,7 +329,11 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
 
 def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None,
                   actor_gate: Any = None, resource_gate: Any = None, protocol_gate: Any = None,
-                  native_gate: Any = None) -> dict[str, Any]:
+                  native_gate: Any = None, study_session: Any = None) -> dict[str, Any]:
+    if study_session is not None:
+        from provider_study_resource import RootStudySession
+        if type(study_session) is not RootStudySession or any(route is not None for route in (actor_gate, resource_gate, protocol_gate, native_gate)):
+            raise ValueError("RootStudyExclusiveSessionRequired")
     if native_gate is not None:
         if resource_gate is not None or protocol_gate is not None:
             raise ValueError("OneDiagnosticRoleRouteRequired")
@@ -380,6 +396,8 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
         write(output / "diagnostic-result.json", result)
         return result
     manifest = admit_execution(path, authentication=authentication)
+    if study_session is not None:
+        study_session.bind_execution(path, manifest)
     if manifest["mode"] == "acceptance":
         # Parent callbacks cannot authenticate independent child processes.
         raise ValueError("AcceptanceChildAuthenticationUnavailable")
@@ -390,8 +408,9 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
     raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v5" if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": policy_hash, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
                            "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
     primary = None
+    study_primary: BaseException | None = None
     try:
-        for case in manifest["cases"]:
+        for case_index, case in enumerate(manifest["cases"]):
             validate_rules(manifest, bound_json(manifest["prepared"], 4 * 1024 * 1024))
             lease_evidence(manifest, authentication)
             protected = [Path(__file__).resolve().parents[1], Path(manifest["prepared"]["path"]).parent]
@@ -423,30 +442,106 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
                         "snapshot_python": manifest["inventory"]["runtimes"]["python"]["resolved"]["path"], "protocol_sha256": protocol["sha256"], "execution_registration": binding(path)}
             row: dict[str, Any] = {"case": case["prepared_config"], "status": "pending"}
             raw["cases"].append(row)
-            owned = run_actor(argv, encoded(envelope), directory, timeout=300, stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024)
-            row.update(status="terminal", ownership=binding(directory / "actor-ownership.json"), cleanup_complete=owned["cleanup_complete"], actor_returncode=owned["actor_returncode"])
-            if not owned["cleanup_complete"] or not owned["complete"]:
+            study_case = None
+            if study_session is not None:
+                study_case = study_session.prepare_case(index=case_index, case=case, command=argv,
+                    python=manifest["inventory"]["runtimes"]["python"]["resolved"],
+                    source_pins=manifest["sources"], runtime=runtime)
+                envelope = {**envelope, "schema": "cigar.acceptance-actor-envelope.v3", "study_resource": study_case.bootstrap}
+            case_primary: BaseException | None = None
+            study_owned: dict[str, Any] | None = None
+            try:
+                study_owned = run_actor(argv, encoded(envelope), directory, timeout=300,
+                    stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024,
+                    before_work=None if study_case is None else study_case.authorize_actor,
+                    on_reserved=None if study_case is None else study_case.reserve,
+                    cancellation_event=None if study_case is None else study_case.actor_cancellation)
+            except BaseException as error:
+                case_primary = error
+                raise
+            finally:
+                if study_case is not None:
+                    secondary: list[str] = []
+                    # Bind genuine original artifacts even when admission/cleanup failed.
+                    try:
+                        ownership_path = directory / "actor-ownership.json"
+                        if ownership_path.exists():
+                            row["ownership"] = binding(ownership_path)
+                        raw_path = directory / "raw.json"
+                        if raw_path.exists():
+                            row["actor"] = binding(raw_path)
+                        if study_owned is not None:
+                            row.update(status="terminal", cleanup_complete=study_owned["cleanup_complete"],
+                                       actor_returncode=study_owned["actor_returncode"])
+                    except BaseException as error:
+                        secondary.append(type(error).__name__ + ":" + str(error)[:128])
+                    try:
+                        study_case.finish()
+                    except BaseException as error:
+                        secondary.append(type(error).__name__ + ":" + str(error)[:128])
+                    try:
+                        row["study_role_evidence"] = study_case.retain(directory)
+                    except BaseException as error:
+                        secondary.append(type(error).__name__ + ":" + str(error)[:128])
+                    row["study_secondary_errors"] = secondary
+                    if case_primary is not None:
+                        row["study_primary_error"] = type(case_primary).__name__ + ":" + str(case_primary)[:128]
+                    if secondary and case_primary is None:
+                        raise ValueError("RootStudyCaseRetentionOrCleanupFailure")
+                    if study_case.errors and case_primary is None:
+                        raise ValueError("RootStudyMonitorAdmissionFailed")
+            if study_owned is None:
+                raise ValueError("OriginalActorOwnershipResultRequired")
+            row.update(status="terminal", ownership=binding(directory / "actor-ownership.json"), cleanup_complete=study_owned["cleanup_complete"], actor_returncode=study_owned["actor_returncode"])
+            if not study_owned["cleanup_complete"] or not study_owned["complete"]:
                 raise ValueError("ActorOrCleanupFailure")
             actor = decode((directory / "raw.json").read_bytes(), maximum=4 * 1024 * 1024)
             row["actor"] = binding(directory / "raw.json")
-            row["resources"] = join_resource_terminals(directory, actor, owned, manifest["inventory"]["runtimes"][runtime]["resolved"])
+            row["resources"] = join_resource_terminals(directory, actor, study_owned, manifest["inventory"]["runtimes"][runtime]["resolved"])
             row["summary"] = execution_summary(actor)
             if actor["status"] != "ok":
                 raise ValueError("ActorEvidenceFailure")
         raw["status"] = "requires-independent-reduction"
         raw["development_execution_completed"] = True
-    except Exception as error:
+    except BaseException as error:
+        if study_session is None and not isinstance(error, Exception):
+            raise
+        if study_session is not None:
+            study_primary = error
         primary = type(error).__name__
         raw["primary_error_class"] = primary
     finally:
         try:
             stable = encoded(inventory(bound_json(manifest["bindings"], 1024 * 1024))) == encoded(manifest["inventory"]) and all(binding(Path(item["path"])) == item for item in manifest["sources"])
             raw["inputs_stable"] = stable
+            if study_session is not None:
+                raw["study_roles"] = study_session.disposition()
+                raw["acceptance_eligible"] = False
+                raw["authentication_verified"] = False
+                raw["numeric_acceptance"] = False
+                raw["role_ledger"] = write(output / "study-role-ledger.json", {"schema": "cigar.controller-role-ledger.v1",
+                    "registration": study_session.ledger.registration, "windows": study_session.ledger.record_pins},
+                    maximum=4 * 1024 * 1024)
             if not stable:
                 raw.update(status="error", acceptance_eligible=False)
-        except Exception as error:
+        except BaseException as error:
             raw.update(status="error", acceptance_eligible=False, inputs_stable=False, finalizer_error_class=type(error).__name__)
-        write(output / "result.json", raw, maximum=4 * 1024 * 1024)
+            if study_session is None:
+                if not isinstance(error, Exception):
+                    raise
+            elif study_primary is None:
+                study_primary = error
+        try:
+            write(output / "result.json", raw, maximum=4 * 1024 * 1024)
+        except BaseException as error:
+            if study_session is None:
+                raise
+            raw["result_publication_error_class"] = type(error).__name__
+            if study_primary is None:
+                study_primary = error
+        if study_primary is not None:
+            setattr(study_primary, "study_controller_diagnostic", raw)
+            raise study_primary
     return raw
 
 
@@ -1056,7 +1151,8 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
     specification = {"interval_ns": execution["observer"]["interval_ns"], "max_gap_ns": execution["observer"]["max_gap_ns"], "max_records": execution["observer"]["max_records"], "max_bytes": execution["observer"]["max_bytes"], "deadline_ns": 310_000_000_000,
                      "pressure": {"specification": execution["pressure"]["specification"], "output": execution["pressure_output"]}, "actor_pid": os.getpid(), "actor_executable": python, "execution_registration": execution["execution_registration"]}
     try:
-        resources = ResourceClient(Path(admitted["output"]) / "resources", specification, python=admitted["snapshot_python"])
+        resources = ResourceClient(Path(admitted["output"]) / "resources", specification, python=admitted["snapshot_python"],
+                                   study_bootstrap=admitted.get("study_resource"))
     except Exception as error:
         return {"status": "error", "failed_stage": "resource-bootstrap", "error_class": type(error).__name__, "resource_start_failure": getattr(error, "witness", None), "release_qualified": False, "performance_qualified": False}
     original = subprocess.Popen

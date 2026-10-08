@@ -225,6 +225,19 @@ def publish(path: Path, value: dict[str, Any], *, private: bool = False) -> None
     pending.unlink()
 
 
+def recorded_study_admission(directory: Path, end: float) -> dict[str, Any]:
+    """Small controls reference the full original private admission record."""
+    import stat
+    import provider_signed_bridge as bridge
+    path = directory / "study-monitor-admission.json"
+    bridge.require(directory.resolve(strict=True) == directory
+                   and stat.S_IMODE(directory.lstat().st_mode) == 0o700
+                   and directory.lstat().st_uid == os.getuid()
+                   and not path.is_symlink() and stat.S_IMODE(path.lstat().st_mode) == 0o600
+                   and path.lstat().st_uid == os.getuid(), "PrivateStudyAdmissionRecordRequired")
+    return bridge.binding(path, end)
+
+
 class ResourceStartFailure(RuntimeError):
     def __init__(self, witness: dict[str, Any]) -> None:
         super().__init__("ResourceMonitorInitializationFailed")
@@ -234,10 +247,22 @@ class ResourceStartFailure(RuntimeError):
 class ResourceClient:
     """Original monitor handle; finite file controls contain no SDK authorities."""
     def __init__(self, directory: Path, specification: dict[str, Any], *, python: str, private_controls: bool = False,
-                 before_work: Callable[[int, int, float], dict[str, Any]] | None = None) -> None:
+                 before_work: Callable[[int, int, float], dict[str, Any]] | None = None,
+                 study_bootstrap: dict[str, Any] | None = None) -> None:
+        if study_bootstrap is not None and before_work is not None:
+            raise ValueError("RootStudyMonitorExclusiveRouteRequired")
         startup_end = time.monotonic() + 5 if before_work is not None else None
+        self.study_bootstrap = study_bootstrap
+        if study_bootstrap is not None:
+            from provider_study_resource_client import open_window
+            opened = open_window(study_bootstrap)
+            startup_end = int(opened["original_deadline_ns"]) / 1_000_000_000
+            if time.monotonic() >= startup_end:
+                raise ValueError("ResourceControlDeadline")
+        self.study_admission_record: dict[str, Any] | None = None
         self.work_admission: dict[str, Any] | None = None
         self.work_released_ns: str | None = None
+        self.study_input_attempt: dict[str, Any] | None = None
         if type(private_controls) is not bool or "private_control_profile" in specification:
             raise ValueError("ExplicitPrivateResourceControlsRequired")
         self.private_controls = private_controls
@@ -260,25 +285,57 @@ class ResourceClient:
             raise
         try:
             self.command = [python, "-I", "-B", str(Path(__file__).resolve()),
-                            "--signed-monitor" if before_work is not None else "--monitor", str(directory)]
+                            "--signed-monitor" if before_work is not None or study_bootstrap is not None else "--monitor", str(directory)]
             if startup_end is not None and time.monotonic() >= startup_end:
                 raise ValueError("ResourceControlDeadline")
             self.process = subprocess.Popen(self.command, stdout=self.stdout, stderr=self.stderr,
-                                            stdin=subprocess.PIPE if before_work is not None else None)
-            if before_work is not None:
+                                            stdin=subprocess.PIPE if before_work is not None or study_bootstrap is not None else None)
+            if before_work is not None or study_bootstrap is not None:
                 assert startup_end is not None
-                self.work_admission = before_work(self.process.pid, os.getpid(), startup_end)
+                if study_bootstrap is not None:
+                    from provider_study_resource_client import admit_monitor
+                    self.work_admission = admit_monitor(study_bootstrap, self.process, startup_end, directory)
+                    self.study_admission_record = recorded_study_admission(directory, startup_end)
+                else:
+                    assert before_work is not None
+                    self.work_admission = before_work(self.process.pid, os.getpid(), startup_end)
                 if time.monotonic() >= startup_end:
                     raise ValueError("ResourceControlDeadline")
                 if self.process.stdin is None:
                     raise ValueError("OriginalMonitorInputUnavailable")
-                self.work_released_ns = str(time.monotonic_ns())
-                self.process.stdin.write(b"R")
+                if study_bootstrap is None:
+                    self.work_released_ns = str(time.monotonic_ns())
+                    self.process.stdin.write(b"R")
+                else:
+                    import selectors
+                    fd = self.process.stdin.fileno()
+                    os.set_blocking(fd, False)
+                    with selectors.DefaultSelector() as selected:
+                        selected.register(fd, selectors.EVENT_WRITE)
+                        if not selected.select(max(0, startup_end - time.monotonic())) or time.monotonic() >= startup_end:
+                            raise ValueError("ResourceControlDeadline")
+                        attempt_started = time.monotonic_ns()
+                        self.study_input_attempt = {"attempted_bytes": 1, "completed_bytes": None,
+                            "started_ns": str(attempt_started), "finished_ns": None, "error_class": None}
+                        try:
+                            completed = os.write(fd, b"R")
+                            self.study_input_attempt["completed_bytes"] = completed
+                        except BaseException as write_error:
+                            self.study_input_attempt["error_class"] = type(write_error).__name__
+                            raise
+                        finally:
+                            self.study_input_attempt["finished_ns"] = str(time.monotonic_ns())
+                        if completed != 1:
+                            raise ValueError("OriginalStudyMonitorReleaseWrite")
+                        self.work_released_ns = str(attempt_started)
                 self.process.stdin.close()
+                if study_bootstrap is not None:
+                    publish(directory / "study-monitor-input.json", {"attempt": self.study_input_attempt,
+                        "admission": self.study_admission_record, "acceptance_authenticated": False}, private=True)
             remaining = 5 if startup_end is None else startup_end - time.monotonic()
             if remaining <= 0:
                 raise ValueError("ResourceControlDeadline")
-            self.ready = self._await(directory / "ready.json", remaining)
+            self.ready = self._await(directory / "ready.json", remaining, original_deadline=startup_end)
             if startup_end is not None and time.monotonic() >= startup_end:
                 raise ValueError("ResourceControlDeadline")
             if self.ready["monitor"]["pid"] != self.process.pid:
@@ -288,34 +345,65 @@ class ResourceClient:
             handle = getattr(self, "process", None)
             if handle is not None:
                 witness["pid"] = handle.pid
-                try:
-                    if handle.returncode is None:
-                        state = os.waitid(os.P_PID, handle.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
-                        if state is not None and state.si_pid != handle.pid:
-                            raise ValueError("OriginalMonitorReservationLost")
-                        if state is None or state.si_code not in (os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED):
-                            handle.kill()  # Original child, no descendants/pressure yet.
-                        handle.wait(timeout=5)
-                    witness.update(returncode=handle.returncode, cleanup_complete=True)
-                except Exception as cleanup:
-                    witness["cleanup_error_class"] = type(cleanup).__name__
+                if study_bootstrap is not None:
+                    cleanup_end = time.monotonic() + 5
+                    cleanup_errors: list[str] = []
+                    try:
+                        if handle.returncode is None:
+                            state = os.waitid(os.P_PID, handle.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                            if state is not None and state.si_pid != handle.pid:
+                                raise ValueError("OriginalMonitorReservationLost")
+                            if state is None or state.si_code not in (os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED):
+                                handle.kill()
+                    except BaseException as cleanup:
+                        cleanup_errors.append(type(cleanup).__name__)
+                    try:
+                        if handle.returncode is None:
+                            handle.wait(timeout=max(0, cleanup_end - time.monotonic()))
+                    except BaseException as cleanup:
+                        cleanup_errors.append(type(cleanup).__name__)
+                    witness.update(returncode=handle.returncode, cleanup_errors=cleanup_errors,
+                                   cleanup_complete=handle.returncode is not None and not cleanup_errors)
+                else:
+                    try:
+                        if handle.returncode is None:
+                            state = os.waitid(os.P_PID, handle.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                            if state is not None and state.si_pid != handle.pid:
+                                raise ValueError("OriginalMonitorReservationLost")
+                            if state is None or state.si_code not in (os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED):
+                                handle.kill()  # Original child, no descendants/pressure yet.
+                            handle.wait(timeout=5)
+                        witness.update(returncode=handle.returncode, cleanup_complete=True)
+                    except Exception as cleanup:
+                        witness["cleanup_error_class"] = type(cleanup).__name__
             if handle is not None and handle.stdin is not None:
                 try:
                     handle.stdin.close()
                 except Exception as cleanup:
                     witness.update(stdin_close_error_class=type(cleanup).__name__, cleanup_complete=False)
-            witness.update(work_admission=self.work_admission, work_released_ns=self.work_released_ns,
-                           work_blocked=self.work_released_ns is None)
-            self.stdout.close()
-            self.stderr.close()
+            witness.update(work_admission=(self.study_admission_record if study_bootstrap is not None else self.work_admission),
+                           work_released_ns=self.work_released_ns,
+                           work_blocked=self.work_released_ns is None, study_input_attempt=self.study_input_attempt)
+            if study_bootstrap is None:
+                self.stdout.close()
+                self.stderr.close()
+            else:
+                for stream in (self.stdout, self.stderr):
+                    try:
+                        stream.close()
+                    except BaseException as cleanup:
+                        witness.setdefault("stream_cleanup_errors", []).append(type(cleanup).__name__)
+                        witness["cleanup_complete"] = False
             try:
                 publish(directory / "monitor-startup-failure.json", witness, private=True)
             except Exception as receipt_error:
                 witness["receipt_write_error_class"] = type(receipt_error).__name__
             raise ResourceStartFailure(witness) from error
 
-    def _await(self, path: Path, timeout: float) -> dict[str, Any]:
+    def _await(self, path: Path, timeout: float, *, original_deadline: float | None = None) -> dict[str, Any]:
         deadline = time.monotonic() + timeout
+        if original_deadline is not None:
+            deadline = min(deadline, original_deadline)
         while not path.exists():
             if time.monotonic() >= deadline:
                 raise ValueError("ResourceControlDeadline")
@@ -323,6 +411,8 @@ class ResourceClient:
         if path.is_symlink():
             raise ValueError("ResourceControlSymlink")
         value: dict[str, Any] = decode(path.read_bytes(), maximum=16 * 1024)
+        if original_deadline is not None and time.monotonic() >= deadline:
+            raise ValueError("ResourceControlDeadline")
         if value.get("status") != "ok":
             self.failure = "ResourceMonitorFailure"
             raise ValueError(self.failure)

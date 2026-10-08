@@ -8,13 +8,19 @@ import select
 import subprocess
 import tempfile
 import time
-from typing import Any
+import sys
+from typing import Any, cast
 import unittest
 from unittest.mock import patch
 
 from benchmark_test_executables import node_executable
 import durable_acceptance_trust
 import provider_signed_bridge as bridge
+import provider_inventory as inventory
+import provider_lineage as lineage
+import provider_process as observer
+import process_observer
+import endurance_clock_evidence
 
 
 class SignedBridgeTests(unittest.TestCase):
@@ -36,12 +42,12 @@ class SignedBridgeTests(unittest.TestCase):
         self.signer = self.program.with_name("provider_bridge_sign_fixture.mjs")
         self.provider = self.spawn([self.node, str(self.signer)])
         key = bridge.decode(self.frame(self.provider))
-        self.provider_identity = bridge.identity_fields(bridge.observer.observe(self.provider.pid))
-        python = str(bridge.observer.executable(os.getpid()))
+        self.provider_identity = bridge.identity_fields(observer.observe(self.provider.pid))
+        python = str(observer.executable(os.getpid()))
         self.actor = self.spawn([python, "-I", "-B", "-c", "import sys; print('owned', flush=True); sys.stdin.buffer.read(1)"])
         self.assertEqual(self.frame(self.actor), b"owned\n")
-        self.child = bridge.identity_fields(bridge.observer.observe(self.actor.pid))
-        self.parent = bridge.identity_fields(bridge.observer.observe(os.getpid()))
+        self.child = bridge.identity_fields(observer.observe(self.actor.pid))
+        self.parent = bridge.identity_fields(observer.observe(os.getpid()))
         self.registration = self.root / "registration.json"
         self.registration.write_bytes(b"synthetic registration, not acceptance\n")
         self.registration.chmod(0o600)
@@ -59,7 +65,7 @@ class SignedBridgeTests(unittest.TestCase):
         row = {"path": "body", "kind": "file", "mode": 0o600, "bytes": body.stat().st_size,
                "sha256": hashlib.sha256(body.read_bytes()).hexdigest()}
         manifest = self.root / "inventory.ndjson"
-        manifest.write_bytes(bridge.inventory.canonical(header) + bridge.inventory.canonical(row))
+        manifest.write_bytes(inventory.canonical(header) + inventory.canonical(row))
         manifest.chmod(0o600)
         self.inventory_pin = {**self.bind(manifest), "profile": header["schema"]}
         self.started = time.monotonic_ns()
@@ -68,11 +74,14 @@ class SignedBridgeTests(unittest.TestCase):
             "case": "b" * 64, "role": "actor", "ordinal": 0, "child": self.child, "parent": self.parent,
             "nonce": "c" * 64, "started_ns": str(self.started), "expiry_ns": str(self.expiry),
             "inventories": [self.inventory_pin]}
-        sources = {Path(module.__file__).resolve() for module in
-                   (bridge, bridge.inventory, bridge.lineage, bridge.observer, bridge.process_observer,
-                    bridge.endurance_clock_evidence)} | {self.program, self.signer, self.extra}
+        sources: set[Path] = {self.program, self.signer, self.extra}
+        for module in (bridge, inventory, lineage, observer, process_observer, endurance_clock_evidence):
+            filename = module.__file__
+            if filename is None:
+                raise ValueError("ActualFixtureModuleSourceRequired")
+            sources.add(Path(filename).resolve())
         self.policy = {"schema": "cigar.root-signed-observation-policy.v1", "scope": "signed-observation-only",
-            "acceptance_enabled": False, "platform": bridge.sys.platform, "provider": self.bind(self.signer),
+            "acceptance_enabled": False, "platform": sys.platform, "provider": self.bind(self.signer),
             "provider_identity": self.provider_identity, "node": self.provider_identity["executable"],
             "verifier": self.bind(self.program), "sources": [self.bind(path) for path in sorted(sources)],
             "inventories": [self.inventory_pin], "allowed": [bridge.request_binding(self.request)],
@@ -123,7 +132,7 @@ class SignedBridgeTests(unittest.TestCase):
         self.assertTrue(select.select([child.stdout], [], [], 5)[0], "OriginalFixtureDeadline")
         body = child.stdout.readline(bridge.LIMIT + 1)
         self.assertTrue(body.endswith(b"\n") and len(body) <= bridge.LIMIT)
-        return body
+        return cast(bytes, body)
 
     def publish_policy(self) -> None:
         body = bridge.canonical(self.policy)
@@ -142,7 +151,7 @@ class SignedBridgeTests(unittest.TestCase):
         assert self.provider.stdin is not None
         self.provider.stdin.write(bridge.canonical(packet))
         self.provider.stdin.flush()
-        envelope = bridge.inventory.closed(bridge.decode(self.frame(self.provider)), {"schema", "public_spki", "signature", "verdict"})
+        envelope = inventory.closed(bridge.decode(self.frame(self.provider)), {"schema", "public_spki", "signature", "verdict"})
         self.keep("signed", {"envelope": envelope, "request": value, "bootstrap": self.bootstrap})
         return envelope
 
@@ -233,7 +242,8 @@ class SignedBridgeTests(unittest.TestCase):
 
     def test_enrolled_role_and_process_substitution_refused(self) -> None:
         verifier = self.verifier()
-        for number, changed in enumerate(({"role": "protocol"}, {"child": self.parent}, {"ordinal": 1})):
+        substitutions: tuple[dict[str, Any], ...] = ({"role": "protocol"}, {"child": self.parent}, {"ordinal": 1})
+        for number, changed in enumerate(substitutions):
             request = {**self.request, **changed, "nonce": str(number + 1) * 64}
             with self.subTest(changed=changed):
                 with self.assertRaises(ValueError):
@@ -265,10 +275,10 @@ class SignedBridgeTests(unittest.TestCase):
         self.bootstrap["extra"] = True
         with self.assertRaisesRegex(ValueError, "ClosedInventorySchema"):
             self.verifier()
-        with patch.object(bridge.sys, "platform", "win32"):
+        with patch.object(sys, "platform", "win32"):
             with self.assertRaisesRegex(ValueError, "RootVerifierPlatformUnsupported"):
                 self.verifier()
-        with patch.object(bridge.inventory, "__file__", None):
+        with patch.object(inventory, "__file__", None):
             with self.assertRaisesRegex(ValueError, "RootActualHelperSourceRequired"):
                 self.verifier()
 
@@ -343,7 +353,7 @@ class SignedBridgeTests(unittest.TestCase):
         _, pin, capsule = self.small_capsule("await new Promise(resolve=>setTimeout(resolve,10000));")
         for invalid in (True, False, float("nan"), float("inf"), "2"):
             with self.assertRaisesRegex(ValueError, "CapsuleOriginalDeadline"):
-                bridge.run_capsule(self.policy["node"], pin, capsule, b"{}\n", timeout=invalid)
+                bridge.run_capsule(self.policy["node"], pin, capsule, b"{}\n", timeout=cast(float, invalid))
         original_binding = bridge.binding
         delayed = False
         start = time.monotonic_ns()
@@ -370,7 +380,7 @@ class SignedBridgeTests(unittest.TestCase):
     def test_default_acceptance_still_unavailable(self) -> None:
         binding = self.bind(self.registration)
         value = {"schema": "cigar.child-authentication-request.v1", "registration": binding,
-            "host_evidence": binding, "artifact_evidence": binding, "platform": bridge.sys.platform,
+            "host_evidence": binding, "artifact_evidence": binding, "platform": sys.platform,
             "boot_identity": self.parent["boot"], "child_role": "actor", "child_pid": self.actor.pid,
             "child_birth_id": self.child["birth"], "executable": self.child["executable"],
             "sdk_inventory_sha256": "a" * 64, "started_ns": self.started, "expiry_ns": self.expiry}

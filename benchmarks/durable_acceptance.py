@@ -64,7 +64,7 @@ def source_names(initial: tuple[str, ...]) -> tuple[str, ...]:
                 candidates = [alias.name.split(".")[0] + ".py" for alias in node.names]
             elif isinstance(node, ast.ImportFrom) and node.module:
                 candidates = [node.module.split(".")[0] + ".py"]
-            elif isinstance(node, ast.Constant) and type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs")):
+            elif isinstance(node, ast.Constant) and type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value:
                 candidates = [node.value]
             pending.extend(candidate for candidate in candidates if (root / candidate).exists())
     return tuple(sorted(seen))

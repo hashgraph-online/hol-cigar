@@ -32,10 +32,11 @@ def registered_case(path: str, expected_binding: dict[str, Any]) -> tuple[dict[s
 
 
 def admit(envelope: dict[str, Any]) -> dict[str, Any]:
-    controlled = envelope.get("schema") == "cigar.acceptance-actor-envelope.v2"
+    study = envelope.get("schema") == "cigar.acceptance-actor-envelope.v3"
+    controlled = study or envelope.get("schema") == "cigar.acceptance-actor-envelope.v2"
     keys = {"schema", "registered_case", "registered_case_binding", "output", "snapshot_python", "protocol_sha256"}
-    strict_record(envelope, keys | ({"execution_registration"} if controlled else set()), "ClosedActorEnvelopeRequired")
-    if envelope["schema"] not in ("cigar.acceptance-actor-envelope.v1", "cigar.acceptance-actor-envelope.v2") or len(encoded(envelope)) > MAX_CONFIG:
+    strict_record(envelope, keys | ({"execution_registration"} if controlled else set()) | ({"study_resource"} if study else set()), "ClosedActorEnvelopeRequired")
+    if envelope["schema"] not in ("cigar.acceptance-actor-envelope.v1", "cigar.acceptance-actor-envelope.v2", "cigar.acceptance-actor-envelope.v3") or len(encoded(envelope)) > MAX_CONFIG:
         raise ValueError("CompactActorEnvelopeRequired")
     if any(type(envelope[key]) is not str for key in ("registered_case", "output", "snapshot_python", "protocol_sha256")):
         raise ValueError("ActorPathStringsRequired")
@@ -69,6 +70,11 @@ def admit(envelope: dict[str, Any]) -> dict[str, Any]:
     admitted: dict[str, Any] = {"registered_case": envelope["registered_case"], "registered_case_binding": envelope["registered_case_binding"], "config": config, "recipe": value, "output": str(output), "snapshot_python": envelope["snapshot_python"], "protocol_sha256": envelope["protocol_sha256"]}
     if execution is not None:
         admitted.update(execution=execution, schedule_profile=execution["schedule_profile"], store_directory=execution["store_directory"])
+    if study:
+        from provider_study_resource import validate_bootstrap
+        import time
+        admitted["study_resource"] = validate_bootstrap(envelope["study_resource"], envelope["execution_registration"],
+            envelope["registered_case_binding"], config["runtime"], time.monotonic() + 5)
     return admitted
 
 

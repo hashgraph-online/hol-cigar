@@ -1,0 +1,331 @@
+"""ROOT-owned actor/first-monitor connection in the existing study loop.
+
+Development only. Eight-role completeness, physical admissions and numeric release
+qualification remain unavailable. No actor receives an issuer key or ledger object.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import stat
+import selectors
+import socket
+import subprocess
+import sys
+import threading
+import time
+from typing import Any, cast
+
+import provider_actor_gate as gates
+import provider_inventory as inventory
+import provider_launch_transport as transport
+import provider_process as observer
+import provider_protocol_exchange as protocol
+import provider_role_admission as roles
+import provider_signed_bridge as bridge
+
+PROFILE = "cigar.root-study-actor-monitor.v1"
+MISSING = sorted(roles.ROLES - {"actor", "resource-monitor"})
+
+
+class RootStudySession:
+    """One ROOT-only ledger across the original 256 case/role sequence."""
+    def __init__(self, *, ledger: gates.ActorGateLedger, socket_directory: Path,
+                 inventories: list[dict[str, Any]]) -> None:
+        bridge.require(sys.platform in {"darwin", "linux"}, "RootStudyPlatformUnsupported")
+        bridge.require(type(ledger) is gates.ActorGateLedger and ledger.shared_cleanup_budget, "RootStudyOriginalLedgerRequired")
+        metadata = socket_directory.lstat()
+        bridge.require(socket_directory.is_absolute() and socket_directory.resolve(strict=True) == socket_directory
+                       and stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == os.getuid()
+                       and stat.S_IMODE(metadata.st_mode) == 0o700, "RootStudySocketDirectoryRequired")
+        bridge.require(type(inventories) is list and 0 < len(inventories) <= 16, "RootStudyInventoriesRequired")
+        for pin in inventories:
+            inventory.closed(pin, {"path", "bytes", "sha256", "profile"})
+        self.ledger = ledger
+        self.socket_directory = socket_directory
+        self.inventories = bridge.decode(bridge.canonical(inventories))
+        self.expected: list[dict[str, Any]] | None = None
+        self.cases: list[RootStudyCase] = []
+        self.failed = False
+
+    def bind_execution(self, path: Path, manifest: dict[str, Any]) -> None:
+        bridge.require(self.expected is None and not self.failed and not self.cases,
+                       "RootStudySessionAlreadyConsumed")
+        from durable_acceptance import binding
+        from durable_acceptance_fixture import encoded
+        bridge.require(binding(path) == self.ledger.registration and manifest["mode"] == "development"
+                       and len(manifest["cases"]) == 256, "RootStudyDevelopmentRegistrationRequired")
+        self.expected = [dict(item) for item in manifest["cases"]]
+        bridge.require(len({hashlib.sha256(encoded(item["prepared_config"])).hexdigest()
+                            for item in self.expected}) == 256, "RootStudyUniqueCaseRegistrationRequired")
+
+    def prepare_case(self, *, index: int, case: dict[str, Any], command: list[str], python: dict[str, Any],
+                     source_pins: list[dict[str, Any]], runtime: str) -> RootStudyCase:
+        bridge.require(not self.failed and self.expected is not None and index == len(self.cases)
+                       and type(index) is int and 0 <= index < 256
+                       and case == self.expected[index], "RootStudyOriginalCaseOrderRequired")
+        bridge.require(runtime in {"python", "node"}, "RootStudyRuntimeRequired")
+        original = RootStudyCase(self, index=index, case=case, command=command,
+                                 python=python, source_pins=source_pins, runtime=runtime)
+        self.cases.append(original)
+        return original
+
+    def disposition(self) -> dict[str, Any]:
+        return {"profile": PROFILE, "attempted_cases": len(self.cases), "registered_cases": 256,
+                "connected_roles": ["actor", "resource-monitor"], "missing_roles": MISSING,
+                "acceptance_authenticated": False, "numeric_acceptance": False,
+                "release_qualified": False, "full_role_study_complete": False}
+
+
+class RootStudyCase:
+    """Original guardian retained by ROOT; actor retains its original monitor."""
+    def __init__(self, session: RootStudySession, *, index: int, case: dict[str, Any], command: list[str],
+                 python: dict[str, Any], source_pins: list[dict[str, Any]], runtime: str) -> None:
+        from durable_acceptance_fixture import encoded
+        self.session = session
+        self.index = index
+        self.case_id = hashlib.sha256(encoded(case["prepared_config"])).hexdigest()
+        self.case = case
+        self.command = list(command)
+        self.runtime = runtime
+        self.python = dict(python)
+        self.ledger = session.ledger
+        self.actor_cancellation = threading.Event()
+        self.reservation: protocol.RootGuardianReservation | None = None
+        self.thread: threading.Thread | None = None
+        self.errors: list[BaseException] = []
+        self.exchanges: list[dict[str, Any]] = []
+        self.observations: list[dict[str, Any]] = []
+        self.cleanup_end: float | None = None
+        self.role_end: float | None = None
+        self.nonce = os.urandom(32).hex()
+        self.open_nonce = os.urandom(32).hex()
+        pins = {Path(pin["path"]).name: pin for pin in source_pins}
+        bridge.require(len(pins) == len(source_pins), "RootStudyUniqueSourceNamesRequired")
+        names = ("durable_acceptance_resources.py", "provider_study_resource.py",
+                 "provider_study_resource_delegate.py", "provider_study_resource_client.py", "provider_study_resource_client.mjs",
+                 "provider_recorded_verify.mjs")
+        bridge.require(all(name in pins for name in names), "RootStudyResourceSourceClosureRequired")
+        setup_end = bridge.caller_deadline(None)
+        for name in names:
+            bridge.require(pins[name]["path"] == str(Path(__file__).resolve().with_name(name))
+                           and bridge.binding(Path(pins[name]["path"]), setup_end) == pins[name],
+                           "RootStudyResourceSourceDrift")
+        directory = Path(case["output"]) / "resources"
+        self.monitor_command = [python["path"], "-I", "-B", pins["durable_acceptance_resources.py"]["path"],
+                                "--signed-monitor", str(directory)]
+        self.delegate_command = [python["path"], "-I", "-B", pins["provider_study_resource_delegate.py"]["path"]]
+        self.cancelled = threading.Event()
+        self.wake_reader, self.wake_writer = socket.socketpair()
+        self.server: transport.RootPeerTransport
+        created: transport.RootPeerTransport | None = None
+        try:
+            self.wake_reader.setblocking(False)
+            self.wake_writer.setblocking(False)
+            created = transport.RootPeerTransport(session.socket_directory / (f"c{index:03d}.sock"))
+            self.server = created
+            self.bootstrap = {"schema": PROFILE, "execution_registration": self.ledger.registration,
+                "case_config": case["prepared_config"], "case": self.case_id, "role": "resource-monitor", "ordinal": 0,
+                "runtime": runtime, "socket": str(self.server.path), "socket_pin": list(self.server.pin),
+                "root_identity": bridge.identity_fields(observer.observe(os.getpid(), original_deadline=setup_end)),
+                "nonce": self.nonce, "open_nonce": self.open_nonce, "monitor_command": self.monitor_command, "python": self.python,
+                "delegate_command": self.delegate_command, "sources": [pins[name] for name in names]}
+            inventory.deadline(setup_end)
+        except BaseException as primary:
+            cleanup_errors: list[str] = []
+            setattr(primary, "study_constructor_socket", None if created is None else {"path": str(created.path), "pin": list(created.pin)})
+            for owned in (created, self.wake_reader, self.wake_writer):
+                if owned is not None:
+                    try:
+                        owned.close()
+                    except BaseException as cleanup:
+                        cleanup_errors.append(type(cleanup).__name__)
+            setattr(primary, "study_constructor_cleanup_errors", cleanup_errors)
+            raise
+
+    def authorize_actor(self, birth: dict[str, Any], end: float) -> dict[str, Any]:
+        return self.ledger.authorize_actor(birth, case=self.case_id, inventories=self.session.inventories, end=end)
+
+    def reserve(self, guardian: subprocess.Popen[bytes], birth: dict[str, Any], proof: dict[str, Any],
+                actor_end: float, workflow_end: float) -> None:
+        bridge.require(self.reservation is None, "RootStudyCaseAlreadyReserved")
+        records = [record for record, pin in zip(self.ledger.records, self.ledger.record_pins)
+                   if pin == proof and record.get("released") is True and record.get("role") == "actor"
+                   and record.get("case") == self.case_id]
+        bridge.require(len(records) == 1 and records[0]["request"]["child"]["argv"] == self.command,
+                       "RootStudyPreviouslyAdmittedActorRequired")
+        actor = records[0]["request"]["child"]
+        reservation = protocol.RootGuardianReservation(guardian, birth, actor, proof,
+                                                       end=actor_end, workflow_deadline=workflow_end)
+        self.reservation = reservation
+
+        def handler(frame: dict[str, Any], actual_end: float) -> str:
+            request = bridge.decode(frame["payload"].encode("ascii") + b"\n")
+            inventory.closed(request, {"schema", "case", "child_pid", "ordinal"})
+            bridge.require(request["schema"] == "cigar.original-study-monitor-launch.v1"
+                           and request["case"] == self.case_id and type(request["ordinal"]) is int
+                           and request["ordinal"] == 0, "RootStudyOriginalMonitorRequestRequired")
+            observed = reservation.observe_descendant(request["child_pid"], actual_end)
+            original = bridge.identity_fields(observed["child"])
+            bridge.require(bridge.identity_fields(observed["parent"]) == reservation.actor
+                           and original["argv"] == self.monitor_command and original["executable"] == self.python,
+                           "RootStudyOriginalMonitorCommandOrParentRequired")
+            pin = self.ledger.authorize_role(original["pid"], reservation.actor["pid"],
+                case=self.case_id, role="resource-monitor", ordinal=0, inventories=self.session.inventories,
+                end=actual_end, root_nonce=self.nonce)
+            after = reservation.observe_descendant(original["pid"], actual_end)
+            bridge.require(bridge.identity_fields(after["child"]) == original
+                           and bridge.identity_fields(after["parent"]) == reservation.actor,
+                           "RootStudyMonitorChangedBeforeReply")
+            return protocol.canonical_text(pin)
+
+        def derive(pid: int, actual_end: float) -> dict[str, Any]:
+            observed = reservation.observe_descendant(pid, actual_end)
+            bridge.require(len(self.observations) < 4, "RootStudyDelegateBoundaryBound")
+            self.observations.append(observed)
+            peer = bridge.identity_fields(observed["child"])
+            bridge.require(peer["argv"] == self.delegate_command and peer["executable"] == self.python
+                           and bridge.identity_fields(observed["parent"]) == reservation.actor,
+                           "RootStudyRegisteredOriginalDelegateRequired")
+            for pin in self.bootstrap["sources"]:
+                bridge.require(bridge.binding(Path(pin["path"]), actual_end) == pin,
+                               "RootStudyResourceSourceDrift")
+            return peer
+
+        def serve() -> None:
+            try:
+                # Waiting for the admitted actor's pre-spawn request uses the
+                # original workflow reservation, not a renewable role authority.
+                with selectors.DefaultSelector() as selected:
+                    selected.register(self.server.listener, selectors.EVENT_READ, "listener")
+                    selected.register(self.wake_reader, selectors.EVENT_READ, "cancel")
+                    ready = selected.select(max(0, workflow_end - time.monotonic()))
+                    bridge.require(bool(ready), "RootStudyWorkflowOpenDeadline")
+                    bridge.require(not self.cancelled.is_set() and all(key.data != "cancel" for key, _ in ready),
+                                   "RootStudyCaseCancelledBeforeOpen")
+                inventory.deadline(workflow_end)
+                self.role_end = min(time.monotonic() + 5, workflow_end)
+                end = self.role_end
+
+                def open_handler(frame: dict[str, Any], actual_end: float) -> str:
+                    request = bridge.decode(frame["payload"].encode("ascii") + b"\n")
+                    inventory.closed(request, {"schema", "case"})
+                    bridge.require(request == {"schema": "cigar.study-monitor-open.v1", "case": self.case_id},
+                                   "RootStudyOriginalOpenRequestRequired")
+                    reservation.validate(actual_end)
+                    return protocol.canonical_text({"schema": "cigar.study-monitor-window.v1",
+                        "case": self.case_id, "nonce": self.nonce,
+                        "original_deadline_ns": str(int(end * 1_000_000_000))})
+
+                if self.runtime == "python":
+                    self.server.exchange(reservation.actor, self.open_nonce, original_deadline=end, handler=open_handler)
+                else:
+                    self.server.exchange_delegate(reservation.actor, self.open_nonce, original_deadline=end,
+                                                  handler=open_handler, derive=derive)
+                bridge.require(self.server.last_exchange is not None, "RootStudyOpenReceiptRequired")
+                self.exchanges.append({**cast(dict[str, Any], self.server.last_exchange), "phase": "open",
+                                       "delegate_observations": list(self.observations)})
+                # No deadline renewal: this second exchange and monitor readiness
+                # consume the same original role window opened before spawn.
+                self.observations.clear()
+                if self.runtime == "python":
+                    self.server.exchange(reservation.actor, self.nonce, original_deadline=end, handler=handler)
+                else:
+                    self.server.exchange_delegate(reservation.actor, self.nonce, original_deadline=end,
+                                                  handler=handler, derive=derive)
+                bridge.require(self.server.last_exchange is not None, "RootStudyExchangeReceiptRequired")
+                self.exchanges.append({**cast(dict[str, Any], self.server.last_exchange),
+                                       "delegate_observations": list(self.observations), "phase": "admit"})
+            except BaseException as error:
+                self.errors.append(error)
+                self.session.failed = True
+        self.thread = threading.Thread(target=serve)
+        self.thread.start()
+        inventory.deadline(actor_end)
+
+    def finish(self) -> None:
+        if self.cleanup_end is None:
+            self.cleanup_end = time.monotonic() + 5
+        primary: BaseException | None = None
+        self.cancelled.set()
+        try:
+            self.wake_writer.send(b"C")
+        except BlockingIOError:
+            pass  # A previously buffered cancellation already wakes select.
+        except BaseException as error:
+            primary = error
+        if self.thread is not None:
+            self.thread.join(max(0, self.cleanup_end - time.monotonic()))
+            if self.thread.is_alive() and primary is None:
+                primary = ValueError("RootStudyOriginalServerUnjoined")
+        for owned in (self.server, self.wake_reader, self.wake_writer):
+            try:
+                owned.close()
+            except BaseException as error:
+                if primary is None:
+                    primary = error
+        if primary is not None:
+            self.session.failed = True
+            raise primary
+
+    def retain(self, directory: Path) -> dict[str, Any]:
+        end = bridge.caller_deadline(None)
+        failures: list[dict[str, Any]] = []
+        for index, error in enumerate(self.errors):
+            row: dict[str, Any] = {"class": type(error).__name__, "message": str(error)[:256]}
+            if isinstance(error, bridge.OwnedFailure):
+                streams = {}
+                for name, raw in (("stdout", error.stdout), ("stderr", error.stderr)):
+                    path = directory / f"study-role-{index}-{name}.raw"
+                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(raw[:bridge.LIMIT])
+                    inventory.deadline(end)
+                    streams[name] = bridge.binding(path, end)
+                row.update(receipt=error.receipt, streams=streams)
+            failures.append(row)
+        value = {"schema": "cigar.root-study-case-evidence.v1", "profile": PROFILE,
+                 "execution_registration": self.ledger.registration, "case_config": self.case["prepared_config"],
+                 "case": self.case_id, "bootstrap": self.bootstrap, "exchanges": self.exchanges,
+                 "failures": failures, "connected_roles": ["actor", "resource-monitor"],
+                 "missing_roles": MISSING, "acceptance_authenticated": False,
+                 "numeric_acceptance": False, "release_qualified": False}
+        return gates.publish(directory / "study-role-evidence.json", value, original_deadline=end)
+
+
+def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], case_pin: dict[str, Any],
+                       runtime: str, end: float) -> dict[str, Any]:
+    inventory.closed(value, {"schema", "execution_registration", "case_config", "case", "role", "ordinal",
+        "runtime", "socket", "socket_pin", "root_identity", "nonce", "open_nonce", "monitor_command", "python",
+        "delegate_command", "sources"})
+    bridge.require(value["schema"] == PROFILE and value["execution_registration"] == execution_pin
+                   and value["case_config"] == case_pin and value["runtime"] == runtime
+                   and value["role"] == "resource-monitor" and type(value["ordinal"]) is int
+                   and value["ordinal"] == 0, "RootStudyBootstrapRegistrationRequired")
+    from durable_acceptance_fixture import encoded
+    bridge.require(value["case"] == hashlib.sha256(encoded(case_pin)).hexdigest(), "RootStudyCaseIdentityRequired")
+    bridge.checksum(value["nonce"])
+    bridge.checksum(value["open_nonce"])
+    bridge.identity_fields(value["root_identity"])
+    bridge.require(type(value["sources"]) is list and len(value["sources"]) == 6,
+                   "RootStudyBootstrapSourcesRequired")
+    expected_names = {"durable_acceptance_resources.py", "provider_study_resource.py",
+                      "provider_study_resource_client.py", "provider_study_resource_delegate.py",
+                      "provider_study_resource_client.mjs", "provider_recorded_verify.mjs"}
+    pins = {Path(pin["path"]).name: pin for pin in value["sources"]}
+    bridge.require(set(pins) == expected_names and len(pins) == len(value["sources"]),
+                   "RootStudyExactSourceNamesRequired")
+    for name, pin in pins.items():
+        bridge.require(pin["path"] == str(Path(__file__).resolve().with_name(name))
+                       and bridge.binding(Path(pin["path"]), end) == pin, "RootStudyResourceSourceDrift")
+    from durable_acceptance_controller import execution_case
+    registered = execution_case(Path(execution_pin["path"]), case_pin)
+    bridge.require(value["python"] == registered["runtime_bindings"]["python"]
+                   and value["monitor_command"] == [value["python"]["path"], "-I", "-B",
+                       pins["durable_acceptance_resources.py"]["path"], "--signed-monitor",
+                       str(Path(registered["output"]) / "resources")]
+                   and value["delegate_command"] == [value["python"]["path"], "-I", "-B",
+                       pins["provider_study_resource_delegate.py"]["path"]],
+                   "RootStudyOriginalCommandsRequired")
+    return value

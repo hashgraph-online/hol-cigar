@@ -300,7 +300,14 @@ def run_actor(
     stderr_limit: int = 1024 * 1024,
     before_work: Callable[[dict[str, Any], float], dict[str, Any]] | None = None,
     on_reserved: Callable[[subprocess.Popen[bytes], dict[str, Any], dict[str, Any], float, float], None] | None = None,
+    cancellation_event: threading.Event | None = None,
 ) -> dict[str, Any]:
+    require(cancellation_event is None or threading.current_thread() is threading.main_thread(),
+            "MainThreadOwnedCancellationRequired")
+    require(cancellation_event is None or (isinstance(cancellation_event, threading.Event) and before_work is not None),
+            "RootSignedCancellationEventRequired")
+    require(cancellation_event is None or not cancellation_event.is_set(),
+            "OriginalActorCancellationBeforeLaunch")
     require(on_reserved is None or before_work is not None, "OriginalSignedBeforeWorkRequiredForReservation")
     require(os.name == "posix", "PrivateSessionQualificationRequiresPosix")
     require(
@@ -480,6 +487,8 @@ def run_actor(
                         require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
                         record["work_released_ns"] = str(time.monotonic_ns())
                     while position < len(payload):
+                        require(cancellation_event is None or not cancellation_event.is_set(),
+                                "OriginalActorCancellationBeforeInput")
                         position += os.write(
                             process.stdin.fileno(), payload[position : position + 65536]
                         )
@@ -519,11 +528,18 @@ def run_actor(
                 if on_reserved is not None:
                     on_reserved(process, birth, proof, gate_end, deadline)
                     require(time.monotonic() < gate_end, "OriginalRoleWorkGateDeadline")
+            require(cancellation_event is None or not cancellation_event.is_set(),
+                    "OriginalActorCancellationBeforeInput")
             for worker in workers:
                 io_start_attempted = True
                 worker.start()
                 started_workers.append(worker)
             while True:
+                if cancellation_event is not None and cancellation_event.is_set():
+                    record["primary_error"] = "OriginalActorCancellationRequested"
+                    record["cancellation_observed_ns"] = str(time.monotonic_ns())
+                    record["cancellation_signal_owner"] = "original-root-main-thread"
+                    break
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     record["primary_error"] = "ActorDeadlineExceeded"
@@ -570,7 +586,7 @@ def run_actor(
                         record["supervisor_alive_before_cleanup"] = True
                         break
                 time.sleep(min(0.01, remaining))
-        except Exception as error:
+        except BaseException as error:
             if record["primary_error"] is None:
                 record["primary_error"] = type(error).__name__ + ":" + str(error)
             raise

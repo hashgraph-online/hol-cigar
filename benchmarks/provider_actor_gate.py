@@ -38,7 +38,10 @@ class ActorGateLedger:
     and the full256-case study prevent any acceptance or numerical qualification.
     """
     def __init__(self, *, registration: dict[str, Any], node: dict[str, Any],
-                 issuer_program: dict[str, Any], prerequisites: dict[str, dict[str, Any]], root: Path) -> None:
+                 issuer_program: dict[str, Any], prerequisites: dict[str, dict[str, Any]], root: Path,
+                 shared_cleanup_budget: bool = False) -> None:
+        bridge.require(type(shared_cleanup_budget) is bool, "OriginalLedgerCleanupProfileRequired")
+        self.shared_cleanup_budget = shared_cleanup_budget
         for pin in (registration, node, issuer_program):
             bridge.descriptor(pin)
         bridge.require(root.is_absolute() and root.resolve(strict=True) == root
@@ -133,13 +136,13 @@ class ActorGateLedger:
             observed = lineage.observe_lineage(child_pid, parent_pid, original_deadline=end)
             child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
             started = time.monotonic_ns()
-            expiry = min(started + 30000000000, int(end * 1_000_000_000)) if native_issuer is not None else started + 30000000000
+            expiry = min(started + 30000000000, int(end * 1_000_000_000)) if native_issuer is not None or self.shared_cleanup_budget else started + 30000000000
             request = {"schema": "cigar.child-authentication-request.v2", "registration": self.registration,
                 "case": case, "role": role, "ordinal": ordinal, "child": child, "parent": parent,
                 "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
             bridge.request(request)
             issuer = native_issuer if native_issuer is not None else provider_issuer.OriginalIssuer(
-                node=self.node, program=self.program, deadline=end)
+                node=self.node, program=self.program, deadline=end, shared_cleanup_budget=self.shared_cleanup_budget)
             if native_issuer is not None:
                 issuer.revalidate_original_input(end)
             verifier_path = Path(bridge.__file__).resolve().with_name("provider_verify.mjs")
