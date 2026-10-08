@@ -29,7 +29,7 @@ from durable_update_ownership import control_encoded, read_control, run_actor, v
 from durable_acceptance_rules import EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA as COMPACT_EXECUTION_SCHEMA, analysis_policy, emit_rules, rule_body, validate_rules
 
 SCHEMA = EXECUTION_SCHEMA
-SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")
+SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py", "compact_workflow_observer.py")
 
 
 def development_exit_code(result: dict[str, Any]) -> int:
@@ -495,14 +495,26 @@ def join_resource_terminals(directory: Path, actor: dict[str, Any], owned: dict[
             "monitor_result": binding(monitor_path), "samples": journal_binding}
 
 
-def wait_protocol_gate(path: Path) -> dict[str, Any]:
+def wait_protocol_gate(path: Path, *, development_observer: bool = False) -> dict[str, Any]:
     deadline = time.monotonic() + 5
     while not path.exists():
         if time.monotonic() >= deadline:
             raise ValueError("ProtocolSpawnObservationDeadline")
         time.sleep(0.005)
-    gate: dict[str, Any] = decode(path.read_bytes(), maximum=1024)
-    strict_record(gate, {"pid", "parent_pid", "identity", "monitor_directory", "role"} | ({"completion_profile"} if "completion_profile" in gate else set()), "ClosedProtocolSpawnGateRequired")
+    gate: dict[str, Any] = decode(path.read_bytes(), maximum=4096 if development_observer else 1024)
+    strict_record(gate, {"pid", "parent_pid", "identity", "monitor_directory", "role"} | ({"completion_profile"} if "completion_profile" in gate else set()) | ({"transport_profile", "config", "config_sha256"} if development_observer else set()), "ClosedProtocolSpawnGateRequired")
+    if development_observer:
+        from compact_workflow_observer import PROFILE
+        if gate["transport_profile"] != PROFILE:
+            raise ValueError("ExplicitDevelopmentObserverGateRequired")
+    if "transport_profile" in gate and (gate["transport_profile"] != "cigar.development-independent-observer.v1" or gate["role"] != "protocol-512" or gate.get("completion_profile") != COMPACT_SCHEDULE):
+        raise ValueError("ExplicitDevelopmentObserverGateRequired")
+    if "transport_profile" in gate:
+        if type(gate["config"]) is not str or type(gate["config_sha256"]) is not str or len(gate["config_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in gate["config_sha256"]):
+            raise ValueError("DevelopmentObserverConfigBindingRequired")
+        path = Path(gate["config"])
+        if len(gate["config"]) > 512 or not path.is_absolute() or path.resolve(strict=True) != path or path.is_symlink() or not path.is_file():
+            raise ValueError("DevelopmentObserverCanonicalConfigRequired")
     if "completion_profile" in gate and gate["completion_profile"] != COMPACT_SCHEDULE:
         raise ValueError("RegisteredProtocolCompletionProfileRequired")
     if gate["pid"] != os.getpid() or type(gate["pid"]) is not int or gate["parent_pid"] != os.getppid() or type(gate["parent_pid"]) is not int:

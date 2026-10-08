@@ -141,15 +141,28 @@ def exact_installed_membership(archive: Path, package: Path, runtime: str) -> li
     return observed
 
 
+def observer_case_config(plan: dict[str, Any], value: dict[str, Any]) -> dict[str, Any]:
+    if "observer_profile" in value:
+        raise ValueError("ControllerOwnedObserverProfileRequired")
+    if "observer_profile" not in plan:
+        return dict(value)
+    if plan["observer_profile"] != "cigar.development-independent-observer.v1":
+        raise ValueError("ExplicitDevelopmentObserverProfileRequired")
+    if sys.platform not in ("darwin", "linux"):
+        raise ValueError("DevelopmentObserverPlatformUnavailable")
+    return {**value, "observer_profile": plan["observer_profile"]}
+
+
 def run_workflows(plan_path: Path) -> dict[str, Any]:
     if plan_path.stat().st_size > 4 * 1024**2:
         raise ValueError("WorkflowPlanBound")
     plan = decode(plan_path.read_bytes(), maximum=4 * 1024**2)
     strict_record(plan, {"schema", "head", "inputs", "sources", "output", "python", "node", "npm_cli",
-        "wheel", "npm", "python_dependencies", "node_dependencies", "timeout_seconds", "scope"},
+        "wheel", "npm", "python_dependencies", "node_dependencies", "timeout_seconds", "scope"} | ({"observer_profile"} if "observer_profile" in plan else set()),
         "ClosedWorkflowPlanRequired")
     if plan["schema"] != "cigar.compact-workflow-plan.v1" or plan["timeout_seconds"] != 300 or plan["scope"] not in {"four-installed-development-correctness-cases", "two-installed-node-development-correctness-cases"}:
         raise ValueError("BoundedDevelopmentWorkflowRequired")
+    observer_case_config(plan, {})  # Refuse unsupported opt-in before installer effects.
     check_inputs(plan["inputs"])
     executing = binding(Path(__file__).resolve())
     if executing not in plan["sources"]:
@@ -225,6 +238,7 @@ def run_workflows(plan_path: Path) -> dict[str, Any]:
                     "compactor": {"worker": worker, "preflight_flag": "--broker-compact-capabilities-stdio-v2",
                         "copy_flag": "--broker-compact-copy-stdio-v2", "completion_protocol": "owned-stdio-release-byte.v2",
                         "timeout_seconds": 60, "max_checkpoint_bytes": 1024**2, "max_cells": 4_000_000, "max_proof_bytes": 4 * 1024**3}}
+                value = observer_case_config(plan, value)
                 config_path = case / "case-config.json"
                 private_bytes(config_path, encoded(value), 4 * 1024**2)
                 descriptor = binding(config_path)

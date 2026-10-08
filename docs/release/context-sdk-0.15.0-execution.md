@@ -2120,3 +2120,70 @@ Private stderr is0bytes by metadata, unread. The original Running host-agent
 34339/QEMU34366 identities remain bound. This is path existence only;
 extractor version/hash/signature, guest staging/install and MSVC/Windows SDK
 qualification remain pending. No guest mutation or vendor code ran.
+
+### October 7 persistent development observer implementation
+
+The optional POSIX profile `cigar.development-independent-observer.v1` is now
+implemented in the release branch. Each actor owns one SDK-free observer with
+an actual PID, birth, executable, start, closing transition and terminal.
+Canonical bounded frames bind its parent, role, profile, configuration path
+and digest, nonce, serial and request digest. Every request retains fresh
+configuration, source, executable, SDK membership/body and archive checks,
+SQLite reads and independent immutable recipe projection. Startup/request
+failure remains sticky, without respawn, retry or one-shot fallback.
+
+Normal closing shares one five-second deadline. Actual actor teardown records
+incomplete cleanup and permits one separately bounded five-second final
+disposal of the same original handle, preserving the primary workflow failure.
+Default one-shot behavior and unavailable acceptance authority are unchanged.
+Unknown profiles and unsupported platforms fail before observer spawn. See
+[development-observer.md](development-observer.md) for usage and limitations.
+
+The reviewed application maps 20 paths, including nine production files,
+enduring tests, the guide and a narrow POSIX Node CI step. Exact before/after
+snapshots are in `persistent-development-observer-application-checkpoint-01`.
+Three subsequent fixture changes explicitly create initial and alternative
+configs exclusively with permissions0600, without relaxing production checks
+or changing the test process's global mask. Their snapshots are in
+`observer-portable-fixture-application-checkpoint-01`.
+
+| Window | Original terminal | Outcome retained |
+| --- | --- | --- |
+| Source05 | `f04d64/session56992` → `d53bff`, exit1 | Lint, strict types, five Node syntax checks, Python28 and Node17 passed. Resource24 had21 passes/2 failures/1 error from missing sibling peers. Startup setUpClass failed because output was precreated; zero startup methods ran. Corrected accounting is a separate record; original audit retained. |
+| Source06 | `489e49/session90399` → `cd107f`, exit1 | Exact production bodies unchanged. Corrected layout passed resource23/startup9. One resource fixture used obsolete registrationv2 and failed before its intended unbound-source guard. |
+| Source07 | `7cb9ad/session24076` → `75ae9f`, exit0 | Only that fixture changed: actual current prospective emit/validate policy over256 cases/eight cohorts, unchanged expected source-binding refusal, nonexecuted runtime and absent-output assertions. Lint and the one affected case passed. Other23 resource method ASTs and startup9 bytes remain unchanged. |
+| Repository01 | Preparation `e67a02`, exit1 | Startup config was absent in the one-test source window. Partial files retained; no tests ran. |
+| Repository02 | `9526e5/session81661` → `a225ec`, exit1 | Ordinary file creation exposed0644 fixture configs, correctly rejected by the0600 validator. Python28:17 passes/1 failure/10 errors. Node/regressions unexecuted. |
+| Repository03 | `71cb69/session84989` → `9d780b`, exit0 | Explicit mask022, default repository paths, changed-fixture lint, Python28/Node17/resource24/startup9:78 passes and zero skips. |
+
+ROOT audits `fd4d0a`, `3b63e0` and `867e0a` verify source05/06/07's respective
+2,078/2,148/2,207 input bindings and all original command terminals/log hashes.
+`f51288` corrects source05 accounting while preserving the earlier record.
+`9332aa` separately verifies three actual startup child terminals and streams.
+Source07 audit SHA256
+`3ae8342975de3708e246a773d109cd1fa68cce28bd1f91ddeca80d6fbd024f52`.
+Earlier failed runs remain failed; unit source correspondence is not pooled
+endurance evidence. Source01 remains unexecuted.
+
+Repository03 plan SHA256
+`ea79fc787ba4c8841d7043ea890068f7dbc7015b08ee3640e6596f2d20c811e1`.
+ROOT `da53a0` verifies all62 input bindings, four original command terminals
+and log hashes, all78 cases, and38 initial/two alternate actual0600 configs.
+Its691-byte `root-audit-02.json` SHA256 is
+`051a8f238557da7de556378b3c27bc8d15e91681a71bf6b4a95c04aeef79d23e`.
+Initial postaudit `ba6eb3` expected excess trailing log whitespace; corrected
+audit records this refusal, without replaying tests. Fresh PID-only observation
+`3c95c4` confirms all77 witnessed test PIDs absent; SHA256
+`787cd965d7ab03d722e54da04b0b749fc87818ff534272dccf44f5180d91e910`.
+Earlier PID observers `4b6a88` and `e94e95` confirm source05/repository02 cleanup.
+
+Existing benchmark portability blockers remain outside this milestone. The
+unexecuted `resource-node-portability-proposal-01` records three resource tests
+with a host-specific Node path and further benchmark path dependencies; whole
+Linux CI discovery is not qualified by these Darwin checks. Next independently
+review the exact Linux worker-selection adapter and freeze an installed
+four-arm successor with the new profile under unchanged gates. First admit a
+separate graceful stop of the owned Windows guest and recheck host capacity.
+No installed/native/SDK/VM cohort, numerical benefit, acceptance authentication,
+endurance or final artifact verdict follows. All ten work packages remain
+mandatory; the goal remains active and release_qualified:false.

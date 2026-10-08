@@ -122,7 +122,32 @@ class Actor:
         index = len(self.handles) - 1
         return ObservedOwner(owner, self.handles[index], ("native-initial", "native-maintenance", "native-final")[index], self)
 
+    def dispose_observer(self) -> None:
+        if not hasattr(self, "observer") or self.observer is None:
+            return
+        observer = self.observer
+        try:
+            observer.close()
+        except BaseException as error:
+            self.result.update(status="error", observer_cleanup_error_class=type(error).__name__)
+            self.result["observer_cleanup_before_final_disposal"] = dict(observer.receipt)
+            try:
+                observer.abort(deadline=time.monotonic() + 5)
+            except BaseException as disposal_error:
+                self.result["observer_final_disposal_error_class"] = type(disposal_error).__name__
+            self.result["observer_cleanup_after_final_disposal"] = dict(observer.receipt)
+
     def protocol(self, operation: str, arguments: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+        if self.value.get("observer_profile") == "cigar.development-independent-observer.v1":
+            from compact_workflow_observer import Client
+            if not hasattr(self, "observer_attempted"):
+                self.observer_attempted = True
+                self.observer: Client | None = None
+                self.observer = Client(self.value, self.config_path, self.digest, self.resources, self.original_spawn, self.output)
+                self.result["observer"] = self.observer.receipt
+            if self.observer is None:
+                raise ValueError("ObserverStickyStartupFailure")
+            return self.observer.request(operation, arguments, deadline=deadline)
         role = f"protocol-{self.serial}"
         prefix = self.output / f"protocol-{self.serial}-{operation}"
         self.serial += 1
@@ -170,10 +195,10 @@ class Actor:
         deadline = time.monotonic() + 60
         def independently(request: dict[str, Any], directory: Path) -> dict[str, Any]:
             return self.protocol("verify", {"request": request}, deadline=deadline)
-        return cast(dict[str, Any], compact_closed(self.value["compactor"], path_for(self.value, "source"), path_for(self.value, "output"),
+        return compact_closed(self.value["compactor"], path_for(self.value, "source"), path_for(self.value, "output"),
             self.output / "compaction", expected_state(value, domain, 14), domain, self.value["mode"],
             self.value["storage_bounds"]["max_database_bytes"], self.resources, independently,
-            spawn=self.original_spawn, graph=options.get("graph"), retention=options.get("retention"), deadline=deadline))
+            spawn=self.original_spawn, graph=options.get("graph"), retention=options.get("retention"), deadline=deadline)
 
     def activation_check(self) -> dict[str, Any]:
         self.maintenance("verify", "output")
@@ -359,6 +384,7 @@ def main() -> int:
             except Exception as error:
                 actor.result["cleanup_error_class"] = type(error).__name__
                 actor.result["status"] = "error"
+        actor.dispose_observer()
         actor.result["resources"] = actor.resources.close()
         try:
             config(config_path, digest)

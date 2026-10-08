@@ -360,8 +360,42 @@ assert.ok(calls.includes('fresh-close'));console.log('actual-node-maintenance-co
         runtime.write_bytes(b"must never execute")
         sources = [binding(root / name) for name in ("durable_acceptance_actor.mjs", "durable_acceptance_protocol.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py")]
         registration = self.directory / "registration.json"
-        registration.write_bytes(encoded({"schema": "cigar.acceptance-execution-registration.v2", "sources": sources,
-                                          "inventory": {"runtimes": {name: {"resolved": binding(runtime)} for name in ("python", "node")}}}))
+        from durable_acceptance import write
+        from durable_acceptance_rules import EXECUTION_SCHEMA, PROFILE, RULES_SHA256, emit_rules, validate_rules
+        from durable_update_evidence import DURABILITY, first_variant, schedule
+        # Real prospective validators, synthetic files only; no acceptance authority.
+        plan = {"schema": "cigar.durable-update-plan.v1", "id": "bootstrap-source-refusal",
+                "purpose": "acceptance", "seed": 1501, "cohorts": 8,
+                "document_counts": [100, 1000, 5000, 10000], "runtimes": ["python", "node"],
+                "workloads": ["small-source", "one-percent"], "updates_per_phase": 12,
+                "warmup_updates": 2, "min_reads_per_phase": 32, "durability": dict(DURABILITY),
+                "environment_sha256": "f" * 64,
+                "variants": {variant: {"worker_sha256": str(index) * 64,
+                    "sdk_sha256": {"python": "a" * 64, "node": "b" * 64},
+                    "store_mode": "sqlite-checkpoint.v1" if variant == "reference" else "sqlite-rows.v1"}
+                    for index, variant in enumerate(("reference", "candidate"), 1)},
+                "fixtures": {str(count): "c" * 64 for count in (100, 1000, 5000, 10000)}}
+        cases = []
+        for position, cell in enumerate(schedule(plan)):
+            count, case_runtime, workload, cohort = cell
+            first = first_variant(plan, cell)
+            for variant in (first, "candidate" if first == "reference" else "reference"):
+                name = f"{position:03d}-{count}-{case_runtime}-{workload}-{cohort}-{variant}"
+                config = write(self.directory / (name + ".json"), {"synthetic_case": name})
+                cases.append({"name": name, "pair_position": position, "variant": variant, "config": config})
+        prepared = {"reducer_plan": plan, "cases": cases}
+        prepared_binding = write(self.directory / "prepared.json", prepared)
+        rules_binding, rules_identity = emit_rules(self.directory / "analysis-rules.json", prepared_binding, prepared, sources)
+        prospective = {"schema": EXECUTION_SCHEMA, "schedule_profile": PROFILE, "sources": sources,
+                       "prepared": prepared_binding, "analysis_rules": rules_binding,
+                       "analysis_rules_identity": rules_identity,
+                       "cases": [{"prepared_config": item["config"]} for item in cases],
+                       "inventory": {"runtimes": {name: {"resolved": binding(runtime)} for name in ("python", "node")}}}
+        verified_rules = validate_rules(prospective, prepared)
+        self.assertEqual(len(verified_rules["ordered_cases"]), 256)
+        self.assertEqual(verified_rules["rules_sha256"], RULES_SHA256)
+        self.assertNotIn(str(root / "durable_acceptance_controller.py"), {item["path"] for item in sources})
+        registration.write_bytes(encoded(prospective))
         envelope = {"schema": "cigar.acceptance-actor-envelope.v2", "execution_registration": binding(registration),
                     "snapshot_python": str(runtime), "output": str(self.directory / "output"), "registered_case": "unused",
                     "registered_case_binding": {}, "protocol_sha256": sources[1]["sha256"]}
@@ -378,6 +412,8 @@ console.log('bootstrap-before-launch-refusal-ok');
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "bootstrap-before-launch-refusal-ok")
         self.assertFalse((self.directory / "output").exists())
+        self.assertEqual(runtime.read_bytes(), b"must never execute")
+        self.assertEqual(binding(registration)["sha256"], envelope["execution_registration"]["sha256"])
 
     def test_actual_python_maintenance_success_returns_owner_and_continuous_capture(self) -> None:
         from durable_acceptance_actor import Capture, maintenance_readers

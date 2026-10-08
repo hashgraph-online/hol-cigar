@@ -1,13 +1,36 @@
 # CIGAR 0.15.0 development handoff
 
-Latest October7 checkpoint: Windows AMD64 and seven complete toolchain archive
-inventories are independently audited; guest installation remains pending.
-Persistent observer source-checks01 is frozen UNEXECUTED;02/03/04 failed and
-remain preserved. Window04 passed lint/types/syntax, then Python behavior
-failed; successor05 is being prepared. No persistent observer source has been
-applied to the release branch. The saved goal is
-active; the release is incomplete. See the newest execution-tracker entry for
-exact terminal handles, audit hashes and retained failures.
+Latest October 7 checkpoint: the optional persistent development observer is
+applied, with 78 passing repository behavior and regression cases, zero skips,
+and an explicit ordinary file-creation mask of 022. Windows AMD64 and seven
+complete toolchain archive inventories are audited; guest installation remains
+pending. The goal is active; CIGAR 0.15.0 remains incomplete.
+
+Repository check03 original `71cb69/session84989` ended `9d780b`, exit0; do not
+reconstruct that handle. ROOT audit `da53a0` verifies 62 source/tool bindings,
+four original command terminals and logs, Python28/Node17/resource24/startup9
+passes, and 38 initial/two alternative configs with actual permissions0600.
+Fresh PID-only observation `3c95c4` confirms all 77 witnessed test PIDs absent.
+No ROOT original execution is live. Guide: [development observer](development-observer.md).
+This is POSIX development evidence; installed/native/performance/endurance
+and final release qualification remain pending.
+
+Source check01 remains UNEXECUTED; source checks02–06 and repository check02
+remain FAILED. Source check07 passed its modernized bootstrap-guard case.
+Repository preparation01 failed before tests; its partial files remain.
+Repository check03 subsequently tested all 78 cases on the actual repository
+paths after fixing explicit private fixture creation. Preserve all earlier
+raw evidence and failed verdicts.
+
+Next review and freeze an installed Linux successor with the controller's
+explicit observer_profile, 37 benchmark peers and eight tool bodies. Keep the
+300s actor/60s compactor/30s decode/5s readiness-control-gap gates and the full
+200-read, four-arm oracle. Freshly review the existing Linux worker-selection
+adapter against the changed actor bodies. Preserve Linux04's partial copies
+and failure. Before an uncontended cohort, separately freeze a bounded graceful
+stop and fresh Stopped/PID-absence check for the owned Windows guest; recheck
+capacity and the 200GiB reserve. The outside-branch Node test portability
+proposal is unexecuted and records further benchmark path blockers.
 
 Latest source run04 original `4eb16b/session84436` ended `26d852`, exit1;
 never reconstruct that handle. ROOT audited all1,952 input bindings, original
@@ -15,10 +38,11 @@ command terminals/logs and478 synthetic records (`9c750f`, exit0). Python27
 ran16passing/1failure/10errors; Node behavior and33regressions were not run.
 Fresh PID-only observation `7fb023`, exit0, confirms all42 witnessed test
 process IDs absent. Its initial sandbox refusal `41693e` is retained; the
-explicit read-only escalation succeeded. Root causes are an invalid synthetic
-fixture domain and default one-shot gate selection. Also repair/test explicit
-actor disposal after sticky failure before applying source. Successor05 is
-unexecuted until independently reviewed. No native/SDK/VM test ran in04.
+explicit read-only escalation succeeded. Root causes were an invalid synthetic
+fixture domain and default one-shot gate selection. Successor05 later passed
+28 Python and 17 Node cases, including final original-handle disposal, before
+failing its regression layout. Later outcomes above supersede those pending
+tasks without changing04's failure. No native/SDK/VM test ran in04.
 
 Windows tar-path query01 original `ec6e1b/session9650` ended `e660bf`, exit0;
 independent ROOT audit `207f7c`, exit0, verifies the sole public path

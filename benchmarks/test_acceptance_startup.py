@@ -145,8 +145,20 @@ print(json.dumps(first))
                          hashlib.sha256(b'["linux","boot",42,"12345"]\n').hexdigest())
         if "original_broker" not in CONFIG:
             return
+        class AnnotationOnly(ast.NodeTransformer):
+            def visit_arg(self, node):
+                node.annotation = None
+                return node
+
+            def visit_FunctionDef(self, node):
+                self.generic_visit(node)
+                node.returns = None
+                node.type_comment = None
+                return node
+
         def nodes(path):
-            return {node.name: ast.dump(node, include_attributes=False) for node in ast.parse(Path(path).read_bytes()).body if isinstance(node, (ast.ClassDef, ast.FunctionDef))}
+            tree = AnnotationOnly().visit(ast.parse(Path(path).read_bytes()))
+            return {node.name: ast.dump(node, include_attributes=False) for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))}
         old = nodes(CONFIG["original_broker"])
         new = nodes(Path(observer.__file__))
         for name in ("BsdInfo", "TaskInfo", "linux_birth", "ProcessObserver", "require"):

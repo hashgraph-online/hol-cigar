@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 
 
-def require(condition, message):
+def require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def encoded(value):
+def encoded(value: object) -> bytes:
     return (
         json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
     ).encode()
@@ -34,7 +34,7 @@ class TaskInfo(ctypes.Structure):
     _fields_ = [("wide", ctypes.c_uint64 * 6), ("counters", ctypes.c_int32 * 12)]
 
 
-def linux_birth(stat, boot_id, pid):
+def linux_birth(stat: str, boot_id: str, pid: int) -> str:
     closing = stat.rfind(")")
     require(
         closing > 0 and stat.split("(", 1)[0].strip() == str(pid),
@@ -48,7 +48,7 @@ def linux_birth(stat, boot_id, pid):
 class ProcessObserver:
     """Read a start identity before and after RSS to detect reuse during sampling."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         require(sys.platform in ("darwin", "linux"), "OS observer profile unsupported")
         if sys.platform == "darwin":
             self.lib = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
@@ -67,7 +67,7 @@ class ProcessObserver:
                 "OS boot identity unavailable",
             )
 
-    def birth(self, pid):
+    def birth(self, pid: int) -> str:
         if sys.platform == "darwin":
             info = BsdInfo()
             size = ctypes.sizeof(info)
@@ -82,7 +82,7 @@ class ProcessObserver:
         require(len(data) <= 8192, "unbounded process stat")
         return linux_birth(data, self.boot_id, pid)
 
-    def sample(self, pid):
+    def sample(self, pid: int) -> dict[str, int | str]:
         require(type(pid) is int and pid > 0, "invalid observed PID")
         birth = self.birth(pid)
         if sys.platform == "darwin":

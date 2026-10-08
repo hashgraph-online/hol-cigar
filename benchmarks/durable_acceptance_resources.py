@@ -293,16 +293,25 @@ class ResourceClient:
             raise ValueError(self.failure)
         return value
 
-    def request(self, value: dict[str, Any]) -> dict[str, Any]:
+    def request(self, value: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
         if self.failure is not None:
             raise ValueError("ResourceCaseTerminal")
+        if deadline is not None and deadline <= time.monotonic():
+            raise ValueError("ResourceControlDeadline")
         with self.lock:
             serial = self.serial
             self.serial += 1
             publish(self.directory / f"request-{serial:04d}.json", value, private=self.private_controls)
             try:
                 timeout = self.ready.get("pressure_timeout_ns", 5_000_000_000) / 1e9 if value.get("operation") == "pressure-start" else 5
-                return self._await(self.directory / f"response-{serial:04d}.json", timeout)
+                if deadline is not None:
+                    timeout = min(timeout, deadline - time.monotonic())
+                    if timeout <= 0:
+                        raise ValueError("ResourceControlDeadline")
+                result = self._await(self.directory / f"response-{serial:04d}.json", timeout)
+                if deadline is not None and time.monotonic() >= deadline:
+                    raise ValueError("ResourceControlDeadline")
+                return result
             except Exception as error:
                 self.failure = self.failure or type(error).__name__
                 raise
@@ -316,16 +325,16 @@ class ResourceClient:
         self.identities[role] = result
         return result
 
-    def terminal(self, role: str, handle: Any) -> None:
+    def terminal(self, role: str, handle: Any, *, deadline: float | None = None) -> None:
         item = self.identities[role]
         if handle.returncode is None:
             self.failure = self.failure or "OriginalTerminalSpawnHandleRequired"
             raise ValueError("OriginalTerminalSpawnHandleRequired")
-        self.request({"operation": "terminal", "role": role, "pid": handle.pid, "birth_id": item["birth_id"], "returncode": handle.returncode})
+        self.request({"operation": "terminal", "role": role, "pid": handle.pid, "birth_id": item["birth_id"], "returncode": handle.returncode}, deadline=deadline)
         del self.identities[role]
 
-    def begin_terminal(self, role: str, handle: Any) -> None:
-        self.request({"operation": "closing", "role": role, "pid": handle.pid})
+    def begin_terminal(self, role: str, handle: Any, *, deadline: float | None = None) -> None:
+        self.request({"operation": "closing", "role": role, "pid": handle.pid}, deadline=deadline)
 
     def close(self) -> dict[str, Any]:
         primary = None

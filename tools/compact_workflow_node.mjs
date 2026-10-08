@@ -18,7 +18,9 @@ const [configPath,digest]=process.argv.slice(2);if(!configPath||!digest||process
 if(realpathSync(configPath)!==configPath||statSync(configPath).size>4*1024**2)throw new Error("BoundedDevelopmentConfigRequired");
 const body=readFileSync(configPath);if(createHash("sha256").update(body).digest("hex")!==digest)throw new Error("RegisteredDevelopmentConfigChanged");
 const value=JSON.parse(body);if(value.schema!=="cigar.compact-workflow-development-case.v1"||value.runtime.path!==realpathSync(process.execPath))throw new Error("DevelopmentProfileRuntimeRequired");
+if(value.observer_profile!==undefined&&value.observer_profile!=="cigar.development-independent-observer.v1")throw new Error("DevelopmentObserverProfileRequired");
 const fields=["schema","runtime_name","runtime","snapshot_python","snapshot_runtime","worker","compactor","recipe","domain","mode","output","sdk","sdk_package","sdk_entry","sdk_cli","storage_bounds","graph","retention","control","sources","sdk_inventory","artifact"];
+if(value.observer_profile!==undefined)fields.push("observer_profile");
 if(Object.keys(value).length!==fields.length||fields.some(key=>!Object.hasOwn(value,key))||value.runtime_name!=="node"||!["sqlite-checkpoint.v1","sqlite-rows.v1"].includes(value.mode))throw new Error("ClosedDevelopmentConfigurationRequired");
 function checkedBinding(record,maximum=128*1024**2){if(!record||Object.keys(record).sort().join(",")!=="bytes,path,sha256"||typeof record.path!=="string"||!Number.isSafeInteger(record.bytes)||record.bytes<0||record.bytes>maximum||!/^\w{64}$/.test(record.sha256)||realpathSync(record.path)!==record.path)throw new Error("ClosedDevelopmentBindingRequired");const before=lstatSync(record.path,{bigint:true});if(!before.isFile()||before.size!==BigInt(record.bytes))throw new Error("DevelopmentInputChanged");const content=readFileSync(record.path),after=lstatSync(record.path,{bigint:true});if(content.length!==record.bytes||createHash("sha256").update(content).digest("hex")!==record.sha256||["dev","ino","size","mtimeNs","ctimeNs"].some(key=>before[key]!==after[key]))throw new Error("DevelopmentInputChanged");}
 for(const name of ["runtime","snapshot_runtime","worker"])checkedBinding(value[name],512*1024**2);
@@ -42,10 +44,12 @@ class DevelopmentResources{
     this.ready=this.awaitRecord(join(this.directory,"ready.json"),5000);if(this.ready.monitor.pid!==this.child.pid)throw new Error("OriginalMonitorMismatch");
   }
   awaitRecord(...args){return ResourceBridge.prototype.awaitRecord.call(this,...args);}
-  request(record){if(this.failure)throw new Error("ResourceCaseTerminal");const serial=this.serial++;publish(join(this.directory,`request-${String(serial).padStart(4,"0")}.json`),record);try{return this.awaitRecord(join(this.directory,`response-${String(serial).padStart(4,"0")}.json`),record.operation==="pressure-start"?this.ready.pressure_timeout_ns/1e6:5000);}catch(error){this.failure=error.constructor.name;throw error;}}
+  request(record,until=null){if(until!==null&&process.hrtime.bigint()>=until)throw new Error("ResourceControlDeadline");if(this.failure)throw new Error("ResourceCaseTerminal");const serial=this.serial++;publish(join(this.directory,`request-${String(serial).padStart(4,"0")}.json`),record);try{const timeout=record.operation==="pressure-start"?this.ready.pressure_timeout_ns/1e6:5000;const response=this.awaitRecord(join(this.directory,`response-${String(serial).padStart(4,"0")}.json`),until===null?timeout:Math.min(timeout,Number(until-process.hrtime.bigint())/1e6));if(until!==null&&process.hrtime.bigint()>=until)throw new Error("ResourceControlDeadline");return response;}catch(error){this.failure=error.constructor.name;throw error;}}
   register(...args){return ResourceBridge.prototype.register.call(this,...args);}
   beginTerminal(...args){return ResourceBridge.prototype.beginTerminal.call(this,...args);}
   terminal(...args){return ResourceBridge.prototype.terminal.call(this,...args);}
+  terminalUntil(role,child,terminal,until){const identity=this.identities.get(role);const returncode=Number.isSafeInteger(terminal.code)?terminal.code:terminal.signal==="SIGKILL"?-9:terminal.signal==="SIGTERM"?-15:null;if(returncode===null)throw new Error("KnownOwnedTerminalRequired");this.request({operation:"terminal",role,pid:child.pid,birth_id:identity.birth_id,returncode},until);this.identities.delete(role);}
+  beginTerminalUntil(role,child,until){return this.request({operation:"closing",role,pid:child.pid},until);}
   close(...args){return ResourceBridge.prototype.close.call(this,...args);}
 }
 
@@ -77,7 +81,22 @@ class Actor{
       const member=Reflect.get(target,key,target);return typeof member==="function"?member.bind(target):member;
     }});
   }
+  async disposeObserver(){
+    if(!this.observer)return;
+    try{await this.observer.close();}
+    catch(error){
+      Object.assign(this.result,{status:"error",observer_cleanup_error_class:error.constructor.name});
+      this.result.observer_cleanup_before_final_disposal={...this.observer.receipt};
+      try{await this.observer.abort(process.hrtime.bigint()+5000000000n);}
+      catch(disposalError){this.result.observer_final_disposal_error_class=disposalError.constructor.name;}
+      this.result.observer_cleanup_after_final_disposal={...this.observer.receipt};
+    }
+  }
   async protocol(operation,args,until=null){
+    if(value.observer_profile==="cigar.development-independent-observer.v1"){
+      if(!this.observerStart){this.observerStart=(async()=>{const {ObserverClient}=await import("./compact_workflow_observer.mjs");this.observer=new ObserverClient(value,configPath,digest,this.resources,originalSpawn,publish,process.pid,value.output);this.result.observer=this.observer.receipt;await this.observer.start();return this.observer;})();}
+      const observer=await this.observerStart;return observer.request(operation,args,until);
+    }
     const role=`protocol-${this.serial}`,prefix=join(value.output,`protocol-${this.serial++}-${operation}`),gate=prefix+".spawn-gate.json",body=encoded({config:configPath,config_sha256:digest,operation,arguments:args});
     write(prefix+".request.json",body);let stdout=null,stderr=null,child=null,terminal=null;const record={role,operation,status:"pending"};this.result.protocols.push(record);
     let ended=null;
@@ -163,5 +182,5 @@ try{
   const beforeRestore=await actor.protocol("capture",{store:"restored",label:"restored-before-activation",applied:38,sequence:45});actor.result.snapshots.push(beforeRestore);actor.result.restore_activation_check=await actor.protocol("restore-activation",{identity:beforeRestore.source_before.database});Object.assign(options.storage,{directory:join(value.output,"restored"),create_directory:false});owner=await adapted.LocalContextBroker.create(value.domain,options);actor.result.restore_authority=await pending.check(owner);if(JSON.stringify(await owner.sourceDeltaReceipt(finalIdentity))!==JSON.stringify(finalReceipt)||(await owner.sourceDeltaReceipt(identity)).status!=="unknown")throw new Error("RestoreCheckedReceiptChanged");
   actor.result.snapshots.push(await actor.protocol("capture",{store:"restored",label:"restored-after-resume",applied:38,sequence:46}));actor.gracefulRole="native-final";await owner.close();owner=null;await actor.maintenance("verify","restored-final",null,cli);actor.result.snapshots.push(await actor.protocol("capture",{store:"restored",label:"restored-final-closed",applied:38,sequence:46}));actor.result.status="verified-development-workflow";
 }catch(error){Object.assign(actor.result,{status:"error",error_class:error.constructor.name,error_code:error.code??null,error_stage:error.workflow_stage??null,error_message:String(error.message??error).slice(0,4096)});const diagnostic=Buffer.from(String(error.stack??error));actor.result.primary_traceback_truncated=diagnostic.length>65536;try{write(join(value.output,"primary-failure-traceback.log"),diagnostic.subarray(0,65536),65536);}catch(secondary){actor.result.primary_traceback_record_error_class=secondary.constructor.name;}}
-finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();if(owner)try{actor.gracefulRole=null;await owner.close();}catch(error){actor.result.cleanup_error_class=error.constructor.name;actor.result.status="error";}actor.result.resources=await actor.resources.close();try{for(const record of [...value.sources,...value.sdk_inventory])checkedBinding(record);}catch(error){actor.result.status="error";actor.result.final_input_error_class=error.constructor.name;}write(join(value.output,"actor-result.json"),encoded(actor.result));}
+finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();if(owner)try{actor.gracefulRole=null;await owner.close();}catch(error){actor.result.cleanup_error_class=error.constructor.name;actor.result.status="error";}await actor.disposeObserver();actor.result.resources=await actor.resources.close();try{for(const record of [...value.sources,...value.sdk_inventory])checkedBinding(record);}catch(error){actor.result.status="error";actor.result.final_input_error_class=error.constructor.name;}write(join(value.output,"actor-result.json"),encoded(actor.result));}
 console.log(JSON.stringify(actor.result));process.exitCode=actor.result.status==="verified-development-workflow"?0:1;

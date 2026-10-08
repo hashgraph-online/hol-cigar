@@ -34,8 +34,10 @@ def config(path: Path, digest: str) -> dict[str, Any]:
     value = decode(body, maximum=4 * 1024**2)
     strict_record(value, {"schema", "runtime_name", "runtime", "snapshot_python", "snapshot_runtime", "worker",
         "compactor", "recipe", "domain", "mode", "output", "sdk", "sdk_package", "sdk_entry", "sdk_cli",
-        "storage_bounds", "graph", "retention", "control", "sources", "sdk_inventory", "artifact"},
+        "storage_bounds", "graph", "retention", "control", "sources", "sdk_inventory", "artifact"} | ({"observer_profile"} if "observer_profile" in value else set()),
         "ClosedDevelopmentConfigurationRequired")
+    if "observer_profile" in value and value["observer_profile"] != "cigar.development-independent-observer.v1":
+        raise ValueError("DevelopmentObserverProfileRequired")
     if value.get("schema") != "cigar.compact-workflow-development-case.v1":
         raise ValueError("DevelopmentWorkflowProfileRequired")
     if value["recipe"] != recipe(100, "small-source"):
@@ -172,9 +174,11 @@ def recheck_originals(action: dict[str, Any], maximum: int, until: float) -> dic
     return result
 
 
-def control(request: dict[str, Any]) -> dict[str, Any]:
+def control(request: dict[str, Any], *, observer: bool = False) -> dict[str, Any]:
     strict_record(request, {"config", "config_sha256", "operation", "arguments"}, "ClosedDevelopmentControlRequired")
     value = config(Path(request["config"]), request["config_sha256"])
+    if observer and value.get("observer_profile") != "cigar.development-independent-observer.v1":
+        raise ValueError("ExplicitDevelopmentObserverProfileRequired")
     operation, arguments = request["operation"], request["arguments"]
     if operation == "mutation":
         strict_record(arguments, {"index"}, "ClosedDevelopmentMutationRequired")
@@ -228,7 +232,30 @@ def control(request: dict[str, Any]) -> dict[str, Any]:
     raise ValueError("DevelopmentControlOperationRequired")
 
 
+def observer_main(gate_path: Path) -> None:
+    from compact_workflow_observer import Frames, PROFILE, serve
+    gate = wait_protocol_gate(gate_path, development_observer=True)
+    if gate.get("transport_profile") != PROFILE or gate["role"] != "protocol-512":
+        raise ValueError("ExplicitDevelopmentObserverGateRequired")
+    identity = {"pid": gate["pid"], "parent_pid": gate["parent_pid"], "birth_id": gate["identity"]["birth_id"]}
+    def fresh(request: dict[str, Any]) -> None:
+        value = config(Path(request["config"]), request["config_sha256"])
+        if value.get("observer_profile") != PROFILE:
+            raise ValueError("ExplicitDevelopmentObserverProfileRequired")
+    def dispatch(request: dict[str, Any]) -> Any:
+        return control(request, observer=True)
+    frames = Frames(sys.stdin.fileno(), sys.stdout.fileno())
+    try:
+        serve(frames, identity, dispatch, fresh, lambda: finish_protocol_gate(gate),
+              {"config": gate["config"], "config_sha256": gate["config_sha256"]})
+    finally:
+        frames.close()
+
+
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "--development-observer-gated":
+        observer_main(Path(sys.argv[2]))
+        return
     if len(sys.argv) != 3 or sys.argv[1] != "--protocol-gated":
         raise ValueError("OriginalObservedDevelopmentGateRequired")
     gate = wait_protocol_gate(Path(sys.argv[2]))
