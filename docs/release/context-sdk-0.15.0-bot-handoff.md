@@ -1,6 +1,94 @@
 # CIGAR 0.15.0 development handoff
 
-Current checkpoint (2026-10-08): the actor/monitor controller run07 passed
+Current checkpoint (2026-10-08): source commit
+`2adc6147acb94a21aa54471b65fced55ccc0ca4a` now has a fresh actor/monitor
+controller run08: **all eight methods passed in42.793s**, followed by independent
+metadata verification and actual archival Ed25519 verification of **four valid
+signatures and two rejected invalid signatures**. The retained failed-verifier
+packet feature is exercised by both Python and Node ordinary methods, including
+actual immutable diagnostic publication collisions. Shared255 tests previously
+passed in234.694s on this same unchanged runtime source.
+
+Estimated release readiness remains **40%** (`████████░░░░░░░░░░░░`), an
+engineering judgment, not a fraction computed from passing tests. **Zero of ten
+mandatory packages is fully release-qualified.** The whole release goal is
+active and incomplete; only the five-human installation trial is waived.
+
+Fresh volume07 added16 disjoint synthetic APFS devices. Independent audit
+SHA256 `430c0cf6a7e2ec6e6b11ac34aad6d9fb52871b3c17b8ca1ab7e3efacb9da75ef`
+verified all32 actual create/attach receipts,16 markers/devices and all96 previous
+mounts preserved. There are **112 preserved synthetic mounts**. Global volume
+permissions remain disabled on these virtual images as disclosed; this is not
+physical-device, numerical or publisher qualification. Do not detach, reformat,
+delete or reuse them.
+
+Preparation08 audit SHA256
+`c0511be368596749a3cd8232ce3be22ea7ba87f159d161e8837cc9370a817300`
+verified25,023 pins and all8×256 original registration orders/seeds. Preparation
+executed no workload. Actual case08 session33113 (`42e8b1` → `231568`) exited0;
+plan SHA256 `a34261df2c01b2be4d746dd222cce9b67ccad492f50dc20ca69b08b2285e6fa4`;
+result SHA256 `bfa7409464af0ec5e831e1aba37bfc786b2a83c558f9fad8025fab3b5e3d6ba5`.
+Metadata audit session40059 (`3034c7` → `acacd1`) exited0, verified22,361 pins;
+SHA256 `fa5f58b25a7d8c1c36c8e82ea36ea85c6e6be20e863de50160de2267be4ef7f9`.
+Its31 enumerated PIDs were subsequently absent in original read-only checks.
+Only the first cases of these eight methods executed; full256 and the six
+remaining ordinary protocol/native roles are pending.
+
+Both actual failed packets were captured after case08, preserving exact public
+original bytes, attempted input/receipt, failed-window packet and original raw
+InvalidOriginalSignature streams. The first negative replay stopped before any
+fresh verifier because its private-proof reader rejected the actual0644 public
+ledger. Failure/session60450 (`55f652` → `51dace`) and empty completion remain
+immutable; independent failure audit SHA256
+`2b44495c39894ceff91bc7e2d93ef2b4782528ec817a2366ecc6694e6aab7149`
+verified19,957 inputs and original checker PID absent. Negative proposal04 uses
+a narrowly bounded owned0600/0644 public-ledger reader inside its owned0700
+parent; private packet, policy and role-window checks are unchanged. Its lint
+and strict2 passed, independently audited19,919 inputs and33 recorded PIDs;
+SHA256 `6255f398787a47a9421549a0f662eeb1755c8047614265eb0718d4a796422361`.
+An additional ROOT freezer output-path assertion failed before new-directory
+creation and was corrected prospectively; exact source/tool evidence is retained
+at `E/negative-freezer-output-correction-root03.json`. No runtime source changed.
+
+Actual negative2 session60538 (`288f5f` → `b30846`) exited0. Fresh original
+verifier terminal/receipt and raw streams were published before interpretation.
+Exact original public packet bytes are retained separately from replay framing,
+which only adds the archival schema and substitutes the recorded verifier pin;
+signed envelopes/signatures/requests/SPKI/policies/original clocks are identical.
+Independent session76841 (`d08204` → `a950ca`) exited0, verified19,988 pins and42
+known original PIDs absent. Audit SHA256
+`634d9144e475837b74b7e73ffe58ae7d6d054a01f0314b4bd0fc59a77a285172`.
+Original expired work authority was never renewed. Historical run07 negatives
+still lack their packets; none were backfilled or relabeled.
+
+Actual positive4 session1045 (`881ee3` → `a0c547`) exited0 after lint/strict1.
+Independent session50970 (`b6a850` → `7d30ac`) exited0, verified19,972 pins,
+four actual raw replies/packets/original capsule receipts and38 known PIDs absent.
+Audit SHA256 `d798725a374bf122aeaf54e901a5fa3ff6d6d7852ac0b16fb6eecf0308f34e51`.
+These bounded5s observation-only verifier capsules authenticate signed archival
+observations, not qualification acceptance, physical storage or full256 execution.
+
+The proof index is `E/controller-study-case08-checkpoint-root01/checkpoint.json`.
+Next work: registration-derived bounded paged ledgers/reducers and ordinary
+protocol/native roles. Existing protocol02 remains source-only/unapplied; its
+2048-window limit cannot cover full256. Preserve contiguous global ordinals,
+global nonce/tuple uniqueness, exact registration order, immutable bounded pages,
+hash chains, independent cross-page validation and original deadlines. A guarded
+paging implementation proposal is being prepared outside the worktree.
+
+The larger remaining gates include published014 external first-work compatibility,
+Node retention bounds, held-out retrieval and durable-update numerical benefit,
+seven supported targets with exact final archives, six installed reference apps,
+separate72h uninterrupted/24h recovery endurance, and Windows qualification.
+None is satisfied by these synthetic first cases. No ROOT test session remains
+live at this checkpoint. Runtime source is unchanged; only these two handoffs
+are updated in this increment. No push, tag or publication occurred.
+
+The checkpoint below predates current run08 and is retained as history. Its
+prospective volume08/negative replay instructions are superseded by the actual
+evidence and next work above.
+
+Historical checkpoint before current run08 (2026-10-08): the actor/monitor controller run07 passed
 all eight original methods in42.486s on source commit
 `2951fc4ecb971745ac55b5c7deee5a64af5d76d7`.
 Its four positive archived signatures have now passed actual independent
