@@ -65,6 +65,25 @@ class RootGuardianReservation:
         inventory.deadline(end)
 
 
+    def observe_descendant(self, pid: int, end: float) -> dict[str, Any]:
+        """Fresh owned reservation and descendant chain at this exact boundary."""
+        inventory.deadline(end)
+        bridge.require(end <= self.workflow_deadline, "OriginalActorWorkflowDeadlineRequired")
+        bridge.require(self.guardian.returncode is None, "OriginalGuardianAlreadyReaped")
+        state = os.waitid(os.P_PID, self.guardian.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        bridge.require(state is None, "OriginalGuardianNotLiveReserved")
+        descendant, actual = lineage.observe_chain(pid, self.actor["pid"], self.guardian.pid,
+                                                   original_deadline=end)
+        bridge.require(bridge.identity_fields(actual["child"]) == self.actor
+                       and bridge.identity_fields(actual["parent"]) == self.guardian_identity,
+                       "OriginalGuardianActorReservationChanged")
+        bridge.require(self.guardian.returncode is None, "OriginalGuardianAlreadyReaped")
+        state = os.waitid(os.P_PID, self.guardian.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        bridge.require(state is None, "OriginalGuardianNotLiveReserved")
+        inventory.deadline(end)
+        return descendant
+
+
 class RootProtocolHandler:
     """Registration-derived argv/ordinal, authenticated peer, fresh real child."""
     def __init__(self, *, reservation: RootGuardianReservation, ledger: gates.ActorGateLedger,
@@ -98,8 +117,7 @@ class RootProtocolHandler:
                        "RootRegisteredProtocolOrdinalRequired")
         bridge.require(request["case"] == self.case, "RootRegisteredProtocolCaseRequired")
         inventory.integer(request["child_pid"], 1, 2**31 - 1)
-        self.reservation.validate(end)
-        child = lineage.observe_lineage(request["child_pid"], self.reservation.actor["pid"], original_deadline=end)
+        child = self.reservation.observe_descendant(request["child_pid"], end)
         expected = bridge.identity_fields(child["child"])
         bridge.require(bridge.identity_fields(child["parent"]) == self.reservation.actor
                        and expected["argv"] == self.command and expected["executable"] == self.executable,
@@ -107,8 +125,7 @@ class RootProtocolHandler:
         proof = self.ledger.authorize_role(request["child_pid"], self.reservation.actor["pid"],
             case=self.case, role="protocol", ordinal=self.ordinal, inventories=self.inventories, end=end,
             root_nonce=frame["nonce"])
-        self.reservation.validate(end)
-        observed = lineage.observe_lineage(request["child_pid"], self.reservation.actor["pid"], original_deadline=end)
+        observed = self.reservation.observe_descendant(request["child_pid"], end)
         bridge.require(bridge.identity_fields(observed["child"]) == expected
                        and bridge.identity_fields(observed["parent"]) == self.reservation.actor,
                        "OriginalProtocolChangedBeforeReply")
@@ -241,6 +258,7 @@ class RootProtocolRoute:
         self.ledger, self.server = ledger, server
         self.thread: threading.Thread | None = None
         self.errors: list[BaseException] = []
+        self.failure_diagnostics: list[dict[str, Any]] = []
         self.exchanges: list[dict[str, Any]] = []
         self.reservation: RootGuardianReservation | None = None
 
@@ -304,8 +322,11 @@ class RootProtocolRoute:
                     streams[name] = bridge.binding(path, end)
                 failure.update(receipt=error.receipt, streams=streams)
             failures.append(failure)
-        body = json.dumps({"schema": "cigar.root-protocol-diagnostic-evidence.v1", "exchanges": self.exchanges,
-            "failures": failures, "acceptance_authenticated": False}, sort_keys=True, allow_nan=False).encode() + b"\n"
+        evidence: dict[str, Any] = {"schema": "cigar.root-protocol-diagnostic-evidence.v1",
+            "exchanges": self.exchanges, "failures": failures, "acceptance_authenticated": False}
+        if self.failure_diagnostics:
+            evidence["failure_diagnostics"] = self.failure_diagnostics
+        body = json.dumps(evidence, sort_keys=True, allow_nan=False).encode() + b"\n"
         bridge.require(len(body) <= bridge.LIMIT, "ProtocolDiagnosticEvidenceBound")
         path = directory / "root-protocol-evidence.json"
         inventory.deadline(end)

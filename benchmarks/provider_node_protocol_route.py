@@ -5,11 +5,10 @@ import subprocess
 from pathlib import Path
 import threading
 import time
-from typing import Any
+from typing import Any, cast
 
 import provider_actor_replay as replay
 import provider_inventory as inventory
-import provider_lineage as lineage
 import provider_protocol_exchange as protocol
 import provider_signed_bridge as bridge
 
@@ -55,25 +54,59 @@ class RootNodeProtocolRoute(protocol.RootProtocolRoute):
         handler = protocol.RootProtocolHandler(reservation=reservation, ledger=self.ledger,
             case=registration["case"], ordinal=0, command=specification["command"],
             executable=specification["executable"], inventories=registration["inventories"])
+        delegate_observations: list[dict[str, Any]] = []
+        boundaries: list[dict[str, str]] = []
+        def mark(stage: str) -> None:
+            bridge.require(len(boundaries) < 128, "DiagnosticBoundaryBound")
+            boundaries.append({"stage": stage, "monotonic_ns": str(time.monotonic_ns())})
         def derive(pid: int, end: float) -> dict[str, Any]:
-            reservation.validate(end)
+            # Fresh actor/guardian and delegate/actor share one observation below.
             for name in ("actor_source", "client_source", "verification_source"):
+                mark(name + ".begin")
                 bridge.require(bridge.binding(Path(payload[name]["path"]), end) == payload[name],
                                "RootRegisteredNodeSourceDrift")
-            observed = lineage.observe_lineage(pid, actor["pid"], original_deadline=end)
+                mark(name + ".end")
+            mark("lineage.begin")
+            observed = reservation.observe_descendant(pid, end)
+            mark("lineage.end")
+            bridge.require(len(delegate_observations) < 8, "DelegateObservationBound")
+            delegate_observations.append(observed)
+            mark("delegate_validation.begin")
             peer = bridge.identity_fields(observed["child"])
             bridge.require(bridge.identity_fields(observed["parent"]) == actor
                            and peer["argv"] == delegate["command"] and peer["executable"] == delegate["executable"]
                            and bridge.binding(source, end) == delegate["source"], "RootRegisteredOriginalDelegateRequired")
+            mark("delegate_validation.end")
             return peer
+        original_window_started = time.monotonic_ns()
         original_end = min(time.monotonic() + 5, workflow_end)
+        def observed_handler(request: dict[str, Any], end: float) -> str:
+            mark("handler.begin")
+            reply = handler(request, end)
+            mark("handler.end")
+            return reply
         def serve() -> None:
             try:
+                mark("exchange.begin")
                 self.server.exchange_delegate(actor, specification["nonce"], original_deadline=original_end,
-                                               derive=derive, handler=handler)
+                                               derive=derive, handler=observed_handler)
+                mark("exchange.end")
                 bridge.require(self.server.last_exchange is not None, "OriginalExchangeReceiptRequired")
-                self.exchanges.append(bridge.decode(bridge.canonical(self.server.last_exchange)))
+                self.exchanges.append(bridge.decode(bridge.canonical({**cast(dict[str, Any], self.server.last_exchange),
+                    "delegate_observations": delegate_observations,
+                    "original_window_started_ns": str(original_window_started)})))
             except BaseException as error:
+                frames: list[dict[str, Any]] = []
+                trace = error.__traceback__
+                while trace is not None and len(frames) < 32:
+                    frames.append({"function": trace.tb_frame.f_code.co_name[:128], "line": trace.tb_lineno})
+                    trace = trace.tb_next
+                self.failure_diagnostics.append({"schema": "cigar.node-route-failure-diagnostic.v1",
+                    "original_window_started_ns": str(original_window_started),
+                    "original_window_end_ns": str(int(original_end * 1_000_000_000)),
+                    "failure_ns": str(time.monotonic_ns()), "boundaries": boundaries,
+                    "delegate_observations": delegate_observations, "trace": frames,
+                    "trace_truncated": trace is not None, "acceptance_authenticated": False})
                 self.errors.append(error)
         self.thread = threading.Thread(target=serve)
         self.thread.start()

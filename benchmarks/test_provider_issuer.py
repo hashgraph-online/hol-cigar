@@ -43,6 +43,109 @@ class OriginalIssuerTests(unittest.TestCase):
             "frames": self.issuer.records, "scope": "synthetic-non-acceptance"})
         self.assertTrue(self.issuer.receipt["cleanup_complete"])
 
+
+
+    def test_actual_verifier_provider_boundary_single_hash_each_time(self) -> None:
+        observed = provider_issuer.observer.executable_hash
+        binding = bridge.binding
+        with (patch.object(provider_issuer.observer, "executable_hash", wraps=observed) as hashes,
+              patch.object(bridge, "binding", wraps=binding) as bindings):
+            verifier = self.fixture.verifier()
+            self.assertEqual(hashes.call_count, 1)
+            verifier.revalidate_original_provider(time.monotonic() + 5, "RootProviderIdentityDrift")
+            self.assertEqual(hashes.call_count, 2)
+            self.assertEqual([str(call.args[0]) for call in hashes.call_args_list],
+                             [self.issuer.node["path"]] * 2)
+            self.assertNotIn(self.issuer.node["path"], [str(call.args[0]) for call in bindings.call_args_list])
+        self.fixture.keep("fresh-verifier-provider-boundaries", {"original_pid": self.issuer.child.pid,
+            "fresh_executable_hashes": hashes.call_count, "acceptance_authenticated": False})
+
+    def test_actual_verifier_provider_source_drift_refused(self) -> None:
+        verifier = self.fixture.verifier()
+        self.fixture.extra.write_bytes(b"actual changed independently pinned source")
+        with self.assertRaisesRegex(ValueError, "RootOriginDrift"):
+            verifier.revalidate_original_provider(time.monotonic() + 5, "RootProviderIdentityDrift")
+
+    def test_actual_input_boundary_one_fresh_executable_hash_each_time(self) -> None:
+        observed = provider_issuer.observer.observe
+        bound = bridge.binding
+        with (patch.object(provider_issuer.observer, "observe", wraps=observed) as observations,
+              patch.object(provider_issuer.observer, "executable_hash",
+                           wraps=provider_issuer.observer.executable_hash) as hashes):
+            with patch.object(bridge, "binding", wraps=bound) as bindings:
+                self.issuer.revalidate_original_input(time.monotonic() + 5)
+                self.assertEqual(observations.call_count, 1)
+                self.assertEqual(hashes.call_count, 1)
+                self.assertEqual([str(call.args[0]) for call in bindings.call_args_list],
+                                 [pin["path"] for pin, _ in self.issuer.origins if pin != self.issuer.node])
+                self.issuer.revalidate_original_input(time.monotonic() + 5)
+                self.assertEqual(observations.call_count, 2)
+                self.assertEqual(hashes.call_count, 2)
+                self.assertEqual([str(call.args[0]) for call in hashes.call_args_list],
+                                 [self.issuer.node["path"]] * 2)
+        self.fixture.keep("fresh-input-boundary-count", {"original_pid": self.issuer.child.pid,
+            "full_original_observations": observations.call_count, "origin_bindings": bindings.call_count,
+            "fresh_executable_hashes": hashes.call_count,
+            "acceptance_authenticated": False})
+
+    def test_actual_input_boundary_source_mutation_refuses_before_frame(self) -> None:
+        path = self.fixture.root / "input-source-drift"
+        path.write_bytes(b"original synthetic source")
+        path.chmod(0o600)
+        pin = self.fixture.bind(path)
+        identity = provider_issuer.inventory.identity(path.lstat())
+        self.issuer.origins.append((pin, identity))
+        path.write_bytes(b"different synthetic source")
+        before = len(self.issuer.records)
+        with self.assertRaisesRegex(ValueError, "RootIssuerSourceOrRuntimeDrift"):
+            self.issuer.exchange({"operation": "close"})
+        self.assertEqual(len(self.issuer.records), before)
+        self.assertTrue(self.issuer.failed)
+        self.assertTrue(self.issuer.receipt["cleanup_complete"])
+
+    def test_actual_input_boundary_runtime_path_substitution_refused(self) -> None:
+        path = self.fixture.root / "different-small-runtime"
+        path.write_bytes(b"not the original executable")
+        path.chmod(0o700)
+        replacement = self.fixture.bind(path)
+        self.issuer.node = replacement
+        self.issuer.origins[0] = (replacement, provider_issuer.inventory.identity(path.lstat()))
+        before = len(self.issuer.records)
+        with self.assertRaisesRegex(ValueError, "IssuerOriginalIdentityDrift"):
+            self.issuer.exchange({"operation": "close"})
+        self.assertEqual(len(self.issuer.records), before)
+        self.assertTrue(self.issuer.failed)
+        self.assertTrue(self.issuer.receipt["cleanup_complete"])
+
+
+    def test_actual_input_boundary_runtime_mode_drift_refused(self) -> None:
+        path = self.fixture.root / "runtime-mode-drift"
+        path.write_bytes(b"small alternate runtime for actual mode drift")
+        path.chmod(0o700)
+        replacement = self.fixture.bind(path)
+        self.issuer.node = replacement
+        self.issuer.origins[0] = (replacement, provider_issuer.inventory.identity(path.lstat()))
+        path.chmod(0o777)
+        before = len(self.issuer.records)
+        with patch.object(provider_issuer.observer, "observe", wraps=provider_issuer.observer.observe) as observed:
+            with self.assertRaisesRegex(ValueError, "RootIssuerSourceOrRuntimeDrift"):
+                self.issuer.exchange({"operation": "close"})
+            observed.assert_not_called()
+        self.assertEqual(len(self.issuer.records), before)
+        self.assertTrue(self.issuer.failed)
+        self.assertTrue(self.issuer.receipt["cleanup_complete"])
+
+    def test_actual_input_boundary_expired_deadline_withholds_frame(self) -> None:
+        before = len(self.issuer.records)
+        observed = provider_issuer.observer.observe
+        with patch.object(provider_issuer.observer, "observe", wraps=observed) as observations:
+            with self.assertRaises(ValueError):
+                self.issuer.exchange({"operation": "close"}, deadline=time.monotonic() - 1)
+            observations.assert_not_called()
+        self.assertEqual(len(self.issuer.records), before)
+        self.assertTrue(self.issuer.failed)
+        self.assertTrue(self.issuer.receipt["cleanup_complete"])
+
     def test_actual_original_issuer_signed_positive_closing(self) -> None:
         envelope = self.issuer.issue(self.fixture.request)
         result = self.fixture.verifier().verify(envelope, self.fixture.request)

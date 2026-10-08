@@ -705,6 +705,11 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
         from provider_protocol_replay import replay_protocol
         if actor_ledger_pin is None or actor_node_pin is None or actor_replay_program is None or protocol_terminal_pin is None or protocol_terminal_origin is None or protocol_archive_directory is None:
             raise ValueError("IndependentRootProtocolReplayPinsRequired")
+        if execution["payload"].get("transport_profile") == "node-owned-delegate.v1":
+            from provider_node_protocol_replay import replay_node_protocol
+            return replay_node_protocol(registration_pin=execution_binding, result_pin=result_binding,
+                ledger_pin=actor_ledger_pin, node=actor_node_pin, program=actor_replay_program,
+                terminal_pin=protocol_terminal_pin, terminal_origin=protocol_terminal_origin, archive_directory=protocol_archive_directory)
         return replay_protocol(registration_pin=execution_binding, result_pin=result_binding,
             ledger_pin=actor_ledger_pin, node=actor_node_pin, program=actor_replay_program,
             terminal_pin=protocol_terminal_pin, terminal_origin=protocol_terminal_origin, archive_directory=protocol_archive_directory)

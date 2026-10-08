@@ -11,6 +11,7 @@ from unittest.mock import patch
 import durable_acceptance
 import durable_acceptance_reduce as reducer
 import provider_actor_gate as gates
+import provider_actor_replay as archived
 import provider_protocol_exchange as protocol
 import provider_protocol_replay as replay
 import provider_signed_bridge as bridge
@@ -46,6 +47,59 @@ class ProtocolReplayTests(unittest.TestCase):
         pin = durable_acceptance.write(path, value, maximum=bridge.LIMIT)
         path.chmod(0o600)
         return pin
+
+    def test_actual_python_first_actor_signature_failure_retains_no_protocol_verifier(self) -> None:
+        end = bridge.caller_deadline(None)
+        ledger = archived.read(self.ledger, end)
+        self.assertEqual(len(ledger["windows"]), 2)
+        actor = copy.deepcopy(archived.read(ledger["windows"][0], end))
+        self.assertEqual(actor["role"], "actor")
+        actor["envelope"]["signature"] = "A" * 86 + "=="
+        actor["role_proof"]["envelope"] = actor["envelope"]
+        actor_pin = gates.publish(self.base.root / "invalid-first-actor-proof.json", actor)
+        protocol_role = copy.deepcopy(archived.read(ledger["windows"][1], end))
+        protocol_role["previous_sha256"] = hashlib.sha256(bridge.canonical(actor)).hexdigest()
+        protocol_pin = gates.publish(self.base.root / "rebound-protocol-proof.json", protocol_role)
+        ledger["windows"] = [actor_pin, protocol_pin]
+        self.ledger = gates.publish(self.base.root / "first-actor-fault-ledger.json", ledger)
+        result = replay.ordinary(self.result, bridge.caller_deadline(None))
+        owner = copy.deepcopy(replay.ordinary(result["ownership"], bridge.caller_deadline(None)))
+        owner["work_admission"] = actor_pin
+        result["ownership"] = self.publish_ordinary("rebound-first-actor-owner.json", owner)
+        evidence = copy.deepcopy(archived.read_resource_record(result["protocol_evidence"], bridge.caller_deadline(None)))
+        exchange = evidence["exchanges"][0]
+        exchange["response"]["payload"] = protocol.canonical_text(protocol_pin)
+        exchange["response_sha256"] = hashlib.sha256(bridge.canonical(exchange["response"])).hexdigest()
+        ack = {"schema": "cigar.root-peer-ack.v1", "nonce": exchange["nonce"],
+            "request_sha256": exchange["request_sha256"], "response_sha256": exchange["response_sha256"],
+            "original_deadline_ns": exchange["original_deadline_ns"]}
+        exchange["ack_sha256"] = hashlib.sha256(bridge.canonical(ack)).hexdigest()
+        exchange["completion"] = dict(ack, schema="cigar.root-peer-complete.v1", ack_sha256=exchange["ack_sha256"])
+        exchange["completion_sha256"] = hashlib.sha256(bridge.canonical(exchange["completion"])).hexdigest()
+        terminal = copy.deepcopy(archived.read_resource_record(self.terminal, bridge.caller_deadline(None)))
+        terminal["proof"].update(proof=protocol_pin, response_sha256=exchange["response_sha256"],
+            ack_sha256=exchange["ack_sha256"], completion=exchange["completion"])
+        self.terminal = self.publish_ordinary("rebound-first-actor-terminal.json", terminal)
+        result["protocol_evidence"] = self.publish_ordinary("rebound-first-actor-evidence.json", evidence)
+        self.result = self.publish_ordinary("rebound-first-actor-result.json", result)
+        with self.assertRaises(bridge.OwnedFailure) as failed:
+            self.reduce()
+        self.live.fixture.retain_failure("actual-first-actor-archived-signature-failure", failed.exception)
+        self.assertIn(b"InvalidOriginalSignature", failed.exception.stderr)
+        self.assertTrue(failed.exception.receipt["input_started"])
+        self.assertIs(type(failed.exception.receipt["pid"]), int)
+        self.assertTrue(failed.exception.receipt["cleanup_complete"])
+        archive = archived.read(getattr(failed.exception, "protocol_replay_archive"), bridge.caller_deadline(None))
+        self.assertIsNone(archive["protocol_receipt"])
+        retained_actor = archived.read(archive["actor_receipt"], bridge.caller_deadline(None))
+        self.assertEqual(retained_actor["role"], "actor")
+        self.assertEqual(retained_actor["receipt"], failed.exception.receipt)
+        self.assertNotEqual(retained_actor["receipt"]["returncode"], 0)
+        self.assertEqual(archived.read_bytes(retained_actor["streams"]["stdout"], bridge.caller_deadline(None)), failed.exception.stdout)
+        self.assertEqual(archived.read_bytes(retained_actor["streams"]["stderr"], bridge.caller_deadline(None)), failed.exception.stderr)
+        self.assertFalse((self.archive / "protocol-verifier.json").exists())
+        self.assertFalse((self.archive / "completion.json").exists())
+        self.assertFalse(archive["acceptance_authenticated"])
 
     def test_real_archived_actor_protocol_signatures_and_input_join(self) -> None:
         # The reducer receives only frozen file pins, never the ledger object.

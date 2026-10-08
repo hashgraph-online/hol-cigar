@@ -364,6 +364,55 @@ class LineageTests(unittest.TestCase):
                 stream.write(inventory.canonical(record))
         self.assertEqual(errors, [])
 
+
+    def test_actual_chain_shared_parent_fresh_each_boundary(self) -> None:
+        child = self.child()
+        original_observe = observer.observe
+        with patch.object(observer, "observe", wraps=original_observe) as observed:
+            first, ancestor = lineage.observe_chain(child.pid, os.getpid(), os.getppid())
+            self.assertEqual([call.args[0] for call in observed.call_args_list],
+                             [child.pid, os.getpid(), os.getppid()])
+            second, second_ancestor = lineage.observe_chain(child.pid, os.getpid(), os.getppid())
+            self.assertEqual([call.args[0] for call in observed.call_args_list],
+                             [child.pid, os.getpid(), os.getppid()] * 2)
+        self.assertEqual(first["parent"], ancestor["child"])
+        self.assertEqual(second["parent"], second_ancestor["child"])
+        self.assertEqual(first["child"]["birth"], self.identities[0]["birth"])
+        self.assertEqual(first["kernel_parent_pid"], os.getpid())
+        self.assertEqual(ancestor["kernel_parent_pid"], os.getppid())
+        self.assertIs(first["acceptance_enabled"], False)
+        self.identities.append({"chain_boundaries": [first, ancestor, second, second_ancestor],
+                                "observed_pids": [child.pid, os.getpid(), os.getppid()] * 2})
+
+    def test_actual_chain_foreign_ancestor_refused_before_hash(self) -> None:
+        child, foreign = self.child(), self.child()
+        with patch.object(observer, "observe", wraps=observer.observe) as observed:
+            with self.assertRaisesRegex(ValueError, "OriginalParentMismatch"):
+                lineage.observe_chain(child.pid, os.getpid(), foreign.pid)
+            observed.assert_not_called()
+
+    def test_actual_chain_sibling_parent_refused_before_hash(self) -> None:
+        child, sibling = self.child(), self.child()
+        with patch.object(observer, "observe", wraps=observer.observe) as observed:
+            with self.assertRaisesRegex(ValueError, "OriginalParentMismatch"):
+                lineage.observe_chain(child.pid, sibling.pid, os.getpid())
+            observed.assert_not_called()
+
+    def test_actual_chain_original_deadline_prevents_observation(self) -> None:
+        child = self.child()
+        with patch.object(observer, "observe", wraps=observer.observe) as observed:
+            with self.assertRaises(ValueError):
+                lineage.observe_chain(child.pid, os.getpid(), os.getppid(),
+                                      original_deadline=time.monotonic() - 1)
+            observed.assert_not_called()
+
+    def test_chain_invalid_pids_refuse_before_os_access(self) -> None:
+        for pids in ((True, 2, 3), (1, 1, 2), (0, 2, 3), (1, 2, 2**31)):
+            with self.subTest(pids=pids), patch.object(lineage, "parent_pid") as parent:
+                with self.assertRaisesRegex(ValueError, "LineageOriginalChainPids"):
+                    lineage.observe_chain(*pids)
+                parent.assert_not_called()
+
     def test_actual_owned_child_parent_and_full_identity(self) -> None:
         child = self.child()
         result = lineage.observe_lineage(child.pid, os.getpid())

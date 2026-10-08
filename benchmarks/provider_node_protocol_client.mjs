@@ -63,7 +63,7 @@ export async function runNodeProtocol(value) {
     'transport_profile','root_registration','actor_source','client_source','verification_source']);
   requireValue(value.schema==='cigar.node-owned-protocol-input.v1'&&value.transport_profile==='node-owned-delegate.v1', 'NodeDiagnosticProfileRequired');
   requireValue(['darwin','linux'].includes(process.platform),'NodeDelegatePlatformUnsupported');
-  const end=clock()+5000000000n;let protocol=null,delegate=null,primary=null,inputNs=null,inputWriteCompletedNs=null,publicRecord=null;
+  const end=clock()+5000000000n;let protocol=null,delegate=null,primary=null,inputNs=null,inputWriteCompletedNs=null,publicRecord=null,localVerification=null;
   let protocolCleanup=null,delegateCleanup=null;
   try {
     requireValue(value.commands.length===1&&value.protocols.length===1&&equal(value.commands[0],value.protocols[0].command),'NodeRegisteredProtocolRequired');
@@ -84,7 +84,15 @@ export async function runNodeProtocol(value) {
     closed(publicRecord,['schema','bootstrap','policy_pin','policy','request','envelope','admission','root_identity','delegate']);
     requireValue(publicRecord.schema==='cigar.root-delegated-bootstrap.v1'&&equal(publicRecord.root_identity,value.root_identity),'IndependentRootBootstrapOriginRequired');
     readPinned(value.verification_source,end);
+    const localStarted=clock();
     verifyRootBootstrap(publicRecord,end);
+    const localFinished=clock();
+    requireValue(realpathSync(process.execPath)===publicRecord.request.parent.executable.path,'OriginalNodeLocalRuntimeRequired');
+    localVerification={schema:'cigar.node-local-verification.v1',actor_pid:process.pid,
+      root_bound_actor:publicRecord.request.parent,request_sha256:sha(canonical(publicRecord.request)),
+      envelope_sha256:sha(canonical(publicRecord.envelope)),policy_sha256:publicRecord.bootstrap.policy_sha256,
+      key_sha256:publicRecord.bootstrap.key_sha256,started_ns:localStarted.toString(),finished_ns:localFinished.toString(),
+      registered_sources:{actor:value.actor_source,client:value.client_source,verification:value.verification_source}};
     readPinned(value.verification_source,end);
     validateRequest(publicRecord.request);
     const signed=publicRecord.request;
@@ -114,14 +122,18 @@ export async function runNodeProtocol(value) {
       let error=null;
       if(!original.terminal) {try{original.child.kill('SIGKILL');}catch(caught){error=caught.constructor.name;}}
       try{await bounded(original.ended,cleanupEnd);}catch(caught){error??=caught.constructor.name;}
-      original.child.stdin.destroy();original.child.stdout.destroy();original.child.stderr.destroy();
+      for(const stream of [original.child.stdin,original.child.stdout,original.child.stderr]) {
+        try{stream.destroy();}catch(caught){error??=caught.constructor.name;}
+      }
       return {pid:original.child.pid??null,terminal:original.terminal,cleanup_error_class:error,cleanup_complete:original.terminal!==null&&error===null};
     };
     [delegateCleanup,protocolCleanup]=await Promise.all([closeOne(delegate),closeOne(protocol)]);
-    const streams={};
+    const streams={};let publicationError=null;
+    try {
     for(const [name,original] of [['delegate',delegate],['protocol',protocol]]) {
       if(original)streams[name]={stdout:retain(value.records+'/'+name+'.stdout',original.stdout()),stderr:retain(value.records+'/'+name+'.stderr',original.stderr()),...original.counts()};
     }
+    } catch(error) {publicationError=error;primary??=error;}
     const cleanupError=[delegateCleanup,protocolCleanup].some(item=>item!==null&&!item.cleanup_complete)
       ? 'OriginalNodeOwnedCleanupIncomplete' : null;
     const truncated=[delegate,protocol].some(item=>item!==null&&item.counts().output_truncated);
@@ -130,8 +142,11 @@ export async function runNodeProtocol(value) {
       cleanup_error_class:cleanupError,output_truncated:truncated,
       primary_error_class:primary?.constructor.name??null,primary_error:primary?.message??null,
       input_sent_ns:inputNs?.toString()??null,input_write_completed_ns:inputWriteCompletedNs?.toString()??null,delegate:delegateCleanup,protocol:protocolCleanup,
-      public_record:publicRecord,streams,acceptance_authenticated:false};
-    retain(value.records+'/node-protocol-terminal.json',canonical(receipt));
+      public_record:publicRecord,local_verification:localVerification,streams,
+      publication_error_class:publicationError?.constructor.name??null,acceptance_authenticated:false};
+    try{retain(value.records+'/node-protocol-terminal.json',canonical(receipt));}
+    catch(error){publicationError??=error;primary??=error;receipt.complete=false;receipt.publication_error_class=publicationError.constructor.name;}
+    if(primary){primary.node_protocol_receipt=receipt;primary.node_protocol_publication_error_class=publicationError?.constructor.name??null;}
   }
   if(primary)throw primary;
   return {complete:true,acceptance_authenticated:false};

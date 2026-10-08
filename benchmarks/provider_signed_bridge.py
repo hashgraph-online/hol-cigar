@@ -400,8 +400,7 @@ class RootPinnedVerifier:
         self.bootstrap = decode(canonical(packet))
         self.used: set[str] = set()
         self.attempts = 0
-        self.revalidate(end)
-        require(identity_fields(observer.observe(original["pid"], original_deadline=end)) == original, "RootLiveOriginalProviderMismatch")
+        self.revalidate_original_provider(end, "RootLiveOriginalProviderMismatch")
         self.check_clock(end)
 
     def check_clock(self, end: float) -> int:
@@ -414,6 +413,25 @@ class RootPinnedVerifier:
         require(read_policy(self.policy_path, self.policy_sha256, end) == self.policy, "RootPolicyDrift")
         for row in [self.policy["node"], self.policy["provider"], self.policy["verifier"], *self.policy["sources"]]:
             require(binding(Path(row["path"]), end) == row, "RootOriginDrift")
+
+
+    def revalidate_original_provider(self, end: float, identity_error: str) -> None:
+        """Fresh provider observation joins one full registered Node body read."""
+        inventory.deadline(end)
+        require(read_policy(self.policy_path, self.policy_sha256, end) == self.policy, "RootPolicyDrift")
+        node = self.policy["node"]
+        node_path = Path(node["path"])
+        require(node_path.is_absolute() and node_path.resolve(strict=True) == node_path
+                and not node_path.is_symlink(), "RootCanonicalSource")
+        before = inventory.identity(node_path.lstat())
+        for row in [self.policy["provider"], self.policy["verifier"], *self.policy["sources"]]:
+            if row != node:
+                require(binding(Path(row["path"]), end) == row, "RootOriginDrift")
+        original = self.policy["provider_identity"]
+        observed = identity_fields(observer.observe(original["pid"], original_deadline=end))
+        require(observed == original and observed["executable"] == node, identity_error)
+        require(inventory.identity(node_path.lstat()) == before, "RootSourcePathDrift")
+        inventory.deadline(end)
 
     def verify(self, envelope: dict[str, Any], value: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
         end = caller_deadline(deadline)
@@ -446,9 +464,7 @@ class RootPinnedVerifier:
         require(result == {"schema": "cigar.root-signed-observation-verified.v1", "scope": "signed-observation-only",
             "acceptance_enabled": False, "request_sha256": hashlib.sha256(canonical(requested)).hexdigest(),
             "policy_sha256": self.policy_sha256, "key_sha256": self.key_sha256}, "OriginalVerifierReplyMismatch")
-        self.revalidate(end)
-        require(identity_fields(observer.observe(self.policy["provider_identity"]["pid"], original_deadline=end)) == self.policy["provider_identity"],
-                "RootProviderIdentityDrift")
+        self.revalidate_original_provider(end, "RootProviderIdentityDrift")
         final = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
         for name in ("child", "parent"):
             require(identity_fields(final[name]) == requested[name], "OriginalRequestIdentityDrift")

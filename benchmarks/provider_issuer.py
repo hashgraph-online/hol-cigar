@@ -71,6 +71,27 @@ class OriginalIssuer:
                 and inventory.identity(path.lstat()) == identity, "RootIssuerSourceOrRuntimeDrift")
         inventory.deadline(end)
 
+
+    def revalidate_original_input(self, end: float) -> None:
+        """Obtain one fresh full issuer executable hash at this input boundary."""
+        inventory.deadline(end)
+        bridge.require(self.origins[0][0] == self.node, "RootIssuerRuntimeOriginRequired")
+        for pin, identity in self.origins:
+            path = Path(pin["path"])
+            info = path.lstat()
+            bridge.require(stat.S_ISREG(info.st_mode) and info.st_uid in (0, os.getuid())
+                and not stat.S_IMODE(info.st_mode) & 0o022
+                and inventory.identity(info) == identity, "RootIssuerSourceOrRuntimeDrift")
+            if pin != self.node:
+                bridge.require(bridge.binding(path, end) == pin, "RootIssuerSourceOrRuntimeDrift")
+        actual = bridge.identity_fields(observer.observe(self.child.pid, original_deadline=end))
+        bridge.require(actual == self.original and actual["executable"] == self.node,
+                       "IssuerOriginalIdentityDrift")
+        for pin, identity in self.origins:
+            bridge.require(inventory.identity(Path(pin["path"]).lstat()) == identity,
+                           "RootIssuerSourceOrRuntimeDrift")
+        inventory.deadline(end)
+
     def exchange(self, packet: dict[str, Any] | None, *, deadline: float | None = None) -> dict[str, Any]:
         bridge.require(not self.failed and not self.closed, "IssuerStickyClosed")
         end = min(self.end, time.monotonic() + 5) if deadline is None else min(self.end, deadline)
@@ -79,7 +100,10 @@ class OriginalIssuer:
         offset = 0
         assert self.child.stdin is not None and self.child.stdout is not None and self.child.stderr is not None
         try:
-            self.revalidate(end)
+            if packet is None:
+                self.revalidate(end)
+            else:
+                self.revalidate_original_input(end)
             bridge.require(not self.buffer, "IssuerTrailingFrame")
             if packet is not None:
                 try:
@@ -87,8 +111,6 @@ class OriginalIssuer:
                 except BlockingIOError:
                     stale = None
                 bridge.require(stale is None, "IssuerObservableTrailingOutputOrEOF")
-                bridge.require(bridge.identity_fields(observer.observe(self.child.pid, original_deadline=end)) == self.original,
-                               "IssuerOriginalIdentityDrift")
             with selectors.DefaultSelector() as selected:
                 selected.register(self.child.stdout, selectors.EVENT_READ, "stdout")
                 selected.register(self.child.stderr, selectors.EVENT_READ, "stderr")

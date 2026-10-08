@@ -1,5 +1,77 @@
 # CIGAR 0.15.0 execution goal
 
+Current checkpoint: independent Node archival verification and original failure
+retention pass the complete 240-case Darwin HOST regression. Evidence is
+`E/provider-complete-checks-02`; frozen plan SHA256
+`e409224a873448164001ee28a4cf3529aa19c557d2a1a9fcb0d276daad2b4786`
+binds 1,832 inputs. Original `900fbd/session74624` ended `fa56ea`, exit0.
+All 240 tests ran in 271.987 seconds with no failures, errors, skips or
+unraisables. All ten commands pass, including strict38 covering all34 runtime
+imports, six Node syntax checks and discovery. Independent ROOT audit
+`e66bad/session59771` ended `704d7c`, exit0; SHA256
+`1cc24729b31a4a7a5a44522fb70bc907ef2689633fdeae3104600629ca004bc7`.
+It verifies all input bindings, original command terminals, 80 fixture pairs,
+previous Python/monitor/transport checks, Node archives, new boundary tests and
+483 recorded PIDs absent. Both execution handles are closed.
+
+Node archives now join the actual delegate peer to its admitted Node parent,
+both original child handles and raw streams, all four ROOT lineage observations,
+the original request/reply/ACK/completion, and the retained local Ed25519 event
+before input and write completion within the original window. Actor and protocol
+signatures are independently replayed by actual owned verifiers. Failed crypto
+retains the original receipt and exact output; a later publication failure does
+not replace the primary exception. New Python and Node first-actor signature
+faults reach real crypto, retain its failed receipt and never start the subsequent
+protocol verifier. Synthetic archive variants are explicit test faults, not
+new original traffic or physical authority.
+
+Fresh observation work is consolidated only within one boundary: a three-process
+chain hashes each executable once and brackets all births and both kernel-parent
+edges; the owned guardian is checked before and after. Issuer input and live
+provider verification similarly join one freshly hashed original executable to
+its ROOT pin and metadata. No result is reused across boundaries. Original
+issuer phases, five-second windows, capsule spawn checks and authority limits
+remain enforced. Five actual chain cases and seven issuer/provider cases verify
+fresh subsequent observations, incorrect ancestry, source/runtime/mode drift and
+expired deadlines. No measured product speed or memory benefit is claimed.
+
+The full regression caught an empty `failure_diagnostics` field breaking the
+Python archive's closed schema. The correction emits that field only when actual
+failure diagnostics exist, preserving the successful historical schema. All six
+Python archive cases, including the new first-actor crypto fault, now pass.
+
+All earlier failures remain retained: full226 archive checks02 ran 220 passes and
+six live deadline failures; targeted13 diagnostic checks02 ran eight passes and
+five failures; chain-boundary checks01 ran fourteen passes and four failures.
+Their independent failure audits precede successor source changes. Targeted25
+issuer-boundary checks01 passed and was independently audited (SHA256
+`0316e021cc649665ef516567a6fbb57d4ba0ee3d97045afe34c731a113ad1c9a`).
+Full240 checks01 then ran 233 passes, four failures and three errors: six Python
+schema regressions and one Node deadline refusal. Its failure audit SHA256
+`41f37931f826f11b5f839f1cf10a321562cfcbbbeec4820d011c4e0261748ac5`
+verifies 1,818 bindings, original terminals and 423 recorded PIDs absent.
+The successful successor is a separate complete run; those failures are not
+relabeled or pooled. In particular, the prior Node deadline remains part of the
+reliability record, even though this fresh full run passes.
+
+The reusable-buffer hash proposal remains unapplied. Eight alternating local
+warm-file pairs showed only a small diagnostic difference; they do not establish
+an admission-path or release benefit. See the bot handoff for exact proposal and
+failure namespaces, current source/commit verification and next work.
+
+Goal remains active and all release/numerical/authority flags remain false.
+This is a tested development increment, not a qualified 0.15.0 candidate. Native
+startup admission, remaining roles and full256 scheduler/workload integration,
+real admission prerequisites, final artifacts, independently measured retrieval,
+durability/memory/telemetry benefits, all supported platforms and the separate
+72-hour uninterrupted/24-hour recovery studies remain required. Replace the
+temporary release-boundary refusal only with actual mandatory gate validators.
+Only the five-human usability trial is waived. No push, tag, main merge or
+publication occurred. Prior installed/native `a9703e35` evidence is not relabeled.
+
+Previous checkpoints below are preserved history and are superseded by the
+current 240-case checkpoint above.
+
 The distribution assembler/verifier now refuses 0.15.0 qualification at entry:
 the older installed compatibility matrix cannot qualify the expanded feature
 scope. Three boundary cases plus the existing18 release tests pass in

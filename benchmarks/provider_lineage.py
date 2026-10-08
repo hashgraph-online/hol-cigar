@@ -60,6 +60,33 @@ def observe_lineage(pid: int, expected_parent: int, *, original_deadline: float 
             "kernel_parent_pid": expected_parent, "acceptance_enabled": False}
 
 
+def observe_chain(pid: int, expected_parent: int, expected_grandparent: int, *,
+                  original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """One fresh observation of each process; never reused across boundaries."""
+    pids = (pid, expected_parent, expected_grandparent)
+    require(all(type(value) is int and 0 < value < 2**31 for value in pids)
+            and len(set(pids)) == 3, "LineageOriginalChainPids")
+    end = OBSERVER.observation_deadline(original_deadline)
+    process = OBSERVER.ProcessObserver()
+    births = tuple(process.birth(value) for value in pids)
+    require(parent_pid(pid) == expected_parent and parent_pid(expected_parent) == expected_grandparent,
+            "OriginalParentMismatch")
+    observations: list[dict[str, Any]] = []
+    for value in pids:
+        inventory.deadline(end)
+        observations.append(OBSERVER.observe(value, original_deadline=end))
+    require(all(item["birth"] == birth for item, birth in zip(observations, births))
+            and len({item["boot"] for item in observations}) == 1, "LineageIdentityDrift")
+    require(parent_pid(pid) == expected_parent and parent_pid(expected_parent) == expected_grandparent
+            and tuple(process.birth(value) for value in pids) == births, "LineageIdentityDrift")
+    inventory.deadline(end)
+    child, parent, grandparent = observations
+    return ({"schema": "cigar.provider-lineage-observation.v1", "child": child, "parent": parent,
+             "kernel_parent_pid": expected_parent, "acceptance_enabled": False},
+            {"schema": "cigar.provider-lineage-observation.v1", "child": parent, "parent": grandparent,
+             "kernel_parent_pid": expected_grandparent, "acceptance_enabled": False})
+
+
 def main() -> None:
     raw = sys.stdin.buffer.read(65537)
     require(len(raw) <= 65536, "LineageInputBound")

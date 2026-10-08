@@ -1,5 +1,113 @@
 # CIGAR 0.15.0 development handoff
 
+Current authoritative checkpoint: complete240 Darwin HOST diagnostic regression
+passes after Node archive retention, fresh boundary consolidation and the legacy
+successful evidence-schema correction. Worktree is
+`/Users/construct/Documents/projects/cigar-project/CIGAR/hol-cigar-0.15.0`, branch
+`release/0.15.0`. `E` is
+`/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`.
+The active goal still requires all ten P0/P1 packages and final qualification;
+only the five-human usability trial is waived. This checkpoint is not a release.
+
+`E/provider-complete-checks-02/provider-check-plan.json`, SHA256
+`e409224a873448164001ee28a4cf3529aa19c557d2a1a9fcb0d276daad2b4786`,
+binds 1,832 inputs. Original `900fbd/session74624` ended `fa56ea`, exit0.
+All 240 tests pass in 271.987 seconds, with zero failures/errors/skips/unraisables.
+All ten commands pass: lint, strict38/all34 runtime imports, six Node syntax
+checks, discovery and tests. ROOT audit `e66bad/session59771` ended `704d7c`,
+exit0; audit SHA256
+`1cc24729b31a4a7a5a44522fb70bc907ef2689633fdeae3104600629ca004bc7`.
+It verifies the bindings, original terminals, 80 fixture pairs, all prior
+meaningful replay/retention assertions, new actual chain/issuer/first-actor
+fault evidence and 483 recorded PIDs absent. Audit materialization records its
+frozen proposal, actual original run header and addition of chain ancestor PIDs.
+Postcommit verification is recorded alongside this plan. All ROOT handles are
+closed; do not repoll74624/59771, failed15501, targeted79175,56581,17556,35524,
+41030,69430, or earlier completed handles.
+
+The thirteen source bodies in this increment are the reducer, issuer, lineage,
+Node actor/client/route/replay, protocol exchange, signed bridge and four tests
+(foundation, issuer, Python protocol replay, Node protocol replay). Source pins
+in the successful plan are authoritative for those bodies. Preserve source and
+test evidence before further mutations; do not infer that earlier candidate
+artifacts contain these changes. The separate execution tracker records behavior
+and final gates. Run ordinary read-only Git inspection and read HOL safety before
+new shell/filesystem/Git actions.
+
+Applied guarded proposals, in order:
+
+- Node archive02: `provider-node-protocol-replay-proposal-02`, SHA256
+  `7a3c4d3531408b4882e73175ec2882678bde7a436dc3a2eecc868bccb87fbd0a`;
+  retains four actual delegate lineages, local verification event, original
+  handles/streams, independent actor/protocol receipts and primary failures.
+- Bounded failure diagnosis02: `provider-node-route-failure-diagnostic-proposal-02`,
+  SHA256 `8ad58cd5dd80cea76b4f9eae7dd1a61282b44785876bebf5cd4b7b363ed67ccc`;
+  content-free stage times and function/line traces, with explicit bounds.
+  Two subsequent type-only corrections are recorded in their check namespaces.
+- Fresh chain02: `provider-boundary-chain-proposal-02`, SHA256
+  `0cd3f87b3430f773324578bc34dda034850accc30ad2ed4beb0c60d0fdeec7cd`;
+  one fresh child/actor/guardian observation per boundary, owned guardian
+  pre/post checks; all four derives and both handler boundaries retained.
+- Issuer/provider03: `provider-issuer-input-boundary-proposal-03`, SHA256
+  `10afb36e8204ca60f69d2677a921b5e9de6e83e3e7279b27a649c6f9bb1a11ec`;
+  adjacent runtime and original-process checks share one fresh full executable
+  observation. No cross-boundary cache, longer deadline or capsule spawn change.
+- First-actor fault02: `first-actor-archive-fault-proposal-02`, SHA256
+  `f54904670df109ff6744f585314cd0de9ad3404b7304f1593b05e7785f1576dd`;
+  distinct Python/Node names prevent fixture collisions. Both reach actual
+  InvalidOriginalSignature and retain exact failed output, with no protocol
+  verifier or completion. These are coherent synthetic tamper archives.
+- Successful-schema correction01: `provider-evidence-schema-correction-proposal-01`,
+  SHA256 `ee38c6cdcab4f7c2625a3813ca795e79c21a32d2ee02644acf4fdc2f5e0a192e`;
+  emit failure diagnostics only when nonempty. Existing closed-schema Python
+  archives are preserved, while actual failed Node traces remain available.
+
+Preserve every failure namespace. Node archive checks01 failed typing before
+behavioral tests; checks02 ran full226 with220 passes/six live failures and has
+failure audit `d9ed5f36fe11e34b60474fa5f50f8cc847126b8d2e5d59a7741383928265cc2e`.
+Diagnostic checks01 failed trace-list typing; checks02 ran targeted13 with8
+passes/five failures, audit
+`6fb4f10417b5699c9e01dcf9b129f4b2eadebb42449229267a86760afc3f8992`.
+Chain-boundary checks01 ran18 with14 passes/four failures, audit
+`2dd507773bb2e06f89eda2658618d1637cecdd1c62359458cb1141e52500a1fc`.
+Issuer-boundary checks01 passed25 with audit
+`0316e021cc649665ef516567a6fbb57d4ba0ee3d97045afe34c731a113ad1c9a`.
+Full240 complete checks01 ran233 passes/four failures/three errors, audit
+`41f37931f826f11b5f839f1cf10a321562cfcbbbeec4820d011c4e0261748ac5`:
+six Python archives rejected the added empty field; one Node admission expired
+after its fourth derive before completion. Different earlier Node failures expire
+at issuer close, after-handler lineage, later derives or ACK EOF; do not claim
+one universal substage or proven scheduling cause. Inputs were withheld and
+owned cleanup retained. A read-only host observation reported32 CPUs/load16.41;
+it does not prove the cause. The separate passing full240 run supersedes code
+status but does not erase failures or establish endurance.
+
+Unapplied `provider-streamed-hash-buffer-proposal-01`, SHA256
+`d9916453a2876954499310dc3673827cf509a30c753f89c447e1388cd5b25ea5`,
+has a local eight-pair warm-file diagnostic (SHA256
+`bc08659885e949523ac0b5255a7b38d5f0007f822058b2fc32d4eaf18acf2694`).
+It was not applied or qualified; do not extrapolate its small timing difference.
+All superseded source/audit proposals remain preserved, including the first
+full-pass auditor draft that was never executed against the failed full226 run.
+
+Next mandatory work: actual native-worker spawn-before-work admission, remaining
+native/compactor/resource/workflow roles, full256 paired durable workload and
+general scheduler admission, and actual host/volume/isolation/baseline/candidate
+origin prerequisites. Keep unavailable providers fail-closed. Complete source
+implementation and meaningful checks across all ten packages, then freeze final
+source/runtime/distributions and independently qualify exact artifacts across
+all supported platforms. Required retrieval, durability, memory/fairness,
+telemetry, reference-application, migration/capability and separate72h/24h gates
+remain open. Replace the temporary0.15 release refusal only with real mandatory
+gate integration. Existing native/installed `a9703e35` and Linux peer component
+results are not final-source or native-endurance qualification. No push, tag,
+main merge, registry publication, company data or billable cloud action.
+Do not read generated credential/key/cidata/transcript files; the older exact
+Windows diagnostic-log permission was already fulfilled.
+
+Earlier checkpoints below are preserved history; statements about a source-only
+Node successor or pending first-actor tests there are superseded above.
+
 Release boundary checkpoint: the legacy distribution assembler/verifier now
 explicitly refuses 0.15.0 feature qualification at entry, before candidate access,
 advisory queries or output creation. The older installed compatibility matrix
