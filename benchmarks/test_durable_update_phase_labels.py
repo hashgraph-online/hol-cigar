@@ -6,6 +6,7 @@ import subprocess
 import unittest
 
 from durable_update_actor import snapshot_label
+from benchmark_test_executables import node_executable
 
 
 ACTOR = Path(__file__).with_name("durable_update_actor.mjs")
@@ -14,7 +15,7 @@ ACTOR = Path(__file__).with_name("durable_update_actor.mjs")
 class PhaseLabels(unittest.TestCase):
     def node(self, phases):
         return subprocess.run(
-            ["/usr/local/bin/node", str(ACTOR), "--snapshot-label-test", json.dumps(phases)],
+            [node_executable(), str(ACTOR), "--snapshot-label-test", json.dumps(phases)],
             input=b"", capture_output=True, timeout=5, check=False,
         )
 

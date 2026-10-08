@@ -17,6 +17,7 @@ from durable_acceptance_controller import execution_environment, execution_summa
 from durable_acceptance_phases import PressureVolume, SCHEDULE, checkpoint_maintenance, sequence
 from durable_acceptance_resources import ExecutableObserver, ResourceJournal, publish
 from durable_update_ownership import control_encoded
+from benchmark_test_executables import node_executable
 
 
 class FakeObserver:
@@ -291,7 +292,7 @@ class ResourcePhaseTests(unittest.TestCase):
         self.assertIn("fresh-close", calls)
 
     def test_actual_node_maintenance_checks_grant_contract_and_retains_reopen(self) -> None:
-        node = "/usr/local/bin/node"
+        node = node_executable()
         module = (Path(__file__).parent / "durable_acceptance_actor.mjs").resolve().as_uri()
         program = """
 import assert from 'node:assert/strict';
@@ -406,7 +407,7 @@ const envelope=JSON.parse(process.argv[2]),runtime=JSON.parse(process.argv[3]);
 assert.throws(()=>validateBootstrap(envelope,['--snapshot-bootstrap',runtime.path,runtime.sha256,String(runtime.bytes)]),/ExecutingBootstrapSourceUnbound/);
 console.log('bootstrap-before-launch-refusal-ok');
 """
-        result = subprocess.run(["/usr/local/bin/node", "--input-type=module", "-e", program,
+        result = subprocess.run([node_executable(), "--input-type=module", "-e", program,
                                  (root / "durable_acceptance_actor.mjs").as_uri(), json.dumps(envelope), json.dumps(binding(runtime))],
                                 capture_output=True, text=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -500,7 +501,7 @@ assert.deepEqual(calls.filter(view=>view.id.startsWith('maintenance-reader-')).m
 for(let index=15;index<=38;index++)assert.equal((await backend.capture('ack-'+String(index).padStart(2,'0'),index,null)).snapshot.sequence,index+7);
 assert.equal((await backend.capture('restored-closed',38,null)).snapshot.sequence,46);console.log('paired-node-maintenance-continuity-ok');
 """
-        result = subprocess.run(["/usr/local/bin/node", "--input-type=module", "-e", program, module, str(self.directory)],
+        result = subprocess.run([node_executable(), "--input-type=module", "-e", program, module, str(self.directory)],
                                 capture_output=True, text=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "paired-node-maintenance-continuity-ok")

@@ -18,6 +18,7 @@ import durable_acceptance_protocol as protocol
 import durable_logical_write_evidence as ledger
 import test_durable_logical_write_evidence as copied_fixtures
 import test_store_state_evidence as closed_fixture
+from benchmark_test_executables import node_executable
 
 
 class Failure(Exception):
@@ -74,7 +75,7 @@ class AcceptanceActorTests(unittest.TestCase):
 
     def node(self, body):
         entry = Path(__file__).with_name("durable_acceptance_actor.mjs").resolve().as_uri()
-        result = subprocess.run(["/usr/local/bin/node", "--input-type=module", "-e", f'import * as actor from {json.dumps(entry)};\n' + body], input=b"", capture_output=True, timeout=10, check=False)
+        result = subprocess.run([node_executable(), "--input-type=module", "-e", f'import * as actor from {json.dumps(entry)};\n' + body], input=b"", capture_output=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         return json.loads(result.stdout)
 

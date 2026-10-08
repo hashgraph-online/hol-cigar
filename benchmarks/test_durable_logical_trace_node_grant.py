@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
+from benchmark_test_executables import node_executable
 
 
 class NodeGrantWiringTests(unittest.TestCase):
     def test_actual_actor_uses_nested_limits_and_exact_view_once(self):
         result = subprocess.run(
-            ["/usr/local/bin/node", str(Path(__file__).with_name("durable_logical_trace_actor.mjs")), "--grant-wiring-test"],
+            [node_executable(), str(Path(__file__).with_name("durable_logical_trace_actor.mjs")), "--grant-wiring-test"],
             input=b"",
             capture_output=True,
             timeout=10,

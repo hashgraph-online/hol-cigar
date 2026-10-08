@@ -19,6 +19,7 @@ import durable_acceptance_rules as rules
 from durable_acceptance import MAX_RUNTIME_FILE, binding, write
 from durable_acceptance_fixture import encoded
 from durable_update_evidence import DURABILITY, schedule, first_variant
+from benchmark_test_executables import kernel_python_executable, node_executable
 
 
 class ProspectiveRuleTests(unittest.TestCase):
@@ -226,7 +227,7 @@ class ProspectiveRuleTests(unittest.TestCase):
     def test_actual_node_bootstrap_and_controlled_recipe_bind_rules_before_spawn(self) -> None:
         peer = Path(__file__).resolve().parent
         sources = [binding(peer / name) for name in ('durable_acceptance_actor.mjs', 'durable_acceptance_protocol.py', 'durable_acceptance_controller.py', 'durable_acceptance_resources.py', 'durable_acceptance_rules.py')]
-        runtime = {'python': {'resolved': binding(Path('/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14').resolve(), maximum=MAX_RUNTIME_FILE)}, 'node': {'resolved': binding(Path('/usr/local/bin/node').resolve(), maximum=MAX_RUNTIME_FILE)}}
+        runtime = {'python': {'resolved': binding(Path(kernel_python_executable()), maximum=MAX_RUNTIME_FILE)}, 'node': {'resolved': binding(Path(node_executable()).resolve(), maximum=MAX_RUNTIME_FILE)}}
         self.prepared['sdk_runtime_inventory'] = {'variants': {}, 'runtimes': runtime}
         Path(self.prepared_binding['path']).write_bytes(encoded(self.prepared))
         self.prepared_binding = binding(Path(self.prepared_binding['path']))
@@ -262,7 +263,7 @@ const backend=new ControlledFileBackend({registered_case:data.envelope.registere
 assert.deepEqual(backend.recipeRequest(14),{registered_case:data.envelope.registered_case,registered_case_binding:data.envelope.registered_case_binding,index:14,execution_registration:data.envelope.execution_registration});
 console.log('prospective-node-bootstrap-contract: ok');
 '''.replace('ACTOR', json.dumps((peer / 'durable_acceptance_actor.mjs').as_uri()))
-        result = subprocess.run(['/usr/local/bin/node', '--input-type=module', '-e', script], input=encoded(data), capture_output=True, timeout=15, check=False)
+        result = subprocess.run([node_executable(), '--input-type=module', '-e', script], input=encoded(data), capture_output=True, timeout=15, check=False)
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         self.assertEqual(result.stdout, b'prospective-node-bootstrap-contract: ok\n')
         self.assertFalse(Path(envelope['output']).exists())

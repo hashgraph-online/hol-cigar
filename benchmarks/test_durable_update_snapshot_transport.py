@@ -7,12 +7,13 @@ import unittest
 
 from durable_update_snapshot import transport_record
 from test_durable_update_snapshot import SnapshotTests
+from benchmark_test_executables import node_executable
 
 
 class TransportTests(unittest.TestCase):
     def roundtrip(self, record):
         result = subprocess.run(
-            ["/usr/local/bin/node", "-e", "let s='';process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>process.stdout.write(JSON.stringify(JSON.parse(s))));"],
+            [node_executable(), "-e", "let s='';process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>process.stdout.write(JSON.stringify(JSON.parse(s))));"],
             input=json.dumps(record).encode(), capture_output=True, timeout=5, check=True,
         )
         return json.loads(result.stdout)

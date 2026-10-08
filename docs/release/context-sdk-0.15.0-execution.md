@@ -2187,3 +2187,162 @@ separate graceful stop of the owned Windows guest and recheck host capacity.
 No installed/native/SDK/VM cohort, numerical benefit, acceptance authentication,
 endurance or final artifact verdict follows. All ten work packages remain
 mandatory; the goal remains active and release_qualified:false.
+
+### October 7 owned Windows shutdown and installed Linux05 admission
+
+Windows stop05 admission `864434` refused a sandbox-denied macOS architecture
+probe before any mutation. Stop06 admission passed, but its collector refused
+before spawn: macOS system Python3.9 monotonic clock values were not comparable
+across processes. Stop07 pins Python3.14.7 and its shared mach_absolute_time
+clock. Fresh admission `1c17d2` passed; original normal stop
+`395324/session81773` ended `194ee6`, exit1, on its120s deadline. Only original
+Lima client61489 was killed/reaped, returncode-9; no force-stop command or
+direct VM signal was issued by the collector. Its608-byte private output is
+retained, unread and unhashed. The failed collector is not relabeled successful.
+
+Independent public observer `3e42b4` initially saw WindowsRunning. Later
+`176e27` observed WindowsStopped and both original34339/34366 absent, preserving
+the public configuration, installation marker and raw-disk metadata identity.
+Proposed guest-native shutdown01 admission refused because the guest had
+already stopped; no native shutdown was sent. ROOT `34b281` independently
+audits these original dispositions. Its4,344-byte checkpoint SHA256 is
+`1154efd0bc00cd8d18d1e3a152e903b10db252fcbc9b879803f4d775ff7d7497`.
+Mac remains Stopped and LinuxRunning. No Windows native/endurance gate follows.
+
+HOST freezer04 original `05ceb9/session51028` ended `6169fb`, exit0. Linux05
+contains45 committed-source projections,55 payload files, the same development
+SDK/native/dependency bytes, complete10,555 runtime members and8,287 inputs.
+ROOT `381839` verifies all45 literal source projections and every archive file
+body/type/mode. Earlier malformed/incomplete preparer drafts remain unexecuted.
+Source plan SHA256
+`36f93fe57f5cf4b4f8ae22d2bc25000ab2d7aeda26686e096d8b1a5e7e1e061c`.
+Original `4a50a9/session60093` ended `f40117`, exit0: projected Python lint,
+strict nine-source typing and Node actor syntax passed. ROOT `b3850d` verifies
+all1,657 bindings, three original terminals and logs; audit SHA256
+`4c1ddda5f4324dec6bcc489d41bcca77566d23d3aaa8dc6b0f1fa95d870f2ba5`.
+Read-only package inspection `20cea5` records real public explicit-worker APIs;
+it does not execute SDK code.
+
+ROOT stages each semantic action separately under a fresh owned-state check:
+destination check `337593/session96002` → `acba62`, archive transfer
+`f2edd9/session7557` → `1a0541`, manifest transfer `688d63`, script transfer
+`298525`, and stage `ed18b8/session87874` → `094db1`: all exit0. ROOT `626eb6`
+verifies all five original handles/logs and the guest's10,555-member/8,287-input
+verification. Separate full stage audit `eb6fc2/session81195` → `f229c9`, exit0,
+is independently checked by ROOT `11201a`:55 exact file bodies, types, modes,
+tree membership and complete runtime inventory. Stage audit SHA256
+`a72f209188fba24710016f652b174441ffa81596fd499dc554dbc0e3ede3b509`.
+
+Fresh execute admission `bf6d64` verified original Linux process identities,
+WindowsStopped, MacStopped and at least200GiB reserve. Linux05 original
+`65d3a2/session23669` ended `9280f4`, exit1, with unchanged actor300s/
+compactor60s/decode30s/readiness-control-gap5s and guest2100s/host2160s
+boundaries. Original host Lima94162 exited1/reaped. Guest parent4592 ended
+after330.998s with OriginalWorkflowActorFailed; all four offline installation
+commands exited0/reaped. Guardian4661 records actor4665 exit1/reaped. Its
+trace retains ResourceControlDeadline / ResourceMonitorInitializationFailed
+at the five-second readiness check. The SDK module was imported before
+construction failed; no public SDK/native workflow operation is demonstrated.
+No other workflow arm, success replay or observer-profile verdict follows.
+Frozen
+helper source is commit9cf0bc28; later documentation changes do not reidentify
+the candidate. No performance, endurance, acceptance or release verdict follows.
+
+The complete failed cohort was exported separately from transfer, using
+reviewed raw package05 (plan SHA256
+`26e4c289dae2df5a6100eec8c6539adc18bc4ad91c2dbbc4e5a89a3e4a6b69a1`).
+Export `6e1e80/session72743` ended `e7bd79`, exit0; transfer
+`48313e/session20304` ended `f2b985`, exit0. Receiver `e2cd6f` verifies all2,571
+members/108,984,426 expanded bytes,55 exact frozen payload bodies and the
+complete10,555-member/8,287-input runtime inventory without extraction.
+The29,383,685-byte archive SHA256 is
+`3a83ef9f1cf7d057d2b8a757c54c3ccd401c1a8a96060e928a8b999b96e47a53`.
+ROOT `c26a37` independently verifies original handles/logs and receiver
+disposition; audit SHA256
+`7e40a791758eb5154ba61d579969849189915ed44c0673a4f33d4da8b37200b0`.
+Raw collection PASS does not change the workflow FAILED verdict. The200-read
+success reader remains UNEXECUTED. Earlier raw packages03/04 remain unexecuted.
+
+Exact trace1898B SHA256
+`c6436183ced18753354e1ce7c7eab0d67aa42a14344082ba6a61daecf37f8f93`
+shows ResourceClient raises ResourceStartFailure before the actor main try
+block. The exception carries original-child cleanup evidence, but no durable
+startup witness was serialized. Raw resources retain only one actual actor
+start record; monitor PID/birth/terminal and deadline cause remain UNKNOWN.
+Next: durably preserve that original startup witness before rethrow, with a
+meaningful regression and the unchanged five-second readiness deadline.
+
+Fresh read-only ROOT observation `4647c8/session12727` ended `982684`, exit0:
+all seven retained guest PIDs4592/4601/4620/4638/4639/4661/4665 absent; all
+original public query handles reaped. Its audit SHA256 is
+`0e04443d9d3149325c69dca688a7cb497c09bbdbfb4395af202c46177600e033`.
+The missing original monitor identity/terminal remains UNKNOWN.
+
+### October 7 monitor startup receipts and portable repository contracts
+
+ROOT guarded application `6f883e`, exit0, applied13 reviewed paths from
+portability03 and startup-witness02; exact before/after bodies were independently
+verified by `1acb4b`. The source-only change writes an exclusive bounded0600
+monitor-startup-failure.json after original cleanup and before rethrow, retaining
+receipt-write exception classes without replacing the original failure. Eight
+existing benchmark suites use validated canonical Node selection; invalid
+explicit overrides fail without fallback. The current-kernel Python fixture
+uses actual executable observation. The POSIX CI job installs the existing
+pinned Node24.10.0 action before benchmark discovery. SDK/runtime behavior and
+acceptance authority are unchanged.
+
+Repository check01's test window is UNEXECUTED (its application above executed).
+Check02 `4d1f82/session44766` ended `93f82a`, exit1: lint passed, strict typing
+refused two references to a non-exported imported module; count/tests did not
+run. ROOT `b45c27` verifies both original reaped commands and the subsequent
+exact two-reference test correction; audit SHA256
+`2079db5400b572193ee42dece698315238fd30a31ef8c8ebc011a32ab5f0e27c`.
+No ignored typing error or weakened rule was introduced.
+
+Check03 `cd89de/session22279` ended `f1cc27`, exit1: lint/strict5/count141 passed,
+141 cases ran with zero errors/skips and two failure reports for the same real
+stopped-child case, including teardown. The newly retained startup witness
+accurately records original67238 cleanup incomplete/TimeoutExpired. Its fixture
+eventually killed/reaped the same child, returncode-9. It remains FAILED.
+
+ROOT diagnostic `ce17cd/session25798` ended `e29c22`, exit0: original71291
+was actually stopped; WEXITED|WNOHANG|WNOWAIT returned same PID/code5/status17.
+The existing branch skipped kill and wait5 timed out. Only the same original
+child was subsequently killed/reaped. ROOT reviewed the minimal correction:
+reject other-PID records, treat only CLD_EXITED/KILLED/DUMPED as terminal, kill
+the original reserved nonterminal child and retain wait5. Source SHA256
+`927a1aa7389f57293dc10e6ace82a4300db69b9984c13b62b832a0fc72e49c14`.
+This substantiates a HOST monitor-cleanup defect, not Linux05's deadline cause.
+Check04 had a local metadata preparation failure before any check; its sidecar
+was reconstructed and a plan frozen before ROOT requested fresh05. No04
+check executed, and its files/preparation-failure record are retained.
+
+Check05 `a95316/session46828` ended `d6956f`, exit0: formal141 PASS, zero skips,
+lint/strict/count pass. ROOT output review found two ignored SQLite resource
+warnings; this formal pass did not qualify clean output. The original fixture
+transaction contexts did not close their connections. ROOT wrapped both in
+contextlib.closing while retaining the transaction context, exact SQL and
+assertions. An initial ROOT05 output parser refused a same-line-ok assumption
+because real output interleaves diagnostics; no audit file was created.
+
+Check06 plan SHA256
+`42dcd9a5971fe378b0f16a4cd2723cafac94a713f18863a71cad462db095ee63`
+binds1,909 fresh source/tool/evidence files and the preserved prior failures.
+It loads the same141 cases plus the existing corruption-refusal method covering
+the second SQLite connection. A content-free unraisable-error counter preserves
+the original stderr hook and checks actual garbage collection before verdicts.
+Original `5639d9/session99470` ended `8029ba`, exit0:142 tests PASS, zero errors,
+failures, skips or unraisable errors; lint and strict five-source typing pass.
+ROOT `2faeb0` independently verifies every input and original command log/terminal,
+actual source origins, all four real monitor outcomes (0,1,-9,1), private receipts,
+unchanged conflict bytes, retained startup compatibility and12 witnessed PIDs
+absent. Root audit SHA256
+`9a509b93a2c73bd0076502879f80fc9dde9e91c0f7ff8ce840d6a7b6c6e7f13e`.
+Normal startup emits no failure receipt; original stopped/early-exit cleanup
+completes; write collision preserves the primary cause and existing bytes.
+
+All five-second readiness/cleanup limits and existing workflow gates remain.
+No SDK/native/VM workflow, performance, acceptance or final release gate follows
+from this HOST regression milestone. Linux05 remains FAILED; its missing monitor
+identity/terminal and readiness cause remain UNKNOWN. All ten work packages
+and remaining release gates stay required; the goal remains active.

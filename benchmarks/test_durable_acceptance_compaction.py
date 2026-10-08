@@ -17,6 +17,7 @@ from durable_acceptance_resources import ExecutableObserver, role_allowed
 from durable_acceptance_controller import finish_protocol_gate, prepare_execution, python_maintenance, required_growth, verify_growth
 from durable_acceptance_fixture import encoded, recipe
 from durable_acceptance_reduce import compactor_command_join, compactor_sample_join, compaction_protocol_requests
+from benchmark_test_executables import node_executable
 
 
 class CompactionIntegrationTests(unittest.TestCase):
@@ -226,7 +227,7 @@ console.log("synthetic original-handle/gate contracts passed; no native process"
         actor = Path(__file__).with_name("durable_acceptance_actor.mjs").resolve()
         environment = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C", "ACTOR_URL": actor.as_uri(),
                        "TMPDIR": os.environ["TMPDIR"]}
-        result = subprocess.run(["/usr/local/bin/node", "--input-type=module", "-e", script], env=environment,
+        result = subprocess.run([node_executable(), "--input-type=module", "-e", script], env=environment,
                                 capture_output=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         self.assertIn(b"no native process", result.stdout)

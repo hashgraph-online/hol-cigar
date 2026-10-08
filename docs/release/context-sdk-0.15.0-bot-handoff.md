@@ -1,6 +1,31 @@
 # CIGAR 0.15.0 development handoff
 
-Latest October 7 checkpoint: the optional persistent development observer is
+Latest source milestone: qualification monitor startup failures now retain a
+bounded exclusive0600 original-child receipt, including receipt-write failures
+without masking the primary error. Cleanup distinguishes actual exit events
+from stopped-child records. Canonical benchmark executable selection and
+pinned Node setup in the POSIX CI job replace platform-specific test paths.
+Both SQLite fixture connections now close after their transaction contexts.
+Actual repository checks06 original `5639d9/session99470` ended `8029ba`, exit0:
+142 passing cases, zero skips/errors/ignored finalization errors, lint and
+strict five-source typing. Independent ROOT `2faeb0` verifies all1,909 input
+bindings, original terminals, four actual monitor cases and12 witnessed PIDs
+absent. Audit SHA256
+`9a509b93a2c73bd0076502879f80fc9dde9e91c0f7ff8ce840d6a7b6c6e7f13e`.
+These are HOST qualification-harness changes; installed/platform/endurance
+and final release gates remain pending. No finished handle may be reconstructed.
+
+Latest October 7 checkpoint: Linux installed05 original ROOT
+`65d3a2/session23669` ended `9280f4`, exit1. Never reconstruct that handle.
+Its first Python actor failed the unchanged five-second monitor readiness
+check; the four-arm cohort remains FAILED and the success replay was not run.
+Complete raw collection and independent byte verification succeeded.
+Windows is independently observed Stopped, with original host-agent
+34339/QEMU34366 absent. All earlier failed runs retain their failed verdicts.
+The frozen helpers originate at source commit `9cf0bc28`; documentation changes
+after freezing do not update the candidate's source or artifact identity.
+
+The optional persistent development observer is
 applied, with 78 passing repository behavior and regression cases, zero skips,
 and an explicit ordinary file-creation mask of 022. Windows AMD64 and seven
 complete toolchain archive inventories are audited; guest installation remains
@@ -11,7 +36,8 @@ reconstruct that handle. ROOT audit `da53a0` verifies 62 source/tool bindings,
 four original command terminals and logs, Python28/Node17/resource24/startup9
 passes, and 38 initial/two alternative configs with actual permissions0600.
 Fresh PID-only observation `3c95c4` confirms all 77 witnessed test PIDs absent.
-No ROOT original execution is live. Guide: [development observer](development-observer.md).
+That repository-check execution and the Linux05 original above are finished.
+Guide: [development observer](development-observer.md).
 This is POSIX development evidence; installed/native/performance/endurance
 and final release qualification remain pending.
 
@@ -22,15 +48,74 @@ Repository check03 subsequently tested all 78 cases on the actual repository
 paths after fixing explicit private fixture creation. Preserve all earlier
 raw evidence and failed verdicts.
 
-Next review and freeze an installed Linux successor with the controller's
-explicit observer_profile, 37 benchmark peers and eight tool bodies. Keep the
+Linux05 now freezes the controller's explicit observer_profile, 37 benchmark
+peers and eight tool bodies. Keep the
 300s actor/60s compactor/30s decode/5s readiness-control-gap gates and the full
-200-read, four-arm oracle. Freshly review the existing Linux worker-selection
-adapter against the changed actor bodies. Preserve Linux04's partial copies
-and failure. Before an uncontended cohort, separately freeze a bounded graceful
-stop and fresh Stopped/PID-absence check for the owned Windows guest; recheck
-capacity and the 200GiB reserve. The outside-branch Node test portability
-proposal is unexecuted and records further benchmark path blockers.
+200-read, four-arm oracle. The freshly projected public worker-selection
+adapter passed Ruff, strict typing of nine actual sources and Node syntax;
+ROOT `b3850d` audited all1,657 bindings and three original exit0 terminals.
+Separate guest destination check, three transfers and staging completed;
+ROOT `626eb6` verifies all five original handles were cleaned up.
+Independent stage audit `eb6fc2/session81195` ended `f229c9`, exit0. ROOT
+`11201a` verifies55 exact file bodies/types/modes/tree members, complete10,555
+runtime members and8,287 fresh input bindings. Fresh execute admission
+`bf6d64` confirmed only LinuxRunning and at least200GiB external reserve.
+
+`linux-installed-raw-package-05` retained complete failed-cohort raw evidence.
+Its plan SHA256 is
+`26e4c289dae2df5a6100eec8c6539adc18bc4ad91c2dbbc4e5a89a3e4a6b69a1`.
+Export `6e1e80/session72743` ended `e7bd79`, exit0; separate transfer
+`48313e/session20304` ended `f2b985`, exit0. Receiver `e2cd6f` and ROOT
+`c26a37` verify all2,571 members/108,984,426 expanded bytes,55 frozen payload
+bodies and the complete10,555-member runtime inventory. The29,383,685-byte
+archive SHA256 is
+`3a83ef9f1cf7d057d2b8a757c54c3ccd401c1a8a96060e928a8b999b96e47a53`.
+ROOT raw audit SHA256 is
+`7e40a791758eb5154ba61d579969849189915ed44c0673a4f33d4da8b37200b0`.
+Only an actual four-arm pass permits the200-read SDK-free success reader;
+it remains UNEXECUTED. The reader joins the real
+protocol-512 observer lifetime; request receipts are source-bound client
+verified responses, not independently reauthenticated wire transcripts.
+Earlier raw packages03/04 remain unexecuted;03 has a stale parent-field
+assumption. Preserve Linux04's partial copies and failure. The Node portability
+proposal03 was applied and tested by the latest repository milestone above.
+Its projected source window01 remains UNEXECUTED; do not repeat the finished
+guarded application or any finished repository check.
+
+Outer guest parent4592 completed in330.998s. All four offline installation
+commands exited0 and were reaped; guardian4661 records actor4665 exit1/reaped.
+The actor imported the SDK module, but failed before a demonstrated public
+SDK/native operation. Its resource journal retains one actual actor-start
+record and no monitor-ready/monitor-start/observer record. The original
+ResourceStartFailure witness was lost because construction precedes the
+actor's main try block. Monitor PID, birth and terminal remain UNKNOWN;
+do not infer them from adjacent PID numbers or absent ready files. The durable
+original startup-witness fix above preserves the five-second readiness limit;
+it does not establish the Linux deadline's root cause. Next: fresh SDK-free
+Linux startup diagnosis using committed corrected helpers, then required
+installed workflow/platform/endurance qualification with exact artifacts.
+Fresh read-only ROOT observation `4647c8/session12727` ended `982684`, exit0:
+all seven retained guest PIDs4592/4601/4620/4638/4639/4661/4665 are absent.
+Its audit SHA256 is
+`0e04443d9d3149325c69dca688a7cb497c09bbdbfb4395af202c46177600e033`.
+This does not resolve the missing original monitor identity or terminal.
+
+Retain repository checks02 FAILED on two test fixture import-export type
+errors;03 FAILED on real stopped-child cleanup plus teardown;05 formal141
+PASS with two ignored SQLite finalization warnings. Checks01 never ran its
+test window; its13-path guarded application did run (`6f883e`, exit0).
+Checks04 had a metadata preparation failure before any check; its later
+frozen plan also remains unexecuted.05 superseded it without executing04.
+Checks06 adds only the existing corruption-refusal method to141 and checks
+ignored errors through actual garbage collection. No test assertion, monitor
+readiness/cleanup deadline, workflow gate or production SDK authority relaxed.
+
+The distinct stopped-child defect was actually reproduced on the HOST:
+`ce17cd/session25798` ended `e29c22`, exit0. Original71291 returned a stopped
+record (code5/status17) even for WEXITED|WNOHANG|WNOWAIT. The previous branch
+skipped kill and timed out; fixture cleanup killed/reaped that original child.
+This diagnostic is evidence for the HOST cleanup correction, not an
+explanation of Linux05's missing readiness signal.
 
 Latest source run04 original `4eb16b/session84436` ended `26d852`, exit1;
 never reconstruct that handle. ROOT audited all1,952 input bindings, original
@@ -60,8 +145,11 @@ Current October 7 continuation: Linux installed04 original execution
 Linux execution is active. Windows corrected start03 original
 `073eb2/session20479` ended `dce06d`, exit0; never reconstruct that handle.
 Windows basic SSH query04 original `9cb3f4/session46445` ended `363f3f`, exit0;
-never reconstruct that handle. No ROOT original execution is active. Windows
-is Running and authenticated basic remote command/OS version is verified.
+never reconstruct that handle. Those original handles and Linux05 above are
+finished. Windows was Running at that historical checkpoint and
+its authenticated basic remote command/OS version is verified. The latest
+fresh owned-state admission observes WindowsStopped; no restart is authorized
+by the Linux qualification package.
 PowerShell query03 failed its60s deadline, with original handle reaped and
 empty retained streams. The later architecture query independently verified
 AMD64; seven exact Windows toolchain archives are downloaded and their complete

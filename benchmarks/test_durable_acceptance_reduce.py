@@ -19,6 +19,7 @@ from durable_acceptance import binding
 from durable_acceptance_fixture import encoded, corpus, recipe
 from durable_logical_write_evidence import load_copy
 import test_store_state_evidence as closed_fixture
+from benchmark_test_executables import node_executable
 
 
 def observations():
@@ -427,7 +428,7 @@ const before=calls.length;for(const invalid of [true,1.5,-1,4,'0'])await assert.
 citation.start_line=true;await assert.rejects(read(client,doc,clock(),0),/RestrictedCitationEvidence/);assert.deepEqual(calls.at(-1),['forget','synthetic-ticket']);
 console.log('actual-node-reader-contract: ok');
 '''.replace('ACTOR', json.dumps(Path(actor.__file__).with_suffix('.mjs').as_uri()))
-        result = subprocess.run(['/usr/local/bin/node', '--input-type=module', '-e', script], capture_output=True, text=True, timeout=10, check=False)
+        result = subprocess.run([node_executable(), '--input-type=module', '-e', script], capture_output=True, text=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, 'actual-node-reader-contract: ok\n')
 

@@ -1,5 +1,6 @@
 """Focused payload accounting and copied-store admission regressions."""
 
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -101,7 +102,7 @@ def copied_pair(directory, schema):
         if schema == 1
         else ("row_meta", "row_journal")
     )
-    with sqlite3.connect(after_path) as connection:
+    with closing(sqlite3.connect(after_path)) as connection, connection:
         sequence, root = connection.execute(
             f"SELECT sequence,{('checkpoint_digest' if schema == 1 else 'root_digest')} FROM {meta}"
         ).fetchone()
@@ -362,7 +363,7 @@ class LogicalPayloadTests(unittest.TestCase):
                 )
             corrupted = database.with_name("corrupted.sqlite")
             closed_fixture.create(corrupted, closed_fixture.fixture())
-            with sqlite3.connect(corrupted) as connection:
+            with closing(sqlite3.connect(corrupted)) as connection, connection:
                 connection.execute("UPDATE broker_meta SET checkpoint=x'00'")
             with self.assertRaises(decoder.InvalidEvidence):
                 ledger.load_copy(

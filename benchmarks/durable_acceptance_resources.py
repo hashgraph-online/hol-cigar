@@ -267,16 +267,20 @@ class ResourceClient:
                 try:
                     if handle.returncode is None:
                         state = os.waitid(os.P_PID, handle.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
-                        if state is None:
-                            handle.kill()  # Original child, no descendants/pressure yet.
-                        elif state.si_pid != handle.pid:
+                        if state is not None and state.si_pid != handle.pid:
                             raise ValueError("OriginalMonitorReservationLost")
+                        if state is None or state.si_code not in (os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED):
+                            handle.kill()  # Original child, no descendants/pressure yet.
                         handle.wait(timeout=5)
                     witness.update(returncode=handle.returncode, cleanup_complete=True)
                 except Exception as cleanup:
                     witness["cleanup_error_class"] = type(cleanup).__name__
             self.stdout.close()
             self.stderr.close()
+            try:
+                publish(directory / "monitor-startup-failure.json", witness, private=True)
+            except Exception as receipt_error:
+                witness["receipt_write_error_class"] = type(receipt_error).__name__
             raise ResourceStartFailure(witness) from error
 
     def _await(self, path: Path, timeout: float) -> dict[str, Any]:
