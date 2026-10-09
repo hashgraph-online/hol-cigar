@@ -24,8 +24,32 @@ function pinned(pin,end,privateRecord=false){
 function decoded(raw){requireValue(raw.every(byte=>byte<128),'StudyMonitorAscii');const value=JSON.parse(raw.toString('ascii'));requireValue(canonical(value).equals(raw),'StudyMonitorCanonicalRecord');return value;}
 async function bounded(promise,end){check(end);let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('StudyMonitorOriginalDeadline')),Math.max(1,Number((end-clock())/1000000n)));})]);}finally{clearTimeout(timer);}}
 function retained(path,raw){writeFileSync(path,raw,{flag:'wx',mode:0o600});return {path,bytes:raw.length,sha256:sha(raw)};}
-export function validateStudyBootstrap(value,execution,casePin,end){
-  closed(value,['schema','execution_registration','case_config','case','role','ordinal','runtime','socket','socket_pin','root_identity','nonce','open_nonce','monitor_command','python','delegate_command','sources',...('protocol' in value?['protocol']:[])]);
+function validateNativeRoutes(value,execution,worker,end){
+  requireValue(!('first_init_reopens' in value)||'first_init' in value,'StudyNativeInitialRequired');
+  if(!('first_init' in value))return;
+  const sockets=new Set([value.socket]),nonces=new Set([value.nonce,value.open_nonce]);
+  const descriptor=pin=>{closed(pin,['path','bytes','sha256']);requireValue(typeof pin.path==='string'&&pin.path.startsWith('/')&&Number.isSafeInteger(pin.bytes)&&pin.bytes>0&&pin.bytes<=512*1024*1024&&/^[0-9a-f]{64}$/.test(pin.sha256),'StudyNativeDescriptor');};
+  descriptor(worker);
+  const route=(selected,role)=>{
+    const reopen=role!=='native-initial';
+    closed(selected,['schema','execution_registration','case','socket','socket_pin','root_identity','open_nonce','nonce','worker','worker_command','sources','node_delegate','node_client',...(reopen?['role','ordinal']:[])]);
+    requireValue(selected.schema===(reopen?'cigar.study-first-init-frame.v2':'cigar.study-first-init-frame.v1')&&(!reopen||(selected.role===role&&selected.ordinal===0))&&equal(selected.execution_registration,execution)&&selected.case===value.case&&equal(selected.root_identity,value.root_identity)&&equal(selected.worker,worker)&&equal(selected.worker_command,[worker.path,'--broker']),'StudyNativeRegisteredJoin');
+    requireValue(typeof selected.socket==='string'&&selected.socket.startsWith('/')&&Buffer.byteLength(selected.socket)<=100&&!sockets.has(selected.socket)&&Array.isArray(selected.socket_pin)&&selected.socket_pin.length===6&&selected.socket_pin.every(x=>Number.isSafeInteger(x)&&x>=0),'StudyNativeSocketJoin');
+    requireValue(/^[0-9a-f]{64}$/.test(selected.nonce)&&/^[0-9a-f]{64}$/.test(selected.open_nonce)&&selected.nonce!==selected.open_nonce&&!nonces.has(selected.nonce)&&!nonces.has(selected.open_nonce),'StudyNativeDistinctNonce');
+    const names=['provider_study_first_init.py','provider_recorded_verify.mjs','provider_node_first_init.mjs','provider_node_first_init_delegate.py','provider_node_protocol_client.mjs','durable_acceptance_actor.mjs'];
+    requireValue(Array.isArray(selected.sources)&&selected.sources.length===6,'StudyNativeSourceClosure');
+    const pins=new Map(selected.sources.map(pin=>[pin.path.split('/').at(-1),pin]));
+    requireValue(pins.size===6&&names.every(name=>pins.has(name)&&pins.get(name).path===join(dirname(fileURLToPath(import.meta.url)),name)),'StudyNativeExactSourceOrigins');
+    for(const pin of selected.sources)pinned(pin,end);
+    closed(selected.node_delegate,['python','command','source']);descriptor(selected.node_delegate.python);
+    requireValue(equal(selected.node_delegate.python,value.python)&&equal(selected.node_delegate.source,pins.get('provider_node_first_init_delegate.py'))&&equal(selected.node_delegate.command,[value.python.path,'-I','-B',pins.get('provider_node_first_init_delegate.py').path])&&equal(selected.node_client,pins.get('provider_node_first_init.mjs')),'StudyNativeDelegateJoin');
+    sockets.add(selected.socket);nonces.add(selected.nonce);nonces.add(selected.open_nonce);check(end);
+  };
+  route(value.first_init,'native-initial');
+  if('first_init_reopens' in value){closed(value.first_init_reopens,['maintenance','final']);route(value.first_init_reopens.maintenance,'native-maintenance');route(value.first_init_reopens.final,'native-final');}
+}
+export function validateStudyBootstrap(value,execution,casePin,end,worker=null){
+  closed(value,['schema','execution_registration','case_config','case','role','ordinal','runtime','socket','socket_pin','root_identity','nonce','open_nonce','monitor_command','python','delegate_command','sources',...('protocol' in value?['protocol']:[]),...('first_init' in value?['first_init']:[]),...('first_init_reopens' in value?['first_init_reopens']:[])]);
   requireValue(value.schema==='cigar.root-study-actor-monitor.v1'&&value.runtime==='node'&&value.role==='resource-monitor'&&value.ordinal===0&&equal(value.execution_registration,execution)&&equal(value.case_config,casePin),'StudyMonitorRegisteredBootstrap');
   requireValue(Array.isArray(value.sources)&&value.sources.length===6,'StudyMonitorSourceClosure');
   const names=['durable_acceptance_resources.py','provider_study_resource.py','provider_study_resource_delegate.py','provider_study_resource_client.py','provider_study_resource_client.mjs','provider_recorded_verify.mjs'];
@@ -40,6 +64,7 @@ export function validateStudyBootstrap(value,execution,casePin,end){
     requireValue(selectedPins.size===4&&names.every(name=>selectedPins.has(name)&&selectedPins.get(name).path===join(dirname(fileURLToPath(import.meta.url)),name))&&selected.source.path===join(dirname(fileURLToPath(import.meta.url)),'durable_acceptance_protocol.py')&&equal(selected.delegate_command,[value.python.path,'-I','-B',selectedPins.get('provider_study_protocol_delegate.py').path]),'StudyProtocolRegisteredSourceOrigins');
     for(const pin of [...selected.sources,selected.source])pinned(pin,end);
   }
+  validateNativeRoutes(value,execution,worker,end);
   closed(value.python,['path','bytes','sha256']);
   requireValue(Array.isArray(value.monitor_command)&&value.monitor_command.length===6&&equal(value.monitor_command.slice(0,5),[value.python.path,'-I','-B',pins.get('durable_acceptance_resources.py').path,'--signed-monitor'])&&value.monitor_command[5].endsWith('/resources')&&equal(value.delegate_command,[value.python.path,'-I','-B',pins.get('provider_study_resource_delegate.py').path]),'StudyMonitorRegisteredCommands');
 }

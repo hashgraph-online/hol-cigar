@@ -351,7 +351,7 @@ export class ResourceBridge{
     const bootstrap=this.studyBootstrap;
     let primary=null,stdout=null,stderr=null;
     try{
-      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,process.hrtime.bigint()+5000000000n);
+      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,process.hrtime.bigint()+5000000000n,this.admitted.config.worker);
       const end=await openStudyWindow(bootstrap,this.directory);this.studyEnd=end;
       stdout=openSync(join(this.directory,"monitor.stdout"),"wx",0o600);stderr=openSync(join(this.directory,"monitor.stderr"),"wx",0o600);
       const command=bootstrap.monitor_command;

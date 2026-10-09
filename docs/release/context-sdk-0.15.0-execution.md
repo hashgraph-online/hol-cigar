@@ -1,3 +1,21 @@
+<!-- CURRENT NODE BOOTSTRAP VALIDATOR CHECKPOINT -->
+## October 9, 2026 — strict Node monitor/bootstrap compatibility
+
+Engineering readiness remains approximately **40%** (`████████░░░░░░░░░░░░`); **0/10 required packages are fully qualified**. The goal stays active. Only the five unfamiliar-human installation trials are waived.
+
+The full Node entry's bootstrap validator now accepts the explicit optional first_init and first_init_reopens profiles. It still rejects unknown fields and orphan reopens. Each native route binds the execution, case, ROOT, actual caller-supplied registered worker/command, peer source pins and owned Python delegate. Role/ordinal, nonce and socket distinctness remain checked. Legacy monitor-only input remains valid. The caller forwards the actual registered worker. Six portable repository regressions derive peer paths from the test file, so they can run from other checkouts.
+
+Fresh checks04 at E/nb-focus-root02 passed six schema methods and all three changed-source syntax checks. Actual845113 exit0 completed in0.402244917 aggregate seconds under original120/30-second child,480 aggregate and5 cleanup bounds, using an explicit isolated environment without capturing the host environment. Independent audit01 actual5871e8 exit0 verified165 descriptors/153 unique inputs with consistent duplicates, original log/terminal/tool receipts and absence of the four recorded checker PIDs. This is source/schema qualification; no actual actor, native grant, monitor or workflow was launched. It does not claim unrecorded-descendant absence or signature replay. Result SHA256 a426a01a5960b2b6d35d5306bb0cd7092bb9fbe8bd4e11df7a38eb4219a6f73c; audit SHA256 fdbdb96475c9941dcf4d623444961ad26e761323960bd89d5106df3128df9441.
+
+The original nb-focus-root01 remains failed. Its six schema methods and four owned command exits were successful, but the wrapper assumed TAP while Node selected its default spec reporter. Independent da583a exit0 audited the actual parser failure,161 descriptors/149 unique inputs and four recorded PIDs absent. Checks04 explicitly selects TAP in a fresh output root; it does not overwrite or relabel root01. Source/check drafts and genuine three-file application backups remain preserved.
+
+The previous 24-method Node/Python admission increment is committed as0729d969a7789c162b6f5e13c40604d56bf140e3, with135 committed source blobs independently bound in E/node-native-first-init-checkpoint-root01. Those component results remain historical for that source. The real Python pair remains a genuine b3bf78ae6cf29424de3b1d682d6457b175a2141d checkpoint-profile pass,38 updates/144 reads/40 snapshots each; see the next section. No old pass is relabeled as a complete workflow qualification of this new136-source state.
+
+Next: implement and qualify a single original cleanup end across normal runControlledNode owner.close, beginTerminal, SDK close, owned terminal wait and monitor terminal reporting. The implementation agent is preparing this as a separate source-only increment. Then prospectively register fresh real-monitor Node workflows, prove initial/maintenance/final admissions and cleanup in the complete production entry, and finish Node/Python compact workflow admission. Preserve all152 retained resources and V17's original allocations, authority and lease evidence; no V17 future-growth retirement or resource reuse is authorized by this checkpoint.
+
+Full256 physical/numerical durability, independently measured retrieval/task and durable benefits, supported platforms, separate72-hour uninterrupted and24-hour recovery studies, installed applications, optional PROV/base compatibility and exact-distribution/signing release gates all remain required. No VM/endurance, push, tag, main merge, registry publication or deployment ran in this increment. All ROOT SDK/check runtime handles are terminal. The final local commit and136-source binding will be recorded in E/node-study-bootstrap-validator-checkpoint-root01. E means CIGAR/releases/cigar-0.15.0-development. Prior document bytes follow unchanged as historical snapshots.
+<!-- END CURRENT NODE BOOTSTRAP VALIDATOR CHECKPOINT -->
+
 <!-- CURRENT PYTHON WORKFLOW AND NODE ADMISSION CHECKPOINT -->
 ## October 9, 2026 — real Python workflows and Node before-Init controls
 
