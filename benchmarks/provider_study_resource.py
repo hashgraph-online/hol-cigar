@@ -77,7 +77,7 @@ class RootStudySession:
     def __init__(self, *, ledger: gates.ActorGateLedger, socket_directory: Path,
                  inventories: list[dict[str, Any]], paged_ledger: bool = False,
                  protocol_admission: bool = False, first_init_admission: bool = False,
-                 native_reopen_admission: bool = False) -> None:
+                 native_reopen_admission: bool = False, compactor_admission: bool = False) -> None:
         bridge.require(sys.platform in {"darwin", "linux"}, "RootStudyPlatformUnsupported")
         bridge.require(type(ledger) is gates.ActorGateLedger and ledger.shared_cleanup_budget, "RootStudyOriginalLedgerRequired")
         metadata = socket_directory.lstat()
@@ -93,6 +93,9 @@ class RootStudySession:
                        "FirstInitFrameProtocolProfileRequired")
         bridge.require(type(native_reopen_admission) is bool and (not native_reopen_admission or first_init_admission),
                        "FirstInitFrameReopenProfileRequired")
+        bridge.require(type(compactor_admission) is bool and (not compactor_admission or protocol_admission),
+                       "CompactorAdmissionProtocolProfileRequired")
+        self.compactor_admission = compactor_admission
         self.native_reopen_admission = native_reopen_admission
         self.first_init_admission = first_init_admission
         self.registered_manifest: dict[str, Any] | None = None
@@ -126,6 +129,10 @@ class RootStudySession:
                            "RootStudyAdmittedManifestAnnotationsRequired")
         self.registered_manifest = registered
         self.schedule_profile = registered["schedule_profile"]
+        if self.compactor_admission:
+            from durable_acceptance_phases import STDIO_COMPACT_SCHEDULE
+            bridge.require(self.schedule_profile == STDIO_COMPACT_SCHEDULE and "compactor" in registered,
+                           "CompactorAdmissionRegisteredScheduleRequired")
         if self.paged_ledger:
             self.ledger.bind_study(registered, end=end)
         self.expected = [dict(item) for item in registered["cases"]]
@@ -159,6 +166,14 @@ class RootStudySession:
             if native_released:
                 connected.append(native_role)
                 missing = [role for role in missing if role != native_role]
+        if self.compactor_admission:
+            for role in ("compactor-preflight", "compactor-copy"):
+                released = any(role in case.compactor_routes and len(case.compactor_routes[role].exchanges) == 2
+                               and case.compactor_routes[role].done.is_set() and not case.compactor_routes[role].errors
+                               for case in self.cases)
+                if released:
+                    connected.append(role)
+                    missing = [item for item in missing if item != role]
         return {"profile": PROFILE, "attempted_cases": len(self.cases), "registered_cases": 256,
                 "connected_roles": connected, "missing_roles": missing,
                 "acceptance_authenticated": False, "numeric_acceptance": False,
@@ -174,6 +189,8 @@ class RootStudyCase:
                        "FirstInitFramePythonRouteRequired")
         self.first_init: Any = None
         self.first_init_reopens: dict[str, Any] = {}
+        self.compactor_routes: dict[str, Any] = {}
+        bridge.require(not session.compactor_admission or runtime == "python", "CompactorAdmissionPythonRouteRequired")
         self.session = session
         self.index = index
         self.case_id = hashlib.sha256(encoded(case["prepared_config"])).hexdigest()
@@ -256,10 +273,21 @@ class RootStudyCase:
                             [pins["provider_study_first_init.py"], pins["provider_recorded_verify.mjs"]],
                             setup_end, role=role)
                     self.bootstrap["first_init_reopens"] = {role.removeprefix("native-"): route.bootstrap for role, route in self.first_init_reopens.items()}
+            if session.compactor_admission:
+                from provider_study_compactor import RootCompactorAdmission
+                bridge.require(session.registered_manifest is not None, "CompactorAdmissionExecutionRequired")
+                assert session.registered_manifest is not None
+                worker = session.registered_manifest["compactor"]["worker"]
+                bridge.require("provider_study_compactor.py" in pins, "CompactorAdmissionSourceClosureRequired")
+                for role in ("compactor-preflight", "compactor-copy"):
+                    self.compactor_routes[role] = RootCompactorAdmission(self, worker,
+                        [pins["provider_study_compactor.py"], pins["provider_recorded_verify.mjs"]], setup_end, role=role)
+                self.bootstrap["compactor_routes"] = {role.removeprefix("compactor-"): route.bootstrap
+                                                      for role, route in self.compactor_routes.items()}
             inventory.deadline(setup_end)
         except BaseException as primary:
             cleanup_errors: list[str] = []
-            for route in ([self.first_init] if self.first_init is not None else []) + list(self.first_init_reopens.values()):
+            for route in ([self.first_init] if self.first_init is not None else []) + list(self.first_init_reopens.values()) + list(self.compactor_routes.values()):
                 try:
                     route.finish(setup_end)
                 except BaseException as cleanup:
@@ -348,7 +376,7 @@ class RootStudyCase:
         self.reservation = reservation
         if self.first_init is not None:
             self.first_init.reserve(reservation, workflow_end)
-        for route in self.first_init_reopens.values():
+        for route in list(self.first_init_reopens.values()) + list(self.compactor_routes.values()):
             route.reserve(reservation, workflow_end)
 
         def handler(frame: dict[str, Any], actual_end: float) -> str:
@@ -522,7 +550,7 @@ class RootStudyCase:
             pass  # A previously buffered cancellation already wakes select.
         except BaseException as error:
             primary = error
-        for route in ([self.first_init] if self.first_init is not None else []) + list(self.first_init_reopens.values()):
+        for route in ([self.first_init] if self.first_init is not None else []) + list(self.first_init_reopens.values()) + list(self.compactor_routes.values()):
             try:
                 route.finish(self.cleanup_end)
             except BaseException as error:
@@ -638,6 +666,19 @@ class RootStudyCase:
                 if released:
                     value["connected_roles"].append(role)
                     value["missing_roles"] = [missing for missing in value["missing_roles"] if missing != role]
+        if self.compactor_routes:
+            value["compactor_routes"] = {}
+            for role, route in self.compactor_routes.items():
+                released = any(row.get("case") == self.case_id and row.get("role") == role
+                               and row.get("role_ordinal") == 0 and row.get("released") is True
+                               for row in self.ledger.records)
+                completed = released and len(route.exchanges) == 2 and route.done.is_set() and not route.errors
+                value["compactor_routes"][role.removeprefix("compactor-")] = {"exchanges": route.exchanges,
+                    "finish": getattr(route, "finish_receipt", None), "released": released,
+                    "admission_ack_completed": completed, "before_process_startup": False}
+                if completed:
+                    value["connected_roles"].append(role)
+                    value["missing_roles"] = [missing for missing in value["missing_roles"] if missing != role]
         if self.session.paged_ledger:
             value["case_ledger"] = self.ledger.retain_study_case(directory / "study-role-case-ledger.json", end=end)
         return gates.publish(directory / "study-role-evidence.json", value, original_deadline=end)
@@ -649,7 +690,8 @@ def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], cas
         "runtime", "socket", "socket_pin", "root_identity", "nonce", "open_nonce", "monitor_command", "python",
         "delegate_command", "sources"} | ({"protocol"} if "protocol" in value else set())
         | ({"first_init"} if "first_init" in value else set())
-        | ({"first_init_reopens"} if "first_init_reopens" in value else set()))
+        | ({"first_init_reopens"} if "first_init_reopens" in value else set())
+        | ({"compactor_routes"} if "compactor_routes" in value else set()))
     bridge.require(value["schema"] == PROFILE and value["execution_registration"] == execution_pin
                    and value["case_config"] == case_pin and value["runtime"] == runtime
                    and value["role"] == "resource-monitor" and type(value["ordinal"]) is int
@@ -679,6 +721,27 @@ def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], cas
                    and value["delegate_command"] == [value["python"]["path"], "-I", "-B",
                        pins["provider_study_resource_delegate.py"]["path"]],
                    "RootStudyOriginalCommandsRequired")
+    if "compactor_routes" in value:
+        from provider_study_compactor import checked_bootstrap as checked_compactor, selected_role as compactor_role
+        bridge.require(runtime == "python" and "compactor" in registered,
+                       "CompactorAdmissionOriginalExecutionRequired")
+        routes = inventory.closed(value["compactor_routes"], {"preflight", "copy"})
+        nonces = {value["nonce"], value["open_nonce"]}
+        sockets = {value["socket"]}
+        for key, selected_compactor in routes.items():
+            checked_compactor(selected_compactor, end)
+            bridge.require(compactor_role(selected_compactor) == "compactor-" + key
+                           and selected_compactor["execution_registration"] == execution_pin
+                           and selected_compactor["case"] == value["case"]
+                           and selected_compactor["root_identity"] == value["root_identity"]
+                           and selected_compactor["worker"] == registered["compactor"]["worker"]
+                           and selected_compactor["socket"] not in sockets
+                           and selected_compactor["nonce"] not in nonces
+                           and selected_compactor["open_nonce"] not in nonces
+                           and selected_compactor["nonce"] != selected_compactor["open_nonce"],
+                           "CompactorAdmissionOriginalBootstrapJoinRequired")
+            sockets.add(selected_compactor["socket"])
+            nonces.update((selected_compactor["nonce"], selected_compactor["open_nonce"]))
     if "first_init" in value:
         from provider_study_first_init import checked_bootstrap
         bridge.require(runtime == "python", "FirstInitFramePythonRouteRequired")

@@ -75,7 +75,8 @@ def original_reservation(handle: Any) -> Any:
 
 
 def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Path,
-                  resources: Any, *, until: float, spawn: Callable[..., Any] = subprocess.Popen) -> dict[str, Any]:
+                  resources: Any, *, until: float, spawn: Callable[..., Any] = subprocess.Popen,
+                  admission: Callable[[str, Any, dict[str, Any], float], dict[str, Any]] | None = None) -> dict[str, Any]:
     """Observe before releasing stdin; retain bounded partial streams on every failure."""
     if flag not in ("--broker-compact-capabilities-stdio-v2", "--broker-compact-copy-stdio-v2") or len(frame) > 65537:
         raise ValueError("ClosedNativeCompactorCommandRequired")
@@ -110,8 +111,15 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
         handle = spawn(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         receipt["pid"] = handle.pid
         # Gated metadata / request-waiting copy cannot race past this OS observation.
-        receipt["identity"] = resources.register(role, handle, worker)
+        receipt["identity"] = (resources.register(role, handle, worker) if admission is None else
+                               resources.register(role, handle, worker, deadline=until))
         receipt["observed_ns"] = str(time.monotonic_ns())
+        if admission is not None:
+            receipt["input_delivery"] = {"attempted": False, "accepted_bytes": 0, "flushed": False,
+                                         "finished_ns": None, "delivery_uncertain": False}
+            receipt["root_admission"] = admission(role, handle, worker, until)
+            if receipt["root_admission"]["role"] != role or receipt["root_admission"]["pid"] != handle.pid:
+                raise ValueError("OriginalCompactorAdmissionJoinRequired")
         def drain(pipe: Any, path: Path) -> None:
             total = 0
             try:
@@ -135,14 +143,21 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
         def write_input() -> None:
             try:
                 remaining = memoryview(frame)
+                if admission is not None:
+                    receipt["input_delivery"]["attempted"] = True
+                    receipt["input_delivery"]["started_ns"] = str(time.monotonic_ns())
                 while remaining:
                     if time.monotonic() >= until:
                         raise ValueError("NativeCompactorInputDeadline")
                     written = handle.stdin.write(remaining)
                     if type(written) is not int or written <= 0:
                         raise ValueError("NativeCompactorInputShortWrite")
+                    if admission is not None:
+                        receipt["input_delivery"]["accepted_bytes"] += written
                     remaining = remaining[written:]
                 handle.stdin.flush()
+                if admission is not None:
+                    receipt["input_delivery"].update(flushed=True, finished_ns=str(time.monotonic_ns()))
                 if not release_ready.wait(max(0.0, until - time.monotonic())):
                     raise ValueError("NativeCompactorReleaseDeadline")
                 if stop_input.is_set():
@@ -153,9 +168,19 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
                 handle.stdin.close()
                 release_written.set()
             except BaseException as error:
+                if admission is not None:
+                    receipt["input_delivery"]["error_class"] = type(error).__name__
+                    receipt["input_delivery"]["delivery_uncertain"] = receipt["input_delivery"]["attempted"]
                 errors.append(type(error).__name__)
             finally:
-                handle.stdin.close()
+                if admission is None:
+                    handle.stdin.close()
+                else:
+                    try:
+                        handle.stdin.close()
+                    except BaseException as secondary:
+                        receipt["input_delivery"]["close_error_class"] = type(secondary).__name__
+                        errors.append(type(secondary).__name__)
         callbacks: list[tuple[Callable[..., object], tuple[Any, ...]]] = [
             (drain, (handle.stdout, directory / "stdout")),
             (drain, (handle.stderr, directory / "stderr")), (write_input, ())]
@@ -171,8 +196,9 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
                 if state is not None:
                     raise ValueError("NativeCompactorCompletionGateExitedEarly")
                 # Full work remains sampled until a complete result is visible.
-                receipt["completion_sample"] = resources.request({"operation": "sample", "role": role, "pid": handle.pid})
-                resources.begin_terminal(role, handle)
+                receipt["completion_sample"] = (resources.request({"operation": "sample", "role": role, "pid": handle.pid})
+                    if admission is None else resources.request({"operation": "sample", "role": role, "pid": handle.pid}, deadline=until))
+                resources.begin_terminal(role, handle) if admission is None else resources.begin_terminal(role, handle, deadline=until)
                 receipt["closing_ns"] = str(time.monotonic_ns())
                 release_ready.set()
                 if not release_written.wait(max(0.0, until - time.monotonic())):
@@ -193,7 +219,7 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
             raise ValueError("SingleNativeCompactorFrameRequired")
         decode(bytes(stdout_frame), maximum=65536)
         terminal_requested = True
-        resources.terminal(role, handle)
+        resources.terminal(role, handle) if admission is None else resources.terminal(role, handle, deadline=until)
         receipt["owned_terminal_ns"] = str(time.monotonic_ns())
         receipt["cleanup_complete"] = True
         if handle.returncode != 0:
@@ -209,22 +235,28 @@ def invoke_native(worker: dict[str, Any], flag: str, frame: bytes, directory: Pa
         stop_input.set()
         release_ready.set()
         cleanup_errors = []
+        cleanup_end = time.monotonic() + 5 if admission is not None else None
         if handle is not None:
             try:
                 if handle.returncode is None:
                     if original_reservation(handle) is None:
+                        if admission is not None and role in resources.identities:
+                            try:
+                                resources.begin_terminal(role, handle, deadline=cleanup_end)
+                            except BaseException as secondary:
+                                cleanup_errors.append(type(secondary).__name__)
                         handle.kill()
-                    receipt["returncode"] = handle.wait(timeout=5)
+                    receipt["returncode"] = handle.wait(timeout=5 if cleanup_end is None else max(0, cleanup_end - time.monotonic()))
                 for thread in threads:
-                    thread.join(timeout=1)
+                    thread.join(timeout=1 if cleanup_end is None else max(0, cleanup_end - time.monotonic()))
                 if any(thread.is_alive() for thread in threads):
                     raise ValueError("NativeCompactorStreamCleanupIncomplete")
                 if role in resources.identities and not terminal_requested:
                     terminal_requested = True
-                    resources.terminal(role, handle)
+                    resources.terminal(role, handle) if admission is None else resources.terminal(role, handle, deadline=cleanup_end)
                 elif role in resources.identities:
                     raise ValueError("CompactorResourceTerminalUnverified")
-                receipt["cleanup_complete"] = True
+                receipt["cleanup_complete"] = not cleanup_errors
             except BaseException as error:
                 cleanup_errors.append(type(error).__name__)
                 receipt["cleanup_complete"] = False
@@ -297,7 +329,8 @@ def compact_closed(specification: dict[str, Any], source: Path, destination: Pat
                    graph: dict[str, Any] | None = None,
                    retention: dict[str, Any] | None = None,
                    deadline: float | None = None,
-                   registered_checkpoint_bytes: int | None = None) -> dict[str, Any]:
+                   registered_checkpoint_bytes: int | None = None,
+                   admission: Callable[[str, Any, dict[str, Any], float], dict[str, Any]] | None = None) -> dict[str, Any]:
     """No activation: actual native frame, original source and new output retained."""
     from compact_copy_evidence import no_sidecars
     if registered_checkpoint_bytes is not None:
@@ -327,7 +360,7 @@ def compact_closed(specification: dict[str, Any], source: Path, destination: Pat
     primary = None
     try:
         preflight = invoke_native(specification["worker"], specification["preflight_flag"], b"",
-                                  retained / "preflight", resources, until=until, spawn=spawn)
+                                  retained / "preflight", resources, until=until, spawn=spawn, admission=admission)
         witness["native_attempts"].append(preflight)
         capabilities = decode((retained / "preflight/stdout").read_bytes(), maximum=65536)
         strict_record(capabilities, {"schema", "capability", "supported"}, "ClosedCompactorCapabilitiesRequired")
@@ -347,7 +380,7 @@ def compact_closed(specification: dict[str, Any], source: Path, destination: Pat
         if retention is not None:
             request["retention"] = decode(encoded(retention))
         operation = invoke_native(specification["worker"], specification["copy_flag"], encoded(request),
-                                  retained / "copy", resources, until=until, spawn=spawn)
+                                  retained / "copy", resources, until=until, spawn=spawn, admission=admission)
         witness["native_attempts"].append(operation)
         witness["copy_finished_ns"] = str(time.monotonic_ns())
         no_sidecars(database)

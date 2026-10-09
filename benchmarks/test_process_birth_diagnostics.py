@@ -114,6 +114,7 @@ class ProcessBirthDiagnosticTests(unittest.TestCase):
             case = study.RootStudyCase.__new__(study.RootStudyCase)
             setattr(case, "first_init", None)
             setattr(case, "first_init_reopens", {})
+            setattr(case, "compactor_routes", {})
             setattr(case, "admission_stages", [])
             setattr(case, "admission_timeline_secondary", [])
             setattr(case, "errors", [error, ValueError("OtherFailure")])

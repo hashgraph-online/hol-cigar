@@ -1250,12 +1250,25 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                 if terminal.returncode != 0:
                     raise ValueError("SeparateCompactionVerificationFailed")
                 return decode(prefix.with_suffix(".stdout").read_bytes(), maximum=4 * 1024 * 1024)
+            compactor_admission: Callable[[str, Any, dict[str, Any], float], dict[str, Any]] | None = None
+            routes = admitted.get("study_resource", {}).get("compactor_routes")
+            if routes is not None:
+                from provider_study_compactor import admit_original
+                from provider_actor_gate import publish as publish_admission
+                def authorize_compactor(role: str, handle: Any, worker: dict[str, Any], until: float) -> dict[str, Any]:
+                    selected = routes[{"compactor-preflight": "preflight", "compactor-copy": "copy"}[role]]
+                    proof = admit_original(selected, handle, worker, until)
+                    proof_end = int(proof["original_end_ns"]) / 10**9
+                    publish_admission(Path(admitted["output"]) / "compaction" / (role + "-root-admission.json"),
+                                      proof, original_deadline=proof_end)
+                    return proof
+                compactor_admission = authorize_compactor
             return compact_closed(execution["compactor"], Path(execution["store_directory"]),
                 Path(execution["compacted_store_directory"]), Path(admitted["output"]) / "compaction",
                 expected_state(value, domain, 14), domain,
                 "sqlite-rows.v1" if admitted["config"]["variant"] == "candidate" else "sqlite-checkpoint.v1",
                 execution["store_max_database_bytes"], resources, independently, spawn=original,
-                graph=options.get("graph"), retention=options.get("retention"), deadline=deadline,
+                graph=options.get("graph"), retention=options.get("retention"), deadline=deadline, admission=compactor_admission,
                 registered_checkpoint_bytes=None if execution.get("schema") != COMBINED_EXECUTION_SCHEMA else execution["store_max_checkpoint_bytes"])
 
         serial = 0
