@@ -1,3 +1,21 @@
+<!-- CURRENT LOCAL SYMBOLS SMOKE CHECKPOINT -->
+## October 9, 2026 — smaller runtime audited structurally; functional smoke failed
+
+Readiness remains approximately **40%**, with **0/10 packages fully release-qualified**. The goal is active; only the five unfamiliar-human trials are waived. The 146 qualification source files and previously passed 81 focused tests / 94 strict-type files remain unchanged.
+
+ROOT actually created a separate 97,209,744-byte runtime at E/node-arm64-local-symbols-experiment-root01/node from the preserved 121,306,800-byte original: ee5cf3 exit 0, derived SHA256 4b0bc48488274097202446fa9fa41262826fbd91adc9782a6ea80ee26eb545be. Removal was 24,097,056 bytes (19.8646%). This is artifact size reduction, not measured startup or SDK improvement. No signing or production switch occurred.
+
+The initial structural audit ac48a3 exit 1 expected zero local symbols. Apple strip actually inserts a fixed N_OPT dyld workaround marker; it is not an original retained local symbol. Corrected frozen auditor04, actual b662de exit 0, independently verified all 625,495 original locals removed, precisely that inserted marker, unchanged 34,022 external/undefined records, all 3,291 indirect symbol bindings, 18 code/data sections, and export/fixup/dylib invariants. Original failed reader and receipts remain intact; the transformation was not rerun. Structural audit SHA256: 08d0a1f74bbafebf2a580530a7157b00b08b450965957077cc40d87d061479ae.
+
+**The separately bounded basic smoke failed:** actual 63382a exit 1 at E/node-runtime-local-symbols-basic-smoke-root01. Original Node passed version/platform/architecture, two SHA256 vectors, Ed25519 sign/verify and wrong-message refusal, and static/dynamic ESM loading. The derived child was terminated with SIGKILL (returncode -9), emitted no result, and was reaped. Independent 8ed2d0 exit 0 verified this failure and both original owned terminals, without claiming a fresh numeric-PID or unknown-descendant absence observation. Five-second case, 30-second aggregate and five-second cleanup bounds stayed unchanged. No retry, automatic signing, TLS, native-addon, SDK or monitor workload execution occurred.
+
+A separate read-only strict signature check 8ca81e exit 1 reported the derived arm64 signature invalid. This supports investigating signature handling but does not prove the kernel kill cause. The original source already had a recorded strict-signature failure; no original publisher authenticity is inherited. Original and raw experimental binaries remain untouched. Node bundled notices were not present at the inspected source paths; their exact acquisition remains necessary before any distribution. Nothing authorizes distribution or production replacement.
+
+Next: freeze a separate exact-tool recipe to copy the structurally audited raw artifact into an exclusive namespace and investigate local ad-hoc signing without identity, keychain or credential access. Audit unchanged executable/data/interfaces/fixups and actual ad-hoc signature before any new basic smoke. Keep the original failed run. TLS, both actual SDK/native-addon paths, representative monitor admission and fair matched workflows remain separate mandatory stages. If documentation advances HEAD, bind its genuine new 148 files before any execution configuration; all 146 source digests stay unchanged.
+
+E/node-arm64-local-symbols-experiment-root01/checkpoint.json and E/node-runtime-local-symbols-basic-smoke-root01/checkpoint.json record actual stage outcomes. E/node-local-symbols-smoke-checkpoint-root01 records this documentation increment and post-commit binding. Earlier monitor deadline failure and rejected hash-backend change remain current unresolved evidence. All original resources and numerical/platform/endurance/compatibility/release gates remain required. No new VM, soak, remote push, merge, tag, publication or cloud deployment occurred. E means CIGAR/releases/cigar-0.15.0-development. Prior document bytes follow unchanged.
+<!-- END CURRENT LOCAL SYMBOLS SMOKE CHECKPOINT -->
+
 <!-- CURRENT MONITOR HASH COST CHECKPOINT -->
 ## October 9, 2026 — measured startup failure retained; backend change rejected
 
