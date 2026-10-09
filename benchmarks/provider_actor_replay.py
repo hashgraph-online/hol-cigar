@@ -241,3 +241,13 @@ def reduce_study_ledger(*, ledger_pin: dict[str, Any], registration: dict[str, A
     from provider_study_ledger import validate_archive
     return validate_archive(ledger_pin=ledger_pin, registration=registration,
                             end=time.monotonic() + timeout_seconds)
+
+
+def replay_study_case_signatures(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
+                                 registration: dict[str, Any], node: dict[str, Any], program: dict[str, Any],
+                                 archive: Path, timeout_seconds: int = 300) -> dict[str, Any]:
+    """Explicit paged archive dispatch; legacy diagnostic replay caps stay intact."""
+    from provider_study_protocol_replay import replay_case
+    return replay_case(ledger_pin=ledger_pin, case_ledger_pin=case_ledger_pin,
+                       registration=registration, node=node, program=program,
+                       archive=archive, timeout_seconds=timeout_seconds)

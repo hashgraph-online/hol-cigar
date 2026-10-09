@@ -1,6 +1,128 @@
 # CIGAR 0.15.0 development handoff
 
-Current checkpoint (2026-10-08): the seven-path paging increment is implemented
+Current checkpoint (2026-10-08 PDT): approximately **40% ready**, an engineering estimate. The release goal is active and none of its ten mandatory packages is fully qualified. This increment contains sixteen benchmark/source test changes; its actual local commit identity and status are recorded in `E/controller-study-storage-measurement-checkpoint-root01/checkpoint.json`. No ROOT tests, VMs or endurance runs remain live. Release qualification and publication remain pending.
+
+Two preregistered diagnostics now ran with the unchanged released 0.14 Python SDK and native worker: the archived 5,000-document one-percent and 10,000-document small-source workflows, each with its seed and 38 acknowledged replacement mutations. Original runtime session `71461` (`6ed450` → `053ce2`) exited 0; both original diagnostic parents were reaped. Each used a 180-second original window and a single 5-second cleanup bound. Native worker termination by the original SDK close is recorded as return code -9, with actual SDK cleanup complete; it is not described as graceful worker shutdown. SDK stdout was consumed by the original SDK rather than independently archived. No study-before-work admission or performance/endurance qualification follows from this diagnostic.
+
+Independent ROOT audit `92315` (`7da5cb` → `8d0a94`) exited 0. It verified all 21,817 frozen inputs and all **78 actual native database snapshots and complete fixture states**: document text, source revisions, provenance, edges and edge owners, native state/content hashes, SQL sequence 6–44, graph revision 5–43, original process identities and cleanup, and absence of all four recorded diagnostic processes. The largest checkpoint BLOBs were **476,936 bytes** for 5,000 documents and **951,067 bytes** for 10,000 documents. Total retained database copies occupy 112,140,288 bytes. Evidence: `E/controller-study-checkpoint-measurement-checks-root01/root-checkpoint-audit.json`, 6,616,588 bytes, SHA256 `3651d77eec7dc76f3653c2678648a005d64376f4c5f1ddc143df0c2b8149c708`. Plan SHA256 `4dc70e32c0b27a6bf80547876dfda8423372db44a8596b7562eacc547454f7a3`; result SHA256 `0a3618551c1c566af9f594bc5669b18100519c027c4bba2443d1f6d0fa2b7a10`. These are two exact reference workloads; candidate storage and other workload profiles remain unqualified. No checkpoint cap has been selected.
+
+The first diagnostic materializer correctly refused incomplete SDK membership before creating any output (`27988`, exit 1). Measurement06 joins the original 61 released Python SDK members to the previously independently verified case03 plan and forensic audit, rather than inventing new baseline pins. Its predecessor recipes and original failure receipts remain retained. Existing SDK/worker bytes and all old registrations are unchanged.
+
+A new opt-in `prepare_execution(..., original_checkpoint_bytes=...)` validation rejects the incompatible 1 MiB database setting before dependency reads or output creation. It validates the unchanged native default 64 MiB checkpoint, requiring at least `2 * checkpoint_bytes + 65536` database bytes, and refuses unsupported lower checkpoints. Omitting the argument preserves the legacy constructor behavior; future preparations must opt in explicitly. It does not authorize a new process, select a smaller runtime limit, or change signed registration schemas. Guarded source application `e3e4d7` exited 0; a subsequent test-only dictionary annotation correction changes no assertions.
+
+Current affected checks: **33 tests passed** (four new boundary tests plus the unchanged preparation/rule and compaction suites), zero failures/errors/skips/unraisables, with changed-source lint and strict typing of **69 sources** passing. Tests `62896` (`54dec3` → `80738e`), typing `10631` (`65d807` → `65b723`), and lint `dc675b` exited 0. Independent audit `f18d17` verified all sixteen guarded current source bodies, actual checker terminals and absence of the three recorded checker processes. `E/controller-study-storage-preregistration-checks-root02/root-audit.json`: 16,933 bytes, SHA256 `6b6d91b0a44293c238ad8b657bf7dda8746b86d48de513a79f6719aaa4c36968`. The first check attempt is retained: all four new tests passed, one legacy test failed because ROOT omitted TMPDIR, and the too-narrow typing invocation plus missing test annotation failed. The corrected run restores the required private temporary directory and the established full typing scope. No failure was waived.
+
+The previously verified **255-test regression** still covers the protocol increment before this optional storage guard; do not describe it as a fresh run against the new guard. Its audit `7a0004bb5647d2aa31b359a59c004714335a190ea837c64a7829efd40b546203` remains retained. The six actual end-to-end workflow methods in case03 remain failed: invalid initialization storage bounds and a distinct unresolved Node monitor deadline/birth refusal. No successful positive workflow or intended protocol-signature refusal is claimed.
+
+Next: execute the remaining exact reference profiles (100/1,000/5,000/10,000 documents × both workload widths) with preregistered evidence, and qualify candidate row storage with a decoder that distinguishes its checkpoint anchor from the current graph. Then implement a versioned opt-in checkpoint bound carried through original signed registration/analysis and both Python/Node storage constructors. Validate overflow and native compatibility before selecting a limit, preserve the full 256-case growth reservations, and create genuinely fresh infrastructure and registrations for the six workflow retest. The source-only next design is `E/controller-study-checkpoint-contract-design-proposal-01/README.md`; it is not implementation or qualification. Preserve all **124 mounts** and every failure: volume08 is used and must never be reused, backfilled or renewed. Do not provision multi-TiB images from default-limit arithmetic without a selected, qualified design.
+
+All ten work packages remain mandatory, including final native platform checks, held-out numerical benefits, exact-distribution qualification, separate 72-hour uninterrupted and 24-hour recovery studies, and Windows endurance. Only the five-unfamiliar-human trial is waived. No push, tag, merge, registry publication or goal completion is authorized by these local checks.
+
+The snapshots below are historical and are superseded where they describe completed or changed work.
+
+Current checkpoint (2026-10-08): approximately **40% ready**, an engineering estimate. The goal is active; none of the ten mandatory packages is fully qualified. HEAD remains `42c7d239d15ed48236e5d3acccbac955311263f2`, with fourteen uncommitted source/test changes plus these two documents. No ROOT tests, VMs or endurance runs remain live. Do not publish or mark the goal complete.
+
+Current shared regression: **255 passed**, zero failures/errors/skips/unraisables, 329.353 seconds. Original session `77037` (`0dc120` → `d8cdd4`) exited 0. Independent audit `32763` (`2bd910` → `8db234`) exited 0 and verified 20,110 pins, 72 actual imports and 570 recorded processes absent. `E/controller-study-protocol-regression-checks-root01/root-audit.json`: 44,177 bytes, SHA256 `7a0004bb5647d2aa31b359a59c004714335a190ea837c64a7829efd40b546203`. The current source preflight remains valid; do not count the six new workflow methods as passing.
+
+Preparation03 passed but workflows in `case-checks-root02` stopped before case launch at `StudyPagePrivateDirectory`. Its failed-run audit verified all original inputs and unused mounts at that time. Infrastructure07 fixes fresh creation with a scoped umask 077 and explicit private-file/parent validation; it restores the original mask and leaves old fixtures untouched. Four permission tests passed (`f2f354`). Preparation04 passed (`76997`, `73c3db` → `b9133f`), its independent audit passed (`97303`, `4e6812` → `e4596b`), and ROOT checked all 1,536 configs at `3f6cf7`.
+
+Actual six-workflow run `97938` (`3f50e0` → `6aba2e`) exited 1: six failures, no errors/skips/unraisables, 82.030 seconds. All cases reached execution; volume08 is now used. Forensic audit `81716` (`cc8bfb` → `ea13ab`) exited 0, verified 21,791 pins and 44 recorded processes absent. `E/controller-study-ordinary-protocol-case-checks-root03/root-forensic-audit.json`: 7,866,937 bytes, SHA256 `a04c9782d23b5847328553508bca5c1c00dac239c34bf61a5cb93514ae56a231`. All actor ownership records completed process cleanup; their error payloads establish no workflow success. No intended protocol signature negative or positive work was reached.
+
+The fixture's 1 MiB database cap conflicts with untouched 0.14's default 64 MiB checkpoint. The worker requires `max_database_bytes >= 2 * max_checkpoint_bytes + 65536` (134,283,264 bytes), explaining `LocalBrokerError: InvalidInput` at initialization. Keep the distinct Node positive `StudyMonitorOriginalDeadline`/birth refusal unresolved; preserve its original clocks. Diagnosis proposal01 SHA256 `3458795d72e85e4af7a3f02cea867fd9d0a853ec7e361300db4720a87df44ae1`; diagnosis JSON SHA256 `67e86f912c2e874538a8f882027abc90470f71effddecba592454b758ac97c65`. Its actual record/source pins remain auditable.
+
+Next action: prepare a bounded, preregistered diagnostic measuring original serialized checkpoints before choosing any smaller explicit checkpoint/database limits. Reconcile the full 256-case storage reservation: default checkpoint bounds require 1,443,813,654,528 artifact bytes and 103,129,546,752 live/pressure bytes per registration, before the separately recorded reserves. Do not silently lower limits or provision multi-TiB images. Preserve all **124 mounts**, all failed fixtures and exact 0.14 artifacts; **never reuse volume08** or renew earlier registrations. After capacity and monitor issues are resolved, create fresh infrastructure/registrations, rerun and independently qualify the six workflows, and then review the local commit. No push/tag/publication. All ten packages and final platform/numerical/endurance/distribution gates remain mandatory; only the five-human trial is waived.
+
+Current proof index: `E/controller-study-protocol-runtime-checkpoint-root01/checkpoint.json`. The snapshots below are historical, including claims that the affected regression was pending.
+
+Latest checkpoint (2026-10-08): corrected protocol integration now has verified source preflight. Source changes remain14 uncommitted benchmark/test paths on42c7d239d15ed48236e5d3acccbac955311263f2; the affected255 regression and successful end-to-end six-case rerun are still pending. All previous failures remain retained. No workflow/signature/endurance/platform/release qualification follows from these metadata checks.
+
+Test-only correction03 was applied at a71098: application1280B SHA256 26ac66c11ecfca775be73f56f5fa0e234b6afb0174604ced2031152a0bafee19; current test4355B SHA256 c2afd1b1e497885ca1eecb9e24325a7e5efdc59b2a0b0c912299243a317fb5ec. It uses the actual pager plan registration field and an explicitly typed unchanged mutation matrix. The production handoff fix remains33973B SHA256 98ef8e7747a6075fc7146c1892a66b21b3fd2c7c9a0693c80ddf7fe8d18d7194.
+
+Original source run11428 (b870cf → 0162c4) failed with types/admitted-manifest errors; its other8 checks passed. Independent failed-source audit97467 (419bc7 → 3a4844) exited0, verified19,960 input pins/all10 terminals and10 recorded PIDs absent. Failed-source audit8265B SHA256 11c4e473cc9872e5006378e6f6da15a51388a350d9553b1a3eb5253fcd897412. Retain this original failed result19745B SHA256 5382e354c19584b28e77b459b687a10322415512804649ffb84f97a686ef2746.
+
+Fresh corrected-source plan6693017B SHA256 03fdfd1a2e56a4169fdbc8932266e6dcf7894561d665324e99867ee51bf7ab44 was materialized at51060 (2bb2d0 → eaa1f4). Actual check81912 (4a3ef3 → 490ddd) exited0: lint11, strict67 and4 new manifest tests passed. Result12835B SHA256 7c159a66557296b741a6c2672b55528e3faed06c2273753b73afebcbdc842558. Only these3 commands were rerun; unchanged4 JavaScript syntax checks, birth6/archive2/paging12 and original lint remain separately retained.
+
+Independent composite audit73710 (08c833 → 115d65) exited0: corrected-source-checks-root01/root-source-audit.json10074B SHA256 79a4958ec163f26d27005bbb13071e31099508b78e8722d020e875ab3dcefad0 verifies19,985 current inputs,45 AST imports,3 fresh passes and8 unchanged historical passes,24 metadata tests (20 historical+4 fresh), and13 recorded checker PIDs absent. It does not fabricate10 fresh successful terminals or promote the old failed result. Current diff check511fed passed. The existing implementation agent is preparing a source-only fresh fixture03/socket03/second-case-output recipe bound to this actual proof and the independently verified unused volume08 mounts; no live tests/VMs/endurance runs at this checkpoint. ROOT must review the recipe, execute fresh preparation and six original workflow methods, audit real process/IPC/signature chronology, run the affected255 regression, then commit. Preserve all124 owned mounts, all failed attempts, exact0.14.0 artifacts and full release gates. Approximate engineering readiness remains40%, zero of10 packages fully qualified, goal active/incomplete.
+
+
+Correction applied after independent failure verification: admitted-manifest proposal02 SHA256 03fc32563555171cafefe14019f6b965b77d0e010bbf45a345075e26dd5cc130 changed only provider_study_resource.py and added test_study_admitted_manifest.py. Actual guarded applicationd5d0a9 exited0; application1745B SHA256 c4e8cd80cd437f524533b6a28885c3e8eccbe608cae98928725794a4d598ce6b. The handoff now reads the pinned raw registration once, accepts raw input or precisely the two false bool admission annotations with unchanged registered values, and sends the raw body to the unchanged pager. Four new file-backed full256 metadata checks cover compatibility, raw immutability and annotation/type/value refusal. Tests and fresh workflow qualification are pending for this correction; previous source proof remains historical and must not be applied to changed source. Diff checke71d9b passed. Current branch has14 source/test changes plus these two handoff documents, uncommitted. No live tests, VMs or endurance runs at this checkpoint; current qualified-source recipe is being prepared.
+
+
+Actual six-case checkpoint (2026-10-08): fresh preparation02 passed session97600 (5a577f → 111d68) with six full256 registrations in original order. Plan5968755B SHA256 03239d652502465bba252b876a19c1b0815f9886a2e18a4d6e74796cea92bc8a; driver result1628B SHA256 1a921e02ffc5e13cfc559c8082c95d747f789edea38c32473a1913a3a629ef73; prepared5911B SHA256 f2400f5be2f23fd4f9912f74051306aeca294df66fdbd44feb1ac9deebe283b0. Independent preparation audit95229 (ef2451 → bee971) exited0, verified21,519 inputs and originalPID19140 absent; audit6451442B SHA256 9760b6fd6a49f367d8ef5470a7383b40ab7d1dd44277f7ce9e7193b3bb3071b9. The preceding sandbox audit30022 failed at denied /bin/ps; its exact failure remains separately recorded.
+
+The actual six-method workflow test command1087 (78d567 → ad4316) exited1: all6 methods ran in18.293s, with3 failures/3 errors and zero skips/unraisables. This is failed evidence, not qualification. Frozen case plan6512034B SHA256 b14e46f224b17f5b2d41773e9761e5c6a3f7980645f01d679b8226c3fdaabb93; failed result1354B SHA256 b2fdb17d433be974e5d5164d3c1389c6038673169e33dfd555973be325f47eac; raw log6837B SHA256 7052d22f0b440a7f97a1620d371ab5f073e30008f4fbe86abbb1221b218a872f; test summary616B SHA256 4fb776f878942eeb7102e2cd08de88877f695fd0974c585e5bd92d98f7f89660. Preserve case-checks-root01 and all failed fixtures.
+
+Concrete diagnosis: admit_execution returns the registered manifest with two additional derived admission fields. RootStudySession passes that enriched object into the pager, whose derive_plan correctly requires equality with original registered bytes; all six calls therefore reject StudyOriginalExecutionRegistrationRequired before any session case launch. Correct the caller handoff with an explicit exact raw/admitted comparison; retain the strict registration guard and all original deadlines. A source-only correction proposal with meaningful real-file regression checks is being prepared by the existing authorized implementation agent. No correction has yet been applied.
+
+Independent failed-run audit6565 (2c518c → e300e9) exited0: root-failed-run-audit.json17766B SHA256 a6b316d363e5bdd553f2f1d90fcb1ec5b40ec49f28dca02864a30bdeafd459f2 verifies all21,758 frozen inputs, all six original refusal dispositions, empty study ledgers, and13 recorded test/fixture PIDs absent. All12 volume08 mounts have no case/store/controller-receipt paths; existing artifact home/tmp directories are private and empty. Preserve these directories and the124 total owned mounts. Fresh fixture03/socket03 registrations may reuse only those independently observed unused mounts and empty directories after explicit identity checks; do not delete, backfill or renew earlier registrations. Next apply and check the narrow source correction, then prepare a fresh source-bound six-case attempt, audit actual protocol/signature chronology, run affected255 regression, and commit accurate local changes. Readiness remains an approximate40%; no package is fully qualified and the release goal is active/incomplete.
+
+
+Infrastructure progress (2026-10-08 23:30 UTC): volume08 provisioning and independent audit passed. All24 original create/attach tool actions are retained in controller-study-resource-volumes-08/root-tool-evidence.json. Plan14052B SHA256 16e1f7034a7680b709fec0663f272d012a6ae4f21521db163a88db805e71168b; markers4938B SHA256 ff1b8b43d95f293aaf806979b23ac2f12ca04aa4d3eeffeb5c564fd0b701e43c. Audit session3432 (abb58e → c56bb9) exited0; audit50970B SHA256 1d34efdbbf2f8b2df1b29c68689d5f83cbbc3076a6fdfeaa03db74cf1c13a5a6 verifies12 new disjoint devices, all112 earlier mounts unchanged, and36 recorded process IDs absent. Preserve all124 mounts; no workload has used volume08 yet.
+
+Actual fixture preparation01 failed: command89b305/session94436/terminal95030b exited1 with HostBootIdentityUnavailable at the unchanged boot_identity() sysctl check under the sandbox. Original result742B SHA256 92344187eda4ff05573195f2e3d7e924b6ba1cb761553b12ecca574d6b0fed6d remains failed; original-tool-evidence.json under controller-study-protocol-preparation-input-root01 preserves exact tool receipts. One prepared registration exists, no execution constructor completed, no SDK/native/actor/pressure workload launched. Preserve failed fixture-root01 and socket namespace01; do not backfill, renew or reuse that registration. Next prepare an exclusive fixture-root02/socket02 through a bounded recorded driver with scoped host-observation permission, using the same unused owned volume08 mounts and fresh registrations. Six actual workflow cases and the affected255 regression remain pending. Source preflight still passes unchanged; engineering estimate40%, zero fully qualified packages, goal active/incomplete.
+
+
+Current checkpoint (2026-10-08): ordinary protocol integration is applied as
+13 uncommitted source/test paths on top of
+42c7d239d15ed48236e5d3acccbac955311263f2. Exact source checks and independent
+verification passed; the six real ordinary workflow cases have not executed yet.
+Do not claim runtime workflow or signature qualification from this preflight.
+
+The opt-in RootStudySession(protocol_admission=True) connects registered Python
+and Node workflow requests through the existing original-process and signed
+first-input gates and automatically selects the registration-derived pager.
+The new archive helper streams the full global chain before selecting bounded
+current-case records, retains failed windows without verifying them, and verifies
+released signatures through recorded-only capsules. Positive completion requires
+a released actor and a nonempty verified set. Original role/issuer5s, workflow300s,
+guardian310s and cleanup5s remain unchanged; separate archival diagnostic clocks
+grant no work authority. Default selectors remain false.
+
+Actual guarded proposal05 manifest SHA256
+2a49f621ecc88fb7a3ee2d1ccb4fc3a120e31d9aae1301ade4ba236e9a4caae2;
+application session6cbd17 exited0, all13 after-pins independently checked at
+2efda9 and diff check197531 passed. Application JSON5941B SHA256
+f495c8d10e6cf420c69259c0092166ef5af14c3a43309a91bff32e0c6e918a67.
+Original proposals03/04 are retained. ROOT review identified the empty-proof
+success claim and missing protocol selector in the old serialization fixture;
+05 corrects both and adds two real private-file refusal tests.
+
+Fresh source plan6677956B SHA256
+6bf041dd41d1a3abc95a28b3f503f3c7a5468d0da1513ab2f1e09e395b35aed7;
+actual session28145 (e29d6c → 4ddaf7) exited0 with all9 commands passing:
+strict66 Python sources, lint10 changed Python sources, three changed/new
+JavaScript syntax checks plus the unchanged recorded verifier, six birth tests,
+two archive refusal tests and twelve paging tests. These20 tests cover private
+metadata and refusal behavior; they grant no actual signature or workflow proof.
+Result17953B SHA256
+0b36403ef2d0226aa4a34798a037937b51c44c94da87c0a4bbeccc41d8809bb0.
+Independent session46454 (c00592 → af8609) exited0, verified19,950 pins,
+44 actual imports, all13 applied sources and nine recorded checker PIDs absent.
+Audit5633B SHA256
+3f5d124ad5a5119a8c59cef75ecde32ed9434913e663627eef156adce16a40ab.
+
+Next action: materialize genuinely fresh six artifact/pressure mount pairs and
+six full256 registrations for the original six-method protocol roster, then run
+the Python/Node successful-work-and-cancellation cases, actual bad-signature/no
+input cases, publication collision and registered-command substitution refusal.
+Preserve original seeds/order and all112 previous synthetic APFS mounts; do not
+reuse old used roots, repin registrations or renew old leases. No fresh protocol
+mounts or registrations have yet been created. The source-only infrastructure
+recipe is being prepared by the existing implementation agent outside W.
+After the real cases, independently audit original process/raw IPC chronology
+and archival signature receipts, then run the affected shared regression and
+commit this increment with its accurately updated handoff. No ROOT test process
+remains live at this source checkpoint.
+
+Estimated readiness remains40% (████████░░░░░░░░░░░░), with zero of ten mandatory
+packages fully qualified. Full256/native-role integration, immutable014 first
+work, numerical benefit, platform/72h uninterrupted/24h recovery endurance and
+final exact artifacts remain open. Goal active/incomplete; only the five-human
+trial is waived. No push, tag or publication. The checkpoint proof index is
+E/controller-study-ordinary-protocol-source-checkpoint-root01/checkpoint.json.
+The previous committed paging checkpoint is retained below as history.
+
+Historical committed paging checkpoint (2026-10-08): the seven-path paging increment is implemented
 and locally verified on top of parent commit
 `96a0e782e5bdfaec2f40aaf40d8f0705c60bbdc8`. The new12 metadata tests passed,
 including an actual file-backed **17,792-window** ordinary study. Corrected

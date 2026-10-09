@@ -89,9 +89,13 @@ def read(pin: dict[str, Any], end: float, *, maximum: int = bridge.LIMIT,
 
 
 def publish(path: Path, value: dict[str, Any], end: float) -> dict[str, Any]:
+    return publish_bytes(path, bridge.canonical(value), end)
+
+
+def publish_bytes(path: Path, raw: bytes, end: float) -> dict[str, Any]:
     inventory.deadline(end)
     parent = private_directory(path.parent)
-    raw = bridge.canonical(value)
+    bridge.require(type(raw) is bytes, "StudyPagePublicationBytesRequired")
     bridge.require(len(raw) <= bridge.LIMIT, "StudyPagePublicationBound")
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
@@ -262,7 +266,8 @@ class PagedStudyLedger:
             "failed": self.failed or attempted_count != self.count, "acceptance_enabled": False}, end)
 
 
-def validate_archive(*, ledger_pin: dict[str, Any], registration: dict[str, Any], end: float) -> dict[str, Any]:
+def validate_archive(*, ledger_pin: dict[str, Any], registration: dict[str, Any], end: float,
+                     selected_case: str | None = None) -> dict[str, Any]:
     """Independent streamed joins, not independent signature/physical admission."""
     root = read(ledger_pin, end)
     inventory.closed(root, {"schema", "registration", "plan", "indexes", "window_count", "attempted_count",
@@ -274,6 +279,9 @@ def validate_archive(*, ledger_pin: dict[str, Any], registration: dict[str, Any]
     plan = derive_plan(registration, manifest, end)
     bridge.require(read(root["plan"], end) == plan, "StudyRecordedPlanMismatch")
     maximum = plan["maximum_windows"]
+    bridge.require(selected_case is None or type(selected_case) is str
+                   and any(row["case"] == selected_case for row in plan["cases"]), "StudySelectedRegisteredCaseRequired")
+    selected_windows: list[dict[str, Any]] = []
     bridge.require(type(root["indexes"]) is list and 0 <= len(root["indexes"]) <= plan["maximum_indexes"] <= MAX_INDEXES
                    and type(root["window_count"]) is int and type(root["attempted_count"]) is int
                    and type(root["page_count"]) is int and 0 <= root["window_count"] <= root["attempted_count"] <= maximum
@@ -340,6 +348,10 @@ def validate_archive(*, ledger_pin: dict[str, Any], registration: dict[str, Any]
                 identities.add(identity)
                 nonces.add(nonce)
                 case_counts[case_index] += 1
+                if record["case"] == selected_case:
+                    selected_windows.append(window_pin)
+                    bridge.require(len(selected_windows) <= case["protocol_count"] + 7,
+                                   "StudySelectedCaseWindowBound")
                 if record["released"]:
                     request = bridge.request(record["request"])
                     bridge.require(request["registration"] == registration and request["case"] == record["case"]
@@ -355,9 +367,15 @@ def validate_archive(*, ledger_pin: dict[str, Any], registration: dict[str, Any]
                    and root["failed"] == (failed or count != root["attempted_count"]), "StudyRecordedRootCountsOrFailure")
     missing = sum(row["protocol_count"] + 7 - case_counts[row["index"]] for row in plan["cases"])
     inventory.deadline(end)
-    return {"schema": "cigar.study-paged-ledger-metadata-reduction.v1", "registration": registration,
+    result = {"schema": "cigar.study-paged-ledger-metadata-reduction.v1", "registration": registration,
             "windows_joined": count, "pages_joined": pages, "registered_cases": 256,
             "missing_role_windows": missing, "failed_window_or_unpublished_attempt": root["failed"],
             "all_registered_role_rows_present": missing == 0 and not root["failed"],
             "signatures_independently_replayed": False, "acceptance_authenticated": False,
             "numeric_acceptance": False, "release_qualified": False}
+
+    if selected_case is not None:
+        result["selected_case"] = selected_case
+        result["selected_windows"] = selected_windows
+    inventory.deadline(end)
+    return result

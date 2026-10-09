@@ -1,3 +1,4 @@
+import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
 import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
 // Private acceptance actor primitives. No default collectors or execution admission.
 import {createHash} from "node:crypto";
@@ -384,7 +385,14 @@ export class ControlledFileBackend extends FileBackend{
     try{
       const body=canonical(request)+"\n";if(Buffer.byteLength(body)>16*1024)fail("CompactProtocolRequestRequired");
       const serial=this.serial++,prefix=join(this.admitted.output,`protocol-${serial}-${label}`),gate=prefix+".spawn-gate.json";role=`protocol-${serial}`;
-      writeFileSync(prefix+".request.json",body,{flag:"wx"});stdout=openSync(prefix+".stdout","wx");stderr=openSync(prefix+".stderr","wx");const started=process.hrtime.bigint();
+      writeFileSync(prefix+".request.json",body,{flag:"wx"});
+      if(this.admitted.study_resource?.protocol){
+        mkdirSync(prefix+".study",{mode:0o700});const started=process.hrtime.bigint();
+        await runOrdinaryProtocol(this.admitted.study_resource,serial,mode,Buffer.from(body),prefix,this.originalSpawn,this.resources,role,until);
+        if(statSync(prefix+".stdout").size>4*1024*1024||statSync(prefix+".stderr").size>128*1024)fail("TrustedProtocolOutputBound");
+        return {value:JSON.parse(readFileSync(prefix+".stdout","utf8")),elapsed:String(process.hrtime.bigint()-started)};
+      }
+      stdout=openSync(prefix+".stdout","wx");stderr=openSync(prefix+".stderr","wx");const started=process.hrtime.bigint();
       child=this.originalSpawn(this.admitted.snapshot_python,["-I","-B",join(peerDirectory,"durable_acceptance_controller.py"),"--protocol-gated",gate,this.protocolPath,mode],{stdio:["pipe",stdout,stderr]});
       terminalPromise=new Promise(resolve=>{child.on("error",error=>{this.spawn_error_class=error.constructor.name;});child.once("close",(code,signal)=>{terminalRecord={code,signal};resolve(terminalRecord);});});
       child.stdin.on("error",error=>{this.stdin_error_class=error.constructor.name;this.failure??="ProtocolInputFailure";});

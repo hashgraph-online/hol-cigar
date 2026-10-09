@@ -25,13 +25,21 @@ function decoded(raw){requireValue(raw.every(byte=>byte<128),'StudyMonitorAscii'
 async function bounded(promise,end){check(end);let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('StudyMonitorOriginalDeadline')),Math.max(1,Number((end-clock())/1000000n)));})]);}finally{clearTimeout(timer);}}
 function retained(path,raw){writeFileSync(path,raw,{flag:'wx',mode:0o600});return {path,bytes:raw.length,sha256:sha(raw)};}
 export function validateStudyBootstrap(value,execution,casePin,end){
-  closed(value,['schema','execution_registration','case_config','case','role','ordinal','runtime','socket','socket_pin','root_identity','nonce','open_nonce','monitor_command','python','delegate_command','sources']);
+  closed(value,['schema','execution_registration','case_config','case','role','ordinal','runtime','socket','socket_pin','root_identity','nonce','open_nonce','monitor_command','python','delegate_command','sources',...('protocol' in value?['protocol']:[])]);
   requireValue(value.schema==='cigar.root-study-actor-monitor.v1'&&value.runtime==='node'&&value.role==='resource-monitor'&&value.ordinal===0&&equal(value.execution_registration,execution)&&equal(value.case_config,casePin),'StudyMonitorRegisteredBootstrap');
   requireValue(Array.isArray(value.sources)&&value.sources.length===6,'StudyMonitorSourceClosure');
   const names=['durable_acceptance_resources.py','provider_study_resource.py','provider_study_resource_delegate.py','provider_study_resource_client.py','provider_study_resource_client.mjs','provider_recorded_verify.mjs'];
   const pins=new Map(value.sources.map(pin=>[pin.path.split('/').at(-1),pin]));
   requireValue(pins.size===6&&names.every(name=>pins.has(name)&&pins.get(name).path===join(dirname(fileURLToPath(import.meta.url)),name)),'StudyMonitorExactSourceOrigins');
   for(const pin of value.sources)pinned(pin,end);
+  if('protocol' in value){
+    const selected=value.protocol;closed(selected,['schema','seed','source','delegate_command','sources','modes']);
+    requireValue(selected.schema==='cigar.study-protocol-bootstrap.v1'&&/^[0-9a-f]{64}$/.test(selected.seed)&&Array.isArray(selected.modes)&&selected.modes.length>0&&selected.modes.length<=512&&selected.modes.every(mode=>['--observe','--state','--mutation'].includes(mode))&&Array.isArray(selected.sources)&&selected.sources.length===4,'StudyProtocolClosedBootstrap');
+    const names=['provider_study_protocol_client.py','provider_study_protocol_client.mjs','provider_study_protocol_delegate.py','provider_node_protocol_client.mjs'];
+    const selectedPins=new Map(selected.sources.map(pin=>[pin.path.split('/').at(-1),pin]));
+    requireValue(selectedPins.size===4&&names.every(name=>selectedPins.has(name)&&selectedPins.get(name).path===join(dirname(fileURLToPath(import.meta.url)),name))&&selected.source.path===join(dirname(fileURLToPath(import.meta.url)),'durable_acceptance_protocol.py')&&equal(selected.delegate_command,[value.python.path,'-I','-B',selectedPins.get('provider_study_protocol_delegate.py').path]),'StudyProtocolRegisteredSourceOrigins');
+    for(const pin of [...selected.sources,selected.source])pinned(pin,end);
+  }
   closed(value.python,['path','bytes','sha256']);
   requireValue(Array.isArray(value.monitor_command)&&value.monitor_command.length===6&&equal(value.monitor_command.slice(0,5),[value.python.path,'-I','-B',pins.get('durable_acceptance_resources.py').path,'--signed-monitor'])&&value.monitor_command[5].endsWith('/resources')&&equal(value.delegate_command,[value.python.path,'-I','-B',pins.get('provider_study_resource_delegate.py').path]),'StudyMonitorRegisteredCommands');
 }

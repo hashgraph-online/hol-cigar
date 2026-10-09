@@ -129,11 +129,14 @@ def verify_growth(specification: dict[str, Any], profile: str) -> None:
         raise ValueError("RegisteredRetainedEvidenceGrowthRequired")
 
 
-def prepare_execution(specification_path: Path, output: Path) -> dict[str, Any]:
+def prepare_execution(specification_path: Path, output: Path, *, original_checkpoint_bytes: int | None = None) -> dict[str, Any]:
     """Emit a prospectively rule-bound v3 plan, without launch or authentication."""
     spec = decode(canonical(specification_path).read_bytes(), maximum=1024 * 1024)
     compact = spec.get("schedule_profile") == COMPACT_SCHEDULE
     strict_record(spec, {"mode", "prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment"} | ({"schedule_profile", "compactor"} if compact else set()), "ClosedExecutionSpecificationRequired")
+    if original_checkpoint_bytes is not None:
+        from durable_acceptance_storage_budget import validate_original_storage_budget
+        validate_original_storage_budget(spec["store_max_database_bytes"], original_checkpoint_bytes)
     if compact:
         from durable_acceptance_compaction import admit_compactor
         admit_compactor(spec["compactor"], spec["store_max_database_bytes"])
@@ -1231,8 +1234,16 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
         def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path, *, deadline: float | None = None) -> Any:
             if deadline is not None and time.monotonic() >= deadline:
                 raise ValueError("SeparateObservationDeadline")
-            role = f"protocol-{self.serial}"
+            ordinal = self.serial
+            role = f"protocol-{ordinal}"
             self.serial += 1
+            if admitted.get("study_resource", {}).get("protocol") is not None:
+                import provider_study_protocol_client as study_protocol
+                directory = Path(str(prefix) + ".study")
+                directory.mkdir(mode=0o700)
+                return study_protocol.run_protocol(admitted["study_resource"], ordinal=ordinal,
+                    mode="--observe", body=body, stdout=stdout, stderr=stderr, directory=directory,
+                    operation_deadline=deadline, resources=resources, role=role)
             gate = prefix.with_suffix(".spawn-gate.json")
             protocol = Path(__file__).with_name("durable_acceptance_protocol.py")
             child = original([admitted["snapshot_python"], "-I", "-B", str(Path(__file__).resolve()), "--protocol-gated", str(gate), str(protocol), "--observe"], stdin=subprocess.PIPE, stdout=stdout, stderr=stderr)
