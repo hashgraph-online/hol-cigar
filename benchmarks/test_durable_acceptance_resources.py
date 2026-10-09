@@ -17,7 +17,7 @@ from durable_acceptance_controller import execution_environment, execution_summa
 from durable_acceptance_phases import PressureVolume, SCHEDULE, checkpoint_maintenance, sequence
 from durable_acceptance_resources import ExecutableObserver, ResourceJournal, publish
 from durable_update_ownership import control_encoded
-from benchmark_test_executables import node_executable
+from benchmark_test_executables import kernel_python_executable, node_executable
 
 
 class FakeObserver:
@@ -237,7 +237,7 @@ class ResourcePhaseTests(unittest.TestCase):
             join_resource_terminals(self.directory, actor, owned, executable)
 
     def test_one_original_owned_python_child_has_real_executable_birth_and_rss(self) -> None:
-        executable = binding(Path(sys.executable).resolve(), maximum=512 * 1024 * 1024)
+        executable = binding(Path(kernel_python_executable()), maximum=512 * 1024 * 1024)
         child = subprocess.Popen([executable["path"], "-I", "-B", "-c", "import time; time.sleep(2)"],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL, start_new_session=True)

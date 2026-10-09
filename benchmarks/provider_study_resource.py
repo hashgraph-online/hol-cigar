@@ -166,6 +166,8 @@ class RootStudyCase:
         self.thread: threading.Thread | None = None
         self.errors: list[BaseException] = []
         self.exchanges: list[dict[str, Any]] = []
+        self.admission_stages: list[dict[str, Any]] = []
+        self.admission_timeline_secondary: list[str] = []
         self.protocol_exchanges: list[dict[str, Any]] = []
         self.observations: list[dict[str, Any]] = []
         self.cleanup_end: float | None = None
@@ -230,9 +232,10 @@ class RootStudyCase:
             raise
 
     def _admission_stage(self, stage: str, pid: int, end: float, call: Callable[[], T]) -> T:
-        """Retain failing original stage only; no poll, retry, or identity inference."""
+        """Retain bounded success/failure chronology; no poll, retry, or identity inference."""
         started: int | None = None
         initial_diagnostic_secondary: str | None = None
+        stage_error: BaseException | None = None
         try:
             started = time.monotonic_ns()
         except BaseException as diagnostic_error:
@@ -240,6 +243,7 @@ class RootStudyCase:
         try:
             return call()
         except BaseException as error:
+            stage_error = error
             if initial_diagnostic_secondary is not None:
                 try:
                     setattr(error, "root_admission_diagnostic_secondary_class", initial_diagnostic_secondary)
@@ -261,6 +265,28 @@ class RootStudyCase:
                 except BaseException:
                     pass
             raise
+
+        finally:
+            # Optional content-free chronology; never replaces the original call/result.
+            try:
+                if started is None:
+                    raise ValueError("AdmissionTimelineStartUnavailable")
+                finished = time.monotonic_ns()
+                bridge.require(len(self.admission_stages) < 32, "AdmissionTimelineBound")
+                self.admission_stages.append({"schema": "cigar.root-study-admission-timeline.v1",
+                    "stage": stage, "requested_pid": pid, "started_ns": str(started),
+                    "finished_ns": str(finished), "original_end_ns": str(int(end * 10**9)),
+                    "outcome": "returned" if stage_error is None else "raised",
+                    "error_class": None if stage_error is None else type(stage_error).__name__})
+            except BaseException as diagnostic_error:
+                classification = type(diagnostic_error).__name__[:128]
+                try:
+                    if len(self.admission_timeline_secondary) < 8:
+                        self.admission_timeline_secondary.append(classification)
+                    if stage_error is not None:
+                        setattr(stage_error, "root_admission_timeline_secondary_class", classification)
+                except BaseException:
+                    pass
 
     def authorize_actor(self, birth: dict[str, Any], end: float) -> dict[str, Any]:
         return self.ledger.authorize_actor(birth, case=self.case_id, inventories=self.session.inventories, end=end)
@@ -507,7 +533,8 @@ class RootStudyCase:
         value = {"schema": "cigar.root-study-case-evidence.v1", "profile": PROFILE,
                  "execution_registration": self.ledger.registration, "case_config": self.case["prepared_config"],
                  "case": self.case_id, "bootstrap": self.bootstrap, "exchanges": self.exchanges,
-                 "failures": failures, "connected_roles": ["actor", "resource-monitor"],
+                 "failures": failures, "admission_stages": list(self.admission_stages),
+                 "admission_timeline_secondary": list(self.admission_timeline_secondary), "connected_roles": ["actor", "resource-monitor"],
                  "missing_roles": MISSING, "acceptance_authenticated": False,
                  "numeric_acceptance": False, "release_qualified": False}
         if self.session.protocol_admission:

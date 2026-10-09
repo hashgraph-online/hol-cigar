@@ -47,16 +47,22 @@ async function delegated(bootstrap,phase,childPid,end,directory){
   check(end);for(const pin of bootstrap.sources)pinned(pin,end);
   const command=bootstrap.delegate_command;
   requireValue(equal(command,[bootstrap.python.path,'-I','-B',bootstrap.sources.find(pin=>pin.path.endsWith('/provider_study_resource_delegate.py')).path]),'StudyMonitorRegisteredDelegate');
+  const diagnosticTimes={},diagnosticSecondary=[];
+  const mark=name=>{try{diagnosticTimes[name]=clock().toString();}catch(error){try{if(diagnosticSecondary.length<8)diagnosticSecondary.push(error.constructor.name.slice(0,128));}catch{}}};
+  mark('started_ns');
   const child=spawn(command[0],command.slice(1),{stdio:['pipe','pipe','pipe'],shell:false});
+  mark('spawn_returned_ns');
   let terminal=null,primary=null,outCount=0,errCount=0,truncated=false;const out=[],err=[];
-  const ended=new Promise(resolve=>child.once('close',(code,signal)=>{terminal={code,signal};resolve(terminal);}));
+  const ended=new Promise(resolve=>child.once('close',(code,signal)=>{terminal={code,signal};mark('terminal_observed_ns');resolve(terminal);}));
   child.on('error',error=>{primary??=error;});child.stdin.on('error',error=>{primary??=error;});
   const capture=(chunks,which)=>chunk=>{const old=which==='out'?outCount:errCount;if(which==='out')outCount+=chunk.length;else errCount+=chunk.length;chunks.push(chunk.subarray(0,Math.max(0,LIMIT-old)));if(old+chunk.length>LIMIT){truncated=true;primary??=new Error('StudyMonitorDelegateOutputBound');try{child.kill('SIGKILL');}catch(error){primary??=error;}}};
   child.stdout.on('data',capture(out,'out'));child.stderr.on('data',capture(err,'err'));
   let reply=null,cleanupError=null;
   try{
     const raw=canonical({schema:'cigar.study-monitor-delegate-input.v1',bootstrap,phase,child_pid:childPid,actor_pid:process.pid,original_deadline_ns:end.toString()});
+    mark('input_attempted_ns');
     await bounded(new Promise((resolve,reject)=>child.stdin.end(raw,error=>error?reject(error):resolve())),end);
+    mark('input_completed_ns');
     await bounded(ended,end);if(primary)throw primary;
     requireValue(terminal.code===0&&terminal.signal===null&&!truncated,'StudyMonitorDelegateOriginalTerminal');
     reply=decoded(Buffer.concat(out));closed(reply,['schema','reply','delegate','actor']);
@@ -69,7 +75,8 @@ async function delegated(bootstrap,phase,childPid,end,directory){
     try{await bounded(ended,cleanupEnd);}catch(error){cleanupError??=error.constructor.name;}
     for(const stream of [child.stdin,child.stdout,child.stderr])try{stream.destroy();}catch(error){cleanupError??=error.constructor.name;}
     if(primary===null&&cleanupError!==null)primary=new Error('StudyMonitorDelegateCleanupIncomplete');
-    const record={schema:'cigar.study-monitor-delegate-terminal.v1',pid:child.pid,command,terminal,primary_error:primary?.message??null,cleanup_error_class:cleanupError,cleanup_complete:terminal!==null&&cleanupError===null,output_truncated:truncated,stdout_observed_bytes:outCount,stderr_observed_bytes:errCount,acceptance_authenticated:false};
+    mark('cleanup_finished_ns');
+    const record={schema:'cigar.study-monitor-delegate-terminal.v1',original_end_ns:end.toString(),diagnostic_times:diagnosticTimes,diagnostic_secondary_classes:diagnosticSecondary,pid:child.pid,command,terminal,primary_error:primary?.message??null,cleanup_error_class:cleanupError,cleanup_complete:terminal!==null&&cleanupError===null,output_truncated:truncated,stdout_observed_bytes:outCount,stderr_observed_bytes:errCount,acceptance_authenticated:false};
     try{record.stdout=retained(directory+'/study-'+phase+'-delegate.stdout',Buffer.concat(out));record.stderr=retained(directory+'/study-'+phase+'-delegate.stderr',Buffer.concat(err));retained(directory+'/study-'+phase+'-delegate-terminal.json',canonical(record));}catch(error){if(primary)primary.study_publication_error_class=error.constructor.name;else primary=error;}
     if(primary===null&&cleanupError!==null)primary=new Error('StudyMonitorDelegateCleanupIncomplete');
   }
