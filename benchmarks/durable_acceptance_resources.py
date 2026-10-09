@@ -452,7 +452,8 @@ class ResourceClient:
                     timeout = min(timeout, deadline - time.monotonic())
                     if timeout <= 0:
                         raise ValueError("ResourceControlDeadline")
-                result = self._await(self.directory / f"response-{serial:04d}.json", timeout)
+                result = self._await(self.directory / f"response-{serial:04d}.json", timeout,
+                                     original_deadline=deadline)
                 if deadline is not None and time.monotonic() >= deadline:
                     raise ValueError("ResourceControlDeadline")
                 return result
@@ -460,12 +461,13 @@ class ResourceClient:
                 self.failure = self.failure or type(error).__name__
                 raise
 
-    def register(self, role: str, handle: Any, executable: dict[str, Any]) -> dict[str, Any]:
+    def register(self, role: str, handle: Any, executable: dict[str, Any], *,
+                 deadline: float | None = None) -> dict[str, Any]:
         # The caller has the actual original returned Popen handle, not a scanned PID.
         if handle.returncode is not None:
             self.failure = self.failure or "OriginalLiveSpawnHandleRequired"
             raise ValueError("OriginalLiveSpawnHandleRequired")
-        result: dict[str, Any] = self.request({"operation": "register", "role": role, "pid": handle.pid, "executable": executable})["identity"]
+        result: dict[str, Any] = self.request({"operation": "register", "role": role, "pid": handle.pid, "executable": executable}, deadline=deadline)["identity"]
         self.identities[role] = result
         return result
 

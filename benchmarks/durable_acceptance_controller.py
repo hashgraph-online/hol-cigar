@@ -1001,7 +1001,7 @@ def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any
                 raise
 
 
-def stop_original_child(handle: Any) -> None:
+def stop_original_child(handle: Any, *, deadline: float | None = None) -> None:
     """No group signal; original child reservation checked before individual kill."""
     if handle.returncode is None:
         state = os.waitid(os.P_PID, handle.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
@@ -1009,7 +1009,7 @@ def stop_original_child(handle: Any) -> None:
             handle.kill()
         elif state.si_pid != handle.pid:
             raise ValueError("OriginalChildReservationMismatch")
-        handle.wait(timeout=5)
+        handle.wait(timeout=5 if deadline is None else max(0, deadline - time.monotonic()))
 
 
 
@@ -1148,6 +1148,9 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
     from durable_acceptance_actor import Capture, run_case
     from durable_acceptance_resources import ResourceClient, publish
     execution, case = admitted["execution"], admitted["config"]
+    first_init: Any = None
+    if admitted.get("study_resource", {}).get("first_init") is not None:
+        import provider_study_first_init as first_init
     python = binding(Path(sys.executable).resolve(), maximum=MAX_RUNTIME_FILE)
     if python != execution["runtime_bindings"]["python"]:
         raise ValueError("ActualActorInterpreterMismatch")
@@ -1163,17 +1166,39 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
     roles = ("native-initial", "native-maintenance", "native-final")
 
     def observed_spawn(*args: Any, **kwargs: Any) -> Any:
-        handle = original(*args, **kwargs)
         command = args[0] if args else kwargs.get("args")
+        selected_first = admitted.get("study_resource", {}).get("first_init")
+        opened = None
+        if selected_first is not None and not handles and type(command) in (list, tuple) and command and str(command[0]) == case["worker"]["path"]:
+            if (list(command) != selected_first["worker_command"] or selected_first["worker"] != case["worker"]
+                    or kwargs.get("stdin") != subprocess.PIPE):
+                raise ValueError("FirstInitFrameOriginalWorkerCommandRequired")
+            opened = first_init.open_window(selected_first)
+        handle = original(*args, **kwargs)
         if type(command) in (list, tuple) and command and str(command[0]) == case["worker"]["path"]:
             # Record actual returned handle before any fallible observation.
             handles.append(handle)
             try:
                 if len(handles) > 3:
                     raise ValueError("UnexpectedNativeOwnerSpawn")
-                resources.register(roles[len(handles) - 1], handle, case["worker"])
-            except BaseException:
-                stop_original_child(handle)
+                if opened is None:
+                    resources.register(roles[len(handles) - 1], handle, case["worker"])
+                else:
+                    end = min(int(opened["original_deadline_ns"]), int(opened["root_original_deadline_ns"])) / 10**9
+                    resources.register(roles[len(handles) - 1], handle, case["worker"], deadline=end)
+                    first_init.admit_before_init(selected_first, handle, opened, resources.directory)
+            except BaseException as primary:
+                if opened is None:
+                    stop_original_child(handle)
+                    raise
+                cleanup_end = time.monotonic() + 5
+                try:
+                    stop_original_child(handle, deadline=cleanup_end)
+                    role = roles[len(handles) - 1]
+                    if role in resources.identities:
+                        resources.terminal(role, handle, deadline=cleanup_end)
+                except BaseException as cleanup:
+                    setattr(primary, "first_init_owned_cleanup_error_class", type(cleanup).__name__)
                 raise
         return handle
 

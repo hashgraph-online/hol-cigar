@@ -112,6 +112,9 @@ class ProcessBirthDiagnosticTests(unittest.TestCase):
             root = Path(temporary).resolve()
             # Serialization fixture only: no constructor, actor, signature or role.
             case = study.RootStudyCase.__new__(study.RootStudyCase)
+            setattr(case, "first_init", None)
+            setattr(case, "admission_stages", [])
+            setattr(case, "admission_timeline_secondary", [])
             setattr(case, "errors", [error, ValueError("OtherFailure")])
             setattr(case, "session", SimpleNamespace(ledger=SimpleNamespace(registration={"fixture": True}), paged_ledger=False, protocol_admission=False))
             setattr(case, "ledger", case.session.ledger)

@@ -1,0 +1,493 @@
+"""Actual unchanged SDK/worker first-Init release fixtures; diagnostic only.
+
+ROOT supplies an immutable public CIGAR_FIRST_INIT_FRAME_FIXTURE config and runs
+this class explicitly. No publisher/physical/full256/numerical claim is made.
+"""
+from __future__ import annotations
+
+import json
+import hashlib
+import selectors
+import os
+import subprocess
+import sys
+import threading
+from pathlib import Path
+import tempfile
+import time
+from types import SimpleNamespace
+from typing import Any
+import unittest
+from unittest.mock import patch
+
+import durable_update_ownership as ownership
+import provider_actor_gate as gates
+import provider_actor_replay as replay
+import provider_issuer
+import provider_process as process_observation
+import provider_protocol_exchange as protocol
+import provider_signed_bridge as bridge
+import provider_study_first_init as first
+import test_provider_actor_gate as fixtures
+import durable_acceptance_resources as resource_controls
+from benchmark_test_executables import kernel_python_executable
+
+ACTOR = r"""import json,os,subprocess,sys,time
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+import provider_study_first_init as first
+import provider_signed_bridge as bridge
+import provider_actor_replay as replay
+import provider_inventory as inventory
+value=json.load(sys.stdin)
+config=replay.read(value['fixture'],bridge.caller_deadline(None))
+selected=config[value['variant']]
+for pin in selected['sdk_files']:
+ if bridge.binding(Path(pin['path']),bridge.caller_deadline(None))!=pin:raise ValueError('OriginalSdkSourceChanged')
+bootstrap=json.loads(Path(value['bootstrap_path']).read_bytes())
+if value.get('source_drift'):bootstrap['sources'][0]=dict(bootstrap['sources'][0],sha256='0'*64)
+sys.path.insert(0,selected['sdk_root'])
+import cigar_sdk
+if not Path(cigar_sdk.__file__).resolve().is_relative_to(Path(selected['sdk_root'])):raise ValueError('ActualInstalledSdkOriginRequired')
+original=subprocess.Popen
+children=[]
+primary=None
+owner=None
+terminals=[]
+def dispose(child,end):
+ if child.returncode is None:
+  state=os.waitid(os.P_PID,child.pid,os.WEXITED|os.WNOHANG|os.WNOWAIT)
+  if state is None:child.kill()
+  elif state.si_pid!=child.pid:raise ValueError('OriginalChildReservationMismatch')
+  child.wait(timeout=max(0,end-time.monotonic()))
+ for stream in (child.stdin,child.stdout,child.stderr):
+  if stream is not None:stream.close()
+def gated(command,*args,**kwargs):
+ if not (type(command) in (list,tuple) and command and str(command[0])==selected['worker']['path']):
+  return original(command,*args,**kwargs)
+ child=None
+ opened=None
+ phase='command'
+ try:
+  if list(command)!=bootstrap['worker_command'] or bootstrap['worker']!=selected['worker'] or kwargs.get('stdin')!=subprocess.PIPE:
+   raise ValueError('FirstInitFrameOriginalWorkerCommandRequired')
+  phase='open'
+  opened=first.open_window(bootstrap)
+  phase='spawn'
+  child=original(command,*args,**kwargs)
+  children.append(child)
+  phase='admit'
+  if value.get('expired'):opened=dict(opened,original_deadline_ns=str(time.monotonic_ns()-1))
+  if value.get('foreign_pid'):
+   real_exchange=first.exchange
+   def foreign(bootstrap,**kw):
+    if kw['phase']=='admit':kw['child_pid']=value['foreign_pid']
+    return real_exchange(bootstrap,**kw)
+   first.exchange=foreign
+  first.admit_before_init(bootstrap,child,opened,Path(value['records']))
+ except BaseException as error:
+  end=time.monotonic()+5
+  try:
+   observed=time.monotonic_ns()
+   error_number=error.errno if isinstance(error,OSError) else None
+   if error_number is not None and type(error_number) is not int:raise ValueError('OriginalErrorErrnoScalarRequired')
+   record={'schema':'cigar.first-init-original-gate-error.v1','phase':phase,'error_class':type(error).__name__,
+    'os_error':isinstance(error,OSError),'errno':error_number,'child_pid':None if child is None else child.pid,
+    'observed_ns':str(observed),'original_deadline_ns':None if opened is None else opened['original_deadline_ns'],
+    'root_original_deadline_ns':None if opened is None else opened['root_original_deadline_ns'],
+    'work_input_attempted':False,'authority_enabled':False}
+   body=(json.dumps(record,sort_keys=True,separators=(',',':'))+'\n').encode('ascii')
+   if len(body)>4096:raise ValueError('OriginalErrorRecordBound')
+   if time.monotonic()>=end:raise ValueError('OriginalErrorCleanupDeadline')
+   with os.fdopen(os.open(Path(value['records'],'original-gate-error.json'),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as stream:stream.write(body)
+  except BaseException as secondary:setattr(error,'original_gate_error_publication_error_class',type(secondary).__name__)
+  if child is not None:
+   try:dispose(child,end)
+   except BaseException as cleanup:setattr(error,'owned_cleanup_error_class',type(cleanup).__name__)
+  raise
+ return child
+subprocess.Popen=gated
+try:
+ owner=cigar_sdk.LocalContextBroker('durable-acceptance-first-init',worker_path=selected['worker']['path'],timeout=120,
+  storage={'directory':value['store'],'create_directory':True,'max_checkpoint_bytes':1048576,'max_database_bytes':3145728},
+  **({'storage_mode':'sqlite-rows.v1'} if value['variant']=='candidate' else {}))
+ if not Path(value['store'],'broker.sqlite3').exists():raise ValueError('ActualBrokerDatabaseRequiredAfterInit')
+except BaseException as error:
+ primary=error
+ raise
+finally:
+ subprocess.Popen=original
+ cleanup_errors=[]
+ if owner is not None:
+  try:owner.close()
+  except BaseException as cleanup:cleanup_errors.append(cleanup)
+ cleanup_end=time.monotonic()+5
+ for child in children:
+  try:dispose(child,cleanup_end)
+  except BaseException as cleanup:cleanup_errors.append(cleanup)
+  finally:
+   terminals.append({'pid':child.pid,'argv':child.args,'returncode':child.returncode,
+    'streams_closed':all(stream is None or stream.closed for stream in (child.stdin,child.stdout,child.stderr))})
+ path=Path(value['records'],'native-terminals.json')
+ try:
+  with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as stream:json.dump(terminals,stream,sort_keys=True)
+ except BaseException as cleanup:cleanup_errors.append(cleanup)
+ if primary is not None:
+  if cleanup_errors:setattr(primary,'cleanup_error_classes',[type(error).__name__ for error in cleanup_errors])
+ elif cleanup_errors:raise cleanup_errors[0]
+"""
+
+
+class FirstInitFrameQualification(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = fixtures.ActorGateTests("test_actual_gated_work_and_independent_signature_replay")
+        self.fixture._testMethodName = self._testMethodName
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
+        self.base = self.fixture.fixture
+        setting = os.environ.get("CIGAR_FIRST_INIT_FRAME_FIXTURE")
+        bridge.require(type(setting) is str, "RootFirstInitFrameFixtureRequired")
+        assert setting is not None
+        path = Path(setting)
+        self.config_pin = self.base.bind(path)
+        self.config = replay.read(self.config_pin, bridge.caller_deadline(None))
+        bridge.require(type(self.config) is dict and set(self.config) == {"schema", "reference", "candidate", "source_boundary"}
+                       and self.config["schema"] == "cigar.first-init-frame-qualification.v1",
+                       "ClosedFirstInitFrameQualificationRequired")
+        for variant in ("reference", "candidate"):
+            row = self.config[variant]
+            bridge.require(type(row) is dict and set(row) == {"worker", "sdk_root", "sdk_files"},
+                           "ClosedOriginalSdkFixtureRequired")
+            bridge.descriptor(row["worker"])
+            self.assertEqual(self.base.bind(Path(row["worker"]["path"])), row["worker"])
+            bridge.require(type(row["sdk_files"]) is list and 1 <= len(row["sdk_files"]) <= 128,
+                           "OriginalSdkBodyMembershipRequired")
+            root = Path(row["sdk_root"])
+            bridge.require(root.is_absolute() and root.resolve(strict=True) == root,
+                           "OriginalSdkRootRequired")
+            for pin in row["sdk_files"]:
+                bridge.descriptor(pin)
+                self.assertTrue(Path(pin["path"]).is_relative_to(root))
+                self.assertEqual(self.base.bind(Path(pin["path"])), pin)
+        bridge.descriptor(self.config["source_boundary"])
+        self.assertEqual(self.base.bind(Path(self.config["source_boundary"]["path"])), self.config["source_boundary"])
+
+    def actual(self, variant: str, *, bad_signature: bool = False, foreign: bool = False,
+               expired: bool = False, source_drift: bool = False) -> tuple[dict[str, Any], SimpleNamespace]:
+        ledger: gates.ActorGateLedger = self.fixture.ledger
+        ledger.shared_cleanup_budget = True
+        actor = self.base.root / "first-init-actor.py"
+        with actor.open("x") as stream:
+            stream.write(ACTOR)
+        os.chmod(actor, 0o600)
+        records = self.base.root / "first-init-records"
+        records.mkdir(mode=0o700)
+        store = self.base.root / "native-store"
+        bootstrap_path = self.base.root / "first-init-bootstrap.json"
+        folder = Path(first.__file__).resolve().parent
+        command = [self.base.child["executable"]["path"], "-I", "-B", str(actor), str(folder)]
+        payload = {"fixture": self.config_pin, "variant": variant, "records": str(records),
+                   "store": str(store), "bootstrap_path": str(bootstrap_path),
+                   "expired": expired, "source_drift": source_drift}
+        if foreign:
+            payload["foreign_pid"] = self.base.child["pid"]
+        registration = {"schema": "cigar.first-init-frame-component.v1", "command": command,
+                        "payload": payload, "case": self.fixture.case, "inventories": [self.base.inventory_pin]}
+        self.fixture.registration.write_bytes(bridge.canonical(registration))
+        self.fixture.registration.chmod(0o600)
+        ledger.registration = self.base.bind(self.fixture.registration)
+        for category, old in list(ledger.prerequisites.items()):
+            value = replay.read(old, bridge.caller_deadline(None))
+            value["registration"] = ledger.registration
+            Path(old["path"]).write_bytes(bridge.canonical(value))
+            ledger.prerequisites[category] = self.base.bind(Path(old["path"]))
+        temporary = tempfile.TemporaryDirectory(prefix="cigar-init-", dir="/private/tmp" if sys.platform == "darwin" else "/tmp")
+        self.addCleanup(temporary.cleanup)
+        sockets = Path(temporary.name).resolve()
+        os.chmod(sockets, 0o700)
+        owner = SimpleNamespace(session=SimpleNamespace(socket_directory=sockets, inventories=registration["inventories"], failed=False),
+                                ledger=ledger, index=0, case_id=self.fixture.case, errors=[])
+        route = first.RootFirstInitFrame(owner, self.config[variant]["worker"],
+            [self.base.bind(folder / "provider_study_first_init.py"), self.base.bind(folder / "provider_recorded_verify.mjs")],
+            bridge.caller_deadline(None))
+        gates.publish(bootstrap_path, route.bootstrap)
+        checked: list[dict[str, Any]] = []
+        original_issue = provider_issuer.OriginalIssuer.issue
+        def issue(issuer: provider_issuer.OriginalIssuer, request: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+            if request["role"] == "native-initial":
+                self.assertFalse(store.exists(), "native Init ran before ROOT release")
+                checked.append({"pid": request["child"]["pid"], "birth": request["child"]["birth"],
+                                "observed_ns": str(time.monotonic_ns()), "database_absent": True})
+            value = original_issue(issuer, request, deadline=deadline)
+            if bad_signature and request["role"] == "native-initial":
+                value["signature"] = "A" * 86 + "=="
+            return value
+        def admitted(birth: dict[str, Any], end: float) -> dict[str, Any]:
+            return ledger.authorize_actor(birth, case=self.fixture.case,
+                                          inventories=registration["inventories"], end=end)
+        def reserved(guardian: Any, birth: dict[str, Any], proof: dict[str, Any], actor_end: float, workflow_end: float) -> None:
+            actor_record = next(row for row, pin in zip(ledger.records, ledger.record_pins) if pin == proof)
+            reservation = protocol.RootGuardianReservation(guardian, birth, actor_record["request"]["child"], proof,
+                                                          end=actor_end, workflow_deadline=workflow_end)
+            route.reserve(reservation, workflow_end)
+        output = self.base.root / "original-actor"
+        output.mkdir(mode=0o700)
+        primary: BaseException | None = None
+        try:
+            with patch.object(provider_issuer.OriginalIssuer, "issue", issue):
+                owned = ownership.run_actor(command, bridge.canonical(payload), output, timeout=300,
+                    stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024,
+                    before_work=admitted, on_reserved=reserved)
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                route.finish(time.monotonic() + 5)
+            except BaseException as secondary:
+                if primary is None:
+                    raise
+                setattr(primary, "first_init_finish_error_class", type(secondary).__name__)
+        diagnostic_end = time.monotonic() + 5
+        ledger_pin = ledger.snapshot(self.base.root / "first-init-ledger.json", original_deadline=diagnostic_end)
+        retained_failures: list[dict[str, Any]] = []
+        for index, original_failure in enumerate(route.errors):
+            if isinstance(original_failure, bridge.OwnedFailure):
+                row: dict[str, Any] = {"receipt": original_failure.receipt}
+                for label, raw in (("stdout", original_failure.stdout), ("stderr", original_failure.stderr),
+                                   ("packet", original_failure.original_verifier_packet)):
+                    if raw is not None:
+                        bridge.require(len(raw) <= bridge.LIMIT, "BoundedOriginalVerifierEvidenceRequired")
+                        path = self.base.root / f"first-init-failure-{index}-{label}.raw"
+                        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+                            stream.write(raw)
+                        row[label] = self.base.bind(path)
+                retained_failures.append(row)
+        terminals_path = records / "native-terminals.json"
+        terminals = json.loads(terminals_path.read_bytes())
+        self.assertTrue(all(type(row["returncode"]) is int and row["streams_closed"] for row in terminals))
+        self.base.keep("first-init-original-evidence", {"owned": self.base.bind(output / "actor-ownership.json"), "checks": checked,
+            "exchanges": route.exchanges, "errors": [{"class": type(error).__name__, "message": str(error)} for error in route.errors],
+            "terminals": self.base.bind(terminals_path), "finish": route.finish_receipt,
+            "ledger": ledger_pin, "original_verifier_failures": retained_failures,
+            "original_gate_error": self.base.bind(records / "original-gate-error.json") if (records / "original-gate-error.json").exists() else None,
+            "full256_qualified": False, "native_before_process_startup": False})
+        self.assertEqual(owned["cleanup_complete"], True)
+        if bad_signature or foreign or expired or source_drift:
+            self.assertFalse(store.exists())
+            self.assertFalse((records / "first-init-input.json").exists())
+            self.assertNotEqual(owned["actor_returncode"], 0)
+            self.assertEqual(len(terminals), 0 if source_drift else 1)
+            gate_error = json.loads((records / "original-gate-error.json").read_bytes())
+            self.assertEqual(set(gate_error), {"schema", "phase", "error_class", "os_error", "errno", "child_pid", "observed_ns", "original_deadline_ns", "root_original_deadline_ns", "work_input_attempted", "authority_enabled"})
+            self.assertEqual(gate_error["schema"], "cigar.first-init-original-gate-error.v1")
+            self.assertEqual(gate_error["phase"], "open" if source_drift else "admit")
+            self.assertEqual(gate_error["child_pid"], None if source_drift else terminals[0]["pid"])
+            self.assertFalse(gate_error["work_input_attempted"])
+            self.assertFalse(gate_error["authority_enabled"])
+            self.assertGreater(int(gate_error["observed_ns"]), 0)
+            self.assertTrue(gate_error["errno"] is None or type(gate_error["errno"]) is int)
+            if bad_signature:
+                self.assertTrue(any(isinstance(error, bridge.OwnedFailure) for error in route.errors))
+        else:
+            self.assertFalse((records / "original-gate-error.json").exists())
+            self.assertEqual(owned["actor_returncode"], 0)
+            self.assertEqual(len(terminals), 1)
+            self.assertEqual(terminals[0]["argv"], route.bootstrap["worker_command"])
+            self.assertEqual(len(checked), 1)
+            self.assertEqual(len(route.exchanges), 2)
+            self.assertTrue((store / "broker.sqlite3").exists())
+            attempt = replay.read(self.base.bind(records / "first-init-input.json"), bridge.caller_deadline(None))
+            admission = replay.read(attempt["admission"], bridge.caller_deadline(None))
+            request = admission["public"]["request"]
+            self.assertEqual(attempt["pid"], request["child"]["pid"])
+            self.assertEqual(attempt["birth"], request["child"]["birth"])
+            self.assertTrue(attempt["flushed"])
+            self.assertEqual(attempt["accepted_bytes"], attempt["attempted_bytes"])
+            self.assertLessEqual(int(admission["verified_ns"]), int(attempt["started_ns"]))
+            self.assertLessEqual(int(attempt["started_ns"]), int(attempt["finished_ns"]))
+            self.assertLess(int(attempt["finished_ns"]), int(admission["original_deadline_ns"]))
+            self.assertEqual(terminals[0]["pid"], attempt["pid"])
+        return owned, owner
+
+    def test_actual_released014_sdk_init_waits_for_root_release(self) -> None:
+        self.actual("reference")
+
+    def test_actual_candidate_sdk_init_waits_for_root_release(self) -> None:
+        self.actual("candidate")
+
+    def test_actual_released014_signature_refusal_withholds_init(self) -> None:
+        self.actual("reference", bad_signature=True)
+
+    def test_actual_candidate_signature_refusal_withholds_init(self) -> None:
+        self.actual("candidate", bad_signature=True)
+
+    def test_actual_foreign_parent_withholds_owned_worker_init(self) -> None:
+        self.actual("reference", foreign=True)
+
+    def test_actual_expired_original_window_withholds_init(self) -> None:
+        self.actual("candidate", expired=True)
+
+    def test_actual_source_pin_refusal_creates_no_native_child(self) -> None:
+        self.actual("reference", source_drift=True)
+
+
+class FirstInitStreamBoundaryTests(unittest.TestCase):
+    """Actual same-pipe transfer diagnostics, not signed-work qualification."""
+    def setUp(self) -> None:
+        retained = os.environ.get("CIGAR_PROVIDER_BRIDGE_RECORDS")
+        if retained is not None:
+            self.root = Path(retained) / self._testMethodName
+            self.root.mkdir(mode=0o700)
+        else:
+            temporary = tempfile.TemporaryDirectory(prefix="cigar-first-init-pipe-")
+            self.addCleanup(temporary.cleanup)
+            self.root = Path(temporary.name).resolve()
+        self.children: list[subprocess.Popen[bytes]] = []
+        self.addCleanup(self.dispose)
+
+    def dispose(self) -> None:
+        end = time.monotonic() + 5
+        rows: list[dict[str, Any]] = []
+        errors: list[str] = []
+        for child in self.children:
+            try:
+                if child.returncode is None:
+                    state = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                    if state is None:
+                        child.kill()
+                    elif state.si_pid != child.pid:
+                        raise ValueError("OriginalPipeChildReservationChanged")
+                    child.wait(timeout=max(0, end - time.monotonic()))
+                for stream in (child.stdin, child.stdout, child.stderr):
+                    if stream is not None:
+                        stream.close()
+            except BaseException as error:
+                errors.append(type(error).__name__)
+            rows.append({"pid": child.pid, "returncode": child.returncode,
+                         "streams_closed": all(stream is None or stream.closed for stream in (child.stdin, child.stdout, child.stderr))})
+        with os.fdopen(os.open(self.root / "native-terminals.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
+            json.dump({"children": rows, "cleanup_errors": errors, "signed_work_qualified": False}, stream)
+        self.assertFalse(errors)
+
+    def child(self, program: str) -> subprocess.Popen[bytes]:
+        child = subprocess.Popen([kernel_python_executable(), "-I", "-B", "-c", program],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.children.append(child)
+        self.assertIsNotNone(child.stdin)
+        return child
+
+    def stream(self, child: subprocess.Popen[bytes], end: float) -> first.FirstInitStream:
+        path = self.root / "synthetic-admission.json"
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
+            output.write(b'{"synthetic_pipe_diagnostic":true}\n')
+        row = {"original_deadline_ns": str(int(end * 10**9)), "verified_ns": str(time.monotonic_ns()),
+               "child": {"birth": process_observation.ProcessObserver().birth(child.pid)},
+               "record": {"path": str(path), "bytes": path.stat().st_size,
+                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}}
+        return first.FirstInitStream(child.stdin, child, row, self.root / "first-init-input.json")
+
+    def keep_attempt(self, wrapper: first.FirstInitStream) -> None:
+        with os.fdopen(os.open(self.root / "pipe-attempt.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
+            json.dump({"record": wrapper.record, "latched_primary_class": None if wrapper.transfer_failure is None else type(wrapper.transfer_failure).__name__,
+                       "synthetic_pipe_diagnostic": True, "signed_work_qualified": False}, stream)
+
+    def test_actual_full_pipe_deadline_latches_without_buffering(self) -> None:
+        child = self.child("import time;time.sleep(5)")
+        assert child.stdin is not None
+        descriptor = child.stdin.fileno()
+        os.set_blocking(descriptor, False)
+        filled = 0
+        try:
+            while True:
+                filled += os.write(descriptor, b"x" * 65536)
+        except BlockingIOError:
+            pass
+        finally:
+            os.set_blocking(descriptor, True)
+        self.assertGreater(filled, 0)
+        wrapper = self.stream(child, time.monotonic() + 0.2)
+        try:
+            with self.assertRaises(ValueError) as refused:
+                wrapper.write(b"withheld first frame\n")
+            self.assertIs(wrapper.transfer_failure, refused.exception)
+            assert wrapper.record is not None
+            self.assertEqual(wrapper.record["accepted_bytes"], 0)
+            self.assertFalse(wrapper.record["buffered_first_bytes"])
+            self.assertTrue(wrapper.record["delivery_uncertain"])
+            self.assertTrue(os.get_blocking(descriptor))
+            before = dict(wrapper.record)
+            for operation in (wrapper.flush, lambda: wrapper.write(b"retry\n")):
+                with self.assertRaises(ValueError) as latched:
+                    operation()
+                self.assertIs(latched.exception, refused.exception)
+            self.assertEqual(wrapper.record, before)
+        finally:
+            self.keep_attempt(wrapper)
+
+    def test_actual_partial_pipe_deadline_retains_real_accepted_count(self) -> None:
+        child = self.child("import time;time.sleep(5)")
+        assert child.stdin is not None
+        wrapper = self.stream(child, time.monotonic() + 0.2)
+        body = b"x" * (2 * 1024 * 1024) + b"\n"
+        try:
+            with self.assertRaises(ValueError) as refused:
+                wrapper.write(body)
+            self.assertIs(wrapper.transfer_failure, refused.exception)
+            assert wrapper.record is not None
+            self.assertGreater(wrapper.record["accepted_bytes"], 0)
+            self.assertLess(wrapper.record["accepted_bytes"], len(body))
+            self.assertEqual(wrapper.record["attempted_bytes"], len(body))
+            self.assertFalse(wrapper.record["flushed"])
+            self.assertFalse(wrapper.record["buffered_first_bytes"])
+            self.assertTrue(wrapper.record["delivery_uncertain"])
+            self.assertTrue(os.get_blocking(child.stdin.fileno()))
+            with self.assertRaises(ValueError) as latched:
+                wrapper.flush()
+            self.assertIs(latched.exception, refused.exception)
+        finally:
+            self.keep_attempt(wrapper)
+
+    def test_actual_large_first_frame_reaches_original_reader_exactly(self) -> None:
+        child = self.child("import sys;value=sys.stdin.buffer.readline();print(len(value),flush=True)")
+        assert child.stdin is not None
+        end = time.monotonic() + 5
+        wrapper = self.stream(child, end)
+        body = b"x" * (256 * 1024) + b"\n"
+        try:
+            self.assertEqual(wrapper.write(body), len(body))
+            wrapper.flush()
+            assert child.stdout is not None
+            with selectors.DefaultSelector() as selected:
+                selected.register(child.stdout, selectors.EVENT_READ)
+                self.assertTrue(selected.select(max(0, end - time.monotonic())))
+                self.assertEqual(os.read(child.stdout.fileno(), 64), str(len(body)).encode() + b"\n")
+            child.wait(timeout=max(0, end - time.monotonic()))
+            self.assertEqual(child.returncode, 0)
+            assert wrapper.record is not None
+            self.assertTrue(wrapper.record["flushed"])
+            self.assertFalse(wrapper.record["delivery_uncertain"])
+            self.assertTrue(os.get_blocking(child.stdin.fileno()))
+            self.assertLess(int(wrapper.record["last_write_finished_ns"]), int(wrapper.admission["original_deadline_ns"]))
+        finally:
+            self.keep_attempt(wrapper)
+
+    def test_resource_control_forwards_exact_original_await_end(self) -> None:
+        control = resource_controls.ResourceClient.__new__(resource_controls.ResourceClient)
+        control.failure = None
+        control.lock = threading.Lock()
+        control.serial = 0
+        control.directory = self.root
+        control.private_controls = True
+        control.ready = {}
+        end = time.monotonic() + 5
+        observed: list[float | None] = []
+        def awaited(path: Path, timeout: float, *, original_deadline: float | None = None) -> dict[str, Any]:
+            observed.append(original_deadline)
+            self.assertGreater(timeout, 0)
+            self.assertLessEqual(timeout, 5)
+            return {"original_end": original_deadline}
+        with patch.object(control, "_await", awaited):
+            result = control.request({"operation": "stop"}, deadline=end)
+        self.assertEqual(observed, [end])
+        self.assertEqual(result["original_end"], end)
