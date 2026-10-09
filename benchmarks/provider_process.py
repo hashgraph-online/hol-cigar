@@ -14,7 +14,7 @@ import stat
 import time
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from endurance_clock_evidence import ClockObserver
 import provider_inventory as inventory
@@ -34,6 +34,27 @@ def sysctl_name(name: bytes, maximum: int = 128) -> bytes:
     require(library.sysctlbyname(name, output, ctypes.byref(size), None, 0) == 0 and 0 < size.value <= maximum,
             "BootObservationUnavailable")
     return output.raw[:size.value].rstrip(b"\0")
+
+
+
+def command_failure_details(error: BaseException) -> dict[str, int | str] | None:
+    """Original syscall scalars only; never retain argument or environment bytes."""
+    if type(error) is not ValueError or str(error) != "OriginalCommandObservationUnavailable":
+        return None
+    value = getattr(error, "darwin_command_failure", None)
+    if type(value) is not dict or set(value) != {"schema", "pid", "returncode", "errno", "returned_bytes", "capacity_bytes", "started_ns", "finished_ns"}:
+        return None
+    if value["schema"] != "cigar.darwin-command-failure.v1":
+        return None
+    for name, low, high in (("pid", 1, 2**31 - 1), ("returncode", -1, 0), ("errno", 0, 4096), ("returned_bytes", 0, 2**64 - 1), ("capacity_bytes", 65536, 65536)):
+        if type(value[name]) is not int or not low <= value[name] <= high:
+            return None
+    for name in ("started_ns", "finished_ns"):
+        if type(value[name]) is not str or re.fullmatch(r"[1-9][0-9]{0,19}", value[name]) is None:
+            return None
+    if int(value["started_ns"]) > int(value["finished_ns"]):
+        return None
+    return cast(dict[str, int | str], dict(value))
 
 
 def command(pid: int) -> list[str]:
@@ -57,8 +78,44 @@ def command(pid: int) -> list[str]:
         mib = (ctypes.c_int * 3)(1, 49, pid)  # CTL_KERN, KERN_PROCARGS2, original PID.
         size = ctypes.c_size_t(65536)
         output = ctypes.create_string_buffer(size.value)
-        require(library.sysctl(mib, 3, output, ctypes.byref(size), None, 0) == 0 and 4 < size.value <= 65536,
-                "OriginalCommandObservationUnavailable")
+        started_ns: int | None = None
+        finished_ns: int | None = None
+        observed_errno: int | None = None
+        diagnostic_secondary: str | None = None
+        try:
+            started_ns = time.monotonic_ns()
+        except BaseException as diagnostic_error:
+            diagnostic_secondary = type(diagnostic_error).__name__[:128]
+        try:
+            ctypes.set_errno(0)
+        except BaseException as diagnostic_error:
+            diagnostic_secondary = type(diagnostic_error).__name__[:128]
+        returncode = library.sysctl(mib, 3, output, ctypes.byref(size), None, 0)
+        try:
+            observed_errno = ctypes.get_errno()
+        except BaseException as diagnostic_error:
+            diagnostic_secondary = type(diagnostic_error).__name__[:128]
+        try:
+            finished_ns = time.monotonic_ns()
+        except BaseException as diagnostic_error:
+            diagnostic_secondary = type(diagnostic_error).__name__[:128]
+        if not (returncode == 0 and 4 < size.value <= 65536):
+            error = ValueError("OriginalCommandObservationUnavailable")
+            try:
+                if diagnostic_secondary is None and started_ns is not None and finished_ns is not None and observed_errno is not None:
+                    setattr(error, "darwin_command_failure", {
+                        "schema": "cigar.darwin-command-failure.v1", "pid": pid,
+                        "returncode": int(returncode), "errno": observed_errno,
+                        "returned_bytes": size.value, "capacity_bytes": 65536,
+                        "started_ns": str(started_ns), "finished_ns": str(finished_ns)})
+                if diagnostic_secondary is not None:
+                    setattr(error, "darwin_command_diagnostic_secondary_class", diagnostic_secondary)
+            except BaseException as diagnostic_error:
+                try:
+                    setattr(error, "darwin_command_diagnostic_secondary_class", type(diagnostic_error).__name__[:128])
+                except BaseException:
+                    pass
+            raise error
         raw = output.raw[:size.value]
         count = struct.unpack("=i", raw[:4])[0]
         require(0 < count <= 32, "CommandCountBound")

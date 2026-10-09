@@ -153,7 +153,23 @@ class StudyProtocolClosingLifetimeTests(unittest.TestCase):
         self.assertEqual(errors, [])
         rows = [json.loads(line) for line in (directory / "samples.jsonl").read_text().splitlines()]
         selected = [row for row in rows if row.get("role") == "protocol-0"]
-        self.assertEqual([row["kind"] for row in selected], ["start", "closing", "terminal"])
+        self.assertGreaterEqual(len(selected), 3)
+        self.assertEqual([selected[0]["kind"], selected[1]["kind"], selected[-1]["kind"]], ["start", "closing", "terminal"])
+        self.assertIs(selected[1]["terminal"], False)
+        closing_ns = int(selected[1]["monotonic_ns"])
+        terminal_ns = int(selected[-1]["monotonic_ns"])
+        previous_ns = closing_ns
+        for grace in selected[2:-1]:
+            self.assertEqual(grace["kind"], "closing-missing-observation")
+            self.assertIs(grace["terminal"], False)
+            if "birth_id" in grace:
+                self.assertEqual(grace["birth_id"], selected[0]["birth_id"])
+            observed_ns = int(grace["monotonic_ns"])
+            self.assertLessEqual(previous_ns, observed_ns)
+            self.assertLessEqual(closing_ns, observed_ns)
+            self.assertLessEqual(observed_ns, closing_ns + 5_000_000_000)
+            self.assertLessEqual(observed_ns, terminal_ns)
+            previous_ns = observed_ns
         self.assertEqual(selected[-1]["returncode"], child.returncode)
         self.assertEqual(selected[0]["birth_id"], selected[-1]["birth_id"])
         self.assertLessEqual(int(selected[1]["monotonic_ns"]), int(selected[-1]["monotonic_ns"]))

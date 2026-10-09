@@ -15,7 +15,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Any, cast
+from typing import Any, Callable, TypeVar, cast
 
 import provider_actor_gate as gates
 import provider_inventory as inventory
@@ -25,8 +25,32 @@ import provider_protocol_exchange as protocol
 import provider_role_admission as roles
 import provider_signed_bridge as bridge
 
+T = TypeVar("T")
+
 PROFILE = "cigar.root-study-actor-monitor.v1"
 MISSING = sorted(roles.ROLES - {"actor", "resource-monitor"})
+
+
+def admission_stage_details(error: BaseException) -> dict[str, Any] | None:
+    value = getattr(error, "root_admission_stage", None)
+    keys = {"schema", "stage", "requested_pid", "started_ns", "finished_ns", "original_end_ns", "guardian_returncode_observed", "terminal_observation"}
+    if type(value) is not dict or set(value) != keys:
+        return None
+    if type(value["schema"]) is not str or type(value["stage"]) is not str or value["schema"] != "cigar.root-study-admission-stage.v1" or value["stage"] not in {"monitor-before-authorize", "monitor-authorize-role", "monitor-after-authorize", "delegate-observe"}:
+        return None
+    if type(value["requested_pid"]) is not int or not 0 < value["requested_pid"] < 2**31:
+        return None
+    for name in ("started_ns", "finished_ns", "original_end_ns"):
+        if type(value[name]) is not str or not value[name].isascii() or not value[name].isdigit() or not 1 <= len(value[name]) <= 20 or int(value[name]) <= 0:
+            return None
+    if int(value["started_ns"]) > int(value["finished_ns"]):
+        return None
+    terminal = value["guardian_returncode_observed"]
+    if terminal is not None and (type(terminal) is not int or not -2**31 <= terminal < 2**31):
+        return None
+    if value["terminal_observation"] != "existing-popen-returncode-no-poll":
+        return None
+    return dict(value)
 
 
 def registered_protocol_modes(runtime: str, profile: str) -> list[str]:
@@ -205,6 +229,39 @@ class RootStudyCase:
             setattr(primary, "study_constructor_cleanup_errors", cleanup_errors)
             raise
 
+    def _admission_stage(self, stage: str, pid: int, end: float, call: Callable[[], T]) -> T:
+        """Retain failing original stage only; no poll, retry, or identity inference."""
+        started: int | None = None
+        initial_diagnostic_secondary: str | None = None
+        try:
+            started = time.monotonic_ns()
+        except BaseException as diagnostic_error:
+            initial_diagnostic_secondary = type(diagnostic_error).__name__[:128]
+        try:
+            return call()
+        except BaseException as error:
+            if initial_diagnostic_secondary is not None:
+                try:
+                    setattr(error, "root_admission_diagnostic_secondary_class", initial_diagnostic_secondary)
+                except BaseException:
+                    pass
+                raise
+            try:
+                reservation = self.reservation
+                guardian_returncode = None if reservation is None else reservation.guardian.returncode
+                setattr(error, "root_admission_stage", {
+                    "schema": "cigar.root-study-admission-stage.v1", "stage": stage,
+                    "requested_pid": pid, "started_ns": str(started),
+                    "finished_ns": str(time.monotonic_ns()), "original_end_ns": str(int(end * 10**9)),
+                    "guardian_returncode_observed": guardian_returncode,
+                    "terminal_observation": "existing-popen-returncode-no-poll"})
+            except BaseException as diagnostic_error:
+                try:
+                    setattr(error, "root_admission_diagnostic_secondary_class", type(diagnostic_error).__name__[:128])
+                except BaseException:
+                    pass
+            raise
+
     def authorize_actor(self, birth: dict[str, Any], end: float) -> dict[str, Any]:
         return self.ledger.authorize_actor(birth, case=self.case_id, inventories=self.session.inventories, end=end)
 
@@ -227,22 +284,25 @@ class RootStudyCase:
             bridge.require(request["schema"] == "cigar.original-study-monitor-launch.v1"
                            and request["case"] == self.case_id and type(request["ordinal"]) is int
                            and request["ordinal"] == 0, "RootStudyOriginalMonitorRequestRequired")
-            observed = reservation.observe_descendant(request["child_pid"], actual_end)
+            observed = self._admission_stage("monitor-before-authorize", request["child_pid"], actual_end,
+                lambda: reservation.observe_descendant(request["child_pid"], actual_end))
             original = bridge.identity_fields(observed["child"])
             bridge.require(bridge.identity_fields(observed["parent"]) == reservation.actor
                            and original["argv"] == self.monitor_command and original["executable"] == self.python,
                            "RootStudyOriginalMonitorCommandOrParentRequired")
-            pin = self.ledger.authorize_role(original["pid"], reservation.actor["pid"],
+            pin = self._admission_stage("monitor-authorize-role", original["pid"], actual_end, lambda: self.ledger.authorize_role(original["pid"], reservation.actor["pid"],
                 case=self.case_id, role="resource-monitor", ordinal=0, inventories=self.session.inventories,
-                end=actual_end, root_nonce=self.nonce)
-            after = reservation.observe_descendant(original["pid"], actual_end)
+                end=actual_end, root_nonce=self.nonce))
+            after = self._admission_stage("monitor-after-authorize", original["pid"], actual_end,
+                lambda: reservation.observe_descendant(original["pid"], actual_end))
             bridge.require(bridge.identity_fields(after["child"]) == original
                            and bridge.identity_fields(after["parent"]) == reservation.actor,
                            "RootStudyMonitorChangedBeforeReply")
             return protocol.canonical_text(pin)
 
         def derive(pid: int, actual_end: float) -> dict[str, Any]:
-            observed = reservation.observe_descendant(pid, actual_end)
+            observed = self._admission_stage("delegate-observe", pid, actual_end,
+                lambda: reservation.observe_descendant(pid, actual_end))
             bridge.require(len(self.observations) < 4, "RootStudyDelegateBoundaryBound")
             self.observations.append(observed)
             peer = bridge.identity_fields(observed["child"])
@@ -402,6 +462,18 @@ class RootStudyCase:
         failures: list[dict[str, Any]] = []
         for index, error in enumerate(self.errors):
             row: dict[str, Any] = {"class": type(error).__name__, "message": str(error)[:256]}
+            command_secondary = getattr(error, "darwin_command_diagnostic_secondary_class", None)
+            if type(command_secondary) is str and 0 < len(command_secondary) <= 128 and command_secondary.isascii() and command_secondary.isidentifier():
+                row["command_diagnostic_secondary_class"] = command_secondary
+            command_observation = observer.command_failure_details(error)
+            if command_observation is not None:
+                row["command_observation"] = command_observation
+            stage = admission_stage_details(error)
+            if stage is not None:
+                row["admission_stage"] = stage
+            secondary = getattr(error, "root_admission_diagnostic_secondary_class", None)
+            if type(secondary) is str and 0 < len(secondary) <= 128 and secondary.isascii() and secondary.isidentifier():
+                row["admission_diagnostic_secondary_class"] = secondary
             observation = birth_failure_details(error)
             if observation is not None:
                 row["process_observation"] = observation

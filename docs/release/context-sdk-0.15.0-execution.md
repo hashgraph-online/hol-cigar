@@ -1,3 +1,25 @@
+## Active checkpoint: Node admission diagnostics (2026-10-08 PDT)
+
+Goal status: active and incomplete. Engineering readiness estimate remains approximately 40%; **0 of 10 mandatory P0/P1 packages is fully qualified**. This checkpoint supersedes the previous source-only Node diagnostic proposal status. The only waived gate remains the five unfamiliar-developer trials. Numerical, exact-artifact, supported-platform, 72-hour uninterrupted, separate 24-hour recovery, and Windows qualification requirements remain mandatory.
+
+The current increment adds content-free Darwin command-observation failure scalars (original PID, syscall return, errno, returned byte count and original observation timestamps) and original admission-stage/deadline metadata. Closed readers reject foreign fields. Existing observation predicates and deadlines remain unchanged. Diagnostic clock/getter failures preserve the original call, successful result or primary refusal; they neither retry the syscall nor poll the guardian. Seven new test methods include the actual reaped Darwin-child syscall probe and first/second diagnostic-clock failures.
+
+The lifecycle test now checks the allowed intermediate closing-missing-observation events individually: each must remain nonterminal, ordered, within the five-second bound and before the final terminal observation. Unique start/closing/terminal ordering, actual final return code and original birth identity remain required. The protocol runtime was not relaxed by this test correction.
+
+Verified local source checks:
+
+- `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development/nd-focus-root03`: 73 Python tests, eight Node tests, strict typing of 79 source files, lint and two syntax checks passed; aggregate 48.739993125 seconds. Independent audit SHA-256 `80f9cc38d0c533ed3d82112997762b2666186f02cae779bace68c9a9b2cadfa6` binds 20,278 inputs, 282 retained records and 89 known PIDs observed absent.
+- `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development/nd-regression-root01`: the unchanged original 20-module, 255-test roster passed with zero failures/errors/skips/unraisables; aggregate 330.117516208 seconds under the original 20/420/480-second limits and one five-second cleanup allowance. Independent audit SHA-256 `a226f494d924bb0cb4a680ffb1b44e2a6faf5ab1e03a2036eaa48e4d44c4a923` binds 20,291 inputs and 570 known PIDs observed absent. The new focused tests were not added to that roster.
+- Failed focused runs remain immutable: `nd-focus-root01` stopped on four new-test import typing errors; `nd-focus-root02` passed typing and 72/73 Python methods, failing the overstrict closing assertion. Their independent retained-failure audits are respectively `6a53dcb37ac2cce67722d14d975f8367bf6604136c854cc4a0b964c7a754db64` and `26df1b6a4aa07f5901ce72f26ba4e94102cb36cdf21032b7754a19eb0e27f88c`. Three actual source-application receipts and original tool objects remain under the corresponding application/check directories; no consolidated or replacement run is claimed.
+
+These are component correctness checks, not full study, durable-benefit, endurance or release qualification. Historical Node09 failures still lack the original syscall PID/errno/stage evidence, and the new diagnostics do not reconstruct those absent fields. The six earlier SDK/native workflow results remain one pass/five failures and are not converted to passes by these tests.
+
+Next concrete action: review and run the read-only capacity checker in `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development/controller-study-node-single-admission-infrastructure-proposal-02` (manifest SHA-256 `437ad1b137e217c44ab183a51fa5ca8f5c0d320a542e6a98c6348678f4851cba`). Its prospective one-case Node diagnostic preserves the full 256-case registration and original role/workflow/guardian deadlines. Keep all 136 existing mounts and all outstanding sparse-growth obligations; use fresh authority, output namespace and storage rather than reusing the used volume09 registration. Capacity verification, fresh volume creation/inspection, genuine registration and the actual workflow run remain pending. The proposal is unexecuted and proves no outcome.
+
+The authoritative source/document/proof pins and branch-local commit identity for this increment are recorded outside the worktree in `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development/node-admission-diagnostics-checkpoint-root01`. No merge, tag, push or publication is part of this checkpoint.
+
+---
+
 # CIGAR 0.15.0 execution goal
 
 Current verified increment (2026-10-08 PDT): **about 40% ready**, an engineering estimate; the release goal is active and **zero of ten mandatory packages is fully qualified**. This block supersedes historical snapshots below. All ten release packages and their numerical, artifact, platform, 72-hour uninterrupted, separate 24-hour recovery and Windows sustained-load gates remain required. Only the five unfamiliar-human clean-install trials are waived.
