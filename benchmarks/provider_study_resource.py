@@ -347,7 +347,7 @@ class RootStudyCase:
                     "ordinal": ordinal, "mode": value["mode"],
                     "nonce": client.protocol_nonce(bootstrap["protocol_seed"], ordinal, "admit"),
                     "source": source, "executable": self.python, "original_deadline_ns": str(int(end * 1_000_000_000)),
-                    "command": client.registered_command(self.python, source, value["mode"], str(int(end * 1_000_000_000)))}
+                    "command": client.registered_command(self.python, source, value["mode"], str(int(end * 1_000_000_000)), closing_source=client.closing_source_pin(bootstrap))}
                 return protocol.canonical_text(window)
             nonce = client.protocol_nonce(bootstrap["protocol_seed"], ordinal, "open")
             if self.runtime == "python":

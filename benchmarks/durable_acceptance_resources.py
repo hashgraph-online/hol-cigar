@@ -80,6 +80,25 @@ class ExecutableObserver:
                 "after_exec_attempts": attempts, "after_exec_wait_bound_ns": 200_000_000}
 
 
+STUDY_CLOSING_PROFILE = "cigar.study-protocol-owned-closing.v1"
+
+
+def validate_protocol_ending(record: dict[str, Any], role: str, item: dict[str, Any], now_ns: int) -> dict[str, Any]:
+    """Closed ending notification, distinct from an original owned terminal."""
+    expected: dict[str, Any] = {"pid": item["pid"], "role": role}
+    if record.get("completion_profile") == STUDY_CLOSING_PROFILE:
+        expected.update(birth_id=item["birth_id"], completion_profile=STUDY_CLOSING_PROFILE,
+                        cleanup_deadline_ns=record.get("cleanup_deadline_ns"))
+        end = record.get("cleanup_deadline_ns")
+        if type(end) is not str or not end.isascii() or not end.isdecimal() or not now_ns < int(end) <= now_ns + 5_000_000_000:
+            raise ValueError("StudyProtocolClosingOriginalDeadline")
+    elif "completion_profile" in record:
+        expected.update(birth_id=item["birth_id"], completion_profile="compact-copy-maintenance-resume.v4")
+    if record != expected or type(record["pid"]) is not int:
+        raise ValueError("ProtocolClosingIdentityMismatch")
+    return expected
+
+
 class ResourceJournal:
     """Sample identities at an independently scheduled monitor cadence.
 
@@ -565,11 +584,7 @@ def monitor(directory: Path) -> None:
                 ending = directory / (role + ".ending.json")
                 if role.startswith("protocol-") and ending.exists() and role not in journal.ending:
                     record = decode(ending.read_bytes(), maximum=1024)
-                    expected: dict[str, Any] = {"pid": item["pid"], "role": role}
-                    if "completion_profile" in record:
-                        expected.update(birth_id=item["birth_id"], completion_profile="compact-copy-maintenance-resume.v4")
-                    if record != expected or type(record["pid"]) is not int:
-                        raise ValueError("ProtocolClosingIdentityMismatch")
+                    expected = validate_protocol_ending(record, role, item, time.monotonic_ns())
                     journal.begin_terminal(role, item["pid"])
                     if "completion_profile" in record:
                         emit(directory / (role + ".ending-observed.json"), {**expected, "closing_recorded": True})

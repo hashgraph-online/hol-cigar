@@ -7,7 +7,7 @@ from pathlib import Path
 import socket
 import subprocess
 import time
-from typing import Any
+from typing import Any, cast
 
 import provider_actor_replay as replay
 import provider_inventory as inventory
@@ -22,7 +22,8 @@ import json
 import selectors
 
 MODES = {"--observe", "--state", "--mutation"}
-LOADER = 'exec(\'import base64,hashlib,io,json,os,selectors,sys,time\\nfrom pathlib import Path\\np=Path(sys.argv[1]);h=sys.argv[2];m=sys.argv[3];e=int(sys.argv[4]);fd=sys.stdin.fileno();raw=bytearray()\\nos.set_blocking(fd,False)\\nwith selectors.DefaultSelector() as selected:\\n selected.register(fd,selectors.EVENT_READ)\\n while True:\\n  assert time.monotonic_ns()<e\\n  assert selected.select(max(0,(e-time.monotonic_ns())/1000000000))\\n  chunk=os.read(fd,65536)\\n  if not chunk:break\\n  raw.extend(chunk)\\n  assert len(raw)<=6*1024*1024\\nassert time.monotonic_ns()<e\\nv=json.loads(raw,object_pairs_hook=lambda q:dict(q) if len(dict(q))==len(q) else (_ for _ in ()).throw(ValueError("DuplicateCapsuleField")))\\nassert set(v)=={\\\'input_base64\\\',\\\'source_base64\\\'} and all(type(x) is str for x in v.values())\\nassert json.dumps(v,sort_keys=True,separators=(\\\',\\\',\\\':\\\')).encode(\\\'ascii\\\')+b\\\'\\\\n\\\'==raw\\nb=base64.b64decode(v[\\\'source_base64\\\'],validate=True);body=base64.b64decode(v[\\\'input_base64\\\'],validate=True)\\nassert base64.b64encode(b).decode(\\\'ascii\\\')==v[\\\'source_base64\\\'] and base64.b64encode(body).decode(\\\'ascii\\\')==v[\\\'input_base64\\\']\\nassert len(b)<=65536 and len(body)<=4*1024*1024 and b.isascii() and body.isascii() and hashlib.sha256(b).hexdigest()==h and time.monotonic_ns()<e\\nsys.path.insert(0,str(p.parent));g={\\\'__file__\\\':str(p),\\\'__name__\\\':\\\'cigar_original_protocol\\\'}\\nexec(compile(b,str(p),\\\'exec\\\'),g);sys.argv=[str(p),m];sys.stdin=io.TextIOWrapper(io.BytesIO(body),encoding=\\\'ascii\\\')\\nassert time.monotonic_ns()<e\\ng[\\\'main\\\']()\\n\')'
+LEGACY_LOADER = 'exec(\'import base64,hashlib,io,json,os,selectors,sys,time\\nfrom pathlib import Path\\np=Path(sys.argv[1]);h=sys.argv[2];m=sys.argv[3];e=int(sys.argv[4]);fd=sys.stdin.fileno();raw=bytearray()\\nos.set_blocking(fd,False)\\nwith selectors.DefaultSelector() as selected:\\n selected.register(fd,selectors.EVENT_READ)\\n while True:\\n  assert time.monotonic_ns()<e\\n  assert selected.select(max(0,(e-time.monotonic_ns())/1000000000))\\n  chunk=os.read(fd,65536)\\n  if not chunk:break\\n  raw.extend(chunk)\\n  assert len(raw)<=6*1024*1024\\nassert time.monotonic_ns()<e\\nv=json.loads(raw,object_pairs_hook=lambda q:dict(q) if len(dict(q))==len(q) else (_ for _ in ()).throw(ValueError("DuplicateCapsuleField")))\\nassert set(v)=={\\\'input_base64\\\',\\\'source_base64\\\'} and all(type(x) is str for x in v.values())\\nassert json.dumps(v,sort_keys=True,separators=(\\\',\\\',\\\':\\\')).encode(\\\'ascii\\\')+b\\\'\\\\n\\\'==raw\\nb=base64.b64decode(v[\\\'source_base64\\\'],validate=True);body=base64.b64decode(v[\\\'input_base64\\\'],validate=True)\\nassert base64.b64encode(b).decode(\\\'ascii\\\')==v[\\\'source_base64\\\'] and base64.b64encode(body).decode(\\\'ascii\\\')==v[\\\'input_base64\\\']\\nassert len(b)<=65536 and len(body)<=4*1024*1024 and b.isascii() and body.isascii() and hashlib.sha256(b).hexdigest()==h and time.monotonic_ns()<e\\nsys.path.insert(0,str(p.parent));g={\\\'__file__\\\':str(p),\\\'__name__\\\':\\\'cigar_original_protocol\\\'}\\nexec(compile(b,str(p),\\\'exec\\\'),g);sys.argv=[str(p),m];sys.stdin=io.TextIOWrapper(io.BytesIO(body),encoding=\\\'ascii\\\')\\nassert time.monotonic_ns()<e\\ng[\\\'main\\\']()\\n\')'
+LOADER = 'exec(\'import base64,hashlib,io,json,os,selectors,sys,time\\nfrom pathlib import Path\\np=Path(sys.argv[1]);h=sys.argv[2];m=sys.argv[3];e=int(sys.argv[4]);cp=Path(sys.argv[5]);ch=sys.argv[6];fd=sys.stdin.fileno();raw=bytearray()\\nos.set_blocking(fd,False)\\nwith selectors.DefaultSelector() as selected:\\n selected.register(fd,selectors.EVENT_READ)\\n while True:\\n  assert time.monotonic_ns()<e\\n  assert selected.select(max(0,(e-time.monotonic_ns())/1000000000))\\n  chunk=os.read(fd,65536)\\n  if not chunk:break\\n  raw.extend(chunk)\\n  assert len(raw)<=6*1024*1024\\nassert time.monotonic_ns()<e\\nv=json.loads(raw,object_pairs_hook=lambda q:dict(q) if len(dict(q))==len(q) else (_ for _ in ()).throw(ValueError("DuplicateCapsuleField")))\\nassert set(v)=={\\\'input_base64\\\',\\\'source_base64\\\',\\\'closing\\\',\\\'closing_source_base64\\\'} and type(v[\\\'closing\\\']) is dict and all(type(v[x]) is str for x in (\\\'input_base64\\\',\\\'source_base64\\\',\\\'closing_source_base64\\\'))\\nassert json.dumps(v,sort_keys=True,separators=(\\\',\\\',\\\':\\\')).encode(\\\'ascii\\\')+b\\\'\\\\n\\\'==raw\\nb=base64.b64decode(v[\\\'source_base64\\\'],validate=True);body=base64.b64decode(v[\\\'input_base64\\\'],validate=True)\\nassert base64.b64encode(b).decode(\\\'ascii\\\')==v[\\\'source_base64\\\'] and base64.b64encode(body).decode(\\\'ascii\\\')==v[\\\'input_base64\\\']\\nassert len(b)<=65536 and len(body)<=4*1024*1024 and b.isascii() and body.isascii() and hashlib.sha256(b).hexdigest()==h and time.monotonic_ns()<e\\nsys.path.insert(0,str(p.parent));g={\\\'__file__\\\':str(p),\\\'__name__\\\':\\\'cigar_original_protocol\\\'}\\nexec(compile(b,str(p),\\\'exec\\\'),g);sys.argv=[str(p),m];sys.stdin=io.TextIOWrapper(io.BytesIO(body),encoding=\\\'ascii\\\')\\nassert time.monotonic_ns()<e\\ncb=base64.b64decode(v[\\\'closing_source_base64\\\'],validate=True)\\nassert len(cb)<=65536 and cb.isascii() and base64.b64encode(cb).decode(\\\'ascii\\\')==v[\\\'closing_source_base64\\\'] and hashlib.sha256(cb).hexdigest()==ch\\nsys.path.insert(0,str(cp.parent))\\ncg={\\\'__file__\\\':str(cp),\\\'__name__\\\':\\\'cigar_delivered_protocol_closing\\\'}\\nexec(compile(cb,str(cp),\\\'exec\\\'),cg)\\nfinish_original_protocol_close=cg[\\\'finish_original_protocol_close\\\']\\nprimary=None\\ntry:\\n g[\\\'main\\\']()\\nexcept BaseException as error:\\n primary=error\\n raise\\nfinally:\\n try:finish_original_protocol_close(v[\\\'closing\\\'])\\n except BaseException as cleanup:\\n  if primary is None:raise\\n  setattr(primary,\\\'study_protocol_closing_error_class\\\',type(cleanup).__name__)\\n\')'
 
 
 def protocol_nonce(seed: str, ordinal: int, phase: str) -> str:
@@ -32,12 +33,17 @@ def protocol_nonce(seed: str, ordinal: int, phase: str) -> str:
     return hashlib.sha256((seed + ":protocol:" + str(ordinal) + ":" + phase).encode("ascii")).hexdigest()
 
 
-def registered_command(python: dict[str, Any], source: dict[str, Any], mode: str, end_ns: str) -> list[str]:
+def registered_command(python: dict[str, Any], source: dict[str, Any], mode: str, end_ns: str, *, closing_source: dict[str, Any] | None = None) -> list[str]:
     bridge.descriptor(python)
     bridge.descriptor(source)
     bridge.ns(end_ns)
     bridge.require(mode in MODES, "RootStudyRegisteredProtocolModeRequired")
-    return [python["path"], "-I", "-B", "-c", LOADER, source["path"], source["sha256"], mode, end_ns]
+    command = [python["path"], "-I", "-B", "-c", LEGACY_LOADER if closing_source is None else LOADER,
+               source["path"], source["sha256"], mode, end_ns]
+    if closing_source is not None:
+        bridge.descriptor(closing_source)
+        command += [closing_source["path"], closing_source["sha256"]]
+    return command
 
 
 def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
@@ -106,7 +112,7 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
                            and payload["executable"] == bootstrap["python"]
                            and payload["nonce"] == protocol_nonce(bootstrap["protocol_seed"], ordinal, "admit")
                            and payload["original_deadline_ns"] == reply["original_deadline_ns"]
-                           and payload["command"] == registered_command(bootstrap["python"], bootstrap["protocol_source"], mode, payload["original_deadline_ns"]),
+                           and payload["command"] == registered_command(bootstrap["python"], bootstrap["protocol_source"], mode, payload["original_deadline_ns"], closing_source=closing_source_pin(bootstrap)),
                            "RootStudyOriginalProtocolWindowRequired")
         else:
             bridge.descriptor(payload)
@@ -200,6 +206,92 @@ def read_source(pin: dict[str, Any], end: float) -> bytes:
         os.close(fd)
 
 
+CLOSING_PROFILE = "cigar.study-protocol-owned-closing.v1"
+
+
+def finish_original_protocol_close(gate: dict[str, Any]) -> None:
+    """Original child stays alive until its monitor records closing, never a terminal."""
+    from durable_acceptance_resources import ExecutableObserver, publish, role_allowed
+    inventory.closed(gate, {"pid", "parent_pid", "identity", "monitor_directory", "role", "completion_profile"})
+    bridge.require(type(gate["pid"]) is int and gate["pid"] == os.getpid()
+                   and type(gate["parent_pid"]) is int and gate["parent_pid"] == os.getppid()
+                   and gate["completion_profile"] == CLOSING_PROFILE
+                   and role_allowed(gate["role"]) and gate["role"].startswith("protocol-"),
+                   "StudyProtocolOriginalClosingIdentityRequired")
+    end = time.monotonic() + 5
+    actual = ExecutableObserver().identify(os.getpid(), gate["identity"]["executable"])
+    bridge.require(actual["birth_id"] == gate["identity"]["birth_id"], "StudyProtocolOriginalClosingBirthRequired")
+    inventory.deadline(end)
+    directory = Path(gate["monitor_directory"])
+    bridge.require(directory.resolve(strict=True) == directory and directory.stat().st_uid == os.getuid()
+                   and directory.stat().st_mode & 0o777 == 0o700, "StudyProtocolPrivateMonitorRequired")
+    ending = {"pid": os.getpid(), "role": gate["role"], "birth_id": actual["birth_id"],
+              "completion_profile": CLOSING_PROFILE, "cleanup_deadline_ns": str(int(end * 1_000_000_000))}
+    publish(directory / (gate["role"] + ".ending.json"), ending, private=True)
+    acknowledgement = directory / (gate["role"] + ".ending-observed.json")
+    while not acknowledgement.exists():
+        inventory.deadline(end)
+        time.sleep(min(0.005, max(0, end - time.monotonic())))
+    acknowledged = replay.read(bridge.binding(acknowledgement, end), end)
+    bridge.require(acknowledged == {**ending, "closing_recorded": True}, "StudyProtocolOriginalClosingAcknowledgementRequired")
+    inventory.deadline(end)
+
+
+def closing_source_pin(bootstrap: dict[str, Any]) -> dict[str, Any] | None:
+    if bootstrap["runtime"] != "python":
+        return None
+    pins = [pin for pin in bootstrap["protocol"]["sources"] if Path(pin["path"]).name == "provider_study_protocol_client.py"]
+    bridge.require(len(pins) == 1, "StudyProtocolExactClosingSourceRequired")
+    bridge.descriptor(pins[0])
+    return cast(dict[str, Any], pins[0])
+
+
+def dispose_original_protocol(child: subprocess.Popen[bytes], *, resources: Any, role: str,
+                              original_identity: dict[str, Any] | None, cleanup_end: float,
+                              cleanup_errors: list[str]) -> float:
+    """Closing precedes owned kill/reap; terminal status comes only from original handle."""
+    ending = resources.directory / (role + ".ending.json")
+    if ending.exists():
+        try:
+            bridge.require(original_identity is not None, "StudyProtocolOriginalIdentityUnavailable")
+            assert original_identity is not None
+            close = replay.read(bridge.binding(ending, cleanup_end), cleanup_end)
+            bridge.require(close["pid"] == child.pid and close["role"] == role
+                           and close["birth_id"] == original_identity["birth_id"]
+                           and close["completion_profile"] == CLOSING_PROFILE,
+                           "StudyProtocolOriginalCleanupBudgetJoin")
+            cleanup_end = min(cleanup_end, int(close["cleanup_deadline_ns"]) / 1_000_000_000)
+        except BaseException as error:
+            cleanup_errors.append(type(error).__name__)
+    elif original_identity is not None and role in resources.identities:
+        try:
+            resources.begin_terminal(role, child, deadline=cleanup_end)
+        except BaseException as error:
+            cleanup_errors.append(type(error).__name__)
+    try:
+        if child.returncode is None:
+            status = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if status is None or status.si_code not in {os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED}:
+                child.kill()
+    except BaseException as error:
+        cleanup_errors.append(type(error).__name__)
+    try:
+        child.wait(timeout=max(0, cleanup_end - time.monotonic()))
+    except BaseException as error:
+        cleanup_errors.append(type(error).__name__)
+    if child.stdin is not None:
+        try:
+            child.stdin.close()
+        except BaseException as error:
+            cleanup_errors.append(type(error).__name__)
+    if child.returncode is not None and original_identity is not None and role in resources.identities:
+        try:
+            resources.terminal(role, child, deadline=cleanup_end)
+        except BaseException as error:
+            cleanup_errors.append(type(error).__name__)
+    return cleanup_end
+
+
 def run_protocol(bootstrap: dict[str, Any], *, ordinal: int, mode: str, body: bytes,
                  stdout: Any, stderr: Any, directory: Path, operation_deadline: float | None = None, resources: Any, role: str) -> subprocess.CompletedProcess[bytes]:
     import provider_actor_gate as gates
@@ -217,20 +309,31 @@ def run_protocol(bootstrap: dict[str, Any], *, ordinal: int, mode: str, body: by
     attempt: dict[str, Any] | None = None
     cleanup_errors: list[str] = []
     source: bytes | None = None
+    original_identity: dict[str, Any] | None = None
     try:
         source = read_source(window["source"], end)
         bridge.require(len(source) <= 65536 and bridge.binding(Path(window["source"]["path"]), end) == window["source"]
                        and hashlib.sha256(source).hexdigest() == window["source"]["sha256"], "RootStudyOriginalProtocolSourceChanged")
         inventory.deadline(end)
+        closing_pin = closing_source_pin(bootstrap)
+        bridge.require(closing_pin is not None, "StudyProtocolClosingSourceRequired")
+        assert closing_pin is not None
+        closing_source = read_source(closing_pin, end)
+        bridge.require(len(closing_source) <= 65536 and closing_source.isascii()
+                       and hashlib.sha256(closing_source).hexdigest() == closing_pin["sha256"],
+                       "StudyProtocolClosingSourceDrift")
         child = subprocess.Popen(window["command"], stdin=subprocess.PIPE, stdout=stdout, stderr=stderr)
-        resources.register(role, child, bootstrap["python"])
+        original_identity = resources.register(role, child, bootstrap["python"])
         inventory.deadline(end)
         proof = exchange(bootstrap, phase="admit", ordinal=ordinal, mode=mode, window=window,
                          child_pid=child.pid, end=end)
         bridge.require(child.returncode is None and os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None,
                        "RootStudyOriginalProtocolReservationChanged")
         header = json.dumps({"input_base64": base64.b64encode(body).decode("ascii"),
-            "source_base64": base64.b64encode(source).decode("ascii")}, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+            "source_base64": base64.b64encode(source).decode("ascii"),
+            "closing_source_base64": base64.b64encode(closing_source).decode("ascii"),
+            "closing": {"pid": child.pid, "parent_pid": os.getpid(), "identity": original_identity,
+                "monitor_directory": str(resources.directory), "role": role, "completion_profile": CLOSING_PROFILE}}, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
         bridge.require(len(header) <= 6 * 1024 * 1024, "RootStudyProtocolCapsuleBound")
         assert child.stdin is not None
         os.set_blocking(child.stdin.fileno(), False)
@@ -274,27 +377,8 @@ def run_protocol(bootstrap: dict[str, Any], *, ordinal: int, mode: str, body: by
     finally:
         cleanup_end = time.monotonic() + 5
         if child is not None:
-            try:
-                if child.returncode is None:
-                    status = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
-                    if status is None or status.si_code not in {os.CLD_EXITED, os.CLD_KILLED, os.CLD_DUMPED}:
-                        child.kill()
-            except BaseException as error:
-                cleanup_errors.append(type(error).__name__)
-            try:
-                child.wait(timeout=max(0, cleanup_end - time.monotonic()))
-            except BaseException as error:
-                cleanup_errors.append(type(error).__name__)
-            if child.stdin is not None:
-                try:
-                    child.stdin.close()
-                except BaseException as error:
-                    cleanup_errors.append(type(error).__name__)
-        if child is not None and child.returncode is not None and role in resources.identities:
-            try:
-                resources.terminal(role, child)
-            except BaseException as error:
-                cleanup_errors.append(type(error).__name__)
+            cleanup_end = dispose_original_protocol(child, resources=resources, role=role,
+                original_identity=original_identity, cleanup_end=cleanup_end, cleanup_errors=cleanup_errors)
         cleanup_only = primary is None and bool(cleanup_errors)
         if cleanup_only:
             primary = ValueError("RootStudyProtocolCleanupIncomplete")
