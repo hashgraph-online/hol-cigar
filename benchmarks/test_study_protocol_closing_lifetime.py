@@ -151,6 +151,10 @@ class StudyProtocolClosingLifetimeTests(unittest.TestCase):
         subject.dispose_original_protocol(child, resources=monitor, role="protocol-0",
             original_identity=identity, cleanup_end=time.monotonic() + 5, cleanup_errors=errors)
         self.assertEqual(errors, [])
+        self.assertEqual(json.loads((directory / "monitor-config.json").read_bytes())["private_control_profile"], "cigar.development-private-resource-controls.v1")
+        for control_path in (directory / "monitor-config.json", directory / "protocol-0.ending-observed.json", *directory.glob("request-*.json")):
+            self.assertEqual(control_path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(control_path.stat().st_uid, os.getuid())
         rows = [json.loads(line) for line in (directory / "samples.jsonl").read_text().splitlines()]
         selected = [row for row in rows if row.get("role") == "protocol-0"]
         self.assertGreaterEqual(len(selected), 3)

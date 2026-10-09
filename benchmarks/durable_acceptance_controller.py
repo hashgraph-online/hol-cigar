@@ -1158,7 +1158,8 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                      "pressure": {"specification": execution["pressure"]["specification"], "output": execution["pressure_output"]}, "actor_pid": os.getpid(), "actor_executable": python, "execution_registration": execution["execution_registration"]}
     try:
         resources = ResourceClient(Path(admitted["output"]) / "resources", specification, python=admitted["snapshot_python"],
-                                   study_bootstrap=admitted.get("study_resource"))
+                                   study_bootstrap=admitted.get("study_resource"),
+                                   private_controls=admitted.get("study_resource") is not None)
     except Exception as error:
         return {"status": "error", "failed_stage": "resource-bootstrap", "error_class": type(error).__name__, "resource_start_failure": getattr(error, "witness", None), "release_qualified": False, "performance_qualified": False}
     original = subprocess.Popen
