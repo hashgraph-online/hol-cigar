@@ -498,17 +498,20 @@ class RootStudyCase:
                 bridge.require(bool(ready), "RootStudyProtocolWorkflowDeadline")
             end = min(time.monotonic() + 5, workflow_end)
             observations: list[dict[str, Any]] = []
+            chronology = protocol.ProtocolChronology("root")
             window: dict[str, Any] | None = None
             def derive(pid: int, actual_end: float) -> dict[str, Any]:
-                for source in bootstrap["protocol"]["sources"]:
-                    bridge.require(bridge.binding(Path(source["path"]), actual_end) == source,
-                                   "RootStudyProtocolSourceDrift")
-                actual = reservation.observe_descendant(pid, actual_end)
-                identity = bridge.identity_fields(actual["child"])
-                bridge.require(identity["argv"] == delegate_command and identity["executable"] == self.python,
-                               "RootStudyOriginalProtocolDelegateRequired")
-                observations.append(actual)
-                return identity
+                def original() -> dict[str, Any]:
+                    for source in bootstrap["protocol"]["sources"]:
+                        bridge.require(bridge.binding(Path(source["path"]), actual_end) == source,
+                                       "RootStudyProtocolSourceDrift")
+                    actual = reservation.observe_descendant(pid, actual_end)
+                    identity = bridge.identity_fields(actual["child"])
+                    bridge.require(identity["argv"] == delegate_command and identity["executable"] == self.python,
+                                   "RootStudyOriginalProtocolDelegateRequired")
+                    observations.append(actual)
+                    return identity
+                return chronology.run("derive", actual_end, original)
             def opened(frame: dict[str, Any], actual_end: float) -> str:
                 nonlocal window
                 value = bridge.decode(frame["payload"].encode("ascii") + b"\n")
@@ -533,15 +536,18 @@ class RootStudyCase:
             bridge.require(window is not None and self.server.last_exchange is not None, "RootStudyProtocolWindowReceiptRequired")
             assert window is not None
             self.protocol_exchanges.append({**cast(dict[str, Any], self.server.last_exchange), "phase": "protocol-open",
-                                   "ordinal": ordinal, "delegate_observations": list(observations)})
+                                   "ordinal": ordinal, "delegate_observations": list(observations), "chronology": chronology.receipt()})
             observations.clear()
             handler = protocol.RootProtocolHandler(reservation=reservation, ledger=self.ledger,
                 case=self.case_id, ordinal=ordinal, command=window["command"], executable=self.python,
-                inventories=self.session.inventories)
-            if self.runtime == "python":
-                self.server.exchange(reservation.actor, window["nonce"], original_deadline=end, handler=handler)
-            else:
-                self.server.exchange_delegate(reservation.actor, window["nonce"], original_deadline=end, handler=handler, derive=derive)
+                inventories=self.session.inventories, chronology=chronology)
+            try:
+                if self.runtime == "python":
+                    self.server.exchange(reservation.actor, window["nonce"], original_deadline=end, handler=handler)
+                else:
+                    self.server.exchange_delegate(reservation.actor, window["nonce"], original_deadline=end, handler=handler, derive=derive)
+            finally:
+                self.protocol_exchanges[-1]["chronology"] = chronology.receipt()
             bridge.require(self.server.last_exchange is not None, "RootStudyProtocolAdmissionReceiptRequired")
             self.protocol_exchanges.append({**cast(dict[str, Any], self.server.last_exchange), "phase": "protocol-admit",
                                    "ordinal": ordinal, "delegate_observations": list(observations)})

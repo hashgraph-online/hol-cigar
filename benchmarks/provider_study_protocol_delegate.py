@@ -14,6 +14,7 @@ import provider_lineage as lineage
 import provider_process as observer
 import provider_signed_bridge as bridge
 import provider_study_protocol_client as client
+import provider_protocol_exchange as protocol
 
 
 def main() -> None:
@@ -26,16 +27,17 @@ def main() -> None:
     end = bridge.caller_deadline(bridge.ns(value["original_deadline_ns"]) / 1_000_000_000)
     inventory.integer(value["actor_pid"], 1, 2**31 - 1)
     bridge.require(value["actor_pid"] == os.getppid(), "StudyDelegateOriginalActorParent")
-    actor = bridge.identity_fields(observer.observe(value["actor_pid"], original_deadline=end))
-    original = lineage.observe_lineage(os.getpid(), actor["pid"], original_deadline=end)
+    chronology = protocol.ProtocolChronology(value["phase"], protocol.protocol_stderr)
+    actor = chronology.run("actor", end, lambda: bridge.identity_fields(observer.observe(value["actor_pid"], original_deadline=end)))
+    original = chronology.run("lineage", end, lambda: lineage.observe_lineage(os.getpid(), actor["pid"], original_deadline=end))
     bridge.require(bridge.identity_fields(original["parent"]) == actor, "StudyDelegateActorIdentityDrift")
     bootstrap = client.selected_bootstrap(value["bootstrap"])
     expected = [bootstrap["python"]["path"], "-I", "-B", str(Path(__file__).resolve())]
     bridge.require(bootstrap["runtime"] == "node" and bootstrap["protocol_delegate_command"] == expected,
                    "StudyDelegateRegisteredCommandRequired")
-    reply = client.exchange(bootstrap, phase=value["phase"], child_pid=value["child_pid"], end=end, verify=False, ordinal=value["ordinal"], mode=value["mode"], window=value["window"])
+    reply = chronology.run("exchange", end, lambda: client.exchange(bootstrap, phase=value["phase"], child_pid=value["child_pid"], end=end, verify=False, ordinal=value["ordinal"], mode=value["mode"], window=value["window"]))
     if value["phase"] == "admit":
-        relationship = lineage.observe_lineage(value["child_pid"], actor["pid"], original_deadline=end)
+        relationship = chronology.run("lineage", end, lambda: lineage.observe_lineage(value["child_pid"], actor["pid"], original_deadline=end))
         bridge.require(bridge.identity_fields(relationship["parent"]) == actor
                        and bridge.identity_fields(relationship["child"]) == reply["public"]["request"]["child"],
                        "StudyDelegateOriginalProtocolParent")

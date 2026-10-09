@@ -14,7 +14,7 @@ import socket
 import subprocess
 import time
 import threading
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 import durable_update_ownership as ownership
 import provider_actor_gate as gates
@@ -24,6 +24,62 @@ import provider_lineage as lineage
 import provider_launch_transport as transport
 import provider_process as observer
 import provider_signed_bridge as bridge
+
+
+_PROTOCOL_STAGES = frozenset({"derive", "open", "peer", "observe-before", "authorize", "observe-after", "actor", "lineage", "exchange", "output"})
+_ProtocolValue = TypeVar("_ProtocolValue")
+
+class ProtocolChronology:
+    """Bounded diagnostics; never deadline or admission authority."""
+    def __init__(self, scope: str, sink: Callable[[bytes, float], None] | None = None) -> None:
+        if scope not in {"root", "open", "admit"}:
+            raise ValueError("ProtocolDiagnosticScope")
+        self.scope, self.sink = scope, sink
+        self.events: list[dict[str, Any]] = []
+        self.secondary: list[str] = []
+        self.bytes = 0
+
+    def event(self, label: str, boundary: str, end: float) -> None:
+        try:
+            if label not in _PROTOCOL_STAGES or boundary not in {"start", "finish", "error"}:
+                raise ValueError("ProtocolDiagnosticLabel")
+            row = {"p": self.scope, "q": len(self.events), "s": label, "b": boundary,
+                   "t": str(time.monotonic_ns()), "e": str(int(end * 10**9))}
+            raw = b"@pc " + bridge.canonical(row)
+            if len(self.events) >= 32 or self.bytes + len(raw) > 4096:
+                raise ValueError("ProtocolDiagnosticBound")
+            self.events.append(row)
+            self.bytes += len(raw)
+            if self.sink is not None:
+                self.sink(raw, end)
+        except BaseException as diagnostic:
+            if len(self.secondary) < 32:
+                self.secondary.append(type(diagnostic).__name__[:64])
+
+    def run(self, label: str, end: float, call: Callable[[], _ProtocolValue]) -> _ProtocolValue:
+        self.event(label, "start", end)
+        try:
+            result = call()
+        except BaseException:
+            self.event(label, "error", end)
+            raise
+        self.event(label, "finish", end)
+        return result
+
+    def receipt(self) -> dict[str, Any]:
+        return {"schema": "cigar.protocol-chronology.v1", "events": self.events,
+                "diagnostic_bytes": self.bytes, "secondary_error_classes": self.secondary}
+
+
+def protocol_stderr(raw: bytes, end: float) -> None:
+    inventory.deadline(end)
+    original = os.get_blocking(2)
+    try:
+        os.set_blocking(2, False)
+        if os.write(2, raw) != len(raw):
+            raise ValueError("ProtocolDiagnosticPartialWrite")
+    finally:
+        os.set_blocking(2, original)
 
 
 def canonical_text(value: Any) -> str:
@@ -88,7 +144,7 @@ class RootProtocolHandler:
     """Registration-derived argv/ordinal, authenticated peer, fresh real child."""
     def __init__(self, *, reservation: RootGuardianReservation, ledger: gates.ActorGateLedger,
                  case: str, ordinal: int, command: list[str], executable: dict[str, Any],
-                 inventories: list[dict[str, Any]]) -> None:
+                 inventories: list[dict[str, Any]], chronology: ProtocolChronology | None = None) -> None:
         bridge.require(type(reservation) is RootGuardianReservation and type(ledger) is gates.ActorGateLedger,
                        "RootOriginalReservationAndLedgerRequired")
         bridge.checksum(case)
@@ -97,6 +153,7 @@ class RootProtocolHandler:
         bridge.require(type(command) is list and command and command[0] == executable["path"]
                        and all(type(item) is str and item and len(item) <= 8192 for item in command),
                        "RootRegisteredProtocolCommandRequired")
+        self.chronology = chronology
         self.reservation, self.ledger = reservation, ledger
         matches = [record for record, pin in zip(ledger.records, ledger.record_pins)
                    if pin == reservation.actor_proof and record.get("released") is True
@@ -108,6 +165,9 @@ class RootProtocolHandler:
         self.executable = bridge.decode(bridge.canonical(executable))
         self.inventories = bridge.decode(bridge.canonical(inventories))
 
+    def _measured(self, label: str, end: float, call: Callable[[], _ProtocolValue]) -> _ProtocolValue:
+        return call() if self.chronology is None else self.chronology.run(label, end, call)
+
     def __call__(self, frame: dict[str, Any], end: float) -> str:
         inventory.deadline(end)
         request = bridge.decode(frame["payload"].encode("ascii") + b"\n")
@@ -117,15 +177,15 @@ class RootProtocolHandler:
                        "RootRegisteredProtocolOrdinalRequired")
         bridge.require(request["case"] == self.case, "RootRegisteredProtocolCaseRequired")
         inventory.integer(request["child_pid"], 1, 2**31 - 1)
-        child = self.reservation.observe_descendant(request["child_pid"], end)
+        child = self._measured("observe-before", end, lambda: self.reservation.observe_descendant(request["child_pid"], end))
         expected = bridge.identity_fields(child["child"])
         bridge.require(bridge.identity_fields(child["parent"]) == self.reservation.actor
                        and expected["argv"] == self.command and expected["executable"] == self.executable,
                        "RootRegisteredOriginalProtocolRequired")
-        proof = self.ledger.authorize_role(request["child_pid"], self.reservation.actor["pid"],
+        proof = self._measured("authorize", end, lambda: self.ledger.authorize_role(request["child_pid"], self.reservation.actor["pid"],
             case=self.case, role="protocol", ordinal=self.ordinal, inventories=self.inventories, end=end,
-            root_nonce=frame["nonce"])
-        observed = self.reservation.observe_descendant(request["child_pid"], end)
+            root_nonce=frame["nonce"]))
+        observed = self._measured("observe-after", end, lambda: self.reservation.observe_descendant(request["child_pid"], end))
         bridge.require(bridge.identity_fields(observed["child"]) == expected
                        and bridge.identity_fields(observed["parent"]) == self.reservation.actor,
                        "OriginalProtocolChangedBeforeReply")

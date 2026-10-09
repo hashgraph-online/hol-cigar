@@ -5,6 +5,26 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {canonical,sha,requireValue,verifyEnvelope} from './provider_recorded_verify.mjs';
 const LIMIT=65536,clock=()=>process.hrtime.bigint();
+
+const PROTOCOL_DIAGNOSTIC_LABELS=new Set(['sources','open','register','admit','verify','input']);
+export class ProtocolChronology {
+  constructor(){this.events=[];this.bytes=0;this.secondary=[];}
+  event(label,boundary,end){try{requireValue(PROTOCOL_DIAGNOSTIC_LABELS.has(label)&&['start','finish','error'].includes(boundary)&&typeof end==='bigint','ProtocolDiagnosticLabel');const row={p:'node',q:this.events.length,s:label,b:boundary,t:String(clock()),e:String(end)},raw=canonical(row);requireValue(this.events.length<32&&this.bytes+raw.length<=4096,'ProtocolDiagnosticBound');this.events.push(row);this.bytes+=raw.length;}catch(error){if(this.secondary.length<32)this.secondary.push(error.constructor.name);}}
+  async run(label,end,call){this.event(label,'start',end);try{const result=await call();this.event(label,'finish',end);return result;}catch(error){this.event(label,'error',end);throw error;}}
+  receipt(){return {schema:'cigar.protocol-chronology.v1',events:this.events,diagnostic_bytes:this.bytes,secondary_error_classes:this.secondary};}
+}
+
+export function protocolDiagnostics(raw){
+  const events=[],secondary=[];let used=0;
+  if(!Buffer.isBuffer(raw)||raw.length>4096)return {events,secondary_error_classes:['ProtocolDiagnosticBound']};
+  if(raw.some(byte=>byte>=128))return {events,secondary_error_classes:['ProtocolDiagnosticInvalidPrefix']};
+  for(const line of raw.toString('ascii').split('\n')){
+    if(!line.startsWith('@pc '))continue;
+    try{const body=Buffer.from(line.slice(4)+'\n','ascii'),row=decoded(body);closed(row,['p','q','s','b','t','e']);requireValue(['open','admit'].includes(row.p)&&Number.isSafeInteger(row.q)&&row.q===events.length&&['actor','lineage','exchange'].includes(row.s)&&['start','finish','error'].includes(row.b)&&typeof row.t==='string'&&typeof row.e==='string'&&/^[1-9][0-9]{0,19}$/.test(row.t)&&/^[1-9][0-9]{0,19}$/.test(row.e)&&events.length<32&&used+body.length+4<=4096,'ProtocolDiagnosticRecord');events.push(row);used+=body.length+4;}catch(error){secondary.push('ProtocolDiagnosticInvalidTail');break;}
+  }
+  return {events,secondary_error_classes:secondary};
+}
+
 const equal=(a,b)=>canonical(a).equals(canonical(b));
 const check=end=>requireValue(clock()<end,'StudyMonitorOriginalDeadline');
 function closed(value,keys){requireValue(value&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).sort().join('|')===[...keys].sort().join('|'),'StudyMonitorClosedRecord');}
@@ -50,7 +70,7 @@ async function delegated(bootstrap,phase,childPid,end,directory,ordinal,mode,win
     try{await bounded(ended,cleanupEnd);}catch(error){cleanupError??=error.constructor.name;}
     for(const stream of [child.stdin,child.stdout,child.stderr])try{stream.destroy();}catch(error){cleanupError??=error.constructor.name;}
     if(primary===null&&cleanupError!==null)primary=new Error('StudyMonitorDelegateCleanupIncomplete');
-    const record={schema:'cigar.study-protocol-delegate-terminal.v1',pid:child.pid,command,terminal,primary_error:primary?.message??null,cleanup_error_class:cleanupError,cleanup_complete:terminal!==null&&cleanupError===null,output_truncated:truncated,stdout_observed_bytes:outCount,stderr_observed_bytes:errCount,acceptance_authenticated:false};
+    const record={schema:'cigar.study-protocol-delegate-terminal.v1',pid:child.pid,command,terminal,chronology:protocolDiagnostics(Buffer.concat(err).subarray(0,4096)),chronology_stderr_truncated:errCount>4096,primary_error:primary?.message??null,cleanup_error_class:cleanupError,cleanup_complete:terminal!==null&&cleanupError===null,output_truncated:truncated,stdout_observed_bytes:outCount,stderr_observed_bytes:errCount,acceptance_authenticated:false};
     try{check(cleanupEnd);record.stdout=retained(directory+'/protocol-'+ordinal+'-'+phase+'-delegate.stdout',Buffer.concat(out));record.stderr=retained(directory+'/protocol-'+ordinal+'-'+phase+'-delegate.stderr',Buffer.concat(err));retained(directory+'/protocol-'+ordinal+'-'+phase+'-delegate-terminal.json',canonical(record));check(cleanupEnd);}catch(error){if(primary)primary.study_publication_error_class=error.constructor.name;else primary=error;}
     if(primary===null&&cleanupError!==null)primary=new Error('StudyMonitorDelegateCleanupIncomplete');
   }
@@ -108,9 +128,9 @@ export async function runOrdinaryProtocol(bootstrap,ordinal,mode,body,prefix,ori
   requireValue(Number.isSafeInteger(ordinal)&&ordinal>=0&&ordinal<=511&&['--observe','--state','--mutation'].includes(mode)&&Buffer.isBuffer(body)&&body.length<=4*1024*1024,'StudyProtocolClosedOperation');
   const selected=bootstrap.protocol;closed(selected,['schema','seed','source','delegate_command','sources','modes']);
   requireValue(selected.schema==='cigar.study-protocol-bootstrap.v1'&&/^[0-9a-f]{64}$/.test(selected.seed)&&Array.isArray(selected.modes)&&selected.modes.length<=512&&ordinal<selected.modes.length&&selected.modes[ordinal]===mode,'StudyProtocolRegisteredBootstrap');
-  const originalEnd=clock()+5000000000n,directory=prefix+'.study';
-  for(const pin of selected.sources)pinned(pin,originalEnd);
-  const opened=await delegated(bootstrap,'open',null,originalEnd,directory,ordinal,mode,null);
+  const originalEnd=clock()+5000000000n,directory=prefix+'.study',chronology=new ProtocolChronology();
+  chronology.event("sources","start",originalEnd);for(const pin of selected.sources)pinned(pin,originalEnd);chronology.event("sources","finish",originalEnd);
+  const opened=await chronology.run('open',originalEnd,()=>delegated(bootstrap,'open',null,originalEnd,directory,ordinal,mode,null));
   const open=opened.reply;closed(open,['schema','phase','window','public','completion','root_identity','original_deadline_ns','root_original_deadline_ns','verified_ns']);
   const window=open.window;closed(window,['schema','case','ordinal','mode','nonce','command','source','executable','original_deadline_ns']);
   const nonce=sha(Buffer.from(selected.seed+':protocol:'+ordinal+':admit','ascii'));
@@ -127,8 +147,8 @@ export async function runOrdinaryProtocol(bootstrap,ordinal,mode,body,prefix,ori
   child.on('error',error=>{primary??=error;});child.stdin.on('error',error=>{primary??=error;});
   try{
     requireValue(Number.isSafeInteger(child.pid),'StudyProtocolOriginalHandle');
-    originalIdentity=resources.register(role,child,bootstrap.python);check(end);
-    const admitted=await delegated(bootstrap,'admit',child.pid,end,directory,ordinal,mode,window);proof=admitted.reply;
+    chronology.event("register","start",end);originalIdentity=resources.register(role,child,bootstrap.python);chronology.event("register","finish",end);check(end);
+    const admitted=await chronology.run('admit',end,()=>delegated(bootstrap,'admit',child.pid,end,directory,ordinal,mode,window));proof=admitted.reply;
     closed(proof,['schema','phase','window','public','completion','root_identity','original_deadline_ns','root_original_deadline_ns','verified_ns']);
     requireValue(proof.phase==='admit'&&equal(proof.root_identity,bootstrap.root_identity)&&proof.root_original_deadline_ns===window.original_deadline_ns,'StudyProtocolOriginalRootProof');
     const pub=proof.public;closed(pub,['bootstrap','policy_pin','policy','request','envelope','proof']);
@@ -136,13 +156,13 @@ export async function runOrdinaryProtocol(bootstrap,ordinal,mode,body,prefix,ori
     requireValue(request.role==='protocol'&&request.ordinal===ordinal&&request.case===bootstrap.case&&request.nonce===nonce&&equal(request.registration,bootstrap.execution_registration)&&request.child.pid===child.pid&&equal(request.child.argv,command)&&equal(request.child.executable,bootstrap.python)&&request.parent.pid===process.pid&&equal(request.parent,admitted.actor),'StudyProtocolSignedOriginalJoin');
     requireValue(request.expiry_ns===window.original_deadline_ns&&BigInt(request.started_ns)<BigInt(request.expiry_ns)&&BigInt(proof.original_deadline_ns)<=end,'StudyProtocolSignedOriginalWindow');
     for(const pin of selected.sources)pinned(pin,end);
-    const started=clock();verifyRootBootstrap(pub,end);check(end);
+    const started=clock();chronology.event("verify","start",end);verifyRootBootstrap(pub,end);chronology.event("verify","finish",end);check(end);
     const verification={schema:'cigar.study-protocol-node-local-verification.v1',request_sha256:sha(canonical(request)),envelope_sha256:sha(canonical(pub.envelope)),policy_sha256:pub.policy_pin.sha256,key_sha256:pub.bootstrap.key_sha256,started_ns:started.toString(),finished_ns:clock().toString(),acceptance_authenticated:false};
     check(end);const admission=retained(directory+'/protocol-admission.json',canonical({...proof,local_verification:verification}));check(end);
     const header=closingCapsule(body,source,closingSource,child,originalIdentity,resources,role),payload=header;
     requireValue(header.length<=6*1024*1024&&child.exitCode===null&&child.signalCode===null,'StudyProtocolOriginalBeforeInput');check(end);
     attempt={schema:'cigar.study-protocol-input-attempt.v1',admission,header_sha256:sha(header),body_sha256:sha(body),body_bytes:body.length,attempted_bytes:payload.length,completed_bytes:null,started_ns:clock().toString(),finished_ns:null,error_class:null};
-    await bounded(new Promise((resolve,reject)=>child.stdin.end(payload,error=>error?reject(error):resolve())),end);
+    await chronology.run("input",end,()=>bounded(new Promise((resolve,reject)=>child.stdin.end(payload,error=>error?reject(error):resolve())),end));
     attempt.completed_bytes=payload.length;attempt.finished_ns=clock().toString();check(end);
     const operationEnd=clock()+120000000000n,until=operationUntil===null?operationEnd:(operationUntil<operationEnd?operationUntil:operationEnd);
     await bounded(ended,until);if(primary)throw primary;
@@ -153,7 +173,7 @@ export async function runOrdinaryProtocol(bootstrap,ordinal,mode,body,prefix,ori
     try{const cleanup=await disposeStudyProtocol(child,ended,terminal,resources,role,originalIdentity,cleanupEnd);terminal=cleanup.terminal;cleanupError=cleanup.cleanupError;cleanupEnd=cleanup.cleanupEnd;}
     catch(error){cleanupError??=error.constructor.name;if(primary)primary.study_cleanup_secondary_error_class=error.constructor.name;else primary=error;}
     if(primary===null&&cleanupError!==null)primary=new Error('StudyProtocolOriginalCleanupIncomplete');
-    const record={schema:'cigar.study-protocol-original-terminal.v1',pid:child.pid??null,command,ordinal,mode,terminal,input_attempt:attempt,primary_error:primary?.message??null,cleanup_error_class:cleanupError,cleanup_complete:terminal!==null&&cleanupError===null,acceptance_authenticated:false};
+    const record={schema:'cigar.study-protocol-original-terminal.v1',pid:child.pid??null,command,ordinal,mode,terminal,input_attempt:attempt,chronology:chronology.receipt(),primary_error:primary?.message??null,cleanup_error_class:cleanupError,cleanup_complete:terminal!==null&&cleanupError===null,acceptance_authenticated:false};
     try{check(cleanupEnd);const pin=retained(directory+'/protocol-terminal.json',canonical(record));if(primary)primary.study_protocol_terminal=pin;check(cleanupEnd);}catch(error){if(primary)primary.study_publication_error_class=error.constructor.name;else primary=error;}
   }
   if(primary)throw primary;return {pid:child.pid,...terminal};
