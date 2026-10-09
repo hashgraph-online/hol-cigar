@@ -241,10 +241,10 @@ class RootStudyCase:
                                    "RootStudyProtocolSourceDrift")
             if session.first_init_admission:
                 from provider_study_first_init import RootFirstInitFrame
-                from provider_study_ledger import read
+                from provider_study_ledger import CASE_CONFIG_LIMIT, read
                 bridge.require(session.registered_manifest is not None, "FirstInitFrameExecutionRequired")
                 assert session.registered_manifest is not None
-                config = read(case["prepared_config"], setup_end, maximum=16 * 1024, ordinary=True)
+                config = read(case["prepared_config"], setup_end, maximum=CASE_CONFIG_LIMIT, ordinary=True)
                 worker = session.registered_manifest["inventory"]["variants"][config["variant"]]["worker"]
                 bridge.require("provider_study_first_init.py" in pins, "FirstInitFrameSourceClosureRequired")
                 self.first_init = RootFirstInitFrame(self, worker,

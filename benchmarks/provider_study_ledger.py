@@ -16,6 +16,7 @@ PAGE_ROWS = 32
 INDEX_ROWS = 64
 MAX_INDEXES = 16
 REGISTRATION_LIMIT = 4 * 1024 * 1024
+CASE_CONFIG_LIMIT = 16 * 1024
 ROOT_SCHEMA = "cigar.controller-study-paged-ledger.v1"
 PLAN_SCHEMA = "cigar.controller-study-ledger-plan.v1"
 ROLES = ("actor", "resource-monitor", "protocol", "native-initial", "native-maintenance",
@@ -39,7 +40,7 @@ def read(pin: dict[str, Any], end: float, *, maximum: int = bridge.LIMIT,
     inventory.deadline(end)
     bridge.descriptor(pin)
     bridge.require(type(ordinary) is bool and 0 < pin["bytes"] <= maximum
-                   and maximum in (bridge.LIMIT, REGISTRATION_LIMIT), "StudyPageInputBound")
+                   and maximum in (bridge.LIMIT, REGISTRATION_LIMIT, CASE_CONFIG_LIMIT), "StudyPageInputBound")
     path = Path(pin["path"])
     bridge.require(path.resolve(strict=True) == path, "StudyPageCanonicalInput")
     parent = private_directory(path.parent)
