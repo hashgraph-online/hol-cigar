@@ -26,9 +26,10 @@ def main() -> None:
     end = bridge.caller_deadline(bridge.ns(value["original_deadline_ns"]) / 1_000_000_000)
     inventory.integer(value["actor_pid"], 1, 2**31 - 1)
     bridge.require(value["actor_pid"] == os.getppid(), "StudyDelegateOriginalActorParent")
-    actor = bridge.identity_fields(observer.observe(value["actor_pid"], original_deadline=end))
-    original = lineage.observe_lineage(os.getpid(), actor["pid"], original_deadline=end)
-    bridge.require(bridge.identity_fields(original["parent"]) == actor, "StudyDelegateActorIdentityDrift")
+    # One joint snapshot brackets both original processes and executable paths.
+    # ROOT independently matches this actor against its admitted reservation.
+    original = lineage.observe_lineage(os.getpid(), value["actor_pid"], original_deadline=end)
+    actor = bridge.identity_fields(original["parent"])
     bootstrap = value["bootstrap"]
     expected = [bootstrap["python"]["path"], "-I", "-B", str(Path(__file__).resolve())]
     bridge.require(bootstrap["runtime"] == "node" and bootstrap["delegate_command"] == expected,

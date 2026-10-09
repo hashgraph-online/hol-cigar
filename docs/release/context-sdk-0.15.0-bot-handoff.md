@@ -1,3 +1,23 @@
+<!-- CURRENT NODE MONITOR JOINT DELEGATE CHECKPOINT -->
+## October 9, 2026 — delegate guard regressions pass; monitor startup remains unqualified
+
+Engineering readiness remains approximately **40%**; **0/10 required packages are fully release-qualified**. The goal remains active. Only the five unfamiliar-human installation trials are waived.
+
+The latest real-monitor Node workflow at E/node-real-workflow-cases-root05 failed: actual 95bad7/session65524 → 91400c exit 1. It failed during monitor bootstrap before any updates, reads or snapshots. The open delegate completed; the admit delegate reached its original five-second startup deadline and the monitor was killed. ROOT's later process-start error followed that kill. ROOT's policy expiry was 523,611,792 ns later than the Node deadline. These observations do not prove that ROOT authorization alone caused the timeout. Independent f422dd exit 0 verified 1,682 inputs and eight directly recorded loader/driver PIDs absent; unrecorded descendants remain outside that audit.
+
+The delegate now obtains its actor identity from the existing jointly bracketed parent/child observation. It removes only the immediately preceding standalone actor observation. The actual-parent check, later independent monitor-parent lineage check, final delegate observation, signed authorization and original deadline remain. This is qualification infrastructure, not a measured public-SDK speedup or complete startup fix.
+
+Focused checks passed at E/node-study-monitor-joint-delegate-focused-root01: actual 59457a/session66545 → d7e708 exit 0; 42 tests, including six new controlled actual-entry regressions, lint and strict typing on 93 Python sources. Independent f2b707 exit 0 verified 145 source bindings, 616 input pins, 131 registry events and 44 recorded PIDs absent. The original source01 application and subsequent test-only import correction each retain genuine receipts and physical before-images. No previous source is relabeled as this increment.
+
+The preceding Node-to-Node authorization samples on 9e04f1ed and a3152ea respectively observed 28 versus 23 full executable reads and 3.744 versus 3.057 seconds. They were single instrumented samples and do not model the Python-monitor/Node-actor startup path. A representative open/admit component measurement remains pending.
+
+Fresh V21 setup and fixture audits passed; all 160 resources are retained, including all 158 prior volumes. Original 142-resource unknown future growth remains held. V21 authority closure and future-growth disposition have not been claimed. All executed ROOT workload/check handles are terminal.
+
+Next: bind this tested source/document increment to a clean local release/0.15.0 commit, then measure the actual mixed-process delegate open/admit path under its original five-second end before another workflow attempt. Both SDK compactor admission, full 256-case numerical/physical durability, held-out retrieval/task benefits, supported platforms, separate uninterrupted 72-hour and recovery 24-hour studies, installed applications, optional PROV/base compatibility and exact-distribution/signing gates remain mandatory. No remote push, merge, tag, publication or deployment occurred.
+
+E/node-study-monitor-joint-delegate-checkpoint-root01 records this increment; its commit-binding.json must be genuinely created after the local commit. E/node-real-workflow-checkpoint-root05 preserves the latest failed workflow and links from the earlier evidence chain. The authoritative scope remains docs/proposals/context-sdk-0.15.0-release-plan.md. E means CIGAR/releases/cigar-0.15.0-development. Prior document bytes follow unchanged as historical snapshots.
+<!-- END CURRENT NODE MONITOR JOINT DELEGATE CHECKPOINT -->
+
 <!-- CURRENT JOINT LINEAGE OBSERVATION CHECKPOINT -->
 ## October 9, 2026 — paired observation passes focused checks; performance pending
 
