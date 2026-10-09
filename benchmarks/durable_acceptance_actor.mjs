@@ -2,7 +2,7 @@ import {holdFirstInit,joinStudyFirstInit} from './provider_node_first_init.mjs';
 export {joinStudyFirstInit} from './provider_node_first_init.mjs';
 import {checkpointExecutionSchema, combinedExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
 import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
-import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
+import {studyBootstrapValidationEnd,resolveStudyActorAdmission,validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
 // Private acceptance actor primitives. No default collectors or execution admission.
 import {createHash} from "node:crypto";
 import {readFileSync,readSync,writeFileSync,openSync,closeSync,statSync,fsyncSync,linkSync,unlinkSync,mkdirSync,existsSync,realpathSync,lstatSync} from "node:fs";
@@ -85,8 +85,8 @@ export async function invokeNativeCompactor(worker,flag,frame,directory,resource
 function canonicalFile(path){if(typeof path!=="string"||!isAbsolute(path)||realpathSync(path)!==path)fail("CanonicalBootstrapFileRequired");for(let parent=path;;parent=dirname(parent)){if(lstatSync(parent).isSymbolicLink())fail("BootstrapSymlinkRefused");if(dirname(parent)===parent)break;}if(!lstatSync(path).isFile())fail("BootstrapRegularFileRequired");return path;}
 function verifyFile(record,maximum){if(!record||Object.keys(record).sort().join()!=="bytes,path,sha256"||!Number.isSafeInteger(record.bytes)||record.bytes<0||record.bytes>maximum||typeof record.sha256!=="string"||!/^[0-9a-f]{64}$/.test(record.sha256))fail("StrictBootstrapBindingRequired");const path=canonicalFile(record.path),before=statSync(path,{bigint:true});if(before.size!==BigInt(record.bytes))fail("BootstrapFileSizeMismatch");const digest=createHash("sha256").update(readFileSync(path)).digest("hex"),after=statSync(path,{bigint:true});if(digest!==record.sha256||["dev","ino","size","mtimeNs","ctimeNs"].some(key=>before[key]!==after[key]))fail("BootstrapFileIdentityMismatch");return path;}
 export function validateBootstrap(envelope,argv){
-  const study=envelope?.schema==="cigar.acceptance-actor-envelope.v3";
-  const keys="execution_registration,output,protocol_sha256,registered_case,registered_case_binding,schema,snapshot_python"+(study?",study_resource":"");
+  const boundStudy=envelope?.schema==="cigar.acceptance-actor-envelope.v4",study=boundStudy||envelope?.schema==="cigar.acceptance-actor-envelope.v3";
+  const keys="execution_registration,output,protocol_sha256,registered_case,registered_case_binding,schema,snapshot_python"+(boundStudy?",study_resource_binding":study?",study_resource":"");
   if(!envelope||Object.keys(envelope).sort().join()!==keys||(!study&&envelope.schema!=="cigar.acceptance-actor-envelope.v2"))fail("ClosedControlledEnvelopeRequired");
   if(argv.length!==4||argv[0]!=="--snapshot-bootstrap"||!Number.isSafeInteger(Number(argv[3])))fail("RegisteredBootstrapArgumentsRequired");
   const registrationPath=verifyFile(envelope.execution_registration,4*1024*1024),registration=JSON.parse(readFileSync(registrationPath,"utf8"));
@@ -352,7 +352,7 @@ export class ResourceBridge{
     const bootstrap=this.studyBootstrap;
     let primary=null,stdout=null,stderr=null;
     try{
-      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,process.hrtime.bigint()+5000000000n,this.admitted.config.worker);
+      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,studyBootstrapValidationEnd(this.admitted),this.admitted.config.worker);
       const end=await openStudyWindow(bootstrap,this.directory);this.studyEnd=end;
       stdout=openSync(join(this.directory,"monitor.stdout"),"wx",0o600);stderr=openSync(join(this.directory,"monitor.stderr"),"wx",0o600);
       const command=bootstrap.monitor_command;
@@ -572,9 +572,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(length>16*1024)fail("ActorInputBound");
   // No SDK is imported at the intentionally unavailable standalone entrypoint.
   const envelope=JSON.parse(bytes.subarray(0,length).toString("utf8"));
-  if(!["cigar.acceptance-actor-envelope.v2","cigar.acceptance-actor-envelope.v3"].includes(envelope.schema))fail("FunctionalAcceptanceHooksUnavailable");
+  if(!["cigar.acceptance-actor-envelope.v2","cigar.acceptance-actor-envelope.v3","cigar.acceptance-actor-envelope.v4"].includes(envelope.schema))fail("FunctionalAcceptanceHooksUnavailable");
   const bootstrap=validateBootstrap(envelope,process.argv.slice(2));
   const protocol=join(peerDirectory,"durable_acceptance_protocol.py"),response=spawnSync(bootstrap,["-I","-B",protocol,"--admit"],{input:bytes.subarray(0,length),encoding:"utf8",timeout:30000,maxBuffer:16*1024});
   if(response.error||response.status!==0)fail("ActorAdmissionFailed");
-  process.stdout.write(canonical(await runControlledNode(JSON.parse(response.stdout)))+"\n");
+  process.stdout.write(canonical(await runControlledNode(resolveStudyActorAdmission(JSON.parse(response.stdout),process.hrtime.bigint()+5000000000n)))+"\n");
 }

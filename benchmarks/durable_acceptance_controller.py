@@ -446,7 +446,11 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
                 study_case = study_session.prepare_case(index=case_index, case=case, command=argv,
                     python=manifest["inventory"]["runtimes"]["python"]["resolved"],
                     source_pins=manifest["sources"], runtime=runtime)
-                envelope = {**envelope, "schema": "cigar.acceptance-actor-envelope.v3", "study_resource": study_case.bootstrap}
+                if runtime == "node":
+                    assert study_case.bootstrap_binding is not None
+                    envelope = {**envelope, "schema": "cigar.acceptance-actor-envelope.v4", "study_resource_binding": study_case.bootstrap_binding}
+                else:
+                    envelope = {**envelope, "schema": "cigar.acceptance-actor-envelope.v3", "study_resource": study_case.bootstrap}
             case_primary: BaseException | None = None
             study_owned: dict[str, Any] | None = None
             try:

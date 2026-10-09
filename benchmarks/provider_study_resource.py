@@ -187,6 +187,7 @@ class RootStudyCase:
         from durable_acceptance_fixture import encoded
         bridge.require(not session.first_init_admission or runtime in {"python", "node"},
                        "FirstInitFramePythonRouteRequired")
+        self.bootstrap_binding: dict[str, Any] | None = None
         self.first_init: Any = None
         self.first_init_reopens: dict[str, Any] = {}
         self.compactor_routes: dict[str, Any] = {}
@@ -288,6 +289,9 @@ class RootStudyCase:
                         [pins["provider_study_compactor.py"], pins["provider_recorded_verify.mjs"]], setup_end, role=role)
                 self.bootstrap["compactor_routes"] = {role.removeprefix("compactor-"): route.bootstrap
                                                       for role, route in self.compactor_routes.items()}
+            if runtime == "node":
+                from provider_study_ledger import publish
+                self.bootstrap_binding = publish(Path(case["output"]) / "study-bootstrap.json", self.bootstrap, setup_end)
             inventory.deadline(setup_end)
         except BaseException as primary:
             cleanup_errors: list[str] = []

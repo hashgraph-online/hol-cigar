@@ -32,11 +32,12 @@ def registered_case(path: str, expected_binding: dict[str, Any]) -> tuple[dict[s
 
 
 def admit(envelope: dict[str, Any]) -> dict[str, Any]:
-    study = envelope.get("schema") == "cigar.acceptance-actor-envelope.v3"
+    bound_study = envelope.get("schema") == "cigar.acceptance-actor-envelope.v4"
+    study = bound_study or envelope.get("schema") == "cigar.acceptance-actor-envelope.v3"
     controlled = study or envelope.get("schema") == "cigar.acceptance-actor-envelope.v2"
     keys = {"schema", "registered_case", "registered_case_binding", "output", "snapshot_python", "protocol_sha256"}
-    strict_record(envelope, keys | ({"execution_registration"} if controlled else set()) | ({"study_resource"} if study else set()), "ClosedActorEnvelopeRequired")
-    if envelope["schema"] not in ("cigar.acceptance-actor-envelope.v1", "cigar.acceptance-actor-envelope.v2", "cigar.acceptance-actor-envelope.v3") or len(encoded(envelope)) > MAX_CONFIG:
+    strict_record(envelope, keys | ({"execution_registration"} if controlled else set()) | ({"study_resource_binding"} if bound_study else {"study_resource"} if study else set()), "ClosedActorEnvelopeRequired")
+    if envelope["schema"] not in ("cigar.acceptance-actor-envelope.v1", "cigar.acceptance-actor-envelope.v2", "cigar.acceptance-actor-envelope.v3", "cigar.acceptance-actor-envelope.v4") or len(encoded(envelope)) > MAX_CONFIG:
         raise ValueError("CompactActorEnvelopeRequired")
     if any(type(envelope[key]) is not str for key in ("registered_case", "output", "snapshot_python", "protocol_sha256")):
         raise ValueError("ActorPathStringsRequired")
@@ -73,8 +74,21 @@ def admit(envelope: dict[str, Any]) -> dict[str, Any]:
     if study:
         from provider_study_resource import validate_bootstrap
         import time
-        admitted["study_resource"] = validate_bootstrap(envelope["study_resource"], envelope["execution_registration"],
-            envelope["registered_case_binding"], config["runtime"], time.monotonic() + 5)
+        end = time.monotonic() + 5
+        if bound_study:
+            if config["runtime"] != "node":
+                raise ValueError("BoundStudyNodeRuntimeRequired")
+            from provider_study_ledger import read
+            bootstrap_pin = envelope["study_resource_binding"]
+            strict_binding(bootstrap_pin)
+            if bootstrap_pin["path"] != str(output / "study-bootstrap.json"):
+                raise ValueError("ExactStudyBootstrapPathRequired")
+            bootstrap = read(bootstrap_pin, end)
+            validate_bootstrap(bootstrap, envelope["execution_registration"], envelope["registered_case_binding"], "node", end)
+            admitted["study_resource_binding"] = bootstrap_pin
+        else:
+            admitted["study_resource"] = validate_bootstrap(envelope["study_resource"], envelope["execution_registration"],
+                envelope["registered_case_binding"], config["runtime"], end)
     return admitted
 
 

@@ -68,6 +68,23 @@ export function validateStudyBootstrap(value,execution,casePin,end,worker=null){
   closed(value.python,['path','bytes','sha256']);
   requireValue(Array.isArray(value.monitor_command)&&value.monitor_command.length===6&&equal(value.monitor_command.slice(0,5),[value.python.path,'-I','-B',pins.get('durable_acceptance_resources.py').path,'--signed-monitor'])&&value.monitor_command[5].endsWith('/resources')&&equal(value.delegate_command,[value.python.path,'-I','-B',pins.get('provider_study_resource_delegate.py').path]),'StudyMonitorRegisteredCommands');
 }
+const studyValidationEnds=new WeakMap();
+export const studyBootstrapValidationEnd=admitted=>studyValidationEnds.get(admitted)??clock()+5000000000n;
+export function resolveStudyActorAdmission(admitted,end){
+  if(!('study_resource_binding' in admitted))return admitted;
+  requireValue(!('study_resource' in admitted)&&admitted.config.runtime==='node','BoundStudyNodeAdmission');
+  const pin=admitted.study_resource_binding;
+  closed(pin,['path','bytes','sha256']);
+  requireValue(pin.path===join(admitted.output,'study-bootstrap.json'),'ExactStudyBootstrapPathRequired');
+  const before=lstatSync(admitted.output,{bigint:true});
+  requireValue(before.isDirectory()&&before.uid===BigInt(process.getuid())&&(before.mode&511n)===448n&&realpathSync(admitted.output)===admitted.output,'StudyBootstrapPrivateCase');
+  const value=decoded(pinned(pin,end,true));
+  const after=lstatSync(admitted.output,{bigint:true});
+  requireValue(['dev','ino','uid','mode'].every(key=>before[key]===after[key]),'StudyBootstrapCaseIdentityDrift');
+  validateStudyBootstrap(value,admitted.execution.execution_registration,admitted.registered_case_binding,end,admitted.config.worker);
+  const {study_resource_binding,...rest}=admitted;
+  const resolved={...rest,study_resource:value};studyValidationEnds.set(resolved,end);return resolved;
+}
 async function delegated(bootstrap,phase,childPid,end,directory){
   check(end);for(const pin of bootstrap.sources)pinned(pin,end);
   const command=bootstrap.delegate_command;
