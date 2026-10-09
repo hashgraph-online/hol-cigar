@@ -94,8 +94,6 @@ class CompactionIntegrationTests(unittest.TestCase):
                 return {"ticket": "private synthetic ticket"}
             def explain(self, _ticket: object) -> None:
                 raise Refusal("AccessDenied", True)
-            def close(self) -> None:
-                calls.append("client-close")
         revision = {"version": "18", "epoch": "old"}
         def grant(_view: object, *, limits: object) -> SimpleNamespace:
             self.assertEqual(limits, {"max_proposal_documents": 8})
@@ -129,6 +127,8 @@ class CompactionIntegrationTests(unittest.TestCase):
         handoff = python_maintenance(old, sdk, "durable-acceptance-contract", options,
             recipe(100, "small-source"), Capture(), witness)
         self.assertIs(handoff.owner, fresh)
+        self.assertFalse(hasattr(Client("retired"), "close"))
+        self.assertNotIn("authority_cleanup_errors", witness)
         self.assertEqual(calls[:6], ["close", "source-closed", "compact", "compacted-closed", "activation-check", "create"])
         self.assertEqual(witness["after"], {"sequence": 21})
         self.assertTrue(witness["activated"])

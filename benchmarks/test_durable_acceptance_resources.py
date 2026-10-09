@@ -278,7 +278,7 @@ class ResourcePhaseTests(unittest.TestCase):
                               close=lambda: calls.append("old-close"))
         fresh = SimpleNamespace(source_revision=lambda _source: revision,
                                 close=lambda: calls.append("fresh-close"))
-        client = SimpleNamespace(compile=lambda _request: {"ticket": "private"}, close=lambda: calls.append("client-close"))
+        client = SimpleNamespace(compile=lambda _request: {"ticket": "private"})
         sdk = SimpleNamespace(LocalContextClient=lambda *_args, **_kwargs: client,
                               LocalContextBroker=lambda *_args, **_kwargs: fresh)
         def capture(*_args):
@@ -432,8 +432,6 @@ console.log('bootstrap-before-launch-refusal-ok');
                 return {"ticket": "private"}
             def explain(self, _ticket):
                 raise Refusal("AccessDenied", True)
-            def close(self):
-                calls.append("client-close")
         old_revision = {"version": "18", "epoch": "old"}
         def grant(view, *, limits):
             self.assertEqual(limits, {"max_proposal_documents": 8})
@@ -464,6 +462,9 @@ console.log('bootstrap-before-launch-refusal-ok');
         witness = {}
         handoff = python_maintenance(old, sdk, "durable-acceptance-contract", {}, recipe(100, "small-source"), capture, witness)
         self.assertIs(handoff.owner, fresh)
+        self.assertFalse(hasattr(Client("retired"), "close"))
+        self.assertNotIn("authority_cleanup_errors", witness)
+        self.assertNotIn("old_client_cleanup_error_class", witness)
         self.assertEqual(witness["before"]["snapshot"]["sequence"], 20)
         self.assertEqual(witness["after"]["snapshot"]["sequence"], 21)
         self.assertEqual(witness["authority"]["old_grant"], {"code": "Transport", "dispatched": False})

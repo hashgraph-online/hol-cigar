@@ -940,65 +940,33 @@ def python_maintenance(owner: Any, sdk: Any, domain: str, options: dict[str, Any
                     raise ValueError("MaintenanceRetiredAuthorityDisposition") from error
                 return {"code": code, "dispatched": dispatched}
             raise ValueError("MaintenanceRetiredAuthorityAccepted")
-        primary = None
-        cleanup_errors = []
-        try:
-            planned = mutation(value, domain, 13)
-            result = {"old_revision": old_revision, "revision": revision,
-                      "old_cas": refuse("Conflict", True, lambda: fresh.replace_source(target, old_revision, planned["replacement"], planned["provenance"])),
-                      "old_grant": refuse("Transport", False, lambda: retired.compile({"query": "", "max_tokens": 512})),
-                      "old_ticket": refuse("AccessDenied", True, lambda: actual.explain(context["ticket"]))}
-            return result
-        except BaseException as error:
-            primary = error
-            raise
-        finally:
-            for opened in (actual, retired):
-                try:
-                    opened.close()
-                except Exception as error:
-                    cleanup_errors.append(error)
-            if cleanup_errors:
-                witness["authority_cleanup_errors"] = [type(error).__name__ for error in cleanup_errors]
-                if primary is None:
-                    raise cleanup_errors[0]
-    primary = None
-    handoff = None
-    try:
-        if capture.admitted.get("schedule_profile") == COMPACT_SCHEDULE:
-            from durable_acceptance_phases import compact_copy_maintenance
-            def reopen_compacted() -> Any:
-                witness["activation_check"] = capture.activation_check()
-                options["storage"]["directory"] = capture.admitted["execution"]["compacted_store_directory"]
-                options["storage"]["create_directory"] = False
-                return sdk.LocalContextBroker(domain, **options)
-            handoff = compact_copy_maintenance(owner, reopen_compacted,
-                source_closed=lambda: capture(owner, "source-closed", 14, None),
-                compact=lambda: capture.compact(options, value, domain),
-                compacted_closed=lambda: capture(None, "compacted-closed", 14, None),
-                after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
-                authority=authority, witness=witness)
-        else:
-            handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker(domain, **options),
-                                      before=lambda current: capture(current, "maintenance-before", 14, None),
-                                      after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
-                                      authority=authority, witness=witness)
-        return handoff
-    except BaseException as error:
-        primary = error
-        raise
-    finally:
-        try:
-            client.close()
-        except Exception as cleanup:
-            witness["old_client_cleanup_error_class"] = type(cleanup).__name__
-            if primary is None:
-                if handoff is not None:
-                    try:
-                        handoff.owner.close()
-                    except Exception as secondary:
-                        witness["fresh_cleanup_error_class"] = type(secondary).__name__
-                raise
+        # LocalContextClient owns one scoped socket per operation and has no close API.
+        planned = mutation(value, domain, 13)
+        result = {"old_revision": old_revision, "revision": revision,
+                  "old_cas": refuse("Conflict", True, lambda: fresh.replace_source(target, old_revision, planned["replacement"], planned["provenance"])),
+                  "old_grant": refuse("Transport", False, lambda: retired.compile({"query": "", "max_tokens": 512})),
+                  "old_ticket": refuse("AccessDenied", True, lambda: actual.explain(context["ticket"]))}
+        return result
+    # Broker owner cleanup is performed by the maintenance handoff itself.
+    if capture.admitted.get("schedule_profile") == COMPACT_SCHEDULE:
+        from durable_acceptance_phases import compact_copy_maintenance
+        def reopen_compacted() -> Any:
+            witness["activation_check"] = capture.activation_check()
+            options["storage"]["directory"] = capture.admitted["execution"]["compacted_store_directory"]
+            options["storage"]["create_directory"] = False
+            return sdk.LocalContextBroker(domain, **options)
+        handoff = compact_copy_maintenance(owner, reopen_compacted,
+            source_closed=lambda: capture(owner, "source-closed", 14, None),
+            compact=lambda: capture.compact(options, value, domain),
+            compacted_closed=lambda: capture(None, "compacted-closed", 14, None),
+            after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
+            authority=authority, witness=witness)
+    else:
+        handoff = checkpoint_maintenance(owner, lambda: sdk.LocalContextBroker(domain, **options),
+                                  before=lambda current: capture(current, "maintenance-before", 14, None),
+                                  after=lambda current: capture(current, "maintenance-after", 14, current.storage_diagnostics()["last_commit"]["application_bytes"] if capture.admitted["config"]["variant"] == "candidate" else None),
+                                  authority=authority, witness=witness)
+    return handoff
 
 
 def stop_original_child(handle: Any, *, deadline: float | None = None) -> None:
