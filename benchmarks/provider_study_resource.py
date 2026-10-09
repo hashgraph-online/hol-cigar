@@ -76,7 +76,8 @@ class RootStudySession:
     """One ROOT-only ledger across the original 256 case/role sequence."""
     def __init__(self, *, ledger: gates.ActorGateLedger, socket_directory: Path,
                  inventories: list[dict[str, Any]], paged_ledger: bool = False,
-                 protocol_admission: bool = False, first_init_admission: bool = False) -> None:
+                 protocol_admission: bool = False, first_init_admission: bool = False,
+                 native_reopen_admission: bool = False) -> None:
         bridge.require(sys.platform in {"darwin", "linux"}, "RootStudyPlatformUnsupported")
         bridge.require(type(ledger) is gates.ActorGateLedger and ledger.shared_cleanup_budget, "RootStudyOriginalLedgerRequired")
         metadata = socket_directory.lstat()
@@ -90,6 +91,9 @@ class RootStudySession:
         bridge.require(type(protocol_admission) is bool, "RootStudyProtocolSelectorRequired")
         bridge.require(type(first_init_admission) is bool and (not first_init_admission or protocol_admission),
                        "FirstInitFrameProtocolProfileRequired")
+        bridge.require(type(native_reopen_admission) is bool and (not native_reopen_admission or first_init_admission),
+                       "FirstInitFrameReopenProfileRequired")
+        self.native_reopen_admission = native_reopen_admission
         self.first_init_admission = first_init_admission
         self.registered_manifest: dict[str, Any] | None = None
         self.protocol_admission = protocol_admission
@@ -147,11 +151,14 @@ class RootStudySession:
             row.get("role") == "protocol" and row.get("released") is True for row in self.ledger.records)
         connected = ["actor", "resource-monitor"] + (["protocol"] if protocol_released else [])
         missing = [role for role in MISSING if role != "protocol" or not protocol_released]
-        native_released = self.first_init_admission and any(
-            row.get("role") == "native-initial" and row.get("released") is True for row in self.ledger.records)
-        if native_released:
-            connected.append("native-initial")
-            missing = [role for role in missing if role != "native-initial"]
+        native_roles = ("native-initial", "native-maintenance", "native-final") if self.native_reopen_admission else ("native-initial",)
+        for native_role in native_roles:
+            native_released = self.first_init_admission and any(
+                row.get("role") == native_role and row.get("role_ordinal") == 0
+                and row.get("released") is True for row in self.ledger.records)
+            if native_released:
+                connected.append(native_role)
+                missing = [role for role in missing if role != native_role]
         return {"profile": PROFILE, "attempted_cases": len(self.cases), "registered_cases": 256,
                 "connected_roles": connected, "missing_roles": missing,
                 "acceptance_authenticated": False, "numeric_acceptance": False,
@@ -166,6 +173,7 @@ class RootStudyCase:
         bridge.require(not session.first_init_admission or runtime == "python",
                        "FirstInitFramePythonRouteRequired")
         self.first_init: Any = None
+        self.first_init_reopens: dict[str, Any] = {}
         self.session = session
         self.index = index
         self.case_id = hashlib.sha256(encoded(case["prepared_config"])).hexdigest()
@@ -242,12 +250,18 @@ class RootStudyCase:
                 self.first_init = RootFirstInitFrame(self, worker,
                     [pins["provider_study_first_init.py"], pins["provider_recorded_verify.mjs"]], setup_end)
                 self.bootstrap["first_init"] = self.first_init.bootstrap
+                if session.native_reopen_admission:
+                    for role in ("native-maintenance", "native-final"):
+                        self.first_init_reopens[role] = RootFirstInitFrame(self, worker,
+                            [pins["provider_study_first_init.py"], pins["provider_recorded_verify.mjs"]],
+                            setup_end, role=role)
+                    self.bootstrap["first_init_reopens"] = {role.removeprefix("native-"): route.bootstrap for role, route in self.first_init_reopens.items()}
             inventory.deadline(setup_end)
         except BaseException as primary:
             cleanup_errors: list[str] = []
-            if self.first_init is not None:
+            for route in ([self.first_init] if self.first_init is not None else []) + list(self.first_init_reopens.values()):
                 try:
-                    self.first_init.finish(setup_end)
+                    route.finish(setup_end)
                 except BaseException as cleanup:
                     cleanup_errors.append(type(cleanup).__name__)
             setattr(primary, "study_constructor_socket", None if created is None else {"path": str(created.path), "pin": list(created.pin)})
@@ -334,6 +348,8 @@ class RootStudyCase:
         self.reservation = reservation
         if self.first_init is not None:
             self.first_init.reserve(reservation, workflow_end)
+        for route in self.first_init_reopens.values():
+            route.reserve(reservation, workflow_end)
 
         def handler(frame: dict[str, Any], actual_end: float) -> str:
             request = bridge.decode(frame["payload"].encode("ascii") + b"\n")
@@ -506,9 +522,9 @@ class RootStudyCase:
             pass  # A previously buffered cancellation already wakes select.
         except BaseException as error:
             primary = error
-        if self.first_init is not None:
+        for route in ([self.first_init] if self.first_init is not None else []) + list(self.first_init_reopens.values()):
             try:
-                self.first_init.finish(self.cleanup_end)
+                route.finish(self.cleanup_end)
             except BaseException as error:
                 if primary is None:
                     primary = error
@@ -610,6 +626,18 @@ class RootStudyCase:
             if released:
                 value["connected_roles"].append("native-initial")
                 value["missing_roles"] = [role for role in value["missing_roles"] if role != "native-initial"]
+        if self.first_init_reopens:
+            value["first_init_reopens"] = {}
+            for role, route in self.first_init_reopens.items():
+                released = any(row.get("case") == self.case_id and row.get("role") == role
+                               and row.get("role_ordinal") == 0 and row.get("released") is True
+                               for row in self.ledger.records)
+                value["first_init_reopens"][role.removeprefix("native-")] = {"exchanges": route.exchanges,
+                    "finish": getattr(route, "finish_receipt", None), "released": released,
+                    "before_process_startup": False}
+                if released:
+                    value["connected_roles"].append(role)
+                    value["missing_roles"] = [missing for missing in value["missing_roles"] if missing != role]
         if self.session.paged_ledger:
             value["case_ledger"] = self.ledger.retain_study_case(directory / "study-role-case-ledger.json", end=end)
         return gates.publish(directory / "study-role-evidence.json", value, original_deadline=end)
@@ -620,7 +648,8 @@ def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], cas
     inventory.closed(value, {"schema", "execution_registration", "case_config", "case", "role", "ordinal",
         "runtime", "socket", "socket_pin", "root_identity", "nonce", "open_nonce", "monitor_command", "python",
         "delegate_command", "sources"} | ({"protocol"} if "protocol" in value else set())
-        | ({"first_init"} if "first_init" in value else set()))
+        | ({"first_init"} if "first_init" in value else set())
+        | ({"first_init_reopens"} if "first_init_reopens" in value else set()))
     bridge.require(value["schema"] == PROFILE and value["execution_registration"] == execution_pin
                    and value["case_config"] == case_pin and value["runtime"] == runtime
                    and value["role"] == "resource-monitor" and type(value["ordinal"]) is int
@@ -659,6 +688,27 @@ def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], cas
                        and selected_first["case"] == value["case"]
                        and selected_first["root_identity"] == value["root_identity"],
                        "FirstInitFrameOriginalBootstrapJoinRequired")
+    if "first_init_reopens" in value:
+        from provider_study_first_init import checked_bootstrap, selected_role
+        bridge.require(runtime == "python" and "first_init" in value, "FirstInitFramePythonReopensRequired")
+        routes = inventory.closed(value["first_init_reopens"], {"maintenance", "final"})
+        nonces = {value["first_init"]["nonce"], value["first_init"]["open_nonce"]}
+        sockets = {value["first_init"]["socket"]}
+        for key, selected_first in routes.items():
+            role = {"maintenance": "native-maintenance", "final": "native-final"}[key]
+            checked_bootstrap(selected_first, end)
+            bridge.require(selected_role(selected_first) == role
+                           and selected_first["execution_registration"] == execution_pin
+                           and selected_first["case"] == value["case"]
+                           and selected_first["root_identity"] == value["root_identity"]
+                           and selected_first["worker"] == value["first_init"]["worker"]
+                           and selected_first["socket"] not in sockets
+                           and selected_first["nonce"] not in nonces
+                           and selected_first["open_nonce"] not in nonces
+                           and selected_first["nonce"] != selected_first["open_nonce"],
+                           "FirstInitFrameOriginalReopenBootstrapJoinRequired")
+            sockets.add(selected_first["socket"])
+            nonces.update((selected_first["nonce"], selected_first["open_nonce"]))
     if "protocol" in value:
         selected = inventory.closed(value["protocol"], {"schema", "seed", "source", "delegate_command", "sources", "modes"})
         bridge.require(selected["schema"] == "cigar.study-protocol-bootstrap.v1", "RootStudyProtocolProfileRequired")

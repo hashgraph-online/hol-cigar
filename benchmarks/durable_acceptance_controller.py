@@ -1168,9 +1168,13 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
 
     def observed_spawn(*args: Any, **kwargs: Any) -> Any:
         command = args[0] if args else kwargs.get("args")
-        selected_first = admitted.get("study_resource", {}).get("first_init")
+        selected_first = admitted.get("study_resource", {}).get("first_init") if not handles else None
+        if handles and len(handles) < len(roles):
+            selected_first = admitted.get("study_resource", {}).get("first_init_reopens", {}).get({"native-maintenance": "maintenance", "native-final": "final"}[roles[len(handles)]])
         opened = None
-        if selected_first is not None and not handles and type(command) in (list, tuple) and command and str(command[0]) == case["worker"]["path"]:
+        if selected_first is not None and type(command) in (list, tuple) and command and str(command[0]) == case["worker"]["path"]:
+            if first_init.selected_role(selected_first) != roles[len(handles)]:
+                raise ValueError("FirstInitFrameOriginalRoleRequired")
             if (list(command) != selected_first["worker_command"] or selected_first["worker"] != case["worker"]
                     or kwargs.get("stdin") != subprocess.PIPE):
                 raise ValueError("FirstInitFrameOriginalWorkerCommandRequired")

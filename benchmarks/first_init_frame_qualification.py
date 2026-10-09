@@ -157,6 +157,8 @@ finally:
 FACTORY_ACTOR = ACTOR.split("original=subprocess.Popen\n", 1)[0] + '\n# Full, unmodified production entry point. Only unrelated monitor and operation\n# adapters are controlled; actual SDK/native/ROOT gate/Factory cleanup run.\nimport ast,hashlib\nfrom unittest.mock import patch\nsource_pin=value[\'controller_source\']\nsource_path=Path(source_pin[\'path\'])\nif bridge.binding(source_path,bridge.caller_deadline(None))!=source_pin:raise ValueError(\'OriginalControllerSourceRequired\')\nimport durable_acceptance_controller as controller\nimport durable_acceptance_actor as actor_module\nimport durable_acceptance_resources as resources_module\nif Path(controller.__file__).resolve()!=source_path:raise ValueError(\'ActualControllerModuleOriginRequired\')\nif bridge.binding(source_path,bridge.caller_deadline(None))!=source_pin:raise ValueError(\'OriginalControllerSourceRequired\')\nsource_tree=ast.parse(source_path.read_bytes())\nsource_function=next(node for node in source_tree.body if isinstance(node,ast.FunctionDef) and node.name==\'run_python_actor\')\noriginal=subprocess.Popen\nchildren=[]\nsink_instances=[]\noperation_calls=[]\noriginal_errors=[]\nprimary=None\nraw=None\nclass ControlledResourceSink:\n def __init__(self,directory,specification,*,python,study_bootstrap):\n  if study_bootstrap[\'first_init\']!=bootstrap:raise ValueError(\'ControlledOriginalFirstInitBootstrapRequired\')\n  self.directory=Path(value[\'records\'])\n  self.requested_directory=str(directory)\n  self.specification=specification\n  self.identities={}\n  self.calls=[]\n  sink_instances.append(self)\n def register(self,role,handle,worker,*,deadline=None):\n  if role!=\'native-initial\' or worker!=selected[\'worker\'] or deadline is None:raise ValueError(\'ControlledInitialResourceBindingRequired\')\n  self.identities[role]={\'pid\':handle.pid}\n  children.append(handle)\n  self.calls.append({\'operation\':\'register\',\'role\':role,\'pid\':handle.pid,\'original_end_ns\':str(int(deadline*10**9)),\'observed_ns\':str(time.monotonic_ns())})\n  with os.fdopen(os.open(self.directory/\'first-init-input.json\',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),\'wb\') as stream:stream.write(b\'{"schema":"cigar.synthetic-publication-collision.v1","authority_enabled":false}\\n\')\n  if value.get(\'retention_collision\'):\n   with os.fdopen(os.open(self.directory/\'first-init-input-failed-diagnostic.json\',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),\'wb\') as stream:stream.write(b\'{"schema":"cigar.synthetic-retention-collision.v1","authority_enabled":false}\\n\')\n  return self.identities[role]\n def terminal(self,role,handle,*,deadline=None):\n  if self.identities[role][\'pid\']!=handle.pid or handle.returncode is None or deadline is None:raise ValueError(\'OriginalControlledTerminalRequired\')\n  self.calls.append({\'operation\':\'terminal\',\'role\':role,\'pid\':handle.pid,\'returncode\':handle.returncode,\'original_end_ns\':str(int(deadline*10**9)),\'observed_ns\':str(time.monotonic_ns())})\n  del self.identities[role]\n def close(self):\n  self.calls.append({\'operation\':\'close\',\'observed_ns\':str(time.monotonic_ns())})\n  return {\'observations_complete\':True,\'controlled_monitor_sink\':True,\'monitor_observations_qualified\':False,\'calls\':self.calls}\ndef one_original_factory(admitted,sdk,capture,adapters):\n if type(capture).__name__!=\'ControlledCapture\' or not isinstance(capture,actor_module.Capture):raise ValueError(\'UnmodifiedControlledCaptureRequired\')\n operation_calls.append({\'operation\':\'one-original-factory\',\'controlled_operation\':True,\'observed_ns\':str(time.monotonic_ns())})\n try:\n  sdk.LocalContextBroker(\'durable-acceptance-first-init\',worker_path=selected[\'worker\'][\'path\'],timeout=120,\n   storage={\'directory\':value[\'store\'],\'create_directory\':True,\'max_checkpoint_bytes\':1048576,\'max_database_bytes\':3145728},\n   **({\'storage_mode\':\'sqlite-rows.v1\'} if value[\'variant\']==\'candidate\' else {}))\n except BaseException as error:\n  original_errors.append(error)\n  raise\n raise ValueError(\'ControlledFailureFixtureUnexpectedSuccess\')\npython=controller.binding(Path(sys.executable).resolve(),maximum=controller.MAX_RUNTIME_FILE)\nadmitted={\'execution\':{\'runtime_bindings\':{\'python\':python},\'sdk_roots\':{\'python\':selected[\'sdk_root\']},\n \'observer\':{\'interval_ns\':10000000,\'max_gap_ns\':100000000,\'max_records\':10000,\'max_bytes\':1048576},\n \'pressure\':{\'specification\':{\'timeout_ns\':300000000000}},\'pressure_output\':str(Path(value[\'records\'])/\'unused-pressure\'),\n \'execution_registration\':value[\'fixture\']},\'config\':{\'worker\':selected[\'worker\'],\'variant\':value[\'variant\']},\n \'output\':str(Path(value[\'records\']).parent),\'snapshot_python\':str(Path(sys.executable).resolve()),\'study_resource\':{\'first_init\':bootstrap}}\ntry:\n with patch.object(resources_module,\'ResourceClient\',ControlledResourceSink),patch.object(actor_module,\'run_case\',one_original_factory):\n  raw=controller.run_python_actor(admitted)\n if len(original_errors)!=1:raise ValueError(\'ExactlyOneOriginalTranslatedFailureRequired\')\n primary=original_errors[0]\n raise SystemExit(\'ControlledProductionFactoryFailureRetained\')\nfinally:\n cleanup_errors=[]\n terminals=[]\n for child in children:\n  if child.returncode is None:cleanup_errors.append(\'OriginalFactoryChildNotReaped\')\n  for stream in (child.stdin,child.stdout,child.stderr):\n   if stream is not None:\n    try:stream.close()\n    except BaseException as cleanup:cleanup_errors.append(type(cleanup).__name__)\n  terminals.append({\'pid\':child.pid,\'argv\':child.args,\'returncode\':child.returncode,\'streams_closed\':all(stream is None or stream.closed for stream in (child.stdin,child.stdout,child.stderr))})\n failures=[] if raw is None else raw.get(\'first_init_failed_diagnostics\',[])\n evidence={\'schema\':\'cigar.controlled-original-factory.v2\',\'source\':source_pin,\n  \'run_python_actor_ast_sha256\':hashlib.sha256(ast.dump(source_function,include_attributes=False).encode()).hexdigest(),\n  \'full_run_python_actor_executed\':raw is not None,\'controlled_monitor_sink\':True,\'controlled_operation\':True,\n  \'patched_adapters\':[\'durable_acceptance_resources.ResourceClient\',\'durable_acceptance_actor.run_case\'],\n  \'capture_patched\':False,\'resource_calls\':[] if not sink_instances else sink_instances[0].calls,\n  \'operation_calls\':operation_calls,\'original_error_count\':len(original_errors),\'raw\':raw,\n  \'workflow_qualified\':False,\'authority_enabled\':False,\'cleanup_errors\':cleanup_errors}\n for name,data in ((\'factory-node-evidence.json\',evidence),(\'first-init-owner-failures.json\',{\'failures\':failures,\'translated_error_class\':None if primary is None else type(primary).__name__,\'authority_enabled\':False}),(\'native-terminals.json\',terminals)):\n  try:\n   with os.fdopen(os.open(Path(value[\'records\'],name),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),\'w\') as stream:json.dump(data,stream,sort_keys=True)\n  except BaseException as cleanup:\n   if primary is not None:setattr(primary,\'controlled_factory_publication_error_class\',type(cleanup).__name__)\n   else:raise\n if cleanup_errors:\n  if primary is not None:setattr(primary,\'controlled_factory_cleanup_error_classes\',cleanup_errors)\n  else:raise ValueError(\'ControlledFactoryCleanupRequired\')\n'
 
 
+REOPEN_ACTOR = "import json,os,subprocess,sys,time\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[1])\nimport provider_study_first_init as first\nimport provider_signed_bridge as bridge\nimport provider_actor_replay as replay\nimport provider_inventory as inventory\nvalue=json.load(sys.stdin)\nconfig=replay.read(value['fixture'],bridge.caller_deadline(None))\nselected=config[value['variant']]\nfor pin in selected['sdk_files']:\n if bridge.binding(Path(pin['path']),bridge.caller_deadline(None))!=pin:raise ValueError('OriginalSdkSourceChanged')\nbootstrap=json.loads(Path(value['bootstrap_path']).read_bytes())\nif value.get('source_drift'):bootstrap['sources'][0]=dict(bootstrap['sources'][0],sha256='0'*64)\nsys.path.insert(0,selected['sdk_root'])\nimport cigar_sdk\nif not Path(cigar_sdk.__file__).resolve().is_relative_to(Path(selected['sdk_root'])):raise ValueError('ActualInstalledSdkOriginRequired')\n\nfrom unittest.mock import patch\nimport durable_acceptance_controller as controller\nimport durable_acceptance_actor as actor_module\nimport durable_acceptance_resources as resources_module\nsource_pin=value['controller_source']\nif Path(controller.__file__).resolve()!=Path(source_pin['path']) or bridge.binding(Path(source_pin['path']),bridge.caller_deadline(None))!=source_pin:raise ValueError('OriginalControllerSourceRequired')\nreopens=json.loads(Path(value['reopens_path']).read_bytes())\nchildren=[]\nsinks=[]\nclass ControlledResources:\n def __init__(self,directory,specification,*,python,study_bootstrap):\n  if study_bootstrap!={'first_init':bootstrap,'first_init_reopens':reopens}:raise ValueError('OriginalNativeReopenBootstrapRequired')\n  self.directory=Path(value['records']);self.identities={};self.calls=[];sinks.append(self)\n def register(self,role,handle,worker,*,deadline=None):\n  if role not in ('native-initial','native-maintenance','native-final') or worker!=selected['worker'] or deadline is None:raise ValueError('OriginalNativeReopenResourceRequired')\n  self.identities[role]={'pid':handle.pid};children.append(handle)\n  self.calls.append({'operation':'register','role':role,'pid':handle.pid,'end_ns':str(int(deadline*10**9))})\n def begin_terminal(self,role,handle):\n  if self.identities[role]['pid']!=handle.pid:raise ValueError('OriginalNativeReopenClosingRequired')\n  self.calls.append({'operation':'closing','role':role,'pid':handle.pid})\n def terminal(self,role,handle,*,deadline=None):\n  if self.identities[role]['pid']!=handle.pid or handle.returncode is None:raise ValueError('OriginalNativeReopenTerminalRequired')\n  self.calls.append({'operation':'terminal','role':role,'pid':handle.pid,'returncode':handle.returncode,'end_ns':None if deadline is None else str(int(deadline*10**9))})\n  del self.identities[role]\n def close(self):\n  self.calls.append({'operation':'close'})\n  return {'observations_complete':not self.identities,'controlled_monitor_sink':True,'monitor_observations_qualified':False,'calls':self.calls}\ndef reopen_operation(admitted,sdk,capture,adapters):\n if not isinstance(capture,actor_module.Capture):raise ValueError('OriginalCaptureRequired')\n for role in ('native-initial','native-maintenance','native-final'):\n  owner=sdk.LocalContextBroker('durable-acceptance-first-init',worker_path=selected['worker']['path'],timeout=120,\n   storage={'directory':value['store'],'create_directory':True,'max_checkpoint_bytes':1048576,'max_database_bytes':3145728},\n   **({'storage_mode':'sqlite-rows.v1'} if value['variant']=='candidate' else {}))\n  try:\n   if not Path(value['store'],'broker.sqlite3').is_file():raise ValueError('ActualNativeDatabaseRequired')\n  finally:owner.close()\n return {'status':'controlled-native-reopens-completed','release_qualified':False,'performance_qualified':False}\npython=controller.binding(Path(sys.executable).resolve(),maximum=controller.MAX_RUNTIME_FILE)\nadmitted={'execution':{'runtime_bindings':{'python':python},'sdk_roots':{'python':selected['sdk_root']},\n 'observer':{'interval_ns':10000000,'max_gap_ns':100000000,'max_records':10000,'max_bytes':1048576},\n 'pressure':{'specification':{'timeout_ns':300000000000}},'pressure_output':str(Path(value['records'])/'unused-pressure'),\n 'execution_registration':value['fixture']},'config':{'worker':selected['worker'],'variant':value['variant']},\n 'output':str(Path(value['records']).parent),'snapshot_python':str(Path(sys.executable).resolve()),\n 'study_resource':{'first_init':bootstrap,'first_init_reopens':reopens}}\nraw=None\ntry:\n with patch.object(resources_module,'ResourceClient',ControlledResources),patch.object(actor_module,'run_case',reopen_operation):\n  raw=controller.run_python_actor(admitted)\nfinally:\n terminals=[]\n for child in children:\n  for pipe in (child.stdin,child.stdout,child.stderr):\n   if pipe is not None:pipe.close()\n  terminals.append({'pid':child.pid,'argv':child.args,'returncode':child.returncode,'streams_closed':all(pipe is None or pipe.closed for pipe in (child.stdin,child.stdout,child.stderr))})\n for name,data in (('native-terminals.json',terminals),('reopen-production-result.json',{'raw':raw,'controller':source_pin,'controlled_monitor_sink':True,'controlled_operation':True,'full_workflow_qualified':False})):\n  with os.fdopen(os.open(Path(value['records'])/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as stream:json.dump(data,stream,sort_keys=True)\nif raw is None or raw.get('status')!='controlled-native-reopens-completed':raise SystemExit('ControlledNativeReopenRefused')\n"
+
 class FirstInitFrameQualification(unittest.TestCase):
     def setUp(self) -> None:
         self.fixture = fixtures.ActorGateTests("test_actual_gated_work_and_independent_signature_replay")
@@ -192,12 +194,13 @@ class FirstInitFrameQualification(unittest.TestCase):
         self.assertEqual(self.base.bind(Path(self.config["source_boundary"]["path"])), self.config["source_boundary"])
 
     def actual(self, variant: str, *, bad_signature: bool = False, foreign: bool = False,
-               expired: bool = False, source_drift: bool = False, publication_collision: bool = False, retention_collision: bool = False) -> tuple[dict[str, Any], SimpleNamespace]:
+               expired: bool = False, source_drift: bool = False, publication_collision: bool = False, retention_collision: bool = False,
+               reopens: bool = False, reopen_refusal: str | None = None) -> tuple[dict[str, Any], SimpleNamespace]:
         ledger: gates.ActorGateLedger = self.fixture.ledger
         ledger.shared_cleanup_budget = True
         actor = self.base.root / "first-init-actor.py"
         with actor.open("x") as stream:
-            stream.write(FACTORY_ACTOR if publication_collision else ACTOR)
+            stream.write(REOPEN_ACTOR if reopens else FACTORY_ACTOR if publication_collision else ACTOR)
         os.chmod(actor, 0o600)
         records = self.base.root / "first-init-records"
         records.mkdir(mode=0o700)
@@ -208,7 +211,9 @@ class FirstInitFrameQualification(unittest.TestCase):
         payload = {"fixture": self.config_pin, "variant": variant, "records": str(records),
                    "store": str(store), "bootstrap_path": str(bootstrap_path),
                    "expired": expired, "source_drift": source_drift, "publication_collision": publication_collision, "retention_collision": retention_collision}
-        if publication_collision:
+        if reopens:
+            payload["reopens_path"] = str(self.base.root / "first-init-reopens.json")
+        if publication_collision or reopens:
             payload["controller_source"] = self.base.bind(folder / "durable_acceptance_controller.py")
         if foreign:
             payload["foreign_pid"] = self.base.child["pid"]
@@ -228,33 +233,50 @@ class FirstInitFrameQualification(unittest.TestCase):
         os.chmod(sockets, 0o700)
         owner = SimpleNamespace(session=SimpleNamespace(socket_directory=sockets, inventories=registration["inventories"], failed=False),
                                 ledger=ledger, index=0, case_id=self.fixture.case, errors=[])
-        route = first.RootFirstInitFrame(owner, self.config[variant]["worker"],
-            [self.base.bind(folder / "provider_study_first_init.py"), self.base.bind(folder / "provider_recorded_verify.mjs")],
-            bridge.caller_deadline(None))
-        gates.publish(bootstrap_path, route.bootstrap)
-        checked: list[dict[str, Any]] = []
-        original_issue = provider_issuer.OriginalIssuer.issue
-        def issue(issuer: provider_issuer.OriginalIssuer, request: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
-            if request["role"] == "native-initial":
-                self.assertFalse(store.exists(), "native Init ran before ROOT release")
-                checked.append({"pid": request["child"]["pid"], "birth": request["child"]["birth"],
-                                "observed_ns": str(time.monotonic_ns()), "database_absent": True})
-            value = original_issue(issuer, request, deadline=deadline)
-            if bad_signature and request["role"] == "native-initial":
-                value["signature"] = "A" * 86 + "=="
-            return value
-        def admitted(birth: dict[str, Any], end: float) -> dict[str, Any]:
-            return ledger.authorize_actor(birth, case=self.fixture.case,
-                                          inventories=registration["inventories"], end=end)
-        def reserved(guardian: Any, birth: dict[str, Any], proof: dict[str, Any], actor_end: float, workflow_end: float) -> None:
-            actor_record = next(row for row, pin in zip(ledger.records, ledger.record_pins) if pin == proof)
-            reservation = protocol.RootGuardianReservation(guardian, birth, actor_record["request"]["child"], proof,
-                                                          end=actor_end, workflow_deadline=workflow_end)
-            route.reserve(reservation, workflow_end)
-        output = self.base.root / "original-actor"
-        output.mkdir(mode=0o700)
+        routes: list[first.RootFirstInitFrame] = []
         primary: BaseException | None = None
         try:
+            route = first.RootFirstInitFrame(owner, self.config[variant]["worker"],
+                [self.base.bind(folder / "provider_study_first_init.py"), self.base.bind(folder / "provider_recorded_verify.mjs")],
+                bridge.caller_deadline(None))
+            routes.append(route)
+            if reopens:
+                for role in ("native-maintenance", "native-final"):
+                    routes.append(first.RootFirstInitFrame(owner, self.config[variant]["worker"],
+                        [self.base.bind(folder / "provider_study_first_init.py"), self.base.bind(folder / "provider_recorded_verify.mjs")],
+                        bridge.caller_deadline(None), role=role))
+                reopen_path = self.base.root / "first-init-reopens.json"
+                gates.publish(reopen_path, {selected.role.removeprefix("native-"): selected.bootstrap for selected in routes[1:]})
+                payload["reopens_path"] = str(reopen_path)
+            gates.publish(bootstrap_path, route.bootstrap)
+            checked: list[dict[str, Any]] = []
+            original_issue = provider_issuer.OriginalIssuer.issue
+            def issue(issuer: provider_issuer.OriginalIssuer, request: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
+                if request["role"] == "native-initial":
+                    self.assertFalse(store.exists(), "native Init ran before ROOT release")
+                    checked.append({"pid": request["child"]["pid"], "birth": request["child"]["birth"],
+                                    "observed_ns": str(time.monotonic_ns()), "database_absent": True})
+                if reopens and request["role"] in ("native-maintenance", "native-final"):
+                    checked.append({"role": request["role"], "pid": request["child"]["pid"],
+                        "birth": request["child"]["birth"], "observed_ns": str(time.monotonic_ns()),
+                        "database_before": self.base.bind(store / "broker.sqlite3")})
+                value = original_issue(issuer, request, deadline=deadline)
+                if reopens and request["role"] == reopen_refusal:
+                    value["signature"] = "A" * 86 + "=="
+                if bad_signature and request["role"] == "native-initial":
+                    value["signature"] = "A" * 86 + "=="
+                return value
+            def admitted(birth: dict[str, Any], end: float) -> dict[str, Any]:
+                return ledger.authorize_actor(birth, case=self.fixture.case,
+                                              inventories=registration["inventories"], end=end)
+            def reserved(guardian: Any, birth: dict[str, Any], proof: dict[str, Any], actor_end: float, workflow_end: float) -> None:
+                actor_record = next(row for row, pin in zip(ledger.records, ledger.record_pins) if pin == proof)
+                reservation = protocol.RootGuardianReservation(guardian, birth, actor_record["request"]["child"], proof,
+                                                              end=actor_end, workflow_deadline=workflow_end)
+                for selected in routes:
+                    selected.reserve(reservation, workflow_end)
+            output = self.base.root / "original-actor"
+            output.mkdir(mode=0o700)
             with patch.object(provider_issuer.OriginalIssuer, "issue", issue):
                 owned = ownership.run_actor(command, bridge.canonical(payload), output, timeout=300,
                     stdout_limit=4 * 1024 * 1024, stderr_limit=1024 * 1024,
@@ -263,16 +285,36 @@ class FirstInitFrameQualification(unittest.TestCase):
             primary = error
             raise
         finally:
-            try:
-                route.finish(time.monotonic() + 5)
-            except BaseException as secondary:
+            finish_end = time.monotonic() + 5
+            finish_errors: list[BaseException] = []
+            for selected in routes:
+                try:
+                    selected.finish(finish_end)
+                except BaseException as secondary:
+                    finish_errors.append(secondary)
+            if primary is not None or finish_errors:
+                try:
+                    self.base.keep("first-init-prelaunch-cleanup", {
+                        "primary_class": None if primary is None else type(primary).__name__,
+                        "cleanup_end_ns": str(int(finish_end * 10**9)),
+                        "routes": [{"role": selected.role, "finish": selected.finish_receipt}
+                                   for selected in routes],
+                        "finish_error_classes": [type(error).__name__ for error in finish_errors],
+                        "full_workflow_qualified": False})
+                except BaseException as secondary:
+                    finish_errors.append(secondary)
+            if finish_errors:
                 if primary is None:
-                    raise
-                setattr(primary, "first_init_finish_error_class", type(secondary).__name__)
+                    raise finish_errors[0]
+                try:
+                    setattr(primary, "first_init_finish_error_classes",
+                            [type(error).__name__ for error in finish_errors])
+                except BaseException:
+                    pass
         diagnostic_end = time.monotonic() + 5
         ledger_pin = ledger.snapshot(self.base.root / "first-init-ledger.json", original_deadline=diagnostic_end)
         retained_failures: list[dict[str, Any]] = []
-        for index, original_failure in enumerate(route.errors):
+        for index, original_failure in enumerate(error for selected in routes for error in selected.errors):
             if isinstance(original_failure, bridge.OwnedFailure):
                 row: dict[str, Any] = {"receipt": original_failure.receipt}
                 for label, raw in (("stdout", original_failure.stdout), ("stderr", original_failure.stderr),
@@ -288,13 +330,62 @@ class FirstInitFrameQualification(unittest.TestCase):
         terminals = json.loads(terminals_path.read_bytes())
         self.assertTrue(all(type(row["returncode"]) is int and row["streams_closed"] for row in terminals))
         self.base.keep("first-init-original-evidence", {"owned": self.base.bind(output / "actor-ownership.json"), "checks": checked,
-            "exchanges": route.exchanges, "errors": [{"class": type(error).__name__, "message": str(error)} for error in route.errors],
+            "exchanges": route.exchanges, "errors": [{"class": type(error).__name__, "message": str(error)} for selected in routes for error in selected.errors],
             "terminals": self.base.bind(terminals_path), "finish": route.finish_receipt,
             "ledger": ledger_pin, "original_verifier_failures": retained_failures,
             "original_gate_error": self.base.bind(records / "original-gate-error.json") if (records / "original-gate-error.json").exists() else None,
             "full256_qualified": False, "native_before_process_startup": False})
         self.assertEqual(owned["cleanup_complete"], True)
-        if publication_collision:
+        if reopens:
+            production = json.loads((records / "reopen-production-result.json").read_bytes())
+            self.assertEqual(production["controller"], payload["controller_source"])
+            self.assertTrue(production["controlled_monitor_sink"])
+            self.assertTrue(production["controlled_operation"])
+            self.assertFalse(production["full_workflow_qualified"])
+            expected_roles = ["native-initial", "native-maintenance", "native-final"]
+            attempted = expected_roles if reopen_refusal != "native-maintenance" else expected_roles[:2]
+            self.assertEqual(len(terminals), len(attempted))
+            self.assertEqual(len({row["pid"] for row in terminals}), len(attempted))
+            self.assertEqual(len({selected.bootstrap["nonce"] for selected in routes}), 3)
+            self.assertEqual(len({selected.bootstrap["open_nonce"] for selected in routes}), 3)
+            self.assertEqual(len({nonce for selected in routes for nonce in (selected.bootstrap["nonce"], selected.bootstrap["open_nonce"])}), 6)
+            self.assertEqual(len({selected.bootstrap["socket"] for selected in routes}), 3)
+            released_rows = [row for row in ledger.records if row.get("role") in expected_roles and row.get("released") is True]
+            expected_released = attempted if reopen_refusal is None else attempted[:-1]
+            self.assertEqual([row["role"] for row in released_rows], expected_released)
+            self.assertEqual(len({row["nonce"] for row in released_rows}), len(released_rows))
+            for selected, terminal in zip(routes, terminals):
+                path = records / ("first-init-input.json" if selected.role == "native-initial" else selected.role + "-first-init-input.json")
+                if selected.role == reopen_refusal:
+                    self.assertFalse(path.exists())
+                    self.assertTrue(selected.errors)
+                    before_database = next(row["database_before"] for row in checked if row.get("role") == reopen_refusal)
+                    self.assertEqual(self.base.bind(store / "broker.sqlite3"), before_database)
+                else:
+                    self.assertEqual(len(selected.exchanges), 2)
+                    attempt = replay.read(self.base.bind(path), bridge.caller_deadline(None))
+                    admission = replay.read(attempt["admission"], bridge.caller_deadline(None))
+                    request = admission["public"]["request"]
+                    self.assertEqual(request["role"], selected.role)
+                    self.assertEqual(request["ordinal"], 0)
+                    self.assertEqual(attempt["pid"], terminal["pid"])
+                    self.assertEqual(attempt["birth"], request["child"]["birth"])
+                    self.assertEqual(attempt["accepted_bytes"], attempt["attempted_bytes"])
+                    self.assertGreater(attempt["accepted_bytes"], 0)
+                    self.assertTrue(attempt["flushed"])
+                    self.assertLessEqual(int(admission["verified_ns"]), int(attempt["started_ns"]))
+                    self.assertLess(int(attempt["finished_ns"]), int(admission["original_deadline_ns"]))
+            if reopen_refusal is None:
+                self.assertEqual(owned["actor_returncode"], 0)
+                self.assertEqual(production["raw"]["status"], "controlled-native-reopens-completed")
+            else:
+                self.assertNotEqual(owned["actor_returncode"], 0)
+                self.assertEqual(production["raw"]["status"], "error")
+            self.base.keep("native-reopen-production-evidence", {"production": self.base.bind(records / "reopen-production-result.json"),
+                "roles": attempted, "exchanges": {selected.role.removeprefix("native-"): selected.exchanges for selected in routes},
+                "terminals": self.base.bind(terminals_path), "controlled_monitor_sink": True,
+                "full_workflow_qualified": False, "full256_qualified": False})
+        elif publication_collision:
             self.assertNotEqual(owned["actor_returncode"], 0)
             self.assertEqual(len(terminals), 1)
             self.assertEqual(len(checked), 1)
@@ -428,6 +519,19 @@ class FirstInitFrameQualification(unittest.TestCase):
 
     def test_actual_candidate_sdk_translation_retains_original_input_failure(self) -> None:
         self.actual("candidate", publication_collision=True)
+
+
+    def test_actual_released014_production_factory_gates_both_reopens(self) -> None:
+        self.actual("reference", reopens=True)
+
+    def test_actual_candidate_production_factory_gates_both_reopens(self) -> None:
+        self.actual("candidate", reopens=True)
+
+    def test_actual_released014_maintenance_refusal_withholds_reopen_init(self) -> None:
+        self.actual("reference", reopens=True, reopen_refusal="native-maintenance")
+
+    def test_actual_candidate_final_refusal_withholds_reopen_init(self) -> None:
+        self.actual("candidate", reopens=True, reopen_refusal="native-final")
 
 
 class FirstInitStreamBoundaryTests(unittest.TestCase):

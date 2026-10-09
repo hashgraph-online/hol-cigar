@@ -113,6 +113,7 @@ class ProcessBirthDiagnosticTests(unittest.TestCase):
             # Serialization fixture only: no constructor, actor, signature or role.
             case = study.RootStudyCase.__new__(study.RootStudyCase)
             setattr(case, "first_init", None)
+            setattr(case, "first_init_reopens", {})
             setattr(case, "admission_stages", [])
             setattr(case, "admission_timeline_secondary", [])
             setattr(case, "errors", [error, ValueError("OtherFailure")])

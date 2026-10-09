@@ -24,12 +24,24 @@ import provider_signed_bridge as bridge
 
 ORIGINAL_POPEN = subprocess.Popen
 PROFILE = "cigar.study-first-init-frame.v1"
+REOPEN_PROFILE = "cigar.study-first-init-frame.v2"
+NATIVE_ROLES = ("native-initial", "native-maintenance", "native-final")
+
+def selected_role(value: dict[str, Any]) -> str:
+    if value.get("schema") == PROFILE:
+        return "native-initial"
+    bridge.require(value.get("schema") == REOPEN_PROFILE and value.get("role") in NATIVE_ROLES[1:]
+                   and type(value.get("ordinal")) is int and value["ordinal"] == 0,
+                   "FirstInitFrameRegisteredReopenRoleRequired")
+    return cast(str, value["role"])
 
 
 def checked_bootstrap(value: dict[str, Any], end: float) -> None:
     inventory.closed(value, {"schema", "execution_registration", "case", "socket", "socket_pin",
-        "root_identity", "open_nonce", "nonce", "worker", "worker_command", "sources"})
-    bridge.require(value["schema"] == PROFILE, "FirstInitFrameProfileRequired")
+        "root_identity", "open_nonce", "nonce", "worker", "worker_command", "sources"}
+        | ({"role", "ordinal"} if value.get("schema") == REOPEN_PROFILE else set()))
+    role = selected_role(value)
+    bridge.require(role in NATIVE_ROLES, "FirstInitFrameProfileRequired")
     bridge.descriptor(value["execution_registration"])
     bridge.descriptor(value["worker"])
     bridge.checksum(value["case"])
@@ -55,7 +67,9 @@ def checked_bootstrap(value: dict[str, Any], end: float) -> None:
 class RootFirstInitFrame:
     """One original five-second window, opened before native spawn by ROOT."""
     def __init__(self, owner: Any, worker: dict[str, Any], sources: list[dict[str, Any]],
-                 setup_end: float) -> None:
+                 setup_end: float, *, role: str = "native-initial") -> None:
+        bridge.require(role in NATIVE_ROLES, "FirstInitFrameRegisteredRoleRequired")
+        self.role = role
         self.owner = owner
         bridge.descriptor(worker)
         bridge.require(bridge.binding(Path(worker["path"]), setup_end) == worker,
@@ -71,7 +85,7 @@ class RootFirstInitFrame:
                            "FirstInitFrameSourceDrift")
         created: list[Any] = []
         try:
-            self.server = transport.RootPeerTransport(owner.session.socket_directory / f"i{owner.index:03d}.sock")
+            self.server = transport.RootPeerTransport(owner.session.socket_directory / (f"i{owner.index:03d}.sock" if role == "native-initial" else f"i{owner.index:03d}-{NATIVE_ROLES.index(role)}.sock"))
             created.append(self.server)
             self.reader, self.writer = socket.socketpair()
             created.extend((self.reader, self.writer))
@@ -97,6 +111,8 @@ class RootFirstInitFrame:
                 "root_identity": bridge.identity_fields(observer.observe(os.getpid(), original_deadline=setup_end)),
                 "open_nonce": os.urandom(32).hex(), "nonce": os.urandom(32).hex(),
                 "worker": worker, "worker_command": [worker["path"], "--broker"], "sources": sources}
+            if role != "native-initial":
+                self.bootstrap.update(schema=REOPEN_PROFILE, role=role, ordinal=0)
             checked_bootstrap(self.bootstrap, setup_end)
         except BaseException as primary:
             cleanup_errors = []
@@ -148,7 +164,7 @@ class RootFirstInitFrame:
                                    and child["executable"] == self.bootstrap["worker"],
                                    "FirstInitFrameOriginalWorkerRequired")
                     pin = self.owner.ledger.authorize_role(value["child_pid"], reservation.actor["pid"],
-                        case=self.owner.case_id, role="native-initial", ordinal=0,
+                        case=self.owner.case_id, role=self.role, ordinal=0,
                         inventories=self.owner.session.inventories, end=actual_end,
                         root_nonce=self.bootstrap["nonce"])
                     after = reservation.observe_descendant(value["child_pid"], actual_end)
@@ -262,11 +278,11 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
             actual = bridge.identity_fields(observer.observe(child_pid, original_deadline=end))
             signed = record["request"]
             bridge.require(record["released"] is True and record["case"] == bootstrap["case"]
-                           and record["role"] == "native-initial" and record["role_ordinal"] == 0
+                           and record["role"] == selected_role(bootstrap) and record["role_ordinal"] == 0
                            and signed["registration"] == bootstrap["execution_registration"]
                            and signed["child"] == actual and actual["argv"] == bootstrap["worker_command"]
                            and actual["executable"] == bootstrap["worker"]
-                           and signed["role"] == "native-initial" and signed["ordinal"] == 0
+                           and signed["role"] == selected_role(bootstrap) and signed["ordinal"] == 0
                            and signed["case"] == bootstrap["case"] and signed["nonce"] == nonce,
                            "RootStudyOriginalMonitorProofRequired")
             public = {"bootstrap": record["bootstrap"], "policy_pin": record["policy_pin"],
@@ -536,8 +552,10 @@ def admit_before_init(bootstrap: dict[str, Any], child: Any, opened: dict[str, A
                    and os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None,
                    "FirstInitFrameOriginalHandleChanged")
     from provider_actor_gate import publish
-    record = publish(directory / "first-init-admission.json", reply, original_deadline=end)
+    role = selected_role(bootstrap)
+    prefix = "first-init" if role == "native-initial" else role + "-first-init"
+    record = publish(directory / (prefix + "-admission.json"), reply, original_deadline=end)
     admission = {**reply, "child": reply["public"]["request"]["child"], "record": record}
-    child.stdin = FirstInitStream(child.stdin, child, admission, directory / "first-init-input.json")
+    child.stdin = FirstInitStream(child.stdin, child, admission, directory / (prefix + "-input.json"))
     inventory.deadline(end)
     return admission

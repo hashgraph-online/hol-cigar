@@ -1,3 +1,15 @@
+<!-- CURRENT PYTHON NATIVE REOPEN CHECKPOINT -->
+## Current Python native reopen qualification
+
+The production Python controller Factory now has explicit opt-in, separate ROOT before-Init admissions for native maintenance and final reopens, each with its own socket, nonces, grant and input receipt. The default initial-only route and original released 0.14.0/candidate SDK and worker bytes remain unchanged. These gates precede each original Init frame, not process startup; original role 5 / operation 120 / workflow 300 / guardian 310 / cleanup 5 ends remain unchanged.
+
+Fresh focused checks passed 59 Python (19 new), 8 Node and strict 83; independently audited original 255 also passed: 274 distinct Python methods (255 + 19), never 255 + 59. Both SDKs exercised the complete production run_python_actor/Factory with real owned workers and ROOT signature/ACK/input chronology, plus maintenance/final refusal. The monitor sink and operation adapter remain controlled, so actual production workflows and full 256 are still pending.
+
+Engineering readiness remains 40%, with 0/10 packages fully qualified. Native Node/compactor extensions, real monitor/full workflows, full 256 capacity, numerical/platform/endurance and release remain pending. All 142 mounts and growth reservations remain held. Prior failures and byte-exact historic document suffixes are preserved; Windows bounded-log evidence is synthetic only, with fresh VM admission still required.
+
+Authoritative actual-head evidence after genuine local commit finalization: CIGAR/releases/cigar-0.15.0-development/native-reopens-checkpoint-root01/checkpoint.json and source-lock.json.
+<!-- END CURRENT PYTHON NATIVE REOPEN CHECKPOINT -->
+
 <!-- CURRENT CONTROLLED FACTORY CHECKPOINT -->
 ## Current controlled Factory qualification
 
