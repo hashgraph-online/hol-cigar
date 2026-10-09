@@ -14,7 +14,7 @@ import socket
 import subprocess
 import threading
 import time
-from typing import Any, cast
+from typing import Any, Callable, TypeVar, cast
 
 import provider_actor_replay as replay
 import provider_inventory as inventory
@@ -24,6 +24,53 @@ import provider_protocol_exchange as protocol
 import provider_signed_bridge as bridge
 
 ORIGINAL_POPEN = subprocess.Popen
+_StageValue = TypeVar("_StageValue")
+FIRST_INIT_STAGE_LABELS = frozenset(['bootstrap', 'self', 'root-pre', 'reply', 'root-post', 'worker', 'signature', 'offer-peer', 'offer', 'decision', 'root-ack', 'ack', 'derive', 'open-check', 'reserve', 'before-child', 'authorize', 'after-child'])
+
+class FirstInitChronology:
+    """Diagnostic calls only; original operation and end remain authoritative."""
+    def __init__(self, phase: str, sink: Callable[[bytes, float], None] | None = None) -> None:
+        if phase not in {"root", "open", "admit"}:
+            raise ValueError("FirstInitDiagnosticPhase")
+        self.phase = phase
+        self.sink = sink
+        self.events: list[dict[str, Any]] = []
+        self.secondary: list[str] = []
+        self.bytes = 0
+
+    def event(self, label: str, boundary: str, end: float, error: BaseException | None = None) -> None:
+        try:
+            if label not in FIRST_INIT_STAGE_LABELS or boundary not in {"start", "finish", "error"}:
+                raise ValueError("FirstInitDiagnosticLabel")
+            row: dict[str, Any] = {"p": self.phase, "q": len(self.events), "s": label,
+                "b": boundary, "t": str(time.monotonic_ns()), "e": str(int(end * 10**9))}
+            if error is not None:
+                row["c"] = type(error).__name__[:64]
+            raw = b"@fi " + bridge.canonical(row)
+            if len(self.events) >= 32 or self.bytes + len(raw) > 4096:
+                raise ValueError("FirstInitDiagnosticBound")
+            self.events.append(row)
+            self.bytes += len(raw)
+            if self.sink is not None:
+                self.sink(raw, end)
+        except BaseException as diagnostic:
+            if len(self.secondary) < 32:
+                self.secondary.append(type(diagnostic).__name__[:64])
+
+    def run(self, label: str, end: float, call: Callable[[], _StageValue]) -> _StageValue:
+        self.event(label, "start", end)
+        try:
+            result = call()
+        except BaseException as primary:
+            self.event(label, "error", end, primary)
+            raise
+        self.event(label, "finish", end)
+        return result
+
+    def receipt(self) -> dict[str, Any]:
+        return {"schema": "cigar.first-init-chronology.v1", "events": self.events,
+                "secondary_error_classes": self.secondary, "diagnostic_bytes": self.bytes}
+
 PROFILE = "cigar.study-first-init-frame.v1"
 REOPEN_PROFILE = "cigar.study-first-init-frame.v2"
 NATIVE_ROLES = ("native-initial", "native-maintenance", "native-final")
@@ -116,6 +163,7 @@ class RootFirstInitFrame:
             self.done = threading.Event()
             self.errors: list[BaseException] = []
             self.exchanges: list[dict[str, Any]] = []
+            self.chronology = FirstInitChronology("root") if node_python is not None else None
             self.bootstrap: dict[str, Any] = {"schema": PROFILE, "execution_registration": owner.ledger.registration,
                 "case": owner.case_id, "socket": str(self.server.path), "socket_pin": list(self.server.pin),
                 "root_identity": bridge.identity_fields(observer.observe(os.getpid(), original_deadline=setup_end)),
@@ -141,6 +189,8 @@ class RootFirstInitFrame:
 
     def reserve(self, reservation: protocol.RootGuardianReservation, workflow_end: float) -> None:
         bridge.require(self.thread is None, "FirstInitFrameAlreadyReserved")
+        def measured(label: str, end: float, call: Callable[[], _StageValue]) -> _StageValue:
+            return call() if self.chronology is None else self.chronology.run(label, end, call)
         def serve() -> None:
             try:
                 with selectors.DefaultSelector() as selected:
@@ -166,8 +216,8 @@ class RootFirstInitFrame:
                     else:
                         bridge.require(value == {"schema": "cigar.study-first-init-open.v1", "case": self.owner.case_id},
                                        "FirstInitFrameOriginalOpenRequired")
-                    checked_bootstrap(self.bootstrap, actual_end)
-                    reservation.validate(actual_end)
+                    measured("open-check", actual_end, lambda: checked_bootstrap(self.bootstrap, actual_end))
+                    measured("reserve", actual_end, lambda: reservation.validate(actual_end))
                     return protocol.canonical_text({"schema": "cigar.study-first-init-window.v1",
                         "case": self.owner.case_id, "nonce": self.bootstrap["nonce"],
                         "original_deadline_ns": str(int(end * 10**9))})
@@ -175,7 +225,7 @@ class RootFirstInitFrame:
                     if "node_delegate" not in self.bootstrap:
                         self.server.exchange(reservation.actor, nonce, original_deadline=end, handler=handler)
                         return
-                    def derive(pid: int, actual_end: float) -> dict[str, Any]:
+                    def derived(pid: int, actual_end: float) -> dict[str, Any]:
                         observed = reservation.observe_descendant(pid, actual_end)
                         peer = bridge.identity_fields(observed["child"])
                         selected = self.bootstrap["node_delegate"]
@@ -184,6 +234,8 @@ class RootFirstInitFrame:
                                        "FirstInitNodeOriginalDelegateRequired")
                         checked_bootstrap(self.bootstrap, actual_end)
                         return peer
+                    def derive(pid: int, actual_end: float) -> dict[str, Any]:
+                        return measured("derive", actual_end, lambda: derived(pid, actual_end))
                     self.server.exchange_delegate(reservation.actor, nonce, original_deadline=end, handler=handler, derive=derive)
                 exchange_peer(self.bootstrap["open_nonce"], opened)
                 bridge.require(self.server.last_exchange is not None, "FirstInitFrameOpenReceiptRequired")
@@ -195,18 +247,18 @@ class RootFirstInitFrame:
                                    and value["case"] == self.owner.case_id and type(value["ordinal"]) is int
                                    and value["ordinal"] == 0, "FirstInitFrameOriginalLaunchRequired")
                     inventory.integer(value["child_pid"], 1, 2**31 - 1)
-                    checked_bootstrap(self.bootstrap, actual_end)
-                    before = reservation.observe_descendant(value["child_pid"], actual_end)
+                    measured("bootstrap", actual_end, lambda: checked_bootstrap(self.bootstrap, actual_end))
+                    before = measured("before-child", actual_end, lambda: reservation.observe_descendant(value["child_pid"], actual_end))
                     child = bridge.identity_fields(before["child"])
                     bridge.require(bridge.identity_fields(before["parent"]) == reservation.actor
                                    and child["argv"] == self.bootstrap["worker_command"]
                                    and child["executable"] == self.bootstrap["worker"],
                                    "FirstInitFrameOriginalWorkerRequired")
-                    pin = self.owner.ledger.authorize_role(value["child_pid"], reservation.actor["pid"],
+                    pin = measured("authorize", actual_end, lambda: self.owner.ledger.authorize_role(value["child_pid"], reservation.actor["pid"],
                         case=self.owner.case_id, role=self.role, ordinal=0,
                         inventories=self.owner.session.inventories, end=actual_end,
-                        root_nonce=self.bootstrap["nonce"])
-                    after = reservation.observe_descendant(value["child_pid"], actual_end)
+                        root_nonce=self.bootstrap["nonce"]))
+                    after = measured("after-child", actual_end, lambda: reservation.observe_descendant(value["child_pid"], actual_end))
                     bridge.require(bridge.identity_fields(after["child"]) == child
                                    and bridge.identity_fields(after["parent"]) == reservation.actor,
                                    "FirstInitFrameWorkerChangedBeforeReply")
@@ -242,10 +294,12 @@ class RootFirstInitFrame:
             except BaseException as error:
                 if primary is None:
                     primary = error
-        self.finish_receipt = {"original_end_ns": str(int(end * 10**9)),
+        self.finish_receipt: dict[str, Any] = {"original_end_ns": str(int(end * 10**9)),
             "thread_joined": self.thread is None or not self.thread.is_alive(),
             "cleanup_complete": primary is None,
             "primary_error_class": None if primary is None else type(primary).__name__}
+        if self.chronology is not None:
+            self.finish_receipt["chronology"] = self.chronology.receipt()
         if primary is not None:
             raise primary
 

@@ -18,7 +18,19 @@ import provider_launch_transport as transport
 import provider_process as observer
 import provider_protocol_exchange as protocol
 import provider_signed_bridge as bridge
-from provider_study_first_init import checked_bootstrap, selected_role
+from provider_study_first_init import FirstInitChronology, checked_bootstrap, selected_role
+
+def diagnostic_stderr(raw: bytes, end: float) -> None:
+    # One atomic-sized nonblocking attempt; no waiting/retry/new diagnostic clock.
+    if len(raw) > 4096 or time.monotonic() >= end:
+        raise ValueError("FirstInitDiagnosticDeadline")
+    blocking = os.get_blocking(2)
+    os.set_blocking(2, False)
+    try:
+        if os.write(2, raw) != len(raw):
+            raise ValueError("FirstInitDiagnosticPartialWrite")
+    finally:
+        os.set_blocking(2, blocking)
 
 def pipe_line(end: float) -> bytes:
     raw = bytearray()
@@ -52,7 +64,7 @@ def pipe_write(raw: bytes, end: float) -> None:
         os.set_blocking(1, original)
 
 def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
-             child_pid: int | None = None) -> dict[str, Any]:
+             child_pid: int | None = None, chronology: FirstInitChronology) -> dict[str, Any]:
     end = bridge.caller_deadline(end)
     bridge.require(phase in {"open", "admit"}, "RootStudyClosedPhaseRequired")
     nonce = bootstrap["open_nonce"] if phase == "open" else bootstrap["nonce"]
@@ -93,17 +105,17 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
             bridge.require(raw.endswith(b"\n") and raw.count(b"\n") == 1, "RootStudyReplyTrailingBytes")
             return bytes(raw)
 
-        original_root()
+        chronology.run("root-pre", end, original_root)
         connection.settimeout(transport.remaining(end))
         connection.sendall(body)
-        reply_raw = line()
+        reply_raw = chronology.run("reply", end, line)
         reply = bridge.decode(reply_raw)
         inventory.closed(reply, {"schema", "nonce", "request_sha256", "original_deadline_ns", "payload"})
         bridge.require(reply["schema"] == "cigar.root-peer-reply.v1" and reply["nonce"] == nonce
                        and reply["request_sha256"] == hashlib.sha256(body).hexdigest(), "RootStudyReplyBindingRequired")
         end = min(end, bridge.ns(reply["original_deadline_ns"]) / 1_000_000_000)
         inventory.deadline(end)
-        original_root()  # Connection stays live until authenticated ACK.
+        chronology.run("root-post", end, original_root)  # Connection stays live until authenticated ACK.
         payload = bridge.decode(reply["payload"].encode("ascii") + b"\n")
         public: dict[str, Any] = {}
         if phase == "open":
@@ -117,7 +129,7 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
             bridge.descriptor(payload)
             record = replay.read(payload, end)
             assert child_pid is not None  # Validated plain integer in the admit phase above.
-            actual = bridge.identity_fields(observer.observe(child_pid, original_deadline=end))
+            actual = bridge.identity_fields(chronology.run("worker", end, lambda: observer.observe(child_pid, original_deadline=end)))
             signed = record["request"]
             bridge.require(record["released"] is True and record["case"] == bootstrap["case"]
                            and record["role"] == selected_role(bootstrap) and record["role_ordinal"] == 0
@@ -138,8 +150,8 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
                 "policy_sha256": record["bootstrap"]["policy_sha256"],
                 "key_sha256": record["bootstrap"]["key_sha256"], "now_ns": str(time.monotonic_ns()),
                 "expected_node": node, "expected_verifier": program})
-            output, receipt = bridge.run_capsule(node, program, bridge.load_capsule(program, end),
-                                                packet, timeout=end - time.monotonic())
+            output, receipt = chronology.run("signature", end, lambda: bridge.run_capsule(node, program, bridge.load_capsule(program, end),
+                                                packet, timeout=end - time.monotonic()))
             verified = bridge.decode(output)
             inventory.closed(verified, {"schema", "scope", "acceptance_enabled", "request_sha256",
                                        "policy_sha256", "key_sha256"})
@@ -151,22 +163,25 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
                            and verified["key_sha256"] == public["bootstrap"]["key_sha256"],
                            "RootStudyLocalSignatureReplyRequired")
             public["local_verifier_receipt"] = receipt
+        chronology.event("offer-peer", "start", end)
         offered = {"schema": "cigar.node-first-init-offer.v1", "phase": phase, "window": payload,
             "public": public, "root_identity": root, "original_deadline_ns": str(int(end * 10**9)),
             "delegate": bridge.identity_fields(observer.observe(os.getpid(), original_deadline=end)),
             "actor": bridge.identity_fields(observer.observe(os.getppid(), original_deadline=end)),
             "nonce": nonce, "request_sha256": reply["request_sha256"], "response_sha256": hashlib.sha256(reply_raw).hexdigest()}
-        pipe_write(bridge.canonical(offered), end)
-        decision = bridge.decode(pipe_line(end))
+        chronology.event("offer-peer", "finish", end)
+        chronology.run("offer", end, lambda: pipe_write(bridge.canonical(offered), end))
+        decision = bridge.decode(chronology.run("decision", end, lambda: pipe_line(end)))
         bridge.require(decision == {"schema": "cigar.node-first-init-local-verified.v1", "nonce": nonce,
             "request_sha256": reply["request_sha256"], "response_sha256": hashlib.sha256(reply_raw).hexdigest(),
             "offer_sha256": hashlib.sha256(bridge.canonical(offered)).hexdigest()}, "FirstInitNodeLocalVerificationRequired")
-        original_root()
+        chronology.run("root-ack", end, original_root)
         ack = {"schema": "cigar.root-peer-ack.v1", "nonce": nonce,
                "request_sha256": reply["request_sha256"], "response_sha256": hashlib.sha256(reply_raw).hexdigest(),
                "original_deadline_ns": reply["original_deadline_ns"]}
         ack_raw = bridge.canonical(ack)
         connection.settimeout(transport.remaining(end))
+        chronology.event("ack", "start", end)
         connection.sendall(ack_raw)
         connection.shutdown(socket.SHUT_WR)
         completion = bridge.decode(line())
@@ -175,6 +190,7 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
         connection.settimeout(transport.remaining(end))
         bridge.require(connection.recv(1) == b"", "RootStudyCompletionTrailingBytes")
         inventory.deadline(end)
+        chronology.event("ack", "finish", end)
         return {"schema": "cigar.study-first-init-client-proof.v1", "phase": phase, "window": payload,
                 "public": public, "completion": completion, "root_identity": root,
                 "original_deadline_ns": str(int(end * 1_000_000_000)), "root_original_deadline_ns": reply["original_deadline_ns"], "verified_ns": str(time.monotonic_ns())}
@@ -190,12 +206,13 @@ def main() -> None:
                    "NodeFirstInitOriginalParentRequired")
     end = min(end, math.nextafter(bridge.ns(value["original_deadline_ns"]) / 10**9, -math.inf))
     bootstrap = value["bootstrap"]
-    checked_bootstrap(bootstrap, end)
+    chronology = FirstInitChronology(value["phase"], diagnostic_stderr)
+    chronology.run("bootstrap", end, lambda: checked_bootstrap(bootstrap, end))
     expected = bootstrap["node_delegate"]["command"]
-    actual = bridge.identity_fields(observer.observe(os.getpid(), original_deadline=end))
+    actual = bridge.identity_fields(chronology.run("self", end, lambda: observer.observe(os.getpid(), original_deadline=end)))
     bridge.require(actual["argv"] == expected and actual["executable"] == bootstrap["node_delegate"]["python"],
                    "NodeFirstInitOriginalDelegateRequired")
-    result = exchange(bootstrap, phase=value["phase"], child_pid=value["child_pid"], end=end)
+    result = exchange(bootstrap, phase=value["phase"], child_pid=value["child_pid"], end=end, chronology=chronology)
     pipe_write(bridge.canonical({"schema": "cigar.node-first-init-completed.v1", "proof": result}), end)
 
 if __name__ == "__main__":

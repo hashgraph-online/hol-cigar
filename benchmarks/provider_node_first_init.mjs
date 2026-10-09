@@ -20,7 +20,20 @@ function retain(path,value){requireValue((lstatSync(dirname(path)).mode&511)===4
 function roleOf(bootstrap){return bootstrap.role??'native-initial';}
 const publicErrorCodes=new Set(["NodeFirstInitAscii","NodeFirstInitBoundedSingleFrame","NodeFirstInitCanonical","NodeFirstInitConcurrentWrite","NodeFirstInitDelegateCleanupIncomplete","NodeFirstInitDelegateCommand","NodeFirstInitDelegateEOF","NodeFirstInitDelegateOutputBound","NodeFirstInitEndBeforeTransferComplete","NodeFirstInitNoRenewal","NodeFirstInitOriginalChildExited","NodeFirstInitOriginalCompletion","NodeFirstInitOriginalDeadline","NodeFirstInitOriginalDelegateJoin","NodeFirstInitOriginalDelegateTerminal","NodeFirstInitOriginalHandle","NodeFirstInitOriginalInitRequired","NodeFirstInitOriginalWindow","NodeFirstInitPrivateDirectory","NodeFirstInitRecordBound","NodeFirstInitSignedOriginalChild","NodeFirstInitSourceDrift","NodeFirstInitSourceFile","NodeFirstInitSourcePin"]);
 function publicErrorCode(error){return error instanceof SyntaxError?'NodeFirstInitInvalidJson':publicErrorCodes.has(error.message)?error.message:'NodeFirstInitFailure';}
+export function firstInitChronology(raw,phase,originalEnd){
+ const events=[];let secondary=null,active=null;
+ try{requireValue(Buffer.isBuffer(raw)&&raw.length<=4096,'NodeFirstInitDiagnosticBound');for(const line of raw.toString('utf8').split('\n')){if(!line.startsWith('@fi '))continue;
+  const row=JSON.parse(line.slice(4));requireValue(canonical(row).equals(Buffer.from(line.slice(4)+'\n')),'NodeFirstInitDiagnosticCanonical');requireValue(Object.keys(row).sort().join(',')===(row.b==='error'?'b,c,e,p,q,s,t':'b,e,p,q,s,t'),'NodeFirstInitDiagnosticSchema');
+  requireValue(row.p===phase&&row.q===events.length&&["bootstrap","self","root-pre","reply","root-post","worker","signature","offer-peer","offer","decision","root-ack","ack","derive","open-check","reserve","before-child","authorize","after-child"].includes(row.s)&&['start','finish','error'].includes(row.b)&&typeof row.t==='string'&&/^[1-9][0-9]{0,19}$/.test(row.t)&&typeof row.e==='string'&&/^[1-9][0-9]{0,19}$/.test(row.e)&&BigInt(row.e)<=originalEnd&&(!events.length||BigInt(row.t)>=BigInt(events.at(-1).t)),'NodeFirstInitDiagnosticJoin');
+  if(row.b==='error')requireValue(typeof row.c==='string'&&/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(row.c),'NodeFirstInitDiagnosticClass');
+  requireValue(!events.length||BigInt(row.e)<=BigInt(events.at(-1).e),'NodeFirstInitDiagnosticNoRenewal');
+  if(row.b==='start'){requireValue(active===null,'NodeFirstInitDiagnosticOrder');active=row;}else{requireValue(active!==null&&active.s===row.s&&active.e===row.e,'NodeFirstInitDiagnosticOrder');active=null;}
+  requireValue(events.length<32,'NodeFirstInitDiagnosticBound');events.push(row);
+ }}catch(error){secondary=error.constructor.name;}
+ return {schema:'cigar.first-init-chronology.v1',events,secondary_error_class:secondary};
+}
 async function delegated(bootstrap,phase,child,end,originalSpawn,record){
+  const diagnosticEnd=end;
   for(const pin of bootstrap.sources)pinned(pin,end);pinned(bootstrap.node_client,end);
   const command=bootstrap.node_delegate.command;
   requireValue(equal(command,[bootstrap.node_delegate.python.path,'-I','-B',bootstrap.node_delegate.source.path]),'NodeFirstInitDelegateCommand');
@@ -56,7 +69,7 @@ async function delegated(bootstrap,phase,child,end,originalSpawn,record){
     if(receipt.terminal===null)try{helper.kill('SIGKILL');}catch(error){receipt.cleanup_error_class??=error.constructor.name;}
     try{await bounded(terminal,cleanupEnd);}catch(error){receipt.cleanup_error_class??=error.constructor.name;}
     for(const stream of [helper.stdin,helper.stdout,helper.stderr])try{stream.destroy();}catch(error){receipt.cleanup_error_class??=error.constructor.name;}
-    receipt.cleanup_complete=receipt.terminal!==null&&receipt.cleanup_error_class===null;receipt.stderr_prefix_base64=Buffer.concat(stderrChunks).subarray(0,4096).toString('base64');receipt.stderr_prefix_truncated=receipt.stderr_observed_bytes>4096;
+    receipt.cleanup_complete=receipt.terminal!==null&&receipt.cleanup_error_class===null;receipt.chronology=firstInitChronology(Buffer.concat(stderrChunks).subarray(0,4096),phase,diagnosticEnd);receipt.stderr_prefix_base64=Buffer.concat(stderrChunks).subarray(0,4096).toString('base64');receipt.stderr_prefix_truncated=receipt.stderr_observed_bytes>4096;
     if(primary===null&&!receipt.cleanup_complete)primary=new Error('NodeFirstInitDelegateCleanupIncomplete');
   }
   if(primary)throw primary;return result;
