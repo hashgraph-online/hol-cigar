@@ -18,6 +18,8 @@ function pinned(pin,end){
 function decode(raw){requireValue(raw.every(b=>b<128),'NodeFirstInitAscii');const value=JSON.parse(raw.toString('ascii'));requireValue(canonical(value).equals(raw),'NodeFirstInitCanonical');return value;}
 function retain(path,value){requireValue((lstatSync(dirname(path)).mode&511)===448,'NodeFirstInitPrivateDirectory');const raw=canonical(value);requireValue(raw.length<=LIMIT,'NodeFirstInitRecordBound');writeFileSync(path,raw,{flag:'wx',mode:0o600});return {path,bytes:raw.length,sha256:sha(raw)};}
 function roleOf(bootstrap){return bootstrap.role??'native-initial';}
+const publicErrorCodes=new Set(["NodeFirstInitAscii","NodeFirstInitBoundedSingleFrame","NodeFirstInitCanonical","NodeFirstInitConcurrentWrite","NodeFirstInitDelegateCleanupIncomplete","NodeFirstInitDelegateCommand","NodeFirstInitDelegateEOF","NodeFirstInitDelegateOutputBound","NodeFirstInitEndBeforeTransferComplete","NodeFirstInitNoRenewal","NodeFirstInitOriginalChildExited","NodeFirstInitOriginalCompletion","NodeFirstInitOriginalDeadline","NodeFirstInitOriginalDelegateJoin","NodeFirstInitOriginalDelegateTerminal","NodeFirstInitOriginalHandle","NodeFirstInitOriginalInitRequired","NodeFirstInitOriginalWindow","NodeFirstInitPrivateDirectory","NodeFirstInitRecordBound","NodeFirstInitSignedOriginalChild","NodeFirstInitSourceDrift","NodeFirstInitSourceFile","NodeFirstInitSourcePin"]);
+function publicErrorCode(error){return error instanceof SyntaxError?'NodeFirstInitInvalidJson':publicErrorCodes.has(error.message)?error.message:'NodeFirstInitFailure';}
 async function delegated(bootstrap,phase,child,end,originalSpawn,record){
   for(const pin of bootstrap.sources)pinned(pin,end);pinned(bootstrap.node_client,end);
   const command=bootstrap.node_delegate.command;
@@ -48,7 +50,7 @@ async function delegated(bootstrap,phase,child,end,originalSpawn,record){
     check(end);await send(canonical({schema:'cigar.node-first-init-local-verified.v1',nonce:offer.nonce,request_sha256:offer.request_sha256,response_sha256:offer.response_sha256,offer_sha256:sha(raw)}));
     const completed=decode(await line());requireValue(completed.schema==='cigar.node-first-init-completed.v1'&&completed.proof.phase===phase&&equal(completed.proof.public,offer.public)&&equal(completed.proof.window,offer.window),'NodeFirstInitOriginalCompletion');
     helper.stdin.end();const actual=await bounded(terminal,end);requireValue(actual.code===0&&actual.signal===null&&!failure&&buffer.length===0&&lines.length===0,'NodeFirstInitOriginalDelegateTerminal');check(end);result=completed.proof;
-  }catch(error){primary=error;receipt.primary_error_class=error.constructor.name;receipt.primary_error=error.message;record.cleanup_deadline_ns??=(clock()+5000000000n).toString();try{child.kill('SIGKILL');}catch(cleanup){record.cleanup_error_class??=cleanup.constructor.name;}}
+  }catch(error){primary=error;receipt.primary_error_class=error.constructor.name;receipt.primary_error=publicErrorCode(error);record.cleanup_deadline_ns??=(clock()+5000000000n).toString();try{child.kill('SIGKILL');}catch(cleanup){record.cleanup_error_class??=cleanup.constructor.name;}}
   finally{
     const cleanupEnd=record.cleanup_deadline_ns?BigInt(record.cleanup_deadline_ns):clock()+5000000000n;
     if(receipt.terminal===null)try{helper.kill('SIGKILL');}catch(error){receipt.cleanup_error_class??=error.constructor.name;}
@@ -63,9 +65,10 @@ export function holdFirstInit(child,bootstrap,originalSpawn,directory,originalEn
   requireValue(child&&Number.isSafeInteger(child.pid)&&child.stdin&&child.exitCode===null&&child.signalCode===null,'NodeFirstInitOriginalHandle');
   const end=originalEnd,stream=child.stdin,write=stream.write.bind(stream),originalEndMethod=stream.end.bind(stream);
   const record={schema:'cigar.node-first-init-input.v1',role:roleOf(bootstrap),pid:child.pid,original_deadline_ns:end.toString(),identity:null,delegates:[],attempted:false,accepted_bytes:null,write_callback_completed:false,delivery_uncertain:false,started_ns:null,finished_ns:null,input_sha256:null,primary_error_class:null,publication_error_class:null};
-  let first=true,pending=false,failure=null,retained=false;
-  function publish(){if(retained)return;retained=true;try{record.public_record=retain(join(directory,record.role+'-node-first-init.json'),record);}catch(error){record.publication_error_class=error.constructor.name;if(!failure)failure=error;}}
-  function refuse(error,callback){record.cleanup_deadline_ns??=(clock()+5000000000n).toString();failure??=error;record.primary_error_class=failure.constructor.name;record.primary_error=failure.message;publish();try{child.kill('SIGKILL');}catch(cleanup){record.cleanup_error_class=cleanup.constructor.name;}if(callback)callback(failure);else stream.emit('error',failure);}
+  let first=true,pending=false,failure=null,retained=false,task=null;
+  record.settlement_complete=false;
+  function publish(){if(pending||!record.settlement_complete)return;if(retained)return;retained=true;try{record.public_record=retain(join(directory,record.role+'-node-first-init.json'),record);}catch(error){record.publication_error_class=error.constructor.name;if(!failure)failure=error;}}
+  function refuse(error,callback){record.cleanup_deadline_ns??=(clock()+5000000000n).toString();failure??=error;record.primary_error_class=failure.constructor.name;record.primary_error=publicErrorCode(failure);publish();try{child.kill('SIGKILL');}catch(cleanup){record.cleanup_error_class=cleanup.constructor.name;}if(callback)callback(failure);else stream.emit('error',failure);}
   stream.on('error',error=>{if(pending){failure??=error;record.delivery_uncertain=record.attempted;}});
   stream.write=function(chunk,encoding,callback){
     if(typeof encoding==='function'){callback=encoding;encoding=undefined;}
@@ -73,17 +76,27 @@ export function holdFirstInit(child,bootstrap,originalSpawn,directory,originalEn
     if(!first){requireValue(!pending,'NodeFirstInitConcurrentWrite');return write(chunk,encoding,callback);}
     first=false;pending=true;let frame;
     try{frame=Buffer.isBuffer(chunk)?Buffer.from(chunk):Buffer.from(chunk,encoding);requireValue(frame.length>0&&frame.length<=4*1024*1024&&frame.at(-1)===10&&frame.subarray(0,-1).indexOf(10)===-1,'NodeFirstInitBoundedSingleFrame');const packet=JSON.parse(frame.toString('utf8'));requireValue(packet.command&&['init','init_rows'].includes(packet.command.op),'NodeFirstInitOriginalInitRequired');check(end);record.input_sha256=sha(frame);}
-    catch(error){pending=false;queueMicrotask(()=>refuse(error,callback));return false;}
-    void (async()=>{
+    catch(error){task=Promise.resolve().then(()=>refuse(error,callback)).finally(()=>{pending=false;record.settlement_complete=true;publish();});task.catch(()=>{});return false;}
+    task=(async()=>{
       try{
         const opened=await delegated(bootstrap,'open',child,end,originalSpawn,record);const admittedEnd=BigInt(opened.original_deadline_ns)<end?BigInt(opened.original_deadline_ns):end;
         record.open=opened;record.admission=await delegated(bootstrap,'admit',child,admittedEnd,originalSpawn,record);check(admittedEnd);requireValue(child.exitCode===null&&child.signalCode===null,'NodeFirstInitOriginalChildExited');
         record.attempted=true;record.started_ns=clock().toString();record.delivery_uncertain=true;
         await bounded(new Promise((resolve,reject)=>{write(frame,error=>error?reject(error):resolve());record.accepted_bytes=frame.length;}),admittedEnd);
-        record.finished_ns=clock().toString();record.write_callback_completed=true;check(admittedEnd);record.delivery_uncertain=false;publish();if(failure)throw failure;pending=false;if(callback)callback();stream.emit('drain');
-      }catch(error){pending=false;refuse(error,callback);}
-    })();return false;
+        record.finished_ns=clock().toString();record.write_callback_completed=true;check(admittedEnd);record.delivery_uncertain=false;pending=false;record.settlement_complete=true;publish();if(failure)throw failure;if(callback)callback();stream.emit('drain');
+      }catch(error){refuse(error,callback);}
+      finally{pending=false;record.settlement_complete=true;publish();}
+    })();task.catch(()=>{});return false;
   };
   stream.end=function(...args){requireValue(!pending&&!first&&!failure,'NodeFirstInitEndBeforeTransferComplete');return originalEndMethod(...args);};
-  return {record,get failure(){return failure;},retain(){publish();return record;}};
+  return {record,get failure(){return failure;},get settled(){return task??Promise.resolve();},async join(originalCleanupEnd){if(task!==null&&!record.settlement_complete)await bounded(task,originalCleanupEnd);record.settlement_complete=true;publish();return record;},retain(){publish();return record;}};
+}
+
+export async function joinStudyFirstInit(record,witness){
+  if(!record.firstInit)return;
+  const end=record.studyCloseEnd??(record.firstInit.record.cleanup_deadline_ns?BigInt(record.firstInit.record.cleanup_deadline_ns):process.hrtime.bigint()+5000000000n);
+  record.studyCloseEnd=end;record.firstInit.record.cleanup_deadline_ns??=end.toString();
+  witness.original_cleanup_end_ns=end.toString();
+  try{await record.firstInit.join(end);witness.first_init_settlement_complete=true;}
+  catch(error){witness.first_init_settlement_error_class=error.constructor.name;witness.first_init_settlement_complete=record.firstInit.record.settlement_complete;witness.guardian_cleanup_pending=true;}
 }

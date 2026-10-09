@@ -107,6 +107,12 @@ class NodeFirstInitQualification(FirstInitFrameQualification):
         self.assertTrue(owned["cleanup_complete"])
         self.assertTrue(raw["handles"])
         self.assertTrue(all(row["terminal"] is not None and row["cleanup_error_class"] is None for row in raw["handles"]))
+        for handle in raw["handles"]:
+            if handle["first_init"] is not None:
+                self.assertTrue(handle["first_init"]["settlement_complete"])
+                self.assertTrue(handle["settlement_witness"]["first_init_settlement_complete"])
+                self.assertTrue(all(item["terminal"] is not None and item["cleanup_complete"] for item in handle["first_init"]["delegates"]))
+                self.assertEqual(handle["settlement_witness"]["original_cleanup_end_ns"], handle["first_init"]["cleanup_deadline_ns"])
         if mode in {"positive", "default"}:
             self.assertIsNone(raw["primary"])
             self.assertEqual(raw["completed"], 3 if mode == "positive" else 1)
@@ -116,6 +122,14 @@ class NodeFirstInitQualification(FirstInitFrameQualification):
                 for row, route in zip(raw["handles"], routes):
                     attempt = row["first_init"]
                     self.assertEqual(len(route.exchanges), 2)
+                    closing = row["close_witness"]
+                    self.assertTrue(closing["cleanup_complete"])
+                    self.assertTrue(closing["terminal_observation_complete"])
+                    self.assertFalse(closing["sdk_close_late"])
+                    self.assertFalse(closing["sdk_close_hard_preemptible"])
+                    closing_calls = [item for item in raw["calls"] if item.get("role") == route.role and item["operation"] in {"closing", "terminal"}]
+                    self.assertEqual([item["operation"] for item in closing_calls], ["closing", "terminal"])
+                    self.assertTrue(all(item["original_cleanup_end_ns"] == closing["original_cleanup_end_ns"] for item in closing_calls))
                     self.assertTrue(attempt["attempted"])
                     self.assertTrue(attempt["write_callback_completed"])
                     self.assertGreater(attempt["accepted_bytes"], 0)

@@ -1,4 +1,5 @@
-import {holdFirstInit} from './provider_node_first_init.mjs';
+import {holdFirstInit,joinStudyFirstInit} from './provider_node_first_init.mjs';
+export {joinStudyFirstInit} from './provider_node_first_init.mjs';
 import {checkpointExecutionSchema, combinedExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
 import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
 import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
@@ -479,6 +480,44 @@ export function nativeOwnerSpawn(admitted,originalSpawn,resources,handles){
     };
 }
 
+// One latched original cleanup end; SDK close itself is not hard preemptible.
+export function closeStudyNativeOwner(record,role,resources,closeOriginal,witness){
+  if(record.studyClosePromise)return record.studyClosePromise;
+  const clock=()=>process.hrtime.bigint();
+  const end=record.studyCloseEnd??(record.firstInit?.record.cleanup_deadline_ns?BigInt(record.firstInit.record.cleanup_deadline_ns):clock()+5000000000n);
+  record.studyCloseEnd=end;witness.original_cleanup_end_ns=end.toString();witness.sdk_close_hard_preemptible=false;
+  const check=()=>{if(clock()>=end)fail('OwnedTerminalDeadline');};
+  const until=async promise=>{let timer;try{check();const value=await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('OwnedTerminalDeadline')),Math.max(1,Number((end-clock()+999999n)/1000000n)));})]);check();return value;}finally{clearTimeout(timer);}};
+  record.studyClosePromise=(async()=>{
+    let primary=null;
+    try{check();resources.beginTerminal(role,record.child,end);check();}catch(error){primary=error;witness.begin_observation_error_class=error.constructor.name;}
+    // Always invoke the unchanged owner close once, including after a closing refusal.
+    const actualClose=Promise.resolve().then(closeOriginal);
+    const observedClose=actualClose.then(()=>{record.studyOwnerClosed=true;witness.sdk_close_joined=true;witness.sdk_closed_ns=stamp();witness.sdk_close_late=clock()>=end;return true;},error=>{witness.sdk_close_joined=true;witness.sdk_close_error_class=error.constructor.name;witness.sdk_close_failed_ns=stamp();throw error;});
+    observedClose.catch(()=>{}); // retain late rejection without unhandled events
+    try{await until(observedClose);witness.outcome='ok';witness.closed_ns=witness.sdk_closed_ns;}
+    catch(error){primary??=error;witness.close_error_class=error.constructor.name;witness.outcome='error';if(record.terminal===null)try{record.child.kill('SIGKILL');witness.owned_kill_requested=true;}catch(cleanup){witness.kill_error_class=cleanup.constructor.name;}}
+    try{const terminal=record.terminal??await until(record.closed);witness.terminal=terminal;check();resources.terminal(role,record.child,terminal,end);check();witness.terminal_observation_complete=true;}
+    catch(error){primary??=error;witness.terminal_observation_error_class=error.constructor.name;witness.guardian_cleanup_pending=true;if(record.terminal===null&&!witness.owned_kill_requested)try{record.child.kill('SIGKILL');witness.owned_kill_requested=true;}catch(cleanup){witness.kill_error_class=cleanup.constructor.name;}}
+    if(record.terminal!==null)witness.terminal=record.terminal;
+    witness.finished_ns=stamp();witness.sdk_close_pending=witness.sdk_close_joined!==true;witness.cleanup_complete=record.terminal!==null&&witness.terminal_observation_complete===true&&!witness.sdk_close_pending;
+    if(primary){witness.outcome='error';record.studyCloseFailure=primary;throw primary;}
+  })();
+  return record.studyClosePromise;
+}
+
+// Exact production opt-in facade; repeated close returns the same attempt even after SDK close.
+export function studyNativeOwnerFacade(owner,record,role,resources,lifecycle,witness){
+  return new Proxy(owner,{get(target,key){
+    if(key==='close')return ()=>{
+      if(record.studyClosePromise)return record.studyClosePromise;
+      lifecycle.push(witness);
+      return closeStudyNativeOwner(record,role,resources,()=>target.close(),witness);
+    };
+    const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;
+  }});
+}
+
 export async function runControlledNode(admitted){
   const originalSpawn=childProcess.spawn,roles=["native-initial","native-maintenance","native-final"],handles=[],lifecycle=[];
   let raw={status:"error",release_qualified:false,performance_qualified:false},bootstrapFailure=null,resources=null,backend=null;
@@ -493,6 +532,7 @@ export async function runControlledNode(admitted){
         owner=await sdk.LocalContextBroker.create(domain,options);
         if(handles.length!==before+1)fail("ExactlyOneOriginalNativeSpawnRequired");
         const record=handles.at(-1),role=roles[handles.length-1];let closed=false;
+        if(record.firstInit)return studyNativeOwnerFacade(owner,record,role,resources,lifecycle,{role,outcome:"pending"});
         return new Proxy(owner,{get(target,key){
           if(key==="close")return async()=>{
             if(closed)return;
@@ -511,6 +551,7 @@ export async function runControlledNode(admitted){
         if(owner)try{await owner.close();witness.close_outcome="ok";}catch(cleanup){witness.cleanup_error_class=cleanup.constructor.name;}
         for(let index=before;index<handles.length;index++){
           const record=handles[index],role=roles[index];
+          await joinStudyFirstInit(record,witness);
           try{const cleanupEnd=record.firstInit?.record.cleanup_deadline_ns?BigInt(record.firstInit.record.cleanup_deadline_ns):null;const remaining=cleanupEnd===null?5000:Math.max(0,Number((cleanupEnd-process.hrtime.bigint())/1000000n));const terminal=await settle(record.closed,remaining);witness.terminal=terminal;if(resources.identities.has(role))resources.terminal(role,record.child,terminal,cleanupEnd);}
           catch(cleanup){witness.terminal_cleanup_error_class=cleanup.constructor.name;witness.guardian_cleanup_pending=true;}
         }
@@ -520,7 +561,7 @@ export async function runControlledNode(admitted){
     backend=new ControlledFileBackend(admitted,join(peerDirectory,"durable_acceptance_protocol.py"),resources,originalSpawn);
     raw=await runCase(admitted,wrapped,backend,{phase:async phase=>phase==="steady"?{phase,status:"verified",operation:"none"}:phase==="pressure"?resources.request({operation:"pressure-start"}).action:phase==="pressure-check"?resources.request({operation:"pressure-check"}):fail("RegisteredPhaseAdapterRequired"),process_observation:async()=>resources.identities.get("native-initial")});raw.sdk_origin=origin;
   }catch(error){resources??=error.resourceBridge??null;Object.assign(raw,{failed_stage:"bootstrap",...errorWitness(error),...(bootstrapFailure?{bootstrap_failure:bootstrapFailure}:{})});}
-  finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();raw.owner_lifecycle=lifecycle;raw.first_init_diagnostics=handles.filter(record=>record.firstInit).map(record=>record.firstInit.retain());if(backend?.failure_detail)raw.protocol_failure=backend.failure_detail;if(resources){raw.resources=await resources.close();if(!raw.resources.observations_complete)raw.status="error";}else raw.resources={complete:false,observations_complete:false,initialization_failed:true};}
+  finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();raw.owner_lifecycle=lifecycle;for(const record of handles)if(record.firstInit){const witness={operation:'final-first-init-settlement',pid:record.child.pid};lifecycle.push(witness);await joinStudyFirstInit(record,witness);}raw.first_init_diagnostics=handles.filter(record=>record.firstInit).map(record=>record.firstInit.retain());if(backend?.failure_detail)raw.protocol_failure=backend.failure_detail;if(resources){raw.resources=await resources.close();if(!raw.resources.observations_complete)raw.status="error";}else raw.resources={complete:false,observations_complete:false,initialization_failed:true};}
   return raw;
 }
 

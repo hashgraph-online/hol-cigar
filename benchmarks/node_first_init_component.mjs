@@ -6,13 +6,13 @@ import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {canonical,sha,requireValue} from './provider_recorded_verify.mjs';
 import {holdFirstInit} from './provider_node_first_init.mjs';
-import {nativeOwnerSpawn} from './durable_acceptance_actor.mjs';
+import {nativeOwnerSpawn,studyNativeOwnerFacade,joinStudyFirstInit} from './durable_acceptance_actor.mjs';
 const value=JSON.parse(readFileSync(0,'utf8')),config=JSON.parse(readFileSync(value.config.path,'utf8'));
 requireValue(sha(readFileSync(value.config.path))===value.config.sha256,'NodeComponentConfigChanged');
 const selected=config[value.variant];
 for(const pin of selected.sdk_files){const raw=readFileSync(pin.path);requireValue(raw.length===pin.bytes&&sha(raw)===pin.sha256,'OriginalNodeSdkChanged');}
 const bootstrap=JSON.parse(readFileSync(value.bootstrap_path,'utf8'));if(value.mode==='default'){delete bootstrap.first_init;delete bootstrap.first_init_reopens;}const original=childProcess.spawn,handles=[],calls=[];
-const resources={identities:new Map(),register(role,child,worker,end){requireValue(child.exitCode===null&&child.signalCode===null&&worker.path===selected.worker.path,'ComponentOriginalRegister');calls.push({operation:'register',role,pid:child.pid,original_deadline_ns:end?.toString()??null});this.identities.set(role,{pid:child.pid});return {pid:child.pid};}};
+const resources={identities:new Map(),beginTerminal(role,child,end){calls.push({operation:'closing',role,pid:child.pid,original_cleanup_end_ns:end.toString()});},terminal(role,child,terminal,end){calls.push({operation:'terminal',role,pid:child.pid,terminal,original_cleanup_end_ns:end.toString()});this.identities.delete(role);},register(role,child,worker,end){requireValue(child.exitCode===null&&child.signalCode===null&&worker.path===selected.worker.path,'ComponentOriginalRegister');calls.push({operation:'register',role,pid:child.pid,original_deadline_ns:end?.toString()??null});this.identities.set(role,{pid:child.pid});return {pid:child.pid};}};
 const admitted={config:{worker:selected.worker},study_resource:bootstrap,output:value.records};
 let primary=null,active=null,completed=0,firstSuccess=null;
 try{
@@ -40,17 +40,17 @@ try{
       await new Promise((resolve,reject)=>row.child.stdin.write(Buffer.from(JSON.stringify({id:99,command:{op:'init',domain:'replay'}})+'\n'),error=>error?reject(error):resolve()));
       throw new Error('ExpectedReplayRefusalMissing');
     }
-    await active.close();active=null;const terminal=await handles.at(-1).closed;requireValue(terminal.code===null&&terminal.signal==='SIGKILL','OriginalNodeAbortiveCloseTerminal');completed++;
+    const closing=handles.at(-1);if(closing.firstInit){closing.closeWitness={role:['native-initial','native-maintenance','native-final'][index],outcome:'pending'};await studyNativeOwnerFacade(active,closing,closing.closeWitness.role,resources,[],closing.closeWitness).close();}else await active.close();active=null;const terminal=await handles.at(-1).closed;requireValue(terminal.code===null&&terminal.signal==='SIGKILL','OriginalNodeAbortiveCloseTerminal');completed++;
   }
 }catch(error){primary={class:error.constructor.name,code:error.code??null,message:error.message,outcome:error.outcome??null,dispatched:error.dispatched??null};}
 finally{
   childProcess.spawn=original;syncBuiltinESMExports();
   const end=process.hrtime.bigint()+5000000000n;
   if(active)try{await active.close();}catch(error){calls.push({operation:'owner-close-error',error_class:error.constructor.name});}
-  for(const record of handles){if(record.terminal===null)try{record.child.kill('SIGKILL');}catch(error){calls.push({operation:'kill-error',pid:record.child.pid,error_class:error.constructor.name});}
-    let timer;try{await Promise.race([record.closed,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('OwnedCleanupDeadline')),Math.max(1,Number((end-process.hrtime.bigint())/1000000n)));})]);}catch(error){record.cleanup_error_class=error.constructor.name;}finally{clearTimeout(timer);}
+  for(const record of handles){if(record.firstInit){record.settlementWitness={operation:'component-first-init-settlement',pid:record.child.pid};await joinStudyFirstInit(record,record.settlementWitness);}const cleanupEnd=record.studyCloseEnd??end;if(record.terminal===null)try{record.child.kill('SIGKILL');}catch(error){calls.push({operation:'kill-error',pid:record.child.pid,error_class:error.constructor.name});}
+    let timer;try{await Promise.race([record.closed,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('OwnedCleanupDeadline')),Math.max(1,Number((cleanupEnd-process.hrtime.bigint())/1000000n)));})]);}catch(error){record.cleanup_error_class=error.constructor.name;}finally{clearTimeout(timer);}
     for(const stream of [record.child.stdin,record.child.stdout,record.child.stderr])try{stream?.destroy();}catch(error){record.cleanup_error_class??=error.constructor.name;}
   }
-  const raw={schema:'cigar.node-first-init-component-result.v1',variant:value.variant,mode:value.mode,completed,primary,calls,first_success:firstSuccess,handles:handles.map(row=>({pid:row.child.pid,terminal:row.terminal,cleanup_error_class:row.cleanup_error_class??null,first_init:row.firstInit?.retain()??null})),full_workflow_qualified:false,real_monitor:false,acceptance_authenticated:false};
+  const raw={schema:'cigar.node-first-init-component-result.v1',variant:value.variant,mode:value.mode,completed,primary,calls,first_success:firstSuccess,handles:handles.map(row=>({pid:row.child.pid,terminal:row.terminal,cleanup_error_class:row.cleanup_error_class??null,first_init:row.firstInit?.retain()??null,close_witness:row.closeWitness??null,settlement_witness:row.settlementWitness??null})),full_workflow_qualified:false,real_monitor:false,acceptance_authenticated:false};
   const body=Buffer.from(JSON.stringify(raw)+'\n');requireValue(body.length<=2*1024*1024,'ComponentResultBound');writeFileSync(value.result,body,{flag:'wx',mode:0o600});process.exitCode=primary===null?0:1;
 }
