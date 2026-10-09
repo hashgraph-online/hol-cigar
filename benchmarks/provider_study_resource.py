@@ -185,7 +185,7 @@ class RootStudyCase:
     def __init__(self, session: RootStudySession, *, index: int, case: dict[str, Any], command: list[str],
                  python: dict[str, Any], source_pins: list[dict[str, Any]], runtime: str) -> None:
         from durable_acceptance_fixture import encoded
-        bridge.require(not session.first_init_admission or runtime == "python",
+        bridge.require(not session.first_init_admission or runtime in {"python", "node"},
                        "FirstInitFramePythonRouteRequired")
         self.first_init: Any = None
         self.first_init_reopens: dict[str, Any] = {}
@@ -264,14 +264,18 @@ class RootStudyCase:
                 config = read(case["prepared_config"], setup_end, maximum=CASE_CONFIG_LIMIT, ordinary=True)
                 worker = session.registered_manifest["inventory"]["variants"][config["variant"]]["worker"]
                 bridge.require("provider_study_first_init.py" in pins, "FirstInitFrameSourceClosureRequired")
-                self.first_init = RootFirstInitFrame(self, worker,
-                    [pins["provider_study_first_init.py"], pins["provider_recorded_verify.mjs"]], setup_end)
+                native_sources = [pins["provider_study_first_init.py"], pins["provider_recorded_verify.mjs"]]
+                if runtime == "node":
+                    bridge.require({"provider_node_first_init.mjs", "provider_node_first_init_delegate.py"} <= pins.keys(),
+                                   "FirstInitNodeSourceClosureRequired")
+                    native_sources += [pins[name] for name in ("provider_node_first_init.mjs", "provider_node_first_init_delegate.py", "provider_node_protocol_client.mjs", "durable_acceptance_actor.mjs")]
+                self.first_init = RootFirstInitFrame(self, worker, native_sources, setup_end,
+                    node_python=self.python if runtime == "node" else None)
                 self.bootstrap["first_init"] = self.first_init.bootstrap
                 if session.native_reopen_admission:
                     for role in ("native-maintenance", "native-final"):
                         self.first_init_reopens[role] = RootFirstInitFrame(self, worker,
-                            [pins["provider_study_first_init.py"], pins["provider_recorded_verify.mjs"]],
-                            setup_end, role=role)
+                            native_sources, setup_end, role=role, node_python=self.python if runtime == "node" else None)
                     self.bootstrap["first_init_reopens"] = {role.removeprefix("native-"): route.bootstrap for role, route in self.first_init_reopens.items()}
             if session.compactor_admission:
                 from provider_study_compactor import RootCompactorAdmission
@@ -744,22 +748,24 @@ def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], cas
             nonces.update((selected_compactor["nonce"], selected_compactor["open_nonce"]))
     if "first_init" in value:
         from provider_study_first_init import checked_bootstrap
-        bridge.require(runtime == "python", "FirstInitFramePythonRouteRequired")
+        bridge.require(runtime in {"python", "node"}, "FirstInitFrameRuntimeRouteRequired")
         selected_first = value["first_init"]
         checked_bootstrap(selected_first, end)
+        bridge.require(("node_delegate" in selected_first) == (runtime == "node"), "FirstInitRuntimeProfileRequired")
         bridge.require(selected_first["execution_registration"] == execution_pin
                        and selected_first["case"] == value["case"]
                        and selected_first["root_identity"] == value["root_identity"],
                        "FirstInitFrameOriginalBootstrapJoinRequired")
     if "first_init_reopens" in value:
         from provider_study_first_init import checked_bootstrap, selected_role
-        bridge.require(runtime == "python" and "first_init" in value, "FirstInitFramePythonReopensRequired")
+        bridge.require(runtime in {"python", "node"} and "first_init" in value, "FirstInitFramePythonReopensRequired")
         routes = inventory.closed(value["first_init_reopens"], {"maintenance", "final"})
         nonces = {value["first_init"]["nonce"], value["first_init"]["open_nonce"]}
         sockets = {value["first_init"]["socket"]}
         for key, selected_first in routes.items():
             role = {"maintenance": "native-maintenance", "final": "native-final"}[key]
             checked_bootstrap(selected_first, end)
+            bridge.require(("node_delegate" in selected_first) == (runtime == "node"), "FirstInitRuntimeProfileRequired")
             bridge.require(selected_role(selected_first) == role
                            and selected_first["execution_registration"] == execution_pin
                            and selected_first["case"] == value["case"]

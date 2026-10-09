@@ -1,11 +1,12 @@
 """ROOT release before the original broker Init frame, never before process startup.
 
 The original SDK/worker bytes and returned Popen handle are preserved. This route
-is Python-only until the independently owned Node delegate is implemented.
+uses separately pinned original Node-owned transport for the Node route.
 """
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 from pathlib import Path
 import selectors
@@ -39,7 +40,8 @@ def selected_role(value: dict[str, Any]) -> str:
 def checked_bootstrap(value: dict[str, Any], end: float) -> None:
     inventory.closed(value, {"schema", "execution_registration", "case", "socket", "socket_pin",
         "root_identity", "open_nonce", "nonce", "worker", "worker_command", "sources"}
-        | ({"role", "ordinal"} if value.get("schema") == REOPEN_PROFILE else set()))
+        | ({"role", "ordinal"} if value.get("schema") == REOPEN_PROFILE else set())
+        | ({"node_delegate", "node_client"} if "node_delegate" in value else set()))
     role = selected_role(value)
     bridge.require(role in NATIVE_ROLES, "FirstInitFrameProfileRequired")
     bridge.descriptor(value["execution_registration"])
@@ -50,10 +52,10 @@ def checked_bootstrap(value: dict[str, Any], end: float) -> None:
     bridge.identity_fields(value["root_identity"])
     bridge.require(value["worker_command"] == [value["worker"]["path"], "--broker"],
                    "OriginalBrokerFirstFrameCommandRequired")
-    bridge.require(type(value["sources"]) is list and len(value["sources"]) == 2,
+    bridge.require(type(value["sources"]) is list and len(value["sources"]) == (6 if "node_delegate" in value else 2),
                    "FirstInitFrameSourceClosureRequired")
     names = {Path(pin["path"]).name: pin for pin in value["sources"]}
-    bridge.require(set(names) == {"provider_study_first_init.py", "provider_recorded_verify.mjs"},
+    bridge.require(set(names) == ({"provider_study_first_init.py", "provider_recorded_verify.mjs", "provider_node_first_init.mjs", "provider_node_first_init_delegate.py", "provider_node_protocol_client.mjs", "durable_acceptance_actor.mjs"} if "node_delegate" in value else {"provider_study_first_init.py", "provider_recorded_verify.mjs"}),
                    "FirstInitFrameExactSourceNamesRequired")
     for name, pin in names.items():
         bridge.require(pin["path"] == str(Path(__file__).resolve().with_name(name))
@@ -61,28 +63,36 @@ def checked_bootstrap(value: dict[str, Any], end: float) -> None:
                        "FirstInitFrameSourceDrift")
     bridge.require(bridge.binding(Path(value["worker"]["path"]), end) == value["worker"],
                    "OriginalBrokerExecutableChanged")
+    if "node_delegate" in value:
+        selected = inventory.closed(value["node_delegate"], {"python", "command", "source"})
+        bridge.descriptor(selected["python"])
+        bridge.require(selected["source"] == names["provider_node_first_init_delegate.py"]
+                       and selected["command"] == [selected["python"]["path"], "-I", "-B", selected["source"]["path"]]
+                       and value["node_client"] == names["provider_node_first_init.mjs"], "FirstInitNodeDelegateClosureRequired")
     inventory.deadline(end)
 
 
 class RootFirstInitFrame:
     """One original five-second window, opened before native spawn by ROOT."""
     def __init__(self, owner: Any, worker: dict[str, Any], sources: list[dict[str, Any]],
-                 setup_end: float, *, role: str = "native-initial") -> None:
+                 setup_end: float, *, role: str = "native-initial", node_python: dict[str, Any] | None = None) -> None:
         bridge.require(role in NATIVE_ROLES, "FirstInitFrameRegisteredRoleRequired")
         self.role = role
         self.owner = owner
         bridge.descriptor(worker)
         bridge.require(bridge.binding(Path(worker["path"]), setup_end) == worker,
                        "OriginalBrokerExecutableChanged")
-        bridge.require(type(sources) is list and len(sources) == 2,
+        bridge.require(type(sources) is list and len(sources) == (6 if node_python is not None else 2),
                        "FirstInitFrameSourceClosureRequired")
         source_names = {Path(pin["path"]).name for pin in sources}
-        bridge.require(source_names == {"provider_study_first_init.py", "provider_recorded_verify.mjs"},
+        bridge.require(source_names == ({"provider_study_first_init.py", "provider_recorded_verify.mjs", "provider_node_first_init.mjs", "provider_node_first_init_delegate.py", "provider_node_protocol_client.mjs", "durable_acceptance_actor.mjs"} if node_python is not None else {"provider_study_first_init.py", "provider_recorded_verify.mjs"}),
                        "FirstInitFrameExactSourceNamesRequired")
         for pin in sources:
             bridge.require(pin["path"] == str(Path(__file__).resolve().with_name(Path(pin["path"]).name))
                            and bridge.binding(Path(pin["path"]), setup_end) == pin,
                            "FirstInitFrameSourceDrift")
+        if node_python is not None:
+            bridge.require(bridge.binding(Path(node_python["path"]), setup_end) == node_python, "FirstInitNodePythonChanged")
         created: list[Any] = []
         try:
             self.server = transport.RootPeerTransport(owner.session.socket_directory / (f"i{owner.index:03d}.sock" if role == "native-initial" else f"i{owner.index:03d}-{NATIVE_ROLES.index(role)}.sock"))
@@ -113,6 +123,11 @@ class RootFirstInitFrame:
                 "worker": worker, "worker_command": [worker["path"], "--broker"], "sources": sources}
             if role != "native-initial":
                 self.bootstrap.update(schema=REOPEN_PROFILE, role=role, ordinal=0)
+            if node_python is not None:
+                names = {Path(pin["path"]).name: pin for pin in sources}
+                self.bootstrap["node_delegate"] = {"python": node_python, "source": names["provider_node_first_init_delegate.py"],
+                    "command": [node_python["path"], "-I", "-B", names["provider_node_first_init_delegate.py"]["path"]]}
+                self.bootstrap["node_client"] = names["provider_node_first_init.mjs"]
             checked_bootstrap(self.bootstrap, setup_end)
         except BaseException as primary:
             cleanup_errors = []
@@ -138,15 +153,39 @@ class RootFirstInitFrame:
                 end = min(time.monotonic() + 5, workflow_end)
                 def opened(frame: dict[str, Any], actual_end: float) -> str:
                     value = bridge.decode(frame["payload"].encode("ascii") + b"\n")
-                    bridge.require(value == {"schema": "cigar.study-first-init-open.v1", "case": self.owner.case_id},
-                                   "FirstInitFrameOriginalOpenRequired")
+                    nonlocal end
+                    if "node_delegate" in self.bootstrap:
+                        inventory.closed(value, {"schema", "case", "original_deadline_ns"})
+                        bridge.require(value["schema"] == "cigar.study-first-init-open.v1" and value["case"] == self.owner.case_id,
+                                       "FirstInitFrameOriginalOpenRequired")
+                        caller_end = math.nextafter(bridge.ns(value["original_deadline_ns"]) / 10**9, -math.inf)
+                        inventory.deadline(caller_end)
+                        bridge.require(caller_end <= time.monotonic() + 5, "FirstInitNodeOriginalWindowRequired")
+                        end = min(end, caller_end)
+                        actual_end = min(actual_end, end)
+                    else:
+                        bridge.require(value == {"schema": "cigar.study-first-init-open.v1", "case": self.owner.case_id},
+                                       "FirstInitFrameOriginalOpenRequired")
                     checked_bootstrap(self.bootstrap, actual_end)
                     reservation.validate(actual_end)
                     return protocol.canonical_text({"schema": "cigar.study-first-init-window.v1",
                         "case": self.owner.case_id, "nonce": self.bootstrap["nonce"],
                         "original_deadline_ns": str(int(end * 10**9))})
-                self.server.exchange(reservation.actor, self.bootstrap["open_nonce"],
-                                     original_deadline=end, handler=opened)
+                def exchange_peer(nonce: str, handler: Any) -> None:
+                    if "node_delegate" not in self.bootstrap:
+                        self.server.exchange(reservation.actor, nonce, original_deadline=end, handler=handler)
+                        return
+                    def derive(pid: int, actual_end: float) -> dict[str, Any]:
+                        observed = reservation.observe_descendant(pid, actual_end)
+                        peer = bridge.identity_fields(observed["child"])
+                        selected = self.bootstrap["node_delegate"]
+                        bridge.require(peer["argv"] == selected["command"] and peer["executable"] == selected["python"]
+                                       and bridge.identity_fields(observed["parent"]) == reservation.actor,
+                                       "FirstInitNodeOriginalDelegateRequired")
+                        checked_bootstrap(self.bootstrap, actual_end)
+                        return peer
+                    self.server.exchange_delegate(reservation.actor, nonce, original_deadline=end, handler=handler, derive=derive)
+                exchange_peer(self.bootstrap["open_nonce"], opened)
                 bridge.require(self.server.last_exchange is not None, "FirstInitFrameOpenReceiptRequired")
                 self.exchanges.append(cast(dict[str, Any], self.server.last_exchange))
                 def admitted(frame: dict[str, Any], actual_end: float) -> str:
@@ -172,8 +211,7 @@ class RootFirstInitFrame:
                                    and bridge.identity_fields(after["parent"]) == reservation.actor,
                                    "FirstInitFrameWorkerChangedBeforeReply")
                     return protocol.canonical_text(pin)
-                self.server.exchange(reservation.actor, self.bootstrap["nonce"],
-                                     original_deadline=end, handler=admitted)
+                exchange_peer(self.bootstrap["nonce"], admitted)
                 bridge.require(self.server.last_exchange is not None, "FirstInitFrameAdmissionReceiptRequired")
                 self.exchanges.append(cast(dict[str, Any], self.server.last_exchange))
             except BaseException as error:

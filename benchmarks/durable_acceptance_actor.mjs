@@ -1,3 +1,4 @@
+import {holdFirstInit} from './provider_node_first_init.mjs';
 import {checkpointExecutionSchema, combinedExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
 import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
 import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
@@ -380,7 +381,7 @@ export class ResourceBridge{
   }
   awaitRecord(path,timeout,originalEnd=null){const local=process.hrtime.bigint()+BigInt(Math.ceil(timeout*1e6));const deadline=originalEnd===null||local<originalEnd?local:originalEnd;while(!existsSync(path)){if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");pause(5);}const bytes=readFileSync(path);if(bytes.length>16*1024)fail("ResourceControlBound");const result=JSON.parse(bytes);if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");if(result.status!=="ok"){this.failure="ResourceMonitorFailure";fail(this.failure);}return result;}
   request(value,originalEnd=null){if(this.failure)fail("ResourceCaseTerminal");const serial=this.serial++;publishControl(join(this.directory,`request-${String(serial).padStart(4,"0")}.json`),value,this.privateControls);try{return this.awaitRecord(join(this.directory,`response-${String(serial).padStart(4,"0")}.json`),value.operation==="pressure-start"?this.ready.pressure_timeout_ns/1e6:5000,originalEnd);}catch(error){this.failure=error.constructor.name;throw error;}}
-  register(role,child,executable){if(child.exitCode!==null||child.signalCode!==null)fail("OriginalLiveSpawnHandleRequired");const identity=this.request({operation:"register",role,pid:child.pid,executable}).identity;this.identities.set(role,identity);return identity;}
+  register(role,child,executable,originalEnd=null){if(child.exitCode!==null||child.signalCode!==null)fail("OriginalLiveSpawnHandleRequired");const identity=this.request({operation:"register",role,pid:child.pid,executable},originalEnd).identity;this.identities.set(role,identity);return identity;}
   beginTerminal(role,child,originalEnd=null){return this.request({operation:"closing",role,pid:child.pid},originalEnd);}
   terminal(role,child,terminal,originalEnd=null){const identity=this.identities.get(role);const returncode=Number.isSafeInteger(terminal.code)?terminal.code:terminal.signal==="SIGKILL"?-9:terminal.signal==="SIGTERM"?-15:null;if(returncode===null)fail("KnownOwnedTerminalRequired");this.request({operation:"terminal",role,pid:child.pid,birth_id:identity.birth_id,returncode},originalEnd);this.identities.delete(role);}
   async close(){if(this.studyStartupFailure){await this.disposeStudy();return {complete:false,observations_complete:false,initialization_failed:true,primary_error_class:this.studyStartupFailure.constructor.name,monitor_terminal:this.child?{pid:this.child.pid,...this.studyTerminal}:null,cleanup_complete:this.studyCleanupComplete,cleanup_errors:this.studyCleanupErrors,input_attempt:this.studyInput??null};}let result={observations_complete:false,complete:false},error=null;try{result=this.request({operation:"stop"});}catch(failure){error=failure;}let timeout;try{const terminal=await Promise.race([this.closed,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("MonitorTerminalDeadline")),5000)})]);result.monitor_terminal={pid:this.child.pid,...terminal};result.observations_complete=result.observations_complete===true&&terminal.code===0;}catch(failure){error??=failure;result.observations_complete=false;}finally{clearTimeout(timeout);}return {...result,complete:false,actor_terminal_pending:true,ready:this.ready,...(error?{error_class:error.constructor.name}:{})};}
@@ -463,13 +464,28 @@ export class ControlledFileBackend extends FileBackend{
   }
 }
 
+export function nativeOwnerSpawn(admitted,originalSpawn,resources,handles){
+  const roles=['native-initial','native-maintenance','native-final'];
+  return function(...args){
+      const selected=args[0]===admitted.config.worker.path,role=roles[handles.length];
+      const bootstrap=selected?(role==='native-initial'?admitted.study_resource?.first_init:admitted.study_resource?.first_init_reopens?.[role?.replace('native-','')]):null;
+      const end=bootstrap?process.hrtime.bigint()+5000000000n:null;
+      if(bootstrap&&(JSON.stringify(args[1])!==JSON.stringify(bootstrap.worker_command.slice(1))||args[2]?.stdio?.[0]!=='pipe'))fail('FirstInitNodeOriginalSpawnContract');
+      const child=originalSpawn(...args);
+      if(selected){const record={child,terminal:null};handles.push(record);child.on('error',error=>{record.spawn_error_class=error.constructor.name;});child.stdin?.on('error',error=>{record.stdin_error_class=error.constructor.name;});record.closed=new Promise(resolve=>child.once('close',(code,signal)=>{record.terminal={code,signal};resolve(record.terminal);}));
+        try{if(handles.length>3)fail('UnexpectedNativeOwnerSpawn');resources.register(role,child,admitted.config.worker,end);if(bootstrap)record.firstInit=holdFirstInit(child,bootstrap,originalSpawn,admitted.output,end);}
+        catch(error){record.spawn_gate_error_class=error.constructor.name;try{child.kill('SIGKILL');}catch(cleanup){record.spawn_gate_cleanup_error_class=cleanup.constructor.name;}throw error;}
+      }return child;
+    };
+}
+
 export async function runControlledNode(admitted){
   const originalSpawn=childProcess.spawn,roles=["native-initial","native-maintenance","native-final"],handles=[],lifecycle=[];
   let raw={status:"error",release_qualified:false,performance_qualified:false},bootstrapFailure=null,resources=null,backend=null;
   try{
     resources=new ResourceBridge(admitted,originalSpawn);
     if(admitted.study_resource)await resources.startStudy(originalSpawn);
-    childProcess.spawn=function(...args){const child=originalSpawn(...args);if(args[0]===admitted.config.worker.path){const record={child,terminal:null};handles.push(record);child.on("error",error=>{record.spawn_error_class=error.constructor.name;});record.closed=new Promise(resolve=>child.once("close",(code,signal)=>{record.terminal={code,signal};resolve(record.terminal)}));if(handles.length>3)fail("UnexpectedNativeOwnerSpawn");resources.register(roles[handles.length-1],child,admitted.config.worker);}return child;};syncBuiltinESMExports();
+    childProcess.spawn=nativeOwnerSpawn(admitted,originalSpawn,resources,handles);syncBuiltinESMExports();
     const origin=pathToFileURL(join(admitted.execution.sdk_roots.node,"context-api.js")).href,sdk=await import(origin);
     const wrapped={...sdk,LocalContextBroker:{async create(domain,options){
       const before=handles.length;let owner=null;
@@ -495,7 +511,7 @@ export async function runControlledNode(admitted){
         if(owner)try{await owner.close();witness.close_outcome="ok";}catch(cleanup){witness.cleanup_error_class=cleanup.constructor.name;}
         for(let index=before;index<handles.length;index++){
           const record=handles[index],role=roles[index];
-          try{const terminal=await settle(record.closed,5000);witness.terminal=terminal;if(resources.identities.has(role))resources.terminal(role,record.child,terminal);}
+          try{const cleanupEnd=record.firstInit?.record.cleanup_deadline_ns?BigInt(record.firstInit.record.cleanup_deadline_ns):null;const remaining=cleanupEnd===null?5000:Math.max(0,Number((cleanupEnd-process.hrtime.bigint())/1000000n));const terminal=await settle(record.closed,remaining);witness.terminal=terminal;if(resources.identities.has(role))resources.terminal(role,record.child,terminal,cleanupEnd);}
           catch(cleanup){witness.terminal_cleanup_error_class=cleanup.constructor.name;witness.guardian_cleanup_pending=true;}
         }
         bootstrapFailure=witness;throw error;
@@ -504,7 +520,7 @@ export async function runControlledNode(admitted){
     backend=new ControlledFileBackend(admitted,join(peerDirectory,"durable_acceptance_protocol.py"),resources,originalSpawn);
     raw=await runCase(admitted,wrapped,backend,{phase:async phase=>phase==="steady"?{phase,status:"verified",operation:"none"}:phase==="pressure"?resources.request({operation:"pressure-start"}).action:phase==="pressure-check"?resources.request({operation:"pressure-check"}):fail("RegisteredPhaseAdapterRequired"),process_observation:async()=>resources.identities.get("native-initial")});raw.sdk_origin=origin;
   }catch(error){resources??=error.resourceBridge??null;Object.assign(raw,{failed_stage:"bootstrap",...errorWitness(error),...(bootstrapFailure?{bootstrap_failure:bootstrapFailure}:{})});}
-  finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();raw.owner_lifecycle=lifecycle;if(backend?.failure_detail)raw.protocol_failure=backend.failure_detail;if(resources){raw.resources=await resources.close();if(!raw.resources.observations_complete)raw.status="error";}else raw.resources={complete:false,observations_complete:false,initialization_failed:true};}
+  finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();raw.owner_lifecycle=lifecycle;raw.first_init_diagnostics=handles.filter(record=>record.firstInit).map(record=>record.firstInit.retain());if(backend?.failure_detail)raw.protocol_failure=backend.failure_detail;if(resources){raw.resources=await resources.close();if(!raw.resources.observations_complete)raw.status="error";}else raw.resources={complete:false,observations_complete:false,initialization_failed:true};}
   return raw;
 }
 
