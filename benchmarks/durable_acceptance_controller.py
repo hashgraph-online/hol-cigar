@@ -1163,6 +1163,7 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
         return {"status": "error", "failed_stage": "resource-bootstrap", "error_class": type(error).__name__, "resource_start_failure": getattr(error, "witness", None), "release_qualified": False, "performance_qualified": False}
     original = subprocess.Popen
     handles: list[Any] = []
+    first_init_streams: list[Any] = []
     roles = ("native-initial", "native-maintenance", "native-final")
 
     def observed_spawn(*args: Any, **kwargs: Any) -> Any:
@@ -1186,7 +1187,13 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                 else:
                     end = min(int(opened["original_deadline_ns"]), int(opened["root_original_deadline_ns"])) / 10**9
                     resources.register(roles[len(handles) - 1], handle, case["worker"], deadline=end)
-                    first_init.admit_before_init(selected_first, handle, opened, resources.directory)
+                    try:
+                        first_init.admit_before_init(selected_first, handle, opened, resources.directory)
+                    finally:
+                        if isinstance(handle.stdin, first_init.FirstInitStream):
+                            # Capture the actual wrapper before the SDK can translate
+                            # its exchange-thread error or close the original pipe.
+                            first_init_streams.append(handle.stdin)
             except BaseException as primary:
                 if opened is None:
                     stop_original_child(handle)
@@ -1340,20 +1347,44 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                         raise ValueError("ExactlyOneOriginalNativeSpawnRequired")
                     return ObservedOwner(owner, handles[-1], roles[len(handles) - 1])
                 except BaseException as primary:
+                    failed_handle = handles[-1] if len(handles) > before else None
+                    streams = [stream for stream in first_init_streams if stream.child is failed_handle]
+                    # This one end precedes owner cleanup and is never renewed for
+                    # stop, terminal observation, or diagnostic publication.
+                    cleanup_end = time.monotonic() + 5 if streams else None
+                    if cleanup_end is not None:
+                        lifecycle.append({"role": "factory", "original_cleanup_end_ns": str(int(cleanup_end * 10**9)),
+                                          "owner_close_called": owner is not None, "owner_close_hard_preempted": False})
                     if owner is not None:
                         try:
+                            # The unchanged SDK close has no deadline parameter.
+                            # Keep its semantics; do not claim hard preemption.
                             owner.close()
                         except Exception as cleanup:
                             lifecycle.append({"role": "factory", "error_class": type(primary).__name__, "cleanup_error_class": type(cleanup).__name__})
                     if len(handles) > before:
                         handle = handles[-1]
                         try:
-                            stop_original_child(handle)
+                            if cleanup_end is None:
+                                stop_original_child(handle)
+                            else:
+                                stop_original_child(handle, deadline=cleanup_end)
                             role = roles[len(handles) - 1]
                             if role in resources.identities:
-                                resources.terminal(role, handle)
+                                if cleanup_end is None:
+                                    resources.terminal(role, handle)
+                                else:
+                                    resources.terminal(role, handle, deadline=cleanup_end)
                         except Exception as cleanup:
                             lifecycle.append({"role": "factory", "error_class": type(primary).__name__, "owned_cleanup_error_class": type(cleanup).__name__})
+                        finally:
+                            if cleanup_end is not None:
+                                for stream in streams:
+                                    try:
+                                        stream.retain_failure(original_cleanup_end=cleanup_end)
+                                    except BaseException as retention_error:
+                                        lifecycle.append({"role": "factory", "error_class": type(primary).__name__,
+                                                          "first_init_retention_error_class": type(retention_error).__name__})
                     raise
         wrapped = SimpleNamespace(**{name: getattr(sdk, name) for name in ("LocalContextClient", "LocalBrokerConnection", "LocalBrokerError")}, LocalContextBroker=Factory)
         def phase(name: str, _owner: Any) -> dict[str, Any]:
@@ -1372,6 +1403,11 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
         raw.update(failed_stage="bootstrap", **error_witness(error))
     finally:
         setattr(subprocess, "Popen", original)
+        if first_init is not None:
+            # Preserve both successful pins and failed publication's actual
+            # in-memory rows, before any later monitor-close diagnostic.
+            raw["first_init_failed_diagnostics"] = [stream.failure_diagnostic for stream in first_init_streams
+                                                      if stream.failure_diagnostic is not None]
         raw["resources"] = resources.close()
         raw["owner_lifecycle"] = lifecycle
         if not raw["resources"].get("observations_complete"):

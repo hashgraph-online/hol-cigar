@@ -1,3 +1,25 @@
+## Active checkpoint: first-frame failure evidence preserved (2026-10-09 PDT)
+
+Readiness remains **about 40% by engineering estimate; 0 of 10 mandatory release packages fully qualified**. The goal is active and incomplete. Only the five unfamiliar-human installation trials are waived.
+
+This increment follows committed `b7652f4d013a0513920f73df7fc87f48f238d8da` on `release/0.15.0`. Its three source paths, two documents, actual commit and complete 124-source binding are recorded in `E/first-init-retention-checkpoint-root01/checkpoint.json`.
+
+First-frame transfer now latches receipt-publication errors without losing the actual accepted byte count, flush result or original transfer error. The controller retains the original stream through SDK error translation and records a separate bounded failure diagnostic, including the inline record when publishing that diagnostic fails. Delivery is never retried. Cleanup and diagnostic publication use the same existing cleanup end; unchanged SDK owner.close cannot be hard preempted, so this does not establish a hard global cleanup bound.
+
+Fresh checks passed in `E/fr-focus-root02`: actual `cd1334`, session87316, terminal `349a77`, exit0, **55.664209875 seconds aggregate**. All55 Python methods (15 new: nine SDK and six pipe/end methods), eight Node tests, strict typing of83 sources, lint and four MJS syntax checks passed with zero failures/errors/skips/unraisables. Original480-second aggregate, one five-second cleanup allowance and command limits remain unchanged. Result SHA256: `ed4b006e3981d1bfaceb0ee7e32969ec2c361052db2edecad3b0bedd84e2cff6`.
+
+Independent audit passed (`412dd6`, session76151, terminal `540c3a`, exit0):20,469 input bindings,49 static imports,411 retained records and absence of164 recorded PIDs. Audit SHA256: `38fe6d2ceada0f3fa627e729fd8dfd8f9eb65724500bb34deb302a15bdc91e3e`. It joins committed124, the three retention changes and one test assertion correction. It creates no new cryptographic replay or full workflow qualification.
+
+The original failed run remains preserved in `E/fr-focus-root01`: all55 methods ran,53 passed and two failed because their expected WorkerUnavailable code was incorrect. Both unchanged SDKs actually translate a delivered first-frame receipt error into LocalBrokerError / Transport. The correction changes only that assertion in the publication-collision branch; original ownership, accepted counts, signature/admission, deadline and collision checks remain. Independent failed-run audit verified403 retained records and159 recorded PIDs absent; SHA256: `2268e0a15c39d9969f5290d8acfc45240a89caaf167e08152eab68035733eb54`. ROOT's read-only plan-review mistakes and a checkpoint-preparation schema error are also retained in original tool receipts; failed outcomes are never relabeled.
+
+**Qualification scope:** real original0.14/candidate SDKs, workers and helper-owner failure handling passed. The production controller's nested Factory wiring is source reviewed; its runtime qualification remains pending. The previous original255 regression and266 distinct-method coverage predate this repair and remain historical. The new55 methods overlap that coverage and are not added to it or treated as a fresh broad regression.
+
+Next: review the preserved controlled Factory source proposal, exercise the actual controller capture/cleanup/retention path, then rerun broad regression after the integration changes. Subsequently qualify maintenance/final Init gates, compactor initial requests and actual Node native gates with original clocks and fresh workflow authority. Combined workflow activation, six ordinary successful workflows, full256 durable-benefit measurements, physical recovery, independent held-out retrieval/task benefit, supported platforms,72-hour uninterrupted/separate24-hour recovery and final signed exact-distribution artifacts remain required.
+
+All142 prior mounts and future growth remain held. V12's registration is used and must never be reused, renewed or backfilled. No new volume or full-study registration was created. No push, tag, main merge, registry publication or deployment occurred. No process from these completed checks remains live. `E` is `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`; all earlier document blocks remain byte-preserved historical snapshots.
+
+---
+
 ## Active checkpoint: initial broker frame gate checked (2026-10-09 PDT)
 
 Readiness remains **about 40% by engineering estimate; 0 of 10 mandatory release packages fully qualified**. The goal is active and incomplete. Only the five unfamiliar-human installation trials are waived. All numerical, supported-platform, exact-artifact, 72-hour uninterrupted, separate 24-hour recovery and Windows gates remain required.

@@ -333,6 +333,9 @@ class FirstInitStream:
         self.first = True
         self.record: dict[str, Any] | None = None
         self.transfer_failure: BaseException | None = None
+        self.publication_failure: BaseException | None = None
+        self.failure_diagnostic: dict[str, Any] | None = None
+        self.failure_annotation_error_class: str | None = None
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.stream, name)
@@ -458,9 +461,66 @@ class FirstInitStream:
             from provider_actor_gate import publish
             publish(self.path, self.record, original_deadline=self.end)
         except BaseException as secondary:
+            self.publication_failure = secondary
             if primary is None:
+                # A delivered frame is not undone by failed evidence publication.
+                # Latch the actual publication error without changing its counts.
+                self.transfer_failure = secondary
+                try:
+                    setattr(secondary, "first_init_input_record", self.record)
+                except BaseException as annotation_error:
+                    self.failure_annotation_error_class = type(annotation_error).__name__
                 raise
-            setattr(primary, "first_init_publication_error_class", type(secondary).__name__)
+            try:
+                setattr(primary, "first_init_publication_error_class", type(secondary).__name__)
+            except BaseException as annotation_error:
+                self.failure_annotation_error_class = type(annotation_error).__name__
+
+    def retain_failure(self, *, original_cleanup_end: float) -> dict[str, Any] | None:
+        """One failed diagnostic attempt; no input retry or renewed role authority."""
+        if self.failure_diagnostic is not None:
+            return self.failure_diagnostic
+        if self.transfer_failure is None:
+            return None
+        row: dict[str, Any] = {"schema": "cigar.study-first-init-failed-diagnostic.v1",
+            "status": "publication-failed", "pid": self.child.pid,
+            "birth": self.admission["child"]["birth"], "admission": self.admission["record"],
+            "input_record": None if self.record is None else dict(self.record),
+            "transfer_failure_class": type(self.transfer_failure).__name__,
+            "input_publication_error_class": None if self.publication_failure is None else type(self.publication_failure).__name__,
+            "original_cleanup_end_ns": str(int(original_cleanup_end * 10**9)),
+            "diagnostic": None, "authority_enabled": False, "work_retried": False}
+        # Set before any fallible validation/publication: a second call never polls,
+        # writes again, or changes the first original cleanup end.
+        self.failure_diagnostic = row
+        try:
+            inventory.deadline(original_cleanup_end)
+            bridge.require(original_cleanup_end <= time.monotonic() + 5,
+                           "FirstInitFailureOriginalCleanupBound")
+            bridge.require(isinstance(self.child, ORIGINAL_POPEN) and self.record is not None
+                           and self.record["pid"] == self.child.pid
+                           and self.record["birth"] == self.admission["child"]["birth"]
+                           and self.record["admission"] == self.admission["record"],
+                           "FirstInitFailureOriginalOwnerJoinRequired")
+            assert self.record is not None
+            bridge.require(type(self.record["attempted_bytes"]) is int
+                           and type(self.record["accepted_bytes"]) is int
+                           and 0 <= self.record["accepted_bytes"] <= self.record["attempted_bytes"] <= 32 * 1024 * 1024,
+                           "FirstInitFailureActualInputCountsRequired")
+            bridge.descriptor(self.admission["record"])
+            body = {key: value for key, value in row.items() if key not in ("status", "diagnostic")}
+            bridge.require(len(bridge.canonical(body)) <= 65536, "FirstInitFailureDiagnosticBound")
+            from provider_actor_gate import publish
+            row["diagnostic"] = publish(self.path.with_name(self.path.stem + "-failed-diagnostic.json"),
+                                        body, original_deadline=original_cleanup_end)
+            row["status"] = "retained"
+        except BaseException as secondary:
+            row["diagnostic_publication_error_class"] = type(secondary).__name__
+            try:
+                setattr(self.transfer_failure, "first_init_failure_retention_error_class", type(secondary).__name__)
+            except BaseException as annotation_error:
+                row["primary_annotation_error_class"] = type(annotation_error).__name__
+        return row
 
 
 def admit_before_init(bootstrap: dict[str, Any], child: Any, opened: dict[str, Any],

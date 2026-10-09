@@ -51,6 +51,7 @@ import cigar_sdk
 if not Path(cigar_sdk.__file__).resolve().is_relative_to(Path(selected['sdk_root'])):raise ValueError('ActualInstalledSdkOriginRequired')
 original=subprocess.Popen
 children=[]
+wrappers=[]
 primary=None
 owner=None
 terminals=[]
@@ -85,6 +86,11 @@ def gated(command,*args,**kwargs):
     return real_exchange(bootstrap,**kw)
    first.exchange=foreign
   first.admit_before_init(bootstrap,child,opened,Path(value['records']))
+  wrappers.append(child.stdin)
+  if value.get('publication_collision'):
+   with os.fdopen(os.open(Path(value['records'],'first-init-input.json'),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as stream:stream.write(b'{"schema":"cigar.synthetic-publication-collision.v1","authority_enabled":false}\n')
+   if value.get('retention_collision'):
+    with os.fdopen(os.open(Path(value['records'],'first-init-input-failed-diagnostic.json'),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as stream:stream.write(b'{"schema":"cigar.synthetic-retention-collision.v1","authority_enabled":false}\n')
  except BaseException as error:
   end=time.monotonic()+5
   try:
@@ -118,16 +124,25 @@ except BaseException as error:
 finally:
  subprocess.Popen=original
  cleanup_errors=[]
+ cleanup_end=time.monotonic()+5
  if owner is not None:
   try:owner.close()
   except BaseException as cleanup:cleanup_errors.append(cleanup)
- cleanup_end=time.monotonic()+5
  for child in children:
   try:dispose(child,cleanup_end)
   except BaseException as cleanup:cleanup_errors.append(cleanup)
   finally:
    terminals.append({'pid':child.pid,'argv':child.args,'returncode':child.returncode,
     'streams_closed':all(stream is None or stream.closed for stream in (child.stdin,child.stdout,child.stderr))})
+ failure_rows=[]
+ for wrapper in wrappers:
+  if wrapper.transfer_failure is not None:
+   try:failure_rows.append(wrapper.retain_failure(original_cleanup_end=cleanup_end))
+   except BaseException as cleanup:cleanup_errors.append(cleanup)
+ path=Path(value['records'],'first-init-owner-failures.json')
+ try:
+  with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as stream:json.dump({'failures':failure_rows,'translated_error_class':None if primary is None else type(primary).__name__,'authority_enabled':False},stream,sort_keys=True)
+ except BaseException as cleanup:cleanup_errors.append(cleanup)
  path=Path(value['records'],'native-terminals.json')
  try:
   with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as stream:json.dump(terminals,stream,sort_keys=True)
@@ -173,7 +188,7 @@ class FirstInitFrameQualification(unittest.TestCase):
         self.assertEqual(self.base.bind(Path(self.config["source_boundary"]["path"])), self.config["source_boundary"])
 
     def actual(self, variant: str, *, bad_signature: bool = False, foreign: bool = False,
-               expired: bool = False, source_drift: bool = False) -> tuple[dict[str, Any], SimpleNamespace]:
+               expired: bool = False, source_drift: bool = False, publication_collision: bool = False, retention_collision: bool = False) -> tuple[dict[str, Any], SimpleNamespace]:
         ledger: gates.ActorGateLedger = self.fixture.ledger
         ledger.shared_cleanup_budget = True
         actor = self.base.root / "first-init-actor.py"
@@ -188,7 +203,7 @@ class FirstInitFrameQualification(unittest.TestCase):
         command = [self.base.child["executable"]["path"], "-I", "-B", str(actor), str(folder)]
         payload = {"fixture": self.config_pin, "variant": variant, "records": str(records),
                    "store": str(store), "bootstrap_path": str(bootstrap_path),
-                   "expired": expired, "source_drift": source_drift}
+                   "expired": expired, "source_drift": source_drift, "publication_collision": publication_collision, "retention_collision": retention_collision}
         if foreign:
             payload["foreign_pid"] = self.base.child["pid"]
         registration = {"schema": "cigar.first-init-frame-component.v1", "command": command,
@@ -273,7 +288,40 @@ class FirstInitFrameQualification(unittest.TestCase):
             "original_gate_error": self.base.bind(records / "original-gate-error.json") if (records / "original-gate-error.json").exists() else None,
             "full256_qualified": False, "native_before_process_startup": False})
         self.assertEqual(owned["cleanup_complete"], True)
-        if bad_signature or foreign or expired or source_drift:
+        if publication_collision:
+            self.assertNotEqual(owned["actor_returncode"], 0)
+            self.assertEqual(len(terminals), 1)
+            self.assertEqual(len(checked), 1)
+            self.assertEqual(len(route.exchanges), 2)
+            self.assertFalse((records / "original-gate-error.json").exists())
+            self.assertIn(b"LocalBrokerError: local context error: Transport", (output / "stderr.log").read_bytes())
+            retained = json.loads((records / "first-init-owner-failures.json").read_bytes())
+            self.assertFalse(retained["authority_enabled"])
+            self.assertEqual(len(retained["failures"]), 1)
+            diagnostic = retained["failures"][0]
+            self.assertEqual(diagnostic["status"], "publication-failed" if retention_collision else "retained")
+            if retention_collision:
+                self.assertIsNone(diagnostic["diagnostic"])
+                self.assertEqual(diagnostic["diagnostic_publication_error_class"], "FileExistsError")
+                self.assertEqual((records / "first-init-input-failed-diagnostic.json").read_bytes(), b"{\"schema\":\"cigar.synthetic-retention-collision.v1\",\"authority_enabled\":false}\n")
+            self.assertEqual(diagnostic["transfer_failure_class"], "FileExistsError")
+            self.assertEqual(diagnostic["input_publication_error_class"], "FileExistsError")
+            self.assertFalse(diagnostic["authority_enabled"])
+            self.assertFalse(diagnostic["work_retried"])
+            attempt = diagnostic["input_record"]
+            self.assertEqual(attempt["pid"], terminals[0]["pid"])
+            self.assertEqual(attempt["birth"], checked[0]["birth"])
+            self.assertEqual(attempt["accepted_bytes"], attempt["attempted_bytes"])
+            self.assertGreater(attempt["accepted_bytes"], 0)
+            self.assertTrue(attempt["flushed"])
+            self.assertIsNone(attempt["error_class"])
+            if not retention_collision:
+                self.assertEqual(replay.read(diagnostic["diagnostic"], bridge.caller_deadline(None))["input_record"], attempt)
+            self.assertEqual((records / "first-init-input.json").read_bytes(), b"{\"schema\":\"cigar.synthetic-publication-collision.v1\",\"authority_enabled\":false}\n")
+            self.base.keep("first-init-translated-failure", {"owner_failures": self.base.bind(records / "first-init-owner-failures.json"),
+                "original_ownership": self.base.bind(output / "actor-ownership.json"), "native_terminals": self.base.bind(terminals_path),
+                "full256_qualified": False, "authority_enabled": False})
+        elif bad_signature or foreign or expired or source_drift:
             self.assertFalse(store.exists())
             self.assertFalse((records / "first-init-input.json").exists())
             self.assertNotEqual(owned["actor_returncode"], 0)
@@ -330,6 +378,12 @@ class FirstInitFrameQualification(unittest.TestCase):
 
     def test_actual_source_pin_refusal_creates_no_native_child(self) -> None:
         self.actual("reference", source_drift=True)
+
+    def test_actual_released014_sdk_translation_retains_original_input_failure(self) -> None:
+        self.actual("reference", publication_collision=True, retention_collision=True)
+
+    def test_actual_candidate_sdk_translation_retains_original_input_failure(self) -> None:
+        self.actual("candidate", publication_collision=True)
 
 
 class FirstInitStreamBoundaryTests(unittest.TestCase):
@@ -390,6 +444,7 @@ class FirstInitStreamBoundaryTests(unittest.TestCase):
     def keep_attempt(self, wrapper: first.FirstInitStream) -> None:
         with os.fdopen(os.open(self.root / "pipe-attempt.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
             json.dump({"record": wrapper.record, "latched_primary_class": None if wrapper.transfer_failure is None else type(wrapper.transfer_failure).__name__,
+                       "failure_diagnostic": wrapper.failure_diagnostic,
                        "synthetic_pipe_diagnostic": True, "signed_work_qualified": False}, stream)
 
     def test_actual_full_pipe_deadline_latches_without_buffering(self) -> None:
@@ -469,6 +524,92 @@ class FirstInitStreamBoundaryTests(unittest.TestCase):
             self.assertFalse(wrapper.record["delivery_uncertain"])
             self.assertTrue(os.get_blocking(child.stdin.fileno()))
             self.assertLess(int(wrapper.record["last_write_finished_ns"]), int(wrapper.admission["original_deadline_ns"]))
+        finally:
+            self.keep_attempt(wrapper)
+
+    def test_actual_delivered_pipe_publication_collision_latches_without_extra_input(self) -> None:
+        child = self.child("import sys,hashlib;body=sys.stdin.buffer.read();print(str(len(body))+'|'+hashlib.sha256(body).hexdigest(),flush=True)")
+        assert child.stdin is not None and child.stdout is not None
+        end = time.monotonic() + 5
+        wrapper = self.stream(child, end)
+        collision = b"{\"schema\":\"cigar.synthetic-pipe-publication-collision.v1\",\"authority_enabled\":false}\n"
+        with os.fdopen(os.open(wrapper.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+            stream.write(collision)
+        body = b"actual first frame\n"
+        try:
+            self.assertEqual(wrapper.write(body), len(body))
+            with self.assertRaises(FileExistsError) as refused:
+                wrapper.flush()
+            cleanup_end = time.monotonic() + 5
+            self.assertIs(wrapper.transfer_failure, refused.exception)
+            assert wrapper.record is not None
+            self.assertEqual(wrapper.record["accepted_bytes"], len(body))
+            self.assertTrue(wrapper.record["flushed"])
+            self.assertIsNone(wrapper.record["error_class"])
+            self.assertIs(getattr(refused.exception, "first_init_input_record"), wrapper.record)
+            before = dict(wrapper.record)
+            for operation in (wrapper.flush, lambda: wrapper.write(b"forbidden retry\n")):
+                with self.assertRaises(FileExistsError) as latched:
+                    operation()
+                self.assertIs(latched.exception, refused.exception)
+            wrapper.close()
+            with selectors.DefaultSelector() as selected:
+                selected.register(child.stdout, selectors.EVENT_READ)
+                self.assertTrue(selected.select(max(0, cleanup_end - time.monotonic())))
+                self.assertEqual(child.stdout.readline(256), (str(len(body)) + "|" + hashlib.sha256(body).hexdigest() + "\n").encode())
+            child.wait(timeout=max(0, cleanup_end - time.monotonic()))
+            self.assertEqual(child.returncode, 0)
+            retained = wrapper.retain_failure(original_cleanup_end=cleanup_end)
+            assert retained is not None
+            self.assertEqual(retained["status"], "retained")
+            self.assertEqual(retained["input_record"], before)
+            self.assertEqual(wrapper.record, before)
+            self.assertIs(wrapper.retain_failure(original_cleanup_end=cleanup_end), retained)
+            self.assertEqual(wrapper.path.read_bytes(), collision)
+            self.assertEqual(replay.read(retained["diagnostic"], bridge.caller_deadline(None))["input_record"], before)
+        finally:
+            self.keep_attempt(wrapper)
+
+    def test_actual_broken_pipe_primary_survives_publication_collision(self) -> None:
+        child = self.child("import os,time;os.close(0);print('closed',flush=True);time.sleep(5)")
+        assert child.stdin is not None and child.stdout is not None
+        end = time.monotonic() + 5
+        with selectors.DefaultSelector() as selected:
+            selected.register(child.stdout, selectors.EVENT_READ)
+            self.assertTrue(selected.select(max(0, end - time.monotonic())))
+            self.assertEqual(child.stdout.readline(64), b"closed\n")
+        wrapper = self.stream(child, end)
+        with os.fdopen(os.open(wrapper.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+            stream.write(b"{\"schema\":\"cigar.synthetic-pipe-secondary-collision.v1\",\"authority_enabled\":false}\n")
+        try:
+            with self.assertRaises(BrokenPipeError) as refused:
+                wrapper.write(b"actual refused frame\n")
+            self.assertIs(wrapper.transfer_failure, refused.exception)
+            self.assertIsInstance(wrapper.publication_failure, FileExistsError)
+            self.assertEqual(getattr(refused.exception, "first_init_publication_error_class"), "FileExistsError")
+            assert wrapper.record is not None
+            self.assertEqual(wrapper.record["accepted_bytes"], 0)
+            self.assertEqual(wrapper.record["error_class"], "BrokenPipeError")
+            self.assertFalse(wrapper.record["flushed"])
+            self.assertTrue(wrapper.record["delivery_uncertain"])
+            with self.assertRaises(BrokenPipeError) as latched:
+                wrapper.flush()
+            self.assertIs(latched.exception, refused.exception)
+            cleanup_end = time.monotonic() + 5
+            failed_path = wrapper.path.with_name(wrapper.path.stem + "-failed-diagnostic.json")
+            with os.fdopen(os.open(failed_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+                stream.write(b"{\"schema\":\"cigar.synthetic-pipe-retention-collision.v1\",\"authority_enabled\":false}\n")
+            retained = wrapper.retain_failure(original_cleanup_end=cleanup_end)
+            assert retained is not None
+            self.assertEqual(retained["status"], "publication-failed")
+            self.assertIsNone(retained["diagnostic"])
+            self.assertEqual(retained["diagnostic_publication_error_class"], "FileExistsError")
+            self.assertIs(wrapper.transfer_failure, refused.exception)
+            self.assertIs(wrapper.retain_failure(original_cleanup_end=cleanup_end), retained)
+            self.assertEqual(failed_path.read_bytes(), b"{\"schema\":\"cigar.synthetic-pipe-retention-collision.v1\",\"authority_enabled\":false}\n")
+            self.assertEqual(retained["transfer_failure_class"], "BrokenPipeError")
+            self.assertEqual(retained["input_publication_error_class"], "FileExistsError")
+            self.assertEqual(retained["input_record"], wrapper.record)
         finally:
             self.keep_attempt(wrapper)
 
