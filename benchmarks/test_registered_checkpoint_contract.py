@@ -40,7 +40,7 @@ class RegisteredCheckpointContractTests(unittest.TestCase):
                      "durable_acceptance_controller.py", "durable_acceptance_resources.py",
                      "durable_acceptance_rules.py", "durable_acceptance_checkpoint_contract.mjs")
             sources = [binding(peer / name) for name in names]
-            runtime = {
+            runtime: dict[str, dict[str, dict[str, Any]]] = {
                 "python": {"resolved": binding(Path(kernel_python_executable()), maximum=MAX_RUNTIME_FILE)},
                 "node": {"resolved": binding(Path(node_executable()).resolve(), maximum=MAX_RUNTIME_FILE)},
             }

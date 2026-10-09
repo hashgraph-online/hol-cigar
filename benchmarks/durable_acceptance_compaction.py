@@ -296,9 +296,13 @@ def compact_closed(specification: dict[str, Any], source: Path, destination: Pat
                    *, spawn: Callable[..., Any] = subprocess.Popen,
                    graph: dict[str, Any] | None = None,
                    retention: dict[str, Any] | None = None,
-                   deadline: float | None = None) -> dict[str, Any]:
+                   deadline: float | None = None,
+                   registered_checkpoint_bytes: int | None = None) -> dict[str, Any]:
     """No activation: actual native frame, original source and new output retained."""
     from compact_copy_evidence import no_sidecars
+    if registered_checkpoint_bytes is not None:
+        from durable_acceptance_checkpoint_contract import storage_contract, require_compactor_storage_contract
+        require_compactor_storage_contract(specification, storage_contract(maximum_database_bytes, registered_checkpoint_bytes))
     specification = admit_compactor(specification, maximum_database_bytes)
     if mode not in ("sqlite-checkpoint.v1", "sqlite-rows.v1") or type(domain) is not str:
         raise ValueError("MatchedCompactorStoreProfileRequired")

@@ -12,20 +12,21 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
+from typing import Any, Callable
 
 import store_state_evidence as subject
 
 
-def wire(value):
+def wire(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
 
 
-def digest(body):
+def digest(body: bytes) -> str:
     return hashlib.sha256(body).hexdigest()
 
 
-def fixture():
-    def source(name, version, dependencies):
+def fixture() -> dict[str, Any]:
+    def source(name: str, version: int, dependencies: list[dict[str, Any]]) -> dict[str, Any]:
         return {
             "source": name,
             "version": version,
@@ -65,7 +66,7 @@ def fixture():
     }
 
 
-def expectation():
+def expectation() -> dict[str, Any]:
     # Explicit expected semantic payload, independent of decoder/projection code.
     return {
         "schema": "cigar.store-state-expectation.v1",
@@ -122,8 +123,10 @@ def expectation():
 
 
 def create(
-    path, state, version=1, *, envelope_transform=None, event_transform=None, anchor=0
-):
+    path: Path, state: dict[str, Any], version: int = 1, *,
+    envelope_transform: Callable[[bytes], bytes] | None = None,
+    event_transform: Callable[[bytes], bytes] | None = None, anchor: int = 0
+) -> None:
     with closing(sqlite3.connect(path)) as connection:
         for sql in subject.SCHEMAS[version].values():
             if sql is not None:
@@ -209,7 +212,7 @@ def create(
 
 
 class StoreEvidenceTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
@@ -217,7 +220,8 @@ class StoreEvidenceTests(unittest.TestCase):
         self.expected = self.root / "expected.json"
         self.expected.write_bytes(wire(expectation()))
 
-    def check(self, version=1, *, state=None, code=None, **options):
+    def check(self, version: int = 1, *, state: dict[str, Any] | None = None,
+              code: str | None = None, **options: Any) -> dict[str, Any]:
         create(self.database, fixture() if state is None else state, version, **options)
         result = subject.evaluate(self.database, self.expected)
         if code:
@@ -237,12 +241,12 @@ class StoreEvidenceTests(unittest.TestCase):
         self.assertFalse(result["publisher_authenticated"])
         return result
 
-    def mutate(self, sql, params=()):
+    def mutate(self, sql: str, params: tuple[object, ...] = ()) -> None:
         with closing(sqlite3.connect(self.database)) as connection:
             connection.execute(sql, params)
             connection.commit()
 
-    def test_checkpoint_and_document_rows_full_state(self):
+    def test_checkpoint_and_document_rows_full_state(self) -> None:
         left = self.check(1)
         self.database = self.root / "rows.sqlite3"
         right = self.check(3)
@@ -250,13 +254,13 @@ class StoreEvidenceTests(unittest.TestCase):
         self.assertNotEqual(left["root_sha256"], right["root_sha256"])
         self.assertEqual(len(right["captures"]), 3)
 
-    def test_rolling_anchor_is_bound_but_not_authenticated(self):
+    def test_rolling_anchor_is_bound_but_not_authenticated(self) -> None:
         result = self.check(anchor=9)
         self.assertEqual(result["anchor_sequence"], 9)
         self.assertEqual(result["journal_records"], 1)
         self.assertFalse(result["publisher_authenticated"])
 
-    def test_no_context_content_in_receipt(self):
+    def test_no_context_content_in_receipt(self) -> None:
         result = self.check()
         output = json.dumps(result)
         for private in (
@@ -269,26 +273,26 @@ class StoreEvidenceTests(unittest.TestCase):
         ):
             self.assertNotIn(private, output)
 
-    def test_inner_hash_corruption_despite_outer_receipt(self):
-        def change(body):
+    def test_inner_hash_corruption_despite_outer_receipt(self) -> None:
+        def change(body: bytes) -> bytes:
             value = json.loads(body)
             value["sha256"] = "f" * 64
             return wire(value)
 
         self.check(envelope_transform=change, code="CheckpointInnerDigest")
 
-    def test_checkpoint_noncanonical_bytes(self):
+    def test_checkpoint_noncanonical_bytes(self) -> None:
         self.check(envelope_transform=lambda body: body + b"\n", code="CanonicalBytes")
 
-    def test_unknown_checkpoint_fields(self):
-        def change(body):
+    def test_unknown_checkpoint_fields(self) -> None:
+        def change(body: bytes) -> bytes:
             value = json.loads(body)
             value["ticket"] = "private"
             return wire(value)
 
         self.check(envelope_transform=change, code="ObjectFields")
 
-    def test_duplicate_json_keys(self):
+    def test_duplicate_json_keys(self) -> None:
         self.check(
             envelope_transform=lambda body: body.replace(
                 b'"schema":', b'"schema":"duplicate","schema":', 1
@@ -296,98 +300,98 @@ class StoreEvidenceTests(unittest.TestCase):
             code="DuplicateJsonKey",
         )
 
-    def test_duplicate_document_with_rehashed_envelope(self):
+    def test_duplicate_document_with_rehashed_envelope(self) -> None:
         state = fixture()
         state["documents"].append(copy.deepcopy(state["documents"][0]))
         self.check(state=state, code="DuplicateDocument")
 
-    def test_unknown_document_fields(self):
+    def test_unknown_document_fields(self) -> None:
         state = fixture()
         state["documents"][0]["extra"] = "private"
         self.check(state=state, code="ObjectFields")
 
-    def test_u64_never_accepts_bool(self):
+    def test_u64_never_accepts_bool(self) -> None:
         state = fixture()
         state["sources"][0]["version"] = True
         self.check(state=state, code="IntegerBound")
 
-    def test_exact_multiline_line_bound(self):
+    def test_exact_multiline_line_bound(self) -> None:
         state = fixture()
         state["documents"][0]["start_line"] = 2**64 - 1
         self.check(state=state, code="IntegerBound")
 
-    def test_missing_lineage_input(self):
+    def test_missing_lineage_input(self) -> None:
         state = fixture()
         state["sources"][0]["provenance"]["derived_from"][0]["source"] = "unknown"
         self.check(state=state, code="MissingLineageSource")
 
-    def test_future_lineage_version(self):
+    def test_future_lineage_version(self) -> None:
         state = fixture()
         state["sources"][0]["provenance"]["derived_from"][0]["revision"]["version"] = (
             "3"
         )
         self.check(state=state, code="FutureLineage")
 
-    def test_lineage_cycle_even_if_historical(self):
+    def test_lineage_cycle_even_if_historical(self) -> None:
         state = fixture()
         state["sources"][1]["provenance"]["derived_from"] = [
             {"source": "a", "revision": {"epoch": "a" * 64, "version": "1"}}
         ]
         self.check(state=state, code="LineageCycle")
 
-    def test_lineage_epoch_is_validated_before_normalization(self):
+    def test_lineage_epoch_is_validated_before_normalization(self) -> None:
         state = fixture()
         state["sources"][0]["provenance"]["derived_from"][0]["revision"]["epoch"] = (
             "b" * 64
         )
         self.check(3, state=state, code="RevisionEpoch")
 
-    def test_edge_owner_coverage(self):
+    def test_edge_owner_coverage(self) -> None:
         state = fixture()
         del state["edge_owners"]["retired"]
         self.check(state=state, code="OwnerCoverage")
 
-    def test_live_edge_owner_matches_document(self):
+    def test_live_edge_owner_matches_document(self) -> None:
         state = fixture()
         state["edge_owners"]["one"] = "b"
         self.check(state=state, code="EdgeOwnerMismatch")
 
-    def test_contradiction_symmetry(self):
+    def test_contradiction_symmetry(self) -> None:
         state = fixture()
         del state["edges"]["two"]
         self.check(state=state, code="ContradictionAsymmetry")
 
-    def test_enum_order_is_not_alphabetical(self):
+    def test_enum_order_is_not_alphabetical(self) -> None:
         state = fixture()
         state["edges"]["one"].reverse()
         self.check(state=state, code="EdgeOrderOrDuplicate")
 
-    def test_finite_freshness_cannot_be_silently_dropped(self):
+    def test_finite_freshness_cannot_be_silently_dropped(self) -> None:
         state = fixture()
         state["sources"][0]["provenance"]["valid_until_ms"] = 1000
         state["sources"][0]["remaining_ms"] = 100
         result = self.check(3, state=state, code="FiniteFreshnessComparisonUnsupported")
         self.assertTrue(result["store_verified"])
 
-    def test_changed_expected_text_is_not_native_truth(self):
+    def test_changed_expected_text_is_not_native_truth(self) -> None:
         expected = expectation()
         expected["state"]["documents"][0]["text"] += " Changed."
         self.expected.write_bytes(wire(expected))
         self.check(code="ExpectedStateMismatch")
 
-    def test_expected_unknown_field_refused(self):
+    def test_expected_unknown_field_refused(self) -> None:
         expected = expectation()
         expected["state"]["documents"][0]["ticket"] = "private"
         self.expected.write_bytes(wire(expected))
         self.check(code="ObjectFields")
 
-    def test_extra_sql_objects_are_refused(self):
+    def test_extra_sql_objects_are_refused(self) -> None:
         self.check()
         self.mutate("CREATE VIEW unexpected AS SELECT * FROM broker_meta")
         result = subject.evaluate(self.database, self.expected)
         self.assertEqual(result["error_code"], "SqlSchema")
 
-    def test_unreleased_schema_and_wrong_application(self):
+    def test_unreleased_schema_and_wrong_application(self) -> None:
         self.check(3)
         self.mutate("PRAGMA user_version=2")
         self.assertEqual(
@@ -401,7 +405,7 @@ class StoreEvidenceTests(unittest.TestCase):
             "ApplicationId",
         )
 
-    def test_row_root_detects_missing_document(self):
+    def test_row_root_detects_missing_document(self) -> None:
         self.check(3)
         self.mutate("DELETE FROM document_rows WHERE id='one'")
         self.assertEqual(
@@ -409,7 +413,7 @@ class StoreEvidenceTests(unittest.TestCase):
             "RowRootDigest",
         )
 
-    def test_row_body_corruption(self):
+    def test_row_body_corruption(self) -> None:
         self.check(3)
         self.mutate("UPDATE document_rows SET evidence=? WHERE id='one'", (b"{}",))
         self.assertEqual(
@@ -417,7 +421,7 @@ class StoreEvidenceTests(unittest.TestCase):
             "DocumentBlobDigest",
         )
 
-    def test_journal_refuses_gap_and_altered_parent(self):
+    def test_journal_refuses_gap_and_altered_parent(self) -> None:
         self.check()
         self.mutate("UPDATE broker_journal SET sequence=2")
         self.assertEqual(
@@ -429,7 +433,7 @@ class StoreEvidenceTests(unittest.TestCase):
             "JournalParent",
         )
 
-    def test_receipt_digest_corruption(self):
+    def test_receipt_digest_corruption(self) -> None:
         self.check(3)
         self.mutate("UPDATE row_journal SET digest=?", ("f" * 64,))
         self.assertEqual(
@@ -437,13 +441,13 @@ class StoreEvidenceTests(unittest.TestCase):
             "JournalDigest",
         )
 
-    def test_noncanonical_event_is_not_reencoded_and_accepted(self):
+    def test_noncanonical_event_is_not_reencoded_and_accepted(self) -> None:
         self.check(
             event_transform=lambda body: body + b"\n", code="EventCanonicalBytes"
         )
 
-    def test_event_illegal_revision_step(self):
-        event = {
+    def test_event_illegal_revision_step(self) -> None:
+        event: dict[str, Any] = {
             "operation": "replace_source",
             "epoch": "a" * 64,
             "expected": {"a": {"epoch": "a" * 64, "version": "1"}},
@@ -451,9 +455,9 @@ class StoreEvidenceTests(unittest.TestCase):
         }
         self.check(event_transform=lambda _: wire(event), code="EventVersionStep")
 
-    def test_receipt_with_admitted_revision_and_lifetime(self):
+    def test_receipt_with_admitted_revision_and_lifetime(self) -> None:
         admitted = {"epoch": "a" * 64, "version": "2"}
-        event = {
+        event: dict[str, Any] = {
             "operation": "patch_source",
             "epoch": "a" * 64,
             "expected": {"a": {"epoch": "a" * 64, "version": "1"}},
@@ -474,7 +478,7 @@ class StoreEvidenceTests(unittest.TestCase):
         event["receipt"]["expires_at_ms"] = 100
         self.check(event_transform=lambda _: wire(event), code="ReceiptLifetime")
 
-    def test_active_exclusive_owner_is_refused_without_copy(self):
+    def test_active_exclusive_owner_is_refused_without_copy(self) -> None:
         self.check()
         before = self.database.read_bytes()
         with closing(sqlite3.connect(self.database)) as owner:
@@ -484,7 +488,7 @@ class StoreEvidenceTests(unittest.TestCase):
             self.assertEqual(result["error_code"], "OperationalError")
         self.assertEqual(self.database.read_bytes(), before)
 
-    def test_sidecar_and_symlink_refusal(self):
+    def test_sidecar_and_symlink_refusal(self) -> None:
         self.check()
         sidecar = Path(str(self.database) + "-wal")
         sidecar.write_bytes(b"not a checkpoint")
@@ -498,7 +502,7 @@ class StoreEvidenceTests(unittest.TestCase):
             subject.evaluate(link, self.expected)["error_code"], "CanonicalAbsolutePath"
         )
 
-    def test_empty_journal_is_hashed_but_nonempty_journal_refused(self):
+    def test_empty_journal_is_hashed_but_nonempty_journal_refused(self) -> None:
         self.check()
         journal = Path(str(self.database) + "-journal")
         journal.write_bytes(b"")
@@ -514,7 +518,7 @@ class StoreEvidenceTests(unittest.TestCase):
             "NonemptyRollbackJournal",
         )
 
-    def test_empty_journal_symlink_is_not_accepted(self):
+    def test_empty_journal_symlink_is_not_accepted(self) -> None:
         self.check()
         target = self.root / "empty"
         target.write_bytes(b"")
@@ -524,12 +528,12 @@ class StoreEvidenceTests(unittest.TestCase):
             "CanonicalAbsolutePath",
         )
 
-    def test_input_drift_revokes_success(self):
+    def test_input_drift_revokes_success(self) -> None:
         self.check()
         actual = subject.file_identity
         invocations = 0
 
-        def drifting(path, limit):
+        def drifting(path: Path, limit: int) -> dict[str, Any]:
             nonlocal invocations
             identity = actual(path, limit)
             if path == self.expected:
@@ -544,7 +548,7 @@ class StoreEvidenceTests(unittest.TestCase):
         self.assertFalse(result["input_stable"])
         self.assertEqual(result["status"], "error")
 
-    def test_revision_decimal_is_lossless_and_canonical(self):
+    def test_revision_decimal_is_lossless_and_canonical(self) -> None:
         for invalid in (1, True, "01", "-1", "１２", str(2**64)):
             with self.subTest(version=invalid):
                 with self.assertRaises(subject.InvalidEvidence):
@@ -553,7 +557,7 @@ class StoreEvidenceTests(unittest.TestCase):
             subject.revision({"epoch": "a" * 64, "version": str(2**64 - 1)}), 2**64 - 1
         )
 
-    def test_access_time_change_is_not_content_drift(self):
+    def test_access_time_change_is_not_content_drift(self) -> None:
         self.check()
         mtime = self.database.stat().st_mtime_ns
         os.utime(self.database, ns=(1, mtime))

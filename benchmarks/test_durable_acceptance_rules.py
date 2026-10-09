@@ -35,7 +35,7 @@ class ProspectiveRuleTests(unittest.TestCase):
             'updates_per_phase': 12, 'warmup_updates': 2, 'min_reads_per_phase': 32, 'durability': dict(DURABILITY), 'environment_sha256': 'f'*64,
             'variants': {variant: {'worker_sha256': str(index)*64, 'sdk_sha256': {'python': 'a'*64, 'node': 'b'*64}, 'store_mode': 'sqlite-checkpoint.v1' if variant == 'reference' else 'sqlite-rows.v1'} for index, variant in enumerate(('reference', 'candidate'), 1)},
             'fixtures': {str(count): 'c'*64 for count in (100, 1000, 5000, 10000)}}
-        cases = []
+        cases: list[dict[str, Any]] = []
         for position, cell in enumerate(schedule(plan)):
             count, runtime, workload, cohort = cell
             first = first_variant(plan, cell)
@@ -43,7 +43,7 @@ class ProspectiveRuleTests(unittest.TestCase):
                 name = f'{position:03d}-{count}-{runtime}-{workload}-{cohort}-{variant}'
                 record = write(self.root / (name + '.json'), {'synthetic_case': name})
                 cases.append({'name': name, 'pair_position': position, 'variant': variant, 'config': record})
-        self.prepared = {'reducer_plan': plan, 'cases': cases, 'sdk_runtime_inventory': {'variants': {}, 'runtimes': {}}}
+        self.prepared: dict[str, Any] = {'reducer_plan': plan, 'cases': cases, 'sdk_runtime_inventory': {'variants': {}, 'runtimes': {}}}
         self.prepared_binding = write(self.root / 'prepared.json', self.prepared)
         self.manifest: dict[str, Any] = {'schema': rules.EXECUTION_SCHEMA, 'prepared': self.prepared_binding, 'sources': self.sources}
         record, identity = rules.emit_rules(self.root / 'analysis-rules.json', self.prepared_binding, self.prepared, self.sources)

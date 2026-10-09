@@ -10,6 +10,7 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
+from typing import Any
 
 from durable_acceptance_compaction import retain_closed_file
 from durable_acceptance_phases import STDIO_COMPACT_SCHEDULE as COMPACT_SCHEDULE, compact_copy_maintenance, sequence
@@ -146,10 +147,10 @@ class CompactionIntegrationTests(unittest.TestCase):
             compactor_sample_join({"status": "ok", "observation": {}}, role, start)
 
     def test_reducer_original_command_worker_input_and_terminal_join(self) -> None:
-        worker = {"path": "/synthetic/worker", "bytes": 10, "sha256": "1" * 64}
+        worker: dict[str, Any] = {"path": "/synthetic/worker", "bytes": 10, "sha256": "1" * 64}
         flag, body = "--broker-compact-copy-gated", b'{"synthetic":true}\n'
         argv = [worker["path"], flag, "pipe", "3"]
-        command = {"argv": argv, "worker": worker, "stdin_sha256": hashlib.sha256(body).hexdigest()}
+        command: dict[str, Any] = {"argv": argv, "worker": worker, "stdin_sha256": hashlib.sha256(body).hexdigest()}
         attempt = {"argv": argv}
         compactor_command_join(command, attempt, worker, flag, body)
         for changed in ({**command, "worker": {**worker, "sha256": "2" * 64}},
@@ -180,7 +181,7 @@ class CompactionIntegrationTests(unittest.TestCase):
     def test_insufficient_compact_reserve_refuses_before_prepared_reads_or_output(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            specification = {key: {} for key in ("prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "environment")}
+            specification: dict[str, Any] = {key: {} for key in ("prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "environment")}
             specification.update(mode="development", schedule_profile=COMPACT_SCHEDULE, compactor={},
                 store_max_database_bytes=4096, pressure={"specification": {"remaining_growth_bytes": 0}},
                 artifact_volume={"retained_growth_bytes": 0})

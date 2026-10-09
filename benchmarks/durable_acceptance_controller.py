@@ -27,7 +27,7 @@ from durable_acceptance_resources import integer
 from durable_update_ownership import control_encoded, read_control, run_actor, validate_birth
 from durable_acceptance_rules import EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA as COMPACT_EXECUTION_SCHEMA, analysis_policy, emit_rules, rule_body, validate_rules
 
-from durable_acceptance_checkpoint_contract import (CHECKPOINT_EXECUTION_SCHEMA, CHECKPOINT_SPECIFICATION_SCHEMA, manifest_storage_contract, storage_contract)
+from durable_acceptance_checkpoint_contract import (CHECKPOINT_EXECUTION_SCHEMA, CHECKPOINT_SPECIFICATION_SCHEMA, COMBINED_EXECUTION_SCHEMA, COMBINED_SPECIFICATION_SCHEMA, manifest_storage_contract, storage_contract, require_compactor_storage_contract)
 
 SCHEMA = EXECUTION_SCHEMA
 SOURCES = ("durable_acceptance_controller.py", "durable_acceptance_resources.py", "durable_acceptance_phases.py", "compact_workflow_observer.py", "durable_acceptance_checkpoint_contract.mjs")
@@ -135,10 +135,16 @@ def prepare_execution(specification_path: Path, output: Path, *, original_checkp
     """Emit a prospectively rule-bound v3 plan, without launch or authentication."""
     spec = decode(canonical(specification_path).read_bytes(), maximum=1024 * 1024)
     compact = spec.get("schedule_profile") == COMPACT_SCHEDULE
-    checkpoint = spec.get("schema") == CHECKPOINT_SPECIFICATION_SCHEMA
+    combined = spec.get("schema") == COMBINED_SPECIFICATION_SCHEMA
+    checkpoint = spec.get("schema") in (CHECKPOINT_SPECIFICATION_SCHEMA, COMBINED_SPECIFICATION_SCHEMA)
     strict_record(spec, {"mode", "prepared", "bindings", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment"} | ({"schedule_profile", "compactor"} if compact else set()) | ({"schema", "store_max_checkpoint_bytes"} if checkpoint else set()), "ClosedExecutionSpecificationRequired")
     registered_storage = storage_contract(spec["store_max_database_bytes"], spec["store_max_checkpoint_bytes"]) if checkpoint else None
-    if checkpoint and compact:
+    if combined and not compact:
+        raise ValueError("CombinedCheckpointCompactionProfileRequired")
+    if combined:
+        assert registered_storage is not None
+        require_compactor_storage_contract(spec["compactor"], registered_storage)
+    if checkpoint and compact and not combined:
         raise ValueError("CheckpointContractCompactionNotYetSupported")
     if checkpoint and original_checkpoint_bytes is not None:
         raise ValueError("CheckpointContractCannotMixLegacyPreflight")
@@ -171,7 +177,7 @@ def prepare_execution(specification_path: Path, output: Path, *, original_checkp
         for index, case in enumerate(cases):
             case["compacted_store_directory"] = str(store_root / f"compacted-{index:03d}")
     profile = COMPACT_SCHEDULE if compact else SCHEDULE
-    manifest = {**spec, "schema": CHECKPOINT_EXECUTION_SCHEMA if checkpoint else COMPACT_EXECUTION_SCHEMA if compact else SCHEMA, "schedule_profile": profile, "inventory": observed, "sources": [binding(path) for path in runtime_sources()], "cases": cases, "actor_timeout_seconds": 300, "guardian_timeout_seconds": 310}
+    manifest = {**spec, "schema": COMBINED_EXECUTION_SCHEMA if combined else CHECKPOINT_EXECUTION_SCHEMA if checkpoint else COMPACT_EXECUTION_SCHEMA if compact else SCHEMA, "schedule_profile": profile, "inventory": observed, "sources": [binding(path) for path in runtime_sources()], "cases": cases, "actor_timeout_seconds": 300, "guardian_timeout_seconds": 310}
     rule_body(spec["prepared"], prepared, manifest["sources"], profile=profile, compactor=spec.get("compactor"), registered_storage=registered_storage)
     body = encoded(manifest)
     if len(body) > 4 * 1024 * 1024:
@@ -228,11 +234,11 @@ def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> 
 
 def admit_execution(path: Path, *, authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None, fresh_paths: bool = True) -> dict[str, Any]:
     manifest = decode(canonical(path).read_bytes(), maximum=4 * 1024 * 1024)
-    compact = manifest.get("schema") == COMPACT_EXECUTION_SCHEMA
-    checkpoint = manifest.get("schema") == CHECKPOINT_EXECUTION_SCHEMA
+    compact = manifest.get("schema") in (COMPACT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA)
+    checkpoint = manifest.get("schema") in (CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA)
     strict_record(manifest, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence",
                              "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds", "analysis_rules", "analysis_rules_identity"} | ({"compactor"} if compact else set()) | ({"store_max_checkpoint_bytes"} if checkpoint else set()), "ClosedExecutionRegistrationRequired")
-    if manifest["schema"] not in (SCHEMA, COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA) or manifest["mode"] not in ("development", "acceptance") or manifest["schedule_profile"] != (COMPACT_SCHEDULE if compact else SCHEDULE):
+    if manifest["schema"] not in (SCHEMA, COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) or manifest["mode"] not in ("development", "acceptance") or manifest["schedule_profile"] != (COMPACT_SCHEDULE if compact else SCHEDULE):
         raise ValueError("VersionedExecutionProfileRequired")
     manifest_storage_contract(manifest)
     if compact:
@@ -311,11 +317,11 @@ def execution_case(path: Path, case_binding: dict[str, Any]) -> dict[str, Any]:
     # Protocol children must not require every *other* already-created case path fresh.
     manifest = admit_execution(path, fresh_paths=False)
     candidates = [item for item in manifest["cases"] if encoded(item["prepared_config"]) == encoded(case_binding)]
-    if len(candidates) != 1 or manifest["schema"] not in (SCHEMA, COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA) or manifest["schedule_profile"] not in (SCHEDULE, COMPACT_SCHEDULE):
+    if len(candidates) != 1 or manifest["schema"] not in (SCHEMA, COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) or manifest["schedule_profile"] not in (SCHEDULE, COMPACT_SCHEDULE):
         raise ValueError("RegisteredExecutionCaseRequired")
     config = bound_json(case_binding, 16 * 1024)
     selected = manifest["inventory"]["variants"][config["variant"]]
-    return {**candidates[0], "schedule_profile": manifest["schedule_profile"], **({"compactor": manifest["compactor"]} if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else {}), "execution_registration": binding(path), "observer": manifest["observer"], "pressure": manifest["pressure"], "store_max_database_bytes": manifest["store_max_database_bytes"], **({"schema": CHECKPOINT_EXECUTION_SCHEMA, "store_max_checkpoint_bytes": manifest["store_max_checkpoint_bytes"]} if manifest["schema"] == CHECKPOINT_EXECUTION_SCHEMA else {}),
+    return {**candidates[0], "schedule_profile": manifest["schedule_profile"], **({"compactor": manifest["compactor"]} if manifest["schema"] in (COMPACT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) else {}), "execution_registration": binding(path), "observer": manifest["observer"], "pressure": manifest["pressure"], "store_max_database_bytes": manifest["store_max_database_bytes"], **({"schema": manifest["schema"], "store_max_checkpoint_bytes": manifest["store_max_checkpoint_bytes"]} if manifest["schema"] in (CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) else {}),
             "runtime_bindings": {runtime: manifest["inventory"]["runtimes"][runtime]["resolved"] for runtime in ("python", "node")},
             "sdk_roots": {runtime: selected[runtime]["root"] for runtime in ("python", "node")}}
 
@@ -398,7 +404,7 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
         raise ValueError("FreshControllerOutputRequired")
     output.mkdir(mode=0o700)
     _, policy_hash = analysis_policy(manifest["schedule_profile"])
-    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v5" if manifest["schema"] == COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": policy_hash, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
+    raw: dict[str, Any] = {"schema": "cigar.acceptance-controller-result.v5" if manifest["schema"] in (COMPACT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) else "cigar.acceptance-controller-result.v3", "analysis_rules_sha256": policy_hash, "analysis_rules": manifest["analysis_rules"], "cases": [], "status": "error", "release_qualified": False,
                            "performance_qualified": False, "acceptance_eligible": manifest["acceptance_eligible"], "authentication_verified": manifest["authentication_verified"]}
     primary = None
     study_primary: BaseException | None = None
@@ -1220,6 +1226,12 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
         def compact(self, options: dict[str, Any], value: dict[str, Any], domain: str) -> dict[str, Any]:
             from durable_acceptance_compaction import compact_closed
             from durable_acceptance_fixture import expected_state
+            registered = manifest_storage_contract(execution)
+            if execution.get("schema") == COMBINED_EXECUTION_SCHEMA:
+                if registered is None:
+                    raise ValueError("RegisteredSdkCompactorStorageJoinRequired")
+                if any(options["storage"].get(key) != registered[key] for key in ("max_checkpoint_bytes", "max_database_bytes")):
+                    raise ValueError("RegisteredSdkCompactorStorageJoinRequired")
             deadline = time.monotonic() + execution["compactor"]["timeout_seconds"]
             def independently(request: dict[str, Any], directory: Path) -> dict[str, Any]:
                 body = encoded({"schema": "cigar.acceptance-compact-verification.v1",
@@ -1238,7 +1250,8 @@ def run_python_actor(admitted: dict[str, Any]) -> dict[str, Any]:
                 expected_state(value, domain, 14), domain,
                 "sqlite-rows.v1" if admitted["config"]["variant"] == "candidate" else "sqlite-checkpoint.v1",
                 execution["store_max_database_bytes"], resources, independently, spawn=original,
-                graph=options.get("graph"), retention=options.get("retention"), deadline=deadline)
+                graph=options.get("graph"), retention=options.get("retention"), deadline=deadline,
+                registered_checkpoint_bytes=None if execution.get("schema") != COMBINED_EXECUTION_SCHEMA else execution["store_max_checkpoint_bytes"])
 
         serial = 0
         def run_protocol(self, body: bytes, stdout: Any, stderr: Any, prefix: Path, *, deadline: float | None = None) -> Any:
@@ -1373,7 +1386,7 @@ def admit_original_execution_role(path: Path, *, admission: Any, envelope: dict[
         raise ValueError("RootRoleExecutionRegistrationMismatch")
     # Read actual registered case identity before accepting a signed role request.
     value = bound_json(admission.registration, 4 * 1024 * 1024)
-    if value.get("schema") not in (SCHEMA, COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA):
+    if value.get("schema") not in (SCHEMA, COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA):
         raise ValueError("RegisteredExecutionProfileRequired")
     if type(value.get("cases")) is not list or len(value["cases"]) != 256:
         raise ValueError("All256RegisteredExecutionCasesRequired")

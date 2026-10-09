@@ -7,6 +7,8 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from typing import Any, Callable
+from store_state_evidence import file_identity
 
 from durable_update_producer import fixture, intents
 import durable_update_snapshot as subject
@@ -14,7 +16,7 @@ from test_store_state_evidence import create
 
 
 class SnapshotTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
@@ -25,7 +27,7 @@ class SnapshotTests(unittest.TestCase):
             fixture(2), intents(fixture(2), "small-source", 12)[:14]
         )
         projection = self.expected["state"]
-        self.state = {
+        self.state: dict[str, Any] = {
             "domain": projection["domain"],
             "prior_epoch": "a" * 64,
             "captured_at_ms": 100,
@@ -41,7 +43,7 @@ class SnapshotTests(unittest.TestCase):
             "edge_owners": {},
         }
 
-    def config(self, suffix="one"):
+    def config(self, suffix: str = "one") -> dict[str, Any]:
         return {
             "database": str(self.database),
             "output": str(self.root / suffix),
@@ -55,7 +57,7 @@ class SnapshotTests(unittest.TestCase):
             },
         }
 
-    def test_closed_copy_and_exact_expectation_both_codecs(self):
+    def test_closed_copy_and_exact_expectation_both_codecs(self) -> None:
         for codec in (1, 3):
             database = self.directory / f"codec-{codec}.sqlite3"
             create(database, self.state, version=codec)
@@ -67,21 +69,20 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(result["source_before"], result["source_after"])
             self.assertIsNone(result["native_owner_pid"])
 
-    def test_independent_expected_text_revision_provenance_and_edges_tampering(self):
+    def test_independent_expected_text_revision_provenance_and_edges_tampering(self) -> None:
         create(self.database, self.state)
-        for index, mutate in enumerate(
-            (
-                lambda value: value["state"]["documents"][0].update(text="forged"),
-                lambda value: value["state"]["sources"][0].update(version=99),
-                lambda value: value["state"]["sources"][0]["provenance"].update(
-                    upstream_revision="forged"
-                ),
-                lambda value: value["state"].update(
-                    edges={"doc-00000": [["supports", "small"]]},
-                    edge_owners={"doc-00000": "corpus", "small": "small"},
-                ),
-            )
-        ):
+        mutations: tuple[Callable[[dict[str, Any]], None], ...] = (
+            lambda value: value["state"]["documents"][0].update(text="forged"),
+            lambda value: value["state"]["sources"][0].update(version=99),
+            lambda value: value["state"]["sources"][0]["provenance"].update(
+                upstream_revision="forged"
+            ),
+            lambda value: value["state"].update(
+                edges={"doc-00000": [["supports", "small"]]},
+                edge_owners={"doc-00000": "corpus", "small": "small"},
+            ),
+        )
+        for index, mutate in enumerate(mutations):
             config = self.config(f"tamper-{index}")
             config["expected"] = copy.deepcopy(self.expected)
             mutate(config["expected"])
@@ -90,7 +91,7 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(result["decoder"]["error_code"], "ExpectedStateMismatch")
             self.assertTrue((Path(config["output"]) / "broker.sqlite3").is_file())
 
-    def test_unknown_undrained_work_never_copies_and_keeps_refusal(self):
+    def test_unknown_undrained_work_never_copies_and_keeps_refusal(self) -> None:
         create(self.database, self.state)
         for index, field in enumerate(
             (
@@ -118,7 +119,7 @@ class SnapshotTests(unittest.TestCase):
                 }
             )
 
-    def test_symlink_sidecars_and_file_bound_refuse(self):
+    def test_symlink_sidecars_and_file_bound_refuse(self) -> None:
         create(self.database, self.state)
         for index, suffix in enumerate(("-wal", "-shm", "-journal")):
             sidecar = Path(str(self.database) + suffix)
@@ -134,17 +135,17 @@ class SnapshotTests(unittest.TestCase):
         with patch.object(subject, "MAX_FILE", 1):
             self.assertEqual(subject.snapshot(self.config("bound"))["status"], "error")
 
-    def test_empty_journal_and_source_drift(self):
+    def test_empty_journal_and_source_drift(self) -> None:
         create(self.database, self.state)
         Path(str(self.database) + "-journal").touch()
         self.assertEqual(
             subject.snapshot(self.config("empty"))["status"],
             "verified-development-evidence",
         )
-        original = subject.file_identity
+        original = file_identity
         calls = 0
 
-        def drifting(path, limit):
+        def drifting(path: Path, limit: int) -> dict[str, Any]:
             nonlocal calls
             value = original(path, limit)
             calls += 1
@@ -158,7 +159,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn("SnapshotSourceDrift", result["error"])
         self.assertTrue((self.root / "drift/broker.sqlite3").is_file())
 
-    def test_schedule_derived_versions_not_observed_revisions(self):
+    def test_schedule_derived_versions_not_observed_revisions(self) -> None:
         for workload in ("small-source", "one-percent"):
             documents = fixture(100)
             value = subject.expectation(documents, intents(documents, workload, 12))
@@ -180,8 +181,8 @@ class SnapshotTests(unittest.TestCase):
                 )
             )
 
-    def test_retention_exact_schedule_and_nonadvancing_or_forged_counters(self):
-        records = [
+    def test_retention_exact_schedule_and_nonadvancing_or_forged_counters(self) -> None:
+        records: list[dict[str, Any]] = [
             {
                 "status": "verified-development-evidence",
                 "label": label,

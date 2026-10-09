@@ -261,6 +261,8 @@ def compact_control(request: dict[str, Any]) -> dict[str, Any]:
     if execution["schedule_profile"] != "compact-copy-maintenance-resume.v4" or request["operation"] not in ("prepare", "finish", "activation-check"):
         raise ValueError("RegisteredCompactionControlRequired")
     maximum = execution["store_max_database_bytes"]
+    from durable_acceptance_checkpoint_contract import manifest_storage_contract
+    manifest_storage_contract(execution)
     spec = admit_compactor(execution["compactor"], maximum)
     until = time.monotonic() + spec["timeout_seconds"]
     root = Path(execution["output"]) / "compaction"

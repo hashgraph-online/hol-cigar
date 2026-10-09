@@ -22,7 +22,8 @@ ROLES = ("actor", "resource-monitor", "protocol", "native-initial", "native-main
          "native-final", "compactor-preflight", "compactor-copy")
 PROFILES = {"cigar.acceptance-execution-registration.v3": "checkpoint-maintenance-resume.v2",
             "cigar.acceptance-execution-registration.v5": "compact-copy-maintenance-resume.v4",
-            "cigar.acceptance-execution-registration.v6": "checkpoint-maintenance-resume.v2"}
+            "cigar.acceptance-execution-registration.v6": "checkpoint-maintenance-resume.v2",
+            "cigar.acceptance-execution-registration.v7": "compact-copy-maintenance-resume.v4"}
 
 
 def private_directory(path: Path) -> os.stat_result:
@@ -138,7 +139,7 @@ def derive_plan(registration: dict[str, Any], manifest: dict[str, Any], end: flo
     cases: list[dict[str, Any]] = []
     seen: set[str] = set()
     counts = {"python": 0, "node": 0}
-    compact = manifest["schema"] == "cigar.acceptance-execution-registration.v5"
+    compact = manifest["schema"] in ("cigar.acceptance-execution-registration.v5", "cigar.acceptance-execution-registration.v7")
     for position, item in enumerate(manifest["cases"]):
         bridge.require(type(item) is dict, "StudyRegisteredCaseObject")
         pin = item["prepared_config"]

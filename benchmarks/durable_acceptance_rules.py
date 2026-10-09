@@ -9,7 +9,7 @@ from durable_acceptance import binding, canonical, decode, strict_binding, stric
 from durable_acceptance_fixture import encoded
 from durable_update_evidence import validate_plan, schedule, first_variant
 
-from durable_acceptance_checkpoint_contract import CHECKPOINT_EXECUTION_SCHEMA, manifest_storage_contract, storage_contract
+from durable_acceptance_checkpoint_contract import CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA, manifest_storage_contract, storage_contract, require_compactor_storage_contract
 
 EXECUTION_SCHEMA = "cigar.acceptance-execution-registration.v3"
 MAX_RULES = 512 * 1024
@@ -124,9 +124,11 @@ def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], source
             raise ValueError("ProspectiveMatchedCompactorRequired")
         body["matched_compactor"] = compactor
     if registered_storage is not None:
-        if compact or set(registered_storage) != {"schema", "max_database_bytes", "max_checkpoint_bytes"} or registered_storage != storage_contract(registered_storage.get("max_database_bytes"), registered_storage.get("max_checkpoint_bytes")):
+        if (compact and profile != STDIO_COMPACT_PROFILE) or set(registered_storage) != {"schema", "max_database_bytes", "max_checkpoint_bytes"} or registered_storage != storage_contract(registered_storage.get("max_database_bytes"), registered_storage.get("max_checkpoint_bytes")):
             raise ValueError("ClosedRegisteredStorageContractRequired")
-        body.update(schema="cigar.prospective-analysis-registration.v4", execution_schema=CHECKPOINT_EXECUTION_SCHEMA, storage_contract=registered_storage)
+        if compact:
+            require_compactor_storage_contract(compactor, registered_storage)
+        body.update(schema="cigar.prospective-analysis-registration.v5" if compact else "cigar.prospective-analysis-registration.v4", execution_schema=COMBINED_EXECUTION_SCHEMA if compact else CHECKPOINT_EXECUTION_SCHEMA, storage_contract=registered_storage)
     return decode(encoded(body), maximum=MAX_RULES)
 
 
@@ -152,9 +154,9 @@ def emit_rules(path: Path, prepared_binding: dict[str, Any], prepared: dict[str,
 
 
 def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[str, Any]:
-    compact = manifest.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
+    compact = manifest.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA)
     profile = manifest.get("schedule_profile") if compact else manifest.get("schedule_profile", PROFILE)
-    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA) or profile != (STDIO_COMPACT_PROFILE if manifest.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE):
+    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) or profile != (STDIO_COMPACT_PROFILE if manifest.get("schema") in (STDIO_COMPACT_EXECUTION_SCHEMA, COMBINED_EXECUTION_SCHEMA) else COMPACT_PROFILE if compact else PROFILE):
         raise ValueError("ProspectiveRulesProfileRequired")
     prepared_record = strict_binding(manifest["prepared"])
     prepared_path = Path(prepared_record["path"])

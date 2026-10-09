@@ -1,4 +1,4 @@
-import {checkpointExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
+import {checkpointExecutionSchema, combinedExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
 import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
 import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
 // Private acceptance actor primitives. No default collectors or execution admission.
@@ -88,8 +88,9 @@ export function validateBootstrap(envelope,argv){
   if(!envelope||Object.keys(envelope).sort().join()!==keys||(!study&&envelope.schema!=="cigar.acceptance-actor-envelope.v2"))fail("ClosedControlledEnvelopeRequired");
   if(argv.length!==4||argv[0]!=="--snapshot-bootstrap"||!Number.isSafeInteger(Number(argv[3])))fail("RegisteredBootstrapArgumentsRequired");
   const registrationPath=verifyFile(envelope.execution_registration,4*1024*1024),registration=JSON.parse(readFileSync(registrationPath,"utf8"));
-  const checkpoint=registration.schema===checkpointExecutionSchema;
-  const compact=registration.schema==="cigar.acceptance-execution-registration.v5";
+  const combined=registration.schema===combinedExecutionSchema;
+  const checkpoint=registration.schema===checkpointExecutionSchema||combined;
+  const compact=registration.schema==="cigar.acceptance-execution-registration.v5"||combined;
   if(!compact&&!checkpoint&&registration.schema!=="cigar.acceptance-execution-registration.v3")fail("VersionedExecutionProfileRequired");
   if(compact&&registration.schedule_profile!=="compact-copy-maintenance-resume.v4")fail("VersionedCompactionProfileRequired");
   const preparedPath=verifyFile(registration.prepared,4*1024*1024),preparedBody=JSON.parse(readFileSync(preparedPath,"utf8"));
@@ -109,13 +110,13 @@ export function validateBootstrap(envelope,argv){
     policyHash=createHash("sha256").update(canonical(policy)+"\n").digest("hex");verifyFile(registration.compactor.worker,512*1024*1024);
   }
   if(ruleBody.rules_sha256!==policyHash||createHash("sha256").update(canonical(ruleBody.rules)+"\n").digest("hex")!==policyHash||canonical(ruleBody.original_reducer_plan)!==canonical(preparedBody.reducer_plan)||canonical(ruleBody.ordered_cases)!==canonical(preparedBody.cases))fail("ProspectiveAnalysisPolicyMismatch");
-  if(ruleBody.schema!==(compact?"cigar.prospective-analysis-registration.v3":checkpoint?"cigar.prospective-analysis-registration.v4":"cigar.prospective-analysis-registration.v1")||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
+  if(ruleBody.schema!==(combined?"cigar.prospective-analysis-registration.v5":compact?"cigar.prospective-analysis-registration.v3":checkpoint?"cigar.prospective-analysis-registration.v4":"cigar.prospective-analysis-registration.v1")||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
   const python=registration.inventory.runtimes.python.resolved,node=registration.inventory.runtimes.node.resolved;
   if(python.path!==envelope.snapshot_python||python.path!==argv[1]||python.sha256!==argv[2]||python.bytes!==Number(argv[3]))fail("RegisteredBootstrapInterpreterMismatch");
   if(!Array.isArray(registration.sources)||registration.sources.length<4||registration.sources.length>128)fail("RegisteredBootstrapSourcesRequired");
   const admittedSources=new Map();
   for(const record of registration.sources){const path=verifyFile(record,1024*1024);if(admittedSources.has(path))fail("DuplicateBootstrapSource");admittedSources.set(path,record);}
-  for(const name of ["durable_acceptance_actor.mjs","durable_acceptance_protocol.py","durable_acceptance_controller.py","durable_acceptance_resources.py","durable_acceptance_rules.py",...(checkpoint?["durable_acceptance_checkpoint_contract.mjs"]:[])]){if(!admittedSources.has(join(peerDirectory,name)))fail("ExecutingBootstrapSourceUnbound");}
+  for(const name of ["durable_acceptance_actor.mjs","durable_acceptance_protocol.py","durable_acceptance_controller.py","durable_acceptance_resources.py","durable_acceptance_rules.py",...(checkpoint?["durable_acceptance_checkpoint_contract.mjs"]:[]),...(combined?["durable_acceptance_checkpoint_contract.py","durable_acceptance_compaction.py"]:[])]){if(!admittedSources.has(join(peerDirectory,name)))fail("ExecutingBootstrapSourceUnbound");}
   if(checkpoint){const registeredStorage=storageContract(registration);if(canonical(ruleBody.storage_contract)!==canonical(registeredStorage))fail("RegisteredStorageAnalysisJoinRequired");}
   if(admittedSources.get(join(peerDirectory,"durable_acceptance_protocol.py")).sha256!==envelope.protocol_sha256)fail("RegisteredProtocolDigestMismatch");
   verifyFile(python,512*1024*1024);verifyFile(node,512*1024*1024);if(realpathSync(process.execPath)!==node.path)fail("RegisteredNodeRuntimeMismatch");
@@ -416,6 +417,7 @@ export class ControlledFileBackend extends FileBackend{
     if(this.failure)fail("ObservationCaseTerminal");
     const execution=this.admitted.execution,spec=execution.compactor,directory=join(this.admitted.output,"compaction");
     if(this.admitted.schedule_profile!=="compact-copy-maintenance-resume.v4")fail("ActualCompactionProfileRequired");
+    if(execution.schema===combinedExecutionSchema){const registered=storageOptions(execution);for(const key of ["max_checkpoint_bytes","max_database_bytes"])if(options.storage[key]!==registered[key])fail("RegisteredSdkCompactorStorageJoinRequired");}
     mkdirSync(directory,{mode:0o700});
     const request={schema:"cigar.acceptance-compact-control.v1",registered_case:this.admitted.registered_case,
       registered_case_binding:this.admitted.registered_case_binding,execution_registration:execution.execution_registration};
@@ -429,6 +431,7 @@ export class ControlledFileBackend extends FileBackend{
       if(Object.keys(capabilities).sort().join()!=="capability,schema,supported"||capabilities.schema!=="cigar.storage-compact-capabilities.v1"||capabilities.capability!=="storage.compact-copy.v1"||capabilities.supported!==true)fail("ActualCompactCapabilityRequiredBeforeEffects");
       const native=prepared.native_request;
       if(canonical(native.graph)!==canonical(options.graph)||native.domain!==domain)fail("RegisteredCompactorGraphRequired");
+      if(execution.schema===combinedExecutionSchema){const registered=storageOptions(execution);for(const side of ["source","destination"])for(const key of ["max_checkpoint_bytes","max_database_bytes"])if(native[side][key]!==registered[key])fail("RegisteredNativeCompactorStorageJoinRequired");}
       witness.native_attempts.push(await invokeNativeCompactor(spec.worker,spec.copy_flag,Buffer.from(canonical(native)+"\n"),join(directory,"copy"),this.resources,this.originalSpawn,remaining(),until));
       const completed=(await this.call("--observe",{...request,operation:"finish"},"compact-finish",until)).value;
       remaining();return completed;
