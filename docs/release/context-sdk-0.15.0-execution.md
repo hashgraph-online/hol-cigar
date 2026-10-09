@@ -1,3 +1,27 @@
+## Active checkpoint: original Node protocol and cancellation passed (2026-10-09 PDT)
+
+Readiness remains **about 40% by engineering estimate; 0 of 10 mandatory release packages fully qualified**. The goal is active. All platform, numerical, exact-artifact, 72-hour uninterrupted, separate 24-hour recovery and Windows gates remain required; only the five unfamiliar-human installation trials are waived.
+
+Source tested: `dd1c60c59c077f24a3bdcacc558cfc58d2e751dc` on `release/0.15.0`. No runtime source changed in this increment. The prior 255-test regression remains the current source regression.
+
+- Two fresh owned V12 volumes were created and independently verified, preserving all 140 prior mounts and growth obligations: **142 mounts now remain preserved**. V12 audit: `E/controller-study-resource-volumes-12/root-audit.json`, SHA256 `ccaf376b7f3e7fa2a8f0a43138bfae91675a76072f5c3b187b9714f6c158f341`. Its finite diagnostic metadata reserve does not establish full-study capacity.
+- Fresh preparation03 passed in 13.765472500 seconds with original 90-second command / five-second cleanup / 120-second aggregate bounds. Independent preparation audit passed: `E/node-single-preparation-checks-root03/root-audit.json`, SHA256 `411fa504a509a40dcbfcf54e1447752c0057191ec375396a3285f80a58ee8284`. Seed1504, all256 original registered cases/order, CP1MiB/DB3MiB development caps and original actor300/guardian310 limits were preserved.
+- Original Node positive diagnostic actually passed: `E/node-single-cases-root03`; tool `03a9d2`, session69493, terminal `56dee9`, exit0. One test passed, zero failures/errors/skips/unraisables, 14.720 seconds test time and 19.365895250 seconds aggregate. Result SHA256 `35d66093082d272e5e7e29484dd5636dba15ec89d3622718bd6477dfe107c6a5`.
+- The first original protocol operation completed and cleaned up before ROOT cancellation. The expected controlled controller disposition was `ActorOrCleanupFailure`; actor ownership retained `OriginalActorCancellationRequested`, supervisorSIGKILL and null actor return status. This is one attempted case from256, with actor/monitor/protocol connected and five native/compactor roles still missing.
+- Three original independent signature replay windows passed. Their retained completion explicitly leaves input chronology independently unreduced and acceptance/numeric/release qualification false.
+- Independent outcome08 audit passed: `363ffb`, session79790, terminal `ed6a51`, exit0. It checked20,894 exact inputs,11 public records, protocol-before-cancellation chronology, original delegate/stage ends, signature replay receipt/hash joins and actual absence of12 recorded PIDs. Report: `E/node-single-cases-root03/root-outcome-audit.json`,11,414 bytes, SHA256 `4fc56a2de816b889f81cb19878593306f4c0614a3cbacbb8487c43f9af3468db`. The audit executes no new signature replay and makes no claim about unknown descendants.
+- Actual timing summary: `E/node-single-cases-root03/observed-admission-timings.json`, SHA256 `4194c344963f31109c90cef1844d58fa50c8ec540d732a1907e7fcef3c2dd598`. All11 stages returned before their original ends; monitor authorization took1.372027834 seconds, open delegate0.462634250 seconds and admit delegate1.954828000 seconds. These are single-run observations, not performance qualification or a causal repair of earlier failures.
+
+All previous failed workflows and refused proposals remain preserved. Case-runner04's README contains stale V11/fdcd text; executable bindings were independently verified against currentdd1c/V12/preparation03. Outcome07 was reviewed but not executed; outcome08 adds explicit protocol/cancellation ownership checks. Genuine run/audit tool objects are archived.
+
+Next engineering work: implement and test the missing original native-worker and compactor role ownership gates for the combined ordinary/compact route. The existing Sol implementation agent has a source-only task; ROOT must review any concrete proposal before applying it. Further Python positive/four negative original workflow checks require fresh authority and infrastructure after capacity accounting; five additional pairs are not currently justified. Preserve immutable0.14 workers; do not substitute diagnostic proxies or SIGSTOP/SIGCONT races.
+
+**V12's registration is now used; never reuse, renew or backfill it.** Preserve all142 mounts, growth obligations, prior evidence and released0.14 artifacts. No workflow/test process remains live from this completed increment. Full256 performance, physical recovery, independent held-out benefits, platform/endurance and signed final artifacts remain pending. No push, tag, main merge, registry publication or deployment occurred.
+
+`E` is `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`. This increment's source/document/commit record is `E/node-protocol-success-checkpoint-root01/checkpoint.json`. Earlier blocks below remain byte-preserved historical snapshots.
+
+---
+
 ## Active checkpoint: admission timelines checked; launcher test corrected (2026-10-09 PDT)
 
 Engineering readiness remains **approximately 40%; 0 of 10 mandatory work packages fully qualified**. This is an engineering estimate, not a qualification percentage. The release goal remains active and incomplete. Only the five unfamiliar-human installation trials are waived; all numerical, supported-platform, exact-artifact, 72-hour uninterrupted, separate 24-hour recovery and Windows gates remain required.
