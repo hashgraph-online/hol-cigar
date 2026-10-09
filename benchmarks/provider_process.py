@@ -202,3 +202,78 @@ def observe(pid: int, *, original_deadline: float | None = None) -> dict[str, An
     return {"pid": pid, "birth": before, "executable": executable_binding, "argv": argv, "boot": boot,
             "monotonic_ns": str(sample["monotonic_ns"]), "monotonic_end_ns": str(sample["monotonic_end_ns"]),
             "continuous_ns": str(sample["boot_time_ns"])}
+
+
+def observe_pair(pid: int, parent_pid: int, *, original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """One joint fresh snapshot; identical executable bytes are read once locally.
+
+    Both original descriptors remain open through all final process/path guards.
+    No executable binding or observation is retained for a subsequent call.
+    """
+    pids = (pid, parent_pid)
+    require(all(type(value) is int and 0 < value < 2**31 for value in pids)
+            and pid != parent_pid, "OriginalJointPidsRequired")
+    end = observation_deadline(original_deadline)
+    processes = [ProcessObserver(), ProcessObserver()]
+    clocks = [ClockObserver(), ClockObserver()]
+    births: list[str] = []
+    paths: list[Path] = []
+    commands: list[list[str]] = []
+    descriptors: list[int] = []
+    identities: list[tuple[int, ...]] = []
+    bindings: list[dict[str, Any]] = []
+    observations: list[dict[str, Any]] = []
+    try:
+        for value, process in zip(pids, processes):
+            inventory.deadline(end)
+            births.append(process.birth(value))
+            path = executable(value)
+            require(path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),
+                    "CanonicalObservedExecutable")
+            paths.append(path)
+            commands.append(command(value))
+            inventory.deadline(end)
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            descriptors.append(fd)
+            before = os.fstat(fd)
+            require(stat.S_ISREG(before.st_mode), "ObservedExecutableRegularRequired")
+            require(inventory.identity(path.lstat()) == inventory.identity(before), "ObservedExecutablePathDrift")
+            identities.append(inventory.identity(before))
+        for index, (path, fd) in enumerate(zip(paths, descriptors)):
+            inventory.deadline(end)
+            if index == 1 and path == paths[0] and identities[index] == identities[0]:
+                bindings.append(dict(bindings[0]))
+            else:
+                count, checksum = inventory.file_hash(fd, inventory.MAX_RUNTIME_FILE, end)
+                bindings.append({"path": str(path), "bytes": count, "sha256": checksum})
+        for value, process, clock, birth, path, argv, fd, identity, binding in zip(
+                pids, processes, clocks, births, paths, commands, descriptors, identities, bindings):
+            inventory.deadline(end)
+            require(inventory.identity(os.fstat(fd)) == identity, "ObservedExecutableReadDrift")
+            require(path.resolve(strict=True) == path and not path.is_symlink()
+                    and inventory.identity(path.lstat()) == identity, "ObservedExecutablePathDrift")
+            boot = (Path("/proc/sys/kernel/random/boot_id").read_text().strip() if sys.platform == "linux"
+                    else sysctl_name(b"kern.bootsessionuuid").decode("ascii"))
+            require(re.fullmatch(r"[a-fA-F0-9-]{36}", boot), "BootObservationUnavailable")
+            inventory.deadline(end)
+            sample = clock.sample()
+            require(birth == process.birth(value) and path == executable(value) and argv == command(value),
+                    "ProcessObservationDrift")
+            observations.append({"pid": value, "birth": birth, "executable": binding, "argv": argv, "boot": boot,
+                "monotonic_ns": str(sample["monotonic_ns"]), "monotonic_end_ns": str(sample["monotonic_end_ns"]),
+                "continuous_ns": str(sample["boot_time_ns"])})
+        # Recheck BOTH originals after the second clock/identity observation.
+        for value, process, birth, path, argv, fd, identity in zip(
+                pids, processes, births, paths, commands, descriptors, identities):
+            inventory.deadline(end)
+            require(inventory.identity(os.fstat(fd)) == identity, "ObservedExecutableReadDrift")
+            require(path.resolve(strict=True) == path and not path.is_symlink()
+                    and inventory.identity(path.lstat()) == identity, "ObservedExecutablePathDrift")
+            require(birth == process.birth(value) and path == executable(value) and argv == command(value),
+                    "ProcessObservationDrift")
+        require(observations[0]["boot"] == observations[1]["boot"], "JointBootObservationDrift")
+        inventory.deadline(end)
+        return observations[0], observations[1]
+    finally:
+        for fd in descriptors:
+            os.close(fd)

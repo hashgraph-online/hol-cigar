@@ -49,9 +49,7 @@ def observe_lineage(pid: int, expected_parent: int, *, original_deadline: float 
     child_birth, parent_birth = process.birth(pid), process.birth(expected_parent)
     require(parent_pid(pid) == expected_parent, "OriginalParentMismatch")
     inventory.deadline(end)
-    child = OBSERVER.observe(pid, original_deadline=end)
-    inventory.deadline(end)
-    parent = OBSERVER.observe(expected_parent, original_deadline=end)
+    child, parent = OBSERVER.observe_pair(pid, expected_parent, original_deadline=end)
     require(child["birth"] == child_birth and parent["birth"] == parent_birth and child["boot"] == parent["boot"], "LineageIdentityDrift")
     require(parent_pid(pid) == expected_parent and process.birth(pid) == child_birth and process.birth(expected_parent) == parent_birth,
             "LineageIdentityDrift")
