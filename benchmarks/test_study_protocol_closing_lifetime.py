@@ -228,10 +228,20 @@ class StudyProtocolClosingLifetimeTests(unittest.TestCase):
         packet = {"input_base64": "", "source_base64": ""}
         self.assertEqual(set(packet), {"input_base64", "source_base64"})
 
-        node_path = Path(subject.__file__).with_suffix(".mjs")
-        node_bytes = node_path.read_bytes()
-        self.assertEqual(hashlib.sha256(node_bytes).hexdigest(), 'a5397b55be2671f5f590ac8cb01801d4d0bb8a197f45d3f721e359de287188d0')
-        self.assertIn("    const header=Buffer.from(JSON.stringify({input_base64:body.toString('base64'),source_base64:source.toString('base64')})+'\\n','ascii'),payload=header;", node_bytes.decode("ascii"))
+        # Freeze the unchanged default command's actual executable capsule,
+        # rather than the whole deliberately changed opt-in Node study module.
+        self.assertEqual(hashlib.sha256(subject.LEGACY_LOADER.encode("ascii")).hexdigest(),
+                         "b33f19b7b53017ecb8ccbc63239dd9024ba881ef78244870f858e4c5215b525d")
+        wrapper = ast.parse(command[4])
+        call = wrapper.body[0]
+        assert isinstance(call, ast.Expr) and isinstance(call.value, ast.Call)
+        decoded = ast.literal_eval(call.value.args[0])
+        program = ast.parse(decoded)
+        closed_headers = [node.comparators[0] for node in ast.walk(program)
+                          if isinstance(node, ast.Compare) and isinstance(node.left, ast.Call)
+                          and isinstance(node.left.func, ast.Name) and node.left.func.id == "set"
+                          and isinstance(node.comparators[0], ast.Set)]
+        self.assertEqual([ast.literal_eval(node) for node in closed_headers], [{"input_base64", "source_base64"}])
 
     def test_decoded_helper_argv_bound_before_source_or_reset(self) -> None:
         wrapper = ast.parse(subject.LOADER)

@@ -324,20 +324,24 @@ export async function checkpointMaintenance(owner,sdk,domain,options,recipe,back
   finally{let cleanupPrimary=null;for(const client of [oldClient,actual,retired])if(client)try{await client.close();}catch(error){(witness.client_cleanup_errors??=[]).push(error.constructor.name);cleanupPrimary??=error;}if(!primary&&cleanupPrimary){witness.status="error";if(fresh)try{await fresh.close();witness.fresh_cleanup_outcome="ok";}catch(secondary){witness.fresh_cleanup_error_class=secondary.constructor.name;}throw cleanupPrimary;}}
 }
 
-function publishControl(path,value){
+function publishControl(path,value,privateControls=false){
+  if(typeof privateControls!=="boolean")fail("ExplicitPrivateResourceControlsRequired");
   const body=Buffer.from(canonical(value)+"\n");if(body.length>16*1024)fail("ResourceControlBound");
-  const pending=path+".pending",descriptor=openSync(pending,"wx");try{writeFileSync(descriptor,body);fsyncSync(descriptor);}finally{closeSync(descriptor);}linkSync(pending,path);unlinkSync(pending);
+  const pending=path+".pending",descriptor=openSync(pending,"wx",privateControls?0o600:0o666);try{writeFileSync(descriptor,body);fsyncSync(descriptor);}finally{closeSync(descriptor);}linkSync(pending,path);unlinkSync(pending);
 }
 const pause=milliseconds=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,milliseconds);
 export class ResourceBridge{
-  constructor(admitted,originalSpawn){
+  constructor(admitted,originalSpawn,privateControls=false){
+    if(typeof privateControls!=="boolean"||Object.hasOwn(admitted.execution.observer,"private_control_profile"))fail("ExplicitPrivateResourceControlsRequired");
+    this.privateControls=privateControls||Boolean(admitted.study_resource);
     this.admitted=admitted;this.serial=0;this.failure=null;this.identities=new Map();this.directory=join(admitted.output,"resources");mkdirSync(this.directory,{mode:0o700});
     const execution=admitted.execution;
     const specification={...execution.observer,deadline_ns:310000000000,pressure:{specification:execution.pressure.specification,output:execution.pressure_output},actor_pid:process.pid,actor_executable:execution.runtime_bindings.node,execution_registration:execution.execution_registration};
-    publishControl(join(this.directory,"monitor-config.json"),specification);
+    if(this.privateControls)specification.private_control_profile="cigar.development-private-resource-controls.v1";
+    publishControl(join(this.directory,"monitor-config.json"),specification,this.privateControls);
     if(admitted.study_resource){this.studyBootstrap=admitted.study_resource;this.child=null;this.closed=null;this.ready=null;return;}
     let stdout=null,stderr=null;
-    try{stdout=openSync(join(this.directory,"monitor.stdout"),"wx");stderr=openSync(join(this.directory,"monitor.stderr"),"wx");this.child=originalSpawn(admitted.snapshot_python,["-I","-B",join(peerDirectory,"durable_acceptance_resources.py"),"--monitor",this.directory],{stdio:["ignore",stdout,stderr]});}finally{if(stdout!==null)closeSync(stdout);if(stderr!==null)closeSync(stderr);}
+    try{stdout=openSync(join(this.directory,"monitor.stdout"),"wx",this.privateControls?0o600:0o666);stderr=openSync(join(this.directory,"monitor.stderr"),"wx",this.privateControls?0o600:0o666);this.child=originalSpawn(admitted.snapshot_python,["-I","-B",join(peerDirectory,"durable_acceptance_resources.py"),"--monitor",this.directory],{stdio:["ignore",stdout,stderr]});}finally{if(stdout!==null)closeSync(stdout);if(stderr!==null)closeSync(stderr);}
     this.child.on("error",error=>{this.spawn_error_class=error.constructor.name;});
     this.closed=new Promise(resolve=>this.child.once("close",(code,signal)=>resolve({code,signal})));
     try{this.ready=this.awaitRecord(join(this.directory,"ready.json"),5000);if(this.ready.monitor.pid!==this.child.pid)fail("OriginalMonitorHandleMismatch");}catch(error){this.failure="ResourceInitializationFailed";error.resourceBridge=this;throw error;}
@@ -356,12 +360,12 @@ export class ResourceBridge{
       this.closed=new Promise(resolve=>this.child.once("close",(code,signal)=>{this.studyTerminal={code,signal};resolve(this.studyTerminal);}));
       const admission=await admitStudyMonitor(bootstrap,this.child,end,this.directory);
       this.studyInput=await releaseStudyMonitor(this.child,admission,end);
-      publishControl(join(this.directory,"study-monitor-input.json"),this.studyInput);
+      publishControl(join(this.directory,"study-monitor-input.json"),this.studyInput,this.privateControls);
       this.ready=this.awaitRecord(join(this.directory,"ready.json"),5000,end);
       if(this.ready.monitor.pid!==this.child.pid)fail("OriginalMonitorHandleMismatch");
     }catch(error){primary=error;this.failure="ResourceInitializationFailed";this.studyStartupFailure=error;this.studyInput??=error.study_input_attempt??null;error.resourceBridge=this;
       await this.disposeStudy();
-      try{publishControl(join(this.directory,"study-monitor-startup-failure.json"),{schema:"cigar.study-monitor-startup-failure.v1",primary_error_class:error.constructor.name,input_attempt:this.studyInput,terminal:this.studyTerminal??null,cleanup_complete:this.studyCleanupComplete===true,cleanup_errors:this.studyCleanupErrors??[],acceptance_authenticated:false});}catch(secondary){error.study_publication_error_class=secondary.constructor.name;}
+      try{publishControl(join(this.directory,"study-monitor-startup-failure.json"),{schema:"cigar.study-monitor-startup-failure.v1",primary_error_class:error.constructor.name,input_attempt:this.studyInput,terminal:this.studyTerminal??null,cleanup_complete:this.studyCleanupComplete===true,cleanup_errors:this.studyCleanupErrors??[],acceptance_authenticated:false},this.privateControls);}catch(secondary){error.study_publication_error_class=secondary.constructor.name;}
       throw primary;
     }finally{for(const fd of [stdout,stderr])if(fd!==null)try{closeSync(fd);}catch(error){if(primary)primary.study_stream_cleanup_error_class=error.constructor.name;else throw error;}}
   }
@@ -375,10 +379,10 @@ export class ResourceBridge{
     this.studyCleanupComplete=this.studyTerminal!==undefined&&this.studyCleanupErrors.length===0;
   }
   awaitRecord(path,timeout,originalEnd=null){const local=process.hrtime.bigint()+BigInt(Math.ceil(timeout*1e6));const deadline=originalEnd===null||local<originalEnd?local:originalEnd;while(!existsSync(path)){if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");pause(5);}const bytes=readFileSync(path);if(bytes.length>16*1024)fail("ResourceControlBound");const result=JSON.parse(bytes);if(process.hrtime.bigint()>=deadline)fail("ResourceControlDeadline");if(result.status!=="ok"){this.failure="ResourceMonitorFailure";fail(this.failure);}return result;}
-  request(value){if(this.failure)fail("ResourceCaseTerminal");const serial=this.serial++;publishControl(join(this.directory,`request-${String(serial).padStart(4,"0")}.json`),value);try{return this.awaitRecord(join(this.directory,`response-${String(serial).padStart(4,"0")}.json`),value.operation==="pressure-start"?this.ready.pressure_timeout_ns/1e6:5000);}catch(error){this.failure=error.constructor.name;throw error;}}
+  request(value,originalEnd=null){if(this.failure)fail("ResourceCaseTerminal");const serial=this.serial++;publishControl(join(this.directory,`request-${String(serial).padStart(4,"0")}.json`),value,this.privateControls);try{return this.awaitRecord(join(this.directory,`response-${String(serial).padStart(4,"0")}.json`),value.operation==="pressure-start"?this.ready.pressure_timeout_ns/1e6:5000,originalEnd);}catch(error){this.failure=error.constructor.name;throw error;}}
   register(role,child,executable){if(child.exitCode!==null||child.signalCode!==null)fail("OriginalLiveSpawnHandleRequired");const identity=this.request({operation:"register",role,pid:child.pid,executable}).identity;this.identities.set(role,identity);return identity;}
-  beginTerminal(role,child){return this.request({operation:"closing",role,pid:child.pid});}
-  terminal(role,child,terminal){const identity=this.identities.get(role);const returncode=Number.isSafeInteger(terminal.code)?terminal.code:terminal.signal==="SIGKILL"?-9:terminal.signal==="SIGTERM"?-15:null;if(returncode===null)fail("KnownOwnedTerminalRequired");this.request({operation:"terminal",role,pid:child.pid,birth_id:identity.birth_id,returncode});this.identities.delete(role);}
+  beginTerminal(role,child,originalEnd=null){return this.request({operation:"closing",role,pid:child.pid},originalEnd);}
+  terminal(role,child,terminal,originalEnd=null){const identity=this.identities.get(role);const returncode=Number.isSafeInteger(terminal.code)?terminal.code:terminal.signal==="SIGKILL"?-9:terminal.signal==="SIGTERM"?-15:null;if(returncode===null)fail("KnownOwnedTerminalRequired");this.request({operation:"terminal",role,pid:child.pid,birth_id:identity.birth_id,returncode},originalEnd);this.identities.delete(role);}
   async close(){if(this.studyStartupFailure){await this.disposeStudy();return {complete:false,observations_complete:false,initialization_failed:true,primary_error_class:this.studyStartupFailure.constructor.name,monitor_terminal:this.child?{pid:this.child.pid,...this.studyTerminal}:null,cleanup_complete:this.studyCleanupComplete,cleanup_errors:this.studyCleanupErrors,input_attempt:this.studyInput??null};}let result={observations_complete:false,complete:false},error=null;try{result=this.request({operation:"stop"});}catch(failure){error=failure;}let timeout;try{const terminal=await Promise.race([this.closed,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("MonitorTerminalDeadline")),5000)})]);result.monitor_terminal={pid:this.child.pid,...terminal};result.observations_complete=result.observations_complete===true&&terminal.code===0;}catch(failure){error??=failure;result.observations_complete=false;}finally{clearTimeout(timeout);}return {...result,complete:false,actor_terminal_pending:true,ready:this.ready,...(error?{error_class:error.constructor.name}:{})};}
 }
 
@@ -402,7 +406,7 @@ export class ControlledFileBackend extends FileBackend{
       terminalPromise=new Promise(resolve=>{child.on("error",error=>{this.spawn_error_class=error.constructor.name;});child.once("close",(code,signal)=>{terminalRecord={code,signal};resolve(terminalRecord);});});
       child.stdin.on("error",error=>{this.stdin_error_class=error.constructor.name;this.failure??="ProtocolInputFailure";});
       const identity=this.resources.register(role,child,this.admitted.execution.runtime_bindings.python);
-      publishControl(gate,{pid:child.pid,parent_pid:process.pid,identity,monitor_directory:this.resources.directory,role,...(this.admitted.schedule_profile==="compact-copy-maintenance-resume.v4"?{completion_profile:"compact-copy-maintenance-resume.v4"}:{})});child.stdin.end(body);
+      publishControl(gate,{pid:child.pid,parent_pid:process.pid,identity,monitor_directory:this.resources.directory,role,...(this.admitted.schedule_profile==="compact-copy-maintenance-resume.v4"?{completion_profile:"compact-copy-maintenance-resume.v4"}:{})},this.resources.privateControls);child.stdin.end(body);
       const milliseconds=until===null?120000:Number((until-process.hrtime.bigint())/1000000n);if(milliseconds<=0)fail("SeparateObservationDeadline");
       const terminal=await Promise.race([terminalPromise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("SeparateObservationDeadline")),milliseconds)})]);
       this.resources.terminal(role,child,terminal);if(this.stdin_error_class)fail("ProtocolInputFailure");if(terminal.code!==0)fail("SeparateObservationProcessFailed");

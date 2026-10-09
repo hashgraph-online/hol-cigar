@@ -238,8 +238,7 @@ def finish_original_protocol_close(gate: dict[str, Any]) -> None:
 
 
 def closing_source_pin(bootstrap: dict[str, Any]) -> dict[str, Any] | None:
-    if bootstrap["runtime"] != "python":
-        return None
+    bridge.require(bootstrap["runtime"] in {"python", "node"}, "StudyProtocolClosingRuntimeRequired")
     pins = [pin for pin in bootstrap["protocol"]["sources"] if Path(pin["path"]).name == "provider_study_protocol_client.py"]
     bridge.require(len(pins) == 1, "StudyProtocolExactClosingSourceRequired")
     bridge.descriptor(pins[0])
