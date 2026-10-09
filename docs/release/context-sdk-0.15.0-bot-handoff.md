@@ -1,3 +1,19 @@
+<!-- CURRENT V15 CLOSED AUTHORITY CHECKPOINT -->
+## Current 0.15.0 qualification checkpoint
+
+Estimated engineering readiness remains **40%** (`████████░░░░░░░░░░░░`); **0/10 required packages are fully qualified**. The goal is active. The Python maintenance harness fix is committed as 3c95cf69aa8b903bccf68bc93bb5040ca8574a34; its three targeted native-free maintenance tests, Ruff and strict85 passed with independent audit. A real matched workflow after that fix remains pending. Full release scope below is unchanged; only the five unfamiliar-human installation trials are waived.
+
+Fresh V15 closure observation `562c97` exit 0 and independent offline audit `9c4065` exit 0 joined the genuine failed reference case, its 14 updates/48 reads/15 snapshots, final actor/monitor resource join and birth-bound native/protocol terminals. The scoped known process union is **64**, adding native-maintenance PID 31092 to the earlier 63-ID observation. Journal actor/monitor starts join their separately recorded terminal evidence; no journal terminal is fabricated. Both native owners exited -9 through their original owned cleanup; actor and monitor exited 0. Unrecorded descendant absence is not asserted.
+
+The fresh same-boot observation at monotonic 1003094678654166 proved the original inception expiry 1002492012049416 had passed. Both one-hour prepared host/artifact leases were still live at this observation; no expiration or renewal of those leases is claimed. Report SHA256: 4aeb988098fec7f26af63d6e1716c8458e19ba5a946a43639be0707c7f0e077c. Independent audit SHA256: 13aa0d89d7f417f68b8b94cdede3fc6f9b1d9997823d264ae5ed47edbc6fbd82. The executed collector/auditor are immutable proposal03; do not rerun them. Earlier unexecuted drafts and review corrections are retained.
+
+Actual publisher04 `27bd7a` exit 0 recorded retirement of **47,136,628,736 bytes of original V15 future growth only**, retaining **108,011,520 allocated backing bytes** and the complete **44 GiB virtual maximum**. It freshly verified exact original image/mount identities, private modes/UID, unchanged ownership markers and current source HEAD. Supplemental observation `cc150a` exit 0 confirmed those identities and allocation arithmetic. This does not delete data, free the allocated backing, authorize reuse, change lease files or renew authority. All 148 resources, the prior V13/V14 dispositions and the other 142 growth reservations remain preserved. Disposition SHA256: 8f3c0685ce068426414c6beacc5f7856edcee1bb0276dc5d814f54e6fec81e11; its genuine publisher tool SHA256: d74555ce0baa924db88a2a9d5d2d9ae0be7f38d41d5ba2f17a75bb2160bb2090.
+
+Next: obtain a fresh capacity observation incorporating only the three proven original-attempt dispositions, then prospectively prepare a new, independently admitted workflow cohort with current committed source pins. **V15 registration, case-000, controller receipts, sockets and inception authority are used and must never be rerun or renewed.** No new pair has been created or admitted. A successful real matched pair, full256, numerical benefits, Node/compactor, platform, endurance, installed examples, PROV/base compatibility and exact-distribution release gates all remain required. No VM, endurance study or publication started in this increment.
+
+Resumable evidence: E/v15-closed-authority-root01 contains report, raw boot/process receipts, offline audit, disposition and genuine original tools. E/python-maintenance-client-contract-checkpoint-root01 preserves the tested source fix and actual 129-source binding; E/python-maintenance-client-contract-checkpoint-root02 records the subsequent documentation-only commit and current source binding after finalization. E means CIGAR/releases/cigar-0.15.0-development. All prior document bytes follow unchanged.
+<!-- END CURRENT V15 CLOSED AUTHORITY CHECKPOINT -->
+
 <!-- CURRENT PYTHON MAINTENANCE CLIENT CONTRACT CHECKPOINT -->
 ## Current 0.15.0 qualification checkpoint
 
