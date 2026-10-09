@@ -1,3 +1,19 @@
+<!-- CURRENT FIXTURE AUTHORITY CHECKPOINT -->
+## Current 0.15.0 qualification checkpoint
+
+Engineering readiness is approximately 40%; 0/10 mandatory work packages are fully qualified. This is an engineering estimate, not a completed-gate percentage. The goal remains active.
+
+The synthetic Python workflow fixture now supports an explicit, diagnostic-only, inception-bound lease of at most 660 seconds. The default v1 configuration remains 120 seconds. Five exclusive private prerequisite files share one inception and expiry; renewal is forbidden. Production role admission, signatures, five-second role/Init scopes, operation 120 / workflow 300 / guardian 310 / cleanup 5 deadlines, and the full 256-iteration requirement remain unchanged.
+
+Fresh checks passed 12 Python methods (5 new expiration, closed-contract and signed-replay tests), Ruff, and strict typing on 84 modules. Independent verification checked 159 pinned inputs, 63 registry events, actual terminal results and the absence of all 42 known child PIDs. Earlier lint/type failures and genuine three-layer physical application records are retained. The previous checkpoint passed 274 distinct Python methods and 8 Node tests; those suites were not rerun on this fixture change.
+
+The current Linux metadata collector identified PID 888 as the OS unattended-upgrades service using public systemd properties and process birth metadata. Earlier conservative observations remain failed; this collection does not authorize a new cohort or VM start. Historical Windows start/SSH/basic AMD64 checks succeeded and a later observation verified it stopped; native publisher-signature, SDK and platform qualification remain pending.
+
+Next: complete fresh, preregistered real-monitor Python workflows on both installed SDKs with unused V13 resources; extend Node/compactor native admissions; qualify full 256, numerical benefits, all supported platforms, endurance and final distributions. Existing mounts, growth reservations and used V12 remain preserved. All release gates remain required except the user-waived unfamiliar-human trials.
+
+Actual-head evidence after local commit finalization: CIGAR/releases/cigar-0.15.0-development/fixture-authority-checkpoint-root01/checkpoint.json and source-lock.json.
+<!-- END CURRENT FIXTURE AUTHORITY CHECKPOINT -->
+
 <!-- CURRENT PYTHON NATIVE REOPEN CHECKPOINT -->
 ## Current Python native reopen qualification
 

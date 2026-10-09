@@ -15,7 +15,7 @@ import signal
 import socket
 import threading
 import time
-from typing import Any
+from typing import Any, cast
 import unittest
 from unittest.mock import patch
 
@@ -36,12 +36,50 @@ class OriginalStudyCancellation(BaseException):
     pass
 
 
+def fixture_authority_duration(config: dict[str, Any]) -> int:
+    """One inception-only synthetic fixture lease; never production authority."""
+    if config.get("schema") == "cigar.study-resource-fixture-config.v1":
+        inventory.closed(config, {"schema", "attempts"})
+        return 120
+    inventory.closed(config, {"schema", "attempts", "fixture_authority"})
+    bridge.require(config["schema"] == "cigar.study-resource-fixture-config.v2",
+                   "StudyFixtureAuthoritySchema")
+    authority = config["fixture_authority"]
+    inventory.closed(authority, {"schema", "duration_seconds", "diagnostic_only",
+                                 "renewal_allowed"})
+    bridge.require(authority["schema"] == "cigar.study-fixture-inception-authority.v1"
+                   and authority["diagnostic_only"] is True
+                   and authority["renewal_allowed"] is False,
+                   "StudyFixtureInceptionAuthorityRequired")
+    duration = authority["duration_seconds"]
+    bridge.require(type(duration) is int and 0 < duration <= 660,
+                   "StudyFixtureInceptionDurationBound")
+    return cast(int, duration)
+
+
+def publish_fixture_prerequisites(*, root: Path, registration: dict[str, Any],
+                                  boot: str, evidence: dict[str, Any],
+                                  inception_ns: int, duration_seconds: int
+                                  ) -> dict[str, dict[str, Any]]:
+    bridge.require(type(inception_ns) is int and inception_ns > 0
+                   and type(duration_seconds) is int and 0 < duration_seconds <= 660,
+                   "StudyFixtureInceptionDurationBound")
+    expiry = inception_ns + duration_seconds * 1_000_000_000
+    prerequisites: dict[str, dict[str, Any]] = {}
+    for category in sorted(roles.PREREQUISITES):
+        prerequisites[category] = gates.publish(root / (category + ".json"), {
+            "schema": "cigar.root-independent-admission.v1", "category": category,
+            "registration": registration, "boot": boot, "expiry_ns": str(expiry),
+            "evidence": evidence, "authority_origin": "root-independently-admitted"})
+    return prerequisites
+
+
 class StudyResourceQualification(unittest.TestCase):
     def setUp(self) -> None:
         config_path = Path(os.environ["CIGAR_STUDY_RESOURCE_FIXTURE_CONFIG"])
         _, config = controller.native_ordinary_receipt(config_path, bridge.caller_deadline(None))
-        inventory.closed(config, {"schema", "attempts"})
-        self.assertEqual(config["schema"], "cigar.study-resource-fixture-config.v1")
+        duration_seconds = fixture_authority_duration(config)
+        inception_ns = time.monotonic_ns()
         selected = config["attempts"][self._testMethodName]
         inventory.closed(selected, {"registration", "socket_directory", "first_runtime"})
         self.registration_pin = selected["registration"]
@@ -58,14 +96,18 @@ class StudyResourceQualification(unittest.TestCase):
         self.fixture._testMethodName = self._testMethodName
         self.addCleanup(self.fixture.doCleanups)
         self.fixture.setUp()
-        prerequisites = {}
-        for category in roles.PREREQUISITES:
-            prerequisites[category] = gates.publish(self.fixture.root / (category + ".json"), {
-                "schema": "cigar.root-independent-admission.v1", "category": category,
-                "registration": self.registration_pin, "boot": self.fixture.parent["boot"],
-                "expiry_ns": str(time.monotonic_ns() + 120_000_000_000),
-                "evidence": self.fixture.bind(self.fixture.extra),
-                "authority_origin": "root-independently-admitted"})
+        prerequisites = publish_fixture_prerequisites(root=self.fixture.root,
+            registration=self.registration_pin, boot=self.fixture.parent["boot"],
+            evidence=self.fixture.bind(self.fixture.extra), inception_ns=inception_ns,
+            duration_seconds=duration_seconds)
+        self.fixture.keep("study-fixture-inception-authority", {
+            "config": acceptance.binding(config_path), "inception_ns": str(inception_ns),
+            "expiry_ns": str(inception_ns + duration_seconds * 1_000_000_000),
+            "duration_seconds": duration_seconds, "prerequisites": [
+                {"category": category, "pin": prerequisites[category]}
+                for category in sorted(prerequisites)],
+            "synthetic_prerequisite_origins": True, "renewal_allowed": False,
+            "acceptance_authenticated": False, "release_qualified": False})
         ledger_root = self.fixture.root / "study-ledger"
         ledger_root.mkdir(mode=0o700)
         self.ledger = gates.ActorGateLedger(registration=self.registration_pin,
