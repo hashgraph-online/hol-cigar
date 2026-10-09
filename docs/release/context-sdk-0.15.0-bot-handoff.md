@@ -1,3 +1,13 @@
+<!-- CURRENT CONTROLLED FACTORY CHECKPOINT -->
+## Current controlled Factory qualification
+
+The current local increment qualifies the complete unmodified Python run_python_actor/Factory failure-retention path through the released 0.14.0 and candidate SDKs, with a controlled resource monitor sink and synthetic operation adapter; Capture remains unchanged. Both SDKs return LocalBrokerError/Transport with unknown outcome and dispatched None after the original frame was fully accepted and flushed. The actual wrapper record, original child terminal, shared cleanup end, final raw diagnostic and resources.close calls are retained.
+
+Fresh focused checks passed 55 Python (15 new), 8 Node and strict 83; independently audited original 255 also passed. This is 270 distinct Python methods (255 + 15), not 255 + 55. The earlier full-entry candidate dispatched-True assertion failure and all raw evidence remain preserved. Windows bounded-PIPE collection passed two independently audited synthetic child tests, including an 8 MiB disk surrogate and 5 MiB output with only 4 MiB retained; no VM was started and fresh stopped-state/capacity/admission is still required.
+
+Engineering progress remains 40%, with 0/10 packages fully qualified. Full production workflows, native maintenance/final and Node/compactor gates, full 256, numerical/platform/endurance and release qualification remain pending. All 142 study mounts and growth reservations remain preserved. The authoritative actual-head checkpoint and source lock are at CIGAR/releases/cigar-0.15.0-development/first-init-factory-checkpoint-root01/checkpoint.json and source-lock.json after genuine commit finalization.
+<!-- END CURRENT CONTROLLED FACTORY CHECKPOINT -->
+
 ## Active checkpoint: first-frame failure evidence preserved (2026-10-09 PDT)
 
 Readiness remains **about 40% by engineering estimate; 0 of 10 mandatory release packages fully qualified**. The goal is active and incomplete. Only the five unfamiliar-human installation trials are waived.

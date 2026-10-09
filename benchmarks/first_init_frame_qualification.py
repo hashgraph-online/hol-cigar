@@ -6,6 +6,7 @@ this class explicitly. No publisher/physical/full256/numerical claim is made.
 from __future__ import annotations
 
 import json
+import ast
 import hashlib
 import selectors
 import os
@@ -153,6 +154,9 @@ finally:
 """
 
 
+FACTORY_ACTOR = ACTOR.split("original=subprocess.Popen\n", 1)[0] + '\n# Full, unmodified production entry point. Only unrelated monitor and operation\n# adapters are controlled; actual SDK/native/ROOT gate/Factory cleanup run.\nimport ast,hashlib\nfrom unittest.mock import patch\nsource_pin=value[\'controller_source\']\nsource_path=Path(source_pin[\'path\'])\nif bridge.binding(source_path,bridge.caller_deadline(None))!=source_pin:raise ValueError(\'OriginalControllerSourceRequired\')\nimport durable_acceptance_controller as controller\nimport durable_acceptance_actor as actor_module\nimport durable_acceptance_resources as resources_module\nif Path(controller.__file__).resolve()!=source_path:raise ValueError(\'ActualControllerModuleOriginRequired\')\nif bridge.binding(source_path,bridge.caller_deadline(None))!=source_pin:raise ValueError(\'OriginalControllerSourceRequired\')\nsource_tree=ast.parse(source_path.read_bytes())\nsource_function=next(node for node in source_tree.body if isinstance(node,ast.FunctionDef) and node.name==\'run_python_actor\')\noriginal=subprocess.Popen\nchildren=[]\nsink_instances=[]\noperation_calls=[]\noriginal_errors=[]\nprimary=None\nraw=None\nclass ControlledResourceSink:\n def __init__(self,directory,specification,*,python,study_bootstrap):\n  if study_bootstrap[\'first_init\']!=bootstrap:raise ValueError(\'ControlledOriginalFirstInitBootstrapRequired\')\n  self.directory=Path(value[\'records\'])\n  self.requested_directory=str(directory)\n  self.specification=specification\n  self.identities={}\n  self.calls=[]\n  sink_instances.append(self)\n def register(self,role,handle,worker,*,deadline=None):\n  if role!=\'native-initial\' or worker!=selected[\'worker\'] or deadline is None:raise ValueError(\'ControlledInitialResourceBindingRequired\')\n  self.identities[role]={\'pid\':handle.pid}\n  children.append(handle)\n  self.calls.append({\'operation\':\'register\',\'role\':role,\'pid\':handle.pid,\'original_end_ns\':str(int(deadline*10**9)),\'observed_ns\':str(time.monotonic_ns())})\n  with os.fdopen(os.open(self.directory/\'first-init-input.json\',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),\'wb\') as stream:stream.write(b\'{"schema":"cigar.synthetic-publication-collision.v1","authority_enabled":false}\\n\')\n  if value.get(\'retention_collision\'):\n   with os.fdopen(os.open(self.directory/\'first-init-input-failed-diagnostic.json\',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),\'wb\') as stream:stream.write(b\'{"schema":"cigar.synthetic-retention-collision.v1","authority_enabled":false}\\n\')\n  return self.identities[role]\n def terminal(self,role,handle,*,deadline=None):\n  if self.identities[role][\'pid\']!=handle.pid or handle.returncode is None or deadline is None:raise ValueError(\'OriginalControlledTerminalRequired\')\n  self.calls.append({\'operation\':\'terminal\',\'role\':role,\'pid\':handle.pid,\'returncode\':handle.returncode,\'original_end_ns\':str(int(deadline*10**9)),\'observed_ns\':str(time.monotonic_ns())})\n  del self.identities[role]\n def close(self):\n  self.calls.append({\'operation\':\'close\',\'observed_ns\':str(time.monotonic_ns())})\n  return {\'observations_complete\':True,\'controlled_monitor_sink\':True,\'monitor_observations_qualified\':False,\'calls\':self.calls}\ndef one_original_factory(admitted,sdk,capture,adapters):\n if type(capture).__name__!=\'ControlledCapture\' or not isinstance(capture,actor_module.Capture):raise ValueError(\'UnmodifiedControlledCaptureRequired\')\n operation_calls.append({\'operation\':\'one-original-factory\',\'controlled_operation\':True,\'observed_ns\':str(time.monotonic_ns())})\n try:\n  sdk.LocalContextBroker(\'durable-acceptance-first-init\',worker_path=selected[\'worker\'][\'path\'],timeout=120,\n   storage={\'directory\':value[\'store\'],\'create_directory\':True,\'max_checkpoint_bytes\':1048576,\'max_database_bytes\':3145728},\n   **({\'storage_mode\':\'sqlite-rows.v1\'} if value[\'variant\']==\'candidate\' else {}))\n except BaseException as error:\n  original_errors.append(error)\n  raise\n raise ValueError(\'ControlledFailureFixtureUnexpectedSuccess\')\npython=controller.binding(Path(sys.executable).resolve(),maximum=controller.MAX_RUNTIME_FILE)\nadmitted={\'execution\':{\'runtime_bindings\':{\'python\':python},\'sdk_roots\':{\'python\':selected[\'sdk_root\']},\n \'observer\':{\'interval_ns\':10000000,\'max_gap_ns\':100000000,\'max_records\':10000,\'max_bytes\':1048576},\n \'pressure\':{\'specification\':{\'timeout_ns\':300000000000}},\'pressure_output\':str(Path(value[\'records\'])/\'unused-pressure\'),\n \'execution_registration\':value[\'fixture\']},\'config\':{\'worker\':selected[\'worker\'],\'variant\':value[\'variant\']},\n \'output\':str(Path(value[\'records\']).parent),\'snapshot_python\':str(Path(sys.executable).resolve()),\'study_resource\':{\'first_init\':bootstrap}}\ntry:\n with patch.object(resources_module,\'ResourceClient\',ControlledResourceSink),patch.object(actor_module,\'run_case\',one_original_factory):\n  raw=controller.run_python_actor(admitted)\n if len(original_errors)!=1:raise ValueError(\'ExactlyOneOriginalTranslatedFailureRequired\')\n primary=original_errors[0]\n raise SystemExit(\'ControlledProductionFactoryFailureRetained\')\nfinally:\n cleanup_errors=[]\n terminals=[]\n for child in children:\n  if child.returncode is None:cleanup_errors.append(\'OriginalFactoryChildNotReaped\')\n  for stream in (child.stdin,child.stdout,child.stderr):\n   if stream is not None:\n    try:stream.close()\n    except BaseException as cleanup:cleanup_errors.append(type(cleanup).__name__)\n  terminals.append({\'pid\':child.pid,\'argv\':child.args,\'returncode\':child.returncode,\'streams_closed\':all(stream is None or stream.closed for stream in (child.stdin,child.stdout,child.stderr))})\n failures=[] if raw is None else raw.get(\'first_init_failed_diagnostics\',[])\n evidence={\'schema\':\'cigar.controlled-original-factory.v2\',\'source\':source_pin,\n  \'run_python_actor_ast_sha256\':hashlib.sha256(ast.dump(source_function,include_attributes=False).encode()).hexdigest(),\n  \'full_run_python_actor_executed\':raw is not None,\'controlled_monitor_sink\':True,\'controlled_operation\':True,\n  \'patched_adapters\':[\'durable_acceptance_resources.ResourceClient\',\'durable_acceptance_actor.run_case\'],\n  \'capture_patched\':False,\'resource_calls\':[] if not sink_instances else sink_instances[0].calls,\n  \'operation_calls\':operation_calls,\'original_error_count\':len(original_errors),\'raw\':raw,\n  \'workflow_qualified\':False,\'authority_enabled\':False,\'cleanup_errors\':cleanup_errors}\n for name,data in ((\'factory-node-evidence.json\',evidence),(\'first-init-owner-failures.json\',{\'failures\':failures,\'translated_error_class\':None if primary is None else type(primary).__name__,\'authority_enabled\':False}),(\'native-terminals.json\',terminals)):\n  try:\n   with os.fdopen(os.open(Path(value[\'records\'],name),os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),\'w\') as stream:json.dump(data,stream,sort_keys=True)\n  except BaseException as cleanup:\n   if primary is not None:setattr(primary,\'controlled_factory_publication_error_class\',type(cleanup).__name__)\n   else:raise\n if cleanup_errors:\n  if primary is not None:setattr(primary,\'controlled_factory_cleanup_error_classes\',cleanup_errors)\n  else:raise ValueError(\'ControlledFactoryCleanupRequired\')\n'
+
+
 class FirstInitFrameQualification(unittest.TestCase):
     def setUp(self) -> None:
         self.fixture = fixtures.ActorGateTests("test_actual_gated_work_and_independent_signature_replay")
@@ -193,7 +197,7 @@ class FirstInitFrameQualification(unittest.TestCase):
         ledger.shared_cleanup_budget = True
         actor = self.base.root / "first-init-actor.py"
         with actor.open("x") as stream:
-            stream.write(ACTOR)
+            stream.write(FACTORY_ACTOR if publication_collision else ACTOR)
         os.chmod(actor, 0o600)
         records = self.base.root / "first-init-records"
         records.mkdir(mode=0o700)
@@ -204,6 +208,8 @@ class FirstInitFrameQualification(unittest.TestCase):
         payload = {"fixture": self.config_pin, "variant": variant, "records": str(records),
                    "store": str(store), "bootstrap_path": str(bootstrap_path),
                    "expired": expired, "source_drift": source_drift, "publication_collision": publication_collision, "retention_collision": retention_collision}
+        if publication_collision:
+            payload["controller_source"] = self.base.bind(folder / "durable_acceptance_controller.py")
         if foreign:
             payload["foreign_pid"] = self.base.child["pid"]
         registration = {"schema": "cigar.first-init-frame-component.v1", "command": command,
@@ -294,10 +300,48 @@ class FirstInitFrameQualification(unittest.TestCase):
             self.assertEqual(len(checked), 1)
             self.assertEqual(len(route.exchanges), 2)
             self.assertFalse((records / "original-gate-error.json").exists())
-            self.assertIn(b"LocalBrokerError: local context error: Transport", (output / "stderr.log").read_bytes())
+            self.assertIn(b"ControlledProductionFactoryFailureRetained", (output / "stderr.log").read_bytes())
+            factory_record = json.loads((records / "factory-node-evidence.json").read_bytes())
+            self.assertEqual(factory_record["source"], payload["controller_source"])
+            source_tree = ast.parse(Path(payload["controller_source"]["path"]).read_bytes())
+            source_run = next(node for node in source_tree.body if isinstance(node, ast.FunctionDef) and node.name == "run_python_actor")
+            self.assertEqual(factory_record["run_python_actor_ast_sha256"], hashlib.sha256(ast.dump(source_run, include_attributes=False).encode()).hexdigest())
+            self.assertTrue(factory_record["full_run_python_actor_executed"])
+            self.assertTrue(factory_record["controlled_monitor_sink"])
+            self.assertTrue(factory_record["controlled_operation"])
+            self.assertFalse(factory_record["capture_patched"])
+            self.assertEqual(factory_record["patched_adapters"], ["durable_acceptance_resources.ResourceClient", "durable_acceptance_actor.run_case"])
+            self.assertFalse(factory_record["workflow_qualified"])
+            self.assertFalse(factory_record["authority_enabled"])
+            self.assertFalse(factory_record["cleanup_errors"])
+            self.assertEqual(factory_record["original_error_count"], 1)
+            self.assertEqual(len(factory_record["operation_calls"]), 1)
+            self.assertTrue(factory_record["operation_calls"][0]["controlled_operation"])
+            production_raw = factory_record["raw"]
+            self.assertEqual(production_raw["error_class"], "LocalBrokerError")
+            self.assertEqual(production_raw["code"], "Transport")
+            self.assertEqual(production_raw["outcome"], "unknown")
+            self.assertIsNone(production_raw["dispatched"])
+            self.assertEqual(production_raw["failed_stage"], "bootstrap")
+            self.assertFalse(production_raw["release_qualified"])
+            self.assertFalse(production_raw["performance_qualified"])
+            self.assertTrue(production_raw["resources"]["controlled_monitor_sink"])
+            self.assertFalse(production_raw["resources"]["monitor_observations_qualified"])
+            self.assertEqual(len(production_raw["owner_lifecycle"]), 1)
+            cleanup = production_raw["owner_lifecycle"][0]
+            self.assertFalse(cleanup["owner_close_hard_preempted"])
+            calls = factory_record["resource_calls"]
+            self.assertEqual([row["operation"] for row in calls], ["register", "terminal", "close"])
+            self.assertEqual(calls, production_raw["resources"]["calls"])
+            self.assertEqual(calls[1]["pid"], terminals[0]["pid"])
+            self.assertEqual(calls[1]["returncode"], terminals[0]["returncode"])
+            self.assertEqual(calls[1]["original_end_ns"], cleanup["original_cleanup_end_ns"])
+            self.assertLessEqual(int(calls[1]["observed_ns"]), int(cleanup["original_cleanup_end_ns"]))
             retained = json.loads((records / "first-init-owner-failures.json").read_bytes())
             self.assertFalse(retained["authority_enabled"])
             self.assertEqual(len(retained["failures"]), 1)
+            self.assertEqual(production_raw["first_init_failed_diagnostics"], retained["failures"])
+            self.assertEqual(retained["failures"][0]["original_cleanup_end_ns"], cleanup["original_cleanup_end_ns"])
             diagnostic = retained["failures"][0]
             self.assertEqual(diagnostic["status"], "publication-failed" if retention_collision else "retained")
             if retention_collision:
