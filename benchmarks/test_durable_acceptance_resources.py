@@ -10,6 +10,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from durable_acceptance import binding
 from durable_acceptance_fixture import encoded, recipe
@@ -474,6 +475,73 @@ console.log('bootstrap-before-launch-refusal-ok');
             record = capture(fresh, f"ack-{index:02d}", index, None)
             self.assertEqual(record["snapshot"]["sequence"], index + 7)
         self.assertEqual(capture(fresh, "restored-closed", 38, None)["snapshot"]["sequence"], 46)
+
+    def test_actor_maintenance_replaces_no_close_readers_and_closes_fresh_owner(self) -> None:
+        import durable_acceptance_actor as actor
+        import durable_acceptance_controller as controller
+        created = []
+        closed = []
+        handoffs = []
+        state = {"index": 0}
+        class AfterMaintenance(Exception):
+            pass
+        class Client:
+            def __init__(self, connection, **_options):
+                self.connection = connection
+                created.append(self)
+        class Owner:
+            def __init__(self, name):
+                self.name = name
+            def source_revision(self, _source):
+                if self.name == "fresh":
+                    raise AfterMaintenance("controlled stop after reader replacement")
+                return {"version": str(state["index"]), "epoch": "old"}
+            def grant(self, view, *, limits):
+                self_outer.assertEqual(limits, {"max_proposal_documents": 8})
+                return {"owner": self.name, "view": view}
+            def close(self):
+                closed.append(self.name)
+        self_outer = self
+        old, fresh = Owner("old"), Owner("fresh")
+        sdk = SimpleNamespace(LocalContextBroker=lambda *_args, **_options: old, LocalContextClient=Client)
+        documents = [{"id": f"doc-{index:05d}", "source": "small" if index < 20 else "corpus"} for index in range(21)]
+        admitted = {"config": {"domain": "controlled", "worker": {"path": "/synthetic/worker"},
+                    "documents": 100, "variant": "reference"}, "recipe": {"target_source": "small"},
+                    "output": str(self.directory), "execution": {"schema": "cigar.durable-acceptance-execution.v2", "store_max_database_bytes": 3 * 1024**2}}
+        def planned(_value, _domain, index):
+            state["index"] = index
+            phase = "steady" if index < 14 else "maintenance" if index < 26 else "pressure"
+            return {"intent": {"index": index, "phase": phase, "source": "small", "before": index}}
+        def mutate(_owner, _variant, plan, raw, **_options):
+            row = {"index": plan["intent"]["index"], "outcome": "ok", "started_ns": "10", "finished_ns": "20"}
+            raw["updates"].append(row)
+            return row
+        def read_client(_client, _document, **options):
+            return {"status": "ok", "started_ns": "0", "finished_ns": "30", "reader_index": options["reader_index"]}
+        def maintenance(owner, _sdk, _domain, _options, _value, _capture, witness):
+            self.assertIs(owner, old)
+            handoffs.append(owner)
+            owner.close()
+            action = {"phase": "maintenance", "status": "verified", "controlled_fixture": True}
+            witness.update(action)
+            return SimpleNamespace(owner=fresh, action=action)
+        hooks = {"phase": lambda phase, _owner: {"phase": phase, "status": "verified"},
+                 "process_observation": lambda _owner: {"controlled_fixture": True}}
+        with patch.object(actor, "seed"), patch.object(actor, "corpus", return_value=documents), \
+             patch.object(actor, "mutation", side_effect=planned), patch.object(actor, "mutate", side_effect=mutate), \
+             patch.object(actor, "read", side_effect=read_client), patch.object(controller, "python_maintenance", side_effect=maintenance):
+            raw = actor.run_case(admitted, sdk, lambda _owner, label, _applied, _counter: {"label": label}, hooks)
+        self.assertEqual(raw["failed_stage"], "mutation-14")
+        self.assertEqual(raw["error_class"], "AfterMaintenance")
+        self.assertEqual((len(raw["updates"]), len(raw["reads"]), len(raw["snapshots"])), (14, 48, 15))
+        self.assertEqual(handoffs, [old])
+        self.assertEqual(closed, ["old", "fresh"])
+        self.assertEqual(len(created), 8)
+        self.assertTrue(all(not hasattr(client, "close") for client in created))
+        self.assertEqual([client.connection["owner"] for client in created], ["old"] * 4 + ["fresh"] * 4)
+        self.assertEqual([client.connection["view"]["id"] for client in created[4:]],
+                         [f"maintenance-reader-{index}" for index in range(4)])
+        self.assertNotIn("cleanup_error_class", raw)
 
     def test_actual_node_maintenance_success_returns_owner_and_continuous_capture(self) -> None:
         module = (Path(__file__).parent / "durable_acceptance_actor.mjs").resolve().as_uri()

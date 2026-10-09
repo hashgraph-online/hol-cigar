@@ -206,8 +206,6 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
                         raw["phase_actions"].append(action_record)
                         handoff = python_maintenance(owner, sdk, domain, options, value, capture, action_record)
                         owner = handoff.owner
-                        for client in clients:
-                            client.close()
                         clients = maintenance_readers(owner, sdk, selected)
                         action = handoff.action
                     else:
