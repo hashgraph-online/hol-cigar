@@ -22,6 +22,7 @@ from durable_logical_write_evidence import Ledger, account_pair, copy_binding
 from store_state_evidence import MAX_FILE, file_identity
 from durable_update_evidence import observations, ratio_summary, within_bounds, validate_plan, schedule, first_variant
 
+from durable_acceptance_checkpoint_contract import CHECKPOINT_EXECUTION_SCHEMA
 from durable_acceptance_rules import PROFILE, RULES as RULES, RULES_SHA256 as RULES_SHA256, EXECUTION_SCHEMA, COMPACT_PROFILE, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_PROFILE, STDIO_COMPACT_EXECUTION_SCHEMA, analysis_policy, validate_rules
 
 
@@ -628,9 +629,9 @@ def historical_registration(record: dict[str, Any], config_binding: dict[str, An
     from durable_acceptance import strict_record
     execution = bound_record(record, 4 * 1024 * 1024)
     compact = execution.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
-    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
-    strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"} | ({"analysis_rules", "analysis_rules_identity"} if prospective else set()) | ({"compactor"} if compact else set()), "ClosedHistoricalExecutionRequired")
-    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA) and execution["schedule_profile"] == (STDIO_COMPACT_PROFILE if execution.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE) and execution["mode"] in ("development", "acceptance") and
+    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA)
+    strict_record(execution, {"schema", "mode", "schedule_profile", "prepared", "bindings", "inventory", "sources", "host_evidence", "artifact_evidence", "observer", "pressure", "artifact_volume", "store_max_database_bytes", "environment", "cases", "actor_timeout_seconds", "guardian_timeout_seconds"} | ({"analysis_rules", "analysis_rules_identity"} if prospective else set()) | ({"compactor"} if compact else set()) | ({"store_max_checkpoint_bytes"} if execution.get("schema") == CHECKPOINT_EXECUTION_SCHEMA else set()), "ClosedHistoricalExecutionRequired")
+    require(execution["schema"] in ("cigar.acceptance-execution-registration.v2", EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA) and execution["schedule_profile"] == (STDIO_COMPACT_PROFILE if execution.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE) and execution["mode"] in ("development", "acceptance") and
             type(execution["actor_timeout_seconds"]) is int and execution["actor_timeout_seconds"] == 300 and
             type(execution["guardian_timeout_seconds"]) is int and execution["guardian_timeout_seconds"] == 310,
             "HistoricalProfileBoundsRequired")
@@ -741,7 +742,7 @@ def reduce_controller(execution_binding: dict[str, Any], result_binding: dict[st
     require(result.get("analysis_rules_sha256") == policy_hash, "OriginalRunAnalysisRulesMismatch")
     require(result.get("status") == "requires-independent-reduction" and type(result.get("cases")) is list and len(result["cases"]) == 256, "CompleteOriginalMatrixRequired")
     prepared = bound_record(execution["prepared"], 4 * 1024 * 1024)
-    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
+    prospective = execution.get("schema") in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA)
     if prospective:
         validate_rules(execution, prepared)
         require(result.get("schema") == ("cigar.acceptance-controller-result.v5" if execution.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else "cigar.acceptance-controller-result.v4" if compact else "cigar.acceptance-controller-result.v3") and encoded(result.get("analysis_rules")) == encoded(execution["analysis_rules"]), "OriginalRunRuleRecordMismatch")

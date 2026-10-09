@@ -176,7 +176,8 @@ def run_case(admitted: dict[str, Any], sdk: Any, capture: Callable[..., dict[str
     domain = case["domain"]
     options = {"worker_path": case["worker"]["path"], "timeout": 120, "graph": {"max_documents": case["documents"] + 1}, "storage": {"directory": admitted.get("store_directory", str(Path(admitted["output"]) / "store")), "create_directory": True, "max_journal_records": 3}}
     if "execution" in admitted:
-        options["storage"]["max_database_bytes"] = admitted["execution"]["store_max_database_bytes"]
+        from durable_acceptance_checkpoint_contract import storage_options
+        options["storage"].update(storage_options(admitted["execution"]))
     if case["variant"] == "candidate":
         options["storage_mode"] = "sqlite-rows.v1"
     raw: dict[str, Any] = {"status": "error", "updates": [], "reads": [], "snapshots": [], "phase_actions": [], "restore": None, "primary_mutation_retry": False, "release_qualified": False, "performance_qualified": False}

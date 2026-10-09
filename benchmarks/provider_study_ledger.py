@@ -21,7 +21,8 @@ PLAN_SCHEMA = "cigar.controller-study-ledger-plan.v1"
 ROLES = ("actor", "resource-monitor", "protocol", "native-initial", "native-maintenance",
          "native-final", "compactor-preflight", "compactor-copy")
 PROFILES = {"cigar.acceptance-execution-registration.v3": "checkpoint-maintenance-resume.v2",
-            "cigar.acceptance-execution-registration.v5": "compact-copy-maintenance-resume.v4"}
+            "cigar.acceptance-execution-registration.v5": "compact-copy-maintenance-resume.v4",
+            "cigar.acceptance-execution-registration.v6": "checkpoint-maintenance-resume.v2"}
 
 
 def private_directory(path: Path) -> os.stat_result:
@@ -123,6 +124,8 @@ def publish_bytes(path: Path, raw: bytes, end: float) -> dict[str, Any]:
 
 
 def derive_plan(registration: dict[str, Any], manifest: dict[str, Any], end: float) -> dict[str, Any]:
+    from durable_acceptance_checkpoint_contract import manifest_storage_contract
+    manifest_storage_contract(manifest)
     bridge.require(len(registration["path"]) <= 1024, "StudyRegisteredPagingPathBound")
     bridge.require(manifest == read(registration, end, maximum=REGISTRATION_LIMIT, ordinary=True)
                    and manifest.get("mode") == "development" and manifest.get("schema") in PROFILES

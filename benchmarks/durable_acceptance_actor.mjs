@@ -1,3 +1,4 @@
+import {checkpointExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
 import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
 import {validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
 // Private acceptance actor primitives. No default collectors or execution admission.
@@ -87,13 +88,15 @@ export function validateBootstrap(envelope,argv){
   if(!envelope||Object.keys(envelope).sort().join()!==keys||(!study&&envelope.schema!=="cigar.acceptance-actor-envelope.v2"))fail("ClosedControlledEnvelopeRequired");
   if(argv.length!==4||argv[0]!=="--snapshot-bootstrap"||!Number.isSafeInteger(Number(argv[3])))fail("RegisteredBootstrapArgumentsRequired");
   const registrationPath=verifyFile(envelope.execution_registration,4*1024*1024),registration=JSON.parse(readFileSync(registrationPath,"utf8"));
+  const checkpoint=registration.schema===checkpointExecutionSchema;
   const compact=registration.schema==="cigar.acceptance-execution-registration.v5";
-  if(!compact&&registration.schema!=="cigar.acceptance-execution-registration.v3")fail("VersionedExecutionProfileRequired");
+  if(!compact&&!checkpoint&&registration.schema!=="cigar.acceptance-execution-registration.v3")fail("VersionedExecutionProfileRequired");
   if(compact&&registration.schedule_profile!=="compact-copy-maintenance-resume.v4")fail("VersionedCompactionProfileRequired");
   const preparedPath=verifyFile(registration.prepared,4*1024*1024),preparedBody=JSON.parse(readFileSync(preparedPath,"utf8"));
   const rulePath=verifyFile(registration.analysis_rules,512*1024),ruleBody=JSON.parse(readFileSync(rulePath,"utf8")),ruleIdentity=registration.analysis_rules_identity,ruleStat=statSync(rulePath,{bigint:true});
-  const ruleFields=["authentication","execution_schema","ordered_cases","original_reducer_plan","prepared_registration","rules","rules_sha256","schedule_profile","schema","source_closure",...(compact?["matched_compactor"]:[])].sort().join();
+  const ruleFields=["authentication","execution_schema","ordered_cases","original_reducer_plan","prepared_registration","rules","rules_sha256","schedule_profile","schema","source_closure",...(compact?["matched_compactor"]:[]),...(checkpoint?["storage_contract"]:[])].sort().join();
   if(Object.keys(ruleBody).sort().join()!==ruleFields||ruleBody.authentication!=="external original-run review required, never a hash verdict"||readFileSync(rulePath,"utf8")!==canonical(ruleBody)+"\n")fail("ClosedProspectiveAnalysisRecordRequired");
+  if(!checkpoint&&Object.hasOwn(registration,"store_max_checkpoint_bytes"))fail("LegacyCheckpointOverrideRefused");
   if(!ruleIdentity||Object.keys(ruleIdentity).sort().join()!=="bytes,ctime_ns,device,inode,mtime_ns,path,sha256"||canonical({path:ruleIdentity.path,bytes:ruleIdentity.bytes,sha256:ruleIdentity.sha256})!==canonical(registration.analysis_rules))fail("ProspectiveRuleIdentityBindingMismatch");
   for(const [key,statKey]of[["device","dev"],["inode","ino"],["mtime_ns","mtimeNs"],["ctime_ns","ctimeNs"]])if(typeof ruleIdentity[key]!=="string"||!/^(0|[1-9][0-9]{0,19})$/.test(ruleIdentity[key])||ruleIdentity[key]!==String(ruleStat[statKey]))fail("ProspectiveRulesBindingChanged");
   let policyHash=registeredRulesSha256;
@@ -106,13 +109,14 @@ export function validateBootstrap(envelope,argv){
     policyHash=createHash("sha256").update(canonical(policy)+"\n").digest("hex");verifyFile(registration.compactor.worker,512*1024*1024);
   }
   if(ruleBody.rules_sha256!==policyHash||createHash("sha256").update(canonical(ruleBody.rules)+"\n").digest("hex")!==policyHash||canonical(ruleBody.original_reducer_plan)!==canonical(preparedBody.reducer_plan)||canonical(ruleBody.ordered_cases)!==canonical(preparedBody.cases))fail("ProspectiveAnalysisPolicyMismatch");
-  if(ruleBody.schema!==(compact?"cigar.prospective-analysis-registration.v3":"cigar.prospective-analysis-registration.v1")||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
+  if(ruleBody.schema!==(compact?"cigar.prospective-analysis-registration.v3":checkpoint?"cigar.prospective-analysis-registration.v4":"cigar.prospective-analysis-registration.v1")||ruleBody.execution_schema!==registration.schema||ruleBody.schedule_profile!==registration.schedule_profile||canonical(ruleBody.prepared_registration)!==canonical(registration.prepared)||canonical(ruleBody.source_closure)!==canonical(registration.sources)||canonical(ruleBody.ordered_cases.map(item=>item.config))!==canonical(registration.cases.map(item=>item.prepared_config)))fail("ProspectiveRulesContentMismatch");
   const python=registration.inventory.runtimes.python.resolved,node=registration.inventory.runtimes.node.resolved;
   if(python.path!==envelope.snapshot_python||python.path!==argv[1]||python.sha256!==argv[2]||python.bytes!==Number(argv[3]))fail("RegisteredBootstrapInterpreterMismatch");
   if(!Array.isArray(registration.sources)||registration.sources.length<4||registration.sources.length>128)fail("RegisteredBootstrapSourcesRequired");
   const admittedSources=new Map();
   for(const record of registration.sources){const path=verifyFile(record,1024*1024);if(admittedSources.has(path))fail("DuplicateBootstrapSource");admittedSources.set(path,record);}
-  for(const name of ["durable_acceptance_actor.mjs","durable_acceptance_protocol.py","durable_acceptance_controller.py","durable_acceptance_resources.py","durable_acceptance_rules.py"]){if(!admittedSources.has(join(peerDirectory,name)))fail("ExecutingBootstrapSourceUnbound");}
+  for(const name of ["durable_acceptance_actor.mjs","durable_acceptance_protocol.py","durable_acceptance_controller.py","durable_acceptance_resources.py","durable_acceptance_rules.py",...(checkpoint?["durable_acceptance_checkpoint_contract.mjs"]:[])]){if(!admittedSources.has(join(peerDirectory,name)))fail("ExecutingBootstrapSourceUnbound");}
+  if(checkpoint){const registeredStorage=storageContract(registration);if(canonical(ruleBody.storage_contract)!==canonical(registeredStorage))fail("RegisteredStorageAnalysisJoinRequired");}
   if(admittedSources.get(join(peerDirectory,"durable_acceptance_protocol.py")).sha256!==envelope.protocol_sha256)fail("RegisteredProtocolDigestMismatch");
   verifyFile(python,512*1024*1024);verifyFile(node,512*1024*1024);if(realpathSync(process.execPath)!==node.path)fail("RegisteredNodeRuntimeMismatch");
   return python.path;
@@ -221,7 +225,7 @@ export async function reopen(sdk,domain,options,raw,clock=stamp) {
 export async function runCase(admitted,sdk,backend,hooks) {
   if(Object.keys(hooks).sort().join()!=="phase,process_observation"||typeof hooks.phase!=="function"||typeof hooks.process_observation!=="function")fail("FunctionalAcceptanceHooksRequired");
   const config=admitted.config,recipe=admitted.recipe,domain=config.domain;
-  const options={workerPath:config.worker.path,timeoutMs:120000,graph:{max_documents:config.documents+1},storage:{directory:admitted.store_directory??admitted.output+"/store",create_directory:true,max_journal_records:3,...(admitted.execution?{max_database_bytes:admitted.execution.store_max_database_bytes}:{})},...(config.variant==="candidate"?{storageMode:"sqlite-rows.v1"}:{})};
+  const options={workerPath:config.worker.path,timeoutMs:120000,graph:{max_documents:config.documents+1},storage:{directory:admitted.store_directory??admitted.output+"/store",create_directory:true,max_journal_records:3,...(admitted.execution?storageOptions(admitted.execution):{})},...(config.variant==="candidate"?{storageMode:"sqlite-rows.v1"}:{})};
   const raw={status:"error",updates:[],reads:[],snapshots:[],phase_actions:[],restore:null,primary_mutation_retry:false,release_qualified:false,performance_qualified:false};
   let owner=null,stage="initialize";
   try{

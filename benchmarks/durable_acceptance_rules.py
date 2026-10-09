@@ -9,6 +9,8 @@ from durable_acceptance import binding, canonical, decode, strict_binding, stric
 from durable_acceptance_fixture import encoded
 from durable_update_evidence import validate_plan, schedule, first_variant
 
+from durable_acceptance_checkpoint_contract import CHECKPOINT_EXECUTION_SCHEMA, manifest_storage_contract, storage_contract
+
 EXECUTION_SCHEMA = "cigar.acceptance-execution-registration.v3"
 MAX_RULES = 512 * 1024
 
@@ -66,7 +68,7 @@ def analysis_policy(profile: str) -> tuple[dict[str, Any], str]:
 
 
 def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]], *, profile: str = PROFILE,
-              compactor: dict[str, Any] | None = None, historical: bool = False) -> dict[str, Any]:
+              compactor: dict[str, Any] | None = None, historical: bool = False, registered_storage: dict[str, Any] | None = None) -> dict[str, Any]:
     if hashlib.sha256(encoded(RULES)).hexdigest() != RULES_SHA256:
         raise ValueError("AnalysisRuleConstantDrift")
     strict_binding(prepared_binding)
@@ -121,6 +123,10 @@ def rule_body(prepared_binding: dict[str, Any], prepared: dict[str, Any], source
         if compactor is None:
             raise ValueError("ProspectiveMatchedCompactorRequired")
         body["matched_compactor"] = compactor
+    if registered_storage is not None:
+        if compact or set(registered_storage) != {"schema", "max_database_bytes", "max_checkpoint_bytes"} or registered_storage != storage_contract(registered_storage.get("max_database_bytes"), registered_storage.get("max_checkpoint_bytes")):
+            raise ValueError("ClosedRegisteredStorageContractRequired")
+        body.update(schema="cigar.prospective-analysis-registration.v4", execution_schema=CHECKPOINT_EXECUTION_SCHEMA, storage_contract=registered_storage)
     return decode(encoded(body), maximum=MAX_RULES)
 
 
@@ -139,8 +145,8 @@ def rule_identity(path: Path) -> dict[str, Any]:
 
 
 def emit_rules(path: Path, prepared_binding: dict[str, Any], prepared: dict[str, Any], sources: list[dict[str, Any]], *, profile: str = PROFILE,
-               compactor: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
-    body = rule_body(prepared_binding, prepared, sources, profile=profile, compactor=compactor)
+               compactor: dict[str, Any] | None = None, registered_storage: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    body = rule_body(prepared_binding, prepared, sources, profile=profile, compactor=compactor, registered_storage=registered_storage)
     record = write(path, body, maximum=MAX_RULES)
     return record, rule_identity(path)
 
@@ -148,7 +154,7 @@ def emit_rules(path: Path, prepared_binding: dict[str, Any], prepared: dict[str,
 def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[str, Any]:
     compact = manifest.get("schema") in (COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA)
     profile = manifest.get("schedule_profile") if compact else manifest.get("schedule_profile", PROFILE)
-    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA) or profile != (STDIO_COMPACT_PROFILE if manifest.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE):
+    if manifest.get("schema") not in (EXECUTION_SCHEMA, COMPACT_EXECUTION_SCHEMA, STDIO_COMPACT_EXECUTION_SCHEMA, CHECKPOINT_EXECUTION_SCHEMA) or profile != (STDIO_COMPACT_PROFILE if manifest.get("schema") == STDIO_COMPACT_EXECUTION_SCHEMA else COMPACT_PROFILE if compact else PROFILE):
         raise ValueError("ProspectiveRulesProfileRequired")
     prepared_record = strict_binding(manifest["prepared"])
     prepared_path = Path(prepared_record["path"])
@@ -176,7 +182,7 @@ def validate_rules(manifest: dict[str, Any], prepared: dict[str, Any]) -> dict[s
         raise ValueError("ProspectiveRulesBindingChanged")
     raw = path.read_bytes()
     body = decode(raw, maximum=MAX_RULES)
-    expected = rule_body(manifest["prepared"], prepared, manifest["sources"], profile=profile, compactor=manifest.get("compactor") if compact else None, historical=True)
+    expected = rule_body(manifest["prepared"], prepared, manifest["sources"], profile=profile, compactor=manifest.get("compactor") if compact else None, historical=True, registered_storage=manifest_storage_contract(manifest))
     if raw != encoded(body) or encoded(body) != encoded(expected):
         raise ValueError("ProspectiveRulesContentMismatch")
     if encoded(rule_identity(path)) != encoded(identity):
