@@ -204,18 +204,17 @@ def observe(pid: int, *, original_deadline: float | None = None) -> dict[str, An
             "continuous_ns": str(sample["boot_time_ns"])}
 
 
-def observe_pair(pid: int, parent_pid: int, *, original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+def observe_group(pids: tuple[int, ...], *, original_deadline: float | None = None) -> tuple[dict[str, Any], ...]:
     """One joint fresh snapshot; identical executable bytes are read once locally.
 
     Both original descriptors remain open through all final process/path guards.
     No executable binding or observation is retained for a subsequent call.
     """
-    pids = (pid, parent_pid)
     require(all(type(value) is int and 0 < value < 2**31 for value in pids)
-            and pid != parent_pid, "OriginalJointPidsRequired")
+            and 2 <= len(pids) <= 3 and len(set(pids)) == len(pids), "OriginalJointPidsRequired")
     end = observation_deadline(original_deadline)
-    processes = [ProcessObserver(), ProcessObserver()]
-    clocks = [ClockObserver(), ClockObserver()]
+    processes = [ProcessObserver() for _ in pids]
+    clocks = [ClockObserver() for _ in pids]
     births: list[str] = []
     paths: list[Path] = []
     commands: list[list[str]] = []
@@ -241,8 +240,10 @@ def observe_pair(pid: int, parent_pid: int, *, original_deadline: float | None =
             identities.append(inventory.identity(before))
         for index, (path, fd) in enumerate(zip(paths, descriptors)):
             inventory.deadline(end)
-            if index == 1 and path == paths[0] and identities[index] == identities[0]:
-                bindings.append(dict(bindings[0]))
+            previous = next((prior for prior in range(index)
+                             if path == paths[prior] and identities[index] == identities[prior]), None)
+            if previous is not None:
+                bindings.append(dict(bindings[previous]))
             else:
                 count, checksum = inventory.file_hash(fd, inventory.MAX_RUNTIME_FILE, end)
                 bindings.append({"path": str(path), "bytes": count, "sha256": checksum})
@@ -271,9 +272,14 @@ def observe_pair(pid: int, parent_pid: int, *, original_deadline: float | None =
                     and inventory.identity(path.lstat()) == identity, "ObservedExecutablePathDrift")
             require(birth == process.birth(value) and path == executable(value) and argv == command(value),
                     "ProcessObservationDrift")
-        require(observations[0]["boot"] == observations[1]["boot"], "JointBootObservationDrift")
+        require(len({item["boot"] for item in observations}) == 1, "JointBootObservationDrift")
         inventory.deadline(end)
-        return observations[0], observations[1]
+        return tuple(observations)
     finally:
         for fd in descriptors:
             os.close(fd)
+
+
+def observe_pair(pid: int, parent_pid: int, *, original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    observations = observe_group((pid, parent_pid), original_deadline=original_deadline)
+    return observations[0], observations[1]

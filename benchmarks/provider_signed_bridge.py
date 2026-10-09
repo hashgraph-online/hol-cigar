@@ -435,6 +435,31 @@ class RootPinnedVerifier:
         require(inventory.identity(node_path.lstat()) == before, "RootSourcePathDrift")
         inventory.deadline(end)
 
+    def joint_requested_boundary(self, requested: dict[str, Any], end: float, *,
+                                 provider_required: bool) -> dict[str, Any]:
+        """Fresh Node-only verification boundary; no cross-boundary byte reuse."""
+        inventory.deadline(end)
+        require(read_policy(self.policy_path, self.policy_sha256, end) == self.policy, "RootPolicyDrift")
+        node = self.policy["node"]
+        node_path = Path(node["path"])
+        require(node_path.is_absolute() and node_path.resolve(strict=True) == node_path
+                and not node_path.is_symlink(), "RootCanonicalSource")
+        before = inventory.identity(node_path.lstat())
+        for row in [self.policy["provider"], self.policy["verifier"], *self.policy["sources"]]:
+            if row != node:
+                require(binding(Path(row["path"]), end) == row, "RootOriginDrift")
+        if not provider_required:
+            require(binding(Path(requested["registration"]["path"]), end) == requested["registration"], "OriginalRegistrationDrift")
+        original = self.policy["provider_identity"]
+        observed, provider = lineage.observe_lineage_with_peer(
+            requested["child"]["pid"], requested["parent"]["pid"], original["pid"],
+            original_deadline=end)
+        require(identity_fields(provider) == original and provider["executable"] == node,
+                "RootProviderIdentityDrift")
+        require(inventory.identity(node_path.lstat()) == before, "RootSourcePathDrift")
+        inventory.deadline(end)
+        return observed
+
     def verify(self, envelope: dict[str, Any], value: dict[str, Any], *, deadline: float | None = None) -> dict[str, Any]:
         end = caller_deadline(deadline)
         requested = request(value)
@@ -446,9 +471,14 @@ class RootPinnedVerifier:
         now = self.check_clock(end)
         require(ns(self.policy["started_ns"]) <= ns(requested["started_ns"]) <= now
                 and now < ns(requested["expiry_ns"]) <= ns(self.policy["expiry_ns"]), "OriginalRequestExpired")
-        self.revalidate(end)
-        require(binding(Path(requested["registration"]["path"]), end) == requested["registration"], "OriginalRegistrationDrift")
-        observed = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
+        joint_node_boundary = len({requested["child"]["pid"], requested["parent"]["pid"],
+                                   self.policy["provider_identity"]["pid"]}) == 3
+        if joint_node_boundary:
+            observed = self.joint_requested_boundary(requested, end, provider_required=False)
+        else:
+            self.revalidate(end)
+            require(binding(Path(requested["registration"]["path"]), end) == requested["registration"], "OriginalRegistrationDrift")
+            observed = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
         for name in ("child", "parent"):
             require(identity_fields(observed[name]) == requested[name], "OriginalRequestIdentityMismatch")
         inventories = []
@@ -475,8 +505,11 @@ class RootPinnedVerifier:
         require(result == {"schema": "cigar.root-signed-observation-verified.v1", "scope": "signed-observation-only",
             "acceptance_enabled": False, "request_sha256": hashlib.sha256(canonical(requested)).hexdigest(),
             "policy_sha256": self.policy_sha256, "key_sha256": self.key_sha256}, "OriginalVerifierReplyMismatch")
-        self.revalidate_original_provider(end, "RootProviderIdentityDrift")
-        final = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
+        if joint_node_boundary:
+            final = self.joint_requested_boundary(requested, end, provider_required=True)
+        else:
+            self.revalidate_original_provider(end, "RootProviderIdentityDrift")
+            final = lineage.observe_lineage(requested["child"]["pid"], requested["parent"]["pid"], original_deadline=end)
         for name in ("child", "parent"):
             require(identity_fields(final[name]) == requested[name], "OriginalRequestIdentityDrift")
         require(self.check_clock(end) < ns(requested["expiry_ns"]), "OriginalRequestExpired")

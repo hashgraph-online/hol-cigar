@@ -58,6 +58,27 @@ def observe_lineage(pid: int, expected_parent: int, *, original_deadline: float 
             "kernel_parent_pid": expected_parent, "acceptance_enabled": False}
 
 
+def observe_lineage_with_peer(pid: int, expected_parent: int, peer_pid: int, *,
+                              original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """One closed observation boundary; no bindings survive this call."""
+    pids = (pid, expected_parent, peer_pid)
+    require(all(type(value) is int and 0 < value < 2**31 for value in pids)
+            and len(set(pids)) == 3, "LineageOriginalPeerPids")
+    end = OBSERVER.observation_deadline(original_deadline)
+    process = OBSERVER.ProcessObserver()
+    births = tuple(process.birth(value) for value in pids)
+    require(parent_pid(pid) == expected_parent, "OriginalParentMismatch")
+    observations = OBSERVER.observe_group(pids, original_deadline=end)
+    require(all(item["birth"] == birth for item, birth in zip(observations, births))
+            and len({item["boot"] for item in observations}) == 1, "LineageIdentityDrift")
+    require(parent_pid(pid) == expected_parent
+            and tuple(process.birth(value) for value in pids) == births, "LineageIdentityDrift")
+    inventory.deadline(end)
+    child, parent, peer = observations
+    return ({"schema": "cigar.provider-lineage-observation.v1", "child": child, "parent": parent,
+             "kernel_parent_pid": expected_parent, "acceptance_enabled": False}, peer)
+
+
 def observe_chain(pid: int, expected_parent: int, expected_grandparent: int, *,
                   original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """One fresh observation of each process; never reused across boundaries."""
