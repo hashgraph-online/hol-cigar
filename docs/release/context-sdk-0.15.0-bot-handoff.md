@@ -1,3 +1,55 @@
+## Current checkpoint: corrected corpus passes all 126 affected-task native controls
+
+The corpus input correction is committed as
+`4a8b2bf203d8fca7cf1605db3eb629b164767d2c`. ROOT `4e9722` independently
+verifies the fresh complete baseline registration: 555 tasks, 7,205 native
+documents, original 9,990-cell order, genuine published 0.14 SDKs and worker,
+225 input bindings, no candidate or labels. All original text and annotations
+remain preserved; the five non-document fragments stay verbatim in the sidecar.
+
+Actual `ffe074`, session **74030** → `eb2e01`, exits zero:
+**126/126 native functional controls pass with owned cleanup**, covering all
+seven affected tasks × three baseline methods × three budgets × both SDKs.
+ROOT `ee7aa0` independently reviews the exact native54 driver adaptation,
+200 bindings and fresh capacity before launch. The original 300-second cell,
+five-second cleanup and stdout/stderr/journal bounds remain unchanged.
+The rejected prelaunch draft and its hash-mismatch review `d43e8a` are retained;
+no native cell executed from that draft.
+
+Actual `c773c4`, session **86307** → `77c959`, exits zero:
+all 126 original ownership/journal/citation/snapshot proofs and independent
+ordinary token counts verify. ROOT `9817d6` verifies **63 paired outputs**:
+Python and Node selected IDs, rendered bytes, ordinary tokens and snapshot IDs
+match exactly. These are functional compatibility controls, not a full study,
+isolated-host performance result or measured retrieval benefit.
+
+Evidence and exact digests are recorded in the
+[importer checkpoint](context-sdk-0.15.0-corpus-importer.md#affected-task-native-confirmation).
+Original tools, failures and preparation scripts remain in
+`retrieval-corpus-native-controls-original-tools-root01/original-tools.json`.
+
+**Live original baseline:** session **94000** remains confirmed live by
+`310d6a`; its registration and roster are unchanged. ROOT `d09e63` observes
+994 attempts: 976 actor successes, 18 actor failures and 994 successful cleanup
+receipts. ROOT `75479c` joins every observed failure to original single-space
+inputs and raw `InvalidInput`. Preserve every failure and finish the registered
+run; never retry, replace or pool these cells. The separate corrected full
+registration has not been executed as a complete study.
+
+**Storage:** ROOT `1bc4ec` verifies all 12 frozen enrollment source bodies and
+reviews the original case digest and actual retained live-role join. GPT-6.1 Sol
+continues versioned session/consumer integration; capacity credit remains disabled.
+All-consumer origin checks, genuine signed wrong-case/replay refusals,
+maximum-prefix timing and the full256 storage benefit remain pending.
+
+**Next:** poll the original session 94000 without restarting it; retain terminal
+disposition and independently verify the complete roster. Complete corpus
+attribution/redistribution, split/annotation/power review before the prospective
+final four-method study. Continue storage consumer integration, then qualify
+memory, platforms/endurance and exact final distribution. Goal active,
+approximately **40%**, **0/10 fully qualified**. Only the unfamiliar-human trial
+is waived. Earlier checkpoints follow.
+
 ## Current continuation: corpus input correction prepared and independently checked
 
 The importer now preserves native-invalid whitespace-only original fragments in

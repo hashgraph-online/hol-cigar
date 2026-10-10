@@ -69,5 +69,64 @@ receipts. All ten observed actor failures report `InvalidInput` before an ingest
 receipt; probe `518931` joins each affected task to the whitespace fragments.
 Keep those failures and the full original run. A new corpus and registration
 are required for subsequent native evaluation; do not replace cells or pool
-observations across registrations. Native confirmation of the corrected affected
-tasks and the complete final held-out comparison remain pending.
+observations across registrations. The affected-task native confirmation below
+is now complete; the full final held-out comparison remains pending.
+
+## Affected-task native confirmation
+
+A fresh complete baseline registration retains the original 555-task/9,990-cell
+order and uses all 7,205 native-valid inputs. ROOT `4e9722` verifies 225 source,
+SDK, runtime, counter and corpus bindings, including the genuine published 0.14
+SDKs/worker. No candidate descriptor or labels are admitted.
+
+The controls were preregistered by `a5849f`: every cell for all seven affected
+tasks, across three methods, three budgets and both runtimes, in original full
+registration order. `ee7aa0` reviews the runner, 200 bindings and available
+capacity. The first draft's failed plan-hash review `d43e8a` is preserved;
+it executed no native cells. The separate reviewed runner preserves the original
+300-second cell, five-second cleanup, 16 MiB stdout, 1 MiB stderr and
+256 MiB journal bounds.
+
+Actual `ffe074`, session 74030 → `eb2e01`, exits zero with all 126 controls
+and owned cleanups passing. Independent replay `c773c4`, session 86307 →
+`77c959`, verifies all 126 native ownership, raw journal, citation, snapshot and
+ordinary token-budget proofs. Its offline counters retain 30-second execution,
+five-second cleanup and 64 KiB stdout/stderr limits. `9817d6` verifies all
+63 Python/Node pairs have identical selected IDs, rendered bytes, token counts
+and snapshot IDs. Both completed processes are terminal.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `retrieval-baseline-full-preparation-root03/registration/registration.json`:
+  1,245,734 bytes, SHA-256
+  `a20c3fd5faa582fd855fb906503698c3cd4303c3ed8203e6d4a140761a97aee1`.
+- Its `independent-preparation.json`: 59,984 bytes, SHA-256
+  `2435fe37d8c2929943e50873b5521d013ac648e8dbc3c493af678361394e01ab`.
+- `retrieval-baseline-corpus-native-controls-root02/plan.json`: 75,725 bytes,
+  SHA-256 `7a38aac984a6d93e9fd2bd590591979cc00b082227d0ffb183000c9259779a0a`.
+- `retrieval-baseline-corpus-native-controls-output-root02/result.json`:
+  64,649 bytes, SHA-256
+  `98b88efbe30e7537029fe888b49ce39c3079fec89e3feab120f5c7bea642b0ff`.
+- `retrieval-baseline-corpus-native-controls-independent-root01/report.json`:
+  1,424,936 bytes, 2,486 bindings, SHA-256
+  `2d7a6737043a3180012e1002ecdb7bdd9b5e716316dc32228782b8ec4a7c86d2`.
+- Its `paired-controls.json`: 24,512 bytes, SHA-256
+  `682d48792263a0a8ec9ca0ef3693fe25a82744ea28a0729804da5dcfa0f3da5c`.
+- `retrieval-corpus-native-controls-original-tools-root01/original-tools.json`:
+  190,906 bytes, SHA-256
+  `ef8554ab3ae8c87ad93f2a3405f49ac163e05c74bfbd8b59244c3d95053fc3bd`.
+  Actual preparation, launches, terminal polls, rejected draft and failed
+  diagnostic assertions remain retained; original evidence is never replaced.
+
+The unchanged original live run now has 994 observed attempts:
+976 actor successes, 18 original `InvalidInput` failures and 994 cleanup
+receipts (`d09e63`). `75479c` joins all 18 observed failures to the original
+single-space document inputs; its report SHA-256 is
+`822ebd0710f27cd2a69445bfb1731816f0bea28eafd2152ca3d74fcde0fddc51`.
+This observation is a completed prefix, not whole-study qualification.
+
+These corrected controls establish functional input compatibility only. The
+complete corrected four-method benefit study, final artifact checks, corpus
+rights/attribution and split/annotation/power review remain mandatory. No
+candidate has run in these controls; no latency, memory or retrieval benefit is
+claimed. Original failed runs and corrected controls remain separate.
