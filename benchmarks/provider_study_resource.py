@@ -196,11 +196,11 @@ class RootAuthenticatedStudySession(RootStudySession):
                          native_reopen_admission=True, compactor_admission=False)
 
     def bind_execution(self, path: Path, manifest: dict[str, Any]) -> None:
-        # The supplementary compact route has no authenticated Node delegation
-        # yet. Refuse before any case/actor rather than inventing those launches.
         bridge.require(manifest.get("schema") in ("cigar.acceptance-execution-registration.v3",
-                                                 "cigar.acceptance-execution-registration.v6"),
-                       "AuthenticatedNodeCompactorTransportUnavailable")
+            "cigar.acceptance-execution-registration.v6", "cigar.acceptance-execution-registration.v5",
+            "cigar.acceptance-execution-registration.v7"), "AuthenticatedExecutionSchemaRequired")
+        self.compactor_admission = manifest["schema"] in ("cigar.acceptance-execution-registration.v5",
+                                                         "cigar.acceptance-execution-registration.v7")
         super().bind_execution(path, manifest)
         assert self.registered_manifest is not None
         self.ledger.bind_registered_roles(self.registered_manifest, end=bridge.caller_deadline(None))
@@ -232,7 +232,6 @@ class RootStudyCase:
         self.first_init: Any = None
         self.first_init_reopens: dict[str, Any] = {}
         self.compactor_routes: dict[str, Any] = {}
-        bridge.require(not session.compactor_admission or runtime == "python", "CompactorAdmissionPythonRouteRequired")
         self.session = session
         self.index = index
         self.case_id = hashlib.sha256(encoded(case["prepared_config"])).hexdigest()
@@ -778,7 +777,7 @@ def validate_bootstrap(value: dict[str, Any], execution_pin: dict[str, Any], cas
                    "RootStudyOriginalCommandsRequired")
     if "compactor_routes" in value:
         from provider_study_compactor import checked_bootstrap as checked_compactor, selected_role as compactor_role
-        bridge.require(runtime == "python" and "compactor" in registered,
+        bridge.require(runtime in ("python", "node") and "compactor" in registered,
                        "CompactorAdmissionOriginalExecutionRequired")
         routes = inventory.closed(value["compactor_routes"], {"preflight", "copy"})
         nonces = {value["nonce"], value["open_nonce"]}

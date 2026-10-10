@@ -48,8 +48,8 @@ function validateNativeRoutes(value,execution,worker,end){
   route(value.first_init,'native-initial');
   if('first_init_reopens' in value){closed(value.first_init_reopens,['maintenance','final']);route(value.first_init_reopens.maintenance,'native-maintenance');route(value.first_init_reopens.final,'native-final');}
 }
-export function validateStudyBootstrap(value,execution,casePin,end,worker=null){
-  closed(value,['schema','execution_registration','case_config','case','role','ordinal','runtime','socket','socket_pin','root_identity','nonce','open_nonce','monitor_command','python','delegate_command','sources',...('protocol' in value?['protocol']:[]),...('first_init' in value?['first_init']:[]),...('first_init_reopens' in value?['first_init_reopens']:[])]);
+export function validateStudyBootstrap(value,execution,casePin,end,worker=null,compactorWorker=null){
+  closed(value,['schema','execution_registration','case_config','case','role','ordinal','runtime','socket','socket_pin','root_identity','nonce','open_nonce','monitor_command','python','delegate_command','sources',...('protocol' in value?['protocol']:[]),...('first_init' in value?['first_init']:[]),...('first_init_reopens' in value?['first_init_reopens']:[]),...('compactor_routes' in value?['compactor_routes']:[])]);
   requireValue(value.schema==='cigar.root-study-actor-monitor.v1'&&value.runtime==='node'&&value.role==='resource-monitor'&&value.ordinal===0&&equal(value.execution_registration,execution)&&equal(value.case_config,casePin),'StudyMonitorRegisteredBootstrap');
   requireValue(Array.isArray(value.sources)&&value.sources.length===6,'StudyMonitorSourceClosure');
   const names=['durable_acceptance_resources.py','provider_study_resource.py','provider_study_resource_delegate.py','provider_study_resource_client.py','provider_study_resource_client.mjs','provider_recorded_verify.mjs'];
@@ -65,6 +65,15 @@ export function validateStudyBootstrap(value,execution,casePin,end,worker=null){
     for(const pin of [...selected.sources,selected.source])pinned(pin,end);
   }
   validateNativeRoutes(value,execution,worker,end);
+  if('compactor_routes' in value){
+    closed(value.compactor_routes,['preflight','copy']);const sockets=new Set([value.socket]),nonces=new Set([value.nonce,value.open_nonce]);
+    for(const [phase,route] of Object.entries(value.compactor_routes)){
+      requireValue(compactorWorker!==null,'StudyCompactorRegisteredWorkerRequired');
+      validateStudyCompactorRoute(route,value,execution,compactorWorker,end);
+      requireValue(route.role==='compactor-'+phase&&!sockets.has(route.socket)&&!nonces.has(route.nonce)&&!nonces.has(route.open_nonce),'StudyCompactorDistinctRoute');
+      sockets.add(route.socket);nonces.add(route.nonce);nonces.add(route.open_nonce);
+    }
+  }
   closed(value.python,['path','bytes','sha256']);
   requireValue(Array.isArray(value.monitor_command)&&value.monitor_command.length===6&&equal(value.monitor_command.slice(0,5),[value.python.path,'-I','-B',pins.get('durable_acceptance_resources.py').path,'--signed-monitor'])&&value.monitor_command[5].endsWith('/resources')&&equal(value.delegate_command,[value.python.path,'-I','-B',pins.get('provider_study_resource_delegate.py').path]),'StudyMonitorRegisteredCommands');
 }
@@ -81,7 +90,7 @@ export function resolveStudyActorAdmission(admitted,end){
   const value=decoded(pinned(pin,end,true));
   const after=lstatSync(admitted.output,{bigint:true});
   requireValue(['dev','ino','uid','mode'].every(key=>before[key]===after[key]),'StudyBootstrapCaseIdentityDrift');
-  validateStudyBootstrap(value,admitted.execution.execution_registration,admitted.registered_case_binding,end,admitted.config.worker);
+  validateStudyBootstrap(value,admitted.execution.execution_registration,admitted.registered_case_binding,end,admitted.config.worker,admitted.execution.compactor?.worker??null);
   const {study_resource_binding,...rest}=admitted;
   const resolved={...rest,study_resource:value};studyValidationEnds.set(resolved,end);return resolved;
 }
@@ -160,4 +169,86 @@ export async function releaseStudyMonitor(child,admission,end){
   try{await bounded(new Promise((resolve,reject)=>child.stdin.end(Buffer.from('R'),error=>{if(error)reject(error);else{attempt.completed_bytes=1;resolve();}})),end);check(end);return attempt;}
   catch(error){attempt.error_class=error.constructor.name;error.study_input_attempt=attempt;throw error;}
   finally{attempt.finished_ns=clock().toString();}
+}
+
+// Versioned compactor route: the worker is alive but has received no request.
+export function validateStudyCompactorRoute(route,value,execution,worker,end){
+  closed(route,['schema','execution_registration','case','socket','socket_pin','root_identity','open_nonce','nonce','worker','worker_command','sources','role','ordinal','node_delegate']);
+  requireValue(route.schema==='cigar.study-compactor-request.v2'&&['compactor-preflight','compactor-copy'].includes(route.role)&&route.ordinal===0&&equal(route.execution_registration,execution)&&route.case===value.case&&equal(route.root_identity,value.root_identity)&&equal(route.worker,worker),'StudyCompactorRegisteredRoute');
+  const flag=route.role==='compactor-preflight'?'--broker-compact-capabilities-stdio-v2':'--broker-compact-copy-stdio-v2';
+  requireValue(equal(route.worker_command,[worker.path,flag,'owned-stdio-release-byte.v2'])&&Array.isArray(route.sources)&&route.sources.length===2,'StudyCompactorRegisteredCommand');
+  const pins=new Map(route.sources.map(pin=>[pin.path.split('/').at(-1),pin]));
+  requireValue(pins.size===2&&['provider_study_compactor.py','provider_recorded_verify.mjs'].every(name=>pins.has(name)&&pins.get(name).path===join(dirname(fileURLToPath(import.meta.url)),name)),'StudyCompactorSourceOrigins');
+  for(const pin of route.sources)pinned(pin,end);
+  closed(route.node_delegate,['python','command']);
+  requireValue(equal(route.node_delegate.python,value.python)&&equal(route.node_delegate.command,[value.python.path,'-I','-B',pins.get('provider_study_compactor.py').path,'--node-delegate']),'StudyCompactorDelegateCommand');
+  requireValue(typeof route.socket==='string'&&route.socket.startsWith('/')&&Buffer.byteLength(route.socket)<=100&&Array.isArray(route.socket_pin)&&route.socket_pin.length===6&&route.socket_pin.every(x=>Number.isSafeInteger(x)&&x>=0)&&/^[0-9a-f]{64}$/.test(route.nonce)&&/^[0-9a-f]{64}$/.test(route.open_nonce)&&route.nonce!==route.open_nonce,'StudyCompactorSocketNonce');
+}
+async function delegatedCompactor(route,phase,worker,end,directory,callerEnd){
+  check(end);for(const pin of route.sources)pinned(pin,end);
+  const command=route.node_delegate.command,child=spawn(command[0],command.slice(1),{stdio:['pipe','pipe','pipe'],shell:false});
+  let terminal=null,primary=null,cleanupError=null,outBytes=0,errBytes=0;const out=[],err=[];
+  const done=new Promise(resolve=>child.once('close',(code,signal)=>{terminal={code,signal};resolve(terminal);}));
+  child.on('error',error=>{primary??=error;});child.stdin.on('error',error=>{primary??=error;});
+  for(const [stream,chunks,label] of [[child.stdout,out,'stdout'],[child.stderr,err,'stderr']])stream.on('data',chunk=>{
+    const before=label==='stdout'?outBytes:errBytes;if(label==='stdout')outBytes+=chunk.length;else errBytes+=chunk.length;chunks.push(chunk.subarray(0,Math.max(0,LIMIT-before)));
+    if(before+chunk.length>LIMIT){primary??=new Error('StudyCompactorDelegateOutputBound');if(terminal===null)child.kill('SIGKILL');}
+  });
+  let reply;
+  try{
+    const input=canonical({schema:'cigar.study-compactor-delegate-input.v1',bootstrap:route,phase,child_pid:phase==='admit'?worker.pid:null,actor_pid:process.pid,original_deadline_ns:String(end),caller_original_deadline_ns:callerEnd});
+    requireValue(input.length<=LIMIT,'StudyCompactorDelegateInputBound');
+    await bounded(new Promise((resolve,reject)=>child.stdin.end(input,error=>error?reject(error):resolve())),end);await bounded(done,end);
+    if(primary)throw primary;
+    requireValue(terminal.code===0&&terminal.signal===null&&errBytes===0,'StudyCompactorDelegateTerminal');
+    reply=decoded(Buffer.concat(out));closed(reply,['schema','reply','delegate','actor']);
+    requireValue(reply.schema==='cigar.study-compactor-delegate-output.v1'&&reply.delegate.pid===child.pid&&equal(reply.delegate.argv,command)&&equal(reply.delegate.executable,route.node_delegate.python)&&reply.actor.pid===process.pid&&reply.actor.executable.path===realpathSync(process.execPath),'StudyCompactorDelegateOriginalJoin');check(end);
+  }catch(error){primary??=error;}
+  finally{
+    const cleanupEnd=clock()+5000000000n;
+    try{if(terminal===null)child.kill('SIGKILL');await bounded(done,cleanupEnd);}catch(error){cleanupError=error.constructor.name;}
+    for(const stream of [child.stdin,child.stdout,child.stderr])try{stream.destroy();}catch(error){cleanupError??=error.constructor.name;}
+    const receipt={schema:'cigar.study-compactor-delegate-terminal.v1',pid:child.pid,command,terminal,phase,original_deadline_ns:String(end),cleanup_original_end_ns:String(cleanupEnd),cleanup_finished_ns:String(clock()),cleanup_complete:terminal!==null&&cleanupError===null,primary_error:primary?.message??null,cleanup_error_class:cleanupError,stdout_observed_bytes:outBytes,stderr_observed_bytes:errBytes};
+    try{retained(join(directory,'compactor-'+phase+'-delegate.stdout'),Buffer.concat(out));retained(join(directory,'compactor-'+phase+'-delegate.stderr'),Buffer.concat(err));retained(join(directory,'compactor-'+phase+'-delegate-terminal.json'),canonical(receipt));}catch(error){if(primary)primary.receipt_error_class=error.constructor.name;else primary=error;}
+    if(!primary&&cleanupError)primary=new Error('StudyCompactorDelegateCleanup');
+    if(primary)primary.compactor_cleanup_original_end_ns=String(cleanupEnd);
+  }
+  if(primary)throw primary;return reply;
+}
+export function verifyStudyCompactorProof(route,child,worker,result,end){
+  const proof=result.reply;
+  closed(proof,['schema','phase','window','public','completion','root_identity','original_deadline_ns','root_original_deadline_ns','verified_ns']);
+  requireValue(proof.phase==='admit'&&equal(proof.root_identity,route.root_identity),'StudyCompactorRootProof');
+  const pub=proof.public;closed(pub,['bootstrap','policy_pin','policy','request','envelope','proof']);const key=pub.bootstrap,request=pub.request;
+  closed(key,['schema','scope','acceptance_enabled','policy_sha256','key_sha256','public_spki','provider_identity']);
+  requireValue(key.schema==='cigar.root-public-observation-bootstrap.v1'&&key.acceptance_enabled===false&&key.scope==='signed-observation-only'&&key.policy_sha256===pub.policy_pin.sha256&&sha(canonical(pub.policy))===key.policy_sha256&&equal(key.provider_identity,pub.policy.provider_identity)&&equal(decoded(pinned(pub.policy_pin,end,true)),pub.policy),'StudyCompactorRootKeyOrigin');
+  requireValue(request.role===route.role&&request.ordinal===0&&request.case===route.case&&request.nonce===route.nonce&&equal(request.registration,route.execution_registration)&&request.child.pid===child.pid&&equal(request.child.argv,route.worker_command)&&equal(request.child.executable,worker)&&request.parent.pid===process.pid&&equal(request.parent,result.actor),'StudyCompactorSignedOriginalJoin');
+  requireValue(request.expiry_ns===proof.root_original_deadline_ns&&BigInt(request.started_ns)<BigInt(request.expiry_ns)&&BigInt(proof.original_deadline_ns)<=end,'StudyCompactorOriginalWindow');
+  verifyEnvelope(pub.envelope,request,key.public_spki,key.policy_sha256,key.key_sha256,clock());check(end);for(const pin of route.sources)pinned(pin,end);
+  requireValue(child.exitCode===null&&child.signalCode===null,'StudyCompactorOriginalBeforeInput');
+  return result.reply.public.request;
+}
+export async function admitStudyCompactor(route,child,worker,directory,operationEnd){
+  let end=clock()+5000000000n;if(operationEnd<end)end=operationEnd;check(end);
+  requireValue(Number.isSafeInteger(child.pid)&&child.exitCode===null&&child.signalCode===null&&equal(route.worker,worker),'StudyCompactorOriginalHandle');
+  const opened=await delegatedCompactor(route,'open',child,end,directory,null),window=opened.reply;
+  requireValue(window.phase==='open'&&window.window.schema==='cigar.study-compactor-request-window.v1'&&window.window.case===route.case&&window.window.nonce===route.nonce&&window.window.caller_original_deadline_ns===String(end),'StudyCompactorOriginalWindow');
+  const rootEnd=BigInt(window.original_deadline_ns);if(rootEnd<end)end=rootEnd;check(end);
+  const result=await delegatedCompactor(route,'admit',child,end,directory,window.window.caller_original_deadline_ns),proof=result.reply;
+  const request=verifyStudyCompactorProof(route,child,worker,result,end),pub=proof.public;
+  const receipt={schema:'cigar.study-compactor-node-admission.v1',role:route.role,pid:child.pid,request_sha256:sha(canonical(request)),proof:pub.proof,original_end_ns:String(end),verified_ns:String(clock()),request_input_attempted:false,open:window,admission:proof};retained(join(directory,'compactor-admission.json'),canonical(receipt));check(end);return receipt;
+}
+
+export async function admitOwnedCompactor(role,child,worker,directory,operationEnd,resources,receipt){
+  const routes=resources.studyBootstrap?.compactor_routes;
+  if(routes===undefined)return null;
+  const route=routes[role.replace('compactor-','')];
+  requireValue(route?.role===role,'NativeCompactorAdmissionRoleMismatch');
+  receipt.admission=await admitStudyCompactor(route,child,worker,directory,operationEnd);
+  receipt.authenticated_before_request=true;
+  return receipt.admission;
+}
+export function compactorCleanupRemaining(primary){
+  const end=primary?.compactor_cleanup_original_end_ns?BigInt(primary.compactor_cleanup_original_end_ns):clock()+5000000000n;
+  const left=Number((end-clock())/1000000n);requireValue(left>0,'NativeCompactorSharedCleanupDeadline');return left;
 }

@@ -2,7 +2,7 @@ import {holdFirstInit,joinStudyFirstInit} from './provider_node_first_init.mjs';
 export {joinStudyFirstInit} from './provider_node_first_init.mjs';
 import {checkpointExecutionSchema, combinedExecutionSchema, storageOptions, storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
 import {runOrdinaryProtocol} from './provider_study_protocol_client.mjs';
-import {studyBootstrapValidationEnd,resolveStudyActorAdmission,validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor} from './provider_study_resource_client.mjs';
+import {studyBootstrapValidationEnd,resolveStudyActorAdmission,validateStudyBootstrap,openStudyWindow,admitStudyMonitor,releaseStudyMonitor,admitOwnedCompactor,compactorCleanupRemaining} from './provider_study_resource_client.mjs';
 // Private acceptance actor primitives. No default collectors or execution admission.
 import {createHash} from "node:crypto";
 import {readFileSync,readSync,writeFileSync,openSync,closeSync,statSync,fsyncSync,linkSync,unlinkSync,mkdirSync,existsSync,realpathSync,lstatSync} from "node:fs";
@@ -60,6 +60,8 @@ export async function invokeNativeCompactor(worker,flag,frame,directory,resource
     });
     child.stderr.on("data",chunk=>{try{const retained=chunk.subarray(0,Math.max(0,1024*1024-errorBytes));errorBytes+=chunk.length;writeFileSync(stderr,retained);receipt.stderr_observed_bytes=errorBytes;receipt.stderr_retained_bytes=Math.min(errorBytes,1024*1024);if(errorBytes>1024*1024)fail("NativeCompactorDiagnosticBound");}catch(error){receipt.output_error_class=error.constructor.name;rejectFrame(error);}});
     receipt.identity=resources.register(role,child,worker);receipt.observed_ns=stamp();
+    await admitOwnedCompactor(role,child,worker,directory,until,resources,receipt);
+    receipt.request_input_attempted_ns=stamp();
     await settle(new Promise((resolve,reject)=>child.stdin.write(frame,error=>error?reject(error):resolve())),remainingMs());
     await Promise.race([available,closed.then(()=>fail("NativeCompactorExitedBeforeCompletionGate")),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("NativeCompactorDeadline")),remainingMs());})]);
     if(terminal!==null||receipt.input_error_class||receipt.output_error_class)fail("NativeCompactorGateNotAlive");
@@ -75,7 +77,7 @@ export async function invokeNativeCompactor(worker,flag,frame,directory,resource
   }catch(error){primary=error;receipt.primary_error_class=error.constructor.name;receipt.status="error";error.compactor_witness=receipt;throw error;}
   finally{
     clearTimeout(timer);
-    if(child){try{if(terminal===null){child.kill("SIGKILL");terminal=await settle(closed,5000);}receipt.terminal=terminal;if(resources.identities.has(role)){if(terminalRequested)fail("CompactorResourceTerminalUnverified");terminalRequested=true;resources.terminal(role,child,terminal);}receipt.cleanup_complete=true;}catch(error){receipt.cleanup_error_class=error.constructor.name;receipt.guardian_cleanup_pending=true;receipt.cleanup_complete=false;}}
+    if(child){try{if(terminal===null){child.kill("SIGKILL");terminal=await settle(closed,compactorCleanupRemaining(primary));}receipt.terminal=terminal;if(resources.identities.has(role)){if(terminalRequested)fail("CompactorResourceTerminalUnverified");terminalRequested=true;resources.terminal(role,child,terminal);}receipt.cleanup_complete=true;}catch(error){receipt.cleanup_error_class=error.constructor.name;receipt.guardian_cleanup_pending=true;receipt.cleanup_complete=false;}}
     for(const descriptor of descriptors)try{fsyncSync(descriptor);closeSync(descriptor);}catch(error){receipt.stream_cleanup_error_class=error.constructor.name;receipt.cleanup_complete=false;}
     if(!primary&&!receipt.cleanup_complete){receipt.status="error";receipt.primary_error_class="NativeCompactorCleanupFailure";}
     receipt.finished_ns=stamp();try{writeFileSync(join(directory,"terminal.json"),canonical(receipt)+"\n",{flag:"wx",mode:0o600});}catch(error){if(!primary){error.compactor_witness=receipt;throw error;}receipt.receipt_error_class=error.constructor.name;}
@@ -352,7 +354,7 @@ export class ResourceBridge{
     const bootstrap=this.studyBootstrap;
     let primary=null,stdout=null,stderr=null;
     try{
-      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,studyBootstrapValidationEnd(this.admitted),this.admitted.config.worker);
+      validateStudyBootstrap(bootstrap,this.admitted.execution.execution_registration,this.admitted.registered_case_binding,studyBootstrapValidationEnd(this.admitted),this.admitted.config.worker,this.admitted.execution.compactor?.worker);
       const end=await openStudyWindow(bootstrap,this.directory);this.studyEnd=end;
       stdout=openSync(join(this.directory,"monitor.stdout"),"wx",0o600);stderr=openSync(join(this.directory,"monitor.stderr"),"wx",0o600);
       const command=bootstrap.monitor_command;

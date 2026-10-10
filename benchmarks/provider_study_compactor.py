@@ -8,7 +8,11 @@ import selectors
 import socket
 import threading
 import time
+import sys
 from typing import Any, cast
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import provider_actor_replay as replay
 import provider_inventory as inventory
@@ -18,11 +22,12 @@ import provider_protocol_exchange as protocol
 import provider_signed_bridge as bridge
 
 PROFILE = "cigar.study-compactor-request.v1"
+NODE_PROFILE = "cigar.study-compactor-request.v2"
 COMPACTOR_ROLES = ("compactor-preflight", "compactor-copy")
 FLAGS = {"compactor-preflight": "--broker-compact-capabilities-stdio-v2", "compactor-copy": "--broker-compact-copy-stdio-v2"}
 
 def selected_role(value: dict[str, Any]) -> str:
-    bridge.require(value.get("schema") == PROFILE and value.get("role") in COMPACTOR_ROLES
+    bridge.require(value.get("schema") in (PROFILE, NODE_PROFILE) and value.get("role") in COMPACTOR_ROLES
                    and type(value.get("ordinal")) is int and value["ordinal"] == 0,
                    "CompactorAdmissionRegisteredRoleRequired")
     return cast(str, value["role"])
@@ -31,7 +36,7 @@ def selected_role(value: dict[str, Any]) -> str:
 def checked_bootstrap(value: dict[str, Any], end: float) -> None:
     inventory.closed(value, {"schema", "execution_registration", "case", "socket", "socket_pin",
         "root_identity", "open_nonce", "nonce", "worker", "worker_command", "sources"}
-        | {"role", "ordinal"})
+        | {"role", "ordinal"} | ({"node_delegate"} if value.get("schema") == NODE_PROFILE else set()))
     role = selected_role(value)
     bridge.require(role in COMPACTOR_ROLES, "CompactorAdmissionProfileRequired")
     bridge.descriptor(value["execution_registration"])
@@ -51,6 +56,13 @@ def checked_bootstrap(value: dict[str, Any], end: float) -> None:
         bridge.require(pin["path"] == str(Path(__file__).resolve().with_name(name))
                        and bridge.binding(Path(pin["path"]), end) == pin,
                        "CompactorAdmissionSourceDrift")
+    if value["schema"] == NODE_PROFILE:
+        delegated = inventory.closed(value["node_delegate"], {"python", "command"})
+        bridge.descriptor(delegated["python"])
+        bridge.require(delegated["command"] == [delegated["python"]["path"], "-I", "-B",
+                       str(Path(__file__).resolve()), "--node-delegate"], "CompactorAdmissionDelegateCommand")
+        bridge.require(bridge.binding(Path(delegated["python"]["path"]), end) == delegated["python"],
+                       "CompactorAdmissionDelegateRuntimeDrift")
     bridge.require(bridge.binding(Path(value["worker"]["path"]), end) == value["worker"],
                    "OriginalBrokerExecutableChanged")
     inventory.deadline(end)
@@ -103,6 +115,10 @@ class RootCompactorAdmission:
                 "root_identity": bridge.identity_fields(observer.observe(os.getpid(), original_deadline=setup_end)),
                 "open_nonce": os.urandom(32).hex(), "nonce": os.urandom(32).hex(),
                 "worker": worker, "worker_command": [worker["path"], FLAGS[role], "owned-stdio-release-byte.v2"], "sources": sources, "role": role, "ordinal": 0}
+            if owner.runtime == "node":
+                self.bootstrap["schema"] = NODE_PROFILE
+                self.bootstrap["node_delegate"] = {"python": owner.python,
+                    "command": [owner.python["path"], "-I", "-B", str(Path(__file__).resolve()), "--node-delegate"]}
             checked_bootstrap(self.bootstrap, setup_end)
         except BaseException as primary:
             cleanup_errors = []
@@ -144,8 +160,21 @@ class RootCompactorAdmission:
                         "case": self.owner.case_id, "nonce": self.bootstrap["nonce"],
                         "original_deadline_ns": str(int(transport_end * 10**9)),
                         "caller_original_deadline_ns": caller_end_ns})
-                self.server.exchange(reservation.actor, self.bootstrap["open_nonce"],
-                                     original_deadline=end, handler=opened)
+                def derive(pid: int, actual_end: float) -> dict[str, Any]:
+                    observed = reservation.observe_descendant(pid, actual_end)
+                    peer = bridge.identity_fields(observed["child"])
+                    bridge.require(bridge.identity_fields(observed["parent"]) == reservation.actor
+                        and peer["executable"] == self.bootstrap["node_delegate"]["python"]
+                        and peer["argv"] == self.bootstrap["node_delegate"]["command"],
+                        "CompactorAdmissionOriginalDelegateRequired")
+                    return peer
+                def exchanged(nonce: str, handler: Any) -> None:
+                    if self.bootstrap["schema"] == NODE_PROFILE:
+                        self.server.exchange_delegate(reservation.actor, nonce, original_deadline=end,
+                                                      handler=handler, derive=derive)
+                    else:
+                        self.server.exchange(reservation.actor, nonce, original_deadline=end, handler=handler)
+                exchanged(self.bootstrap["open_nonce"], opened)
                 inventory.deadline(end)
                 bridge.require(self.server.last_exchange is not None, "CompactorAdmissionOpenReceiptRequired")
                 self.exchanges.append(cast(dict[str, Any], self.server.last_exchange))
@@ -173,8 +202,7 @@ class RootCompactorAdmission:
                                    and bridge.identity_fields(after["parent"]) == reservation.actor,
                                    "CompactorAdmissionWorkerChangedBeforeReply")
                     return protocol.canonical_text(pin)
-                self.server.exchange(reservation.actor, self.bootstrap["nonce"],
-                                     original_deadline=end, handler=admitted)
+                exchanged(self.bootstrap["nonce"], admitted)
                 bridge.require(self.server.last_exchange is not None, "CompactorAdmissionAdmissionReceiptRequired")
                 self.exchanges.append(cast(dict[str, Any], self.server.last_exchange))
             except BaseException as error:
@@ -213,8 +241,11 @@ class RootCompactorAdmission:
             raise primary
 
 def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
-             child_pid: int | None = None, caller_end_ns: str | None = None) -> dict[str, Any]:
+             child_pid: int | None = None, caller_end_ns: str | None = None,
+             verify: bool = True) -> dict[str, Any]:
     end = bridge.caller_deadline(end)
+    bridge.require(type(verify) is bool and (verify or bootstrap.get("schema") == NODE_PROFILE),
+                   "CompactorAdmissionLocalVerifierRequired")
     bridge.require(phase in {"open", "admit"}, "RootStudyClosedPhaseRequired")
     nonce = bootstrap["open_nonce"] if phase == "open" else bootstrap["nonce"]
     bridge.checksum(nonce)
@@ -302,19 +333,20 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
                 "policy_sha256": record["bootstrap"]["policy_sha256"],
                 "key_sha256": record["bootstrap"]["key_sha256"], "now_ns": str(time.monotonic_ns()),
                 "expected_node": node, "expected_verifier": program})
-            output, receipt = bridge.run_capsule(node, program, bridge.load_capsule(program, end),
-                                                packet, timeout=end - time.monotonic())
-            verified = bridge.decode(output)
-            inventory.closed(verified, {"schema", "scope", "acceptance_enabled", "request_sha256",
-                                       "policy_sha256", "key_sha256"})
-            bridge.require(verified["schema"] == "cigar.recorded-signature-verified.v1"
-                           and verified["scope"] == "signed-observation-only"
-                           and verified["acceptance_enabled"] is False
-                           and verified["request_sha256"] == hashlib.sha256(bridge.canonical(signed)).hexdigest()
-                           and verified["policy_sha256"] == public["bootstrap"]["policy_sha256"]
-                           and verified["key_sha256"] == public["bootstrap"]["key_sha256"],
-                           "RootStudyLocalSignatureReplyRequired")
-            public["local_verifier_receipt"] = receipt
+            if verify:
+                output, receipt = bridge.run_capsule(node, program, bridge.load_capsule(program, end),
+                                                    packet, timeout=end - time.monotonic())
+                verified = bridge.decode(output)
+                inventory.closed(verified, {"schema", "scope", "acceptance_enabled", "request_sha256",
+                                           "policy_sha256", "key_sha256"})
+                bridge.require(verified["schema"] == "cigar.recorded-signature-verified.v1"
+                               and verified["scope"] == "signed-observation-only"
+                               and verified["acceptance_enabled"] is False
+                               and verified["request_sha256"] == hashlib.sha256(bridge.canonical(signed)).hexdigest()
+                               and verified["policy_sha256"] == public["bootstrap"]["policy_sha256"]
+                               and verified["key_sha256"] == public["bootstrap"]["key_sha256"],
+                               "RootStudyLocalSignatureReplyRequired")
+                public["local_verifier_receipt"] = receipt
         ack = {"schema": "cigar.root-peer-ack.v1", "nonce": nonce,
                "request_sha256": reply["request_sha256"], "response_sha256": hashlib.sha256(reply_raw).hexdigest(),
                "original_deadline_ns": reply["original_deadline_ns"]}
@@ -359,3 +391,41 @@ def admit_original(bootstrap: dict[str, Any], child: Any, worker: dict[str, Any]
             "pid": child.pid, "identity": original, "open": opened, "admission": admitted,
             "original_end_ns": str(int(end * 10**9)), "verified_ns": str(time.monotonic_ns()),
             "request_input_attempted": False, "before_process_startup": False}
+
+
+def node_delegate_main() -> None:
+    """Node-owned peer transports public proof; Node verifies before native input."""
+    raw = sys.stdin.buffer.read(bridge.LIMIT + 1)
+    bridge.require(len(raw) <= bridge.LIMIT, "CompactorDelegateInputBound")
+    value = inventory.closed(bridge.decode(raw), {"schema", "bootstrap", "phase", "child_pid",
+        "actor_pid", "original_deadline_ns", "caller_original_deadline_ns"})
+    bridge.require(value["schema"] == "cigar.study-compactor-delegate-input.v1"
+                   and value["phase"] in ("open", "admit"), "CompactorDelegateClosedProfile")
+    end = bridge.caller_deadline(bridge.ns(value["original_deadline_ns"]) / 10**9)
+    inventory.integer(value["actor_pid"], 1, 2**31 - 1)
+    bridge.require(value["actor_pid"] == os.getppid(), "CompactorDelegateOriginalActorParent")
+    import provider_lineage as lineage
+    observed = lineage.observe_lineage(os.getpid(), value["actor_pid"], original_deadline=end)
+    actor = bridge.identity_fields(observed["parent"])
+    bootstrap = value["bootstrap"]
+    checked_bootstrap(bootstrap, end)
+    bridge.require(bootstrap["schema"] == NODE_PROFILE and observed["child"]["argv"] ==
+                   bootstrap["node_delegate"]["command"], "CompactorDelegateRegisteredCommand")
+    reply = exchange(bootstrap, phase=value["phase"], end=end, child_pid=value["child_pid"],
+                     caller_end_ns=value["caller_original_deadline_ns"], verify=False)
+    if value["phase"] == "admit":
+        worker = lineage.observe_lineage(value["child_pid"], actor["pid"], original_deadline=end)
+        bridge.require(bridge.identity_fields(worker["parent"]) == actor
+            and bridge.identity_fields(worker["child"]) == reply["public"]["request"]["child"],
+            "CompactorDelegateOriginalWorkerParent")
+    bridge.require(os.getppid() == actor["pid"], "CompactorDelegateActorChanged")
+    identity = bridge.identity_fields(observer.observe(os.getpid(), original_deadline=end))
+    inventory.deadline(end)
+    sys.stdout.buffer.write(bridge.canonical({"schema": "cigar.study-compactor-delegate-output.v1",
+        "reply": reply, "delegate": identity, "actor": actor}))
+    sys.stdout.buffer.flush()
+
+
+if __name__ == "__main__":
+    bridge.require(sys.argv[1:] == ["--node-delegate"], "CompactorDelegateCLIProfile")
+    node_delegate_main()
