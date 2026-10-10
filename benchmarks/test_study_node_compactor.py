@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import base64
+import sqlite3
+from contextlib import closing
 import hashlib
 import io
 import importlib
+from importlib import util
 import os
 from pathlib import Path
 import tempfile
@@ -27,15 +31,39 @@ import provider_actor_gate as gates
 import provider_native_crypto as native_crypto
 import provider_inventory as inventory
 import provider_launch_transport as transport
+from compact_copy_evidence import read_bound, verify
+from durable_acceptance_compaction import private_bytes
+from durable_acceptance_fixture import encoded
+from test_store_state_evidence import create, expectation, fixture as store_fixture
+from store_state_evidence import read_state, permanent_projection
 
 fixtures = importlib.import_module("test_provider_actor_gate")
 
 NODE = """import {invokeNativeCompactor} from SOURCE;
 let raw='';for await(const part of process.stdin)raw+=part;const value=JSON.parse(raw);
 const resources={studyBootstrap:{compactor_routes:{preflight:value.route,copy:value.route}},identities:new Map(),register(role,child,worker){const identity={pid:child.pid};this.identities.set(role,identity);return identity;},request(){return {synthetic:true};},beginTerminal(){},terminal(role){this.identities.delete(role);}};
-const result=await invokeNativeCompactor(value.worker,value.flag,Buffer.alloc(0),value.output,resources,(await import('node:child_process')).spawn,15000,null);
+const frame=value.frame===null?Buffer.alloc(0):Buffer.from(value.frame,'base64');
+const result=await invokeNativeCompactor(value.worker,value.flag,frame,value.output,resources,(await import('node:child_process')).spawn,15000,null);
 console.log(JSON.stringify({result,remaining:resources.identities.size}));
 """
+
+INDEPENDENT_DOCUMENT = {"id": "independent", "source": "b",
+    "text": "Independent retained evidence.", "start_line": 7}
+
+
+def closed_copy_fixture() -> dict[str, Any]:
+    """Extend this probe only; preserve the generic fixture's hard closures."""
+    state: dict[str, Any] = store_fixture()
+    state["documents"].append(dict(INDEPENDENT_DOCUMENT))
+    return state
+
+
+def closed_copy_expectation() -> dict[str, Any]:
+    value: dict[str, Any] = expectation()
+    state = value["state"]
+    state["documents"].append(dict(INDEPENDENT_DOCUMENT))
+    state["documents"].sort(key=lambda document: document["id"])
+    return value
 
 
 def keep_public_evidence(root: Path, label: str, value: Any) -> dict[str, Any]:
@@ -111,7 +139,7 @@ class NodeCompactorTransportTests(unittest.TestCase):
     def test_real_node_worker_request_waits_for_root_signature(self) -> None:
         self.owned_transport("compactor-preflight")
 
-    def owned_transport(self, role: str) -> None:
+    def owned_transport(self, role: str, *, codec: int | None = None) -> dict[str, Any]:
         worker_path = os.environ.get("CIGAR_COMPACTOR_TEST_WORKER")
         if worker_path is None:
             self.skipTest("Explicit installed native worker required for transport component")
@@ -121,6 +149,27 @@ class NodeCompactorTransportTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
         base = fixture.fixture
+        copy_request: dict[str, Any] | None = None
+        source_before: dict[str, Any] | None = None
+        if codec is not None:
+            self.assertEqual(role, "compactor-copy")
+            self.assertIn(codec, (1, 3))
+            source_directory = base.root / "closed-source"
+            source_directory.mkdir(mode=0o700)
+            database = source_directory / "broker.sqlite3"
+            private_bytes(database, b"", 1)
+            create(database, closed_copy_fixture(), codec)
+            source_before = bridge.binding(database, time.monotonic() + 5)
+            storage = {"max_database_bytes": 8 * 1024**2,
+                       "max_checkpoint_bytes": 1024**2, "max_journal_records": 3}
+            copy_request = {"schema": "cigar.storage-compact-request.v1",
+                "required_capability": "storage.compact-copy.v1", "domain": "fixture",
+                "mode": "sqlite-checkpoint.v1" if codec == 1 else "sqlite-rows.v1",
+                "source": {"directory": str(source_directory), "create_directory": False, **storage},
+                "destination": {"directory": str(base.root / "closed-output"),
+                                "create_directory": True, **storage},
+                "timeout_seconds": 30, "max_cells": 4_000_000, "max_proof_bytes": 4 * 1024**3}
+            private_bytes(base.root / "closed-request.json", encoded(copy_request), 65536)
         backend = self.crypto_backend()
         old = fixture.ledger
         fixture.ledger = gates.ActorGateLedger(registration=old.registration, node=old.node,
@@ -144,7 +193,8 @@ class NodeCompactorTransportTests(unittest.TestCase):
         fixture.registration.write_bytes(bridge.canonical({
             "schema": "cigar.signed-node-compactor-diagnostic.v2", "command": command,
             "case": fixture.case, "role": role, "worker": worker,
-            "inventories": [base.inventory_pin]}))
+            "inventories": [base.inventory_pin], "copy_request": None if copy_request is None
+            else base.bind(base.root / "closed-request.json"), "closed_source": source_before}))
         fixture.registration.chmod(0o600)
         registration = base.bind(fixture.registration)
         fixture.ledger.registration = registration
@@ -157,7 +207,8 @@ class NodeCompactorTransportTests(unittest.TestCase):
         finish_route = FixtureRouteCleanup(route, base.root)
         self.addCleanup(finish_route)
         payload = {"worker": worker, "flag": compactor.FLAGS[role],
-                   "output": str(base.root / "native-preflight"), "route": route.bootstrap}
+                   "output": str(base.root / "native-preflight"), "route": route.bootstrap,
+                   "frame": None if copy_request is None else base64.b64encode(encoded(copy_request)).decode("ascii")}
         original: dict[str, Any] | None = None
         def admitted(birth: dict[str, Any], gate_end: float) -> dict[str, Any]:
             nonlocal original
@@ -234,7 +285,7 @@ class NodeCompactorTransportTests(unittest.TestCase):
         self.assertTrue(reply["result"]["cleanup_complete"])
         self.assertEqual(reply["result"]["status"], "ok")
         self.assertEqual(reply["result"]["terminal"]["code"], 0)
-        if role == "compactor-copy":
+        if role == "compactor-copy" and copy_request is None:
             # A terminal-zero transport can carry a native application refusal.
             native_reply = json.loads((Path(str(payload["output"])) / "stdout").read_text())
             self.assertFalse(native_reply["ok"])
@@ -260,6 +311,32 @@ class NodeCompactorTransportTests(unittest.TestCase):
         reply_pin = keep_public_evidence(base.root, "node-compactor-actor-reply", reply)
         base.keep("node-compactor-transport", {"result": reply_pin, "exchanges": exchanges_pin,
             "ledger": ledger_pin, "scope": "synthetic-guardian-transport-not-storage-qualification"})
+        if copy_request is not None:
+            database = base.root / "closed-source/broker.sqlite3"
+            self.assertEqual(bridge.binding(database, time.monotonic() + 5), source_before)
+            private_bytes(base.root / "expected.json", encoded(closed_copy_expectation()), 4 * 1024**2)
+            raw_native = Path(str(payload["output"])) / "stdout"
+            native_before = bridge.binding(raw_native, time.monotonic() + 5)
+            private_bytes(base.root / "compact-native.json", raw_native.read_bytes(), 65536)
+            self.assertEqual(bridge.binding(raw_native, time.monotonic() + 5), native_before)
+            paths = {"source": database, "output": base.root / "closed-output/broker.sqlite3",
+                "manifest": base.root / "closed-output/manifest.json",
+                "expected": base.root / "expected.json",
+                "native_report": base.root / "compact-native.json"}
+            proof_request = {"schema": "cigar.compact-copy-native-evidence-request.v2",
+                "input_profile": "owned-closed-native-copies.v2", "mode": copy_request["mode"],
+                "domain": "fixture", "inputs": {name: {"path": str(path),
+                    "identity": read_bound(path, 8 * 1024**2, time.monotonic() + 30)[0]}
+                    for name, path in paths.items()}, "limits": {"max_database_bytes": 8 * 1024**2,
+                    "max_cells": 4_000_000, "max_proof_bytes": 4 * 1024**3, "timeout_seconds": 30}}
+            proof = verify(proof_request)
+            self.assertEqual(proof["source"]["typed_cells"], proof["output"]["typed_cells"])
+            self.assertIs(proof["acceptance_qualified"], False)
+            proof_pin = keep_public_evidence(base.root, "closed-copy-independent-proof", proof)
+            return {"root": base.root, "codec": codec, "request": copy_request,
+                    "proof": proof_pin, "paths": paths, "source_before": source_before,
+                    "worker_stdout": native_before, "worker": worker}
+        return {"root": base.root}
 
     def test_forged_signature_prevents_owned_worker_input(self) -> None:
         """Actual crypto refusal at production verifier; no ROOT admission claim."""
@@ -358,6 +435,132 @@ class NativeNodeCompactorTransportTests(NodeCompactorTransportTests):
         # Empty copy body intentionally returns a worker-level refusal after the
         # authenticated gate; this proves copy transport, not successful storage.
         self.owned_transport("compactor-copy")
+
+
+class SignedClosedCopyActivationTests(NativeNodeCompactorTransportTests):
+    """Four explicit installed SDK/codec slots; no historical-handle claim."""
+    def test_signed_v1_python_activation(self) -> None:
+        self.copy_activation(1, "python")
+
+    def test_signed_v3_python_activation(self) -> None:
+        self.copy_activation(3, "python")
+
+    def test_signed_v1_node_activation(self) -> None:
+        self.copy_activation(1, "node")
+
+    def test_signed_v3_node_activation(self) -> None:
+        self.copy_activation(3, "node")
+
+    def copy_activation(self, codec: int, sdk: str) -> None:
+        configuration = os.environ.get("CIGAR_CLOSED_COPY_ACTIVATION_CONFIG")
+        if configuration is None:
+            self.skipTest("Explicit pinned installed SDK activation configuration required")
+        assert configuration is not None
+        config: dict[str, Any] = json.loads(Path(configuration).read_bytes())
+        # The outer preregistration verifies all installed bodies and this loader.
+        tool_path = Path(__file__).resolve().parents[1] / "tools/installed_sdk_qualification.py"
+        specification = util.spec_from_file_location("copied_store_owned_collector", tool_path)
+        assert specification is not None and specification.loader is not None
+        collector = util.module_from_spec(specification)
+        specification.loader.exec_module(collector)
+        result = self.owned_transport("compactor-copy", codec=codec)
+        root: Path = result["root"]
+        attempts: list[dict[str, Any]] = []
+        environment = {"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1",
+                       "TMPDIR": str(root), "LC_ALL": "C.UTF-8"}
+        original_output = bridge.binding(result["paths"]["output"], time.monotonic() + 5)
+        restore_config = {"worker": result["worker"]["path"], "codec": codec,
+            "source": str(root / "closed-output"), "directory": str(root / "activation")}
+        restore_path = root / "restore-input.json"
+        private_bytes(restore_path, encoded(restore_config), 65536)
+        actors = Path(__file__).resolve().parent
+        epochs = [store_fixture()["prior_epoch"]]
+        outcomes: list[dict[str, Any]] = []
+        try:
+            restored = collector.run([config["python"], "-I", "-B", str(actors / "compact_copy_restore.py"),
+                str(restore_path)], root, environment, root / "restore.log", attempts, timeout=20)
+            restore_receipt = json.loads(restored)
+            self.assertEqual(restore_receipt["returncode"], 0)
+            self.assertTrue(restore_receipt["cleanup"]["reaped"])
+            self.assertTrue(restore_receipt["cleanup"]["streams_closed"])
+            activation = {"sdk": config[sdk + "_sdk"], "worker": result["worker"]["path"],
+                "codec": codec, "directory": str(root / "activation")}
+            activation_path = root / "activation-input.json"
+            private_bytes(activation_path, encoded(activation), 65536)
+            for ordinal in range(2):
+                command = ([config["python"], "-I", "-B", str(actors / "compact_copy_sdk_activation.py")]
+                    if sdk == "python" else [config["node"], str(actors / "compact_copy_sdk_activation.mjs")])
+                body = collector.run([*command, str(activation_path)], root, environment,
+                    root / f"activation-{ordinal}.log", attempts, timeout=30)
+                reply = json.loads(body)
+                self.assertEqual(reply["status"], "ok")
+                self.assertFalse(reply["old_authority_rejection_qualified"])
+                observation = reply["observations"][0]
+                self.assertNotIn(observation["epoch"], epochs)
+                epochs.append(observation["epoch"])
+                self.assertEqual(observation["dependency_refusal"], "Stale")
+                self.assertEqual(observation["counterevidence_refusal"], "RequiredUnavailable")
+                for source, version in (("a", 1), ("b", 2)):
+                    revision = observation["sources"][source]["revision"]
+                    self.assertEqual(revision["epoch"], observation["epoch"])
+                    self.assertEqual(revision["version"], str(version))
+                blocks = observation["blocks"]
+                self.assertEqual(len(blocks), 1)
+                self.assertEqual(blocks[0]["text"], INDEPENDENT_DOCUMENT["text"])
+                citation = blocks[0]["citations"][0]
+                self.assertEqual(citation["node_id"], "independent")
+                self.assertEqual(citation["source"], "b")
+                self.assertEqual((citation["start_line"], citation["end_line"]), (7, 7))
+                digest = hashlib.sha256(b"cigar.document.v1\0" + json.dumps(INDEPENDENT_DOCUMENT,
+                    ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+                self.assertEqual(citation["document_digest"], digest)
+                cleanup = observation["cleanup"]
+                self.assertTrue(cleanup["complete"])
+                self.assertEqual(int(cleanup["original_end_ns"]) - int(cleanup["started_ns"]), 5_000_000_000)
+                self.assertLessEqual(int(cleanup["finished_ns"]), int(cleanup["original_end_ns"]))
+                database = root / "activation/broker.sqlite3"
+                with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as connection:
+                    state, layout = read_state(connection)
+                self.assertEqual(state["prior_epoch"], observation["epoch"])
+                self.assertEqual(permanent_projection(state), closed_copy_expectation()["state"])
+                self.assertEqual(state["sources"][0]["provenance"]["derived_from"][0]["revision"]["version"], "1")
+                outcomes.append({"sdk": reply, "closed_state": state, "layout": layout,
+                    "database": bridge.binding(database, time.monotonic() + 5)})
+            self.assertEqual(bridge.binding(result["paths"]["output"], time.monotonic() + 5), original_output)
+        finally:
+            keep_public_evidence(root, "closed-copy-activation-attempts", attempts)
+            keep_public_evidence(root, "closed-copy-activation-outcomes", outcomes)
+
+
+class ClosedCopyFixtureTests(unittest.TestCase):
+    def test_extension_preserves_original_documents_edges_and_stale_dependency(self) -> None:
+        original = store_fixture()
+        extended = closed_copy_fixture()
+        self.assertEqual(extended["documents"][:2], original["documents"])
+        self.assertEqual(extended["documents"][2], INDEPENDENT_DOCUMENT)
+        self.assertEqual(extended["sources"], original["sources"])
+        self.assertEqual(extended["edges"], original["edges"])
+        self.assertEqual(extended["edge_owners"], original["edge_owners"])
+        self.assertNotIn("independent", extended["edges"])
+        self.assertNotIn("independent", extended["edge_owners"])
+        self.assertEqual(extended["sources"][0]["provenance"]["derived_from"][0]["revision"]["version"], "1")
+        self.assertEqual(extended["sources"][1]["version"], 2)
+        extended["documents"][0]["text"] = "local mutation"
+        self.assertEqual(store_fixture(), original)
+        self.assertEqual(len(expectation()["state"]["documents"]), 2)
+
+    def test_both_closed_codecs_match_extended_independent_expectation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            for codec in (1, 3):
+                with self.subTest(codec=codec):
+                    database = Path(directory) / f"codec-{codec}.sqlite3"
+                    create(database, closed_copy_fixture(), codec)
+                    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as connection:
+                        state, layout = read_state(connection)
+                    self.assertEqual(layout["sqlite_schema"], codec)
+                    self.assertEqual(state["prior_epoch"], "a" * 64)
+                    self.assertEqual(permanent_projection(state), closed_copy_expectation()["state"])
+                    self.assertEqual(len(state["documents"]), 3)
 
 
 class FixtureEvidenceTests(unittest.TestCase):

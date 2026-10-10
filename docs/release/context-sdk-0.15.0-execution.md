@@ -1,3 +1,164 @@
+## Current checkpoint: signed copy, offline restore and installed SDK recovery verified
+
+This milestone is based on `07af4735d1837dd139fa76cb8c1524171af1fcc2` on
+`release/0.15.0`. It adds the four benchmark/actor paths and updates this
+execution tracker and bot handoff. There are no production SDK/native/selector
+changes in this checkpoint. The complete release goal remains active,
+approximately **40%** in engineering terms and **0/10 packages fully qualified**.
+
+**Actual successor05 result:** ROOT command `a60a60`, session `23154`,
+terminated `0c148f` with exit 0: **4 passed, 0 failures, 0 errors, 0 skips**.
+Unittest took 16.627 seconds; the owned driver took 16.718 seconds.
+The four cases cover closed-store codecs v1/v3 and installed Python/Node SDKs.
+Each executes a real signed native copy, a separately owned unsigned offline
+restore, and two real SDK reopen processes. Each reopen requires an independent
+positive citation plus the original `RequiredUnavailable` counterevidence and
+`Stale` dependency controls. New epochs do not turn stale version-one lineage
+into fresh evidence. The original signed copied output remains immutable.
+
+Runtime qualification is **specifically the separate Darwin ARM64 Node
+v24.19.0 runtime**, 121,306,800 bytes, SHA-256
+`be9d3ef06b5e767a6f8e55a20a0ea1fc656bb494d0ceed94c1363c119a87a481`,
+at `releases/cigar-0.15.0-development/current-node-arm64-runtime-root01/node`.
+ROOT extracted it from the exact current universal binary's ARM64 slice with
+lipo; the independent reader rederived byte-for-byte slice equality and observed
+the live owned Node executable/argv/version/architecture before terminal zero
+and closed streams. The original 244,989,616-byte universal binary remains
+unchanged. All 252 source bodies, 503 installed SDK bodies, native N5 worker,
+backend09 and original five-second admission/cleanup windows remain pinned.
+The driver/outer 470/480-second diagnostic bounds are unchanged.
+This result does **not** qualify the universal-runtime run04 or prove a general
+hash-backend or host-performance explanation.
+
+ROOT prelaunch05 checked **1,109 bindings**:
+`signed-closed-copy-prelaunch-root05/report.json`, 305,216 bytes,
+SHA-256 `c46912166029719782640a70473b3820681d2e0352f2123861b8feb822c1f9cc`.
+Actual run evidence is `signed-closed-copy-activation-root05/`;
+`original-tool.json` is 3,190 bytes, SHA-256
+`748032b65feab81ce2629bd8f65c47d9ec4b32ca5aa4c83b0fd1ce7b6ae407df`.
+
+**Independent verification:** ROOT `ce90e6` exited 0 and rechecked
+**1,255 bindings**, recomputed all four typed-cell copy proofs, joined the raw
+native manifests/guardian/Node/worker records, verified four offline restores
+and eight SDK reopens, compared exact positive citation bytes/digests/spans and
+both refusal codes, matched each captured closed-state epoch to its public SDK
+epoch, and re-read the final closed database. Public provenance metadata and
+internal dependency epochs match; stale dependency version one is preserved.
+Four historical public signatures were replayed through the unchanged verifier
+in two bounded batches at their original issued times.
+Report: `signed-closed-copy-activation-independent-root05-attempt03/report.json`,
+356,619 bytes, SHA-256
+`4e95d219f66c05724399d556489222d226b5ec377808d7b5562488f9419d4a77`.
+All owner, delegate, SDK and route cleanup checks passed.
+
+All failed executions and checks remain retained. Run04 had four admission
+failures before request writes; run03 completed four copies/restores but failed
+its invalid positive SDK fixture; run01 failed canonical backend source binding.
+ROOT's first05 prereview assertion and first two independent-audit attempts were
+reviewer loader/oracle errors, separately preserved, and are not SDK workload
+failures. Extraction proposal01 was valid/unexecuted/superseded by02's
+configuration-linked log-limit cleanup. There were no VM/image operations,
+source-observation caches, deadline extensions or graph/authority relaxations.
+
+**Next work:** qualify the original 21-test role/protocol regression with an
+explicit prospective runtime/configuration; its older result remains
+11 passes/10 failures. Then complete the full256 storage/resource/adversarial
+workloads and original numerical benefit gates, baseline-only retrieval
+power/coverage review before candidate scoring, Node memory diagnosis/bounds,
+supported-platform runs, uninterrupted72-hour and separate24-hour recovery
+studies, and exact final artifact/reproducibility/security/license qualification.
+Genuine pre-existing grants, tickets, reviews, execution bindings and uncommitted
+staging still need their separate combined restore refusal evidence. This
+synthetic component neither manufactures those handles nor qualifies them.
+
+Only the five unfamiliar-human usability trials are waived. No tag, push,
+main merge, registry publication, live model use, company data, cloud deployment
+or changes to original0.14 artifacts/allocated images are authorized here.
+The authoritative full scope remains
+`docs/proposals/context-sdk-0.15.0-release-plan.md`; retain all prior evidence
+and checkpoints below. Commit identity and exact six-path tree binding are
+recorded after the branch-local commit.
+
+The following section is the preceding checkpoint, retained as history.
+
+## Current work: signed compactor admission failed before SDK recovery
+
+The successor04 four-slot diagnostic has now **run and failed**. HEAD remains
+`07af4735d1837dd139fa76cb8c1524171af1fcc2`; the four benchmark paths and this
+tracker/handoff are development changes. There is no new commit or qualified
+release candidate.
+
+ROOT prereview checked **1,088 bindings** before execution: 252 current source
+bodies, 252 frozen bodies, 567 plan inputs and the declared proposal/dependency
+records. Its report is
+`releases/cigar-0.15.0-development/signed-closed-copy-prelaunch-root04/report.json`
+(300,354 bytes, SHA-256
+`e3ed0be3add06acb05055ec2afb1d30c780b3695e053dda71a381383ff4aeb97`).
+The extended fixture preserves the original documents, edge and owner maps and
+stale dependency, adding only an independent document on source b. Both-codec
+fixture unit checks, Ruff, strict mypy and Node syntax passed; those are
+prerequisites, not end-to-end passes.
+
+Actual execution `002923`, session `17612`, terminated `836625` with exit 1:
+**4 tests, 4 failures, 0 errors, 0 skips**, 31.224 seconds in unittest and
+32.541 seconds for the owned driver. All four Node actors reported
+`StudyMonitorOriginalDeadline` before the compactor request write. The
+collector, guardian/actor, native-worker, delegate and ROOT route cleanups
+completed. There are **no successful copies, restores or SDK activations in
+this run**. Preserve the original logs and raw receipts:
+`signed-closed-copy-activation-root04/original-tool.json` (8,409 bytes,
+SHA-256 `b3657f1ec9c6683f635e07a43a638c9d80aa75bf369a52c8fb1e7a488f8a8e5e`).
+
+ROOT's independent reduction `726326` exited 0 and checked **579 bindings**,
+including all current/frozen source bodies and the actual four failure chains:
+`signed-closed-copy-failure-independent-root04/report.json` (178,409 bytes,
+SHA-256 `8795f28b7904e384395fbd5b775039ce04b95c0a421c983a0e172105e299aa27`).
+In each case ROOT had signed/released its compactor role record, but the
+mandatory post-handler fresh descendant observation exceeded the original
+deadline inside full executable hashing. The native request write was not
+reached; the closed source remained unchanged. This proves the failure boundary;
+it does **not** establish a host-performance cause or excuse the failed gate.
+The independent review passing does not make the workload pass.
+
+The next action is an evidence-backed improvement to the fresh observation
+execution path, followed by a new frozen proposal and ROOT review. Do not remove
+fresh full-body observations, cache them across boundaries, extend the original
+five-second admission or cleanup window, silently retry this unchanged proposal,
+or modify production graph/authority semantics to make the fixture pass.
+The original source-a `Stale` and document-two `RequiredUnavailable` controls,
+independent positive citation and two SDK reopen checks remain required.
+
+The run03 copies/restores below remain valid partial evidence for their exact
+older fixture; its SDK activation failures and the run01 failure also remain
+preserved. Proposal02 was unexecuted/superseded. Overall engineering remains an
+approximate **40%**, with **0/10 packages fully qualified**. Full storage and
+retrieval measurements, memory bounds, supported platforms, uninterrupted 72-hour
+and separate 24-hour recovery studies, and exact final artifact qualification
+remain mandatory. Only the five unfamiliar-human usability trials are waived.
+The goal is active; no tag, push, merge, registry publication, VM operation or
+company-data access is authorized by this checkpoint.
+
+The following section is the preceding checkpoint, retained as history.
+
+## Current work: valid signed copies verified; installed SDK recovery fixture under correction
+
+HEAD remains 07af4735d1837dd139fa76cb8c1524171af1fcc2 on release/0.15.0. Four benchmark paths are under development: test_study_node_compactor.py plus compact_copy_restore.py and compact_copy_sdk_activation.{py,mjs}. No production SDK/native source change or new commit is claimed. The original empty-copy refusal remains separate.
+
+The four-slot actual root03 run (5d1ce0/session36380 -> e26c17, exit one) reaches four genuine guardian -> Node -> native signed valid SQLite copies and four owned unsigned offline restores. The v1/v3 closed copies independently match source/output typed cells, native hashes, expected permanent state and manifests; original source bytes remain unchanged. All four SDK actors then fail their requested positive compile with actual RequiredUnavailable. The cohort is FAILED: four errors, zero failures/skips, 22.456 seconds of tests; the outer collector and retained nested actor cleanup complete. It is not a passing SDK recovery qualification.
+
+ROOT independently replays 156 inputs, all four signed chain/window/input-before-release/cleanup joins, four fresh typed-state comparisons, native/manifests and unsigned restore receipts, and all four SDK refusal logs. Two two-case historical-signature batches pass the unchanged Node verifier within the existing 64 KiB bound. E/signed-closed-copy-failure-independent-root03/report.json is 51,535 bytes, SHA256 ed6d16871369877878639c09eeecbfe1a004370383706fb650caf4ceac550d25 (fe31bc/session11391 -> 2abe5a). Root03's original tool receipt is E/signed-closed-copy-activation-root03/original-tool.json, SHA256 789330f0ef646903ee668447cb3c39591614515a0401627ec9414133d7e0d905.
+
+The original positive oracle was wrong: document two contradicts one, while both the b-only grant and request.allowed=[two] exclude one. Native hard_closure follows Requires and Contradicts and correctly refuses RequiredUnavailable. The prospective b-only two positive claim in E/compactor-copy-activation-contract-root01/report.json is explicitly superseded. Preserve that report and the real failures. Add an independent no-edge document to a fresh local clone of the fixture, keep all original documents/source versions/stale a -> b@1 lineage and relation maps, retain the two/RequiredUnavailable and a/Stale controls, and use the independent document for the positive citation. Independent documents must be absent from edges and edge_owners: native recovery rejects empty outgoing relations and unused owners. Do not weaken production validation.
+
+Root01 is also retained: four OriginalNativeBackendSourceClosure errors caused by frozen imports changing canonical __file__ paths, before guardian/compactor/restore/SDK workload. Its eight real signer/waiter setup children have terminal-zero/closed-stream receipts; it was not a zero-child run. Its collector recorded PermissionError and failed cleanup; errno/kernel group state were not retained. ROOT failure reduction E/signed-closed-copy-failure-independent-root01/report.json SHA256 0cd53c2973a8a899343ee1c092e9f627298d20e1a42a38ad84328993f0634c2d records the exact path mismatch and limitations. Proposal02 was unexecuted and superseded.
+
+Proposal03 restores canonical worktree imports with exact before/after body checks, reuses the existing owned pipe-reader collector, and explicitly limits both grants to four documents rather than the invalid default 4096 against graph max_documents=4. Its source/input prereview verifies 1,044 inputs, 252 current/frozen sources and 503 installed bodies: E/signed-closed-copy-prelaunch-root03/report.json SHA256 842b06d2d50156658d9997538dc8c6124d4d25d4a677dff9e38823834a40baca. Only benchmark fixtures/actors change. All original per-admission and cleanup five-second windows remain; this new four-slot diagnostic has separately preregistered driver470/outer480-second bounds.
+
+Next: finish and check the corrected fixture/actors, freeze a successor and review before launch, then run all four codec/SDK slots with two reopens, explicit refused closures, exact citations, preserved original copied output and actual closed-state/current SDK epoch joins. Root03 changed closed activation epochs, but failure actors did not preserve public SDK capability epochs, so an independent epoch join is not claimed. Authentic old grant/ticket/review/effect-binding/proposal/staging rejection remains a separate required genuine-handle qualification; handcrafted fixture epochs cannot prove it.
+
+Engineering estimate remains about 40%, with 0/10 packages fully release-qualified. Full physical resource/controller/actor/protocol/compactor roles, full256 storage benefits, independently reviewed retrieval, Node memory diagnosis, separate 72-hour uninterrupted/24-hour recovery and supported-platform/final distribution gates remain required. Only the five unfamiliar-human trials are waived. All historical resources/failures remain protected. E means CIGAR/releases/cigar-0.15.0-development.
+
+
 ## Current checkpoint: exact compactor deadlines and owned transport independently verified
 
 This development checkpoint contains five benchmark paths, with parent HEAD fe1f42e782b4b8edcb1db317a041ece537c9d22b. Joint request construction holds the original worker, Node actor and guardian executable descriptors through final drift checks; source descriptors remain held through request construction. Original source counts/caps, process lineage, fresh later observations and admission/cleanup windows remain enforced. Callback observations are copied, source-fstat failures close their descriptor, and cleanup attempts retain the primary failure.
