@@ -1,5 +1,57 @@
 # Retrieval corpus readiness before candidate comparison
 
+## Corrected-corpus complete baseline now running separately
+
+ROOT launches the corrected prospective 9,990-cell baseline with genuine
+published 0.14 SDKs/worker, all 555 tasks and 7,205 valid native documents.
+The three controls, three budgets, two runtimes, seed1504, original 300-second
+actor and five-second cleanup limits remain. No candidate executes and no
+candidate scores or annotation labels are read. Concurrent diagnostic timing
+cannot qualify isolated performance. All final corpus split/power/rights/safety
+and four-method release-evaluation requirements remain pending.
+
+Original session94000 remains live (a6d966); never restart, replace or pool it.
+Its immutable observation99572b records 3,070 attempts, 3,026 actor completions,
+44 failures and 3,070 cleanups. Independent d1b7c2 joins all44 raw InvalidInput
+failures to original authorized single-space input IDs, with null cleanup errors.
+Corrected session49977 is independently confirmed live (63530f), actual ROOT
+PID53481. Its first immutable observation76c822 records70 actor completions,
+70 cleanups and zero failures. These prefixes do not prove whole-study
+ownership, independent journal/citation/token replay or numerical benefit.
+
+The prelaunch review ec4043 freshly verifies227 inputs, corrected registration,
+full roster, published worker and driver delta (only the immutable plan SHA).
+The fresh BlackThread_4 output is retrieval-baseline-full-root03; the original
+root02 directory remains untouched. New capacity guards preserve1,024GiB for
+future full256 storage, the entire169.52GiB original baseline planning model,
+and64GiB export/padding allowance. The corrected model is169.44GiB, with a
+1,426.95GiB start threshold and1,798.45GiB observed available. This conservative
+planning model does not lower any original frame cap or qualify physical storage.
+
+Evidence under CIGAR/releases/cigar-0.15.0-development:
+- retrieval-baseline-full-execution-plan-root03/plan.json: 62,124 bytes,
+  SHA-256 a655316b7fdfacac8ad3ae93e984ef8bbf91b4750c5fa4f3e8c45bd5fe7536bf.
+- Its prelaunch-review.json: 1,110 bytes,
+  SHA-256 0527c2eb73715443f7e51d60d8c0eaf3e70fe023239efec2831cde4f2073b94d.
+- Its original-tools.json: 46,953 bytes,
+  SHA-256 905057f8950bce9c29959e6b1ce532a1ae9b96b996adffffd30ea1ec5d904684.
+- retrieval-baseline-live-observation-root07/report.json: 677,065 bytes,
+  SHA-256 9fb87c878530926a214ee3673189ac3406a9079f8d5de7298bea07236b153b81.
+- retrieval-baseline-corpus-failure-join-root06/report.json: 38,826 bytes,
+  SHA-256 692816f9c82774317cd6727b81288ce18d2bc888cba9aec19ed6368ca2280ce7.
+- retrieval-corrected-baseline-live-observation-root01/report.json: 15,965 bytes,
+  SHA-256 ce55bed7c0d0ddc1ca447643508614a62538e00548234a2a308a171496b82453.
+
+Next: observe both original handles without restart; independently replay each
+complete disposition when terminal. GPT-6.1 Sol is correcting the storage
+component's owned verifier supervision, exact negative outcomes and bounded
+output. Its existing actor-parent guard must remain intact; any ROOT-owned
+verifier context requires explicit versioning and authenticated fresh ROOT
+identity. The component remains unexecuted and capacity credit disabled.
+Memory diagnostic sampling and all original storage/retrieval/memory/platform/
+endurance/final-artifact gates remain pending. Approximately40%, 0/10 fully
+release-qualified, goal active; only the unfamiliar-human trial is waived.
+
 Status: containment mapping corrected and independently verified; final oracle,
 split, power and safety qualification remain pending. The original baseline and
 all corrected native-control artifacts remain unchanged. No candidate scores
