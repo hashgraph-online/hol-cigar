@@ -1,3 +1,104 @@
+## Current baseline monitor correction and storage admission checkpoint
+
+This checkpoint supersedes the live-state statements below. Historical sections
+and every failed run remain preserved. The active release goal is approximately
+40% complete by engineering estimate; 0/10 work packages are fully release-qualified.
+
+Corrected baseline session49977 ended with exit1 (d32e6e). Its entire root03
+attempt is failed: 384 actor completions and cleanups precede an interrupted
+cell384. Independent review c83348 joins that cell's original guardian birth,
+terminal, raw output and ownership: cleanup complete, actor reaped, attempt
+incomplete. The monitor listed a guardian-terminal.json.pending name that
+disappeared during the publisher's real link-then-unlink sequence. Do not pool
+this prefix with a subsequent run or report a completed whole baseline.
+
+The new tools/retrieval_capacity_snapshot.py resolves only the two documented
+guardian pending-to-final transitions. The final file must remain regular and
+on the original device. Coexisting hardlink names are conservatively counted
+twice; unrelated deletion, missing final, symlink and wrong-device errors still
+refuse. This is capacity accounting, not completion or authority evidence.
+Actual115e2e passes seven tests exercising the real link/unlink race and refusal
+paths. Ruff passes both new files; strict mypy passes the helper only. The test
+whose title mentions membership bounds actually exercises artifact symlink
+refusal; no three-child membership test is claimed.
+
+Fresh corrected full baseline session85991 is live, confirmed62631e, ROOT
+PID96276 with start1100172600003375. Its independent root04 output preserves
+all 555 tasks, 7,205 valid documents and prospective9,990 cells; three published
+0.14 methods, three budgets and two SDK runtimes only. Actor300s, cleanup5s,
+original frame caps and whole-study86400s remain. No candidate or annotation
+labels run. Review50b85e verifies232 input pins and the exact driver delta.
+Capacity reserves1,024GiB future storage, the entire original169.52GiB and
+failed corrected169.44GiB models, plus64GiB export/padding. Actual start
+available1,930,881,273,856 bytes exceeds1,714,112,886,446 required bytes.
+All source pins, including the two new helper/test files, must remain unchanged
+while this handle runs. Observation4cc71d records475 attempts,475 actor
+completions,475 cleanups, zero failures; no whole-study disposition yet.
+
+Original baseline session94000 remains independently live (fdeca6), root02
+unchanged. Observationc86dba records4,392 attempts,4,336 actor completions,
+4,392 cleanups and56 failures. Independent e22729 joins all56 raw InvalidInput
+failures to the original five single-space input IDs with null cleanup errors.
+Do not restart, replace or pool either live handle. These prefixes do not prove
+whole-study ownership, independent journal/citation/token replay or numerical
+benefit. Concurrent timing cannot qualify isolated performance.
+
+Storage component03 failed after real public signature verification because
+it queried Darwin peer credentials after completion/EOF. Component04 corrected
+the connected-credential/ACK/completion/fresh-ROOT sequence and passed positive
+capacity admission plus the first nine refusal controls. It stopped at the
+wrong-root fixture's unused context thread; all owned handles closed.
+Component05 starts no context thread for that pre-context refusal and records
+started=false. Its actual session40878 still fails overall (4774fe): wrong-root
+actor connects the real verifier supervisor, refuses mismatched ROOT and closes
+before ROOT's accepted-peer credential query. ROOT records unexpected OSError
+errno57 at accept, with zero public children. Independent38ab2a verifies all
+eleven attempted actor outcomes,10 original ROOT/actor public-verifier receipt
+joins, actual raw frames and per-case/outer cleanup. Remaining four modes are
+unexecuted; no successful whole15-case attempt or storage capacity credit.
+
+GPT-6.1 Sol is correcting component06 admission ordering: a bounded supervisor
+ready frame follows the real accepted-peer check; the actor checks the actual
+server peer and closed ready identity before any public input. Unexpected
+credential failures remain errors. Preserve all05 evidence and original limits
+(25s work,30s aggregate,5s admission/cleanup,64KiB output) and all15 controls.
+The tiny signed/socket synthetic-space component does not qualify SDK storage,
+long-lived consumers, maximum-prefix timing or the full256-case study.
+
+Evidence under CIGAR/releases/cigar-0.15.0-development:
+- retrieval-corrected-baseline-terminal-review-root01/report.json:3,028 bytes,
+  SHA-256 3c2698cb78e98803eed40810cee7e11938e5664b196a6c0847f025c1e16cd735.
+- retrieval-baseline-full-execution-plan-root04/plan.json:65,734 bytes,
+  SHA-256 c5f16c23253c3b197233163f339ca3f2a23fb7d6c86bc24a2880f491adcca76c.
+- Its run.py:11,676 bytes,
+  SHA-256 582282e214b07a3a0cacace9e96deb728573c963982fb0debc1364fe17d6f4ff.
+- Its original-tools.json:73,964 bytes,
+  SHA-256 19a72c4d385a706a0d37cadec5d0b1900252884d30c04e35c82c0d41f8203b0b.
+- retrieval-corrected-baseline-live-observation-root04/report.json:103,854 bytes,
+  SHA-256 fd8cc4c8ab6ad294890c83f4965d86ae9620b502d3ed79c53d4d365f7daab447.
+- retrieval-baseline-live-observation-root09/report.json:966,695 bytes,
+  SHA-256 69da9c791c16ba206cd20c2fe4f5a62ce7440ee801cb126715facdc2421ab3cd.
+- retrieval-baseline-corpus-failure-join-root08/report.json:49,113 bytes,
+  SHA-256 facd29f53960fd9f9dfd11c5ada5e009a02bfe95333030321aa72d3e8a561dd9.
+- frontier-component03-root-independent/report.json:3,284 bytes,
+  SHA-256 141d28fa436b093e4cb33713a58abb28e19ec741576fd9918ac7992976684499.
+- frontier-component04-root-independent/report.json:6,311 bytes,
+  SHA-256 57db994bb7dcc714129a2e68c3ca1085160957d6e0c3a2bc4ab2edb4f28bfca1.
+- frontier-component05-root-independent/report.json:6,543 bytes,
+  SHA-256 b1d2f2744ba734d00a9e1265b385496faa2af4d9f65ff45e5d3c1cbfd52d8770.
+- Its original-tools.json:60,649 bytes,
+  SHA-256 bc8873abc756149adac306ceffb9a55451bbe5a5008c04faa1e813a307ed4445.
+
+Next: ROOT reviews and runs06 once frozen, independently reduces all15 outcomes,
+and completes every long-lived storage consumer plus maximum-prefix controls.
+Finish each original baseline handle and independently replay its own complete
+disposition. Before final retrieval scoring, finish split/power/source rights
+and safety fixtures. Add real mixed-client resource sampling before sustained
+memory diagnosis; separate72h uninterrupted and24h recovery studies, platform
+qualification and exact final distributions remain required. Only the
+unfamiliar-human developer trial is waived. Storage WIP is excluded from this
+checkpoint commit; all original release gates and active goal remain.
+
 ## Corrected-corpus complete baseline now running separately
 
 ROOT launches the corrected prospective 9,990-cell baseline with genuine
