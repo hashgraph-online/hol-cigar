@@ -1,3 +1,90 @@
+## Current checkpoint: genuine authority lifetimes verified after signed recovery
+
+The four Python/Node × closed-store v1/v3 cases now pass with real grants,
+tickets, submissions, reviews, proposals and staging handles retained in the
+same actor's RAM across closed-store copy, restore and reopening. This is a
+qualified synthetic recovery component on the exact Darwin ARM64 runtime.
+The complete release goal remains active: approximately **40%** engineering
+progress and **0/10 work packages fully qualified**.
+
+**Final actual run:** ROOT `6acea6`, session `29951`, terminal `b18f80`
+exited 0: **4 passes, 0 failures, 0 errors, 0 skips**. Unittest took 18.719
+seconds; the owned collector took 20.071 seconds. Success requires the exact
+four-method roster and zero skips. Each original actor retains its identity,
+has one fixed 120-second work window, and closes each SDK owner within its
+original five-second allowance. The original signed admission/cleanup windows,
+470/480-second driver/outer limits and 8 MiB output limit remain unchanged.
+Output file-size monitoring is explicitly observational, not a hard sink bound.
+
+Each case joins its original public capability epoch to the closed source,
+performs a real signed native copy, preserves that output unchanged, and
+performs separately labelled unsigned offline restore to another destination.
+The same actor rejects all eleven original authority controls, obtains an exact
+fresh citation, and consumes the new execution handoff once. Final closed target
+epochs match the new SDK capability epochs; source versions and permanent
+evidence/provenance remain unchanged. No real external effect is dispatched.
+
+**Independent verification:** ROOT `70018d`, session `68917`, terminal
+`68f07b` exited 0. It checked 2,359 bindings, four distinct original actor
+PIDs, eight SDK worker terminal-zero/closed-stream observations, all **44
+refusals**, four fresh typed SQLite compaction proofs and eight historical
+Ed25519 signatures through a bounded owned Node verifier. Historical replay
+does not renew original admission. Current/frozen 257-source bodies, 503
+installed SDK files, N5 worker, backend09 and ARM64 Node bytes remained pinned.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `signed-copy-genuine-authority-proposal-04/`: frozen final candidate/plan.
+- `signed-copy-genuine-authority-prelaunch-root04/report.json`: 310,849 bytes,
+  SHA-256 `eb26e16c0a78d337f7f6e10e7d249feca518bcfe85621d78ce120d1887676aa7`.
+- `signed-copy-genuine-authority-root04/original-tool.json`: 10,007 bytes,
+  SHA-256 `1c87f9d868fc75935d5e4d827ccf1dc549960f9d699cf0cfd29ee5fa57d37553`.
+- `signed-copy-genuine-authority-independent-root04/report.json`: 655,209
+  bytes, SHA-256 `cccfb3a9366fc23d67fbeafd657db7b3b10834bdb2bcb19182bbb42e6ec498a5`.
+- Independent raw tools: 14,934 bytes, SHA-256
+  `751305a0e2aee8f97c18f21713357223c6aff0fca4ed853fa11fc4355b4700c9`.
+
+Proposal01 remains unexecuted because its driver could accept skips. Run02
+retains two citation-oracle failures and two Node errors. The correct native
+Document digest uses ordered JSON without a trailing newline; durable-frame
+encoding was an incorrect oracle. Node's optional module alias collided with
+the existing execution handoff local. Failed-source cleanup now recognizes one
+explicitly closed worker while successful recovery still requires two; no
+PermissionError is waived. Run03 passed and remains historical evidence.
+The final04 Python execution-handoff rename preserves the default mode.
+
+**Compatibility remains open.** The separate default maintenance run
+`26876c`/session `89967`/`306132` exited 1: **1/6 conditions passed**.
+Four original-worker cases were refused as `IncompatibleWorker`; Python rows
+completed its controls then hit the alias bug corrected in final04. All six
+receipts report family cleanup; outer cleanup and source postchecks passed.
+The earlier 66-control study used SDK 0.14.0, not the current SDK 0.15.0.
+Current strict native-version refusal is correct and must remain.
+Diagnosis: `store-restore-authority-default-compatibility-diagnosis-root01/report.json`,
+7,205 bytes, SHA-256
+`101b092e005896d9c0d8c3b4253b7a723ec6b076bb1f055e87b9abc26f55e4b1`.
+Preserve the failed default01 and exact historical SDK/worker evidence.
+
+**Next implementation:** separately replay the six original historical-wire
+conditions, and implement an explicit same-actor 0.14 SDK/source-worker →
+0.15 SDK/activation upgrade profile for all original restore/migration
+conditions in both SDKs. Retain actual old handles in RAM and strict version
+negotiation; do not substitute N5 for the original reference to obtain a pass.
+Then complete the authenticated full256 growth-frontier/resource accounting,
+original numerical storage matrix, baseline-only held-out retrieval review
+before candidate scoring, Node memory diagnosis/bounds, uninterrupted 72-hour
+and separate 24-hour recovery/platform studies, reference tasks and exact
+final distributions. Only the five unfamiliar-human trials are waived.
+
+Windows startup has a separate concrete wrapper defect: the historical
+launcher imposed inherited RLIMIT_FSIZE=4 MiB on QEMU, and the authorized
+redacted log reports `signal: filesize limit exceeded`. Evidence:
+`windows-start-filelimit-diagnosis-root01/report.json`. Before another VM
+start, preserve the guards and bound diagnostic collection without imposing
+that limit on guest disk writes; recheck actual VM state. No VM operation,
+image allocation, cloud/company-data access, tag, push, merge or publication
+occurred during this recovery checkpoint. Earlier sections are historical.
+
 ## Current checkpoint: original 21-test protocol regression passed
 
 The original 21-test actor/protocol suite now passes on the recorded Darwin

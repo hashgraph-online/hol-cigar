@@ -139,7 +139,9 @@ class NodeCompactorTransportTests(unittest.TestCase):
     def test_real_node_worker_request_waits_for_root_signature(self) -> None:
         self.owned_transport("compactor-preflight")
 
-    def owned_transport(self, role: str, *, codec: int | None = None) -> dict[str, Any]:
+    def owned_transport(self, role: str, *, codec: int | None = None,
+                        closed_source: Path | None = None,
+                        closed_expectation: dict[str, Any] | None = None) -> dict[str, Any]:
         worker_path = os.environ.get("CIGAR_COMPACTOR_TEST_WORKER")
         if worker_path is None:
             self.skipTest("Explicit installed native worker required for transport component")
@@ -151,14 +153,23 @@ class NodeCompactorTransportTests(unittest.TestCase):
         base = fixture.fixture
         copy_request: dict[str, Any] | None = None
         source_before: dict[str, Any] | None = None
+        self.assertEqual(closed_source is None, closed_expectation is None)
+        if closed_source is not None:
+            self.assertIsNotNone(codec)
         if codec is not None:
             self.assertEqual(role, "compactor-copy")
             self.assertIn(codec, (1, 3))
-            source_directory = base.root / "closed-source"
-            source_directory.mkdir(mode=0o700)
-            database = source_directory / "broker.sqlite3"
-            private_bytes(database, b"", 1)
-            create(database, closed_copy_fixture(), codec)
+            if closed_source is None:
+                source_directory = base.root / "closed-source"
+                source_directory.mkdir(mode=0o700)
+                database = source_directory / "broker.sqlite3"
+                private_bytes(database, b"", 1)
+                create(database, closed_copy_fixture(), codec)
+            else:
+                self.assertTrue(closed_source.is_absolute())
+                self.assertEqual(closed_source.resolve(strict=True), closed_source)
+                self.assertEqual(closed_source.name, "broker.sqlite3")
+                source_directory, database = closed_source.parent, closed_source
             source_before = bridge.binding(database, time.monotonic() + 5)
             storage = {"max_database_bytes": 8 * 1024**2,
                        "max_checkpoint_bytes": 1024**2, "max_journal_records": 3}
@@ -312,9 +323,10 @@ class NodeCompactorTransportTests(unittest.TestCase):
         base.keep("node-compactor-transport", {"result": reply_pin, "exchanges": exchanges_pin,
             "ledger": ledger_pin, "scope": "synthetic-guardian-transport-not-storage-qualification"})
         if copy_request is not None:
-            database = base.root / "closed-source/broker.sqlite3"
+            database = Path(copy_request["source"]["directory"]) / "broker.sqlite3"
             self.assertEqual(bridge.binding(database, time.monotonic() + 5), source_before)
-            private_bytes(base.root / "expected.json", encoded(closed_copy_expectation()), 4 * 1024**2)
+            private_bytes(base.root / "expected.json", encoded(closed_copy_expectation()
+                if closed_expectation is None else closed_expectation), 4 * 1024**2)
             raw_native = Path(str(payload["output"])) / "stdout"
             native_before = bridge.binding(raw_native, time.monotonic() + 5)
             private_bytes(base.root / "compact-native.json", raw_native.read_bytes(), 65536)

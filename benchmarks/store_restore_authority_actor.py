@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -67,6 +68,11 @@ def main() -> int:
     if len(raw) > 1048576 or not raw.endswith(b"\n"):
         raise ValueError("BoundedConfigurationRequired")
     config: dict[str, Any] = json.loads(raw)
+    handoff: Any = None
+    if "signed_copy_handoff" in config:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        handoff = importlib.import_module("store_restore_authority_handoff")
+        handoff.configuration(config["signed_copy_handoff"], Path(config["directory"]))
     sys.path.insert(0, config["sdk"])
     sdk = importlib.import_module("cigar_sdk")
     sdk_file = sdk.__file__
@@ -85,6 +91,35 @@ def main() -> int:
         "owner_closed": False,
     }
     broker: Any = None
+    closed_owners: list[tuple[Any, dict[str, Any], BaseException | None]] = []
+
+    def close_owner(owner: Any) -> dict[str, Any]:
+        for previous_owner, previous_record, previous_error in closed_owners:
+            if previous_owner is owner:
+                if previous_error is not None:
+                    raise previous_error
+                return previous_record
+        start = time.monotonic_ns()
+        end = start + 5_000_000_000
+        process = owner._process
+        primary: BaseException | None = None
+        try:
+            owner.close_gracefully(timeout_seconds=max(0.001, (end - time.monotonic_ns()) / 1e9))
+        except BaseException as error:
+            primary = error
+        record = {"started_ns": str(start), "original_end_ns": str(end),
+            "finished_ns": str(time.monotonic_ns()), "worker_pid": process.pid,
+            "worker_returncode": process.returncode, "complete": owner.cleanup_complete,
+            "reader_alive": owner._thread.is_alive(),
+            "streams_closed": all(stream is None or stream.closed for stream in (process.stdin, process.stdout)),
+            "error_class": None if primary is None else type(primary).__name__}
+        result.setdefault("owner_closures", []).append(record)
+        if primary is None and (not record["complete"] or record["reader_alive"] or not record["streams_closed"] or int(record["finished_ns"]) > end):
+            primary = ValueError("AuthorityOriginalOwnerCleanup")
+        closed_owners.append((owner, record, primary))
+        if primary is not None:
+            raise primary
+        return record
 
     def refused(stage: str, action: Callable[[], Any]) -> None:
         code, error_class, dispatched = None, None, None
@@ -214,6 +249,9 @@ def main() -> int:
         ):
             raise ValueError("StagingNotPrepared")
         old_epoch = broker.capabilities()["epoch"]
+        if handoff is not None:
+            result["public_epochs"] = {"actor_pid": os.getpid(), "old": old_epoch,
+                                      "new": None, "old_source_revision": old_revision}
         if binding["epoch"] != old_epoch:
             raise ValueError("BindingNotPrepared")
         result["operations"].append(
@@ -225,26 +263,32 @@ def main() -> int:
                 "binding_current_epoch": True,
             }
         )
-        broker.close()
+        closed = close_owner(broker) if handoff is not None else None
+        if handoff is None:
+            broker.close()
         broker = None
-        for operation, input_path, output_path in (
+        if handoff is not None:
+            result["signed_copy_checkpoint"] = handoff.closed_checkpoint(
+                config["signed_copy_handoff"], parent, old_epoch, closed)
+        else:
+            for operation, input_path, output_path in (
             ("backup", source, backup),
             (config["operation"], backup, target),
-        ):
-            request = {
-                "operation": operation,
-                "domain": config["domain"],
-                "mode": mode,
-                "source": {"directory": str(input_path), "create_directory": False},
-                "destination": {
-                    "directory": str(output_path),
-                    "create_directory": True,
-                },
-                "graph": {"max_documents": 4},
-            }
-            maintenance(
-                config["worker"], parent / (operation + "-maintenance"), request
-            )
+            ):
+                request = {
+                    "operation": operation,
+                    "domain": config["domain"],
+                    "mode": mode,
+                    "source": {"directory": str(input_path), "create_directory": False},
+                    "destination": {
+                        "directory": str(output_path),
+                        "create_directory": True,
+                    },
+                    "graph": {"max_documents": 4},
+                }
+                maintenance(
+                    config["worker"], parent / (operation + "-maintenance"), request
+                )
         options["storage"] = {"directory": str(target), "create_directory": False}
         options["worker_path"] = config["worker"]
         if config["target_mode"] == "sqlite-rows.v1":
@@ -253,6 +297,8 @@ def main() -> int:
             options.pop("storage_mode", None)
         broker = sdk.LocalContextBroker(config["domain"], **options)
         new_epoch = broker.capabilities()["epoch"]
+        if handoff is not None:
+            result["public_epochs"]["new"] = new_epoch
         if new_epoch == old_epoch:
             raise ValueError("AuthorityEpochReused")
         stale = sdk.LocalContextClient(
@@ -300,10 +346,10 @@ def main() -> int:
             "1220" + "b" * 64,
             new_review,
         )
-        handoff = broker.take_execution_handoff(new_binding, new_review)
+        fresh_handoff = broker.take_execution_handoff(new_binding, new_review)
         if (
-            handoff["binding"] != new_binding
-            or handoff["checked"]["assessment"]["decision"] != "release"
+            fresh_handoff["binding"] != new_binding
+            or fresh_handoff["checked"]["assessment"]["decision"] != "release"
         ):
             raise ValueError("NewSyntheticHandoffRejected")
         refused(
@@ -331,6 +377,8 @@ def main() -> int:
                 "provenance": broker.provenance("facts"),
             }
         }
+        if handoff is not None:
+            result["public_epochs"]["new_source_revision"] = result["sources"]["facts"]["revision"]
         fresh.forget_ticket(current["ticket"])
         result["status"] = "ok"
     except Exception as error:
@@ -338,7 +386,10 @@ def main() -> int:
     finally:
         if broker is not None:
             try:
-                broker.close()
+                if handoff is not None:
+                    close_owner(broker)
+                else:
+                    broker.close()
                 result["owner_closed"] = True
             except Exception as error:
                 result["error_code"] = type(error).__name__
