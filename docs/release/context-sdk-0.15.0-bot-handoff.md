@@ -1,3 +1,56 @@
+## Current storage consumer review and original baseline checkpoint
+
+ROOT independently reviews the frozen 21-source consumer proposal, including
+eight genuine Git beforeimages. The first consumer authenticates the original
+ROOT/socket/actor signature before reading the selected frontier. Controller
+capacity remains admission-only and cannot allocate; capacity credit is disabled.
+This source review does not qualify every consumer, maximum-prefix timing or
+the full 256-case storage study.
+
+The frozen proposal has a concrete gap: later capacity use rechecks the deadline
+and snapshot but does not freshly observe original actor/guardian/ROOT/issuer
+liveness. GPT-6.1 Sol has written a correction using nested held-executable-FD
+observations within the original five seconds; its successor freeze, independent
+review and real signed/socket execution are pending. Preserve frozen proposal01
+and its failure. Never treat a five-second observation as a renewable lease.
+
+ROOT's explicit pure-control roster passes all 40 tests with its owned child
+reaped. The first whole-module run passed those 40 but failed the separate
+opt-in signing fixture because CIGAR_FRONTIER_NODE was unset; no signer/socket
+child launched. A second wrapper failed syntax before launch. Both failures
+remain. The signing control is separately required, not counted as a pure pass.
+The new real component remains unexecuted at this checkpoint.
+
+Evidence below lives under CIGAR/releases/cigar-0.15.0-development:
+- full256-frontier-consumer-root-review-01/report.json: 11,743 bytes,
+  SHA-256 2d2315a37c9b1efba3ee20914361d6c6340a8819871cf3e78231cf4cea02dc01.
+- full256-frontier-consumer-root-pure-03/result.json: 1,782 bytes,
+  SHA-256 1e16b047f993b8f363a8f86828df4b4d461b3550b65383677388d9b4d7eb83ae.
+- full256-frontier-consumer-checkpoint-root01/original-tools.json: 52,682 bytes,
+  SHA-256 6095f5170ffec0667b1202881e8a9ff9b24d328eb072dabcc33ac5f76d500c38.
+
+Original baseline session94000 is freshly confirmed live by 53d24a.
+Observation e39847 freezes 2,669 attempts, 2,630 actor successes, 39 failures
+and 2,669 successful cleanups. Join e0e44a verifies all 39 raw InvalidInput
+failures have original authorized single-space input IDs and null cleanup errors.
+Keep the original 9,990-cell run; do not retry, replace or pool cells.
+- retrieval-baseline-live-observation-root06/report.json: 588,899 bytes,
+  SHA-256 a8fa4a4d05b1ec9d19aac9ff68dc32bdd8cfcdd63745e387717163d3862788ac.
+- retrieval-baseline-corpus-failure-join-root05/report.json: 34,541 bytes,
+  SHA-256 0101ba01d43fd7d85f6c4ec6931966ce43e7a7f86299aef148758ddbe49d8261.
+
+Next: independently review the corrected consumer and bounded real-component
+preregistration, qualify actual role failures before enabling any capacity
+credit, and complete every long-lived consumer. Finish the original baseline
+and resolve corpus split/power/rights/safety before candidate scoring.
+For memory diagnosis, use the existing broker_endurance diagnostic mode with
+original mixed-client periods; broker_soak short mode changes cadence and
+cannot qualify the original memory workload. Full memory, storage/retrieval
+benefits, separate 72-hour/24-hour studies, supported platforms and exact final
+artifacts remain pending. Approximately 40%, 0/10 release-qualified; goal active.
+Only the unfamiliar-human trial is waived. Storage source WIP is excluded from
+this documentation checkpoint.
+
 ## Latest dependency review: report families and original structural roles
 
 ROOT `40e34d` independently classifies all 62 cross-cluster exact-text groups:
