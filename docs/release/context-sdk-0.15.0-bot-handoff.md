@@ -1,3 +1,86 @@
+## SDK119 clean installs pass; signed17 positive works, replay deadline fails
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. This checkpoint supersedes older next-step statements.
+Implementation source HEAD is 119f0693dad11b90a7822fc310d74e2c20bdaffa.
+The report-retention and sampler changes are applied but uncommitted; storage
+qualification remains incomplete. Only the unfamiliar-human trial is waived.
+
+Fresh development archives in sdk-015-artifacts-transport-119-root01 contain
+the committed Node transport accounting and the tested Darwin worker21c. The
+native Rust source is unchanged from09, and native build provenance remains09;
+this is not a new native build or final reproducible release. ROOT independently
+reviewed the five original archive commands, stage files, wheel RECORD, all63
+Python SDK and406 npm members. The wheel SHA-256 is
+de03127b20c69b8c348c9663ff371eed18e753336490a6f12c0018f01e453c11;
+npm SHA-256 is53ed8cd067bf808a3722bd274feb30dad1cafaf47003ddaa78c77450b6bf7350.
+
+Actual offline installation3afe12/session54223 ended617e94 exit0. Independent
+0a12dc verifies62 original commands/logs/on-time cleanup, all515 installed
+inventory files, archive equality, six reference journeys, four installed
+maintenance cases and20 decoded states:
+sdk-015-installed-transport-119-root01/independent-review.json.
+The installed Node transport controls8d511f exit0 and independentf0a952 also
+pass six paired groups/24 scoped workflows. The bundled worker35008 exits0
+with closed streams; complete tracked client registrations are zero after
+observed closure. Evidence:
+installed-transport119-native-root01/independent-review.json,3162 bytes,
+SHA-25689cdf9d6dd236c11f64b9a7371e5f2de01eae7751d72f199050f4984763356c2.
+These are development functional controls, not a memory plateau or endurance.
+
+ROOT applied exactly3 reviewed report-retention bodies inb2db66, preserving
+beforeimages in phase-report17b-reviewed-apply-root01. Twenty-one controls,
+Ruff and strict typing pass. The existing64 KiB wire limit remains; full
+prerequisite JSON is private bounded chunks with whole/chunk hashes and a small
+manifest. Original deadline checks include final publication and readback.
+The original primary survives secondary evidence-publication failure.
+
+Signed17 freezes40 sources/297 pins/98 registered sources. ROOT7fc84d prelaunch
+passes. Actual6b33c6/session37698 ends5b4fc4 exit1 after2 attempted controls.
+Positive completes both current-use sequences, actor37388/child37563 exit0,
+and all frontier/open/admit prerequisites complete. ROOT independently
+reconstructs its71391-byte phase JSON from2 chunks. Replay fails before any
+current-use sequence: actor37746 exits1, and verifier37880 receives input with
+only10539041ns remaining, then OwnedFailure:ValueError:OwnedDeadline. Its
+4691-byte failure artifact retains both original verifier receipts. No timeout
+allowance, retry or pooling is credited. All26 original outer handles complete
+cleanup. ROOT audit2e0ed8:
+frontier-current-live17-root-review/disposition-review.json,2974 bytes,
+SHA-256e899d39bae140872c821dc6773a9bc4454b662605f835988e9da37b9018a02e0.
+First read-only audit85aca1 guessed stdout.log and failed; retained review02
+uses the actual raw.json. The entire eight-control packet remains failed;
+independent signature replay and full256/capacity credit remain disabled.
+
+ROOT also applied the six-body opt-in sampler in45b4f9:
+transport-sampler-reviewed-apply-root01/applied.json. Fourteen named Node,
+five legacy Node and22 Python controls pass. Historical/default v1 still reports
+transport ownership unobserved; requested v2 selects public individual-client
+registration counters and preserves incomplete coverage as null exact counts
+plus lower bounds. The synthetic-main controls do not qualify native sampling.
+
+Native sampler setup586761/session36570 endedc6ed9c exit0 with262 copied inputs.
+native-transport-sampler-v2-root01/plan.json is75198 bytes,
+SHA-25683440e917a7fa6abe40d02cfbec827ad215df88760c07cfe449d36a913db0364.
+NO workload launched. Keep that setup unchanged: preregistration02 incorrectly
+labels renewal/revocation periods reversed, and its producer result scope is
+hardcoded unobserved even for v2. GPT-6.1 Sol froze successor03 externally,
+with actual unchanged periods renewal120/revocation600 and profile-specific
+scope wording; its two scope controls pass. It is not reviewed or applied yet.
+A fresh reviewed setup and separately pinned owned120/5 execution
+remain required;60 seconds cannot qualify maintenance periods not reached.
+
+Next: review the external held-capsule entry proposal and execute real unmocked
+entry controls before application. It removes one same-boundary duplicate runtime
+read in the initial signature replay, preserving the original5-second end,
+immutable capsule guards and independent final runtime hash. Do not reuse signed17
+as a successor. Review sampler scope/preregistration corrections and execute its
+fresh native diagnostic. Corrected retrieval remains on original session85991
+(latest64591d live); preserve its3 input pins and failed studies separately.
+Complete storage numerical gates, held-out retrieval benefit, memory, supported
+platforms, separate72h/24h endurance and exact final artifacts before release.
+
+---
+
 ## Held verifier applied; signed packet 16 fails on bounded report publication
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully
