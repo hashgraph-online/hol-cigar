@@ -28,9 +28,9 @@ def main() -> None:
     inventory.integer(value["actor_pid"], 1, 2**31 - 1)
     bridge.require(value["actor_pid"] == os.getppid(), "StudyDelegateOriginalActorParent")
     chronology = protocol.ProtocolChronology(value["phase"], protocol.protocol_stderr)
-    actor = chronology.run("actor", end, lambda: bridge.identity_fields(observer.observe(value["actor_pid"], original_deadline=end)))
-    original = chronology.run("lineage", end, lambda: lineage.observe_lineage(os.getpid(), actor["pid"], original_deadline=end))
-    bridge.require(bridge.identity_fields(original["parent"]) == actor, "StudyDelegateActorIdentityDrift")
+    original = chronology.run("lineage", end, lambda: lineage.observe_lineage(os.getpid(), value["actor_pid"], original_deadline=end))
+    actor = bridge.identity_fields(original["parent"])
+    bridge.require(actor["pid"] == value["actor_pid"], "StudyDelegateActorIdentityDrift")
     bootstrap = client.selected_bootstrap(value["bootstrap"])
     expected = [bootstrap["python"]["path"], "-I", "-B", str(Path(__file__).resolve())]
     bridge.require(bootstrap["runtime"] == "node" and bootstrap["protocol_delegate_command"] == expected,

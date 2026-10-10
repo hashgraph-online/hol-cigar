@@ -1,3 +1,46 @@
+<!-- CURRENT V23 WORKFLOW AND PROTOCOL DELEGATE CHECKPOINT -->
+## October 9, 2026: V23 workflow diagnosis and protocol delegate correction
+
+**Current status: approximately 40% engineering progress; 0 of 10 packages fully release-qualified; goal active.** This estimate is not a measured percentage of release gates. All original P0/P1 packages and numerical, installed-platform, endurance, distribution and publication gates remain required; only the five unfamiliar-human trials are waived. Nothing in this checkpoint qualifies the release.
+
+### What actually ran
+
+- Fresh V23 artifact and pressure resources were created, attached, marked and independently audited. The original 162 resources were preserved; the actual current resource total is 164. Existing holds, retirement decisions and original capacity reserves were preserved. No V24 resources, VM operations, cloud deployment or remote publication occurred.
+- Preparation proposal 09 failed on the current source-lock schema before fixture construction. Proposal 10 failed prerequisite validation because historical capacity-proof paths were incorrectly rewritten. Both original failures remain intact. Corrected proposal 11 constructed the fresh signed-Node fixtures under the original deadlines and passed the independent preparation audit: 742 pinned inputs, both SDK variants using the same Node executable, and the original full 256-case order.
+- The preregistration-06 helper failed on nonexistent bounded-file APIs before mutation. Its unchanged configuration was published by the root and the unchanged core preparation/run paths were separately validated. A root observer invocation also failed on an omitted encoded newline; the corrected canonical invocation passed without renewing authority. These failures remain recorded.
+- The actual monitored workflow failed in reference case 0 before candidate case 1 began. The actor completed 2 updates, 0 reads and 3 snapshots. Protocol 6, mutation 2, exceeded the original five-second admission deadline; no mutation retry occurred. The outer CompleteActorWitnessCountsRequired refusal is a downstream guard, not evidence that the original operation counts should be relaxed.
+- The real resource monitor completed with 4,426 journal records and no monitor errors. The independently audited failure includes 1,775 pinned inputs and 24 recorded process identities absent after cleanup. A separate audit found all 50 known public receipt process identities absent. Neither audit claims absence of unrecorded descendants.
+
+### The correction and its validation
+
+The protocol delegate now obtains the actor identity from the existing joint parent/child lineage observation rather than separately reading and hashing the same actor immediately before that observation. The explicit actual-parent check, requested actor PID check, fresh post-exchange lineage check, file-descriptor-held identity validation and original deadline remain enforced. No identity cache crosses admission boundaries, and no deadline or workload count was increased.
+
+The first focused check passed lint but failed strict typing on three new test imports; Python tests did not run in that attempt. The corrected test imports and explicit decoded-value cast passed the second focused run: lint, strict typing for 94 files, and all 90 targeted tests, including 9 new protocol tests. Its independent audit verified 658 pinned inputs, 272 registry events and 89 recorded process identities absent. The current qualification source set remains 146 files, with exactly two source files changed from parent 0fe918e2dac9c1f694d26b5d8732b60830cde026.
+
+**The timing benefit is unmeasured.** Passing targeted regression tests does not qualify the actual monitored pair, the full 256-case comparison, performance thresholds, platform support or endurance.
+
+### Immediate continuation
+
+1. Bind this checkpoint and the exact current 146-file source lock to the genuine new release-branch commit. Preserve all original outcomes and deadlines.
+2. Close the original V23 runtime authority and fixture leases using actual monotonic/boot identity evidence. Reconcile the used V23 resources and all 164 current resources under the existing retention, capacity and reserve rules before authorizing fresh resources or fixtures. Do not replay the old root08 runtime plan or extend its original deadlines.
+3. Prepare a fresh monitored comparison against the new genuine HEAD and the current source lock. Verify the original operation counts, both reference and candidate variants, real monitor completion and process cleanup before claiming the timeout is resolved.
+4. Run the complete original 256-case study and numerical gates. Complete the separate 72-hour steady-state and recovery qualifications, Windows and all seven installed native targets, fairness, retrieval, CAS/deltas, recipes, telemetry, standards adapters, install/upgrade, Apache notices/SBOM and exact distribution requirements in the original release plan.
+
+### Evidence locations
+
+The immutable evidence root is releases/cigar-0.15.0-development outside this worktree. Exact byte/hash descriptors for this checkpoint are in node-study-protocol-joint-delegate-checkpoint-root01/checkpoint.json and source-lock.json. The post-commit binding must be generated from actual Git HEAD; no prospective commit hash is asserted here.
+
+- controller-study-resource-volumes-23/root-audit.json: fresh V23 resource audit.
+- node-real-workflow-preparation-root07/root-audit.json: original failed constructor preparation.
+- node-real-workflow-input-root08/original-tool.json: failed historical-path prerequisite.
+- node-real-workflow-preparation-root08/root-audit.json: successful corrected fixture preparation.
+- node-real-workflow-cases-root08/root-outcome-audit.json and known-owned-process-audit.json: actual failed workflow and known-process cleanup.
+- node-study-protocol-joint-delegate-application-root02/application.json: cumulative two-file patch and typing correction with physical preimages.
+- node-study-protocol-joint-delegate-focused-root01/root-failure-audit.json: original typing failure.
+- node-study-protocol-joint-delegate-focused-root02/result.json and root-audit.json: actual successful focused check and independent audit.
+
+The historical checkpoints below are preserved verbatim. Their prospective next steps and source bindings describe their original state; this section is the current handoff.
+
 <!-- CURRENT V22 CLOSURE AND V23 CAPACITY CHECKPOINT -->
 ## October 9, 2026 — original V22 authority closed; fresh-run capacity verified
 
