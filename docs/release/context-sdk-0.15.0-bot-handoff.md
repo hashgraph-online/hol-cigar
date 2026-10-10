@@ -1,3 +1,25 @@
+## Current continuation: corpus input correction prepared and independently checked
+
+The importer now preserves native-invalid whitespace-only original fragments in
+an explicit sidecar, without dropping questions or trimming meaningful text.
+[Importer verification](context-sdk-0.15.0-corpus-importer.md#native-document-input-compatibility)
+records 38 passing tests, lint/type checks, the genuine fresh CLI and independent
+full corpus comparison: 7,205 valid inputs + five verbatim fragments preserve all
+7,210 original documents, 555 tasks, 192 source units and original annotations.
+The source-to-document attribution audit remains scoped to the original corpus;
+redistribution notices and permissions remain pending.
+
+The original session **94000** stays live and its registration remains untouched.
+Observation `2476aa` finds 467 attempts: 457 actor successes, ten `InvalidInput`
+failures and 467 successful cleanup receipts. Probe `518931` joins every observed
+failure to the whitespace-only inputs. Preserve all original failures and finish
+the registered roster; this is baseline feasibility, not release qualification.
+Do not replace, retry, or pool cells. Fresh affected-task native controls and a
+new final four-method registration are still required for the corrected corpus.
+The storage frontier integration, memory, platform/endurance and exact-distribution
+gates remain pending. Goal active, approximately 40%, 0/10 fully qualified.
+Only the unfamiliar-human trial is waived. Earlier checkpoints follow.
+
 ## Live continuation: corrected complete baseline study started
 
 ROOT `1820a4` subsequently completes the source-to-document attribution inventory:

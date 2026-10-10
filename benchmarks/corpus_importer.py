@@ -17,6 +17,16 @@ MAX_TASKS = 4096
 MAX_BYTES = 64 * 1024**2
 MAX_DOCUMENT_BYTES = 1024**2
 DOMAINS = ("scientific", "code", "business")
+# Rust char::is_whitespace (Unicode White_Space), used by Document validation.
+# Python str.strip also removes U+001C..U+001F, which Rust accepts as text.
+NATIVE_WHITESPACE = frozenset("\u0009\u000a\u000b\u000c\u000d\u0020\u0085\u00a0\u1680"
+                              "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+                              "\u2028\u2029\u202f\u205f\u3000")
+
+
+def native_document_text(body: str) -> bool:
+    """Classify original bytes without trimming, normalization or label access."""
+    return any(character not in NATIVE_WHITESPACE for character in body)
 
 
 def require(condition: bool, code: str) -> None:
@@ -185,12 +195,16 @@ def public_unit(unit: Unit) -> dict[str, Any]:
     source = identity("source", unit.dataset, unit.key)
     documents: list[dict[str, Any]] = [{"id": identity("doc", unit.dataset, unit.key, locator),
                   "source": source, "text": body, "start_line": 1}
-                 for locator, body in sorted(unit.facts.items())]
+                 for locator, body in sorted(unit.facts.items()) if native_document_text(body)]
+    fragments = [{"dataset": unit.dataset, "source_unit": unit.key, "locator": locator,
+                  "id": identity("doc", unit.dataset, unit.key, locator), "source": source,
+                  "text": body, "start_line": 1, "reason": "native-whitespace-only"}
+                 for locator, body in sorted(unit.facts.items()) if not native_document_text(body)]
     authorized = sorted(document["id"] for document in documents)
     tasks = [{"id": identity("task", unit.dataset, unit.key, key), "domain": unit.domain,
               "query": query, "authorized_ids": authorized, "required_ids": []}
              for key, query in sorted(unit.queries.items())]
-    return {"documents": documents, "tasks": tasks}
+    return {"documents": documents, "tasks": tasks, "non_document_fragments": fragments}
 
 
 def assemble(held_out: list[Unit], tuning: list[Unit], *, seed: int = 1504,
@@ -218,7 +232,7 @@ def assemble(held_out: list[Unit], tuning: list[Unit], *, seed: int = 1504,
             "TuningSourceUnitOverlap")
     require(not any(hashlib.sha256(body.encode()).hexdigest() in tuning_text
                     for unit in selected for body in unit.facts.values()), "TuningTextOverlap")
-    documents, tasks, scoring, mappings, annotation_review = [], [], [], [], []
+    documents, tasks, scoring, mappings, annotation_review, fragments = [], [], [], [], [], []
     # Equal code snippets or query text are one dependency component for
     # inference, even though source-specific citation IDs remain distinct.
     parents = {identity("cluster", unit.dataset, unit.key): identity("cluster", unit.dataset, unit.key)
@@ -244,18 +258,25 @@ def assemble(held_out: list[Unit], tuning: list[Unit], *, seed: int = 1504,
         public = public_unit(unit)
         documents.extend(public["documents"])
         tasks.extend(public["tasks"])
+        fragments.extend(public["non_document_fragments"])
         cluster = root(identity("cluster", unit.dataset, unit.key))
         for key in sorted(unit.queries):
             require(key in unit.labels and set(unit.labels[key]) <= set(unit.facts),
                     "UnmappedAnnotation")
-            support = sorted(identity("doc", unit.dataset, unit.key, locator)
-                             for locator in unit.labels[key])
+            available = {doc["id"] for doc in public["documents"]}
+            original_support = {identity("doc", unit.dataset, unit.key, locator)
+                                for locator in unit.labels[key]}
+            support = sorted(original_support & available)
+            unavailable = sorted(original_support - available)
             task_id = identity("task", unit.dataset, unit.key, key)
-            uncertain = key in unit.uncertain_queries
+            uncertain = key in unit.uncertain_queries or bool(unavailable)
             if uncertain:
                 annotation_review.append({"task": task_id, "dataset": unit.dataset, "source_unit": unit.key,
                                           "source_question": key, "mapped_partial_support_ids": support,
                                           "reason": "missing-or-unmapped-original-annotation"})
+                if unavailable:
+                    annotation_review[-1]["unavailable_support_ids"] = unavailable
+                    annotation_review[-1]["reason"] = "native-unavailable-original-annotation"
             scoring.append({"id": task_id, "domain": unit.domain, "cluster": cluster,
                             "expectation": "unannotated" if uncertain else ("answerable" if support else "unanswerable"),
                             "authorized_ids": sorted(doc["id"] for doc in public["documents"]),
@@ -286,6 +307,8 @@ def assemble(held_out: list[Unit], tuning: list[Unit], *, seed: int = 1504,
                                                   for row in scoring)} for domain in DOMAINS},
             "tuning_disjoint_by_source_and_exact_content": True,
             "inference_clustering_version": "code-exact-snippet-or-query.v2",
+            "document_input_profile": "native-nonwhitespace.v1",
+            "non_document_fragments": fragments,
             "counterevidence_annotations_present": False, "release_qualified": False}
 
 
@@ -384,9 +407,11 @@ def compile_sources(sources: list[tuple[str, str, str, str]], output: str,
                "scorer-only-inventory.json": result["scorer_inventory"],
                "source-mapping.json": result["source_mapping"],
                "scorer-only-annotation-review.json": result["annotation_review"],
+               "non-document-fragments.json": {"schema": "cigar.corpus-non-document-fragments.v1",
+                                               "fragments": result["non_document_fragments"]},
                "tuning-exclusions.json": exclusions,
                "import-result.json": {key: value for key, value in result.items()
-                                      if key not in ("workload", "scorer_inventory", "source_mapping", "annotation_review")}}
+                                      if key not in ("workload", "scorer_inventory", "source_mapping", "annotation_review", "non_document_fragments")}}
     bodies = {name: encoded(value) for name, value in outputs.items()}
     require(sum(len(body) for body in bodies.values()) <= MAX_BYTES, "AggregateOutputByteBound")
     for descriptor in pins:

@@ -203,6 +203,79 @@ class CorpusImporterTests(unittest.TestCase):
         self.assertTrue(all(row["expectation"] == "unannotated" for row in after["scorer_inventory"]["tasks"]))
 
 
+class NativeDocumentInputTests(unittest.TestCase):
+    def test_whitespace_separator_keeps_source_bytes_and_every_question(self):
+        source = units()
+        first = source[0]
+        source[0] = replace(first, facts={**first.facts, "separator": " \t\r\n\u00a0"})
+        original = importer.assemble(units(), [])
+        result = importer.assemble(source, [])
+        self.assertEqual(result["workload"], original["workload"])
+        self.assertEqual(result["source_mapping"], original["source_mapping"])
+        self.assertEqual(result["counts"], original["counts"])
+        fragment = result["non_document_fragments"][0]
+        self.assertEqual(fragment["text"], " \t\r\n\u00a0")
+        self.assertEqual(fragment["locator"], "separator")
+        self.assertEqual(fragment["source_unit"], first.key)
+        self.assertEqual(fragment["id"], importer.identity("doc", first.dataset, first.key, "separator"))
+        self.assertEqual(len(result["workload"]["tasks"]), 24)
+        validate_workload(result["workload"])
+        validate_tasks(result["scorer_inventory"])
+
+    def test_meaningful_text_retains_surrounding_whitespace_and_line_endings(self):
+        source = units()
+        first = source[0]
+        body = " \r\nExact original evidence.\r\n\t "
+        source[0] = replace(first, facts={**first.facts, "original": body})
+        result = importer.assemble(source, [])
+        selected = next(doc for doc in result["workload"]["documents"]
+                        if doc["id"] == importer.identity("doc", first.dataset, first.key, "original"))
+        self.assertEqual(selected["text"], body)
+        self.assertEqual(selected["start_line"], 1)
+        self.assertFalse(result["non_document_fragments"])
+
+    def test_python_extra_control_whitespace_is_not_silently_removed(self):
+        for body in ("\x1c", "\x1d", "\x1e", "\x1f", "\u200b", "\ufeff"):
+            with self.subTest(body=repr(body)):
+                unit = importer.Unit("conala", "code", "original", {"snippet": body}, {"q": "Query"}, {"q": ("snippet",)})
+                public = importer.public_unit(unit)
+                self.assertEqual(public["documents"][0]["text"], body)
+                self.assertFalse(public["non_document_fragments"])
+
+    def test_native_unicode_whitespace_is_retained_outside_document_inputs(self):
+        for body in ("\t\n\r", "\u0085\u00a0\u1680", "\u2000\u200a\u2028\u2029\u202f\u205f\u3000"):
+            with self.subTest(body=repr(body)):
+                unit = importer.Unit("qasper", "scientific", "original", {"paragraph": body}, {"q": "Query"}, {"q": ()})
+                public = importer.public_unit(unit)
+                self.assertFalse(public["documents"])
+                self.assertEqual(public["non_document_fragments"][0]["text"], body)
+                self.assertEqual(len(public["tasks"]), 1)
+
+    def test_annotation_of_unavailable_fragment_is_unknown_not_unanswerable(self):
+        source = units()
+        first = source[0]
+        source[0] = replace(first, facts={**first.facts, "separator": " "},
+                            labels={key: ("separator",) for key in first.queries})
+        result = importer.assemble(source, [])
+        task_id = importer.identity("task", first.dataset, first.key, next(iter(first.queries)))
+        scored = next(t for t in result["scorer_inventory"]["tasks"] if t["id"] == task_id)
+        self.assertEqual(scored["expectation"], "unannotated")
+        self.assertEqual(scored["support_ids"], [])
+        self.assertEqual(len(result["workload"]["tasks"]), 24)
+        self.assertEqual(result["annotation_review"][0]["unavailable_support_ids"],
+                         [importer.identity("doc", first.dataset, first.key, "separator")])
+        validate_tasks(result["scorer_inventory"])
+
+    def test_labels_do_not_change_fragment_classification_or_actor_workload(self):
+        source = [replace(unit, facts={**unit.facts, "separator": " "}) for unit in units()]
+        before = importer.assemble(source, [])
+        after = importer.assemble([replace(unit, labels={key: ("separator",) for key in unit.queries})
+                                   for unit in source], [])
+        self.assertEqual(before["workload"], after["workload"])
+        self.assertEqual(before["source_mapping"], after["source_mapping"])
+        self.assertEqual(before["non_document_fragments"], after["non_document_fragments"])
+
+
 class CodeQueryDependenceTests(unittest.TestCase):
     def test_equal_query_text_merges_clusters_without_merging_citations(self):
         source = units()
@@ -253,6 +326,24 @@ class OfflineCompilerTests(unittest.TestCase):
         self.assertTrue(all(p.stat().st_mode & 0o777 == 0o600 for p in (self.root / "output").iterdir()))
         with self.assertRaisesRegex(ValueError, "ExclusiveCanonicalOutputRequired"):
             importer.compile_sources(sources, str(self.root / "output"))
+
+    def test_cli_output_preserves_blank_fragments_in_separate_private_sidecar(self):
+        sources = self.inputs()
+        source = Path(sources[0][3])
+        papers = json.loads(source.read_bytes())
+        papers["paper-0"]["full_text"][0]["paragraphs"].append(" \r\n")
+        source.write_bytes(importer.encoded(papers))
+        output = self.root / "fragment-output"
+        importer.compile_sources(sources, str(output))
+        fragments = json.loads((output / "non-document-fragments.json").read_bytes())
+        self.assertEqual(fragments["fragments"][0]["text"], " \r\n")
+        workload = json.loads((output / "label-blind-workload.json").read_bytes())
+        self.assertEqual(len(workload["tasks"]), 24)
+        self.assertTrue(all(doc["text"].strip() for doc in workload["documents"]))
+        report = json.loads((output / "import-result.json").read_bytes())
+        self.assertEqual(report["document_input_profile"], "native-nonwhitespace.v1")
+        self.assertNotIn("non_document_fragments", report)
+        self.assertEqual((output / "non-document-fragments.json").stat().st_mode & 0o777, 0o600)
 
     def test_duplicate_keys_and_nonfinite_values_refuse_original_json(self):
         for index, body in enumerate((b'{"a":{"x":1,"x":2}}', b'{"a":NaN}', b'{"a":Infinity}')):
