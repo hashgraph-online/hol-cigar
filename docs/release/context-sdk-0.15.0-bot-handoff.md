@@ -1,3 +1,43 @@
+## Latest signed fixture disposition: packet14 remains failed
+
+This entry supersedes the next-step wording below about the packet13 PID defect.
+Goal remains active; no release work package is fully qualified.
+
+The nested held-process groups retain the original 2–3 PID observer contract.
+The fresh packet14 freezes HEAD9a3722a65e79efdefd4eb65b7825929d394023d2,
+37 source bodies, nine genuine beforeimages, 294 pins and 95 registered sources.
+ROOT2f1867 verifies the packet and confirms only the consumer and its test
+changed from13. Actual23 scoped checks, Ruff and strict typing pass in
+frontier-live-fixture-qa-original-tools-07.json, with initial fixture failures
+retained. These controlled process-metadata tests do not establish live authority.
+
+Actual fc76dd/session80205 ends5b4705 exit1 after two attempted controls.
+Both positive and replay modes complete real current-use sequences0 and1
+through the consumer, with actual actor/protocol-child terminal and stream
+closure; all28 directly owned ROOT handles finish their original cleanup.
+Replay refuses repeated sequence0 as expected. However, both modes' original
+case evidence records an additional TimeoutError from an uncompleted
+workflow phase. The positive collector row says passed=true but its retained
+case failures contradict full qualification; independent77cadc assigns
+zero qualified controls. No timeout is waived, removed or allowlisted.
+
+Evidence: frontier-current-live14-root-review/failure-review.json,3958bytes,
+SHA6adf2d740df133789ad35a5bcf6c6566d37af05a505f6b89c12b0d56ab371df2,
+with original-tools.json and all failed14 raw receipts preserved.
+This audit binds original rows, cleanup and receipt descriptors; it does
+not independently verify signatures or qualify SDK/native/storage work.
+Capacity credit, pressure activation, nonzero/full256 qualification stay off.
+
+Next: GPT-6.1 Sol must complete the actual actor frontier/open workflow phases
+before the current-use child path, retain every original case error in the
+fixture result, and refuse positive success with any unexpected case failure.
+A new immutable packet requires fresh ROOT review and execution. Preserve
+failed12/13/14 without restarting them or pooling their results.
+The corrected retrieval handle85991 remains live in actuald30ebd; continue
+that same original process. The remaining full release gates below are unchanged.
+
+---
+
 ## Current qualification checkpoint: installed PROV, scheduled maintenance and retained failures
 
 Goal remains active at approximately 40% release readiness; 0/10 work packages
