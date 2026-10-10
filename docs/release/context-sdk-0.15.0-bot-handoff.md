@@ -1,3 +1,101 @@
+## Tested Darwin native worker, exact installed SDKs and current-version sampling pass
+
+This checkpoint qualifies bounded development behavior from clean source commit
+09b90704e6b9c25085a30922105df5bc88356d64. Goal remains active, approximately
+40% release-ready, with 0/10 work packages fully release-qualified. Only the
+unfamiliar-human trial is waived.
+
+The clean detached Darwin ARM64 build uses the original packaged-source recipe,
+fresh offline Cargo registry and native core tests. Actual session 40247 ends
+0e1a83 exit 0 after 412.936 seconds. Independent 97f5d7 verifies 7,029 input pins,
+372 clean source files, 29 outputs and all 10 actual command logs. The worker is
+native-tested: 8,931,680 bytes, SHA-256
+21c1cc21c81abddeff3ee5481cc911a69efff99713ace22168b9f1a0bff87e6a.
+The 57 core result rows include repeated child-probe entries; their 221 reported
+passes are not a count of 221 unique tests. Three ignored default entries are
+helpers invoked by their bounded parent tests. Darwin's Windows-adapter commands
+run zero tests and provide no Windows qualification.
+
+Fresh development wheel/npm archives contain this exact tested worker.
+Actual session 99948 ends5ccaaa exit 0; independent 0c5a90 verifies 801 original
+pins, all five command cleanup receipts, archive bodies and wheel RECORD.
+The wheel SHA-256 is
+170a199d7e812c623d36ddb63f0b9c4e6d8b4e1aa11ac3dc14adf84a62bef576;
+npm SHA-256 is
+68c5e2fe208c596440292abc7568f17f8fe43f1a8fff4804128dbec5019360f7.
+These remain development archives, with final distribution, native dependency
+notices, SBOM, signatures and independent reproduction qualification pending.
+
+Actual fresh installed qualification session 9272 ends a3c2b4 exit 0:
+all 62 commands, six sample application journeys and four maintenance cases
+(Python/Node by checkpoint/rows) pass. Independent acbf39 joins their raw
+logs, 503 installed file bodies and 20 independently decoded saved states.
+The maintenance paths check verify/backup/restore, source preservation, fresh
+restore epochs, stale CAS refusal, encoder-refusal recovery and migration
+uncertainty. Checkpoint-to-rows migration returns unknown for historical receipt
+state; the retained restored receipt returns admitted. Initial ROOT review
+f9e9ac incorrectly expected decoder JSON in stdout; the actual decoder writes
+its explicit output file. Corrected b50e2f/acbf39 reviews those saved files.
+The original qualification is preserved and was not rerun.
+
+The current-version mixed diagnostic freezes the exact installed packages and
+tested worker with original Python 3.14 and Node 24.19.0 executables.
+Its initial isolated-Python freeze c862eb refuses before creating a study;
+corrected 31ae51/session 63122 ends 04a7db exit 0 using the explicit harness path.
+Independent bab2f6 checks 262 original pins, pristine outputs and unchanged
+120-second work / one 5-second cleanup / 64KiB per-stream wrapper.
+Actual c11a02/session 87645 ends 9cead1 exit 0 with ROOT-owned main PID 63922,
+empty stderr and cleanup complete. Twelve persistent agents complete 720 cycles
+in 60.000 seconds; maximum authored progress gap is 1.011 seconds. Six samples
+contain 36 Node frames. Independent f18763 replays the original API/clock/resource
+journals, all 14 declared process-role/birth mappings and stdout/result joins.
+All sampled SDK counters are observed: pending 0, max_pending 4, cleanup_failures 0.
+Harness ticket/context/rendered-byte counts are zero. SDK socket/listener/timer
+ownership remains unobserved. Actual postrun birth queries fail for all 14 roles;
+this is not independently authenticated child cleanup or host-clock attestation.
+The short shared-host run executes no scheduled mutation/proposal/renewal/
+revocation, proves no memory plateau, and does not resolve the historical
+24-hour RSS growth. Its RSS cannot establish an upgrade or performance benefit.
+
+Storage packet 11 now forwards current-use proofs through state, mutation and
+all three observe branches, preserving original integer nanosecond deadlines.
+ROOT 85a82a passes 34 targeted checks and verifies 289 pins before/after;
+b0efe4 reviews all 33 frozen candidates and nine genuine HEAD beforeimages.
+Actual signed current-use, maximum-prefix timing and genuine nonzero closed-case
+evidence remain pending; capacity credit and pressure activation remain disabled.
+The new live-fixture sources are additional WIP, not packet 11 or a launched
+signed study. The GPT-6.1 Sol implementation agent continues collector/
+preregistration and conservative issuer-death disposition handling. No storage
+WIP is included in this documentation checkpoint.
+
+Original retrieval handles 94000 and 85991 remain live in actual 4dc897 and
+18762c. Their studies stay separate; these polls do not update old completion
+counts. All three current-worktree pins of corrected-baseline root04 are
+verified unchanged. Historical failures, VM images and studies are preserved.
+
+Next: finish and independently review the real signed current-use fixture;
+qualify genuine nonzero/full 256 storage evidence; complete the separate
+selected-file runtime control and original maintenance/fault memory paths;
+diagnose any demonstrated retention; then run the original sustained and final
+72-hour uninterrupted /24-hour recovery studies with required platform coverage.
+Held-out retrieval benefits, final Apache/native notices, SBOM/advisories,
+signatures, all seven native platform artifacts and independent reproductions
+remain mandatory. Do not pool interrupted runs or publish release claims.
+
+Evidence paths below are relative to CIGAR/releases/cigar-0.15.0-development.
+
+| Independent evidence | Bytes | SHA-256 |
+| --- | ---: | --- |
+| native-015-darwin-qualification-root01/independent-review.json | 3936 | b314218e689eb8aa66acdf57acd69148d00f6f736f27473403be694c1ca9a2f7 |
+| sdk-015-artifacts-tested-native-root01/independent-review.json | 1778 | a2bbfc1458a7242b85e80acf15b935f4222646e150e03e30ffce5c4c8dcc0d40 |
+| sdk-015-installed-tested-native-root01/independent-review.json | 2346 | 7ba47ac5cd6edd8f26b9d0cb5e9dc3b46940dd8673f8afe25c862dd52ed80eb6 |
+| mixed-memory-current015-original-execution-root02/independent-review.json | 8050 | b3aede815cc183307fc02fcb3dd1bc735419e802fd4284535d3d15169295765e |
+| frontier-current-transport11-root-review/report.json | 2386 | fd4b3a2d7d90b7b3004d1e9e84a005edff023fdbce8e740e57ce35a2b5316a3e |
+
+The mixed-memory current015 original-tools.json retains the original freeze
+failure, corrected preparation, launch, terminal references and replay: 39,145
+bytes, SHA-256 f81a7ececb32bfe147c95df62c16ce3b4b4afdb8974bd9af24d72748f124cc98.
+
 ## Original-runtime published0.14 mixed-client sampler integration passes
 
 The sampler/code documentation checkpoint is committed as
