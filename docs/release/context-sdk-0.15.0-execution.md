@@ -1,3 +1,119 @@
+## Current qualification checkpoint: installed PROV, scheduled maintenance and retained failures
+
+Goal remains active at approximately 40% release readiness; 0/10 work packages
+are fully release-qualified. This entry supersedes the live-process statements
+in older checkpoints. Only the unfamiliar-human trial is waived.
+
+The exact installed development SDKs from clean source
+09b90704e6b9c25085a30922105df5bc88356d64 and native-tested Darwin worker
+21c1cc21c81abddeff3ee5481cc911a69efff99713ace22168b9f1a0bff87e6a
+pass fresh PROV qualification. Actual session69475 ends b2deba exit0.
+Independent b05cfd verifies 2,840 input pins, 503 installed files, all four
+original commands/logs/cleanup receipts, 34 Python and 33 Node tests, three
+paired JSON/Turtle mappings and two SDK-free parser checks using prov3.2.2
+and rdflib7.6.0. Six native authority controls per SDK exercise revocation,
+forgetting, metadata visibility, foreign tickets, domains and final revocation.
+Python logs provide aggregate counts; named parameter coverage is bound to
+the exact frozen source. This is one-platform development qualification.
+Final signed distributions and other supported platforms remain pending.
+Initial preparation7bf12c incorrectly assumed the venv executable resolves
+to the Python application binary; the fresh root02 packet binds its actual
+framework executable. That failure remains retained.
+
+A separate current015 diagnostic executes the original maintenance periods
+for 660 seconds with twelve agents and the same installed tested-native SDKs.
+Actual session93802 ends c3dbfa exit0 with complete original main-process
+cleanup. Independent60f043 replays 262 pins, 699 API records, 698 projected
+process records and 63 resource samples containing 378 Node frames.
+All twelve agents complete 660 cycles each, 7,920 total: ten mutations,
+two proposals, five renewals and one revocation. Maximum authored progress
+gap is 1.179 seconds. Sampled SDK pending/cleanup failures are zero and
+max_pending is four; retained harness counts range from zero to one.
+All fourteen declared process roles/births are stable in submitted records.
+Postrun birth-query failures do not independently attest actor cleanup.
+
+Combined Node RSS rises from395,231,232 to440,811,520 bytes during this
+11-minute startup/maintenance run. ArrayBuffers are included in external
+memory and are not added twice. Public active-resource snapshots show
+two PipeWrap entries per Node agent; they do not establish SDK ownership.
+This shared-host run is shorter than the required two-hour warmup, proves
+no memory plateau or leak cause, and qualifies no performance/endurance
+gate. The initial ROOT reviewb02936 incorrectly expected the short-run
+stdout shape; corrected60f043 checks the actual periodic progress rows.
+The original study was not rerun. The original 24-hour RSS growth remains
+unresolved. GPT-6.1 Sol is preparing opt-in bounded transport ownership
+instrumentation in an external proposal; worktree SDKs are unchanged.
+
+The genuine signed current-use fixture has two preserved failed executions.
+Packet12/session97834 ends a42bf2 exit1 before actor input: a collector
+function replacement of Popen breaks the production isinstance guard.
+ROOT68634a preserves the original primary error, unknown actor terminal and
+nine direct-handle cleanup receipts. Packet13 corrects this with a genuine
+Popen subclass and retains ownership before terminal checks and raw parsing.
+ROOT967171 verifies 37 candidate bodies, nine genuine a7d63506 beforeimages,
+294 input pins, 95 registered sources and all original bounds before launch.
+
+Actual packet13 session7954 ends ee6be6 exit1. One ROOT current-use exchange
+at sequence0 is retained, but the consumer returns OriginalJointPidsRequired
+and zero successful rows; its required two-use positive control fails.
+Independent09fd64 verifies the retained raw actor/ownership and receipt
+bindings, actual actor and protocol-child terminal/I/O closure, and all
+thirteen direct owned handles reaped/streams closed within the original
+five-second outer cleanup. This replay does not independently verify
+signatures and grants no SDK/storage/capacity credit. The real child path
+passes four PIDs to an unchanged observer accepting two or three.
+The next correction must hold nested original actor/guardian/ROOT,
+child/actor and ROOT/issuer groups across the same guarded final checks,
+without widening the observer contract or extending any deadline.
+New runs require fresh immutable packets; failed12/13 are never restarted.
+
+Original retrieval session94000 is terminal fb79f8 exit1. Its capacity
+monitor hit the known guardian-birth.json.pending rename race and the
+producer never returned its full attempt summary. Independent a206bf/session
+29746 ends886118 exit0, hashing all6,816 retained attempt/ownership pairs:
+6,734 owned actor completions and82 InvalidInput actor failures, all with
+complete recorded original I/O cleanup. The in-flight cell006816 has no
+attempt or guardian-terminal file and no known actor terminal; its original
+receipt records guardian -9 and complete I/O cleanup. Retained is not
+synonymous with successful. The audit does not hash the large artifact
+tree or establish observation/evaluation semantics. Preserve the failed
+disposition and prefix without pooling or inferring success from cell_errors=[].
+
+Corrected original retrieval session85991 remains live, confirmed b58c55.
+Poll that same handle; do not restart on observation timeout. All prior runs,
+raw failures, VM images and historical0.14 artifacts remain preserved.
+Three worktree pins held by corrected root04 must remain byte-identical:
+benchmarks/retrieval_token_counter.py, tools/retrieval_capacity_snapshot.py,
+and tools/test_retrieval_capacity_snapshot.py.
+
+Evidence below is relative to CIGAR/releases/cigar-0.15.0-development.
+
+| Independent evidence | Bytes | SHA-256 |
+| --- | ---: | --- |
+| tested-native-installed-prov-root02/independent-review.json | 2285 | e6f10501a7e371a1a62eceb72b77c08d6eb30d5d0ee797e4b1af2641a553adfe |
+| mixed-memory-current015-maintenance-execution-root01/independent-review.json | 8152 | 98b91df058360c9012c2f5f3879ac96797bb7d6fea9a9296153417a41c95d54d |
+| mixed-memory-current015-maintenance-execution-root01/memory-description.json | 6554 | 56671867bd228ef9877048077fb726decffff1ff12d9f3bf15c5a9655c7e9025 |
+| frontier-current-live12-root-review/failure-review.json | 2695 | 5a57b40e42c6d7fdc9900ad6d93154e58321ea4b38af657c6c0613beb960e930 |
+| frontier-current-live13-root-review/failure-review.json | 1938 | a16298fa3e91cd0fedd694376ec3aa52350d0eb31bf3f20848b25bef209850a0 |
+| retrieval-baseline-original-terminal-root01/report.json | 2770 | 7544bb69d2520b8fc16b271d3ff5f065082cf9037c7422a0fbab93bee8e86e6c |
+
+Each directory retains original tools and immutable raw evidence. The baseline
+audit additionally binds all retained attempt/ownership pairs in
+prefix-bindings.json (SHA89b02e0f9e9f0a0808b88fe475a06b30bbe6e44aa6590210d944d1e749f80bf5).
+No uncommitted storage source is part of this documentation checkpoint.
+
+Next: finish and independently replay the real signed current-use controls;
+qualify genuine nonzero/full256 durability cases; review and test the opt-in
+Node transport ownership implementation; run preregistered sustained/fault
+memory diagnostics and resolve demonstrated retention. Separate72-hour
+uninterrupted and24-hour recovery studies, held-out retrieval and durable
+update numerical benefits, native supported-platform evidence, capability
+negotiation, final Apache/native dependency notices, SBOM/advisories,
+signatures and independent reproductions remain required. Neither short
+diagnostics nor interrupted prefixes satisfy those gates.
+
+---
+
 ## Tested Darwin native worker, exact installed SDKs and current-version sampling pass
 
 This checkpoint qualifies bounded development behavior from clean source commit
