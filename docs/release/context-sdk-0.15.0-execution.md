@@ -1,3 +1,90 @@
+## Sampler committed; capsule controls pass; signed19 fails before replay
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. This checkpoint supersedes older next-step statements.
+Implementation HEAD is 305208725e5332dc479ac146f59d158bfee81805 before this
+documentation checkpoint. Only the unfamiliar-human trial is waived.
+
+Commit30520872 contains exactly six reviewed diagnostic-sampler bodies and two
+tracker files. ROOT5ba1a8 verifies all eight committed bodies, an empty index and
+all43 then-unrelated WIP bodies unchanged. The native sampler probe and independent
+review described below qualify diagnostic functionality only; no memory plateau,
+maintenance, OS ownership, individual terminal disposition or endurance is claimed.
+
+The held-capsule fixture correction passes two actual native entry controls in
+1ea1ee/session66877 -> 707bff exit0. Private child79321 and workflow child79326
+complete within their original five-second work bounds and original cleanup.
+ROOTe4d403 independently verifies all29 pins, canonical raw stdout, owned identity,
+runtime and final hashing joins. A separately preregistered closed-schema refusal
+9243f6/session10102 -> bc7c34 exit0 retains actual child82861 exit1,
+OwnedCommandFailed/Error:ClosedControl, raw empty stdout and2059-byte stderr.
+ROOTcef80d independently verifies its19 pins and original cleanup. Evidence:
+held-capsule-native-controls-root05-final/independent-review.json and
+held-capsule-native-refusal-root01/independent-review.json. ROOT6eb49a applies
+exactly the wrapper, its test
+and frontier consumer from reviewed immutable proposal01, with beforeimages in
+held-capsule-reviewed-apply-root01. Default bridge behavior remains unchanged.
+
+Actual signed18 778993/session71145 -> 59f8ee exit1 completes eight controls.
+Seven pass, including positive, replay, wrong-role, wrong-ordinal, wrong-case,
+wrong-prefix and expired. Issuer death actually kills/reaps issuer99331 with-9;
+child99608 refuses with ValueError:OS process start unavailable. Its bounded Darwin
+PID/errno diagnostic was not retained, so the exact death contract fails. ROOT469f69
+verifies all299 current pins,99 registrations,41 bodies, all eight phase artifacts
+and125 original owned handles with complete outer cleanup. Entire packet remains
+failed; no capacity or independent cryptographic replay credit is granted.
+Authoritative audit: frontier-current-live18-root-review/disposition-review.json,
+8119 bytes, SHA-256c231443c256e3c9143cbfd9c25c2b3431234b9bdbff36b0355c3313140cbdd60.
+
+ROOTea4841 applies exactly three reviewed death-correction02 bodies: actor,
+fixture and13-control test. Original exception/code remain unchanged; the actor
+retains the existing closed Darwin diagnostic. Classification requires the PID
+from the actual original Popen, integer-9/reap, exact ESRCH and a failed birth
+probe after original death completion and before original proof end. Linux
+ProcessLookupError ESRCH remains supported. A foreign matching death/probe,
+malformed diagnostic, positive birth, unrelated error or expired probe cannot pass.
+Production process observer and authority are unchanged. Applied-source pure QA:
+26 fixture/death plus8 artifact controls pass, Ruff and strict typing pass.
+Beforeimages and exact applied pins: frontier-issuer-death-reviewed-apply-root01.
+This correction has not yet passed the actual eight-control packet.
+
+Frozen signed19 has41 bodies,300 pins,99 registrations and9 genuine HEAD305
+Git beforeimages. ROOTe35c86 prelaunch passes. Actual a952ed/session45354 ends
+e4ae82 exit1 after two attempted controls. Positive passes with two current-use
+sequences and complete frontier/open/admit prerequisites. Replay actor22099 exits1:
+its original recorded-verifier and chain children both exit0, then final live issuer
+executable hashing in authenticate_actor raises InventoryDeadline under the
+original five-second end. No replay sequence or issuer-death control is reached.
+OriginalTransportAckEOF and LiveFixtureFrameCancelled remain recorded; do not
+reinterpret them as successful expected replay refusal. All26 outer original
+Popen handles are reaped with streams closed and no collector cleanup errors.
+ROOTe062c5 independently reconstructs both phase artifacts, joins raw stderr,
+checks300+99 pins/41 source bodies and verifies the original cleanup bounds:
+frontier-current-live19-root-review/disposition-review.json,3514 bytes,
+SHA-256a11908a6d21d2ae1ebc01eaa3c55158cbe45bac14cc8a1a3028b417e1ce1242f.
+Exact original tool arguments/results are retained in that directory's
+original-tools.json. Preserve failed18/19 and all older failed packets separately.
+
+Corrected retrieval original session85991 is confirmed live by a45e64. Preserve
+its three input pins and all failed studies separately; do not restart it.
+GPT-6.1 Sol /root/cigar_015_recovery is preparing an external-only deadline-path
+improvement. It may not edit W, Git or launch native work. Do not freeze a successor
+until ROOT provides the new documentation HEAD. Remove redundant same-boundary
+work only with fresh whole-runtime hashing, original lineage/peer checks and
+unchanged role5/actor25/aggregate240/cleanup5 bounds; do not cache across authority
+or use boundaries. ROOT must review candidates, execute real controls and audit
+their original artifacts before any application or qualification.
+
+Mandatory remaining scope is unchanged:256 genuine storage cases/128 matched
+pairs and numerical benefits, independently measured held-out retrieval benefits,
+explained memory and required plateau, supported-platform evidence, separate72h
+uninterrupted and24h recovery runs on dedicated native hosts, fairness/telemetry/
+PROV checks and exact final distribution/signature/SBOM qualification. Local VM
+functional checks do not replace dedicated native performance/endurance hosts.
+No main merge, tag, push, registry publication, cloud or real-data access occurred.
+
+---
+
 ## Native transport sampler passes; capsule fixture correction pending
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully
