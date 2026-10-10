@@ -6,6 +6,7 @@ import {readFileSync,statSync,realpathSync,openSync,writeSync,closeSync,readdirS
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {isAbsolute,join} from 'node:path';
 export const METHODS = ['released-014-default','released-014-hook','candidate-015-ranked','flat-lexical'];
+export const BASELINE_METHODS = ['released-014-default','released-014-hook','flat-lexical'];
 const now = () => process.hrtime.bigint().toString();
 const need = (condition, code) => { if (!condition) throw new Error(code); };
 export function selectedIds(result) {
@@ -154,6 +155,68 @@ function parseCanonical(body) {
   need(text === `${canonical(value)}\n`,'CanonicalDuplicateFreeJsonRequired');
   return value;
 }
+export function registeredMethods(registration) {
+  const expected = ['schema','workload','treatments','cells','sources','origin_sources','graph_limits',
+    'packing','external_counter','eligibility','request_settings','bounds'];
+  if (registration.schema === 'cigar.retrieval-registration.v2') expected.push('phase','methods');
+  keys(registration,expected);
+  if (registration.schema === 'cigar.retrieval-registration.v1') return METHODS;
+  need(registration.schema === 'cigar.retrieval-registration.v2'
+    && registration.phase === 'baseline-only'
+    && canonical(registration.methods) === canonical(BASELINE_METHODS),'BaselinePhaseRequired');
+  return BASELINE_METHODS;
+}
+export function treatmentParity(treatments, methods) {
+  keys(treatments,methods);
+  for (const method of methods) {
+    keys(treatments[method],['python','node']);
+    for (const runtime of ['python','node']) {
+      const record=treatments[method][runtime];
+      keys(record,['sdk_module','sdk_root','sdk_files','worker','runtime']);
+      need(typeof record.sdk_root === 'string' && isAbsolute(record.sdk_root)
+        && Array.isArray(record.sdk_files) && record.sdk_files.length > 0
+        && record.sdk_files.length <= 10000,'SdkClosureBound');
+    }
+  }
+  for (const runtime of ['python','node']) for (const method of ['released-014-hook','flat-lexical']) {
+    need(canonical(treatments[method][runtime]) === canonical(treatments['released-014-default'][runtime]),
+      'SameReleasedRendererRequired');
+  }
+}
+export function originalCellOrder(tasks,methods,seed) {
+  need(Number.isSafeInteger(seed) && seed >= 0 && seed < 2**32,'OrderSeed');
+  // CPython Random's integer-seed MT19937/init_by_array and getrandbits-based
+  // Fisher-Yates shuffle. This is deterministic matrix ordering, not crypto.
+  const mt=new Uint32Array(624); mt[0]=19650218;
+  for(let i=1;i<624;i++) mt[i]=(Math.imul(1812433253,mt[i-1]^(mt[i-1]>>>30))+i)>>>0;
+  let i=1;
+  for(let k=624;k>0;k--) {
+    mt[i]=((mt[i]^Math.imul(mt[i-1]^(mt[i-1]>>>30),1664525))+seed)>>>0;
+    if(++i>=624){mt[0]=mt[623];i=1;}
+  }
+  for(let k=623;k>0;k--) {
+    mt[i]=((mt[i]^Math.imul(mt[i-1]^(mt[i-1]>>>30),1566083941))-i)>>>0;
+    if(++i>=624){mt[0]=mt[623];i=1;}
+  }
+  mt[0]=0x80000000;let cursor=624;
+  const word=()=>{
+    if(cursor>=624){
+      for(let j=0;j<624;j++){
+        const y=(mt[j]&0x80000000)|(mt[(j+1)%624]&0x7fffffff);
+        mt[j]=(mt[(j+397)%624]^(y>>>1)^((y&1)?0x9908b0df:0))>>>0;
+      }
+      cursor=0;
+    }
+    let y=mt[cursor++];y^=y>>>11;y^=(y<<7)&0x9d2c5680;y^=(y<<15)&0xefc60000;y^=y>>>18;
+    return y>>>0;
+  };
+  const below=n=>{const bits=32-Math.clz32(n);let value;do{value=word()>>>(32-bits);}while(value>=n);return value;};
+  const cells=[];
+  for(const task of tasks) for(const method of methods) for(const budget of [512,2048,4096])
+    for(const runtime of ['python','node']) cells.push({task:task.id,method,budget,runtime});
+  for(let j=cells.length-1;j>0;j--){const k=below(j+1);[cells[j],cells[k]]=[cells[k],cells[j]];}
+  return cells;
+}
 export async function main() {
   const chunks = []; let bytes = 0;
   for await (const chunk of process.stdin) { bytes += chunk.length; need(bytes <= 16384,'ActorEnvelopeBound'); chunks.push(chunk); }
@@ -163,9 +226,9 @@ export async function main() {
   const registrationBody = bound(envelope.registration);
   need(registrationBody.length <= 4*1024**2,'RegistrationBound');
   const registration = parseCanonical(registrationBody);
-  keys(registration,['schema','workload','treatments','cells','sources','origin_sources','graph_limits','packing','external_counter','eligibility','request_settings','bounds']);
-  need(registration.schema === 'cigar.retrieval-registration.v1'
-    && registration.packing === 'greedy-skip-optional.v1','ProspectiveRegistrationRequired');
+  const methods=registeredMethods(registration);
+  treatmentParity(registration.treatments,methods);
+  need(registration.packing === 'greedy-skip-optional.v1','ProspectiveRegistrationRequired');
   need(canonical(registration.request_settings) === canonical({reserve_tokens:0,max_candidates:4096,max_blocks:4096,
     graph_depth:2,evidence_per_term:1,excerpt_mode:'full',policy_revision:'retrieval-study-v1'})
     && canonical(registration.bounds) === canonical({event_row_bytes:8*1024**2,event_journal_bytes:256*1024**2,
@@ -210,15 +273,17 @@ export async function main() {
   const cellKeys = new Set();
   for (const entry of registration.cells) {
     keys(entry,['task','method','budget','runtime']);
-    need(taskIds.has(entry.task) && METHODS.includes(entry.method) && [512,2048,4096].includes(entry.budget)
+    need(taskIds.has(entry.task) && methods.includes(entry.method) && [512,2048,4096].includes(entry.budget)
       && ['python','node'].includes(entry.runtime),'RegisteredMatrixCell');
     const key = `${entry.task}/${entry.method}/${entry.budget}/${entry.runtime}`;
     need(!cellKeys.has(key),'UniqueMatrixCell'); cellKeys.add(key);
   }
-  need(cellKeys.size === workload.tasks.length*24
+  need(cellKeys.size === workload.tasks.length*methods.length*3*2
     && new Set(workload.tasks.map(task => task.domain)).size === 3,'CompleteMatrixRequired');
+  need(canonical(registration.cells) === canonical(originalCellOrder(workload.tasks,methods,
+    registration.eligibility.order_seed)),'OriginalMatrixOrderRequired');
   const cell = registration.cells[envelope.cell]; keys(cell,['task','method','budget','runtime']);
-  need(cell.runtime === 'node' && METHODS.includes(cell.method) && [512,2048,4096].includes(cell.budget),'NodeCellRequired');
+  need(cell.runtime === 'node' && methods.includes(cell.method) && [512,2048,4096].includes(cell.budget),'NodeCellRequired');
   const treatment = registration.treatments[cell.method].node;
   keys(treatment,['sdk_module','sdk_root','sdk_files','worker','runtime']);
   bound(treatment.runtime); need(realpathSync(process.execPath) === treatment.runtime.path,'ExecutingRuntimeBinding');

@@ -1,3 +1,100 @@
+## Current checkpoint: Node baseline admission fixed and 54 native controls verified
+
+The Node measurement actor now admits both the original v1 four-treatment
+registration and the explicit v2 baseline-only registration. It requires exact
+closed schemas, treatment membership and released-renderer parity, complete
+paired matrix cardinality and the original CPython-seeded order. Baseline v2
+cannot admit a candidate method, treatment or cell. All original request,
+graph, journal, actor-output and deadline limits remain unchanged. This changes
+the measurement harness; it does not establish a new CIGAR user benefit.
+
+GPT-6.1 Sol's two-path slice is frozen in
+`retrieval-node-baseline-admission-source-proposal-01/proposal.json`:
+4,432 bytes, SHA-256
+`c428b97ae19cab29744e6217580ece88f268030bb85817a7fdc018132bd0ab79`.
+The actor is 20,663 bytes, SHA-256
+`5d43756f41702016a3cb69ac8ec76bfe9ea73186fc133449f1697fe70673a075`;
+its new test is 9,086 bytes, SHA-256
+`a3d076b5ef32f4f3c4463161d22751d7804737110704db335ca7046a1481c2d9`.
+Actual `5d1cc0`, session 76219 → `82d4af`, passes ten real Node
+entry-point tests using a synthetic SDK. Ruff `7c6cd7` and strict one-file
+mypy `8835cb` pass. Earlier fixture-sharing and type-only failures remain
+retained. ROOT `2607df` independently matches 12 CPython order fixtures
+and 23,940 cells; the earlier ROOT argv probe failure remains retained.
+
+The corrected full registration preserves every original task, document, cell,
+treatment and seed: **555 tasks, 7,210 documents, 9,990 cells**, no candidate
+descriptor or labels. Only the Node actor source body differs from the failed
+registration. `retrieval-baseline-full-preparation-root02/registration/registration.json`
+is 1,245,734 bytes, SHA-256
+`ba11975c7675fa3edfab413a51fbfe070cba55bb5c65a8dd584ac0a728c8d64d`.
+Actual `b4b45a`, session 66443 → `a17b01`, freezes and validates it
+without SDK/native execution.
+
+**Genuine native functional controls:** ROOT `4a36ac`, session 86634 →
+`176f99`, exits 0. All 54 original actors pass: one maximum-authorized-count
+task in each domain × all three baseline methods × all three budgets × both
+runtimes. They dispatch through the complete corrected registration in its
+original order, using the actual published 0.14 SDKs and matching worker.
+All original owned guardian cleanups complete; caps remain 300 seconds,
+five-second cleanup, 16 MiB stdout, 1 MiB stderr and 256 MiB journal.
+The outer run takes 104.658 seconds; that duration is diagnostic, not an
+isolated-host performance result. No candidate or real model is invoked.
+
+**Independent replay:** ROOT `3cf4e6`, session 22754 → `890055`,
+exits 0. All 54 original journals, rendered bytes, native document digests,
+citation line spans and snapshot commitments verify. Fifty-four separate
+owned offline ordinary-token counters use the pinned implementation and
+vocabulary with unchanged 30-second/five-second/64 KiB counter limits.
+Every reported token count matches and stays within its original budget.
+ROOT `58b4e5` confirms all 27 Python/Node pairs have identical selected
+IDs, rendered bytes, token counts and snapshot commitments.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `retrieval-baseline-native-admission-proposal-root01/plan.json`: 62,860 bytes,
+  SHA-256 `87d98d281313b08435bfba0f703da10df169e76cc381fc8df00c6b2e4bb4ccaf`.
+  The preregistered 54 controls are admission prerequisites, not a substitute
+  for the full 9,990-cell matrix.
+- `retrieval-baseline-native-admission-root01/result.json`: 27,430 bytes,
+  SHA-256 `66b9038b17567bedd9ee91e07b26de9a05277a520bf05c669704aaa5f1d845d4`.
+- `retrieval-baseline-native-admission-independent-root01/report.json`:
+  628,670 bytes, SHA-256
+  `d5c7ec9ad8ed868a2e6a5f0a26cf7b94cc6e2187f780057414ca164c66120f19`.
+  It retains 1,188 unique bindings and the exact native/counter proofs.
+- Its `paired-controls.json`: 10,760 bytes, SHA-256
+  `9b9e4139801945ad632249258959ba5e5d39927a69f1024de00d1bd8e8b2d842`.
+- Scripts, preregistration, prelaunch, raw tools and failed attempts remain
+  retained beside the corresponding artifacts.
+
+**Original failed full run is now terminal:** ROOT `f5ce64` interrupts its
+owned unified-exec session 53171, which exits 1 with `KeyboardInterrupt`,
+774 completed observations and no outer cleanup error. No process is signaled
+through a guessed PID. Corrected ROOT audit `61da9a`, session 22833 →
+`154522`, verifies all 774 original guardian births/terminals, reaped
+supervisors, closed readers/writers, stable outputs and unchanged cleanup.
+Cell 774 contains only an empty artifacts directory: the pinned producer
+requires envelope/pending publication before actor invocation, so this final
+directory is prelaunch rather than missing owned-process evidence. The first
+audit incorrectly expected an ownership receipt there; its failure is retained.
+`retrieval-baseline-full-failure-disposition-root02/report.json` is 777,678
+bytes, SHA-256
+`489301bdbd3333732b16a8df00e1774284bc04b4f26bbcce09edba7c0395b496`,
+with 3,098 retained bindings. All original failed raw data remain on BlackThread_4.
+Do not poll session 53171 as live or pool its observations with a successor.
+
+Next: independently freeze/review the corrected complete execution plan with
+fresh external-volume identity/capacity and unchanged storage-study reserves,
+then start a distinct full 9,990-cell baseline run. Final four-method comparison,
+coverage/license/label/split/power review, held-out benefit, memory, all storage,
+endurance/platform and exact-distribution gates remain mandatory. The
+implementation agent resumes full 256-case frontier integration separately;
+its WIP is excluded from this Node slice. Overall estimate remains approximately
+**40%**, **0/10 fully qualified**. Only the unfamiliar-human trials are waived.
+No VM/image, network, company data, live-model, cloud or publication action occurs.
+Earlier checkpoints below are historical; this terminal correction supersedes
+their live-session instruction.
+
 ## Continuation checkpoint: full baseline execution exposed Node registration defect
 
 The complete 9,990-cell baseline-only study was launched from the frozen six
