@@ -1,3 +1,29 @@
+## Mixed-client memory diagnosis preflight
+
+ROOT 00a793 verifies the existing endurance diagnostic configuration retains
+the original mutation/proposal/revocation/renewal periods (60/300/600/120 seconds),
+one-second cadence and twelve mixed clients. Recovery adds the original hourly
+restart. Both 7,200-second acceptance requests refuse; a short diagnostic never
+qualifies endurance or plateau.
+
+The inspected mixed-client cycle only sends the cycle operation and records OS
+RSS. It does not call the available Node resources operation, which measures
+actual harness ticket/context maps, rendered bytes, V8 heap/external memory and
+active resources. SDK socket/listener ownership remains unobserved. Running this
+harness unchanged cannot satisfy all required diagnosis measurements. Add an
+explicit diagnostic-only resource cadence, original-runtime/published-0.14
+control and separate selected-runtime control before a sustained diagnosis.
+Keep acceptance workload and all memory limits unchanged.
+
+Evidence: E/mixed-memory-cadence-preflight-root01/report.json, 3,425 bytes,
+SHA-256 2ec9633fbb42f07f9dee88b55b28476e53cb56dbb72d62ef56b9039fa4a75a29,
+with eight inspected source pins and the exact original-tool.json receipt.
+This is configuration/source evidence; no SDK, worker or sustained study ran.
+The storage component also needs preregistered expected refusal stages/codes
+and enforced output bounds before its real run. Capacity credit remains disabled.
+Goal active, approximately 40%, 0/10 release-qualified; only the unfamiliar-human
+trial is waived.
+
 ## Original command-stream controls and native categories
 
 Fresh current-artifact controls use the unmodified original broker_load_actor.mjs rather than the accelerated phase actor. Every arm owns a fresh actor and the same current in-memory worker. The full fixture and original actor's ID/text/source/scope/budget checks remain; no independent citation-digest/span check is added to that historical actor.
