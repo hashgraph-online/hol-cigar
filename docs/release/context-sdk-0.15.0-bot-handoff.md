@@ -1,3 +1,70 @@
+## Current checkpoint: original 21-test protocol regression passed
+
+The original 21-test actor/protocol suite now passes on the recorded Darwin
+ARM64 runtime, with the original default Node crypto backend. This run tested
+commit `b4879126931702299daf1b3a61b3f8dab76eb1cf`; subsequent authority-recovery
+benchmark work is separate and still requires execution. The release goal
+remains active, approximately **40%** in engineering terms and **0/10 packages
+fully qualified**.
+
+**Actual run:** ROOT `5c80fa`, session `11832`, terminal `eb7428` exited 0.
+There were **21 passes, 0 failures, 0 errors, 0 skips**. The suite took 92.646
+seconds; the owned collector took 92.732 seconds. The original 180-second driver,
+190-second outer watchdog, five-second admission and cleanup windows, and
+8 MiB log bound were preserved. The runtime was the independently verified
+121,306,800-byte ARM64 Node v24.19.0 slice, SHA-256
+`be9d3ef06b5e767a6f8e55a20a0ea1fc656bb494d0ceed94c1363c119a87a481`.
+The available native crypto backend was not forced into these legacy tests.
+All 252 current/frozen source bodies and 637 inputs remained pinned.
+The previous 11-pass/10-fail universal-runtime run remains retained.
+
+Prelaunch evidence:
+`native-crypto-legacy-regressions-prelaunch-root03/report.json`,
+322,608 bytes, SHA-256
+`c513394bc390aa454bb80869746c16a6f82047c791d45cac8ad5bd7737d2808b`.
+Actual run: `native-crypto-legacy-regressions-root03/`;
+`original-tool.json`, 9,947 bytes, SHA-256
+`181b4c5c5a4a020dba93d087e71b0051b0f975ac0c53247e53bde755fa56d434`.
+
+**Independent check:** ROOT `1e41e4`, session `82165`, terminal `be1f8c`
+exited 0. It checked 1,713 bindings and 462 public records, joined all twelve
+Python/Node live protocol prerequisites to authorization before work/input,
+checked four retained archived signature failures, and performed three fresh
+positive reductions through five actual verifier processes. Nineteen retained
+setup pairs had terminal-zero/closed-stream records. The two metadata-only
+boundary fixtures use temporary directories; their evidence is the pinned
+test source and original full passing log, not retained process records.
+The initial setup policies' nineteen historical registration descriptors and
+nine empty/plain raw-output files are explicitly distinguished from the
+actual controller-window policies and public JSON receipts.
+Report: `native-crypto-legacy-regressions-independent-root03/report.json`,
+547,604 bytes, SHA-256
+`a402bf92fed828d4891e630cdae401b56b0fb2c712bfffa160f99294cd553ebc`.
+Independent raw tools: 38,863 bytes, SHA-256
+`473eb24305df2c53231f98b38073f76fd7f39932729cb525df710701ea4d4d28`.
+
+Three failed independent-reader attempts remain in the numbered attempt
+directories. They exposed incorrect reader assumptions about historical setup
+descriptors, temporary metadata fixtures, and newline canonical encoding.
+The workload and protocol contracts were not changed to obtain the result.
+
+This closes the recorded original21 regression gap only. It does not qualify
+all workflow roles, the full256 storage/resource matrix, old capability
+lifetimes, numerical storage/retrieval benefit, endurance, supported platforms,
+or final distributions. The signed-copy/restore/eight-reopen milestone below
+remains valid for its recorded candidate and runtime.
+
+**Next work in progress:** preserve genuine grants/tickets/proposals in the
+same owned SDK actor's memory while its closed store undergoes signed native
+copy and separately labelled offline restore. Verify all eleven old-handle
+refusals, fresh public epochs joined to closed state, and once-only fresh
+handoff. New handoff helpers have twelve pure checks passing; actor integration
+and the signed workload are pending and must not be reported as qualified.
+Then continue the original full256/capacity gates, held-out evaluation,
+memory/endurance/platform studies and exact-distribution release checks.
+
+Earlier checkpoint sections below are historical evidence.
+
 ## Current checkpoint: signed copy, offline restore and installed SDK recovery verified
 
 This milestone is based on `07af4735d1837dd139fa76cb8c1524171af1fcc2` on
