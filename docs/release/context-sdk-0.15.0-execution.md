@@ -1,3 +1,69 @@
+## Prerelease runtime-read fix applied after three audited native controls
+
+The goal remains active at approximately 40% readiness, with 0/10 work packages
+fully release-qualified. All ten packages and original numerical, platform,
+endurance and exact-artifact gates remain required; only the unfamiliar-human
+trial is waived. Pre-checkpoint HEAD is ff168e19cf9fd0edd87ed5f906292f96799b13f4.
+
+Proposal05 preserves original profiles by default and adds an explicitly selected
+root-held private public-verifier profile. Its bootstrap capture observes ROOT
+and the original issuer within one held descriptor lifetime. Each capture still
+reads fresh bytes; later authority boundaries and final full runtime/source
+checks remain independent. The optimization removes duplicate Node reads inside
+the same boundary. It does not establish a performance benefit or deadline margin
+for the complete signed packet.
+
+ROOT7546bd revalidates the original HEAD and 321 artifact/input bindings, with
+output absent. Actual52e1ac launches original session94591; a4e922 ends exit0.
+Three real-process controls pass under original 30-second aggregate, 25-second
+command, five-second entry/cleanup and 65,536-byte output bounds. Positive repeats
+two actual public-only verifiers (97019 and97047), completing work in2.36383325s
+with13 fresh full121,306,800-byte Node reads and final independent runtime/issuer
+checks. Wrong-root refuses before verifier launch in0.655495041s. Issuer97081 is
+actually killed, reaped with-9, and subsequent bootstrap capture refuses on its
+retained original handle state in0.708382833s. No post-death birth/ESRCH probe is
+claimed by this component control.
+
+ROOTb1b000 independently joins original private rows, bootstrap/history pins,
+two canonical raw replies, original handles, fresh full hashes and work/cleanup
+bounds. Evidence: frontier-root-prerelease-root-review01/independent-native-review.json,
+3270 bytes, SHA-256 d964fd2d75305dc41d93a7fd1226293b560702c20bcff8cc498334b503f076a6.
+Inner verifier cleanup is supported by source-bound receipts; there is no separate
+OS terminal/group receipt or individual cleanup timestamp. No separate independent
+cryptographic implementation was run. These are synthetic zero-prefix component
+controls, with no SDK execution, closed storage case, capacity or full256 credit.
+Preparatory packets02/03/04 remain unexecuted, with their failures retained.
+
+ROOTe9c13c applies exactly six benchmark bodies and one new behavioral test,
+retaining beforeimages and preserving42 unrelated WIP bodies and three retrieval
+inputs. Applied record: frontier-root-prerelease-reviewed-apply-root01/applied.json,
+16006 bytes, SHA-256 5486aca615ab3839720f646ed7310e82ceef5ee806f7aa6015d2f3cb09af3548.
+Applied-source QA88ce4d passes80 outcomes (79 behavioral, one source contract),
+Ruff7071df passes, and strict typing8bbf62/session50256 ends38461e with six files
+passing. Exact original tool receipts are retained in the review directory:
+original-tools.json15445 bytes, SHA-2560b6d3887eda4ab04dea909838b5ed05ad9bd36d5cf6cba8ebd9685253af94d19.
+There are49 runtime WIP bodies; this checkpoint commits documentation only.
+The separately reviewed narrow actor-lineage candidate remains unapplied.
+
+Next: GPT-6.1 Sol /root/cigar_015_recovery prepares a fresh immutable signed21
+after ROOT supplies this checkpoint HEAD. It must explicitly declare
+root_public_verifier_profile=cigar.frontier.root-held-private-public-verifier.v1,
+retain all eight original modes and unchanged deadlines/bounds, and preserve
+registered source/actual Git beforeimages. ROOT reviews and executes it once,
+then independently audits the original outcome before any qualification claim.
+Signed20 remains failed (7/8); its eighth control exhausted the inherited deadline
+before actual death. No historical failure is relabeled or pooled.
+
+Retrieval original session85991 is freshly confirmed live by20a75a; do not restart.
+Latest separately retained bounded metadata is7675/9990 observed attempts, not
+semantic replay or held-out benefit qualification. Mandatory remaining work still
+includes256 genuine storage cases/128 pairs and benefit, retrieval benefit, memory
+plateau, supported platforms, dedicated-native72h uninterrupted/24h recovery,
+fairness/telemetry, final PROV and exact distribution/signature/SBOM verification.
+No merge, push, tag, registry publication, cloud or company-data access is authorized.
+
+---
+
 ## Signed20 audited: seven controls pass; eighth exhausts inherited deadline
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully
