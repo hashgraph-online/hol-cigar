@@ -84,8 +84,19 @@ def runtime_sources() -> list[Path]:
 
 def lease_evidence(manifest: dict[str, Any], authentication: Callable[[dict[str, Any], dict[str, Any]], bool] | None = None) -> bool:
     host = bound_json(manifest["host_evidence"], 64 * 1024)
-    strict_record(host, {"schema", "platform", "machine", "boot_identity", "start_monotonic_ns", "expiry_monotonic_ns", "isolation_evidence"}, "ClosedHostObservationRequired")
-    if host["schema"] != "cigar.isolated-host-observation.v1" or host["platform"] != sys.platform or host["machine"] != platform.machine() or host["boot_identity"] != boot_identity():
+    fields = {"schema", "platform", "machine", "boot_identity", "start_monotonic_ns", "expiry_monotonic_ns", "isolation_evidence"}
+    version = host.get("schema")
+    strict_record(host, fields | ({"boot_identity_kind"} if version == "cigar.isolated-host-observation.v2" else set()), "ClosedHostObservationRequired")
+    if host["platform"] != sys.platform or host["machine"] != platform.machine():
+        raise ValueError("RegisteredHostEpochMismatch")
+    if version == "cigar.isolated-host-observation.v1":
+        # Historical registrations remain bound to their original byte formula.
+        observed_boot = boot_identity()
+    elif version == "cigar.isolated-host-observation.v2" and sys.platform == "darwin" and host["boot_identity_kind"] == "darwin-kern.bootsessionuuid.v1":
+        observed_boot = stable_darwin_boot_identity()
+    else:
+        raise ValueError("RegisteredHostEpochMismatch")
+    if host["platform"] != sys.platform or host["machine"] != platform.machine() or host["boot_identity"] != observed_boot:
         raise ValueError("RegisteredHostEpochMismatch")
     if not all(integer(host[key], 1, 2**63 - 1) for key in ("start_monotonic_ns", "expiry_monotonic_ns")) or not host["start_monotonic_ns"] <= time.monotonic_ns() < host["expiry_monotonic_ns"]:
         raise ValueError("HostObservationExpired")
@@ -206,6 +217,72 @@ def boot_identity() -> str:
             raise ValueError("HostBootIdentityUnavailable")
         return hashlib.sha256(encoded(["darwin", value.seconds, value.microseconds])).hexdigest()
     raise ValueError("ExecutionPlatformUnsupported")
+
+
+def darwin_boot_session_uuid() -> str:
+    """Fresh public kernel session identity; no fallback to wall-clock boot time."""
+    if sys.platform != "darwin":
+        raise ValueError("DarwinBootSessionPlatformRequired")
+    import ctypes
+    import re
+    try:
+        library = ctypes.CDLL(None, use_errno=True)
+    except OSError as error:
+        raise ValueError("HostBootSessionUnavailable") from error
+    library.sysctlbyname.argtypes = [ctypes.c_char_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t), ctypes.c_void_p, ctypes.c_size_t]
+    library.sysctlbyname.restype = ctypes.c_int
+    buffer = ctypes.create_string_buffer(37)
+    length = ctypes.c_size_t(37)
+    ctypes.set_errno(0)
+    if library.sysctlbyname(b"kern.bootsessionuuid", buffer, ctypes.byref(length), None, 0) != 0 or ctypes.get_errno() != 0 or length.value != 37:
+        raise ValueError("HostBootSessionUnavailable")
+    raw = bytes(buffer)
+    if raw[-1:] != b"\x00" or re.fullmatch(rb"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}", raw[:-1]) is None or raw[:-1] == b"00000000-0000-0000-0000-000000000000":
+        raise ValueError("HostBootSessionMalformed")
+    return raw[:-1].decode("ascii")
+
+
+def stable_darwin_boot_identity() -> str:
+    return hashlib.sha256(encoded(["darwin-kern.bootsessionuuid.v1", darwin_boot_session_uuid()])).hexdigest()
+
+
+def fresh_host_observation(isolation_evidence: dict[str, Any], start_monotonic_ns: int, expiry_monotonic_ns: int) -> dict[str, Any]:
+    """Construct a new observation; never upgrade or reinterpret a stored receipt."""
+    strict_binding(isolation_evidence)
+    if not integer(start_monotonic_ns, 1, 2**63 - 1) or not integer(expiry_monotonic_ns, 1, 2**63 - 1) or start_monotonic_ns >= expiry_monotonic_ns:
+        raise ValueError("HostObservationWindowRequired")
+    darwin = sys.platform == "darwin"
+    result: dict[str, Any] = {"schema": "cigar.isolated-host-observation.v2" if darwin else "cigar.isolated-host-observation.v1", "platform": sys.platform, "machine": platform.machine(), "boot_identity": stable_darwin_boot_identity() if darwin else boot_identity(), "start_monotonic_ns": start_monotonic_ns, "expiry_monotonic_ns": expiry_monotonic_ns, "isolation_evidence": dict(isolation_evidence)}
+    if darwin:
+        result["boot_identity_kind"] = "darwin-kern.bootsessionuuid.v1"
+    return result
+
+
+def prepare_host_observation(specification: Path, output: Path) -> dict[str, Any]:
+    """Publish one new, pinned observation; this does not authenticate isolation."""
+    if not output.is_absolute():
+        raise ValueError("PrivateFreshHostObservationOutputRequired")
+    parent = canonical(output.parent, directory=True)
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    spec_pin = binding(canonical(specification))
+    spec = bound_json(spec_pin, 64 * 1024)
+    strict_record(spec, {"schema", "isolation_evidence", "start_monotonic_ns", "expiry_monotonic_ns"}, "ClosedHostObservationSpecificationRequired")
+    if spec["schema"] != "cigar.host-observation-specification.v1":
+        raise ValueError("HostObservationSpecificationRequired")
+    bound_json(spec["isolation_evidence"], 64 * 1024)
+    if parent.stat().st_uid != os.getuid() or parent.stat().st_mode & 0o777 != 0o700 or output == specification or str(output) == spec["isolation_evidence"]["path"]:
+        raise ValueError("PrivateFreshHostObservationOutputRequired")
+    start, expiry = spec["start_monotonic_ns"], spec["expiry_monotonic_ns"]
+    if not integer(start, 1, 2**63 - 1) or not integer(expiry, 1, 2**63 - 1) or not start <= time.monotonic_ns() < expiry:
+        raise ValueError("HostObservationExpired")
+    result = fresh_host_observation(spec["isolation_evidence"], spec["start_monotonic_ns"], spec["expiry_monotonic_ns"])
+    if not start <= time.monotonic_ns() < expiry:
+        raise ValueError("HostObservationExpired")
+    bound_json(spec_pin, 64 * 1024)
+    bound_json(spec["isolation_evidence"], 64 * 1024)
+    write(output, result, maximum=64 * 1024)
+    return result
 
 
 def validate_volume(specification: dict[str, Any], *, protected: list[Path]) -> Path:
@@ -1419,6 +1496,8 @@ if __name__ == "__main__":
         execute_development_cli(Path(sys.argv[2]), Path(sys.argv[3]))
     elif sys.argv[1:2] == ["--prepare-execution"] and len(sys.argv) == 4:
         prepare_execution(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif sys.argv[1:2] == ["--prepare-host-observation"] and len(sys.argv) == 4:
+        prepare_host_observation(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
         raise ValueError("RegisteredControllerModeRequired")
 

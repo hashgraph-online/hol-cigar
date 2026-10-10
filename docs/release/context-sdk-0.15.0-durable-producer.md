@@ -1191,3 +1191,53 @@ origin, actual native compaction, evaluated matrix or numerical benefit. The
 bounded native follow-up above now verifies local protocol correctness only.
 Complete native controller integration, the 256-case matrix, duration,
 supported-platform, held-out, human and exact-final artifact gates remain pending.
+
+
+## Fresh host observations with stable macOS boot identity
+
+For a newly prepared controller run, use the host-observation constructor rather
+than assembling a host lease by hand. It emits
+`cigar.isolated-host-observation.v2` on macOS, with
+`boot_identity_kind: darwin-kern.bootsessionuuid.v1`. The identity is SHA-256
+over the canonical JSON encoding of the kind and the freshly observed kernel
+boot-session UUID. Each admission reads the UUID again. A missing, malformed,
+all-zero or unavailable UUID fails admission; there is no boot-time fallback.
+
+Linux continues to emit the v1 observation using its original kernel boot-ID
+formula. Existing macOS v1 records keep their original boot-time hash check.
+Do not edit a historical record's schema, identity, expiry or binding to migrate
+it. Create a new observation, new source-bound registration and new independent
+admission evidence for each fresh run.
+
+Create a bounded JSON specification with exactly these fields:
+
+```json
+{
+  "schema": "cigar.host-observation-specification.v1",
+  "isolation_evidence": {
+    "path": "/absolute/new-study/isolation-evidence.json",
+    "bytes": 123,
+    "sha256": "<actual SHA-256 of the independent evidence>"
+  },
+  "start_monotonic_ns": 1000000000,
+  "expiry_monotonic_ns": 2000000000
+}
+```
+
+Replace the illustrative values with the actual evidence binding and the
+preregistered live monotonic interval. Preserve the study's original duration
+and bounds. The constructor validates the evidence file and interval, requires
+an absolute output path with a canonical, user-owned private (0700) parent, and refuses occupied outputs.
+
+```text
+python benchmarks/durable_acceptance_controller.py --prepare-host-observation /absolute/new-study/host-specification.json /absolute/new-study/host.json
+```
+
+Bind the resulting `host.json` as `host_evidence` in the new execution
+specification. Python integrations can call
+`fresh_host_observation(isolation_evidence, start_monotonic_ns, expiry_monotonic_ns)`;
+the CLI additionally checks the actual evidence file and live publication
+window. An observation identifies a boot session and an interval. It does not
+authenticate isolation, publisher artifacts or execution authority. Acceptance
+still requires the independent authentication callback and all existing
+artifact, inventory, source, expiry and role checks.

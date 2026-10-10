@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import ctypes
 import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
+import time
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from typing import Any
 
 import durable_acceptance_controller as controller
@@ -20,6 +23,286 @@ from durable_acceptance import MAX_RUNTIME_FILE, binding, write
 from durable_acceptance_fixture import encoded
 from durable_update_evidence import DURABILITY, schedule, first_variant
 from benchmark_test_executables import kernel_python_executable, node_executable
+
+
+class FreshHostBootIdentityTests(unittest.TestCase):
+    UUID = 'D30D0A5F-FDF8-4DFF-B1BC-10D7D21EF689'
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        self.sequence = 0
+        self.isolation = write(self.root / 'isolation.json', {'synthetic': True})
+        self.publisher = write(self.root / 'publisher.json', {'synthetic': True})
+        self.inventory: dict[str, Any] = {'variants': {}}
+        self.artifacts = {'schema': 'cigar.artifact-admission-lease.v1', 'platform': 'darwin', 'worker_bindings': {}, 'sdk_inventory_sha256': hashlib.sha256(encoded(self.inventory)).hexdigest(), 'start_monotonic_ns': 10, 'expiry_monotonic_ns': 100, 'publisher_evidence': self.publisher}
+
+    def host(self) -> dict[str, Any]:
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID):
+            return controller.fresh_host_observation(self.isolation, 10, 100)
+
+    def manifest(self, host: dict[str, Any]) -> dict[str, Any]:
+        self.sequence += 1
+        return {'host_evidence': write(self.root / f'host-{self.sequence}.json', host), 'artifact_evidence': write(self.root / f'artifacts-{self.sequence}.json', self.artifacts), 'inventory': self.inventory, 'mode': 'development'}
+
+    def fake_kernel(self, body: bytes, *, result: int = 0, size: int | None = None, error: int = 0) -> Mock:
+        def getter(name: bytes, buffer: Any, length: Any, new: Any, count: int) -> int:
+            self.assertEqual((name, new, count), (b'kern.bootsessionuuid', None, 0))
+            self.assertEqual(length._obj.value, 37)
+            ctypes.memmove(buffer, body, min(len(body), 37))
+            length._obj.value = len(body) if size is None else size
+            ctypes.set_errno(error)
+            return result
+        library = Mock()
+        library.sysctlbyname.side_effect = getter
+        return library
+
+    def test_fresh_uuid_identity_ignores_mutated_calendar_boot_datum(self) -> None:
+        legacy_a = hashlib.sha256(encoded(['darwin', 1790554202, 1])).hexdigest()
+        legacy_b = hashlib.sha256(encoded(['darwin', 1790554202, 36846])).hexdigest()
+        self.assertNotEqual(legacy_a, legacy_b)
+        with patch.object(controller, 'darwin_boot_session_uuid', side_effect=[self.UUID, self.UUID]) as getter:
+            self.assertEqual(controller.stable_darwin_boot_identity(), controller.stable_darwin_boot_identity())
+        self.assertEqual(getter.call_count, 2)
+
+    def test_kernel_getter_requires_exact_canonical_fresh_uuid(self) -> None:
+        library = self.fake_kernel(self.UUID.encode() + b'\0')
+        with patch.object(sys, 'platform', 'darwin'), patch('ctypes.CDLL', return_value=library):
+            self.assertEqual(controller.darwin_boot_session_uuid(), self.UUID)
+        library.sysctlbyname.assert_called_once()
+
+    def test_kernel_error_and_short_size_refuse_without_fallback(self) -> None:
+        for result, size in ((-1, 37), (0, 0), (0, 36), (0, 38)):
+            with self.subTest(result=result, size=size), patch.object(sys, 'platform', 'darwin'), patch('ctypes.CDLL', return_value=self.fake_kernel(self.UUID.encode() + b'\0', result=result, size=size)), patch.object(controller, 'boot_identity') as legacy:
+                with self.assertRaisesRegex(ValueError, '^HostBootSessionUnavailable$'):
+                    controller.darwin_boot_session_uuid()
+                legacy.assert_not_called()
+
+    def test_malformed_uuid_and_missing_nul_refuse(self) -> None:
+        for raw in (self.UUID.lower().encode() + b'\0', b'0' * 36 + b'\0', b'00000000-0000-0000-0000-000000000000\0', self.UUID.encode() + b'X', b'\xff' * 36 + b'\0'):
+            with self.subTest(raw=raw), patch.object(sys, 'platform', 'darwin'), patch('ctypes.CDLL', return_value=self.fake_kernel(raw)):
+                with self.assertRaisesRegex(ValueError, '^HostBootSessionMalformed$'):
+                    controller.darwin_boot_session_uuid()
+
+    def test_new_factory_versions_only_fresh_darwin_receipt(self) -> None:
+        host = self.host()
+        self.assertEqual(host['schema'], 'cigar.isolated-host-observation.v2')
+        self.assertEqual(host['boot_identity_kind'], 'darwin-kern.bootsessionuuid.v1')
+        self.assertEqual((host['start_monotonic_ns'], host['expiry_monotonic_ns']), (10, 100))
+        self.isolation['sha256'] = '0' * 64
+        self.assertNotEqual(host['isolation_evidence'], self.isolation)
+
+    def test_factory_refuses_bad_window_and_isolation_binding(self) -> None:
+        for start, expiry in ((100, 100), (101, 100), (0, 100), (True, 100)):
+            with self.subTest(start=start, expiry=expiry), patch.object(controller, 'stable_darwin_boot_identity') as getter:
+                with self.assertRaisesRegex(ValueError, '^HostObservationWindowRequired$'):
+                    controller.fresh_host_observation(self.isolation, start, expiry)
+                getter.assert_not_called()
+        with self.assertRaises(ValueError):
+            controller.fresh_host_observation({'path': 'not-a-binding'}, 10, 100)
+
+    def test_v2_lease_preserves_authentication_and_expiry_boundaries(self) -> None:
+        host = self.host()
+        manifest = self.manifest(host)
+        authentication = Mock(return_value=True)
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', return_value=50):
+            self.assertTrue(controller.lease_evidence(manifest, authentication))
+        authentication.assert_called_once_with(host, self.artifacts)
+
+    def test_legacy_v1_refuses_original_epoch_drift_even_with_same_uuid(self) -> None:
+        host = self.host()
+        host.pop('boot_identity_kind')
+        host.update(schema='cigar.isolated-host-observation.v1', boot_identity='a' * 64)
+        manifest = self.manifest(host)
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'boot_identity', return_value='b' * 64), patch.object(controller, 'stable_darwin_boot_identity') as stable:
+            with self.assertRaisesRegex(ValueError, '^RegisteredHostEpochMismatch$'):
+                controller.lease_evidence(manifest)
+            stable.assert_not_called()
+
+    def test_legacy_v1_valid_identity_still_uses_only_original_getter(self) -> None:
+        host = self.host()
+        host.pop('boot_identity_kind')
+        host.update(schema='cigar.isolated-host-observation.v1', boot_identity='a' * 64)
+        manifest = self.manifest(host)
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'boot_identity', return_value='a' * 64), patch.object(controller, 'stable_darwin_boot_identity') as stable, patch.object(time, 'monotonic_ns', return_value=50):
+            self.assertFalse(controller.lease_evidence(manifest))
+            stable.assert_not_called()
+
+    def test_v2_schema_kind_or_identity_cannot_fall_back_to_legacy(self) -> None:
+        original = self.host()
+        for changes in ({'boot_identity_kind': 'legacy'}, {'schema': 'cigar.isolated-host-observation.v3'}, {'boot_identity': 'a' * 64}):
+            with self.subTest(changes=changes):
+                host = {**original, **changes}
+                manifest = self.manifest(host)
+                with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(controller, 'boot_identity') as legacy:
+                    with self.assertRaises(ValueError):
+                        controller.lease_evidence(manifest)
+                    legacy.assert_not_called()
+
+    def test_v2_closed_record_refuses_missing_kind_or_added_field(self) -> None:
+        for remove, extra in ((True, False), (False, True)):
+            host = self.host()
+            if remove:
+                host.pop('boot_identity_kind')
+            if extra:
+                host['legacy_boot_time'] = 1
+            manifest = self.manifest(host)
+            with patch.object(sys, 'platform', 'darwin'), self.assertRaisesRegex(ValueError, '^ClosedHostObservationRequired$'):
+                controller.lease_evidence(manifest)
+
+    def test_new_session_refuses_freshly_on_second_validation(self) -> None:
+        manifest = self.manifest(self.host())
+        other = 'A30D0A5F-FDF8-4DFF-B1BC-10D7D21EF689'
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', side_effect=[self.UUID, other]) as getter, patch.object(time, 'monotonic_ns', return_value=50):
+            self.assertFalse(controller.lease_evidence(manifest))
+            with self.assertRaisesRegex(ValueError, '^RegisteredHostEpochMismatch$'):
+                controller.lease_evidence(manifest)
+        self.assertEqual(getter.call_count, 2)
+
+    def test_uuid_unavailable_never_reaches_authentication(self) -> None:
+        manifest = self.manifest(self.host())
+        authentication = Mock()
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', side_effect=ValueError('HostBootSessionUnavailable')):
+            with self.assertRaisesRegex(ValueError, '^HostBootSessionUnavailable$'):
+                controller.lease_evidence(manifest, authentication)
+        authentication.assert_not_called()
+
+    def test_host_expiry_and_future_start_are_still_refused(self) -> None:
+        for now in (9, 100, 101):
+            manifest = self.manifest(self.host())
+            with self.subTest(now=now), patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', return_value=now), self.assertRaisesRegex(ValueError, '^HostObservationExpired$'):
+                controller.lease_evidence(manifest)
+
+    def test_registered_host_bytes_cannot_be_mutated_in_place(self) -> None:
+        manifest = self.manifest(self.host())
+        Path(manifest['host_evidence']['path']).write_bytes(b'{}\n')
+        with self.assertRaisesRegex(ValueError, '^ExecutionEvidenceBindingMismatch$'):
+            controller.lease_evidence(manifest)
+
+    def test_artifact_lease_expiry_and_registered_inventory_remain_required(self) -> None:
+        for key, value, code in (('expiry_monotonic_ns', 50, 'ArtifactAdmissionLeaseExpired'), ('sdk_inventory_sha256', 'a' * 64, 'ArtifactAdmissionIdentityMismatch')):
+            self.artifacts[key] = value
+            manifest = self.manifest(self.host())
+            with self.subTest(key=key), patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', return_value=50), self.assertRaisesRegex(ValueError, '^' + code + '$'):
+                controller.lease_evidence(manifest)
+            self.artifacts['expiry_monotonic_ns'] = 100
+
+    def test_linux_fresh_factory_preserves_original_v1_identity(self) -> None:
+        with patch.object(sys, 'platform', 'linux'), patch.object(controller, 'boot_identity', return_value='a' * 64) as legacy, patch.object(controller, 'stable_darwin_boot_identity') as stable:
+            host = controller.fresh_host_observation(self.isolation, 10, 100)
+        self.assertEqual(host['schema'], 'cigar.isolated-host-observation.v1')
+        self.assertNotIn('boot_identity_kind', host)
+        self.assertEqual(host['boot_identity'], 'a' * 64)
+        legacy.assert_called_once()
+        stable.assert_not_called()
+
+    def test_v2_darwin_receipt_is_not_admitted_on_linux(self) -> None:
+        manifest = self.manifest(self.host())
+        with patch.object(sys, 'platform', 'linux'), patch.object(controller, 'stable_darwin_boot_identity') as getter, self.assertRaisesRegex(ValueError, '^RegisteredHostEpochMismatch$'):
+            controller.lease_evidence(manifest)
+        getter.assert_not_called()
+
+    def test_acceptance_requires_independent_authentication_unchanged(self) -> None:
+        manifest = self.manifest(self.host())
+        manifest['mode'] = 'acceptance'
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', return_value=50):
+            with self.assertRaisesRegex(ValueError, '^AcceptanceAuthenticationUnavailable$'):
+                controller.lease_evidence(manifest)
+            self.assertTrue(controller.lease_evidence(manifest, lambda _host, _artifacts: True))
+
+    def test_platform_and_machine_mismatch_refuse_before_getter_or_authentication(self) -> None:
+        for changes in ({'platform': 'linux'}, {'machine': 'synthetic-other-machine'}):
+            manifest = self.manifest({**self.host(), **changes})
+            authentication = Mock()
+            with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'stable_darwin_boot_identity') as getter, self.assertRaisesRegex(ValueError, '^RegisteredHostEpochMismatch$'):
+                controller.lease_evidence(manifest, authentication)
+            getter.assert_not_called()
+            authentication.assert_not_called()
+
+    def test_isolation_evidence_drift_refuses_before_authentication(self) -> None:
+        manifest = self.manifest(self.host())
+        Path(self.isolation['path']).write_bytes(b'{}\n')
+        authentication = Mock()
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', return_value=50), self.assertRaisesRegex(ValueError, '^ExecutionEvidenceBindingMismatch$'):
+            controller.lease_evidence(manifest, authentication)
+        authentication.assert_not_called()
+
+    def test_actual_legacy_getter_preserves_original_calendar_formula(self) -> None:
+        class Timeval(ctypes.Structure):
+            _fields_ = [('seconds', ctypes.c_long), ('microseconds', ctypes.c_int)]
+        def getter(name: bytes, buffer: Any, length: Any, new: Any, count: int) -> int:
+            self.assertEqual((name, new, count), (b'kern.boottime', None, 0))
+            value = Timeval(1790554202, 36846)
+            ctypes.memmove(buffer, ctypes.byref(value), ctypes.sizeof(value))
+            length._obj.value = ctypes.sizeof(value)
+            return 0
+        library = Mock()
+        library.sysctlbyname.side_effect = getter
+        with patch.object(sys, 'platform', 'darwin'), patch('ctypes.CDLL', return_value=library), patch.object(controller, 'stable_darwin_boot_identity') as stable:
+            self.assertEqual(controller.boot_identity(), hashlib.sha256(encoded(['darwin', 1790554202, 36846])).hexdigest())
+        stable.assert_not_called()
+
+    def test_new_getter_errno_and_library_error_fail_closed(self) -> None:
+        with patch.object(sys, 'platform', 'darwin'), patch('ctypes.CDLL', return_value=self.fake_kernel(self.UUID.encode() + b'\0', error=22)), self.assertRaisesRegex(ValueError, '^HostBootSessionUnavailable$'):
+            controller.darwin_boot_session_uuid()
+        with patch.object(sys, 'platform', 'darwin'), patch('ctypes.CDLL', side_effect=OSError('synthetic-unavailable')), self.assertRaisesRegex(ValueError, '^HostBootSessionUnavailable$'):
+            controller.darwin_boot_session_uuid()
+
+    def test_new_getter_never_observes_other_platform(self) -> None:
+        with patch.object(sys, 'platform', 'linux'), patch('ctypes.CDLL') as library, self.assertRaisesRegex(ValueError, '^DarwinBootSessionPlatformRequired$'):
+            controller.darwin_boot_session_uuid()
+        library.assert_not_called()
+
+    def host_specification(self) -> Path:
+        record = write(self.root / 'host-specification.json', {'schema': 'cigar.host-observation-specification.v1', 'isolation_evidence': self.isolation, 'start_monotonic_ns': 10, 'expiry_monotonic_ns': 100})
+        return Path(record['path'])
+
+    def test_fresh_producer_publishes_v2_exclusively_without_changing_old_receipt(self) -> None:
+        specification = self.host_specification()
+        output = self.root / 'new-host.json'
+        with patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', return_value=50):
+            host = controller.prepare_host_observation(specification, output)
+            original = output.read_bytes()
+            self.assertEqual(host['schema'], 'cigar.isolated-host-observation.v2')
+            self.assertEqual(json.loads(original), host)
+            with self.assertRaises(FileExistsError):
+                controller.prepare_host_observation(specification, output)
+        self.assertEqual(output.read_bytes(), original)
+        for clocks in ([100], [9], [50, 100]):
+            refused = self.root / ('expired-' + '-'.join(map(str, clocks)) + '.json')
+            with self.subTest(clocks=clocks), patch.object(sys, 'platform', 'darwin'), patch.object(controller, 'darwin_boot_session_uuid', return_value=self.UUID), patch.object(time, 'monotonic_ns', side_effect=clocks), self.assertRaisesRegex(ValueError, '^HostObservationExpired$'):
+                controller.prepare_host_observation(specification, refused)
+            self.assertFalse(refused.exists())
+
+    def test_fresh_producer_refuses_mutated_isolation_before_kernel_or_output(self) -> None:
+        specification = self.host_specification()
+        Path(self.isolation['path']).write_bytes(b'{}\n')
+        output = self.root / 'never-host.json'
+        with patch.object(controller, 'darwin_boot_session_uuid') as getter, self.assertRaisesRegex(ValueError, '^ExecutionEvidenceBindingMismatch$'):
+            controller.prepare_host_observation(specification, output)
+        getter.assert_not_called()
+        self.assertFalse(output.exists())
+
+    def test_fresh_producer_refuses_unknown_specification_without_output(self) -> None:
+        record = write(self.root / 'unknown-specification.json', {'schema': 'cigar.host-observation-specification.v2', 'isolation_evidence': self.isolation, 'start_monotonic_ns': 10, 'expiry_monotonic_ns': 100})
+        output = self.root / 'never-host.json'
+        with patch.object(controller, 'darwin_boot_session_uuid') as getter, self.assertRaisesRegex(ValueError, '^HostObservationSpecificationRequired$'):
+            controller.prepare_host_observation(Path(record['path']), output)
+        getter.assert_not_called()
+        self.assertFalse(output.exists())
+        specification = self.host_specification()
+        link = self.root / 'linked-output-parent'
+        link.symlink_to(self.root, target_is_directory=True)
+        occupied = self.root / 'occupied-host.json'
+        occupied.write_bytes(b'original-owned-fixture\n')
+        for target in (Path('relative-host.json'), link / 'never-host.json', occupied):
+            with self.subTest(target=target), patch.object(controller, 'darwin_boot_session_uuid') as getter:
+                with self.assertRaises((ValueError, FileExistsError)):
+                    controller.prepare_host_observation(specification, target)
+                getter.assert_not_called()
+        self.assertEqual(occupied.read_bytes(), b'original-owned-fixture\n')
+        self.assertFalse((self.root / 'never-host.json').exists())
 
 
 class ProspectiveRuleTests(unittest.TestCase):
