@@ -1,3 +1,135 @@
+## Held verifier applied; signed packet 16 fails on bounded report publication
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. This checkpoint supersedes the older next-step statements.
+The held-entry correction is applied but uncommitted alongside the storage WIP.
+
+ROOT reviewed and applied exactly the four bodies from
+`frontier-held-entry-frozen-proposal-02/proposal.json`, 7,847 bytes, SHA-256
+`89ba3099bed98ec330054121a0a6a134f2d2231b51f724880ca35bd6cc17f50c`.
+The portable executable-drift control requires an explicitly supplied runtime;
+it neither hardcodes this host nor skips a missing required fixture.
+Reversible beforeimages and exact applied hashes are retained in
+`held-entry-reviewed-apply-root01`. Actual application c6d219 succeeded.
+The previously described two genuine Node entry controls match the unchanged
+helper's exact bytes.
+
+ROOT also ran the 18 controls against the applied source with 59 local imported
+source files pinned. The original owned command returned 0; all 18 tests passed
+and its original five-second cleanup completed. The outer result script then
+failed because its output matcher expected 17 passing markers. That failure
+remains recorded as exit 1 in 1b79cd/session89628 → 9a3664. The first read-only
+review had a regex error, also preserved. Corrected independent f0ee22 checks the
+original log, all inputs and cleanup without retrying the tests:
+`held-entry-applied-checks-root01/independent-review.json`, 1,783 bytes, SHA-256
+`3581a94150f9b8772c33a9623f52c23db42fb54d4c1ce41591c86a21a421b8f4`.
+It explicitly records `original_driver_passed: false`. This evidence supports
+the controlled tests, not signed authority or storage qualification.
+
+Packet 16 freezes HEAD 224c406bbab6db42802eb8fb2b99f1834202f120, 39 source
+bodies, nine genuine beforeimages, 296 pins and 97 registered sources. Independent
+191999 prelaunch passed. Actual 1b5479/session17713 → 5e8b8c exits 1 after
+the first positive attempt. Its three original prerequisite exchanges
+(frontier, open, admit) complete, but actor 5785 exits 1 while publishing
+`prerequisite-phase-result.json`: `bridge.canonical(outcome)` raises
+`CanonicalBound`. No current-use sequence or storage case completes.
+
+Cancellation now retains `LiveFixtureFrameCancelled` and the original case has
+no extra errors. Current-use listener/thread/wake descriptors close within their
+original finish bound; actor cleanup completes, and all 12 directly owned ROOT
+handles finish original outer cleanup. Independent 8f4acc verifies these
+dispositions, all current/frozen inputs and the original stderr:
+`frontier-current-live16-root-review/failure-review.json`, 2,567 bytes, SHA-256
+`30ba161d15d0be1f1efd5e47816098c8eee020dbe1d471d25c06084e6c3b428e`.
+All failed packets 12–16 and the original matcher/reviewer failures are preserved.
+Zero packet-16 controls qualify; capacity and full-256 credit remain disabled.
+This component invokes no SDK/native storage work; its retained build-05 worker
+descriptor supplies no new native qualification.
+
+Next: GPT-6.1 Sol must retain the full prerequisite evidence in separately
+bounded private artifacts and publish a small canonical manifest of their pins.
+Keep the original 64 KiB wire/capsule limit, five-second role/cleanup bounds and
+all authority checks. ROOT reviews the concrete correction before a fresh
+immutable packet 17. The opt-in transport sampler is prepared externally in
+`node-transport-sampler-prospective-01`; its QA and native integration are
+pending. Retrieval remains on original session 85991 (latest live poll 85fbed);
+preserve its three worktree input pins and all failed original studies separately.
+Exact updated installed archives, held-out benefit, storage numerical gates,
+memory, supported platforms, endurance and final release verification remain
+mandatory.
+
+---
+
+
+## Native transport and real verifier-entry controls passed; release qualification continues
+
+Readiness remains approximately 40%; none of the ten work packages is fully
+release-qualified. This checkpoint supersedes the older next-step statements
+below. HEAD remains `224c406bbab6db42802eb8fb2b99f1834202f120`; storage work is
+uncommitted. All numerical, platform, endurance and final distribution gates
+remain required. Only the unfamiliar-human trial is waived.
+
+The explicitly enabled Node transport diagnostics now have real-native evidence.
+ROOT's six paired control groups passed against the committed SDK's independently
+compiled bodies and the previously tested Darwin worker. The two clients completed
+24 scoped workflows in total. Foreign tickets, stale tickets and revoked grants
+produced the preregistered outcomes; successful graceful closure left zero tracked
+client registrations and the actual worker exited successfully. The original
+command and its five-second cleanup completed. Independent review:
+`node-transport-native-enabled-root01/independent-review.json`, 3,163 bytes,
+SHA-256 `6a6759324b02441d81c38f25e09ad1a1a40e05b7e04a41575ee508bd1557dd83`.
+Actual launch `aa01a7/session81193` ended `df2bb2`, exit 0. These six groups
+are separate from the earlier 114 maintained regression tests. They establish
+individual-client registration accounting, not OS descriptor ownership,
+collection of replaced clients, a leak diagnosis, a memory plateau or endurance.
+Sampler integration and updated exact installed archives remain pending.
+
+ROOT also independently froze and exercised the prospective held-runtime entry,
+without process, executable, argv, lineage, group or clock mocks. Both real Node
+children completed the private and workflow group controls. Each control retained
+its original five-second deadline, verified the runtime's full bytes before
+execution, held runtime and owner descriptors through launch and disposal, and
+performed a separate final full runtime hash inside that same deadline.
+Actual `30e93c/session26858` ended `5bae57`, exit 0; children 88564 and 88573
+returned 0 with complete original cleanup. Independent `d9fc9f` verifies all
+20 input pins, seven source copies, both original receipts and the outer owned
+command. Evidence: `held-runtime-entry-native-root01/independent-review.json`,
+2,170 bytes, SHA-256
+`b76792c9b6b1ca39d16a416b17f82c5f272e970b4c52a46c5467572836ec7191`.
+The exact external helper is 8,594 bytes, SHA-256
+`db7e83e8797a643726b6f72095b46c54da99d72e0c74b618d4617c1f3491f38f`.
+The plan, frozen source copies, commands, raw receipts and original tool outputs
+are retained in that directory. This qualifies the two entry controls only;
+production application and signed storage workflow qualification remain pending.
+The existing independent final verifier rehash must remain in place.
+
+Signed packet 15 remains failed. All failures from packets 12–15 are preserved;
+no controls receive storage capacity or full-workload credit from them. The
+fixture cancellation and failure-retention changes have 13 controlled checks,
+Ruff and strict typing passing in `frontier-live-cancellation-qa10-original-tools.json`;
+ROOT inspected the original outputs (9809b6, b127eb, 4e1449). Those controlled
+checks do not qualify the next signed workflow. The implementation agent is
+finishing the held-entry drift controls and will freeze fresh sources for ROOT
+review before production application and a new immutable packet 16.
+
+Corrected retrieval continues on original session 85991; ROOT polled that same
+handle live again in `e6ee7c`. The last bounded metadata observation retained
+4,466 contiguous attempts out of 9,990, all recording complete original actor
+cleanup and code 0 (2,250 Node and 2,216 Python). This is a prefix observation,
+not full artifact replay, collection completion, held-out benefit or final
+reduction. Keep all failed original studies separate and preserve the three
+corrected-baseline worktree input pins unchanged.
+
+Next: finish and review the drift controls, apply the exact held-entry correction,
+and execute a fresh complete signed packet without changing its authority,
+capacity, original deadlines or cleanup bounds. Integrate explicitly opted-in
+content-free transport snapshots and maintained native controls, then build and
+install fresh exact development artifacts. Complete every remaining gate in the
+original release plan before declaring a release candidate qualified.
+
+---
+
+
 ## Node transport accounting implemented; signed fixture15 failed
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully
