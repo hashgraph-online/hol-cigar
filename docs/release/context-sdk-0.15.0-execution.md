@@ -1,3 +1,19 @@
+<!-- CURRENT TLS COMPATIBILITY CHECKPOINT -->
+## October 9, 2026 — both runtime variants pass bounded TLS compatibility
+
+Engineering readiness remains approximately **40%**, with **0/10 packages fully release-qualified**. The goal is active; only the five unfamiliar-human trials are waived. The 146 qualification sources and earlier 81 focused tests / 94 strict-type files remain unchanged. This execution used the independently bound clean HEAD ac7a4bd4fba6e4a630e58b3b05ffc561faa04dd7.
+
+Actual 077233 exit 0 at E/node-signed-runtime-tls-qualification-root01 passed all three checks for each original/signed Node runtime: authenticated handshake and PING/PONG, concrete wrong-hostname refusal, and concrete untrusted-certificate refusal. New synthetic Ed25519 keys and certificates were generated entirely in memory. The service used only an owned 127.0.0.1 listener. The shared aggregate lasted 805,933,417 ns; this single compatibility run is not performance evidence. The preregistered limits remained five seconds per case, 30 seconds aggregate, and five seconds cleanup. Both original Node terminals returned zero; both socket/server cleanup frames passed and stderr was empty.
+
+Independent 49dd56 exit 0 verified the exact original command, result/artifact/source joins, closed frame shapes, concrete refusal codes, unchanged original deadlines, and both recorded Node process IDs absent. Result: 4,214 bytes / SHA256 8b2ff33025dbb528555bea5d3a659f5dc642b8a33a8fd7d5846c6ded7568cb70. The frozen execution proposal01 remains unchanged. Auditor02 was separately frozen before execution to preserve honest late failed timestamps while requiring all timing gates on PASS; the original auditor remains unexecuted. Actual signed Node syntax prerequisite 134e33 exit 0 and independent f988ba exit 0 preceded TLS execution.
+
+Together with the prior 38-operation Node SDK/native-worker compatibility pass, these results advance component qualification. They do not qualify a fresh native build, full ROOT-native/resource-monitor workflow, numerical durability/retrieval benefit, memory stability, supported platforms, installed applications, PROV/base compatibility, or exact distribution. No runtime production switch follows from local ad-hoc signing. Exact Node notices, Apache/SBOM/advisory review and distribution signing remain required.
+
+Next: independently close the original expired V22 authorities using their actual ownership, startup and terminal records; then perform fresh reservation/capacity accounting before any V23 full workload. Preserve all 162 historical study resources and original142 unknown-growth reservations. Do not renew or replay expired authority, reuse resources, or treat a synthetic component pass as completion of the real workload. Separate 72-hour uninterrupted and 24-hour recovery studies and all numerical/platform/release gates remain mandatory. No new VM, remote push, merge, tag, publication, deployment or company-data access occurred.
+
+E/node-signed-runtime-tls-qualification-checkpoint-root01 records this increment, exact original tools, preserved document bodies and genuine post-commit binding. E means CIGAR/releases/cigar-0.15.0-development. Earlier document bytes follow unchanged as historical snapshots.
+<!-- END CURRENT TLS COMPATIBILITY CHECKPOINT -->
+
 <!-- CURRENT SIGNED RUNTIME SDK CHECKPOINT -->
 ## October 9, 2026 — both actual SDK/native-worker compatibility cases pass
 
