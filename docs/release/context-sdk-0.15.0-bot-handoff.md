@@ -1,3 +1,86 @@
+## Continuation checkpoint: full baseline execution exposed Node registration defect
+
+The complete 9,990-cell baseline-only study was launched from the frozen six
+producer sources, with no candidate descriptor or labels. Actual ROOT
+`407792` created unified-exec session **53171**; subsequent actual polls
+`295c7c`, `6486dc` and `b668f0` confirm that same session is live.
+The original ROOT driver PID in its startup receipt is 6213; this historical
+number alone is not future process ownership. Latest public observation
+`8ddf64` records 109 completed attempts and 110 created cell directories,
+with no final disposition. Poll session 53171 before taking any dependent
+action; do not restart because an observation times out.
+
+**This run cannot pass.** Node's actual entry point accepts only the v1
+four-treatment registration, while the frozen baseline registration uses
+the explicit v2 baseline-only schema. Its closed-key check fails at
+`retrieval_actor.mjs:166` with `ClosedLabelBlindRecordRequired`, before
+SDK import, worker creation or event-journal creation. ROOT `8af156`
+retains the original bounded stderr/raw diagnosis. Frozen sources and
+the launched wrapper remain unchanged; no failed cells are replaced or
+pooled. The original constructor continues recording the registered roster
+and its fixed aggregate deadline remains authoritative. Retain this as
+failed study evidence, even where individual Python cells succeed.
+
+GPT-6.1 Sol `/root/cigar_015_recovery` is correcting real Node admission
+parity with exact v1/v2 schemas, full original matrix cardinality,
+baseline-only exclusion of the candidate, treatment membership/parity and
+real Node entry-point tests. Its full 256-case growth-frontier WIP remains
+separate. ROOT will independently review the fix and genuine native
+positive/negative admission before a separately frozen full successor
+study. A successor cannot turn this run into a pass.
+
+ROOT `cfcce2` independently checks the first ten original attempts:
+three Python journal/result pairs preserve exact rendered bytes, original
+native document digests, citation spans and snapshot commitments; seven
+Node attempts exhibit the pre-SDK registration refusal. All ten original
+guardian ownership receipts verify closed readers/writers, stable outputs,
+reaped supervisors and successful unchanged cleanup. This checks only
+those ten attempts. Ordinary external token counting, all remaining
+attempts, paired runtime results and retrieval benefit remain unproven.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `retrieval-baseline-full-execution-plan-root01/plan.json`: 59,950 bytes,
+  SHA-256 `9bf6b410c1cfecc43a78c361b8862165e774e2c285e0ffbe53a3399500ce319a`.
+  The source-derived planning model is 182,017,984,242 bytes; it is not a
+  lowered actor/journal cap. Original 300-second actor, five-second cleanup,
+  16 MiB stdout, 1 MiB stderr and 256 MiB journal limits remain unchanged.
+- Its `run.py`: 12,754 bytes, SHA-256
+  `63e11ab493f3a2b411abb1598ac20730100af5323f3c07920d8130fbd43523cb`.
+  One 86,400-second study window; fresh volume/available-space guards,
+  bounded telemetry and fail-closed observed-output sizing. It propagates
+  capacity/deadline interruption through the original owned actor cleanup.
+  The child environment is explicitly cleared without reading credentials.
+- `retrieval-baseline-full-driver-qa-root01/report.json`: actual
+  `beef9d` passes eight controls, including real normal, deadline-abort and
+  capacity-after-owned-birth processes. Both aborts close within the original
+  five-second cleanup; no CIGAR SDK/native cells are used in these controls.
+- `retrieval-baseline-full-prelaunch-root01/report.json`: 59,467 bytes,
+  SHA-256 `933f650cfbd53acba65000f21aa7aaaf0061deeac555d5e7b16fcf5179418768`.
+  Actual `b7fcc0` verifies 225 bindings, the complete original roster,
+  controls and fresh capacity before launch.
+- `retrieval-baseline-full-first-cells-independent-root01/report.json`:
+  26,882 bytes, SHA-256
+  `9705a288bdeea0f9ea3a4599ff5f0ffb807fe94674dc7b7baa78c260b6c019a2`.
+  Its 101 bindings and bounded independent script/raw receipts are retained.
+- Actual native output:
+  `/Volumes/BlackThread_4/cigar-0.15.0-qualification/retrieval-baseline-full-root01/`.
+  Keep startup, telemetry, original cell artifacts and eventual disposition.
+  Preserve 228 GiB for the planned storage pressure/metadata/reserve and
+  64 GiB export/padding allowance; no existing image or evidence was removed.
+- Preparation, collector controls, prelaunch and independent scripts and
+  original launch/observation tool receipts are retained alongside their
+  respective evidence.
+
+This is real baseline feasibility/debugging evidence on Darwin ARM64, with
+a discovered harness defect; it is not isolated-host acceptance, candidate
+improvement, memory/endurance/platform or final-distribution qualification.
+Overall estimate remains approximately **40%**, **0/10 fully qualified**.
+All ten packages and original numerical, platform, clean-install and
+artifact gates remain mandatory; only the five unfamiliar-human trials
+are waived. No VM/image, live-model, company-data, cloud or publication
+action occurred. The earlier checkpoints below remain historical evidence.
+
 ## Continuation checkpoint: complete baseline-only retrieval registration frozen
 
 The upgrade component is committed as
