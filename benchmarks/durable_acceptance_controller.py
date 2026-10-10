@@ -52,8 +52,57 @@ def darwin_text_encoding() -> str:
     return f"0x{os.getuid():X}:0x0:0x0"
 
 
+FRESH_ENVIRONMENT_PROFILE = "cigar.owned-execution-environment.v2"
+FRESH_ENVIRONMENT_FIELD = "CIGAR_STUDY_ENVIRONMENT_PROFILE"
+FRESH_PRIVATE_DIRECTORY_FIELD = "CIGAR_STUDY_PRIVATE_DIRECTORY"
+
+
+def fresh_execution_environment(private_directory: Path, temporary_directory: Path,
+                                artifact_root: Path) -> dict[str, str]:
+    """Construct a fresh bound environment; never reuse or alter a legacy record."""
+    if sys.platform not in {"darwin", "linux"}:
+        raise ValueError("FreshExecutionEnvironmentPlatformRequired")
+    value = {FRESH_ENVIRONMENT_FIELD: FRESH_ENVIRONMENT_PROFILE,
+             FRESH_PRIVATE_DIRECTORY_FIELD: str(private_directory), "TMPDIR": str(temporary_directory),
+             "PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C", "LC_ALL": "C",
+             "PYTHONHASHSEED": "0", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "1"}
+    if sys.platform == "darwin":
+        value["__CF_USER_TEXT_ENCODING"] = darwin_text_encoding()
+    _fresh_execution_environment(value, artifact_root, actual=False)
+    return value
+
+
+def _fresh_execution_environment(value: dict[str, Any], artifact_root: Path, *, actual: bool) -> None:
+    required = {FRESH_ENVIRONMENT_FIELD, FRESH_PRIVATE_DIRECTORY_FIELD, "TMPDIR", "PATH",
+                "PYTHONDONTWRITEBYTECODE", "LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONCOERCECLOCALE", "PYTHONUTF8"}
+    startup_field = "__CF_USER_TEXT_ENCODING"
+    includes_startup = startup_field in value
+    strict_record(value, required | ({startup_field} if includes_startup else set()), "ClosedExecutionEnvironmentRequired")
+    if value[FRESH_ENVIRONMENT_FIELD] != FRESH_ENVIRONMENT_PROFILE:
+        raise ValueError("FreshExecutionEnvironmentVersionRequired")
+    if type(actual) is not bool or any(type(item) is not str or not item or len(item) > 4096 or "\x00" in item for item in value.values()):
+        raise ValueError("BoundedExecutionEnvironmentRequired")
+    if includes_startup and value[startup_field] != darwin_text_encoding():
+        raise ValueError("RegisteredDarwinStartupEnvironmentRequired")
+    if value["PATH"] != "/usr/bin:/bin" or value["PYTHONDONTWRITEBYTECODE"] != "1" or value["PYTHONHASHSEED"] != "0" or value["LANG"] != "C" or value["LC_ALL"] != "C" or value["PYTHONCOERCECLOCALE"] != "0" or value["PYTHONUTF8"] != "1":
+        raise ValueError("RegisteredDeterministicEnvironmentRequired")
+    root = canonical(artifact_root, directory=True)
+    for key in (FRESH_PRIVATE_DIRECTORY_FIELD, "TMPDIR"):
+        selected = canonical(Path(value[key]), directory=True)
+        if not selected.is_relative_to(root) or selected == root:
+            raise ValueError("PrivateExecutionEnvironmentDirectoryRequired")
+        metadata = selected.stat()
+        if metadata.st_uid != os.getuid() or metadata.st_mode & 0o777 != 0o700:
+            raise ValueError("OwnedPrivateExecutionEnvironmentDirectoryRequired")
+    if actual and dict(os.environ) != value:
+        raise ValueError("InheritedExecutionEnvironmentMismatch")
+
+
 def execution_environment(value: dict[str, Any], artifact_root: Path, *, actual: bool) -> None:
     """Require a preregistered clean inherited environment, without reading credentials."""
+    if FRESH_ENVIRONMENT_FIELD in value:
+        _fresh_execution_environment(value, artifact_root, actual=actual)
+        return
     required = {"HOME", "TMPDIR", "PATH", "PYTHONDONTWRITEBYTECODE", "LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONCOERCECLOCALE", "PYTHONUTF8"}
     startup_field = "__CF_USER_TEXT_ENCODING"
     includes_startup = startup_field in value

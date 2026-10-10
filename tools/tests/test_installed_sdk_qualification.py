@@ -158,6 +158,24 @@ class ArtifactTests(unittest.TestCase):
         for name in ("PYTHONPATH", "NODE_PATH", "NODE_OPTIONS", "CIGAR_TEST_WORKER", "AWS_ACCESS_KEY_ID", "OKTA_CLIENT_SECRET"):
             self.assertNotIn(name, environment)
 
+    def test_child_environment_uses_explicit_configs_without_overriding_home(self) -> None:
+        # Observe the actual child environment, including the absence of
+        # inherited operator settings, instead of checking only the builder.
+        environment = qualification.clean_environment(self.directory)
+        attempts: list[dict] = []
+        payload = qualification.run(
+            [sys.executable, "-I", "-B", "-c", "import json,os; print(json.dumps(dict(os.environ)))"],
+            self.directory, environment, self.directory / "environment.log", attempts,
+        )
+        observed = json.loads(payload)
+        for name in ("HOME", "USERPROFILE", "AWS_ACCESS_KEY_ID", "PYTHONPATH", "NODE_OPTIONS"):
+            self.assertNotIn(name, observed)
+        self.assertEqual(observed["TMPDIR"], str(self.directory / "tmp"))
+        self.assertEqual(observed["npm_config_userconfig"], str(self.directory / "npm-user.conf"))
+        self.assertEqual(observed["npm_config_globalconfig"], str(self.directory / "npm-global.conf"))
+        self.assertEqual(observed["PIP_CONFIG_FILE"], qualification.os.devnull)
+        self.assertTrue(attempts[0]["cleanup_complete"])
+
     def probe(self) -> dict:
         prefix = self.directory / "install"
         package = prefix / "cigar_sdk"

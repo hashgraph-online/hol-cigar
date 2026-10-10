@@ -190,11 +190,13 @@ def inspect_npm(path: Path, plan: dict[str, Any], *, sdk: bool) -> dict[str, Any
         return {"name": package["name"], "version": package["version"], "manifest": manifest}
 
 
-def clean_environment(home: Path) -> dict[str, str]:
-    result = {"HOME": str(home), "USERPROFILE": str(home), "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
-              "PATH": os.defpath, "TZ": "UTC", "TMPDIR": str(home / "tmp"), "TEMP": str(home / "tmp"),
-              "TMP": str(home / "tmp"), "PIP_CONFIG_FILE": os.devnull, "PYTHONDONTWRITEBYTECODE": "1",
-              "npm_config_userconfig": str(home / "npm-user.conf"), "npm_config_globalconfig": str(home / "npm-global.conf")}
+def clean_environment(workspace: Path) -> dict[str, str]:
+    # Isolate package configuration with explicit paths, without redirecting
+    # the operator's home directory or inheriting credential-bearing settings.
+    result = {"LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+              "PATH": os.defpath, "TZ": "UTC", "TMPDIR": str(workspace / "tmp"), "TEMP": str(workspace / "tmp"),
+              "TMP": str(workspace / "tmp"), "PIP_CONFIG_FILE": os.devnull, "PYTHONDONTWRITEBYTECODE": "1",
+              "npm_config_userconfig": str(workspace / "npm-user.conf"), "npm_config_globalconfig": str(workspace / "npm-global.conf")}
     if os.name == "nt":
         # Interpreter/process loading requires the OS directory; never carry credentials.
         for key in ("SystemRoot", "WINDIR"):

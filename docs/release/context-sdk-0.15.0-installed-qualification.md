@@ -7,6 +7,8 @@ substitute checkout modules. Python installation uses `--no-index --no-deps`
 and explicit wheels. npm installation uses `--offline --ignore-scripts`, a new
 cache, and explicit dependency tarballs. The runtime environment excludes
 source paths, worker overrides, cloud credentials, and application secrets.
+Explicit package-config and temporary-directory paths isolate consumers without
+redirecting HOME or USERPROFILE.
 Offline installer settings do not constitute an OS network sandbox.
 
 ## What a passing receipt establishes
