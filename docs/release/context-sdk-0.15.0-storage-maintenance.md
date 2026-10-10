@@ -67,3 +67,27 @@ platform and final distribution qualification remain required. The current row
 store uses document rows in schema 3 and rejects the earlier unreleased schema-2
 source-image prototype. Document-delta SDK parity and the preregistered physical
 write/performance gates remain unfinished.
+
+## Upgrading a released checkpoint store
+
+Use the matching 0.14 SDK and worker to close an existing 0.14 broker. Do not
+attach a 0.15 SDK to a 0.14 worker: the strict core-version handshake rejects
+that pair. Preserve the closed original directory. Run the candidate worker's
+offline `backup` on that checkpoint source, then `restore` or
+`migrate_to_rows` from the validated backup into a new directory. Activate only
+the verified new destination with the matching 0.15 SDK and worker. Grant fresh
+authority and compile new contexts after activation. Existing contexts, grants,
+tickets, reviews, proposals and effect handoffs cannot be reused.
+
+The synthetic Darwin ARM64 upgrade qualification covers checkpoint restore and
+checkpoint-to-rows migration from published 0.14 SDKs/workers, plus new row-store
+restore with 0.15 on both sides. Both Python and Node retain real old handles in
+the same process across recovery and reject all eleven retired-authority
+controls. Closed-store evidence, provenance, source versions and fresh citations
+are independently checked. Published 0.14 owner close terminates its worker
+forcibly; 0.15 close is graceful. Keep that distinction in operational records.
+
+See the current [execution checkpoint](context-sdk-0.15.0-execution.md) for
+exact artifacts, retained failed attempts and scope. This six-case qualification
+does not establish performance gains, endurance, other supported platforms or
+release readiness of the final distributions.

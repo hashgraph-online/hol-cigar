@@ -73,14 +73,26 @@ def main() -> int:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         handoff = importlib.import_module("store_restore_authority_handoff")
         handoff.configuration(config["signed_copy_handoff"], Path(config["directory"]))
-    sys.path.insert(0, config["sdk"])
-    sdk = importlib.import_module("cigar_sdk")
+    upgrade: Any = None
+    sdk_switch: Any = None
+    source_version = "0.15.0"
+    if "upgrade_profile" in config:
+        if handoff is not None:
+            raise ValueError("AuthorityUpgradeModeConflict")
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        upgrade = importlib.import_module("store_restore_authority_upgrade")
+        source_sdk, source_version = upgrade.configuration(config["upgrade_profile"], Path(config["sdk"]))
+        sdk_switch = upgrade.SdkSwitch()
+        sdk = sdk_switch.load(source_sdk, source_version)
+    else:
+        sys.path.insert(0, config["sdk"])
+        sdk = importlib.import_module("cigar_sdk")
     sdk_file = sdk.__file__
     if not isinstance(sdk_file, str):
         raise ValueError("UnexpectedSdkImport")
     if (
         Path(sdk_file).resolve()
-        != (Path(config["sdk"]) / "cigar_sdk/__init__.py").resolve()
+        != ((source_sdk if upgrade is not None else Path(config["sdk"])) / "cigar_sdk/__init__.py").resolve()
     ):
         raise ValueError("UnexpectedSdkImport")
     result: dict[str, Any] = {
@@ -91,9 +103,10 @@ def main() -> int:
         "owner_closed": False,
     }
     broker: Any = None
+    active_owner_version = source_version
     closed_owners: list[tuple[Any, dict[str, Any], BaseException | None]] = []
 
-    def close_owner(owner: Any) -> dict[str, Any]:
+    def close_owner(owner: Any, *, version: str = "0.15.0") -> dict[str, Any]:
         for previous_owner, previous_record, previous_error in closed_owners:
             if previous_owner is owner:
                 if previous_error is not None:
@@ -104,7 +117,10 @@ def main() -> int:
         process = owner._process
         primary: BaseException | None = None
         try:
-            owner.close_gracefully(timeout_seconds=max(0.001, (end - time.monotonic_ns()) / 1e9))
+            if upgrade is not None:
+                upgrade.close_versioned_owner(owner, version, end)
+            else:
+                owner.close_gracefully(timeout_seconds=max(0.001, (end - time.monotonic_ns()) / 1e9))
         except BaseException as error:
             primary = error
         record = {"started_ns": str(start), "original_end_ns": str(end),
@@ -113,9 +129,16 @@ def main() -> int:
             "reader_alive": owner._thread.is_alive(),
             "streams_closed": all(stream is None or stream.closed for stream in (process.stdin, process.stdout)),
             "error_class": None if primary is None else type(primary).__name__}
+        if upgrade is not None:
+            record.update(close_kind="legacy-forced" if version == "0.14.0" else "graceful", core_version=version)
         result.setdefault("owner_closures", []).append(record)
         if primary is None and (not record["complete"] or record["reader_alive"] or not record["streams_closed"] or int(record["finished_ns"]) > end):
             primary = ValueError("AuthorityOriginalOwnerCleanup")
+        if primary is None and upgrade is not None and process.returncode != (-9 if version == "0.14.0" else 0):
+            primary = ValueError("AuthorityUpgradeWorkerTerminal")
+        if upgrade is not None and primary is not None:
+            record["error_class"] = type(primary).__name__
+            record["complete"] = False
         closed_owners.append((owner, record, primary))
         if primary is not None:
             raise primary
@@ -249,7 +272,7 @@ def main() -> int:
         ):
             raise ValueError("StagingNotPrepared")
         old_epoch = broker.capabilities()["epoch"]
-        if handoff is not None:
+        if handoff is not None or upgrade is not None:
             result["public_epochs"] = {"actor_pid": os.getpid(), "old": old_epoch,
                                       "new": None, "old_source_revision": old_revision}
         if binding["epoch"] != old_epoch:
@@ -263,8 +286,9 @@ def main() -> int:
                 "binding_current_epoch": True,
             }
         )
-        closed = close_owner(broker) if handoff is not None else None
-        if handoff is None:
+        source_owner = broker
+        closed = close_owner(broker, version=source_version) if handoff is not None or upgrade is not None else None
+        if handoff is None and upgrade is None:
             broker.close()
         broker = None
         if handoff is not None:
@@ -289,6 +313,13 @@ def main() -> int:
                 maintenance(
                     config["worker"], parent / (operation + "-maintenance"), request
                 )
+        if upgrade is not None:
+            sdk = sdk_switch.load(Path(config["sdk"]), "0.15.0", previous_owner=source_owner)
+            active_owner_version = "0.15.0"
+            result["upgrade"] = {"schema": upgrade.SCHEMA, "actor_pid": os.getpid(),
+                "source_core_version": source_version, "activation_core_version": "0.15.0",
+                "source_sdk": str(source_sdk), "activation_sdk": config["sdk"],
+                "old_modules_retained": True, "wire_guard_changed": False}
         options["storage"] = {"directory": str(target), "create_directory": False}
         options["worker_path"] = config["worker"]
         if config["target_mode"] == "sqlite-rows.v1":
@@ -297,7 +328,7 @@ def main() -> int:
             options.pop("storage_mode", None)
         broker = sdk.LocalContextBroker(config["domain"], **options)
         new_epoch = broker.capabilities()["epoch"]
-        if handoff is not None:
+        if handoff is not None or upgrade is not None:
             result["public_epochs"]["new"] = new_epoch
         if new_epoch == old_epoch:
             raise ValueError("AuthorityEpochReused")
@@ -377,7 +408,7 @@ def main() -> int:
                 "provenance": broker.provenance("facts"),
             }
         }
-        if handoff is not None:
+        if handoff is not None or upgrade is not None:
             result["public_epochs"]["new_source_revision"] = result["sources"]["facts"]["revision"]
         fresh.forget_ticket(current["ticket"])
         result["status"] = "ok"
@@ -386,8 +417,8 @@ def main() -> int:
     finally:
         if broker is not None:
             try:
-                if handoff is not None:
-                    close_owner(broker)
+                if handoff is not None or upgrade is not None:
+                    close_owner(broker, version=active_owner_version)
                 else:
                     broker.close()
                 result["owner_closed"] = True
@@ -396,6 +427,14 @@ def main() -> int:
                 result["status"] = "error"
         else:
             result["owner_closed"] = True
+    if sdk_switch is not None:
+        try:
+            sdk_switch.restore()
+        except BaseException as error:
+            result.setdefault("secondary_error_classes", []).append(type(error).__name__)
+            result["status"] = "error"
+            if result["error_code"] is None:
+                result["error_code"] = type(error).__name__
     print(json.dumps(result, separators=(",", ":"), allow_nan=False))
     return 0 if result["status"] == "ok" else 1
 

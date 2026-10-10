@@ -21,11 +21,13 @@ import store_restore_authority_handoff as handoff
 
 class OwnedAuthorityActor:
     def __init__(self, command: list[str], config: dict[str, Any], directory: Path,
-                 environment: dict[str, str]) -> None:
+                 environment: dict[str, str], *, upgrade_profile: bool = False) -> None:
         self.directory = directory
         self.started_ns = time.monotonic_ns()
-        self.end_ns = self.started_ns + 120_000_000_000
-        self.configuration = {**config, "directory": str(directory), "signed_copy_handoff": {
+        if upgrade_profile and ("upgrade_profile" not in config or "signed_copy_handoff" in config):
+            raise ValueError("AuthorityUpgradeOwnedMode")
+        self.end_ns = self.started_ns + (45_000_000_000 if upgrade_profile else 120_000_000_000)
+        self.configuration = {**config, "directory": str(directory)} if upgrade_profile else {**config, "directory": str(directory), "signed_copy_handoff": {
             "schema": handoff.PROFILE, "nonce": os.urandom(32).hex(),
             "original_end_ns": str(self.end_ns)}}
         self.ready: dict[str, Any] | None = None

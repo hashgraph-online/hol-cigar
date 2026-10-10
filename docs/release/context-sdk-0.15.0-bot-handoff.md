@@ -1,3 +1,103 @@
+## Current checkpoint: six-case SDK upgrade and authority recovery verified
+
+ROOT completed the original Python/Node × checkpoint restore, row restore and
+checkpoint migration roster with genuine old grants, tickets, submissions,
+reviews, effect keys, proposals and staging handles retained in each original
+actor's RAM. Checkpoint source owners use the published 0.14.0 SDK and matching
+0.14.0 worker; activation uses the installed 0.15.0 SDK and N5 worker. Row-store
+restore uses 0.15.0 on both sides because row storage is new in this release.
+The SDKs' exact native version guards remain unchanged. This is an unsigned
+offline-maintenance synthetic component on Darwin ARM64, not a signed-admission,
+durable performance, endurance, platform or final-distribution qualification.
+
+**Actual run:** ROOT `9b3767`, session `78231` → `7a8215` exited 0.
+All six cases passed with zero case or cleanup errors; the outer collector took
+5.941 seconds. The original fixed 45-second actor, five-second owner/actor
+cleanup, 470-second driver and 480-second outer windows remain unchanged.
+The original actors are reaped with closed streams and all twelve recorded SDK
+workers closed. Four published 0.14 workers terminate by their unchanged forced
+SIGKILL close API; eight current workers terminate gracefully with code zero.
+Do not describe the legacy close API as graceful or claim absence of unrecorded
+descendants. Actor file-size monitoring is observational; the outer collector
+bounds its output pipe and checks EOF/readers.
+
+**Independent verification:** ROOT `348a2b` exited 0. Its 1,465 unique bindings
+include all 262 current/frozen source pairs, 1,055 registered inputs, installed
+SDKs, reference/candidate workers, exact runtimes and actual result files.
+It independently redecodes all eighteen closed SQLite stores against the typed
+fixture; source and backup bytes match and permanent evidence/provenance
+projections agree across activation. Source versions remain 1; target epochs
+join fresh public capabilities. All 66 stale-authority refusals passed, fresh
+citations match the native digest/line span, and each fresh effect handoff is
+consumed exactly once. No real external action is dispatched.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `store-authority-upgrade-proposal-03/proposal.json`: 12,805 bytes,
+  SHA-256 `0b0a9b006d8b3e4e77b19a38d232a8d03d27f5928645a6db0567c5f0cb45f4ad`.
+- `store-authority-upgrade-proposal-03/plan.json`: 471,986 bytes,
+  SHA-256 `14c9b2c5b458f6e92da257b34e4250d6fc3ef441a09e10e34c492d3aa0065157`.
+- `store-authority-upgrade-prelaunch-root03-corrected/report.json`: 363,362
+  bytes, SHA-256 `8172f170e92aee8d124158f33620659f84c26f284817a95a1e366d78ba1f8fd2`.
+- `store-authority-upgrade-root03/`: actual raw tools, collector/driver,
+  six actor dispositions and all source/backup/target databases.
+- `store-authority-upgrade-independent-root03-corrected/report.json`:
+  406,778 bytes, SHA-256
+  `c09edefd7200810ee8499633ab2b4a475efedcf2d66b0b3ea495199835d6ac06`.
+- Independent raw tools: 14,020 bytes, SHA-256
+  `78ca5f0e8d3ef1ee568f5cca23833b6b08445c46906db36a56149269fd63bc50`.
+- Source QA: `store-authority-upgrade-decoder-qa-original-tools-03.json`;
+  actual `2640a6` passes 42 Python tests, Ruff `c4b1a2` and strict typing
+  `36e00d` pass. Earlier final QA retains the eight Node helper tests.
+  Retained actor-output replay `6feee6` tests only the decoder and is not the
+  fresh cohort qualification.
+
+All failed attempts remain retained. Proposal 01 was never launched because
+ROOT caught its output-directory collision. Actual root02 exited 1 even though
+six actors completed: the collector used the signed checkpoint canonical
+decoder for ordinary actor stdout. The dedicated bounded ordinary-JSON decoder
+now rejects duplicate keys, non-finite values, oversized/multiple frames and
+invalid UTF-8 while preserving actor key order and signed checkpoint decoding.
+The partial proposal03 preparation initially referenced a nonexistent singular
+receipt filename; its failed preparation is retained and the immutable successor
+pins the actual plural `original-tools.json`. ROOT's first prelaunch03 audit
+retained an outdated 1,042-input count; the corrected audit verifies all 1,055
+inputs, with exactly thirteen added failure-evidence inputs and only the two
+decoder/test source bodies changed. ROOT's first independent audit incorrectly
+expected an executable object in the Node spawn observation; the corrected
+audit checks the actual recorded `[worker, "--broker"]` command, terminal and
+original close deadline. These audit failures do not alter the actual run.
+
+**Windows state correction:** older sections' launcher-file-limit work is
+historical. Existing `windows-graphics-start-plan-03/` already replaced inherited
+file-size limits with a bounded private output sink and recorded a successful
+start, owned public QMP running observation and closed launcher. The public
+start result (2,297 bytes) has SHA-256
+`6e9acfc76f5fafbc15f43949577b717d02380715b97c8ee3b97b4dcee53d2b6d`.
+Fresh public status `21a818` reports win01 **Stopped**, with null host/driver PIDs;
+no endurance process is running. Installation and SSH were not verified by that
+start. `windows-private-sink-source-root01/state-correction.json` (3,070 bytes,
+SHA-256 `6a1977ee1d7542f8ee52c01346d4ccea88d5e9d74956f0e9ec08fe83fd754fcc`)
+retains the public evidence and the abandoned duplicate sink investigation.
+Private outputs, passwords, keys, cidata and transcripts remain unread. Recheck
+fresh VM/config/disk identity, capacity and platform guards before a future
+start; historical running PIDs are not current ownership evidence.
+
+The goal remains active at approximately **40% engineering progress** and
+**0/10 packages fully release-qualified**. Next substantive work is the full
+256-case storage growth-frontier implementation and numerical benefit study,
+baseline-only retrieval feasibility/power/coverage evidence, and the original
+mixed SQLite Node memory diagnosis. Keep all cases, budgets, cohorts, copies,
+reserves and authority boundaries. Separate 72-hour uninterrupted and 24-hour
+recovery/platform studies, clean-install journeys and final exact distributions
+remain required. Only the five unfamiliar-human trials are waived.
+
+These changes are intended for a local branch checkpoint. No tag, push, main
+merge, registry publication, VM/image operation, live-model evaluation, company
+data access or cloud deployment occurred in this upgrade checkpoint. Sections
+below are historical snapshots; this section supersedes their pending-upgrade
+and launcher-state statements.
+
 ## Current checkpoint: baseline-only retrieval phase is source verified
 
 The retrieval producer now has a callable `freeze --baseline-only` profile.

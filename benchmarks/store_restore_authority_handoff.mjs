@@ -30,6 +30,18 @@ export function observeWorkers(paths){
  };
  syncBuiltinESMExports();
  return {snapshot:()=>records.map(({child,record})=>({...record,streams_closed:[child.stdin,child.stdout,child.stderr].every(stream=>stream===null||stream.destroyed&&stream.closed)})),
+  waitClosed:async end=>{
+   for(const {child,record} of records){
+    if(record.terminal===null)await new Promise((resolve,reject)=>{
+     const remaining=Number(end-process.hrtime.bigint())/1e6;
+     if(remaining<=0){reject(Error('AuthorityWorkerOriginalCleanupDeadline'));return;}
+     const closed=()=>{clearTimeout(timer);resolve();};
+     const timer=setTimeout(()=>{child.removeListener('close',closed);reject(Error('AuthorityWorkerOriginalCleanupDeadline'));},remaining);
+     child.once('close',closed);
+    });
+    require(record.terminal!==null&&[child.stdin,child.stdout,child.stderr].every(stream=>stream===null||stream.destroyed&&stream.closed),'AuthorityWorkerNotClosed');
+   }
+  },
   restore:()=>{childProcess.spawn=original;syncBuiltinESMExports();}};
 }
 const stable=value=>['dev','ino','mode','uid','gid','size','nlink','mtimeNs','ctimeNs'].map(key=>String(value[key])).join(':');

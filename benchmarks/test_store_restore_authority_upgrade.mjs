@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {configuration,loadSdk,SCHEMA} from './store_restore_authority_upgrade.mjs';
+const [oldRoot,newRoot]=process.argv.slice(2);
+assert.equal(typeof oldRoot,'string');assert.equal(typeof newRoot,'string');
+const profile={schema:SCHEMA,source_sdk:oldRoot,source_core_version:'0.14.0',activation_core_version:'0.15.0'};
+assert.deepEqual(configuration(profile,newRoot),{root:oldRoot,version:'0.14.0'});
+for(const changed of [{schema:'wrong'},{source_core_version:'0.13.0'},{activation_core_version:'0.14.0'},{extra:true}])assert.throws(()=>configuration({...profile,...changed},newRoot),/AuthorityUpgradeProfile/);
+const old=await loadSdk(oldRoot,'0.14.0'),current=await loadSdk(newRoot,'0.15.0');
+assert.notEqual(old.LocalContextBroker,current.LocalContextBroker);
+assert.notEqual(old.LocalContextClient,current.LocalContextClient);
+assert.equal(await loadSdk(oldRoot,'0.14.0'),old);
+await assert.rejects(loadSdk(oldRoot,'0.15.0'),/AuthorityUpgradeCoreIdentity/);
+await assert.rejects(loadSdk(newRoot,'0.14.0'),/AuthorityUpgradeCoreIdentity/);
+console.log(JSON.stringify({passed:true,controls:8,scope:'installed-import-only-no-owner-no-authority',old_core:'0.14.0',current_core:'0.15.0'}));

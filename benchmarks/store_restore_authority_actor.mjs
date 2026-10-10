@@ -10,22 +10,33 @@ if (body.length > 1048576 || body.at(-1) !== 10) throw Error("BoundedConfigurati
 const config = JSON.parse(body.toString("utf8"));
 const handoff = config.signed_copy_handoff === undefined ? null : await import('./store_restore_authority_handoff.mjs');
 if (handoff !== null) handoff.configuration(config.signed_copy_handoff, config.directory);
-const workers = handoff === null ? null : await handoff.observeWorkers([config.source_worker,config.worker]);
+const upgrade=config.upgrade_profile===undefined?null:await import('./store_restore_authority_upgrade.mjs');
+if(upgrade!==null&&handoff!==null)throw Error('AuthorityUpgradeModeConflict');
+const sourceSdk=upgrade===null?null:upgrade.configuration(config.upgrade_profile,config.sdk);
+const observer=handoff??(upgrade===null?null:await import('./store_restore_authority_handoff.mjs'));
+const workers = observer === null ? null : await observer.observeWorkers([config.source_worker,config.worker]);
 let api;
-try{api=await import(pathToFileURL(realpathSync(join(config.sdk, "context-api.js"))).href);}
+try{api=upgrade===null?await import(pathToFileURL(realpathSync(join(config.sdk, "context-api.js"))).href):await upgrade.loadSdk(sourceSdk.root,sourceSdk.version);}
 catch(error){if(workers!==null)workers.restore();throw error;}
-const {LocalContextBroker, LocalContextClient, LocalBrokerConnection}=api;
+let {LocalContextBroker, LocalContextClient, LocalBrokerConnection}=api;
+let activeOwnerVersion=sourceSdk?.version??'0.15.0';
 const result = {status:"error", error_code:null, operations:[], sources:{}, owner_closed:false};
 const codeFor = error => typeof error.code === "string" ? error.code : error.constructor.name;
 let broker;
 const closedOwners=new WeakMap();
-async function closeOwner(owner){
+async function closeOwner(owner,version=activeOwnerVersion){
  const previous=closedOwners.get(owner);if(previous!==undefined){if(previous.primary!==null)throw previous.primary;return previous.record;}
  const start=process.hrtime.bigint(),end=start+5000000000n;let primary=null;
- try{await owner.closeGracefully({timeoutMs:Math.max(0.001,Number(end-process.hrtime.bigint())/1e6)});}catch(error){primary=error;}
+ try{if(version==='0.14.0')await owner.close();else await owner.closeGracefully({timeoutMs:Math.max(0.001,Number(end-process.hrtime.bigint())/1e6)});
+  if(upgrade!==null)await workers.waitClosed(end);
+ }catch(error){primary=error;}
  const record={started_ns:String(start),original_end_ns:String(end),finished_ns:String(process.hrtime.bigint()),complete:primary===null,error_class:primary===null?null:primary.constructor.name};
  (result.owner_closures??=[]).push(record);
+ if(upgrade!==null){record.core_version=version;record.close_kind=version==='0.14.0'?'legacy-forced':'graceful';
+  const terminal=workers.snapshot().at(-1)?.terminal;
+  if(primary===null&&(terminal===null||terminal===undefined|| (version==='0.14.0'?terminal.code!==null||terminal.signal!=='SIGKILL':terminal.code!==0||terminal.signal!==null)))primary=Error('AuthorityUpgradeWorkerTerminal');}
  if(primary===null&&BigInt(record.finished_ns)>end)primary=Error('AuthorityOriginalOwnerCleanup');
+ if(upgrade!==null&&primary!==null){record.complete=false;record.error_class=primary.constructor.name;}
  closedOwners.set(owner,{record,primary});if(primary!==null)throw primary;return record;
 }
 async function refused(stage, action) {
@@ -72,11 +83,12 @@ try {
   const transaction = await broker.beginSourceReplace("facts", oldRevision, config.provenance);
   if (await broker.appendSourceDocuments(transaction, [{...config.document, text:"UNCOMMITTED_SYNTHETIC_INPUT"}]) !== 1) throw Error("StagingNotPrepared");
   const oldEpoch = broker.capabilities().epoch;
-  if(handoff!==null)result.public_epochs={actor_pid:process.pid,old:oldEpoch,new:null,old_source_revision:oldRevision};
+  if(handoff!==null||upgrade!==null)result.public_epochs={actor_pid:process.pid,old:oldEpoch,new:null,old_source_revision:oldRevision};
   if (binding.epoch !== oldEpoch) throw Error("BindingNotPrepared");
   result.operations.push({stage:"authority-prepared", proposal_pending:true, staging_documents:1, review_released:true, binding_current_epoch:true});
-  const closed=handoff===null?null:await closeOwner(broker);
-  if(handoff===null)await broker.close(); broker = undefined;
+  const sourceOwner=broker;
+  const closed=observer===null?null:await closeOwner(broker);
+  if(observer===null)await broker.close(); broker = undefined;
   if(handoff!==null)result.signed_copy_checkpoint=await handoff.closedCheckpoint(config.signed_copy_handoff,config.directory,oldEpoch,{...closed,workers:workers.snapshot()});
   else for (const [operation, input, output] of [["backup",source,backup],[config.operation,backup,target]]) maintenance(join(config.directory, operation+"-maintenance"),
     {operation, domain:config.domain, mode:config.storage_mode, source:{directory:input, create_directory:false}, destination:{directory:output, create_directory:true}, graph:{max_documents:4}});
@@ -84,9 +96,15 @@ try {
   options.workerPath = config.worker;
   if (config.target_mode === "sqlite-rows.v1") options.storageMode = config.target_mode;
   else delete options.storageMode;
+  if(upgrade!==null){
+   if(!(sourceOwner instanceof LocalContextBroker)||closed.complete!==true)throw Error('AuthorityUpgradePriorOwner');
+   const oldApi=api;api=await upgrade.loadSdk(config.sdk,'0.15.0');
+   ({LocalContextBroker,LocalContextClient,LocalBrokerConnection}=api);activeOwnerVersion='0.15.0';
+   result.upgrade={schema:upgrade.SCHEMA,actor_pid:process.pid,source_core_version:sourceSdk.version,activation_core_version:'0.15.0',source_sdk:sourceSdk.root,activation_sdk:config.sdk,old_modules_retained:oldApi!==null,wire_guard_changed:false};
+  }
   broker = await LocalContextBroker.create(config.domain, options);
   const newEpoch = broker.capabilities().epoch;
-  if(handoff!==null)result.public_epochs.new=newEpoch;
+  if(observer!==null)result.public_epochs.new=newEpoch;
   if (newEpoch === oldEpoch) throw Error("AuthorityEpochReused");
   const stale = new LocalContextClient(LocalBrokerConnection.fromConfig({...oldConfig, port:broker.capabilities().port}), {timeoutMs:5000});
   const fresh = new LocalContextClient(await grant(), {timeoutMs:15000});
@@ -109,12 +127,12 @@ try {
   const documents = current.context.snapshot.blocks.flatMap(block=>block.citations.map(citation=>({text:block.text, citation})));
   result.operations.push({stage:"fresh-context", fresh_epoch:true, old_staging_abort:false, new_review_release:true, new_handoff_consumed_once:true, documents});
   result.sources.facts = {revision:await broker.sourceRevision("facts"), provenance:await broker.provenance("facts")};
-  if(handoff!==null)result.public_epochs.new_source_revision=result.sources.facts.revision;
+  if(observer!==null)result.public_epochs.new_source_revision=result.sources.facts.revision;
   await fresh.forgetTicket(current.ticket);
   result.status = "ok";
 } catch (error) { result.error_code = codeFor(error); }
 finally {
-  if (broker) { try { if(handoff===null)await broker.close();else await closeOwner(broker); result.owner_closed = true; } catch(error) { result.status="error"; result.error_code=codeFor(error); } }
+  if (broker) { try { if(observer===null)await broker.close();else await closeOwner(broker); result.owner_closed = true; } catch(error) { result.status="error"; if(upgrade!==null&&result.error_code!==null)(result.secondary_error_classes??=[]).push(codeFor(error));else result.error_code=codeFor(error); } }
   else result.owner_closed = true;
   if(workers!==null){try{result.worker_observations=workers.snapshot();}finally{workers.restore();}}
 }
