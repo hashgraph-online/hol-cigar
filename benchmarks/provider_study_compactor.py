@@ -9,13 +9,14 @@ import socket
 import threading
 import time
 import sys
-from typing import Any, cast
+from typing import Any, Callable, cast
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import provider_actor_replay as replay
 import provider_inventory as inventory
+import provider_lineage as lineage
 import provider_launch_transport as transport
 import provider_process as observer
 import provider_protocol_exchange as protocol
@@ -34,6 +35,11 @@ def selected_role(value: dict[str, Any]) -> str:
 
 
 def checked_bootstrap(value: dict[str, Any], end: float) -> None:
+    _checked_bootstrap(value, end)
+
+
+def _checked_bootstrap(value: dict[str, Any], end: float, *,
+                       held_worker: dict[str, Any] | None = None) -> None:
     inventory.closed(value, {"schema", "execution_registration", "case", "socket", "socket_pin",
         "root_identity", "open_nonce", "nonce", "worker", "worker_command", "sources"}
         | {"role", "ordinal"} | ({"node_delegate"} if value.get("schema") == NODE_PROFILE else set()))
@@ -63,9 +69,93 @@ def checked_bootstrap(value: dict[str, Any], end: float) -> None:
                        str(Path(__file__).resolve()), "--node-delegate"], "CompactorAdmissionDelegateCommand")
         bridge.require(bridge.binding(Path(delegated["python"]["path"]), end) == delegated["python"],
                        "CompactorAdmissionDelegateRuntimeDrift")
-    bridge.require(bridge.binding(Path(value["worker"]["path"]), end) == value["worker"],
-                   "OriginalBrokerExecutableChanged")
+    bridge.require((bridge.binding(Path(value["worker"]["path"]), end) if held_worker is None
+                    else held_worker) == value["worker"], "OriginalBrokerExecutableChanged")
     inventory.deadline(end)
+
+
+def joint_request_entry(reservation: Any, bootstrap: dict[str, Any], child_pid: int, parent_pid: int,
+                        *, case: str, role: str, nonce: str, end: float,
+                        make_request: Callable[[dict[str, Any]], dict[str, Any]]) -> dict[str, Any]:
+    """Create one request inside a closed fresh worker/actor/guardian boundary.
+
+    Only the request escapes, after every held FD and process guard has passed.
+    Later authorization and transport boundaries obtain their own fresh bodies.
+    """
+    bridge.require(type(reservation) is protocol.RootGuardianReservation
+                   and end <= reservation.workflow_deadline and reservation.actor["pid"] == parent_pid,
+                   "OriginalCompactorReservationRequired")
+    bridge.require(selected_role(bootstrap) == role and bootstrap["case"] == case
+                   and bootstrap["nonce"] == nonce, "OriginalCompactorEntryRegistrationRequired")
+    source_pins = bootstrap.get("sources")
+    bridge.require(type(source_pins) is list and len(source_pins) == 2,
+                   "CompactorAdmissionSourceClosureRequired")
+    source_paths = [Path(bridge.descriptor(pin)["path"]) for pin in cast(list[dict[str, Any]], source_pins)]
+    bridge.require(set(source_paths) == {Path(__file__).resolve(),
+                   Path(__file__).resolve().with_name("provider_recorded_verify.mjs")}
+                   and all(path.is_absolute() and path.resolve(strict=True) == path
+                           and not path.is_symlink() for path in source_paths),
+                   "CompactorAdmissionExactSourceNamesRequired")
+    pids = (child_pid, parent_pid, reservation.guardian.pid)
+    bridge.require(len(set(pids)) == 3, "LineageOriginalChainPids")
+    def live() -> None:
+        inventory.deadline(end)
+        bridge.require(reservation.guardian.returncode is None
+                       and os.waitid(os.P_PID, reservation.guardian.pid,
+                           os.WEXITED | os.WNOHANG | os.WNOWAIT) is None,
+                       "OriginalGuardianNotLiveReserved")
+        bridge.require(lineage.parent_pid(child_pid) == parent_pid
+                       and lineage.parent_pid(parent_pid) == reservation.guardian.pid,
+                       "OriginalParentMismatch")
+    live()
+    request_value: dict[str, Any] | None = None
+    def checked(rows: tuple[dict[str, Any], ...]) -> None:
+        nonlocal request_value
+        child, actor, guardian = rows
+        live()
+        bridge.require(bridge.identity_fields(actor) == reservation.actor
+                       and bridge.identity_fields(guardian) == reservation.guardian_identity,
+                       "OriginalGuardianActorReservationChanged")
+        _checked_bootstrap(bootstrap, end, held_worker=child["executable"])
+        bridge.require(child["argv"] == bootstrap["worker_command"]
+                       and child["executable"] == bootstrap["worker"],
+                       "CompactorAdmissionOriginalWorkerRequired")
+        request_value = make_request({"schema": "cigar.provider-lineage-observation.v1",
+            "child": child, "parent": actor, "kernel_parent_pid": parent_pid,
+            "acceptance_enabled": False})
+        live()
+    # Keep original source descriptors open through request creation and final checks.
+    source_fds: list[tuple[Path, int, tuple[int, ...]]] = []
+    try:
+        for path in source_paths:
+            inventory.deadline(end)
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                identity = inventory.identity(os.fstat(fd))
+            except BaseException:
+                os.close(fd)
+                raise
+            source_fds.append((path, fd, identity))
+        observer.observe_group(pids, original_deadline=end, closed_check=checked)
+        live()
+        for path, fd, identity in source_fds:
+            bridge.require(path.resolve(strict=True) == path and not path.is_symlink()
+                           and inventory.identity(os.fstat(fd)) == identity
+                           and inventory.identity(path.lstat()) == identity,
+                           "CompactorAdmissionSourceDrift")
+        inventory.deadline(end)
+        bridge.require(request_value is not None, "OriginalCompactorRequestEntryRequired")
+        return cast(dict[str, Any], request_value)
+    finally:
+        primary = sys.exception()
+        cleanup_error: OSError | None = None
+        for _, fd, _ in source_fds:
+            try:
+                os.close(fd)
+            except OSError as error:
+                cleanup_error = error if cleanup_error is None else cleanup_error
+        if cleanup_error is not None and primary is None:
+            raise cleanup_error
 
 
 class RootCompactorAdmission:
@@ -186,20 +276,17 @@ class RootCompactorAdmission:
                                    and value["ordinal"] == 0 and value["caller_original_deadline_ns"] == caller_end_ns,
                                    "CompactorAdmissionOriginalLaunchRequired")
                     inventory.integer(value["child_pid"], 1, 2**31 - 1)
-                    checked_bootstrap(self.bootstrap, actual_end)
-                    before = reservation.observe_descendant(value["child_pid"], actual_end)
-                    child = bridge.identity_fields(before["child"])
-                    bridge.require(bridge.identity_fields(before["parent"]) == reservation.actor
-                                   and child["argv"] == self.bootstrap["worker_command"]
-                                   and child["executable"] == self.bootstrap["worker"],
-                                   "CompactorAdmissionOriginalWorkerRequired")
                     pin = self.owner.ledger.authorize_role(value["child_pid"], reservation.actor["pid"],
                         case=self.owner.case_id, role=self.role, ordinal=0,
                         inventories=self.owner.session.inventories, end=actual_end,
-                        root_nonce=self.bootstrap["nonce"])
+                        root_nonce=self.bootstrap["nonce"],
+                        compactor_entry=(reservation, self.bootstrap))
+                    admitted_record = replay.read(pin, actual_end)
                     after = reservation.observe_descendant(value["child_pid"], actual_end)
-                    bridge.require(bridge.identity_fields(after["child"]) == child
-                                   and bridge.identity_fields(after["parent"]) == reservation.actor,
+                    bridge.require(bridge.identity_fields(after["child"]) == admitted_record["request"]["child"]
+                                   and bridge.identity_fields(after["parent"]) == reservation.actor
+                                   and after["child"]["argv"] == self.bootstrap["worker_command"]
+                                   and after["child"]["executable"] == self.bootstrap["worker"],
                                    "CompactorAdmissionWorkerChangedBeforeReply")
                     return protocol.canonical_text(pin)
                 exchanged(self.bootstrap["nonce"], admitted)
@@ -247,13 +334,20 @@ def exchange(bootstrap: dict[str, Any], *, phase: str, end: float,
     bridge.require(type(verify) is bool and (verify or bootstrap.get("schema") == NODE_PROFILE),
                    "CompactorAdmissionLocalVerifierRequired")
     bridge.require(phase in {"open", "admit"}, "RootStudyClosedPhaseRequired")
+    if caller_end_ns is not None:
+        # The authenticated wire value is exact; float seconds only bound waits.
+        caller_end = bridge.ns(caller_end_ns) / 10**9
+        if phase == "open":
+            bridge.require(caller_end <= end, "RootStudyOriginalCallerWindow")
+        end = min(end, caller_end)
+        inventory.deadline(end)
     nonce = bootstrap["open_nonce"] if phase == "open" else bootstrap["nonce"]
     bridge.checksum(nonce)
     root = bridge.identity_fields(bootstrap["root_identity"])
     path = Path(bootstrap["socket"])
     socket_pin = tuple(bootstrap["socket_pin"])
     request: dict[str, Any] = {"schema": "cigar.study-compactor-request-open.v1", "case": bootstrap["case"],
-                               "caller_original_deadline_ns": str(int(end * 10**9))}
+                               "caller_original_deadline_ns": str(int(end * 10**9)) if caller_end_ns is None else caller_end_ns}
     if phase == "admit":
         bridge.require(type(child_pid) is int, "RootStudyOriginalMonitorPIDRequired")
         if child_pid is None:
@@ -401,6 +495,12 @@ def node_delegate_main() -> None:
         "actor_pid", "original_deadline_ns", "caller_original_deadline_ns"})
     bridge.require(value["schema"] == "cigar.study-compactor-delegate-input.v1"
                    and value["phase"] in ("open", "admit"), "CompactorDelegateClosedProfile")
+    if value["phase"] == "open":
+        bridge.require(value["caller_original_deadline_ns"] is None and value["child_pid"] is None,
+                       "CompactorDelegateOriginalOpenCaller")
+    else:
+        bridge.ns(value["caller_original_deadline_ns"])
+        inventory.integer(value["child_pid"], 1, 2**31 - 1)
     end = bridge.caller_deadline(bridge.ns(value["original_deadline_ns"]) / 10**9)
     inventory.integer(value["actor_pid"], 1, 2**31 - 1)
     bridge.require(value["actor_pid"] == os.getppid(), "CompactorDelegateOriginalActorParent")
@@ -412,7 +512,8 @@ def node_delegate_main() -> None:
     bridge.require(bootstrap["schema"] == NODE_PROFILE and observed["child"]["argv"] ==
                    bootstrap["node_delegate"]["command"], "CompactorDelegateRegisteredCommand")
     reply = exchange(bootstrap, phase=value["phase"], end=end, child_pid=value["child_pid"],
-                     caller_end_ns=value["caller_original_deadline_ns"], verify=False)
+                     caller_end_ns=value["original_deadline_ns"] if value["phase"] == "open"
+                                   else value["caller_original_deadline_ns"], verify=False)
     if value["phase"] == "admit":
         worker = lineage.observe_lineage(value["child_pid"], actor["pid"], original_deadline=end)
         bridge.require(bridge.identity_fields(worker["parent"]) == actor

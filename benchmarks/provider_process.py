@@ -6,6 +6,7 @@ observation decodes argc entries only, never the environment tail.
 """
 from __future__ import annotations
 
+import copy
 import ctypes
 import os
 import re
@@ -14,7 +15,7 @@ import stat
 import time
 import sys
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Callable, cast
 
 from endurance_clock_evidence import ClockObserver
 import provider_inventory as inventory
@@ -204,7 +205,8 @@ def observe(pid: int, *, original_deadline: float | None = None) -> dict[str, An
             "continuous_ns": str(sample["boot_time_ns"])}
 
 
-def observe_group(pids: tuple[int, ...], *, original_deadline: float | None = None) -> tuple[dict[str, Any], ...]:
+def observe_group(pids: tuple[int, ...], *, original_deadline: float | None = None,
+                  closed_check: Callable[[tuple[dict[str, Any], ...]], None] | None = None) -> tuple[dict[str, Any], ...]:
     """One joint fresh snapshot; identical executable bytes are read once locally.
 
     Both original descriptors remain open through all final process/path guards.
@@ -263,6 +265,10 @@ def observe_group(pids: tuple[int, ...], *, original_deadline: float | None = No
             observations.append({"pid": value, "birth": birth, "executable": binding, "argv": argv, "boot": boot,
                 "monotonic_ns": str(sample["monotonic_ns"]), "monotonic_end_ns": str(sample["monotonic_end_ns"]),
                 "continuous_ns": str(sample["boot_time_ns"])})
+        # A caller may create its request while every original FD remains held.
+        # Final guards still run after the callback; no observation grants authority.
+        if closed_check is not None:
+            closed_check(tuple(copy.deepcopy(row) for row in observations))
         # Recheck BOTH originals after the second clock/identity observation.
         for value, process, birth, path, argv, fd, identity in zip(
                 pids, processes, births, paths, commands, descriptors, identities):
@@ -276,8 +282,15 @@ def observe_group(pids: tuple[int, ...], *, original_deadline: float | None = No
         inventory.deadline(end)
         return tuple(observations)
     finally:
+        primary = sys.exception()
+        cleanup_error: OSError | None = None
         for fd in descriptors:
-            os.close(fd)
+            try:
+                os.close(fd)
+            except OSError as error:
+                cleanup_error = error if cleanup_error is None else cleanup_error
+        if cleanup_error is not None and primary is None:
+            raise cleanup_error
 
 
 def observe_pair(pid: int, parent_pid: int, *, original_deadline: float | None = None) -> tuple[dict[str, Any], dict[str, Any]]:

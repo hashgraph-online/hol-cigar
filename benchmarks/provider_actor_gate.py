@@ -157,7 +157,8 @@ class ActorGateLedger:
                        ordinal: int, inventories: list[dict[str, Any]], end: float,
                        root_nonce: str | None = None,
                        native_issuer: provider_issuer.OriginalIssuer | None = None,
-                       native_token: object | None = None) -> dict[str, Any]:
+                       native_token: object | None = None,
+                       compactor_entry: tuple[Any, dict[str, Any]] | None = None) -> dict[str, Any]:
         end = bridge.caller_deadline(end)
         bridge.checksum(case)
         bridge.require(role in provider_role_admission.ROLES and type(ordinal) is int
@@ -201,14 +202,24 @@ class ActorGateLedger:
             "case": case, "role": role, "role_ordinal": ordinal, "nonce": nonce, "previous_sha256": hashlib.sha256(bridge.canonical(self.records[-1])).hexdigest()
                 if self.paging is None and self.records else self.paging.previous_window if self.paging is not None else "0" * 64, "released": False, "acceptance_enabled": False}
         try:
-            observed = lineage.observe_lineage(child_pid, parent_pid, original_deadline=end)
-            child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
-            started = time.monotonic_ns()
-            expiry = min(started + 30000000000, int(end * 1_000_000_000)) if native_issuer is not None or self.shared_cleanup_budget else started + 30000000000
-            request = {"schema": "cigar.child-authentication-request.v2", "registration": self.registration,
-                "case": case, "role": role, "ordinal": ordinal, "child": child, "parent": parent,
-                "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
-            bridge.request(request)
+            def make_request(observed: dict[str, Any]) -> dict[str, Any]:
+                child, parent = (bridge.identity_fields(observed[name]) for name in ("child", "parent"))
+                started = time.monotonic_ns()
+                expiry = min(started + 30000000000, int(end * 1_000_000_000)) if native_issuer is not None or self.shared_cleanup_budget else started + 30000000000
+                value = {"schema": "cigar.child-authentication-request.v2", "registration": self.registration,
+                    "case": case, "role": role, "ordinal": ordinal, "child": child, "parent": parent,
+                    "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
+                return bridge.request(value)
+            if compactor_entry is None:
+                request = make_request(lineage.observe_lineage(child_pid, parent_pid, original_deadline=end))
+            else:
+                from provider_study_compactor import joint_request_entry
+                bridge.require(native_issuer is None and role in ("compactor-preflight", "compactor-copy")
+                               and ordinal == 0, "OriginalCompactorJointRoleRequired")
+                reservation, bootstrap = compactor_entry
+                request = joint_request_entry(reservation, bootstrap, child_pid, parent_pid,
+                    case=case, role=role, nonce=nonce, end=end, make_request=make_request)
+            started, expiry = bridge.ns(request["started_ns"]), bridge.ns(request["expiry_ns"])
             issuer = native_issuer if native_issuer is not None else self.create_issuer(deadline=end)
             if native_issuer is not None:
                 issuer.revalidate_original_input(end)

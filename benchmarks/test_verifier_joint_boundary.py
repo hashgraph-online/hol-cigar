@@ -3,16 +3,19 @@ from __future__ import annotations
 
 import hashlib
 import os
+import subprocess
 import sys
 from pathlib import Path
 import time
-from typing import Any
+from typing import Any, cast
 import unittest
 from unittest import mock
 
 import provider_inventory as inventory
 import provider_lineage as lineage
 import provider_process as observer
+import provider_protocol_exchange as protocol
+import provider_study_compactor as compactor
 import provider_signed_bridge as bridge
 import test_joint_lineage_observation as existing
 
@@ -341,6 +344,169 @@ class VerifierJointBoundaryTests(unittest.TestCase):
         entry.assert_called_once()
         completion.assert_called_once()
         self.assertEqual(pairs.call_count, 2)
+
+
+
+
+class ClosedGroupEntryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = existing.JointLineageObservationTests()
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.paths[103] = self.fixture.first
+        self.fixture.births[103] = "guardian-original-birth"
+        self.fixture.argv[103] = ["owned-guardian"]
+
+    def group(self, callback: Any) -> tuple[dict[str, Any], ...]:
+        return observer.observe_group((101, 102, 103), original_deadline=time.monotonic() + 5,
+                                      closed_check=callback)
+
+    def test_callback_path_replacement_refuses_and_closes_all_held_fds(self) -> None:
+        def changed(rows: tuple[dict[str, Any], ...]) -> None:
+            replacement = self.fixture.root / "replacement"
+            replacement.write_bytes(b"replacement after request construction")
+            os.replace(replacement, self.fixture.first)
+        with mock.patch.object(os, "close", wraps=os.close) as closed:
+            with self.assertRaisesRegex(ValueError, "ObservedExecutable(?:Read|Path)Drift"):
+                self.group(changed)
+            self.assertEqual(closed.call_count, 3)
+
+    def test_callback_in_place_write_refuses(self) -> None:
+        def changed(rows: tuple[dict[str, Any], ...]) -> None:
+            self.fixture.first.write_bytes(b"changed held executable body")
+        with self.assertRaisesRegex(ValueError, "ObservedExecutableReadDrift"):
+            self.group(changed)
+
+    def test_callback_mode_change_refuses(self) -> None:
+        def changed(rows: tuple[dict[str, Any], ...]) -> None:
+            self.fixture.first.chmod(0o600)
+        with self.assertRaisesRegex(ValueError, "ObservedExecutableReadDrift"):
+            self.group(changed)
+
+    def test_callback_birth_and_argv_drift_refuse(self) -> None:
+        for kind in ("birth", "argv"):
+            with self.subTest(kind=kind):
+                def changed(rows: tuple[dict[str, Any], ...]) -> None:
+                    if kind == "birth":
+                        self.fixture.births[103] = "new-guardian-birth"
+                    else:
+                        self.fixture.argv[102] = ["changed-parent"]
+                with self.assertRaisesRegex(ValueError, "ProcessObservationDrift"):
+                    self.group(changed)
+                self.fixture.births[103] = "guardian-original-birth"
+                self.fixture.argv[102] = ["owned-parent"]
+
+    def test_callback_exception_closes_without_outward_observation(self) -> None:
+        def refused(rows: tuple[dict[str, Any], ...]) -> None:
+            raise ValueError("RequestConstructionRefused")
+        with mock.patch.object(os, "close", wraps=os.close) as closed:
+            with self.assertRaisesRegex(ValueError, "RequestConstructionRefused"):
+                self.group(refused)
+            self.assertEqual(closed.call_count, 3)
+
+    def test_callback_primary_survives_close_error_and_all_fds_are_attempted(self) -> None:
+        original_close = os.close
+        count = 0
+        def close(fd: int) -> None:
+            nonlocal count
+            original_close(fd)
+            count += 1
+            if count == 1:
+                raise OSError("SyntheticCloseFailureAfterClosing")
+        def refused(rows: tuple[dict[str, Any], ...]) -> None:
+            raise ValueError("OriginalRequestFailure")
+        with mock.patch.object(os, "close", side_effect=close):
+            with self.assertRaisesRegex(ValueError, "OriginalRequestFailure"):
+                self.group(refused)
+        self.assertEqual(count, 3)
+
+    def test_callback_mutation_cannot_rewrite_outward_identity(self) -> None:
+        def changed(rows: tuple[dict[str, Any], ...]) -> None:
+            rows[0]["birth"] = "forged"
+            rows[1]["executable"]["sha256"] = "0" * 64
+        rows = self.group(changed)
+        self.assertEqual(rows[0]["birth"], "child-original-birth")
+        self.assertNotEqual(rows[1]["executable"]["sha256"], "0" * 64)
+
+    def test_each_closed_callback_gets_full_fresh_bytes(self) -> None:
+        with mock.patch.object(inventory, "file_hash", wraps=self.fixture.original_hash) as hashed:
+            self.group(lambda rows: None)
+            self.group(lambda rows: None)
+            self.assertEqual(hashed.call_count, 2)
+
+    def test_source_fstat_failure_closes_actual_open_fd_before_group(self) -> None:
+        reservation = object.__new__(protocol.RootGuardianReservation)
+        reservation.workflow_deadline = time.monotonic() + 5
+        reservation.actor = {"pid": 102}
+        reservation.guardian = cast(subprocess.Popen[bytes], mock.Mock(pid=103, returncode=None))
+        pins = [bridge.binding(Path(compactor.__file__).resolve(), reservation.workflow_deadline),
+                bridge.binding(Path(compactor.__file__).resolve().with_name("provider_recorded_verify.mjs"),
+                               reservation.workflow_deadline)]
+        value = {"schema": compactor.NODE_PROFILE, "role": "compactor-preflight", "ordinal": 0,
+                 "case": "a" * 64, "nonce": "b" * 64, "sources": pins}
+        original_open, original_fstat = os.open, os.fstat
+        opened: list[int] = []
+        def opening(path: Any, flags: int) -> int:
+            fd = original_open(path, flags)
+            opened.append(fd)
+            return fd
+        with mock.patch.object(os, "waitid", return_value=None), \
+             mock.patch.object(lineage, "parent_pid", side_effect=lambda pid: 102 if pid == 101 else 103), \
+             mock.patch.object(os, "open", side_effect=opening), \
+             mock.patch.object(os, "fstat", side_effect=OSError("SyntheticFstatFailure")), \
+             mock.patch.object(observer, "observe_group") as grouped:
+            with self.assertRaisesRegex(OSError, "SyntheticFstatFailure"):
+                compactor.joint_request_entry(reservation, value, 101, 102, case="a" * 64,
+                    role="compactor-preflight", nonce="b" * 64, end=reservation.workflow_deadline,
+                    make_request=lambda rows: {})
+            grouped.assert_not_called()
+        self.assertEqual(len(opened), 1)
+        with self.assertRaises(OSError):
+            original_fstat(opened[0])
+
+    def test_huge_bootstrap_source_list_refuses_before_open_or_group(self) -> None:
+        reservation = object.__new__(protocol.RootGuardianReservation)
+        reservation.workflow_deadline = time.monotonic() + 5
+        reservation.actor = {"pid": 102}
+        value = {"schema": compactor.NODE_PROFILE, "role": "compactor-preflight", "ordinal": 0,
+                 "case": "a" * 64, "nonce": "b" * 64, "sources": [{}] * 10000}
+        with mock.patch.object(os, "open") as opened, mock.patch.object(observer, "observe_group") as grouped:
+            with self.assertRaisesRegex(ValueError, "CompactorAdmissionSourceClosureRequired"):
+                compactor.joint_request_entry(reservation, value, 101, 102, case="a" * 64,
+                    role="compactor-preflight", nonce="b" * 64, end=reservation.workflow_deadline,
+                    make_request=lambda rows: {})
+            opened.assert_not_called()
+            grouped.assert_not_called()
+
+
+class OwnedClosedGroupEntryTests(unittest.TestCase):
+    def test_actual_owned_child_exit_during_callback_refuses_without_input(self) -> None:
+        children: list[subprocess.Popen[bytes]] = []
+        end = time.monotonic() + 5
+        try:
+            for _ in range(2):
+                children.append(subprocess.Popen([str(Path(sys.executable).resolve()), "-I", "-B", "-c",
+                    "import sys; sys.stdout.buffer.write(b'R'); sys.stdout.buffer.flush(); sys.stdin.buffer.read(1)"], stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True))
+            for child in children:
+                assert child.stdout is not None
+                self.assertEqual(child.stdout.read(1), b"R")
+            def stopped(rows: tuple[dict[str, Any], ...]) -> None:
+                children[0].kill()
+                children[0].wait(timeout=max(0.001, end-time.monotonic()))
+            with self.assertRaises((ValueError, ProcessLookupError)):
+                observer.observe_group((children[0].pid, os.getpid(), children[1].pid),
+                    original_deadline=end, closed_check=stopped)
+            self.assertEqual(children[0].returncode, -9)
+        finally:
+            cleanup_end = time.monotonic() + 5
+            for child in children:
+                if child.returncode is None:
+                    child.kill()
+                child.wait(timeout=max(0.001, cleanup_end-time.monotonic()))
+                for stream in (child.stdin, child.stdout, child.stderr):
+                    assert stream is not None
+                    stream.close()
 
 
 if __name__ == "__main__":
