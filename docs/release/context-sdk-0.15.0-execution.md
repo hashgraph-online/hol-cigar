@@ -1,3 +1,24 @@
+## Latest dependency review: report families and original structural roles
+
+ROOT `40e34d` independently classifies all 62 cross-cluster exact-text groups:
+39 contain only original scientific section headings; 23 contain nonheading
+facts, including four scientific groups. The four scientific nonheading groups
+are unannotated boilerplate/format fragments on separate inspection. Financial
+source metadata identifies 64 report/year units from 45 companies, with 14
+companies represented in multiple years. Source-family dependence must be
+reviewed before approving final inference; counts alone do not establish power.
+
+Evidence `retrieval-source-family-dependency-review-root01/report.json` is
+208,267 bytes, SHA-256
+`6a6a59e76e8e8d94a4927bf50c604cdf303a23b17429a125497a44708fc19eef`.
+Its `original-tools.json` is 13,015 bytes, SHA-256
+`a55570a56398734a9c0b910d355ccb0ad21b0f15e8567a11e26012e32e835dc9`.
+All original labels, tasks, document bytes and clusters remain unchanged.
+These are structural diagnostics, not an approved cluster rule, full split
+qualification, sufficient power or measured benefit. Continue the active
+baseline and concrete storage consumer integration described below.
+Approximately 40%, 0/10 release-qualified; goal active.
+
 ## Current continuation: original business/code mappings independently verified
 
 The preceding QASPER correction is committed as
