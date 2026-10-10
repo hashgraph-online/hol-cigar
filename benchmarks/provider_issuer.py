@@ -99,6 +99,54 @@ class OriginalIssuer:
                            "RootIssuerSourceOrRuntimeDrift")
         inventory.deadline(end)
 
+    def joint_requested_boundary(self, request: dict[str, Any], end: float, *,
+                                 require_enrolled: bool = False) -> dict[str, Any]:
+        """Fresh singleton request entry; no binding survives this boundary."""
+        child, parent = ((request.get("child"), request.get("parent"))
+                         if type(request) is dict else (None, None))
+        joint = (type(child) is dict and type(parent) is dict
+                 and type(child.get("pid")) is int and type(parent.get("pid")) is int
+                 and 0 < child["pid"] < 2**31 and 0 < parent["pid"] < 2**31
+                 and type(self.child.pid) is int and 0 < self.child.pid < 2**31
+                 and len({child["pid"], parent["pid"], self.child.pid}) == 3
+                 and parent.get("executable") == self.node)
+        if not joint:
+            self.revalidate(end)
+            bridge.request(request)
+            if require_enrolled:
+                bridge.require(self.enrolled, "IssuerRootEnrollmentRequired")
+            return lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"],
+                                           original_deadline=end)
+        inventory.deadline(end)
+        bridge.require(bool(self.origins) and self.origins[0][0] == self.node, "RootIssuerRuntimeOriginRequired")
+        for pin, identity in self.origins:
+            path = Path(pin["path"])
+            info = path.lstat()
+            bridge.require(path.is_absolute() and path.resolve(strict=True) == path
+                and not path.is_symlink() and stat.S_ISREG(info.st_mode)
+                and info.st_uid in (0, os.getuid()) and not stat.S_IMODE(info.st_mode) & 0o022
+                and inventory.identity(info) == identity, "RootIssuerSourceOrRuntimeDrift")
+            if pin != self.node:
+                bridge.require(bridge.binding(path, end) == pin, "RootIssuerSourceOrRuntimeDrift")
+        bridge.request(request)
+        if require_enrolled:
+            bridge.require(self.enrolled, "IssuerRootEnrollmentRequired")
+        observed, issuer = lineage.observe_lineage_with_peer(
+            request["child"]["pid"], request["parent"]["pid"], self.child.pid,
+            original_deadline=end)
+        actual = bridge.identity_fields(issuer)
+        bridge.require(actual == self.original and actual["executable"] == self.node,
+                       "IssuerOriginalIdentityDrift")
+        for pin, identity in self.origins:
+            path = Path(pin["path"])
+            info = path.lstat()
+            bridge.require(path.resolve(strict=True) == path and not path.is_symlink()
+                and stat.S_ISREG(info.st_mode) and info.st_uid in (0, os.getuid())
+                and not stat.S_IMODE(info.st_mode) & 0o022
+                and inventory.identity(info) == identity, "RootIssuerSourceOrRuntimeDrift")
+        inventory.deadline(end)
+        return observed
+
     def exchange(self, packet: dict[str, Any] | None, *, deadline: float | None = None) -> dict[str, Any]:
         bridge.require(not self.failed and not self.closed, "IssuerStickyClosed")
         end = min(self.end, time.monotonic() + 5) if deadline is None else min(self.end, deadline)
@@ -158,11 +206,18 @@ class OriginalIssuer:
             end = min(self.end, bridge.caller_deadline(deadline))
             bridge.require(not self.enrolled, "IssuerEnrollmentAlreadyCommitted")
             bridge.require(type(requests) is list and 0 < len(requests) <= 128, "IssuerEnrollmentBound")
-            self.revalidate(end)
+            singleton = len(requests) == 1
+            first = self.joint_requested_boundary(requests[0], end) if singleton else None
+            if not singleton:
+                self.revalidate(end)
             for request in requests:
                 inventory.deadline(end)
-                bridge.request(request)
-                observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"], original_deadline=end)
+                if singleton:
+                    assert first is not None
+                    observed = first
+                else:
+                    bridge.request(request)
+                    observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"], original_deadline=end)
                 bridge.require(bridge.identity_fields(observed["child"]) == request["child"]
                     and bridge.identity_fields(observed["parent"]) == request["parent"], "IssuerEnrollmentOriginalLineage")
                 inventory.deadline(end)
@@ -207,10 +262,7 @@ class OriginalIssuer:
 
     def _issue(self, request: dict[str, Any], end: float, *, operation: str = "issue") -> dict[str, Any]:
         bridge.require(operation in ("issue", "issue_native_initial"), "IssuerClosedOperation")
-        self.revalidate(end)
-        bridge.request(request)
-        bridge.require(self.enrolled, "IssuerRootEnrollmentRequired")
-        observed = lineage.observe_lineage(request["child"]["pid"], request["parent"]["pid"], original_deadline=end)
+        observed = self.joint_requested_boundary(request, end, require_enrolled=True)
         bridge.require(bridge.identity_fields(observed["child"]) == request["child"]
                        and bridge.identity_fields(observed["parent"]) == request["parent"],
                        "IssuerRequestOriginalLineage")

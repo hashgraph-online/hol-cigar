@@ -2,14 +2,24 @@
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
+import select
+import signal
+import os
+from types import SimpleNamespace
 from pathlib import Path
 import time
 import unittest
 import subprocess
-from typing import Any
+from typing import Any, cast
 from unittest.mock import patch
 
 import provider_issuer
+import provider_inventory as inventory
+import provider_lineage as lineage
+import provider_process as process
+import test_joint_lineage_observation as joint_fixtures
 import provider_role_admission
 import provider_signed_bridge as bridge
 import test_provider_signed_bridge as fixtures
@@ -279,6 +289,395 @@ class OriginalIssuerTests(unittest.TestCase):
         self.assertTrue(self.issuer.closed)
         self.assertTrue(self.issuer.receipt["cleanup_complete"])
         self.assertEqual(self.issuer.receipt["returncode"], 1)
+
+
+
+
+class IssuerJointEntryTests(unittest.TestCase):
+    """Actual fresh byte/FD guards with controlled kernel metadata, no authority."""
+    def setUp(self) -> None:
+        self.fixture = joint_fixtures.JointLineageObservationTests()
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.paths.update({101: self.fixture.second, 102: self.fixture.first,
+                                   103: self.fixture.first})
+        self.fixture.births.update({101: "a" * 64, 102: "b" * 64, 103: "c" * 64})
+        self.fixture.argv[103] = [str(self.fixture.first), "controlled-issuer"]
+        parent = patch.object(lineage, "parent_pid", return_value=102)
+        parent.start()
+        self.addCleanup(parent.stop)
+        values = process.observe_group((101, 102, 103))
+        self.issuer = object.__new__(provider_issuer.OriginalIssuer)
+        self.issuer.node = bridge.identity_fields(values[2])["executable"]
+        self.issuer.original = bridge.identity_fields(values[2])
+        self.issuer.child = cast(subprocess.Popen[bytes], SimpleNamespace(pid=103))
+        program = self.fixture.root / "controlled-issuer-source"
+        verifier = self.fixture.root / "controlled-verifier-source"
+        registration = self.fixture.root / "registration.json"
+        manifest = self.fixture.root / "inventory.ndjson"
+        for path in (program, verifier, registration, manifest):
+            path.write_bytes((path.name + " controlled bytes\n").encode())
+            path.chmod(0o600)
+        self.issuer.program = self.pin(program)
+        self.issuer.origins = [(pin, inventory.identity(Path(pin["path"]).lstat()))
+                              for pin in (self.issuer.node, self.issuer.program, self.pin(verifier))]
+        self.issuer.end = time.monotonic() + 30
+        self.issuer.enrolled = False
+        self.issuer.failed = False
+        self.issuer.closed = False
+        self.issuer.receipt = {"primary": None, "cleanup_complete": False}
+        now = time.monotonic_ns()
+        self.request: dict[str, Any] = {"schema": "cigar.child-authentication-request.v2",
+            "registration": self.pin(registration), "case": "d" * 64, "role": "protocol",
+            "ordinal": 0, "child": bridge.identity_fields(values[0]),
+            "parent": bridge.identity_fields(values[1]), "nonce": "e" * 64,
+            "started_ns": str(now), "expiry_ns": str(now + 5_000_000_000),
+            "inventories": [{**self.pin(manifest), "profile": "cigar.provider-inventory-profile.v1"}]}
+        self.node_identity = inventory.identity(self.fixture.first.stat())[:2]
+        self.node_reads = 0
+        def counted(fd: int, maximum: int, end: float) -> tuple[int, str]:
+            if inventory.identity(os.fstat(fd))[:2] == self.node_identity:
+                self.node_reads += 1
+            return self.fixture.original_hash(fd, maximum, end)
+        self.counted_hash = counted
+
+    def pin(self, path: Path) -> dict[str, Any]:
+        body = path.read_bytes()
+        return {"path": str(path), "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+    def boundary(self, end: float | None = None) -> dict[str, Any]:
+        return self.issuer.joint_requested_boundary(self.request,
+            time.monotonic() + 5 if end is None else end)
+
+    def disposed(self) -> None:
+        self.issuer.closed = True
+        self.issuer.receipt["cleanup_complete"] = True
+
+    def test_singleton_enroll_and_issue_each_read_one_fresh_node_entry(self) -> None:
+        end = time.monotonic() + 5
+        with (patch.object(inventory, "file_hash", side_effect=self.counted_hash),
+              patch.object(inventory, "verify_inventory", return_value={}) as inventories,
+              patch.object(self.issuer, "exchange", return_value={}) as exchange):
+            self.issuer.enroll(policy_sha256="f" * 64, requests=[self.request],
+                               expiry_ns=self.request["expiry_ns"], deadline=end)
+            self.assertEqual(self.node_reads, 1)
+            self.issuer.issue(self.request, deadline=end)
+            self.assertEqual(self.node_reads, 2)
+            self.assertEqual(inventories.call_count, 2)
+            self.assertEqual([row.kwargs["original_deadline"] for row in inventories.call_args_list], [end, end])
+            self.assertEqual([row.kwargs["deadline"] for row in exchange.call_args_list], [end, end])
+            self.assertEqual([row.args[0]["operation"] for row in exchange.call_args_list], ["enroll", "issue"])
+
+    def test_each_entry_reads_fresh_bytes_and_later_mutation_refuses(self) -> None:
+        with patch.object(inventory, "file_hash", side_effect=self.counted_hash):
+            self.boundary()
+            self.boundary()
+            self.assertEqual(self.node_reads, 2)
+            self.fixture.first.write_bytes(b"changed runtime at next entry\n")
+            with self.assertRaisesRegex(ValueError, "^RootIssuerSourceOrRuntimeDrift$"):
+                self.boundary()
+
+    def test_joint_requires_actual_node_first_origin(self) -> None:
+        self.issuer.origins.reverse()
+        with patch.object(lineage, "observe_lineage_with_peer") as group:
+            with self.assertRaisesRegex(ValueError, "^RootIssuerRuntimeOriginRequired$"):
+                self.boundary()
+            group.assert_not_called()
+
+    def test_non_node_origin_content_binding_is_still_checked(self) -> None:
+        self.issuer.origins[1] = ({**self.issuer.program, "sha256": "0" * 64}, self.issuer.origins[1][1])
+        with patch.object(lineage, "observe_lineage_with_peer") as group:
+            with self.assertRaisesRegex(ValueError, "^RootIssuerSourceOrRuntimeDrift$"):
+                self.boundary()
+            group.assert_not_called()
+
+    def test_writable_origin_refuses_before_any_joint_observation(self) -> None:
+        Path(self.issuer.program["path"]).chmod(0o622)
+        with patch.object(lineage, "observe_lineage_with_peer") as group:
+            with self.assertRaisesRegex(ValueError, "^RootIssuerSourceOrRuntimeDrift$"):
+                self.boundary()
+            group.assert_not_called()
+
+    def test_issuer_birth_and_argv_drift_during_shared_read_refused(self) -> None:
+        for kind in ("birth", "argv"):
+            with self.subTest(kind=kind):
+                self.fixture.births[103] = "c" * 64
+                self.fixture.argv[103] = [str(self.fixture.first), "controlled-issuer"]
+                def changed(fd: int, maximum: int, end: float) -> tuple[int, str]:
+                    result = self.fixture.original_hash(fd, maximum, end)
+                    if inventory.identity(os.fstat(fd))[:2] == self.node_identity:
+                        if kind == "birth":
+                            self.fixture.births[103] = "f" * 64
+                        else:
+                            self.fixture.argv[103] = ["changed-issuer"]
+                    return result
+                with patch.object(inventory, "file_hash", side_effect=changed):
+                    with self.assertRaisesRegex(ValueError, "^ProcessObservationDrift$"):
+                        self.boundary()
+
+    def test_requested_child_drift_at_peer_clock_is_caught_by_final_all_checks(self) -> None:
+        calls = 0
+        def clock() -> dict[str, int]:
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                self.fixture.births[101] = "f" * 64
+            now = time.monotonic_ns()
+            return {"monotonic_ns": now, "monotonic_end_ns": now, "boot_time_ns": now}
+        with patch.object(self.fixture.clock_type, "sample", side_effect=clock):
+            with self.assertRaisesRegex(ValueError, "^ProcessObservationDrift$"):
+                self.boundary()
+        self.assertEqual(calls, 3)
+
+    def test_shared_node_bytes_changed_after_read_refused(self) -> None:
+        def changed(fd: int, maximum: int, end: float) -> tuple[int, str]:
+            result = self.fixture.original_hash(fd, maximum, end)
+            if inventory.identity(os.fstat(fd))[:2] == self.node_identity:
+                self.fixture.first.write_bytes(b"changed after shared full read\n")
+            return result
+        with patch.object(inventory, "file_hash", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "^ObservedExecutableReadDrift$"):
+                self.boundary()
+
+    def test_distinct_issuer_hardlink_path_is_not_shared_or_trusted(self) -> None:
+        alias = self.fixture.root / "issuer-hardlink"
+        os.link(self.fixture.first, alias)
+        self.fixture.paths[103] = alias
+        self.issuer.origins = [(pin, inventory.identity(Path(pin["path"]).lstat()))
+                              for pin, _ in self.issuer.origins]
+        with patch.object(inventory, "file_hash", side_effect=self.counted_hash):
+            with self.assertRaisesRegex(ValueError, "^IssuerOriginalIdentityDrift$"):
+                self.boundary()
+        self.assertEqual(self.node_reads, 2)
+
+    def test_parent_relation_drift_after_joint_group_refused(self) -> None:
+        with patch.object(lineage, "parent_pid", side_effect=[102, 104]):
+            with self.assertRaisesRegex(ValueError, "^LineageIdentityDrift$"):
+                self.boundary()
+
+    def test_expiration_during_shared_read_keeps_original_deadline(self) -> None:
+        end = time.monotonic() + 0.02
+        def expired(fd: int, maximum: int, original: float) -> tuple[int, str]:
+            result = self.fixture.original_hash(fd, maximum, original)
+            if inventory.identity(os.fstat(fd))[:2] == self.node_identity:
+                self.assertEqual(original, end)
+                time.sleep(max(0.0, end - time.monotonic()) + 0.002)
+            return result
+        with patch.object(inventory, "file_hash", side_effect=expired):
+            with self.assertRaises(ValueError):
+                self.boundary(end)
+
+    def test_origin_drift_during_peer_clock_refused_by_final_origin_guard(self) -> None:
+        calls = 0
+        def clock() -> dict[str, int]:
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                Path(self.issuer.program["path"]).write_bytes(b"source changed after precheck\n")
+            now = time.monotonic_ns()
+            return {"monotonic_ns": now, "monotonic_end_ns": now, "boot_time_ns": now}
+        with patch.object(self.fixture.clock_type, "sample", side_effect=clock):
+            with self.assertRaisesRegex(ValueError, "^RootIssuerSourceOrRuntimeDrift$"):
+                self.boundary()
+
+    def test_alias_issuer_pid_uses_original_fallback(self) -> None:
+        self.issuer.child = cast(subprocess.Popen[bytes], SimpleNamespace(pid=102))
+        with (patch.object(lineage, "observe_lineage_with_peer") as group,
+              patch.object(inventory, "file_hash", side_effect=self.counted_hash)):
+            self.boundary()
+            group.assert_not_called()
+        self.assertEqual(self.node_reads, 2)
+
+    def test_non_node_parent_uses_original_fallback(self) -> None:
+        self.fixture.paths[102] = self.fixture.second
+        self.request["parent"]["executable"] = self.pin(self.fixture.second)
+        with (patch.object(lineage, "observe_lineage_with_peer") as group,
+              patch.object(inventory, "file_hash", side_effect=self.counted_hash)):
+            self.boundary()
+            group.assert_not_called()
+        self.assertEqual(self.node_reads, 1)
+
+    def test_multiple_enrollment_requests_keep_original_fresh_boundaries(self) -> None:
+        second = copy.deepcopy(self.request)
+        second["nonce"] = "f" * 64
+        with (patch.object(lineage, "observe_lineage_with_peer") as group,
+              patch.object(inventory, "file_hash", side_effect=self.counted_hash),
+              patch.object(inventory, "verify_inventory", return_value={}) as inventories,
+              patch.object(self.issuer, "exchange", return_value={})):
+            self.issuer.enroll(policy_sha256="f" * 64, requests=[self.request, second],
+                               expiry_ns=self.request["expiry_ns"], deadline=time.monotonic() + 5)
+            group.assert_not_called()
+            self.assertEqual(inventories.call_count, 2)
+        self.assertEqual(self.node_reads, 3)
+
+    def test_request_identity_mismatch_remains_sticky_and_withholds_exchange(self) -> None:
+        self.request["child"]["birth"] = "f" * 64
+        with (patch.object(self.issuer, "exchange") as exchange,
+              patch.object(self.issuer, "dispose", side_effect=self.disposed)):
+            with self.assertRaisesRegex(ValueError, "^IssuerEnrollmentOriginalLineage$"):
+                self.issuer.enroll(policy_sha256="f" * 64, requests=[self.request],
+                                   expiry_ns=self.request["expiry_ns"], deadline=time.monotonic() + 5)
+            exchange.assert_not_called()
+        self.assertTrue(self.issuer.failed)
+        self.assertTrue(self.issuer.receipt["cleanup_complete"])
+
+    def test_malformed_request_keeps_closed_schema_refusal(self) -> None:
+        malformed = cast(dict[str, Any], None)
+        with self.assertRaises(ValueError):
+            self.issuer.joint_requested_boundary(malformed, time.monotonic() + 5)
+
+    def test_unenrolled_issue_withholds_exchange_before_group(self) -> None:
+        with (patch.object(self.issuer, "exchange") as exchange,
+              patch.object(lineage, "observe_lineage_with_peer") as group,
+              patch.object(self.issuer, "dispose", side_effect=self.disposed)):
+            with self.assertRaisesRegex(ValueError, "^IssuerRootEnrollmentRequired$"):
+                self.issuer.issue(self.request, deadline=time.monotonic() + 5)
+            exchange.assert_not_called()
+            group.assert_not_called()
+        self.assertTrue(self.issuer.failed)
+        self.assertTrue(self.issuer.receipt["cleanup_complete"])
+
+
+
+
+class ActualIssuerNodeParentTests(unittest.TestCase):
+    def test_owned_node_parent_python_child_and_issuer_joint_signed_positive(self) -> None:
+        fixture = fixtures.SignedBridgeTests("test_actual_signed_positive_and_nonce_replay")
+        fixture._testMethodName = self._testMethodName
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        python = str(process.executable(os.getpid()))
+        program = (
+            "import {spawn} from 'node:child_process';"
+            "const child=spawn(process.argv[1],['-I','-B','-c',"
+            "\"import sys;print('owned',flush=True);sys.stdin.buffer.read(1)\"],"
+            "{env:{PATH:'/usr/bin:/bin',LANG:'C'},stdio:['pipe','pipe','pipe']});"
+            "const terminal=new Promise(resolve=>child.once('close',(code,signal)=>resolve({code,signal})));"
+            "child.stdout.once('data',body=>{if(body.toString()!=='owned\\n')throw Error('OwnedChildReady');"
+            "console.log(JSON.stringify({child_pid:child.pid,parent_pid:process.pid}));});"
+            "process.stdin.once('data',async()=>{child.stdin.end('x');const result=await terminal;"
+            "console.log(JSON.stringify({child_pid:child.pid,parent_pid:process.pid,...result}));"
+            "process.stdin.destroy();process.exitCode=result.code===0&&result.signal===null?0:1;});"
+        )
+        parent = fixture.spawn([fixture.node, "--input-type=module", "--eval", program, "--", python])
+        ready = json.loads(fixture.frame(parent))
+        self.assertEqual(set(ready), {"child_pid", "parent_pid"})
+        self.assertEqual(ready["parent_pid"], parent.pid)
+        self.assertIs(type(ready["child_pid"]), int)
+        self.assertTrue(0 < ready["child_pid"] < 2**31)
+        cleanup_end: float | None = None
+        def original_cleanup_end() -> float:
+            nonlocal cleanup_end
+            if cleanup_end is None:
+                cleanup_end = time.monotonic() + 5
+            return cleanup_end
+        def close_parent() -> None:
+            end = original_cleanup_end()
+            terminal: dict[str, Any] | None = None
+            primary: str | None = None
+            secondary: str | None = None
+            try:
+                assert parent.stdin is not None and parent.stdout is not None
+                if parent.poll() is None:
+                    parent.stdin.write(b"close\n")
+                    parent.stdin.flush()
+                    self.assertTrue(select.select([parent.stdout], [], [], max(0.0, end - time.monotonic()))[0])
+                    body = parent.stdout.readline(bridge.LIMIT + 1)
+                    self.assertTrue(body.endswith(b"\n") and len(body) <= bridge.LIMIT)
+                    terminal = json.loads(body)
+                    self.assertEqual(terminal, {**ready, "code": 0, "signal": None})
+                parent.wait(timeout=max(0.001, end - time.monotonic()))
+                self.assertEqual(parent.returncode, 0)
+            except BaseException as error:
+                primary = type(error).__name__
+                try:
+                    if parent.returncode is None:
+                        try:
+                            os.killpg(parent.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        parent.wait(timeout=max(0.001, end - time.monotonic()))
+                except BaseException as cleanup_error:
+                    secondary = type(cleanup_error).__name__
+                raise
+            finally:
+                fixture.keep("actual-node-parent-python-child-terminal", {
+                    "ready": ready, "terminal": terminal, "parent_pid": parent.pid,
+                    "parent_returncode": parent.returncode, "parent_reaped": parent.returncode is not None,
+                    "primary_error_class": primary, "secondary_cleanup_error_class": secondary, "original_cleanup_end_ns": str(int(end * 1e9)),
+                    "finished_ns": str(time.monotonic_ns()), "scope": "synthetic-owned-component"})
+        self.addCleanup(close_parent)
+        observed = lineage.observe_lineage(ready["child_pid"], parent.pid, original_deadline=time.monotonic() + 5)
+        fixture.request.update(role="protocol", child=bridge.identity_fields(observed["child"]),
+                               parent=bridge.identity_fields(observed["parent"]))
+        actual = provider_issuer.OriginalIssuer(node=fixture.policy["node"],
+            program=fixture.bind(Path(provider_issuer.__file__).resolve().with_name("provider_issuer.mjs")))
+        def close_issuer() -> None:
+            if not actual.closed and not actual.failed:
+                actual.close(deadline=original_cleanup_end())
+            else:
+                actual.dispose()
+            fixture.keep("actual-joint-issuer-terminal", {"receipt": actual.receipt,
+                "scope": "synthetic-owned-component"})
+            self.assertTrue(actual.receipt["cleanup_complete"])
+        self.addCleanup(close_issuer)
+        fixture.policy.update(provider=actual.program, provider_identity=actual.original,
+                              allowed=[bridge.request_binding(fixture.request)])
+        fixture.policy["sources"] = [pin for pin in fixture.policy["sources"]
+                                    if pin["path"] != str(fixture.signer)] + [actual.program]
+        fixture.publish_policy()
+        fixture.bootstrap.update(policy_sha256=fixture.policy_sha, provider_identity=actual.original,
+            key_sha256=actual.ready["key_sha256"], public_spki=actual.ready["public_spki"])
+        node_identity = inventory.identity(Path(actual.node["path"]).stat())[:2]
+        reads = 0
+        entries: list[dict[str, Any]] = []
+        inputs: list[int] = []
+        replies: list[int] = []
+        original_hash = inventory.file_hash
+        original_joint = actual.joint_requested_boundary
+        original_input = actual.revalidate_original_input
+        original_reply = actual.revalidate
+        def counted(fd: int, maximum: int, end: float) -> tuple[int, str]:
+            nonlocal reads
+            if inventory.identity(os.fstat(fd))[:2] == node_identity:
+                reads += 1
+            return original_hash(fd, maximum, end)
+        def joint(request: dict[str, Any], end: float, *, require_enrolled: bool = False) -> dict[str, Any]:
+            before = reads
+            result = original_joint(request, end, require_enrolled=require_enrolled)
+            entries.append({"node_reads": reads - before, "original_end_ns": str(int(end * 1e9)),
+                "child_pid": request["child"]["pid"], "parent_pid": request["parent"]["pid"],
+                "issuer_pid": actual.child.pid})
+            return result
+        def original_frame_input(end: float) -> None:
+            before = reads
+            original_input(end)
+            inputs.append(reads - before)
+        def original_frame_reply(end: float) -> None:
+            before = reads
+            original_reply(end)
+            replies.append(reads - before)
+        end = time.monotonic() + 5
+        with (patch.object(inventory, "file_hash", side_effect=counted),
+              patch.object(actual, "joint_requested_boundary", side_effect=joint),
+              patch.object(actual, "revalidate_original_input", side_effect=original_frame_input),
+              patch.object(actual, "revalidate", side_effect=original_frame_reply)):
+            actual.enroll(policy_sha256=fixture.policy_sha, requests=[fixture.request],
+                          expiry_ns=str(fixture.expiry), deadline=end)
+            envelope = actual.issue(fixture.request, deadline=end)
+        self.assertEqual([row["node_reads"] for row in entries], [1, 1])
+        self.assertEqual([row["original_end_ns"] for row in entries], [str(int(end * 1e9))] * 2)
+        self.assertEqual(inputs, [1, 1])
+        self.assertEqual(replies, [1, 1])
+        self.assertEqual(reads, 6)
+        verified = fixture.verifier().verify(envelope, fixture.request)
+        self.assertEqual(verified["receipt"]["returncode"], 0)
+        fixture.keep("actual-joint-enroll-issue-proof", {"entry_observations": entries,
+            "input_node_reads": inputs, "reply_node_reads": replies, "node_reads": reads,
+            "signed_verifier_returncode": verified["receipt"]["returncode"],
+            "child": fixture.request["child"], "parent": fixture.request["parent"],
+            "issuer": actual.original, "scope": "synthetic-owned-component",
+            "full_workflow_qualified": False})
 
 
 if __name__ == "__main__":
