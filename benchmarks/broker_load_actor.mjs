@@ -100,6 +100,12 @@ class Actor {
   }
   async command(command) {
     switch(command.op) {
+      case "resources_diagnostic": {
+        const {nodeResourceDiagnostic}=await import("./node_sdk_resources.mjs");
+        return nodeResourceDiagnostic(this.client, {tickets:this.retained.size,contexts:this.contexts.size,
+          rendered_bytes:[...this.contexts.values()].reduce(
+            (total,context)=>total+Buffer.byteLength(context.rendered),0)});
+      }
       case "resources_gc": {
         if (!this.gcDiagnostics) {
           const {NaturalGcDiagnostics}=await import("./node_gc_resources.mjs");

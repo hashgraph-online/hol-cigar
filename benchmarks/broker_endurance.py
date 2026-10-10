@@ -27,11 +27,12 @@ import endurance_evidence as evidence
 from broker_load import CONFIG, cleanup, copy_tree, fixture, runtime_for
 from broker_soak import HARNESSES, Journal, Soak
 from broker_soak import replay as replay_api
+from mixed_memory_resources import ResourceDiagnosticSoak, replay as replay_resources
 from broker_storage import encoded, file_hash
 from process_observer import BsdInfo as BsdInfo, TaskInfo as TaskInfo, ProcessObserver as ProcessObserver, linux_birth as linux_birth
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_resources.mjs", "process_observer.py")
+EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_resources.mjs", "node_sdk_resources.mjs", "mixed_memory_resources.py", "process_observer.py")
 PROFILES = {
     ("darwin", "arm64"): "aarch64-apple-darwin",
     ("linux", "x86_64"): "x86_64-unknown-linux-gnu",
@@ -43,7 +44,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.v1"):
+def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.v1", resource_sample_seconds=None):
     require(study in ("uninterrupted", "recovery"), "unsupported study")
     require(purpose in ("diagnostic", "acceptance"), "invalid purpose")
     require(
@@ -60,7 +61,7 @@ def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.
     periods = dict(evidence.PERIODS)
     if study == "recovery":
         periods["restart"] = 3600
-    return {
+    config = {
         "seconds": seconds,
         "mode": f"{study}-{purpose}",
         "study": study,
@@ -77,6 +78,12 @@ def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.
         "lease_ms": 300_000,
         "periods_seconds": periods,
     }
+    if resource_sample_seconds is not None:
+        require(purpose == "diagnostic", "resource samples are diagnostic only")
+        require(type(resource_sample_seconds) is int and 1 <= resource_sample_seconds <= 300,
+                "invalid resource sample interval")
+        config["resource_sample_seconds"] = resource_sample_seconds
+    return config
 
 
 def regular(path):
@@ -256,7 +263,8 @@ class PairedJournal:
 
 
 def freeze(args):
-    config = configuration(args.study, args.purpose, args.seconds, args.storage_mode)
+    config = configuration(args.study, args.purpose, args.seconds, args.storage_mode,
+                           getattr(args, "resource_sample_seconds", None))
     require(sys.version_info[:2] == (3, 14), "registered Python 3.14 required")
     require(re.fullmatch(r"[0-9a-f]{40}", args.sdk_commit), "exact source commit required")
     profile = PROFILES.get((sys.platform, platform.machine()))
@@ -374,6 +382,7 @@ def validate_inputs(directory):
             config["purpose"],
             config["seconds"],
             config["storage_mode"],
+            config.get("resource_sample_seconds"),
         ),
         "configuration drift",
     )
@@ -399,6 +408,7 @@ def validate_inputs(directory):
         "shared_views",
         "endurance_evidence",
         "endurance_clock_evidence",
+        "mixed_memory_resources",
     ):
         imported = Path(sys.modules[module].__file__).resolve()
         expected = directory / "harness" / (module + ".py")
@@ -447,12 +457,17 @@ def run(directory):
     process = ProcessJournal(directory / "process-observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
     paired = PairedJournal(primary, process, ProcessObserver(), plan["dedicated_host"])
     sys.path.insert(0, str(directory / "python"))
-    soak = Soak(directory, plan, paired)
+    resource = None
+    if "resource_sample_seconds" in plan["configuration"]:
+        resource = Journal(directory / "node-resource-observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
+        soak = ResourceDiagnosticSoak(directory, plan, paired, resource)
+    else:
+        soak = Soak(directory, plan, paired)
     if plan["configuration"]["storage_mode"] == "sqlite-rows.v1":
         # Unsupported SDKs/workers fail; never change the registered storage policy.
         soak.options["storage_mode"] = "sqlite-rows.v1"
     paired.soak = soak
-    failure, measurements, memory, clocks = None, None, None, None
+    failure, measurements, memory, clocks, resources = None, None, None, None, None
 
     def stop(_signal, _frame):
         raise InterruptedError("endurance interrupted")
@@ -486,6 +501,8 @@ def run(directory):
             }
         primary.close()
         process.close()
+        if resource is not None:
+            resource.close()
     full_duration = 259200 if plan["configuration"]["study"] == "uninterrupted" else 86400
     if failure is None:
         try:
@@ -495,6 +512,10 @@ def run(directory):
                 "primary evidence drift",
             )
             clocks = clock_evidence.replay(directory)
+            if resource is not None:
+                resources = replay_resources(directory / "node-resource-observations.jsonl",
+                                              plan["configuration"], soak.actor_pids)
+                require(resources["sha256"] == resource.digest.hexdigest(), "resource evidence drift")
             if plan["configuration"]["seconds"] == full_duration:
                 memory = evidence.replay(memory_plan, directory / "process-observations.jsonl")
         except Exception as error:
@@ -523,6 +544,11 @@ def run(directory):
         "short_diagnostic": plan["configuration"]["seconds"] != full_duration,
         "model_calls": 0,
     }
+    if resource is not None:
+        report["node_resource_observations"] = {"path": "node-resource-observations.jsonl",
+            "sha256": resource.digest.hexdigest(), "observations": resource.count,
+            "scope": "Diagnostic snapshots only; SDK socket/listener/timer ownership unobserved.",
+            "independent_replay": resources, "release_qualified": False}
     with (directory / "result.json").open("xb") as stream:
         stream.write(encoded(report))
     print(json.dumps(report), flush=True)
@@ -549,6 +575,8 @@ def main():
     setup.add_argument("--study", choices=("uninterrupted", "recovery"), required=True)
     setup.add_argument("--purpose", choices=("diagnostic", "acceptance"), default="diagnostic")
     setup.add_argument("--seconds", type=int)
+    setup.add_argument("--resource-sample-seconds", type=int,
+                       help="Diagnostic-only Node snapshots; acceptance workload stays unchanged")
     setup.add_argument(
         "--storage-mode",
         choices=("sqlite-checkpoint.v1", "sqlite-rows.v1"),

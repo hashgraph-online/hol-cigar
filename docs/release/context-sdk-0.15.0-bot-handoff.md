@@ -1,3 +1,62 @@
+## Diagnostic mixed-client resource sampling implemented and checked
+
+The mixed-client endurance producer now accepts an explicit diagnostic-only
+`--resource-sample-seconds` interval from1 through300 seconds. It requests
+the existing six Node actors after a normal twelve-client cycle, under one
+shared original five-second deadline. It records V8 heap/capacity, RSS, external
+and ArrayBuffer bytes, aggregate active-resource counts, actual harness ticket/
+context-map counts and retained rendered bytes. Public SDK lifecycle counters
+are selected when available; published clients without diagnostics retain null
+counters and status unavailable. SDK socket/listener/timer ownership stays
+explicitly unobserved. No private fields, forced GC, profiler or content capture
+are added.
+
+Independent diagnostic replay checks exact fields, actor/PID order, bounded
+numeric values, original deadlines, sequence/cadence, digest and missing samples.
+Invalid replies retain only size/hash/class and actor identity; remaining
+requested replies are drained under the same deadline before rejection. A queue
+timeout aborts without retry. All four entire default configurations compare
+equal to the genuine HEAD695e5eab configuration, so acceptance periods, mixed
+roster, duration, cadence and resource bounds are unchanged. Acceptance refuses
+the sampling flag. The legacy resources command and frozen historical producers
+remain separate.
+
+Actual20a7e6/session92113 ended eba554 exit0:63 Python checks passed.
+Node0f190c passes six checks, including actual process measurements and public
+diagnostic counter selection/refusal. Final source e1bb03 passes16 focused
+Python checks after the unused test import was removed. Ruff9e748e initially
+found that import; final adaca3 passes three sources. Normal mypy0e20a9/session39890
+ended328bf5 passing two sources. Initial system-Python ruff/mypy invocations
+failed because those modules were absent; all failures are retained. No strict
+mypy, native workload, sustained memory plateau or complete release gate is
+claimed by these checks.
+
+ROOT13c9c0 freezes six source bodies and two genuine695e5eab beforeimages,
+checks all232 original corrected-baseline input pins with zero changed-source
+overlap, and compares all four default configurations. Evidence under
+CIGAR/releases/cigar-0.15.0-development:
+- mixed-memory-sampling-source-proposal-root01/report.json:7,031 bytes,
+  SHA-256 2e9011384fcce17b36a1e41eeffe0ceaac966f9fe9f497d851996a2379de547a.
+- Its qa-original-tools.json:23,800 bytes,
+  SHA-256 cadd83a5942ec218cb660e2f60888fb0253a64c045514c28efac083b63497a97.
+
+Both original retrieval handles94000 and85991 are live in actual aff9fa and
+5402ea polls, respectively. These current polls do not update the older
+immutable completion counts or establish whole-study disposition. Preserve
+their original processes and input pins.
+
+Next: preregister and independently review separate published0.14 original-
+runtime and selected-runtime mixed-client controls, then execute fresh bounded
+native diagnostics and sustained diagnosis. Identify and fix demonstrated
+retention before final72h uninterrupted/24h recovery and platform tests.
+Storage lifecycle07 remains useful partial work:72 checks, Ruff and strict
+mypy passed; pressure/protocol/current-use consumers and maximum-prefix timing
+still need implementation and actual qualification. Capacity credit stays
+disabled. Storage WIP is excluded from this memory checkpoint. Goal active,
+approximately40%,0/10 fully release-qualified; only the unfamiliar-human trial
+is waived. All remaining numerical, safety, platform and distribution gates
+remain mandatory.
+
 ## Signed storage admission component: all15 cases independently verified
 
 ROOT ran immutable proposal06 against HEAD468fe662. Actual session42045

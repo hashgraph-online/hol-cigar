@@ -141,3 +141,36 @@ dependency inventory, freeze final distribution bytes, and reserve dedicated
 macOS and Linux hosts. Execute each uninterrupted and recovery study separately.
 Windows sustained tests and all seven installed native target checks remain
 mandatory for the declared platform coverage.
+
+## Optional mixed-client Node resource diagnostics
+
+During freeze, add `--purpose diagnostic --seconds 60
+--resource-sample-seconds 10` to the explicit artifact command above. The
+sampling interval is an integer from1 through300 seconds. Acceptance refuses
+this option; omitting it preserves the original workload configuration. Use a
+fresh destination for each separately registered SDK/runtime control.
+
+The frozen harness includes `mixed_memory_resources.py` and
+`node_sdk_resources.mjs`. Six existing Node actors are sampled after a normal
+cycle under one shared five-second deadline, without worker or actor replacement.
+There is no catch-up burst for missed sampling slots. All normal maintenance
+periods and progress checks still apply; sampling adds diagnostic overhead.
+No forced GC, private SDK handles or profiler is enabled.
+
+An exclusive `node-resource-observations.jsonl` stream records numeric process,
+heap/external/ArrayBuffer and active-resource measurements, actual harness
+retention counts and available public SDK lifecycle counters. Each actor reply
+is limited to64KiB and the journal to2GiB. ArrayBuffers is included in external;
+never sum those fields. Missing SDK counters remain null and unavailable.
+Socket/listener/timer ownership remains unobserved; aggregate process resource
+counts cannot establish SDK ownership.
+
+Malformed replies retain only byte count, SHA-256, failure class and actor PID.
+Other requested replies drain within the original deadline before rejection;
+timeout or process loss aborts without retry. Independent replay validates the
+closed numeric schema, original actor ordering/PIDs, shared deadline, sequence,
+sampling gaps, first/final coverage and journal digest. Result metadata binds
+this stream and explicitly sets its `release_qualified=false`.
+These diagnostics do not establish plateau, causality, original-runtime
+compatibility or any endurance gate. Preregister and review real artifact/runtime
+controls before executing them.
