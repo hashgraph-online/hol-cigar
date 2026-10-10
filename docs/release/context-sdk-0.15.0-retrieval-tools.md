@@ -150,6 +150,37 @@ it is not advertised as a local graph capability.
 
 ## Remaining mandatory retrieval work
 
+### Baseline-only evaluation phase
+
+The benchmark producer now supports `freeze --baseline-only`. Supply the same
+label-blind workload, exact counter, seed and paired Python/Node descriptors as
+the full producer, with exactly these three treatment keys:
+
+- `released-014-default`
+- `released-014-hook`
+- `flat-lexical`
+
+The baseline registration deliberately excludes `candidate-015-ranked` and its
+SDK descriptor. It retains every task, all three token budgets and both runtimes,
+using the same frozen ordering, source closure, original outcomes and token/citation
+replay. Hook and flat treatments must use the exact released-default renderer.
+The producer rejects candidate treatments, cells or a changed phase. `run` and
+`export` consume the resulting registration through the existing CLI.
+
+Baseline registrations, runs and exports use separate v2 schemas with
+`phase: baseline-only`. Exported runtime streams contain only the three baseline
+methods; they cannot satisfy the complete four-method benefit scorer. Reports
+leave coverage and power review pending and mark candidate comparison false.
+Neither a phase name nor passing source tests establish independent labels,
+split review, feasibility, statistical power, runtime qualification or benefit.
+
+Use these outputs to review baseline feasibility, annotation coverage, clustered
+variance and the prespecified effect/power assumptions before exposing candidate
+scores. Freeze the reviewed final comparison separately; the original full v1
+registration remains the default and still requires all four methods. Do not
+pool Python and Node observations as additional independent tasks, tune from
+held-out baseline labels, or replace failed baseline cells with retries.
+
 Independent final labels must stay separate from selector tuning. The preregistered four-method/
 three-budget, three-domain clustered evaluation in
 `../proposals/context-sdk-0.15.0-retrieval-protocol.md`, runtime/token/citation/closure

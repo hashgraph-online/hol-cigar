@@ -14,8 +14,8 @@ from typing import Any
 
 from retrieval_actor import compile_cell, ingest_task
 from retrieval_observation_evidence import verify_result
-from retrieval_producer_protocol import METHODS, hard_closure, lexical_rank, validate_workload
-from retrieval_producer import binding, export, freeze, run
+from retrieval_producer_protocol import BASELINE_METHODS, METHODS, hard_closure, lexical_rank, validate_workload
+from retrieval_producer import binding, export, freeze, read_registration, run
 from retrieval_producer_protocol import encoded, decode
 
 
@@ -119,6 +119,15 @@ class RetrievalProducerTests(unittest.TestCase):
         The original guardian seam is mocked deliberately. Actual controller,
         actor public-call helpers and independent rendering replay are exercised.
         """
+        self.controller_roundtrip(baseline_only=False)
+
+    def test_baseline_only_roundtrip_never_admits_candidate_sdk_or_scores(self):
+        """54 synthetic cells and exact baseline exports, with no native claims."""
+        self.controller_roundtrip(baseline_only=True)
+
+    def controller_roundtrip(self, *, baseline_only: bool):
+        methods = BASELINE_METHODS if baseline_only else METHODS
+        cell_count = len(methods) * 18
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary).resolve()
             inputs = base / "inputs"
@@ -144,14 +153,38 @@ class RetrievalProducerTests(unittest.TestCase):
                                               "sdk_files": [binding(entry)], "worker": binding(worker),
                                               "runtime": binding(tool)}
                                     for runtime, tool in (("python", interpreter), ("node", node))}
-                          for method in METHODS}
+                          for method in methods}
             tokenizer = "o200k_base.tiktoken-rs-0.12.0.ordinary"
             counter = {"schema": "cigar.retrieval-external-counter.v1", "command": [str(interpreter)],
                        "implementation": [binding(interpreter)], "vocabulary": binding(vocabulary),
                        "tokenizer": tokenizer, "mode": "ordinary"}
             study = base / "study"
-            registration = freeze(corpus, treatments, study, 71, counter)
-            self.assertEqual(len(registration["cells"]), 72)
+            if baseline_only:
+                forbidden = {**treatments, "candidate-015-ranked": {"never": "read this descriptor"}}
+                with self.assertRaisesRegex(ValueError, "BaselineTreatmentsRequired"):
+                    freeze(corpus, forbidden, base / "forbidden", 71, counter, baseline_only=True)
+                self.assertFalse((base / "forbidden").exists())
+            registration = freeze(corpus, treatments, study, 71, counter, baseline_only=baseline_only)
+            self.assertEqual(len(registration["cells"]), cell_count)
+            self.assertEqual(registration["schema"], "cigar.retrieval-registration.v2" if baseline_only
+                             else "cigar.retrieval-registration.v1")
+            if baseline_only:
+                pristine = encoded(registration)
+                mutations = (
+                    ("candidate-phase", lambda row: row.update(phase="candidate"), "BaselinePhaseRequired"),
+                    ("candidate-method", lambda row: row.update(methods=list(METHODS)), "BaselinePhaseRequired"),
+                    ("candidate-cell", lambda row: row["cells"][0].update(method="candidate-015-ranked"),
+                     "CompleteUniqueMatrixRequired"),
+                    ("candidate-sdk", lambda row: row["treatments"].update(
+                        {"candidate-015-ranked": {"never": "import"}}), "BaselineTreatmentsRequired"),
+                )
+                for _, change, error in mutations:
+                    modified = decode(pristine)
+                    change(modified)
+                    (study / "registration.json").write_bytes(encoded(modified))
+                    with self.assertRaisesRegex(ValueError, error):
+                        read_registration(binding(study / "registration.json"))
+                (study / "registration.json").write_bytes(pristine)
             calls = []
 
             def guardian(command, payload, directory, **options):
@@ -168,6 +201,9 @@ class RetrievalProducerTests(unittest.TestCase):
                     events = []
                     ingest_task(graph, value, task, events.append)
                     observation = compile_cell(graph, value, task, cell["method"], cell["budget"], events.append)
+                    if baseline_only:
+                        self.assertNotEqual(cell["method"], "candidate-015-ranked")
+                        self.assertTrue(all("selection_policy" not in event.get("request", {}) for event in events))
                     snapshot = observation["result"]["snapshot"]
                     snapshot["tokenizer"] = tokenizer
                     commitment = [snapshot[key] for key in ("domain", "policy_revision", "tokenizer", "graph_revision",
@@ -199,14 +235,21 @@ class RetrievalProducerTests(unittest.TestCase):
             with patch("durable_update_ownership.run_actor", guardian):
                 recorded = run(study / "registration.json", base / "run")
                 report = export(study / "registration.json", base / "run", base / "export")
-            self.assertEqual(len(recorded["attempts"]), 72)
-            self.assertEqual(len(calls), 144)
-            self.assertEqual(len(report["proofs"]), 72)
+            self.assertEqual(len(recorded["attempts"]), cell_count)
+            self.assertEqual(len(calls), cell_count * 2)
+            self.assertEqual(len(report["proofs"]), cell_count)
             self.assertFalse(report["release_qualified"])
+            if baseline_only:
+                self.assertEqual(recorded["schema"], "cigar.retrieval-run.v2")
+                self.assertEqual(report["schema"], "cigar.retrieval-export.v2")
+                self.assertEqual(report["phase"], "baseline-only")
+                self.assertFalse(report["candidate_comparison"])
+                self.assertEqual(report["coverage_review"], "pending")
+                self.assertEqual(report["power_review"], "pending")
             for runtime in ("python", "node"):
                 rows = [decode(line) for line in (base / "export" / f"observations-{runtime}.jsonl").read_bytes().splitlines()]
-                self.assertEqual(len(rows), 36)
-                self.assertEqual({row["method"] for row in rows}, set(METHODS))
+                self.assertEqual(len(rows), cell_count // 2)
+                self.assertEqual({row["method"] for row in rows}, set(methods))
                 self.assertEqual({row["budget"] for row in rows}, {512, 2048, 4096})
                 self.assertTrue(all(row["status"] == "ok" for row in rows))
             pristine = (study / "registration.json").read_bytes()

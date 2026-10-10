@@ -1,3 +1,61 @@
+## Current checkpoint: baseline-only retrieval phase is source verified
+
+The retrieval producer now has a callable `freeze --baseline-only` profile.
+Its separate registration/run/export v2 contracts contain exactly released
+0.14 default, released hook and flat lexical treatments, all tasks and budgets,
+and both SDK runtimes. Candidate descriptors, cells and altered phase/method
+lists are rejected before execution. The original full four-treatment v1
+comparison remains the default; the complete benefit scorer still requires
+candidate observations. This is preparation for baseline feasibility and
+independent power/coverage review, not retrieval benefit or a review approval.
+
+ROOT unit run `fe56bb`, session `42304`, terminal `6b4eea` exited 0:
+**13 tests passed, zero failures/errors/skips**, in 1.909 seconds. The tests
+exercise 54 mocked baseline cells and the original 72 mocked full-comparison
+cells, frozen inputs, raw outcome export, forbidden candidate admission and
+source drift refusal. Guardian/counter callbacks and SDK replies are synthetic;
+a separate benign Node child checks paired public-call plumbing. No CIGAR SDK,
+native worker, held-out annotation inventory or model was used for this check.
+
+First selected Ruff check `141130` passed; strict typing `fe3d00` failed one
+inferred dictionary type and remains retained. Only an explicit
+`dict[str, Any]` registration annotation changed thereafter. ROOT verified
+normalized AST equality and six other frozen bodies unchanged. Final Ruff
+`97544f`, strict typing `415a38`/session `53984` → `1e11e7` (two modules),
+and diff check `f8fb63` all exited 0. The 13 tests were not repeated after the
+annotation-only change.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `retrieval-baseline-phase-source-root01/`: beforeimages, seven frozen sources,
+  initial plan, exact raw tools and retained first typing failure.
+- `retrieval-baseline-phase-source-root02/report.json`: 4,927 bytes, SHA-256
+  `d9c168b3b990b73e782ae0a7c1b70c6676300e1624a0bebdb8f43f34d0ecf7b5`;
+  ROOT audit `5d8b3f` exited 0 and verifies seven current/frozen source pairs.
+- Final `original-tools.json`: 39,992 bytes, SHA-256
+  `d69ef9991007e7e3aaa91290ea2295577d95c76db4e100fe6248ba24ed04e2a6`.
+- Usage and claim limits:
+  `docs/release/context-sdk-0.15.0-retrieval-tools.md`.
+
+The existing GPT-6.1 Sol recovery implementation agent is developing the genuine
+six-condition 0.14 SDK/source-worker → 0.15 SDK/N5 activation profile. Its
+uncommitted upgrade helper, actor wiring and tests are separate from this ROOT
+retrieval checkpoint. ROOT identified source-phase failure cleanup and signed
+proof-shape preservation requirements for the next review. No full upgrade
+cohort has passed; do not treat import-isolation tests as upgrade qualification.
+
+The goal remains active, approximately **40% engineering progress**, with
+**0/10 packages fully release-qualified**. Next: review and freeze the complete
+six-case upgrade profile, preserve strict native version guards and genuine old
+handles in the same actor, then execute and independently inspect actual results.
+Use the new baseline-only phase with independently reviewed inputs, counters,
+coverage/splits and power assumptions before candidate scoring. Full storage
+numerical/resource-frontier work, Node memory bounds, uninterrupted 72-hour and
+separate 24-hour recovery/platform studies, reference journeys and final exact
+artifacts remain mandatory. Only the five unfamiliar-human trials are waived.
+No VM/image operation, tag, push, merge, registry publication, cloud/company-data
+access or live-model run occurred during this checkpoint. Earlier sections follow.
+
 ## Current checkpoint: genuine authority lifetimes verified after signed recovery
 
 The four Python/Node × closed-store v1/v3 cases now pass with real grants,

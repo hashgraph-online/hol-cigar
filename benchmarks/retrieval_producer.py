@@ -16,7 +16,7 @@ from typing import Any
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from retrieval_producer_protocol import BOUNDS, BUDGETS, DOMAINS, GRAPH_LIMITS, METHODS, REQUEST_SETTINGS, authorized, closed, decode, encoded, require, validate_workload
+from retrieval_producer_protocol import BASELINE_METHODS, BOUNDS, BUDGETS, DOMAINS, GRAPH_LIMITS, METHODS, REQUEST_SETTINGS, authorized, closed, decode, encoded, require, validate_workload
 
 MAX_FILE = 512 * 1024 * 1024
 SOURCE_NAMES = ("retrieval_producer.py", "retrieval_producer_protocol.py", "retrieval_actor.py",
@@ -88,8 +88,23 @@ def sdk_closure(record: dict[str, Any]) -> None:
         check_binding(descriptor)
 
 
-def treatment_parity(treatments: Any) -> None:
-    require(type(treatments) is dict and set(treatments) == set(METHODS), "FourTreatmentsRequired")
+def registered_methods(registration: dict[str, Any]) -> tuple[str, ...]:
+    """Separate baseline feasibility from the original complete comparison.
+
+    The v2 profile contains no candidate descriptor or cell. It cannot establish
+    retrieval benefit or substitute for the four-treatment final matrix.
+    """
+    if registration["schema"] == "cigar.retrieval-registration.v1":
+        return METHODS
+    require(registration["schema"] == "cigar.retrieval-registration.v2"
+            and registration.get("phase") == "baseline-only"
+            and registration.get("methods") == list(BASELINE_METHODS), "BaselinePhaseRequired")
+    return BASELINE_METHODS
+
+
+def treatment_parity(treatments: Any, methods: tuple[str, ...] = METHODS) -> None:
+    require(type(treatments) is dict and set(treatments) == set(methods),
+            "FourTreatmentsRequired" if methods == METHODS else "BaselineTreatmentsRequired")
     for runtime in ("python", "node"):
         for method in ("released-014-hook", "flat-lexical"):
             require(encoded(treatments[method][runtime]) == encoded(treatments["released-014-default"][runtime]),
@@ -132,23 +147,26 @@ def retained(path: Path, target: Path) -> dict[str, Any]:
 
 
 def freeze(workload_path: Path, treatments: dict[str, Any], output: Path, seed: int,
-           counter: dict[str, Any] | None = None) -> dict[str, Any]:
+           counter: dict[str, Any] | None = None, *, baseline_only: bool = False) -> dict[str, Any]:
     """Emit the complete paired runtime/treatment/budget order before execution.
 
     Supplier annotations are neither accepted nor copied. A counter descriptor
     registers a trusted external ordinary-token tool; it confers no trust itself.
     """
     require(type(seed) is int and 0 <= seed < 2**32, "OrderSeed")
+    require(type(baseline_only) is bool, "PlainBaselinePhaseRequired")
+    methods = BASELINE_METHODS if baseline_only else METHODS
     workload_binding = binding(workload_path)
     require(workload_binding["bytes"] <= 64 * 1024 * 1024, "WorkloadBound")
     workload = validate_workload(decode(workload_path.read_bytes()))
     require({task["domain"] for task in workload["tasks"]} == set(DOMAINS), "ThreeDomainsRequired")
-    require(set(treatments) == set(METHODS), "FourTreatmentsRequired")
+    require(type(treatments) is dict and set(treatments) == set(methods),
+            "FourTreatmentsRequired" if methods == METHODS else "BaselineTreatmentsRequired")
     for treatment in treatments.values():
         require(type(treatment) is dict and set(treatment) == {"python", "node"}, "PairedRuntimesRequired")
         for record in treatment.values():
             sdk_closure(record)
-    treatment_parity(treatments)
+    treatment_parity(treatments, methods)
     root = Path(__file__).resolve().parent
     source_names = SOURCE_NAMES
     origins = [binding(root / name) for name in source_names]
@@ -159,7 +177,7 @@ def freeze(workload_path: Path, treatments: dict[str, Any], output: Path, seed: 
                      for record in treatment.values())
     require(all(not output.is_relative_to(path) for path in protected), "OutputInsideProtectedInputs")
     cells = [{"task": task["id"], "method": method, "budget": budget, "runtime": runtime}
-             for task in workload["tasks"] for method in METHODS for budget in BUDGETS
+             for task in workload["tasks"] for method in methods for budget in BUDGETS
              for runtime in ("python", "node")]
     random.Random(seed).shuffle(cells)
     output.mkdir(mode=0o700)
@@ -167,13 +185,16 @@ def freeze(workload_path: Path, treatments: dict[str, Any], output: Path, seed: 
     source_directory.mkdir(mode=0o700)
     sources = [retained(root / name, source_directory / name) for name in source_names]
     workload_binding = retained(workload_path, output / "workload.json")
-    registration = {"schema": "cigar.retrieval-registration.v1", "workload": workload_binding,
+    registration: dict[str, Any] = {"schema": "cigar.retrieval-registration.v1", "workload": workload_binding,
                     "treatments": treatments, "cells": cells, "sources": sources, "origin_sources": origins,
                     "graph_limits": dict(GRAPH_LIMITS),
                     "packing": "greedy-skip-optional.v1", "external_counter": counter,
                     "request_settings": dict(REQUEST_SETTINGS), "bounds": dict(BOUNDS),
                     "eligibility": {"release_qualified": False, "label_review": "external-pending",
                                     "runtime_qualification": "pending", "order_seed": seed}}
+    if baseline_only:
+        registration.update(schema="cigar.retrieval-registration.v2", phase="baseline-only",
+                            methods=list(BASELINE_METHODS))
     body = encoded(registration)
     require(len(body) <= 4 * 1024**2, "RegistrationBound")
     publish(output / "registration.json", body)
@@ -212,10 +233,14 @@ def read_registration(descriptor: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     registration_path = check_binding(descriptor)
     require(registration_path.stat().st_size <= 4 * 1024 * 1024, "RegistrationBound")
     registration = decode(registration_path.read_bytes())
-    closed(registration, {"schema", "workload", "treatments", "cells", "sources", "origin_sources", "graph_limits",
-                          "packing", "external_counter", "eligibility", "request_settings", "bounds"})
-    require(registration["schema"] == "cigar.retrieval-registration.v1"
-            and registration["packing"] == "greedy-skip-optional.v1", "ProspectiveRegistrationRequired")
+    require(type(registration) is dict, "ProspectiveRegistrationRequired")
+    keys = {"schema", "workload", "treatments", "cells", "sources", "origin_sources", "graph_limits",
+            "packing", "external_counter", "eligibility", "request_settings", "bounds"}
+    if registration.get("schema") == "cigar.retrieval-registration.v2":
+        keys |= {"phase", "methods"}
+    closed(registration, keys)
+    methods = registered_methods(registration)
+    require(registration["packing"] == "greedy-skip-optional.v1", "ProspectiveRegistrationRequired")
     require(encoded(registration["request_settings"]) == encoded(REQUEST_SETTINGS)
             and encoded(registration["bounds"]) == encoded(BOUNDS)
             and encoded(registration["graph_limits"]) == encoded(GRAPH_LIMITS), "RegisteredProfileRequired")
@@ -226,7 +251,7 @@ def read_registration(descriptor: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     source_closure(registration, registration_path)
     cells = registration["cells"]
     expected = {(task["id"], method, budget, runtime) for task in workload["tasks"]
-                for method in METHODS for budget in BUDGETS for runtime in ("python", "node")}
+                for method in methods for budget in BUDGETS for runtime in ("python", "node")}
     require(type(cells) is list and len(cells) == len(expected)
             and {tuple(cell[key] for key in ("task", "method", "budget", "runtime")) for cell in cells} == expected,
             "CompleteUniqueMatrixRequired")
@@ -236,17 +261,17 @@ def read_registration(descriptor: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     seed = registration["eligibility"]["order_seed"]
     require(type(seed) is int and 0 <= seed < 2**32, "OrderSeed")
     ordered = [{"task": task["id"], "method": method, "budget": budget, "runtime": runtime}
-               for task in workload["tasks"] for method in METHODS for budget in BUDGETS
+               for task in workload["tasks"] for method in methods for budget in BUDGETS
                for runtime in ("python", "node")]
     random.Random(seed).shuffle(ordered)
     require(encoded(cells) == encoded(ordered), "OriginalMatrixOrderRequired")
-    require(type(registration["treatments"]) is dict and set(registration["treatments"]) == set(METHODS),
-            "FourTreatmentsRequired")
+    require(type(registration["treatments"]) is dict and set(registration["treatments"]) == set(methods),
+            "FourTreatmentsRequired" if methods == METHODS else "BaselineTreatmentsRequired")
     for treatment in registration["treatments"].values():
         require(type(treatment) is dict and set(treatment) == {"python", "node"}, "PairedRuntimesRequired")
         for record in treatment.values():
             sdk_closure(record)
-    treatment_parity(registration["treatments"])
+    treatment_parity(registration["treatments"], methods)
     return registration, workload
 
 
@@ -329,6 +354,8 @@ def run(registration_path: Path, output: Path) -> dict[str, Any]:
         attempts.append({"index": index, "cell": cell, "attempt": binding(directory / "attempt.json")})
     result = {"schema": "cigar.retrieval-run.v1", "registration": descriptor,
               "attempts": attempts, "release_qualified": False, "isolated_host_qualified": False}
+    if registration["schema"] == "cigar.retrieval-registration.v2":
+        result.update(schema="cigar.retrieval-run.v2", phase="baseline-only", methods=list(BASELINE_METHODS))
     publish(output / "result.json", encoded(result))
     require(binding(registration_path) == descriptor, "RegistrationChangedDuringRun")
     return result
@@ -362,6 +389,10 @@ def export(registration_path: Path, run_directory: Path, output: Path) -> dict[s
     from retrieval_observation_evidence import verify_result
     counter = admit_counter(registration["external_counter"])
     run_result = decode((run_directory / "result.json").read_bytes())
+    if registration["schema"] == "cigar.retrieval-registration.v2":
+        require(run_result.get("schema") == "cigar.retrieval-run.v2"
+                and run_result.get("phase") == "baseline-only"
+                and run_result.get("methods") == list(BASELINE_METHODS), "OriginalBaselineRunRequired")
     require(run_result["registration"] == descriptor and len(run_result["attempts"]) == len(registration["cells"]),
             "OriginalRunRegistrationRequired")
     require(output.is_absolute() and not output.exists() and output.parent.resolve(strict=True) == output.parent,
@@ -450,6 +481,9 @@ def export(registration_path: Path, run_directory: Path, output: Path) -> dict[s
             stream.close()
     result = {"schema": "cigar.retrieval-export.v1", "registration": descriptor, "proofs": proofs,
               "release_qualified": False, "label_review": "external-pending", "native_tokenizer_parity": "pending"}
+    if registration["schema"] == "cigar.retrieval-registration.v2":
+        result.update(schema="cigar.retrieval-export.v2", phase="baseline-only", methods=list(BASELINE_METHODS),
+                      coverage_review="pending", power_review="pending", candidate_comparison=False)
     publish(output / "result.json", encoded(result))
     return result
 
@@ -463,6 +497,8 @@ def main() -> None:
     prepare.add_argument("--counter", type=Path)
     prepare.add_argument("--seed", type=int, required=True)
     prepare.add_argument("--output", type=Path, required=True)
+    prepare.add_argument("--baseline-only", action="store_true",
+                         help="freeze released default/hook and flat control only; no candidate SDK or scores")
     execute = commands.add_parser("run", allow_abbrev=False)
     execute.add_argument("--registration", type=Path, required=True)
     execute.add_argument("--output", type=Path, required=True)
@@ -475,7 +511,8 @@ def main() -> None:
         treatments = decode(check_binding(binding(arguments.treatments)).read_bytes())
         counter = None if arguments.counter is None else admit_counter(decode(
             check_binding(binding(arguments.counter)).read_bytes()))
-        result = freeze(arguments.workload, treatments, arguments.output, arguments.seed, counter)
+        result = freeze(arguments.workload, treatments, arguments.output, arguments.seed, counter,
+                        baseline_only=arguments.baseline_only)
         summary = {"schema": result["schema"], "cells": len(result["cells"]), "release_qualified": False}
     elif arguments.operation == "run":
         result = run(arguments.registration, arguments.output)

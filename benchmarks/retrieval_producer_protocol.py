@@ -14,6 +14,7 @@ from collections import Counter
 from typing import Any, cast
 
 METHODS = ("released-014-default", "released-014-hook", "candidate-015-ranked", "flat-lexical")
+BASELINE_METHODS = ("released-014-default", "released-014-hook", "flat-lexical")
 BUDGETS = (512, 2048, 4096)
 DOMAINS = ("scientific", "code", "business")
 SCHEMA = "cigar.retrieval-workload.v1"
