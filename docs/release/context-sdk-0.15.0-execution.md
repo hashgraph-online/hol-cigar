@@ -1,3 +1,65 @@
+## Original-runtime published0.14 mixed-client sampler integration passes
+
+The sampler/code documentation checkpoint is committed as
+07d7245761582d0bc0a84d048b5818f0df4ff856 (parent695e5eab).
+Actual927215/session80465 ended5800f8 exit0. Its fresh published0.14
+Python/Node packages and native worker run one SQLite broker and12 persistent
+mixed agents for60.003 seconds:60 cycles per actor,720 total, six diagnostic
+samples and36 Node frames. Maximum authored progress gap is1.021 seconds.
+This short run executes no scheduled mutation/proposal/renewal/revocation
+maintenance. It does not qualify those paths or original day-long behavior.
+
+ROOT independently replays199 original inputs, the raw API/clock/resource
+journals, all submitted process-role/PID/birth mappings and exact stdout result.
+All36 real snapshots have observed harness ticket/context/rendered-byte counts
+zero; all six published Node clients have unavailable public lifecycle counters.
+Those counters remain null. SDK socket/listener/timer ownership stays unobserved.
+Actual postrun birth queries fail for all14 recorded roles; these observations
+do not replace independently authenticated terminal/cleanup receipts.
+The original wrapper enforces120s work, one5s cleanup and64KiB output bounds;
+actual ROOT-owned main child90488 exits0 with empty stderr and cleanup complete.
+
+Initial independent replay617931 expected one stdout JSON object but the
+original producer also emits cycle progress. Replaycf9bb8 then compared Python
+tuple intervals with their JSON list representation;1d3b11 assumed start-only
+flags and processes on every terminal row. Final67a561 verifies the actual
+frozen schema, normalizes only tuple/list JSON representation and checks every
+real snapshot. Every failed review is retained; the native study was neither
+restarted nor changed.
+
+Both Node files reportv24.19.0. Fresh bd5793 proves the selected thin ARM64
+body is byte-identical to the ARM64 slice in the historical universal executable.
+The whole-file hash difference is packaging, not a runtime upgrade. A separate
+selected-file activation control still needs execution; it cannot establish an
+upgrade benefit. Original published versus currentSDK controls and sustained
+diagnosis remain required.
+
+Evidence under CIGAR/releases/cigar-0.15.0-development:
+- mixed-memory-original-smoke-execution-root01/independent-review.json:
+  7,847 bytes,SHA-256 d2ea60f7ac1f5f9c9924caa7f2849c797e8825e679cd191f904e9ee1fa0b4dd2.
+- Its original-tools.json:75,326 bytes,
+  SHA-256 d6afc4600eb97d608b45b03fb0291d174e005eae20564759eb972f5ecfe97282.
+- Its runtime-layout-review.json:818 bytes,
+  SHA-256 fb1a0721ba09bd800f27e3d9ef795d9e46afb34a7e3c49b5cde72951200e084d.
+- mixed-memory-sampling-checkpoint-root01/original-tools.json:112,103 bytes,
+  SHA-256 67a6c741d727b626ef92bc3074752447e530e08b21b9cdeab9bdf6f8b25cc844.
+
+Original retrieval handles94000 and85991 are confirmed live in actual60e425
+andcae3ec after this run; preserve their input pins and separate dispositions.
+GPT-6.1 Sol continues actual long-lived ROOT current-use socket, monitor/protocol
+and pre-case reserve integration. Slice08's immediate previous-object replay
+check is insufficient forA/B/A or rewrapped proof; fresh caller nonce/use sequence
+and server challenge must bind each real request/completion before capacity use.
+Storage capacity credit remains disabled and maximum-prefix/full256 evidence
+remains pending. Storage WIP is excluded from this checkpoint.
+
+Next: execute the separately frozen selected-file and currentSDK mixed-client
+diagnostics, cover original maintenance/fault retention paths, identify any
+demonstrated ownership defect, and then run sustained diagnosis plus final72h/
+24h/platform/artifact studies. Keep all ten original work packages and numerical/
+safety gates. Goal active, approximately40%,0/10 fully release-qualified.
+Only the unfamiliar-human trial is waived.
+
 ## Diagnostic mixed-client resource sampling implemented and checked
 
 The mixed-client endurance producer now accepts an explicit diagnostic-only
