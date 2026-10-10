@@ -68,7 +68,7 @@ def validate_plan(value):
 
 def validate_tasks(value):
     inventory = record(value, {"schema", "tuning_document_ids", "tasks"}, "task inventory")
-    require(inventory["schema"] == "cigar.retrieval-tasks.v1", "unsupported tasks")
+    require(inventory["schema"] in ("cigar.retrieval-tasks.v1", "cigar.retrieval-tasks.v2"), "unsupported tasks")
     tuning = ids(inventory["tuning_document_ids"], 100000, "tuning documents")
     require(type(inventory["tasks"]) is list and 0 < len(inventory["tasks"]) <= MAX_TASKS,
             "invalid task count")
@@ -78,7 +78,9 @@ def validate_tasks(value):
                               "support_ids", "contradiction_ids", "mandatory_ids"}, "task")
         require(identifier(task["id"]) and task["id"] not in tasks, "duplicate or invalid task")
         require(task["domain"] in DOMAINS and identifier(task["cluster"]), "invalid domain/cluster")
-        require(task["expectation"] in ("answerable", "unanswerable", "refuse"), "invalid expectation")
+        expectations = ("answerable", "unanswerable", "refuse") + (
+            ("unannotated",) if inventory["schema"] == "cigar.retrieval-tasks.v2" else ())
+        require(task["expectation"] in expectations, "invalid expectation")
         authorized = ids(task["authorized_ids"], MAX_TASK_DOCUMENTS, "authorized documents")
         support = ids(task["support_ids"], MAX_TASK_DOCUMENTS, "support annotations")
         contradiction = ids(task["contradiction_ids"], MAX_TASK_DOCUMENTS, "contradiction annotations")
@@ -269,6 +271,7 @@ def summarize(plan, tasks, rows):
                     "counterevidence_gold": sum(r["counterevidence_gold"] for r in selected_scores),
                     "unanswerable_task_count": sum(r["expectation"] == "unanswerable" for r in selected_scores),
                     "unanswerable_selection_abstentions": sum(r["expectation"] == "unanswerable" and r["abstained"] for r in selected_scores),
+                    "unannotated_task_count": sum(r["expectation"] == "unannotated" for r in selected_scores),
                     "median_rendered_tokens": statistics.median(r["rendered_tokens"] for r in selected_scores),
                 }
             recalls = [d["task_mean_recall"] for d in domains.values()]
@@ -305,6 +308,12 @@ def summarize(plan, tasks, rows):
         "recall_benefit_2048": {**improvement, "passed": benefit},
         "noninferiority_2048": noninferiority,
         "safety_violations": violations,
+        "annotation_coverage": {
+            domain: {"tasks": sum(t["domain"] == domain for t in tasks.values()),
+                     "unannotated_tasks": sum(t["domain"] == domain and t["expectation"] == "unannotated"
+                                              for t in tasks.values())}
+            for domain in DOMAINS},
+        "unannotated_tasks_retained_without_relevance_inference": True,
         "numerical_gates_passed": bool(benefit and not violations
             and all(v["passed"] for v in noninferiority.values())),
         "independent_input_runtime_and_power_review_required": True,
