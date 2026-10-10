@@ -1,3 +1,65 @@
+## Live continuation: corrected complete baseline study started
+
+The independently reviewed Node admission fix is committed as
+`752ce9fd6291722850779f2970ce58a9e709cd45`, parent
+`40bf23c5942766713e945cd39d5162cc0a14c444`. ROOT `c33313` verifies
+the exact four reviewed Node actor/test/tracker/handoff paths against frozen
+bodies and an empty index; frontier WIP remains excluded.
+
+ROOT `bd81d2` launches a **separate complete 9,990-cell baseline-only run**
+in unified-exec session **94000**. Actual poll `833607` confirms that same
+session is live. Startup records original driver PID 62748; that number alone
+is not future signaling authority. Output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/retrieval-baseline-full-root02/`.
+Observation `ffe1a8` records 22 completed attempts and 23 directories,
+with no disposition. The first ten recorded attempts, including the seven
+Node cases that previously refused registration, now have successful actor
+and cleanup receipts. These are partial observations, not full qualification.
+
+Before launch, ROOT `cf9a08` independently verifies all 219 preparation
+bindings and the original 555-task/7,210-document/9,990-cell roster, seed,
+three baseline methods, budgets and both genuine published 0.14 SDKs/worker.
+No candidate descriptor, labels or score is admitted.
+`retrieval-baseline-full-preparation-root02/independent-preparation.json`
+is 58,092 bytes, SHA-256
+`72e977f834b1c9bc0bbe16f752a62a50e4d3d27e2c439a54b5098c280c5b4b00`.
+
+Execution evidence under `CIGAR/releases/cigar-0.15.0-development/`:
+
+- `retrieval-baseline-full-execution-plan-root02/plan.json`: 59,950 bytes,
+  SHA-256 `c0d0a9f787d6755197acaac8a19e655b6b95f5495816977821855780a9ec8072`.
+  ROOT `ab3fcf` freezes source-derived sizing of 182,017,984,242 bytes,
+  preserves 228 GiB future storage reserve and 64 GiB export/padding,
+  and observes approximately 1,799 GiB available before launch.
+- Its `run.py`: 12,754 bytes, SHA-256
+  `c284fcf4e2aa2db32b1a17c85b612948383f6c732490e96244dbd1b44fd3de2b`.
+  ROOT `cc37ea` verifies exact equivalence to the eight-control-tested
+  original collector except for its independently frozen plan digest.
+  The single 86,400-second study deadline, original 300-second cells,
+  five-second cleanup and stdout/stderr/journal caps remain unchanged.
+- `retrieval-baseline-full-prelaunch-root02/report.json`: 59,657 bytes,
+  SHA-256 `33d402aed59e5d2f0a83165804319a4220f889649cf769a0090e1e56ae63bba5`.
+  ROOT `52916f` rechecks 221 bindings, exact order/roster, native54-control
+  prerequisites, the terminal original failed study and fresh volume/capacity.
+- Scripts and exact original preparation, audit, launch and observation tools
+  remain beside the corresponding artifacts. Original failed data and
+  native54-control data remain separate and immutable.
+
+**Next action:** poll the confirmed-live session 94000. Observation expiry
+does not authorize restarting it. Preserve every cell failure, raw output,
+original guardian receipt and eventual disposition; do not replace or pool
+cells or import failed-root01 observations. Once terminal, independently
+verify the complete roster/ownership/raw journals and ordinary token export,
+then use eligible baseline observations for coverage and power planning.
+No held-out candidate or final four-treatment benefit is established by this
+baseline feasibility run. Source/license/annotation/split/power review and
+all original numerical, memory, storage, endurance, platform, clean-install
+and final-distribution gates remain pending. Only the unfamiliar-human trial
+is waived; approximately **40%**, **0/10 fully qualified**, goal active.
+GPT-6.1 Sol continues integrated full256 frontier implementation separately,
+without another native cohort. No VM/image/cloud/publication action occurs.
+The verified Node/native54/failed-root01 checkpoint follows.
+
 ## Current checkpoint: Node baseline admission fixed and 54 native controls verified
 
 The Node measurement actor now admits both the original v1 four-treatment
