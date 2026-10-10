@@ -1,3 +1,63 @@
+## Signed20 audited: seven controls pass; eighth exhausts inherited deadline
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. This checkpoint supersedes earlier next-step statements.
+Pre-checkpoint HEAD is b868627a564508a472e3cb638dff30324e5f6821. All ten work
+packages and numerical/platform/endurance/artifact gates remain mandatory;
+only the unfamiliar-human trial is waived.
+
+Frozen20 contains42 runtime bodies,302 pins,100 registered sources and9 genuine
+Git beforeimages. ROOTacc485 verifies prelaunch against original8 modes and
+role5/actor25/aggregate240/cleanup5/direct-child128 bounds. Actual9e0ddf,
+original session46350, ends26c2c4 exit1 after all8 controls were attempted.
+Positive, replay, wrong-role, wrong-ordinal, wrong-case, wrong-prefix and expired
+pass. Issuer-death actor56291 exits1 during prerequisite authentication:
+recorded capsule56396 exits0; chain verifier56420 refuses OwnedDeadline before
+input, returns-9 and retains source-bound cleanup flags. No downstream child or
+issuer-death-ready/complete artifact exists. Issuer56232 closes normally with0;
+it was not killed. Retain TimeoutError, cancelled admission and original case
+cleanup errors; none is a successful expected death refusal.
+
+ROOTd5a827 independently reconstructs all8 private phase artifacts and raw actor/
+child joins, checks302+100 pins/42 bodies, and verifies118 outer original handles
+reaped/streams closed under the original5-second cleanup. Audit:
+frontier-current-live20-root-review/failure-disposition-review.json,9134 bytes,
+SHA-256951299faa974dcbb7f2eab9c7bb5f68f59c06a7a44bfaf11448c37695aacb8c3.
+Read-only audit012f2e14 incorrectly tried joining inner actor children to outer
+handles and failed. Corrected02 retains that distinction: inner children have
+source-bound phase cleanup receipts, not independent outer OS terminal receipts.
+No workload rerun occurred. Exact original tools are retained alongside the audit.
+The prospective all-pass review script was not executed and is not evidence.
+
+ROOTb9b927 cross-joins original actor-entry, release and phase timestamps:
+timing-review.json1670 bytes, SHA-256f44a7bc72989f233034d9ba5ee59d0f5ed93643ffc65a227ed91b1fd5e187041.
+Only803856958ns remain when actor work is released. Capsule input starts171896583ns
+after release; second-verifier observation occurs801891791ns after release,
+leaving1965167ns before the inherited original end. These facts localize budget
+exhaustion; they do not establish causal profiling or a performance improvement.
+
+Next: GPT-6.1 Sol /root/cigar_015_recovery must inspect the prerelease signed-role
+path and actor authentication, then prepare an immutable external candidate with
+exact beforeimages/QA. ROOT reviews/applies and runs new preregistered controls
+under unchanged bounds. Joint same-boundary observations may deduplicate bytes
+only while original descriptors remain held; no reuse across authority/use
+boundaries. Do not freeze a successor packet until ROOT supplies the new HEAD.
+Entire20 remains failed; no independent signature replay, native SDK, completed
+storage case, capacity, numerical benefit or full256 credit. The death correction
+has not passed a complete signed packet. Preserve all historical failures.
+
+Retrieval original session85991 is confirmed live by769e2b; do not restart it.
+Latest bounded metadata remains7006/9990 observed attempts, not full semantic
+replay or benefit qualification. All48 runtime WIP bodies and three pinned
+retrieval inputs remain unchanged in this documentation checkpoint.
+Remaining mandatory work includes256 genuine storage cases/128 pairs and benefit,
+held-out retrieval, memory plateau, supported platforms, separate72h uninterrupted
+and24h recovery on dedicated native hosts, fairness/telemetry/PROV and exact
+final-distribution/signature/SBOM verification. VM checks do not replace native
+performance hosts. No merge, push, tag, publication, cloud or real-data access.
+
+---
+
 ## Joint issuer entry applied after four real-process controls
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully
