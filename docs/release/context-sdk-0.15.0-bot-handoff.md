@@ -1,3 +1,95 @@
+## Final held actor check applied after audited native controls
+
+Goal remains active at approximately 40% readiness, with 0/10 packages fully
+release-qualified. All ten original P0/P1 packages and numerical, platform,
+endurance and exact-artifact gates remain mandatory. Only the unfamiliar-human
+trial is waived. Pre-checkpoint HEAD is 886cab298fcd2f71ce1c5deb73f3947bb1ecc7d4.
+Evidence paths below are relative to CIGAR/releases/cigar-0.15.0-development.
+
+The fixed Python actor method completes public Ed25519 history replay, then
+checks actor/guardian/issuer identities, parents, allocation/closed history,
+source files and snapshot within one held descriptor lifetime. It retains a fresh
+independent final full Node read after the distinct initial joint entry. No
+provisional VerifiedFrontier escapes. Default verify_chain and the nonheld
+consumer branch preserve their previous AST. Actual Node protocol --admit uses
+the unchanged default profile; the new held method requires the current Python
+caller. Held Node helper optimization is pending and is not qualified here.
+
+ROOTe495c2 independently audits source02:303 current pins,9 actual Git
+beforeimages, exact candidate/before/patch bytes and default AST preservation.
+Its maintained source-contract test checks the wrapper's original forwarding,
+then inspects the moved private helper; behavioral tests remain unchanged.
+Original combined97 failure and corrected97 pass are retained. ROOT186bf0
+audits source03's sole successor code change: an18th behavioral control that
+rejects a foreign/parent actor before verifier launch. Actual source QA passes98
+controls (97 behavioral,1 source contract); candidate lint passes.
+source03 review: frontier-final-held-source03-review-root01.json1604 bytes,
+SHA-25634245e1173a9b830a24da8f9f2de464579a6f3aebea57d9f124094d902387581.
+
+ROOT524786/session99069 ends790735 with prelaunch passed:324 actual pins,
+six native candidate bodies, original HEAD/index,49 WIP and three retrieval
+inputs preserved, output/driver/log absent, all original bounds verified.
+Actual6c7258 launches original native session85424; fb3fc0 ends0/passed with
+inputs stable. Native03 is executed once; preparatory native01/02 remain
+unexecuted. Plan: frontier-final-held-native-proposal-03/native-plan.json167994
+bytes, SHA-256a8c5e9426706529ebe275bbfab22fe7475403a78bab5ff1552db59aa0eda1544.
+Preparation raw receipts and descriptor are retained in the same directory.
+
+Three actual owned-process controls pass under original30s aggregate/25s
+command/5s role and cleanup/65536-byte log bounds. The role begins before signer
+and owner hashing; tighter12s diagnostic work cutoff reserves cleanup margin.
+Positive work takes1.739431s, with two actual Node verifiers49779/49788,
+two independent fresh121306800-byte final Node reads and matching326-byte raw
+public replies. Wrong issuer birth refuses in1.236057666s. The actual live
+guardian substituted as actor refuses in1.215802s. Both refusals are exactly
+FrontierFinalActorEntryOrigin before verifier launch/input. All original
+actor/guardian/verifier receipts report0/complete cleanup with no errors; signers
+close0/reaped with no secondary errors. Outer original child49727 exits0,
+reader/cleanup complete, no errors, empty bounded log.
+
+ROOT5fa62d independently joins the original private raw replies, identities,
+history/snapshot, timestamps and owned receipts. Audit:
+frontier-final-held-native-audit-root02.json2184 bytes,
+SHA-256cc55b12ec255edaae1f0af4fd18d476d331ab8061cd1adce56f863bce9de8811.
+First audit4a4cdf fails because its history reader omitted required end; retained
+root01 is corrected by root02 solely with a fresh audit-read deadline. No native
+rerun or original deadline change. No separate cryptographic implementation or
+independent inner OS terminal/group receipt is claimed. These controls use
+signed synthetic zero-prefix history, with no live actor admission signature,
+closed storage case, SDK execution, full256 capacity or measured benefit credit.
+
+ROOT5c7043 applies exactly two production benchmark bodies, maintained joint
+source-contract test and new18-control test. It preserves46 unrelated WIP bodies,
+three retrieval inputs and empty index; now50 WIP bodies. Applied record:
+frontier-final-held-applied-root01.json20661 bytes,
+SHA-256b7e916385d0dced6b8e2e06b6222eccac030eab88767b4828d79420e5cd3700b.
+Applied QA6cd933/session48723 ends68a242 with98/0 failures/errors/skips.
+Lint9e0df4 and source-contract lint e1bcb0 pass; strict typing
+f8f93c/session33913 ends98ab34 with both production files passing.
+Exact original tools: frontier-final-held-original-tools-root01.json12152 bytes,
+SHA-2567a60efb1e24962ea2f3479f5f8ec16bde935cae9d2463a838884716d779d66a1.
+This checkpoint stages documentation only; runtime WIP remains uncommitted.
+
+Next: Sol /root/cigar_015_recovery prepares signed22 with all eight original
+modes and unchanged240s aggregate/25s actor/5s role+cleanup/64KiB wire/16MiB
+report/128-child bounds. Derive actual runtime/registration counts from applied
+closure. Do not freeze until ROOT supplies the new checkpoint HEAD. ROOT then
+reviews, executes once and audits original results. Signed21 and all historical
+failures remain failed and separate. Only a complete eight-mode pass allows
+progress to genuine nonzero/full256 storage evaluation.
+
+Retrieval original85991 is confirmed live by b0b3bc. Latest bounded metadata
+332ba2 reports8809/9990 contiguous retained attempts (4397Node/4412Python),
+each reporting actor0/complete cleanup. This is metadata, not semantic replay
+or held-out benefit. Preserve the original study/process/input pins. Remaining
+mandatory gates include full256 genuine storage benefit/recovery, retrieval
+benefit, memory plateau, supported platforms, dedicated-native72h uninterrupted
+and24h recovery, fairness/telemetry, final PROV and exact distribution/SBOM/
+signature/reproducibility. No merge/push/tag/publication/cloud/company data.
+
+---
+
+
 ## Signed21 failed after three controls; final issuer hash exhausts deadline
 
 Goal remains active at approximately 40% readiness, with 0/10 work packages fully
