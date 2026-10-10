@@ -119,3 +119,37 @@ Under the same development evidence directory:
   SHA-256 `55386f30242f82ee75a5a916b6ea4ad53dc5ea1194d9a5933a5ab33a56f43487`.
   Actual correction tools, fresh CLI receipts, independent scripts, failing and
   passing regressions, and the preceding readiness checkpoint tools are retained.
+
+## Independent business and code mapping check
+
+ROOT `f76e67`, session 49446 → `c58167`, exits zero. This static audit loads
+no importer, SDK, worker, selector or scorer. It directly reconstructs original
+FinQA report/year page facts from original pre/post text and table cells, checks
+query bytes and original `gold_inds` locations, and joins all authorized views.
+It reconstructs original CoNaLa question/snippet facts and rewritten-intent
+fallback queries, checking every original curated alternative. All 258 business
+tasks and 93 code tasks have matching support sets; 2,474 financial facts and
+97 code facts are preserved. No labels or candidate scores change.
+
+This mapping check does not evaluate the truth of upstream annotations, whether
+unannotated background is relevant, source dependencies, redistribution rights,
+power or complete oracle qualification.
+
+Additional retained evidence:
+
+- `retrieval-business-code-annotation-crosscheck-root02/report.json`:
+  138,837 bytes, SHA-256
+  `0936e18dacf8b786cefe229a923c39aa44d591291fe6e079cfa1ec8fc13169b4`.
+- `retrieval-baseline-live-observation-root05/report.json`: 425,371 bytes,
+  SHA-256 `3d10940a157c2e6717522172da6480082044819af6c9fb647425426ab2a88594`.
+  Immutable completed-prefix observation: 1,925 attempts, 1,895 actor successes,
+  30 failures, 1,925 cleanups; no disposition.
+- `retrieval-baseline-corpus-failure-join-root04/report.json`: 26,763 bytes,
+  SHA-256 `620274e068ce780c79ab860fb5289989d3c4c87e32cb1beb3e7b0fccf73c9ca4`.
+  All 30 observed raw failures join original authorized single-space inputs.
+- `retrieval-original-source-review-checkpoint-root01/original-tools.json`:
+  87,571 bytes, SHA-256
+  `53fedd0a35cb95193c200752beaae5a1554e5db69e3bd479853c714623e4d2b9`.
+  Actual checkpoint, completed-prefix and source-review tools, including failed
+  probes (`e8d252` used a wrong raw error key; `3b9e90` used a wrong sidecar
+  container shape) and corrected successful checks, are preserved.

@@ -1,3 +1,31 @@
+## Current continuation: original business/code mappings independently verified
+
+The preceding QASPER correction is committed as
+`98cd68f1d06dde92d7cac970a179a005d8915777`. ROOT `c58167` independently
+checks every original fact/query and annotation mapping for all 258 FinQA and
+93 CoNaLa tasks: zero mapping differences, 2,474 financial facts and 97 code
+facts preserved. This joins the 204-question scientific check; mapping coverage
+does not establish source truth, split independence, power or measured benefit.
+[Corpus readiness](context-sdk-0.15.0-corpus-readiness.md) records the evidence.
+
+Original baseline session 94000 is confirmed live by `639764`. Read-only
+observation `750f68` freezes 1,925 attempts: 1,895 actor successes, 30 actor
+failures and 1,925 successful cleanups. Independent join `f8dfa9` verifies all
+30 raw `InvalidInput` failures have original authorized single-space inputs
+and null cleanup errors. All original failures remain; finish the registered
+9,990-cell roster without retry, replacement or pooling. This completed prefix
+is not full-study ownership/token replay or release evidence.
+
+GPT-6.1 Sol continues concrete versioned origin-before-capacity storage consumer
+wiring; it remains work in progress and capacity credit is disabled. Preserve
+legacy/default admission behavior, all 256 cases and original bounds. Original
+corpora/registrations remain untouched. The failed source-audit probe and failed
+failure-join probe are retained alongside corrected successful checks.
+Next: independently review the storage consumer proposal, finish the original
+baseline and complete corpus split/power/rights/safety review before candidate
+scoring. Goal active, approximately 40%, 0/10 fully qualified; all release gates
+remain required except the waived unfamiliar-human trial.
+
 ## Current checkpoint: QASPER containment correction independently verified
 
 The importer now retains every normalized containing fact even when an exact
