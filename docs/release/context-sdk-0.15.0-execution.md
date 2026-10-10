@@ -1,3 +1,39 @@
+<!-- CURRENT V24 MONITOR STARTUP CHECKPOINT -->
+## October 9, 2026: fresh V24 comparison exposes a monitor startup failure
+
+**Current status: approximately 40% engineering progress; 0 of 10 packages fully release-qualified; goal active.** The percentage is an engineering estimate, not a measured fraction of release gates. All original P0/P1 packages and numerical, platform, endurance and distribution gates remain required. Only the five unfamiliar-human trials are waived.
+
+The original V23 runtime authority was independently observed expired on the same boot, with all 54 known original process identities absent. Prepared host and artifact leases were observed separately and were live at that observation; they were neither extended nor reused. The original failed V23 workflow remains a failure.
+
+The audited V23 disposition retired only 47,196,397,568 bytes of unused future-growth accounting. Its 48,242,688 allocated bytes, images, mounts, lease files and previous evidence remain preserved. A fresh audit of all 164 resources then found sufficient capacity for a new 44 GiB pair and the unchanged 200 GiB backing and 20 GiB metadata reserves, with 27,063,066,624 bytes of headroom beyond those allowances. The original 142-resource growth hold remains 1,621,551,947,776 bytes.
+
+### Actual new preparation and run
+
+- V24 added an exclusive 40 GiB artifact image and 4 GiB pressure image. Both mounts, owner-only declarations and four creation/attachment terminals passed the independent audit; all 164 previous resources were preserved. The actual resource total is now 166.
+- Resource source proposal 01 contained a stale auditor source pin and was corrected before execution. Proposal 02 passed its read-only prerequisite check and materialized source, but preparation then refused stale roster paths pointing to V23 before creating a plan, image or mount. Proposal 03 corrected exactly the two prospective roster paths and added path checks. The original failure, source proposals and physical beforeimages remain preserved.
+- Preparation proposals 12 and runtime proposal 07 remain unexecuted predecessors. Corrected preparation 13 passed the prerequisite check, constructed fresh fixtures and passed independent audit 14: 752 pinned inputs, the full original 256-case order, seed 1504 and the same signed Node executable for both SDK variants. Its constructor was reaped within the original 90-second process, 120-second aggregate and five-second cleanup bounds.
+- Runtime proposal 08 passed its prerequisite check and started the actual monitored comparison with 1,792 verified inputs. It failed in reference case 0 after 18.7817 seconds overall; the test ran for 17.923 seconds. Candidate case 1 did not start.
+- The actor failed during bootstrap. No SDK operation began, and no update/read/snapshot counts were recorded. Both monitor OPEN and ADMIT delegates completed with return code 0 and successful cleanup. Local admission verification succeeded and the original release byte was delivered, leaving approximately 668.82 milliseconds before the unchanged five-second startup deadline.
+- The monitor produced no ready file, sample journal or completed monitor result. It was terminated during bounded cleanup. ResourceObservationsIncomplete is the downstream refusal; this run does not establish a signing failure or validate the earlier protocol correction.
+- The independent outcome audit verified the genuine failure, all 1,792 inputs, original deadlines and eight registry process identities absent. A separate observation and independent audit joined the public receipts and verified all 19 known setup, constructor, actor, monitor, delegate and registry process identities absent. Neither audit claims absence of unrecorded descendants or expiration of the fresh V24 authority.
+
+### Next work
+
+Measure the actual monitor startup stages under the same deadline: execution-rule validation, actor identification, monitor registration and ready publication. The monitor currently validates execution rules after receiving its release byte, before publishing readiness; the retained receipts do not identify which stage exhausted the remaining time. Add bounded timing evidence before choosing a source correction. Preserve fresh post-admission identity checks, original budgets and workload counts.
+
+The protocol fix at parent b0a926e0cee26f4f96e3a7c5b1fd97d3784c8953 remains qualified by its earlier lint, strict typing for 94 files and 90 focused tests, including 9 new tests. The 146 qualification source files are unchanged in this checkpoint. Its timing benefit remains unmeasured because V24 stopped before any protocol operation.
+
+Do not replay the root09 workflow plan, reuse its leases, renew its authority or retire V24 growth without the original closure and capacity requirements. Preserve all 166 resources. Complete the full original 256-case comparison and numerical gates, separate uninterrupted and recovery endurance, Windows and all seven installed native targets, fairness, retrieval, lifecycle/CAS/deltas, recipes, telemetry, PROV interoperability, install/upgrade, Apache notices/SBOM and exact distribution qualification.
+
+### Evidence and handoff
+
+The immutable evidence root E is releases/cigar-0.15.0-development outside this worktree. Exact descriptors, physical document beforeimages and the unchanged source lock are recorded in E/v24-monitor-startup-checkpoint-root01/checkpoint.json. A post-commit binding must use genuine Git HEAD and verify both document bodies; no prospective commit hash is asserted here.
+
+Key records are E/v23-closed-authority-root02, E/v24-capacity-preservation-root02, E/v24-source-preparation-attempt-root01, E/controller-study-resource-volumes-24, E/node-real-workflow-preparation-root09, E/node-real-workflow-cases-root09 and E/v24-known-public-process-observation-root01. All actual tool outcomes, including the truncated namespace output and failed preparation, remain retained. No VM operation, cloud deployment, remote push, merge, tag or publication occurred in this increment.
+
+Earlier checkpoints follow unchanged as historical records.
+<!-- END CURRENT V24 MONITOR STARTUP CHECKPOINT -->
+
 <!-- CURRENT V23 WORKFLOW AND PROTOCOL DELEGATE CHECKPOINT -->
 ## October 9, 2026: V23 workflow diagnosis and protocol delegate correction
 
