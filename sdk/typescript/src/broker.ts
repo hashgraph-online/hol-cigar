@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { once } from "node:events";
+import { TransportOwnership } from "./transport-ownership.js";
 import { Socket } from "node:net";
 import { inspect, types } from "node:util";
 import { encodeFrame, FrameEncodingError } from "./json-frame.js";
@@ -353,9 +354,10 @@ export class LocalContextClient {
   #lastCall: LocalBrokerCallDiagnostic | null = null;
   #capabilities: readonly string[] | undefined;
   readonly #telemetry: LocalTelemetryBuffer | undefined;
+  readonly #transportOwnership: TransportOwnership | undefined;
   constructor(connection: LocalBrokerConnection, options: Readonly<{
     timeoutMs?: number; queueTimeoutMs?: number; maxPending?: number;
-    telemetry?: LocalTelemetryBuffer;
+    telemetry?: LocalTelemetryBuffer; transportDiagnostics?: boolean;
   }> = {}) {
     this.#timeoutMs = options.timeoutMs ?? 30_000;
     this.#waitMs = options.queueTimeoutMs ?? 30_000;
@@ -366,6 +368,9 @@ export class LocalContextClient {
         this.#maxPending < 1 || this.#maxPending > 128 ||
         (options.telemetry !== undefined && Object.getPrototypeOf(options.telemetry) !== LocalTelemetryBuffer.prototype))
       throw new LocalBrokerError("InvalidInput");
+    if (options.transportDiagnostics !== undefined && typeof options.transportDiagnostics !== "boolean")
+      throw new LocalBrokerError("InvalidInput");
+    this.#transportOwnership = options.transportDiagnostics ? new TransportOwnership() : undefined;
     this.#connection = connection.export();
     this.#agentCapabilitiesSupported = connection.agentCapabilitiesSupported;
     this.#telemetry = options.telemetry;
@@ -388,6 +393,8 @@ export class LocalContextClient {
     let abort: (() => void) | undefined;
     let socket: Socket | undefined;
     let timer: NodeJS.Timeout | undefined;
+    let releaseTimer: (() => void) | undefined, releaseAbort: (() => void) | undefined;
+    let observation: TransportOwnership | undefined;
     try {
       let frame: Buffer;
       try {
@@ -407,26 +414,41 @@ export class LocalContextClient {
       if (knownUnsupported) throw new LocalBrokerError("IncompatibleWorker", false);
       socket = new Socket();
       const peer = socket;
+      if (this.#transportOwnership?.observe(peer)) observation = this.#transportOwnership;
       // Keep an error handler installed between individual reads/writes. Each awaiting operation
       // also handles its own error; the outer catch exposes only a content-free SDK error.
-      peer.on("error", () => undefined);
+      const errorGuard = (): void => undefined;
+      peer.on("error", errorGuard);
+      if (observation) {
+        const releaseGuard = observation.token("event_handlers"), releaseClose = observation.token("event_handlers");
+        peer.once("close",() => {peer.off("error",errorGuard);releaseGuard();releaseClose();});
+      }
       peer.setNoDelay(true);
-      abort = () => { cancelled = true; peer.destroy(new LocalBrokerError("Cancelled", sent ? null : false)); };
+      abort = () => { releaseAbort?.(); cancelled = true; peer.destroy(new LocalBrokerError("Cancelled", sent ? null : false)); };
+      if (options.signal && observation) releaseAbort = observation.token("abort_listeners");
       options.signal?.addEventListener("abort", abort, {once: true});
       if (options.signal?.aborted) { abort(); throw new LocalBrokerError("Cancelled"); }
-      timer = setTimeout(() => { timedOut = true; peer.destroy(new LocalBrokerError("Timeout", sent ? null : false)); }, remaining);
-      const connected = once(peer, "connect");
-      peer.connect({host: "127.0.0.1", port: this.#connection.port, family: 4});
+      releaseTimer = observation?.token("timers");
+      timer = setTimeout(() => { releaseTimer?.(); timedOut = true; peer.destroy(new LocalBrokerError("Timeout", sent ? null : false)); }, remaining);
+      const connected = observation ? observedConnect(peer,observation) : once(peer, "connect");
+      try {peer.connect({host: "127.0.0.1", port: this.#connection.port, family: 4});}
+      catch (error) {
+        if (observation) {
+          // Drain the opt-in waiter's rejection after an actual close event.
+          peer.destroy(); await connected.catch(() => undefined);
+        }
+        throw error;
+      }
       await connected;
-      await this.authenticate(peer);
+      await this.authenticate(peer,observation);
       // Authentication may finish concurrently with abort or an elapsed timer.
       // Recheck before granting permission to transfer any command bytes.
       if (options.signal?.aborted) throw new LocalBrokerError("Cancelled", false);
       if (performance.now() >= deadline) throw new LocalBrokerError("Timeout", false);
       sent = true;
       dispatch = "unknown";
-      await writeFrame(peer, frame);
-      const bytes = await readFrame(peer, MAX_RESPONSE);
+      await writeFrame(peer, frame,observation);
+      const bytes = await readFrame(peer, MAX_RESPONSE,observation);
       const result = reply(new TextDecoder("utf-8", {fatal: true}).decode(bytes), 1,
         (queueUs, serviceUs) => { queue = queueUs; service = serviceUs; });
       if (!result.ok) {
@@ -443,6 +465,7 @@ export class LocalContextClient {
     }
     finally {
       if (timer) clearTimeout(timer);
+      releaseTimer?.(); releaseAbort?.();
       if (abort) options.signal?.removeEventListener("abort", abort);
       socket?.destroy(); this.#pending--;
       this.#lastCall = {operation: command.op as string, outcome, total_ms: performance.now() - started,
@@ -477,12 +500,12 @@ export class LocalContextClient {
       unconfirmed_captures:this.#telemetryUnconfirmed,suppressed:this.#telemetrySuppressed};
   }
 
-  private async authenticate(socket: Socket): Promise<void> {
+  private async authenticate(socket: Socket, observation?: TransportOwnership): Promise<void> {
     const config = this.#connection;
     const grant = createHash("sha256").update("cigar.broker-grant-id.v1\0" + config.epoch + config.secret).digest("hex");
     const nonce = randomBytes(32).toString("hex");
-    await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, epoch: config.epoch, grant_id: grant, nonce})));
-    const server = decode(await readFrame(socket, MAX_HANDSHAKE));
+    await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, epoch: config.epoch, grant_id: grant, nonce})),observation);
+    const server = decode(await readFrame(socket, MAX_HANDSHAKE,observation));
     if (!record(server) || !keys(server, ["protocol", "epoch", "grant_id", "client_nonce", "server_nonce", "proof"]) ||
         server.protocol !== PROTOCOL || server.epoch !== config.epoch || server.grant_id !== grant ||
         server.client_nonce !== nonce || !hex(server.server_nonce) || !hex(server.proof)) throw new LocalBrokerError("Authentication");
@@ -491,7 +514,7 @@ export class LocalContextClient {
     const expected = createHmac("sha256", key).update("cigar.broker-server-proof.v1\0" + transcript).digest();
     if (!timingSafeEqual(expected, Buffer.from(server.proof, "hex"))) throw new LocalBrokerError("Authentication");
     const proof = createHmac("sha256", key).update("cigar.broker-client-proof.v1\0" + transcript).digest("hex");
-    await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})));
+    await writeFrame(socket, Buffer.from(JSON.stringify({protocol: PROTOCOL, proof})),observation);
   }
 
   private negotiationOptions(deadline: number, options: LocalBrokerCallOptions): LocalBrokerCallOptions {
@@ -604,6 +627,10 @@ export class LocalContextClient {
       cleanup_failures: this.#cleanupFailures, last_cleanup_code: this.#lastCleanupCode,
       last_call: this.#lastCall === null ? null : {...this.#lastCall}};
   }
+  /** Opt-in registration counts for this client only; does not establish OS or replaced-client cleanup. */
+  transportDiagnostics(): ReturnType<TransportOwnership["snapshot"]> | Readonly<{schema:"cigar.client-transport-ownership.v1";enabled:false}> {
+    return this.#transportOwnership?.snapshot() ?? {schema:"cigar.client-transport-ownership.v1",enabled:false};
+  }
   /** Explain own selected evidence after current grant, provenance and ticket checks. */
   explain(ticket: string, options: LocalBrokerCallOptions = {}): Promise<LocalSelectionExplanation> { return this.call({op: "explain", ticket}, options); }
   async explainRanked(ticket:string,options:LocalBrokerCallOptions={}):Promise<LocalRankedExplanation> {
@@ -632,16 +659,20 @@ export class LocalContextClient {
   }
 }
 
-async function writeFrame(socket: Socket, bytes: Buffer): Promise<void> {
+async function writeFrame(socket: Socket, bytes: Buffer, observation?: TransportOwnership): Promise<void> {
   const prefix = Buffer.alloc(4); prefix.writeUInt32BE(bytes.length);
-  await new Promise<void>((resolve, reject) => socket.write(Buffer.concat([prefix, bytes]), error => error ? reject(error) : resolve()));
+  const release = observation?.token("write_callbacks");
+  await new Promise<void>((resolve, reject) => {
+    try {socket.write(Buffer.concat([prefix, bytes]), error => {release?.();error ? reject(error) : resolve();});}
+    catch (error) {release?.();reject(error);}
+  });
 }
-async function readFrame(socket: Socket, limit: number): Promise<Buffer> {
-  const length = (await readExact(socket, 4)).readUInt32BE();
+async function readFrame(socket: Socket, limit: number, observation?: TransportOwnership): Promise<Buffer> {
+  const length = (await readExact(socket, 4,observation)).readUInt32BE();
   if (length < 1 || length > limit) throw new Error();
-  return readExact(socket, length);
+  return readExact(socket, length,observation);
 }
-async function readExact(socket: Socket, length: number): Promise<Buffer> {
+async function readExact(socket: Socket, length: number, observation?: TransportOwnership): Promise<Buffer> {
   const result = Buffer.allocUnsafe(length);
   let offset = 0;
   while (offset < length) {
@@ -657,7 +688,8 @@ async function readExact(socket: Socket, length: number): Promise<Buffer> {
     }
     if (socket.destroyed || socket.readableEnded) throw new Error();
     await new Promise<void>((resolve, reject) => {
-      const clean = (): void => { socket.off("readable", ready); socket.off("end", closed); socket.off("close", closed); socket.off("error", failed); };
+      const releases = observation ? Array.from({length:4},()=>observation.token("event_handlers")) : [];
+      const clean = (): void => { socket.off("readable", ready); socket.off("end", closed); socket.off("close", closed); socket.off("error", failed); for (const release of releases) release(); };
       const ready = (): void => { clean(); resolve(); };
       const closed = (): void => { clean(); reject(new Error()); };
       const failed = (error: Error): void => { clean(); reject(error); };
@@ -665,4 +697,17 @@ async function readExact(socket: Socket, length: number): Promise<Buffer> {
     });
   }
   return result;
+}
+
+function observedConnect(socket: Socket, observation: TransportOwnership): Promise<void> {
+  return new Promise<void>((resolve,reject) => {
+    const releaseConnect=observation.token("event_handlers"),releaseError=observation.token("event_handlers"),
+      releaseClose=observation.token("event_handlers");
+    const clean=():void=>{socket.off("connect",connected);socket.off("error",failed);socket.off("close",closed);
+      releaseConnect();releaseError();releaseClose();};
+    const connected=():void=>{clean();resolve();};
+    const failed=(error:Error):void=>{clean();reject(error);};
+    const closed=():void=>{clean();reject(new Error("Transport"));};
+    socket.once("connect",connected);socket.once("error",failed);socket.once("close",closed);
+  });
 }

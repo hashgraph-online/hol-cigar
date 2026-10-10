@@ -1,3 +1,75 @@
+## Node transport accounting implemented; signed fixture15 failed
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. Only the unfamiliar-human trial is waived. This entry
+supersedes the older next-step statements below.
+
+ROOT independently freezes the four proposed Node source bodies and physical
+compiler/dependency copies, with no package installation or version upgrade.
+The original strict TypeScript build and 13 ownership/loopback controls pass:
+ee346c/session20802 ends002ccd exit0. Independent c68c40 verifies all3,003
+input pins, both original commands and cleanup, and all392 newly compiled
+bodies match the agent's frozen outputs. Evidence:
+node-owned-transport-independent-build-root02/terminal-review.json,121157bytes,
+SHAc3de5af71cc17f9fa94a94bdf43b8ad16d4c22f2a43573ec4fd1e3905e76971e,
+with review.py and root-original-tools.json.
+
+The reviewed four bodies are now applied to the SDK worktree. The separate
+transportDiagnostics option defaults false; diagnostics() keeps its schema.
+Enabled snapshots account for this client's registered sockets, timers, abort
+listeners, event handlers and write callbacks. Socket release requires actual
+close observation. Scalar accounting retains no historical socket collection.
+The128 concurrently observed socket limit is sticky: omissions make exact
+active/peak null and retain explicit tracked lower bounds. The packaged broker
+guide documents use, closure timing, incomplete coverage and scope.
+
+Fresh maintained regression runs eight test files against those exact compiled
+bodies and the previously tested native Darwin worker21c1cc21. Actuald3c796/
+session44571 ends53a6d8 exit0:114 tests pass, including the same13 new controls.
+Do not report these as127 independent tests. Independent842842 verifies the
+full input set, actual original command/log and five-second cleanup. Evidence:
+node-transport-maintained-regression-root01/independent-review.json,10166bytes,
+SHAdbe4d8eab16d6312fa1c4e072a8f2ece9d4a260d109d91c9bcaf38b4855a12c2.
+Existing native tests exercise default clients; enabled-mode native integration,
+new exact installed archives and sampler integration remain pending.
+Per-client registrations establish no OS/replaced-client ownership, leak cause,
+memory plateau, performance or endurance gate.
+
+Packet15 freezes genuine HEAD4d661b584de01b3d479c8ff3488a7c1b026936a8,
+37 sources,9 genuine beforeimages,294 pins and95 registered sources. ROOT
+c7cf15 verifies all original bounds and phase completion correction before
+actualc66b67/session80745 ends967ebc exit1. Only the first positive control
+is attempted. The actor returns1: its first signature capsule succeeds, but
+the second public-chain verifier encounters InventoryDeadline before input
+and is reaped -9 with recorded cleanup. No monitor/current-use child launches.
+
+The fixture additionally records its admission thread unjoined, a finish
+ValueError and completion after its original cleanup deadline. All9 actual
+direct ROOT handles finish outer cleanup; that does not qualify failed inner
+cleanup. Independentf46e02 retains both dispositions in
+frontier-current-live15-root-review/failure-review.json,3016bytes,
+SHA97b4fd95ff88bb2e50f4c54b695b17e27e4f8b7028f05a7f2fea269e1fa7a3fa.
+original-tools.json and all failed12/13/14/15 raw evidence remain preserved.
+Zero signed15 controls qualify; capacity, pressure and full256 credit stay off.
+
+Next: GPT-6.1 Sol is correcting bounded verification and failure cancellation
+without widening actor/role/aggregate/cleanup bounds, dropping live checks,
+renewing authority, bypassing signatures or admitting unexpected errors.
+ROOT must review and execute a fresh immutable packet. Do not commit storage
+WIP merely because controlled tests pass. After the Node component commit,
+qualify enabled mode against a real native broker, integrate content-free
+transport snapshots into the diagnostic sampler, and produce fresh exact
+development archives/install controls before any updated archive claims.
+
+Corrected retrieval session85991 is confirmed live by actual022bd2. Continue
+that same handle; never restart on observation timeout. Its three worktree
+pins remain unchanged: retrieval_token_counter.py,
+retrieval_capacity_snapshot.py and test_retrieval_capacity_snapshot.py.
+All full numerical, held-out retrieval, storage, memory, platform, endurance,
+reproducibility and final artifact gates below remain required.
+
+---
+
 ## Latest signed fixture disposition: packet14 remains failed
 
 This entry supersedes the next-step wording below about the packet13 PID defect.
