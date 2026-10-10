@@ -132,5 +132,54 @@ class SourceDiscoveryPredicateTests(unittest.TestCase):
             self.assertIn(token, observed)
 
 
+    def test_nested_imports_constants_cycles_and_fresh_removal(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            (root / "entry.py").write_text('def outer():\n    import peer\n    class Nested:\n        def inner(self):\n            from leaf import value\n            return ["hidden.py", "module.mjs", "./ignored.py"]\n')
+            (root / "peer.py").write_text('def nested():\n    import entry\n')
+            (root / "leaf.py").write_text('value = 1\n')
+            (root / "hidden.py").write_text('value = "module.mjs"\n')
+            (root / "module.mjs").write_text('// owned peer\n')
+            (root / "ignored.py").write_text('value = 2\n')
+            current = extracted(acceptance.source_names, historical=False, root=root)
+            self.assertEqual(current(("entry.py",)), ("entry.py", "hidden.py", "leaf.py", "module.mjs", "peer.py"))
+            (root / "entry.py").write_text('value = 3\n')
+            self.assertEqual(current(("entry.py",)), ("entry.py",))
+
+    def test_cyclic_closure_exact_limit_then_fresh_overflow_refuses(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            for index in range(128):
+                (root / f"peer{index}.py").write_text(f"import peer{(index + 1) % 128}\n")
+            current = extracted(acceptance.source_names, historical=False, root=root)
+            expected = tuple(sorted(f"peer{index}.py" for index in range(128)))
+            self.assertEqual(current(("peer0.py",)), expected)
+            (root / "peer127.py").write_text('import peer0\nimport overflow\n')
+            (root / "overflow.py").write_text('value = 1\n')
+            with self.assertRaisesRegex(ValueError, '^PreparationSourceClosureBound$'):
+                current(("peer0.py",))
+            (root / "peer127.py").write_text('import peer0\n')
+            self.assertEqual(current(("peer0.py",)), expected)
+
+    def test_fresh_nested_literal_target_symlink_and_syntax_refuse(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            (root / "entry.py").write_text('def nested():\n    return "leaf.py"\n')
+            leaf = root / "leaf.py"
+            leaf.write_text('value = 1\n')
+            current = extracted(acceptance.source_names, historical=False, root=root)
+            self.assertEqual(current(("entry.py",)), ("entry.py", "leaf.py"))
+            leaf.unlink()
+            target = root / "target.py"
+            target.write_text('value = 2\n')
+            leaf.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, '^BoundedPreparationSourceRequired$'):
+                current(("entry.py",))
+            leaf.unlink()
+            leaf.write_text('def broken(\n')
+            with self.assertRaises(SyntaxError):
+                current(("entry.py",))
+
+
 if __name__ == "__main__":
     unittest.main()

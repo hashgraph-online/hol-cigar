@@ -1,3 +1,35 @@
+<!-- CURRENT SOURCE DISCOVERY OPTIMIZATION CHECKPOINT -->
+## October 9, 2026: measured discovery improvement; host regression checks pass
+
+**Readiness remains approximately 40%; 0 of 10 packages fully release-qualified; goal active.** The percentage is an engineering estimate. All original P0/P1 work packages and numerical, endurance, platform and exact-distribution gates remain required; only the five unfamiliar-human trials are waived.
+
+### Actual diagnosis and change
+
+Two later, bounded calls validated the unchanged retained execution registration without executing a monitor or replaying authority. The profiled call took 1.575 seconds and attributed 1.382 seconds to source discovery; profiling adds overhead. The separate unprofiled call took 786.053 milliseconds, exceeding the 668.820 milliseconds left after admission in the failed V24 run. These samples identify substantial validation cost; neither recreates the original failure or measures its individual stages.
+
+The discovery traversal now skips AST nodes that produce no candidate source names, avoiding empty list and generator work. It retains fresh file reads and AST parsing, nested imports and exact filename literals, source ordering, symlink and file-size checks, and the 128-source closure bound. There is no source-body or identity cache across calls, and no deadline or workload count changed.
+
+A preregistered eight-pair comparison alternated original/candidate order across 16 calls on the same actual tree. All calls returned the same 71-file closure. Median source-discovery wall time was 463,059,374.5 ns for the original and 405,014,521 ns for the candidate: about 12.5% lower in this component sample. The independent audit passed. This does not establish whole-validator or monitor-startup improvement, durable-update benefit, or release readiness.
+
+### Regression qualification and retained outcomes
+
+The original selected 90 tests did not contain the six existing discovery tests. The new roster therefore retains those 90 and adds all six existing discovery tests plus three new tests, for 99 unique tests. New coverage checks nested imports/literals and cycles, fresh removal, exact 128-source acceptance and 129-source refusal, fresh symlink rejection and syntax errors. The strict-type roster remains 94 files.
+
+The first focused run passed lint and strict typing, but its 99-test run recorded 26 BootObservationUnavailable errors because the sandbox denied macOS boot-identity observation. Its independent failure audit retained the failure, 237 registry events and all 36 recorded process identities absent. The corrected host run changed only its output namespace and execution environment: lint, strict94 and all99 tests passed with no failures, errors, skips or unraisables. Its independent audit verified 682 input pins, 290 registry events and 89 recorded process identities absent. Original bounds remain 30 seconds for lint, 120 for types, 180 for tests, 480 aggregate and five for cleanup. No unrecorded-descendant absence is claimed.
+
+Exactly two qualification sources changed from aee07e1d866c4f106dec4feef94a4b207df48631: benchmarks/durable_acceptance.py and benchmarks/test_source_discovery_predicate.py. The complete 146-source lock records those changes and preserves their physical beforeimages. The earlier protocol correction's workflow timing benefit remains unmeasured.
+
+### Continuation and evidence
+
+Fresh V24 closure and independent audit verified its original 660-second authority expired on the same boot, with all 19 known original process identities absent. Prepared host and artifact leases were independently recorded as live at that observation; they remain distinct and must not be renewed or reused. All 166 resources, images, mounts, allocated data and historical failures remain preserved. V24 recorded no SDK operation counts and no monitor sample journal.
+
+Next: bind this checkpoint to its genuine release-branch commit; complete the fresh 166-resource capacity and V24 unused-growth accounting checks; construct a genuinely fresh source-bound registration and monitored comparison. Measure execution-rule validation, actor identification, monitor registration and ready publication against the unchanged five-second startup end. Do not copy or repin the old registration to simulate fresh authority. The complete 256-case comparison, numerical gates, separate 72-hour uninterrupted and 24-hour recovery studies, Windows and all seven native targets, retrieval, lifecycle/deltas, recipes, telemetry, PROV, installed applications, compatibility and Apache/distribution checks remain pending.
+
+E means releases/cigar-0.15.0-development outside this worktree. Exact evidence descriptors and document beforeimages are in E/source-discovery-noop-checkpoint-root01/checkpoint.json. Key namespaces: v24-execution-rules-profile-root01, v24-execution-rules-unprofiled-root01, source-discovery-noop-benchmark-root01, source-discovery-noop-application-root01, source-discovery-noop-focused-root01 and root02, and v24-closed-authority-root01. The genuine commit-binding record will join the current 146 sources and both documents; this text does not invent a future commit hash.
+
+Earlier checkpoint bodies follow unchanged as historical records.
+<!-- END CURRENT SOURCE DISCOVERY OPTIMIZATION CHECKPOINT -->
+
 <!-- CURRENT V24 MONITOR STARTUP CHECKPOINT -->
 ## October 9, 2026: fresh V24 comparison exposes a monitor startup failure
 

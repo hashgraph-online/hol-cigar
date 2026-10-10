@@ -59,13 +59,14 @@ def source_names(initial: tuple[str, ...]) -> tuple[str, ...]:
         if path.suffix != ".py":
             continue
         for node in ast.walk(ast.parse(path.read_bytes())):
-            candidates = []
             if isinstance(node, ast.Import):
                 candidates = [alias.name.split(".")[0] + ".py" for alias in node.names]
             elif isinstance(node, ast.ImportFrom) and node.module:
                 candidates = [node.module.split(".")[0] + ".py"]
             elif isinstance(node, ast.Constant) and type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value:
                 candidates = [node.value]
+            else:
+                continue
             pending.extend(candidate for candidate in candidates if (root / candidate).exists())
     return tuple(sorted(seen))
 
