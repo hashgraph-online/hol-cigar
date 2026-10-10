@@ -1,3 +1,95 @@
+## Signed22 passes all eight original zero-prefix controls
+
+This is the latest checkpoint and supersedes older next-step instructions.
+Goal remains active at approximately40% readiness; 0/10 original packages are
+fully release-qualified. All original P0/P1 scope and numerical/platform/
+endurance/artifact gates remain mandatory; only the unfamiliar-human trial is
+waived. Pre-checkpoint HEAD42d9550b12cee22c18970aa08e17f1fe993b66d8.
+Evidence paths below are relative to CIGAR/releases/cigar-0.15.0-development.
+
+Signed22 freezes43 runtime bodies,304 current pins,102 registrations and9
+genuine Git beforeimages on the actual checkpoint HEAD. ROOTeab002/session76322
+ends4cb750: exact descriptor/plan/proposal/source bytes, all historical evidence,
+default Node path,50 WIP bodies/three retrieval inputs, original modes/bounds
+and output absence verified. Only registered changes from21 are the two reviewed
+production bodies and new final-actor test; maintained joint source-contract
+test is retained in the candidate/evidence closure. Final preparation has pure
+preflight779b7d pass. Two earlier pre-output historical-join refusals remain in
+attempt01/02-original-tools; no runtime trial occurred during preparation.
+
+Plan full256-frontier-current-live-proposal-22/plan.json104279 bytes,
+SHA-256f8eda5763d6201b92b69ac8b8f1e0f74bcc066e32b156989a798f792a175703a.
+ROOTprelaunch frontier-current-live22-prelaunch-root01.json2294 bytes,
+SHA-256d7b3f1d6f1b257dea4d2c82f8ea0b094e7916399b81433283f4fd308f2fc2e3c.
+Actual730a12 launches original session31858; a859cd ends0 with all8 controls
+passed. Executed once, no pooling/rerun. Original240s aggregate/25s actor/5s
+role+cleanup/64KiB wire/16MiB report/128 directly owned child bounds remain.
+Explicit root-held-private public verifier profile remains; held final actor
+optimization is Python-only and default Node helper path is unchanged.
+
+Positive accepts sequences0/1; replay accepts two originals then rejects replay.
+Wrong role/ordinal/case/prefix reject before accepted current-use work. Expired
+fails InventoryDeadline with no accepted use. Issuer-death accepts one use,
+actually kills/reaps original issuer65774 with-9, then refuses with exact
+Darwin birth diagnostic for the original PID: errno3, returned0, expected136,
+PID/start missing, observed1119669685921750 before original proof end
+1119673618680457. Its original issuer-close exchange remains failed with
+FrontierIssuerUnexpectedEOF/cleanup_complete=false; final reap/closed streams
+and no secondary error are independently joined, rather than relabeled cleanup.
+
+ROOT9458f7 independently reconstructs all eight private phase artifacts and raw
+actor/child joins, actual original deadlines, owned receipts and death evidence.
+All125 unique directly owned original handles are reaped/streams closed with no
+errors; collector cleanup completes within original5s and inputs remain stable.
+Audit frontier-current-live22-disposition-review-root01.json8615 bytes,
+SHA-25657a5c22e6d31b5ab55d1f6ab6516dd63684ebea34ef24a2c3498fafac9edab5d.
+Report full256-frontier-current-live-root22/report.json310221 bytes,
+SHA-256f69d975745aa8b1a1e39e903e56e24d3e4d10fce0b3124b8df7bf0299d716437.
+Original ROOT tools frontier-current-live22-original-tools-root01.json7865
+bytes, SHA-256e31d133cad88e1f3a8a157f852c59949b934056a2cb62572aec2d529401a41aa.
+
+This qualifies the source-bound zero-prefix transport component only. No SDK
+work or completed storage case occurs; no nonzero/maxprefix/full256 capacity,
+numerical benefit, independent cryptographic implementation or platform/
+memory/endurance claim. Inner phase/verifier cleanup is source-bound, without a
+separate independent outer OS terminal/group receipt for those inner PIDs.
+All previous failed packets remain failed and separate. Applied98/Ruff/strict
+checks from the previous checkpoint remain valid; no source changed this turn.
+
+Next: Sol /root/cigar_015_recovery prepares an external coherent pressure
+activation/current-use deadline proposal. Actual activate currently refuses
+frontier allocation, and allocation-loop measure calls omit original_end.
+Add separately selected monitor activation with the original ROOT workflow end,
+fresh authenticated bounded per-chunk current-use requests and exact integer/
+text deadline propagation; preserve default legacy activation/refusal behavior.
+Review linked positive/refusal tests and actual owned monitor topology before
+application. Do not remove the refusal and infer authority from cached context,
+local duration, synthetic history or fabricated completed-case facts.
+
+A genuine prefix1 requires actual ClosedCaseReducer.seal on a fully completed
+RootAuthenticatedStudySession/RootStudyCase with terminal actor0, all original
+roles/issuer receipts, joined resource evidence, route/thread closure, retained
+allocation seal, signing and fresh replay/commit within original cleanup_end.
+Run a concrete one-case workflow using the original256-case roster, with255
+explicitly unexecuted. Separately preregister maxprefix0/1/255/256 member/page/
+byte/read costs: allocation witnesses can currently total2,097,152 entries and
+closed history up to256x4MiB, so5s scalability remains unqualified. No capacity
+credit until the relevant actual evidence passes.
+
+Retrieval original85991 is freshly live96d2ac. Bounded metadata0efc80 records
+9302/9990 contiguous retained attempts (4653Node/4649Python), each reporting
+actor0/complete cleanup. Metadata only; semantic replay and independent held-out
+benefit remain pending. Preserve study/process/input pins. Required release work
+still includes full256 genuine storage benefit/recovery, retrieval benefit,
+memory plateau, supported platforms, dedicated-native72h uninterrupted and24h
+recovery, fairness/telemetry, final exact PROV and distribution/SBOM/signature/
+reproducibility. This checkpoint commits documentation only;50 runtime WIP and
+three retrieval inputs remain preserved. No merge/push/tag/publication/cloud or
+company-data actions occurred.
+
+---
+
+
 ## Final held actor check applied after audited native controls
 
 Goal remains active at approximately 40% readiness, with 0/10 packages fully
