@@ -1,3 +1,64 @@
+## Signed storage admission component: all15 cases independently verified
+
+ROOT ran immutable proposal06 against HEAD468fe662. Actual session42045
+ended9952d0 exit0 in19.23 seconds with passed=true and complete=true.
+Independent deb1c1 joins all15 exact actor outcomes, original raw frames,
+ACK/completion ordering, planned versus transmitted completion controls,
+actual PID/birth evidence and per-case/outer cleanup. All18 ROOT-owned public
+verifier children have terminal cleanup receipts;17 actor-side receipts join
+their originals. The default-parent refusal's second child is recorded only
+by ROOT, killed/reaped before input after the original actor callback refuses
+its parent. This exception is explicit and limited to that registered control.
+
+Wrong-root now closes after the supervisor's accepted-peer check and bounded
+ready frame, producing the exact actor identity refusal and natural request
+EOF. No socket errno is waived. Wrong/missing completion and issuer death also
+produce their preregistered refusals. Issuer-death evidence joins the original
+issuer's actual terminal and a fresh ESRCH observation before capacity use.
+The positive case retains the entire original growth reserve and refuses
+allocation. All284 preregistered input bodies pass the original postcheck.
+
+The existing relative run_owned child timeout receipt includes microsecond
+call-setup offsets versus the original case end. The independent reducer
+checks actual pre-input and actor completion timestamps against the original
+case end. Examine absolute deadline preservation before long-lived integration;
+these receipt offsets are not renewed role authority or a deadline waiver.
+
+This passes the15-case signed/socket zero-prefix synthetic-space component.
+Capacity credit remains disabled. It does not qualify actual SDK/native
+storage, all long-lived consumers, maximum-prefix timing or the full256 study.
+The prior03/04/05 failed attempts remain separate and are not pooled into06.
+
+Evidence under CIGAR/releases/cigar-0.15.0-development:
+- full256-frontier-consumer-slice-proposal-06/proposal.json:37,398 bytes,
+  SHA-256 2a483d341f3328879e9b087ada024c73bc5ba71e8501d330c0e3057c8651e4f5.
+- Its plan.json:142,926 bytes,
+  SHA-256 eef8e3dfb51b97faa58882ef028591a6f833f47e41e66fdfd51d04196c0a0341.
+- Its original-tools.json:31,628 bytes,
+  SHA-256 6f77a29c7516ce2c625f2c5236414366697abf3a723e37a162db6d231c452a41.
+  Actual67 host tests, Ruff8 and strict8 passed. The sandbox socket-bind failure
+  is retained separately and is not an observed pass.
+- frontier-component06-root-prelaunch/report.json:2,190 bytes,
+  SHA-256 12e36ad27f630d7053fb0d94204a7dc90cef8d118730c17e6d9238a4b5570a7a.
+- frontier-component06-root-independent/report.json:8,490 bytes,
+  SHA-256 2be600a96f301f9862cf989ba42b898f44cad54ee85d5bf42e4476909da87c59.
+- Its original-tools.json:53,280 bytes,
+  SHA-256 40f74383e26e7cf927412d6abcd87fa570cc8b6fbc0243d6bf614c674a1fc4d5.
+- retrieval-monitor-storage-checkpoint-root01/original-tools.json:52,450 bytes,
+  SHA-256 f518a7ccfb85e0b726255de6388fb1ffd5baccfbc39c77dc1553aeba0b29968c.
+  Commit468fe662 contains the tested monitor helper, test and three documents.
+
+Next: finish real long-lived capacity consumers and original maximum-prefix
+bounds, then independently qualify the complete256-case storage matrix.
+Preserve both live baseline handles94000 and85991; monitor and replay each
+original disposition without restart or pooling. Their last immutable counts
+and the failed corrected baseline49977 are detailed in the checkpoint below.
+All mixed-client memory, retrieval-benefit, platform,72h/24h endurance and
+exact-distribution gates remain. Goal active, approximately40%,0/10 fully
+release-qualified. Only the unfamiliar-human trial is waived. Storage WIP
+remains excluded from the documentation commits and is recoverable from the
+27 immutable source bodies and eight genuine beforeimages in proposal06.
+
 ## Current baseline monitor correction and storage admission checkpoint
 
 This checkpoint supersedes the live-state statements below. Historical sections
