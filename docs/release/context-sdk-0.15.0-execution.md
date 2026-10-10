@@ -1,3 +1,74 @@
+## Joint issuer entry applied after four real-process controls
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. This checkpoint supersedes older next-step statements.
+Pre-checkpoint HEAD is c9d7c0c49165e07d4591e659d05d13f390c0515c. All ten
+packages and original numerical/platform/endurance gates remain required;
+only the unfamiliar-human trial is waived.
+
+GPT-6.1 Sol joint-entry proposal01 contains four reviewed candidate bodies.
+ROOT0aa71f checks all300 input pins, exact beforeimages/patches and original QA:
+13 behavioral controls, one source-contract check, Ruff and strict typing pass.
+The initial live issuer observation and verifier pre-execution full-runtime
+hash now share one closed descriptor lifetime. Actual birth, argv, executable,
+lineage, boot and held path identity are checked before launch/input and after
+exchange. No digest is cached between calls or authority/use boundaries.
+The separate final full Node hash and final independent live issuer observation
+remain. Default observer, old runtime-entry and default verifier paths remain.
+
+ROOTe85079 checks the fresh native preregistration:23 inputs/10 copied bodies,
+the exact121306800-byte Node runtime, original five-second entry/cleanup and
+30-second outer bound. Actual029aec/session93297 ends473862 exit0 with four
+unmocked synthetic entry controls. Private and workflow positives complete in
+0.414503416 and0.481954958 seconds including final full hashing/live observations.
+Wrong issuer birth refuses with OwnedIssuerEntryLiveDrift before verifier launch.
+Actually killed/reaped issuer40256 returns-9; its subsequent original Darwin
+probe refuses with ESRCH3, returned0/expected136 bytes and false PID/start fields,
+after original death completion and before original end. No negative verifier
+is launched. All six inner original handles are reaped, streams closed and
+cleanup finishes within original bounds; original outer child40217 exits0.
+
+ROOT8662bb independently joins canonical raw replies, receipt hashes, private
+artifacts, all source/runtime pins, actual death diagnostic and original work/
+cleanup bounds: joint-issuer-native-root-review01/independent-review.json,
+2995 bytes, SHA-256213e576fc63738bc6899aa0a54f7ef6ebb6cf5720f994765aeffc33eaffe6f69.
+First read-only auditcfdfc5 expected private-group receipt fields absent in the
+legacy schema and failed. Corrected audit retains their absence as a limitation;
+no workload rerun or independent OS group proof is claimed. The receipt's expected
+issuer identity also does not substitute for independently retained OS proof.
+Exact original tool results are in that review directory's original-tools.json.
+
+ROOT7a1aca applies exactly the new issuer-entry helper, frontier verifier,
+consumer and pure test, preserving beforeimages in joint-issuer-reviewed-apply-root01.
+Its applied.json is2556 bytes, SHA-256ecb9c4b9ea73aff24d079dc34b80fc08e0b2e8cd42f3039947452523d73ad4b3.
+All44 unrelated WIP bodies and three retrieval inputs remain unchanged; the Git
+index is empty. Current changed bodies are48 WIP files, not a qualified release.
+Native controls establish synthetic entry functionality only, not whole signed
+packet timing, cryptographic authority, native SDK, completed storage or benefit.
+
+Failed19 remains failed after two attempts; issuer-death correction was not
+exercised there. Applied-source pure regressions276035/session9695 endb71278
+with65 passing controls; Ruffffb136 and strict typing187065/session25113 ending
+fe077e pass. Raw QA: frontier-live-applied-joint-qa20-original-tools.json.
+A fresh frozen signed20 is being prepared by /root/cigar_015_recovery.
+ROOT must supply this documentation
+HEAD before plan freeze, review all exact inputs and genuine Git beforeimages,
+then execute/audit all eight original controls before proceeding to full256
+storage qualification. Preserve all previous failures; do not extend original
+deadlines, retry an original study or pool partial cases. Linux's actual missing
+/proc issuer-death route may report ENOENT2; exact Linux qualification remains
+pending and no generic OSError-to-ESRCH transformation is permitted.
+
+Corrected retrieval original session85991 remains live (6a3e36). Bounded metadata
+9de409/session75557 ends64d037 exit0, observing7006/9990 retained attempts:
+Node3521/Python3485, actor0 and cleanup flags true for every observed attempt.
+This is metadata progress only; full artifact replay and held-out benefit remain
+unproven. Preserve its three pinned inputs and all historical failed studies.
+Machine continuation: continuation-after-joint-entry-apply-root01.json in E.
+No main merge, push, tag, registry publication, cloud or real-data access occurred.
+
+---
+
 ## Sampler committed; capsule controls pass; signed19 fails before replay
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully
