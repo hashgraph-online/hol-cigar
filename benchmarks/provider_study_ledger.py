@@ -167,6 +167,42 @@ def derive_plan(registration: dict[str, Any], manifest: dict[str, Any], end: flo
             "acceptance_enabled": False}
 
 
+def derive_actual_role_plan(registration: dict[str, Any], manifest: dict[str, Any], end: float) -> dict[str, Any]:
+    """Fresh registration-derived launch coverage, distinct from reserved pages.
+
+    The v1 paging plan reserves eight labels even for ordinary cases. Those
+    reservations must never be interpreted as evidence of compactor launches.
+    This versioned plan leaves the historical paging bytes and bounds intact.
+    It grants no authority: each live launch still needs signed admission, and
+    subsequent terminal/physical observations need independent reduction.
+    """
+    original = derive_plan(registration, manifest, end)
+    compact = manifest["schema"] in ("cigar.acceptance-execution-registration.v5",
+                                     "cigar.acceptance-execution-registration.v7")
+    roles = list(ROLES if compact else ROLES[:6])
+    cases = [{**row, "roles": {role: row["protocol_count"] if role == "protocol" else 1
+                              for role in roles}} for row in original["cases"]]
+    return {"schema": "cigar.registered-live-role-coverage.v2", "registration": registration,
+            "schedule_profile": original["schedule_profile"], "cases": cases,
+            "required_live_windows": sum(sum(row["roles"].values()) for row in cases),
+            "reserved_paging_windows": original["maximum_windows"],
+            "authority_established": False, "release_qualified": False}
+
+
+def registered_role_case(plan: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
+    """Match one live request to the original case and exclusive ordinal range."""
+    bridge.require(plan.get("schema") == "cigar.registered-live-role-coverage.v2"
+                   and request.get("registration") == plan["registration"],
+                   "RegisteredLiveRoleCoverageRequired")
+    selected = [case for case in plan["cases"] if case["case"] == request.get("case")]
+    bridge.require(len(selected) == 1, "OriginalRegisteredRoleCaseRequired")
+    case = selected[0]
+    role, ordinal = request.get("role"), request.get("ordinal")
+    bridge.require(type(role) is str and role in case["roles"] and type(ordinal) is int
+                   and 0 <= ordinal < case["roles"][role], "OriginalRegisteredRoleOrdinalRequired")
+    return cast(dict[str, Any], case)
+
+
 class PagedStudyLedger:
     """One registration, one global chain; no case or issuer resets the ledger."""
     def __init__(self, *, registration: dict[str, Any], manifest: dict[str, Any], root: Path, end: float) -> None:

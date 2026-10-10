@@ -20,6 +20,29 @@ import provider_study_ledger as pages
 def replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
                 registration: dict[str, Any], node: dict[str, Any], program: dict[str, Any],
                 archive: Path, timeout_seconds: int = 300) -> dict[str, Any]:
+    return _replay_case(ledger_pin=ledger_pin, case_ledger_pin=case_ledger_pin,
+                       registration=registration, node=node, program=program,
+                       archive=archive, timeout_seconds=timeout_seconds, registered_roles=False)
+
+
+def replay_registered_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
+                           registration: dict[str, Any], node: dict[str, Any], program: dict[str, Any],
+                           archive: Path, timeout_seconds: int = 300) -> dict[str, Any]:
+    """Public-only replay of actual registered roles, including compact phases.
+
+    Uses the same original signed packets, issuer/verifier terminals and clock
+    checks as legacy replay. Coverage is derived freshly, never from reserved
+    labels or child-supplied booleans. This remains independent signature proof;
+    workload, physical observations and child terminals are separate gates.
+    """
+    return _replay_case(ledger_pin=ledger_pin, case_ledger_pin=case_ledger_pin,
+                       registration=registration, node=node, program=program,
+                       archive=archive, timeout_seconds=timeout_seconds, registered_roles=True)
+
+
+def _replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
+                 registration: dict[str, Any], node: dict[str, Any], program: dict[str, Any],
+                 archive: Path, timeout_seconds: int, registered_roles: bool) -> dict[str, Any]:
     """Replay one <=94-window case, never retain the full registration's windows.
 
     Full cross-page chain and uniqueness are independently checked first. Each
@@ -38,6 +61,15 @@ def replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
                                     end=end, selected_case=case_ledger["case"])
     root = pages.read(ledger_pin, end)
     plan = pages.read(root["plan"], end)
+    actual_case: dict[str, Any] | None = None
+    actual_plan: dict[str, Any] | None = None
+    seen_roles: set[tuple[str, int]] = set()
+    if registered_roles:
+        manifest = pages.read(registration, end, maximum=pages.REGISTRATION_LIMIT, ordinary=True)
+        actual_plan = pages.derive_actual_role_plan(registration, manifest, end)
+        selected = [row for row in actual_plan["cases"] if row["case"] == case_ledger["case"]]
+        bridge.require(len(selected) == 1, "StudyOriginalRegisteredReplayCase")
+        actual_case = selected[0]
     bridge.require(case_ledger["plan"] == root["plan"] and type(case_ledger["index"]) is int
                    and 0 <= case_ledger["index"] < 256
                    and plan["cases"][case_ledger["index"]]["case"] == case_ledger["case"]
@@ -67,7 +99,13 @@ def replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
                 continue
             request = bridge.request(record["request"])
             role = request["role"]
-            bridge.require(role in {"actor", "resource-monitor", "protocol"}, "StudyConnectedReplayRoleRequired")
+            if actual_plan is not None:
+                pages.registered_role_case(actual_plan, request)
+                identity = (role, request["ordinal"])
+                bridge.require(identity not in seen_roles, "StudyRegisteredReplayRoleDuplicate")
+                seen_roles.add(identity)
+            else:
+                bridge.require(role in {"actor", "resource-monitor", "protocol"}, "StudyConnectedReplayRoleRequired")
             if role == "actor":
                 bridge.require(actor is None and request["ordinal"] == 0, "StudyOriginalActorWindowRequired")
                 actor = request["child"]
@@ -165,6 +203,13 @@ def replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
                   "signatures_independently_replayed": True, "released_signatures_only": True,
                   "failed_windows": failed_windows, "input_chronology_independently_reduced": False,
                   "acceptance_authenticated": False, "numeric_acceptance": False, "release_qualified": False}
+        if actual_case is not None:
+            required = {(role, ordinal) for role, count in actual_case["roles"].items()
+                        for ordinal in range(count)}
+            result.update(schema="cigar.study-case-signature-reduction.v2",
+                          registered_required_roles=[{"role": role, "count": count}
+                              for role, count in actual_case["roles"].items()],
+                          all_required_signatures_replayed=not failed_windows and seen_roles == required)
         return gates.publish(archive / "completion.json", result, original_deadline=bridge.caller_deadline(None))
     except BaseException as error:
         primary = error

@@ -63,6 +63,7 @@ class ActorGateLedger:
         self.record_pins: list[dict[str, Any]] = []
         self.native_reservations: dict[tuple[str, str, int], dict[str, Any]] = {}
         self.paging: study_pages.PagedStudyLedger | None = None
+        self.actual_role_plan: dict[str, Any] | None = None
 
     def bind_study(self, manifest: dict[str, Any], *, end: float) -> None:
         bridge.require(self.paging is None and not self.attempted and not self.records,
@@ -82,7 +83,16 @@ class ActorGateLedger:
         self.records.clear()
         self.record_pins.clear()
 
+    def bind_registered_roles(self, manifest: dict[str, Any], *, end: float) -> None:
+        """Select actual workload roles before the first live signed boundary."""
+        bridge.require(self.paging is not None and self.actual_role_plan is None
+                       and not self.attempted and not self.records, "RegisteredRoleLedgerAlreadyConsumed")
+        self.actual_role_plan = study_pages.derive_actual_role_plan(self.registration, manifest, end)
+
     def check_study_attempt(self, case: str, role: str, ordinal: int) -> None:
+        if self.actual_role_plan is not None:
+            study_pages.registered_role_case(self.actual_role_plan,
+                {"registration": self.registration, "case": case, "role": role, "ordinal": ordinal})
         if self.paging is not None:
             bridge.require(len(self.attempted) == self.paging.count, "StudyPendingOriginalReservationRequired")
             self.paging.check_attempt(case, role, ordinal, self.attempted)

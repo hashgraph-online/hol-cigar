@@ -10,6 +10,7 @@ import tempfile
 import time
 from typing import Any
 import unittest
+from unittest.mock import patch
 
 import provider_actor_gate as gates
 import provider_signed_bridge as bridge
@@ -101,6 +102,73 @@ class StudyPagedLedgerTests(unittest.TestCase):
         compact = pages.derive_plan(pin, manifest, self.end)
         self.assertEqual(compact["maximum_windows"], 18688)
         self.assertEqual([row["protocol_count"] for row in compact["cases"][:2]], [45, 87])
+
+    def test_actual_ordinary_roles_do_not_invent_compactor_launches(self) -> None:
+        plan = pages.derive_actual_role_plan(self.registration, self.manifest, self.end)
+        self.assertEqual(plan["required_live_windows"], 17280)
+        self.assertEqual(plan["reserved_paging_windows"], 17792)
+        for row in plan["cases"]:
+            self.assertEqual(set(row["roles"]), set(pages.ROLES[:6]))
+        request = {"registration": self.registration, "case": plan["cases"][0]["case"],
+                   "role": "compactor-copy", "ordinal": 0}
+        with self.assertRaisesRegex(ValueError, "OriginalRegisteredRoleOrdinalRequired"):
+            pages.registered_role_case(plan, request)
+        self.assertFalse(plan["authority_established"])
+
+    def test_compact_roles_and_runtime_protocol_ordinals(self) -> None:
+        manifest = copy.deepcopy(self.manifest)
+        manifest.update(schema="cigar.acceptance-execution-registration.v7",
+                        schedule_profile="compact-copy-maintenance-resume.v4",
+                        store_max_database_bytes=2 * 1024 * 1024,
+                        store_max_checkpoint_bytes=512 * 1024,
+                        compactor={"max_checkpoint_bytes": 512 * 1024})
+        registration = self.publish_registration(self.root / "combined.json", manifest)
+        plan = pages.derive_actual_role_plan(registration, manifest, self.end)
+        self.assertEqual(plan["required_live_windows"], 18688)
+        for index, count in ((0, 45), (1, 87)):
+            row = plan["cases"][index]
+            self.assertEqual(set(row["roles"]), set(pages.ROLES))
+            request = {"registration": registration, "case": row["case"],
+                       "role": "protocol", "ordinal": count - 1}
+            self.assertEqual(pages.registered_role_case(plan, request)["index"], index)
+            for ordinal in (count, -1, True):
+                with self.subTest(runtime=row["runtime"], ordinal=ordinal):
+                    with self.assertRaisesRegex(ValueError, "OriginalRegisteredRoleOrdinalRequired"):
+                        pages.registered_role_case(plan, dict(request, ordinal=ordinal))
+            for role in ("compactor-preflight", "compactor-copy", "actor"):
+                pages.registered_role_case(plan, dict(request, role=role, ordinal=0))
+                with self.assertRaises(ValueError):
+                    pages.registered_role_case(plan, dict(request, role=role, ordinal=1))
+
+    def test_actual_coverage_rejects_partial_matrix_and_fresh_config_drift(self) -> None:
+        partial = copy.deepcopy(self.manifest)
+        partial["cases"].pop()
+        registration = self.publish_registration(self.root / "partial.json", partial)
+        with self.assertRaisesRegex(ValueError, "StudyComplete256RegistrationRequired"):
+            pages.derive_actual_role_plan(registration, partial, self.end)
+        config = Path(self.manifest["cases"][0]["prepared_config"]["path"])
+        config.write_text('{"runtime":"node","position":0}\n')
+        with self.assertRaises(ValueError):
+            pages.derive_actual_role_plan(self.registration, self.manifest, self.end)
+
+    def test_live_role_adapter_refuses_boolean_and_callback_authority(self) -> None:
+        import durable_acceptance_controller as controller
+        for admission in (True, False, lambda *_: True, object()):
+            with self.subTest(admission=type(admission).__name__):
+                with self.assertRaisesRegex(ValueError, "RootPinnedOriginalRoleAdmissionRequired"):
+                    controller.admit_registered_execution_role(Path(self.registration["path"]),
+                        admission=admission, envelope={}, request={}, deadline=self.end)
+
+    def test_role_case_identity_is_descriptor_digest_not_config_body_digest(self) -> None:
+        plan = pages.derive_actual_role_plan(self.registration, self.manifest, self.end)
+        pin = self.manifest["cases"][0]["prepared_config"]
+        self.assertNotEqual(plan["cases"][0]["case"], pin["sha256"])
+        request = {"registration": self.registration, "case": pin["sha256"],
+                   "role": "actor", "ordinal": 0}
+        with self.assertRaisesRegex(ValueError, "OriginalRegisteredRoleCaseRequired"):
+            pages.registered_role_case(plan, request)
+        request["case"] = plan["cases"][0]["case"]
+        self.assertEqual(pages.registered_role_case(plan, request)["index"], 0)
 
     def test_all256_metadata_rows_exceed_legacy_limit_with_bounded_indexes(self) -> None:
         writer = self.writer()
@@ -227,6 +295,86 @@ class StudyPagedLedgerTests(unittest.TestCase):
         changed = pages.publish(writer.root / "changed-root.json", root, self.end)
         with self.assertRaisesRegex(ValueError, "StudyRecordedPageChain"):
             self.reduce(changed)
+
+
+class RegisteredLiveAuthenticationTests(unittest.TestCase):
+    """Owned synthetic children and original issuer; no SDK/physical qualification."""
+    def test_owned_signed_native_role_public_replay_keeps_partial256_unqualified(self) -> None:
+        import provider_issuer
+        import provider_role_admission as roles
+        import provider_study_protocol_replay as replay
+        import test_provider_signed_bridge as fixtures
+        metadata = StudyPagedLedgerTests("test_exact_registered_runtime_allowances")
+        self.addCleanup(metadata.doCleanups)
+        metadata.setUp()
+        fixture = fixtures.SignedBridgeTests("test_actual_signed_positive_and_nonce_replay")
+        fixture._testMethodName = self._testMethodName
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        manifest = copy.deepcopy(metadata.manifest)
+        configurations = fixture.root / "registered-configurations"
+        configurations.mkdir(mode=0o700)
+        for index, row in enumerate(manifest["cases"]):
+            body = pages.read(row["prepared_config"], metadata.end, ordinary=True)
+            row["prepared_config"] = pages.publish(configurations / f"case-{index:03d}.json", body, metadata.end)
+        # This parent owns and naturally reaps its synthetic child on stdin EOF.
+        # No unrelated PID is signalled and this fixture claims no native workload.
+        program = ("import subprocess,sys,json; "
+                   "child=subprocess.Popen([sys.executable,'-I','-B','-c',"
+                   "\"import sys;print('ready',flush=True);sys.stdin.buffer.read(1)\"],"
+                   "stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE); "
+                   "assert child.stdout.readline()==b'ready\\n'; "
+                   "print(json.dumps({'child_pid':child.pid}),flush=True);sys.stdin.buffer.read(1); "
+                   "child.stdin.close();child.wait(timeout=5); "
+                   "assert child.returncode==0;child.stdout.close();child.stderr.close()")
+        parent = fixture.spawn([fixture.child["executable"]["path"], "-I", "-B", "-c", program])
+        child_pid = json.loads(fixture.frame(parent))["child_pid"]
+        fixture.registration.write_bytes((json.dumps(manifest, sort_keys=True,
+            separators=(",", ":")) + "\n").encode())
+        registration = fixture.bind(fixture.registration)
+        prerequisites = {}
+        for category in roles.PREREQUISITES:
+            prerequisites[category] = gates.publish(fixture.root / (category + "-local.json"),
+                {"schema": "cigar.root-independent-admission.v1", "category": category,
+                 "registration": registration, "boot": fixture.parent["boot"],
+                 "expiry_ns": str(fixture.expiry), "evidence": fixture.bind(fixture.extra),
+                 "authority_origin": "root-independently-admitted"})
+        root = fixture.root / "live-ledger"
+        root.mkdir(mode=0o700)
+        ledger = gates.ActorGateLedger(registration=registration, node=fixture.policy["node"],
+            issuer_program=fixture.bind(Path(provider_issuer.__file__).resolve().with_name("provider_issuer.mjs")),
+            prerequisites=prerequisites, root=root, shared_cleanup_budget=True)
+        end = time.monotonic() + 5
+        ledger.bind_study(manifest, end=end)
+        ledger.bind_registered_roles(manifest, end=end)
+        assert ledger.actual_role_plan is not None
+        case = ledger.actual_role_plan["cases"][0]["case"]
+        ledger.begin_study_case(0, case)
+        ledger.authorize_role(parent.pid, os.getpid(), case=case, role="actor", ordinal=0,
+                              inventories=[fixture.inventory_pin], end=time.monotonic() + 5)
+        with patch.object(provider_issuer, "OriginalIssuer") as issuer:
+            with self.assertRaisesRegex(ValueError, "OriginalRegisteredRoleOrdinalRequired"):
+                ledger.authorize_role(child_pid, parent.pid, case=case, role="compactor-copy", ordinal=0,
+                                      inventories=[fixture.inventory_pin], end=time.monotonic() + 5)
+            issuer.assert_not_called()
+        ledger.authorize_role(child_pid, parent.pid, case=case, role="native-final", ordinal=0,
+                              inventories=[fixture.inventory_pin], end=time.monotonic() + 5)
+        with self.assertRaisesRegex(ValueError, "AuthoritativeCrossWindowRoleReplay"):
+            ledger.authorize_role(child_pid, parent.pid, case=case, role="native-final", ordinal=0,
+                                  inventories=[fixture.inventory_pin], end=time.monotonic() + 5)
+        case_ledger = ledger.retain_study_case(fixture.root / "case-ledger.json", end=time.monotonic() + 5)
+        root_ledger = ledger.snapshot(fixture.root / "root-ledger.json", original_deadline=time.monotonic() + 5)
+        proof_pin = replay.replay_registered_case(ledger_pin=root_ledger, case_ledger_pin=case_ledger,
+            registration=registration, node=fixture.policy["node"],
+            program=fixture.bind(Path(replay.__file__).resolve().with_name("provider_recorded_verify.mjs")),
+            archive=fixture.root / "public-replay", timeout_seconds=30)
+        proof = pages.read(proof_pin, time.monotonic() + 5)
+        self.assertEqual(len(proof["completed"]), 2)
+        self.assertTrue(proof["signatures_independently_replayed"])
+        self.assertFalse(proof["all_required_signatures_replayed"])
+        self.assertFalse(proof["acceptance_authenticated"])
+        fixture.keep("registered-live-public-replay", {"proof": proof_pin, "parent_pid": parent.pid,
+            "child_pid": child_pid, "scope": "synthetic-transport-signatures-only"})
 
 
 if __name__ == "__main__":

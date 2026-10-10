@@ -180,6 +180,47 @@ class RootStudySession:
                 "release_qualified": False, "full_role_study_complete": False}
 
 
+class RootAuthenticatedStudySession(RootStudySession):
+    """Versioned ROOT-local live gates over immutable original workload metadata.
+
+    Legacy development registration remains descriptive. This concrete session
+    mandates every ordinary live role and authenticates each through the existing
+    owned transport/issuer/public verifier before work release. Recorded terminal,
+    physical and numerical qualification still belongs to independent reduction.
+    Neither a parent callback nor registration booleans can select this profile.
+    """
+    def __init__(self, *, ledger: gates.ActorGateLedger, socket_directory: Path,
+                 inventories: list[dict[str, Any]]) -> None:
+        super().__init__(ledger=ledger, socket_directory=socket_directory, inventories=inventories,
+                         paged_ledger=True, protocol_admission=True, first_init_admission=True,
+                         native_reopen_admission=True, compactor_admission=False)
+
+    def bind_execution(self, path: Path, manifest: dict[str, Any]) -> None:
+        # The supplementary compact route has no authenticated Node delegation
+        # yet. Refuse before any case/actor rather than inventing those launches.
+        bridge.require(manifest.get("schema") in ("cigar.acceptance-execution-registration.v3",
+                                                 "cigar.acceptance-execution-registration.v6"),
+                       "AuthenticatedNodeCompactorTransportUnavailable")
+        super().bind_execution(path, manifest)
+        assert self.registered_manifest is not None
+        self.ledger.bind_registered_roles(self.registered_manifest, end=bridge.caller_deadline(None))
+
+    def disposition(self) -> dict[str, Any]:
+        value = super().disposition()
+        plan = self.ledger.actual_role_plan
+        expected = set() if plan is None else {
+            (case["case"], role, ordinal) for case in plan["cases"]
+            for role, count in case["roles"].items() for ordinal in range(count)}
+        complete = (plan is not None and len(self.cases) == 256 and not self.failed
+                    and self.ledger.paging is not None and not self.ledger.paging.failed
+                    and expected == self.ledger.attempted
+                    and self.ledger.paging.count == len(expected))
+        return {**value, "profile": "cigar.root-local-authenticated-study.v2",
+                "required_live_windows": len(expected), "all_required_live_admissions": complete,
+                "independent_signatures_and_terminals_pending": True,
+                "acceptance_authenticated": False, "release_qualified": False}
+
+
 class RootStudyCase:
     """Original guardian retained by ROOT; actor retains its original monitor."""
     def __init__(self, session: RootStudySession, *, index: int, case: dict[str, Any], command: list[str],

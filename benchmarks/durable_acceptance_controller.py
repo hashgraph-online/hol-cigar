@@ -456,8 +456,8 @@ def run_execution(path: Path, output: Path, *, authentication: Callable[[dict[st
                   actor_gate: Any = None, resource_gate: Any = None, protocol_gate: Any = None,
                   native_gate: Any = None, study_session: Any = None) -> dict[str, Any]:
     if study_session is not None:
-        from provider_study_resource import RootStudySession
-        if type(study_session) is not RootStudySession or any(route is not None for route in (actor_gate, resource_gate, protocol_gate, native_gate)):
+        from provider_study_resource import RootAuthenticatedStudySession, RootStudySession
+        if type(study_session) not in (RootStudySession, RootAuthenticatedStudySession) or any(route is not None for route in (actor_gate, resource_gate, protocol_gate, native_gate)):
             raise ValueError("RootStudyExclusiveSessionRequired")
     if native_gate is not None:
         if resource_gate is not None or protocol_gate is not None:
@@ -1575,3 +1575,43 @@ def admit_original_execution_role(path: Path, *, admission: Any, envelope: dict[
     proof = admission.admit_role(envelope, request)
     return {"schema": "cigar.controller-original-role-admission.v1", "registration": admission.registration,
             "retained_role_proof": proof, "release_qualified": False, "execution_enabled": False}
+
+
+def admit_registered_execution_role(path: Path, *, admission: Any, envelope: dict[str, Any],
+                                    request: dict[str, Any], deadline: float) -> dict[str, Any]:
+    """Versioned live admission with actual workload coverage and original end.
+
+    ROOT supplies the real pinned verifier/prerequisites; neither a callback nor
+    a boolean supplies child authority. The signed proof precedes work release.
+    Child terminals are a later independent obligation, not a pre-launch fact.
+    This adapter does not enable the legacy acceptance CLI or qualify a release.
+    """
+    from provider_role_admission import RootRoleAdmission
+    from provider_study_ledger import derive_actual_role_plan, read, registered_role_case
+    if type(admission) is not RootRoleAdmission:
+        raise ValueError("RootPinnedOriginalRoleAdmissionRequired")
+    if binding(canonical(path)) != admission.registration:
+        raise ValueError("RootRoleExecutionRegistrationMismatch")
+    value = read(admission.registration, deadline, maximum=4 * 1024 * 1024, ordinary=True)
+    plan = derive_actual_role_plan(admission.registration, value, deadline)
+    selected = registered_role_case(plan, request)
+    proof = admission.admit_role(envelope, request, deadline=deadline)
+    return {"schema": "cigar.controller-original-role-admission.v2",
+            "registration": admission.registration, "case_index": selected["index"],
+            "required_roles": [{"role": role, "count": count}
+                               for role, count in selected["roles"].items()], "retained_role_proof": proof,
+            "child_terminal_observed": False, "release_qualified": False, "execution_enabled": False}
+
+
+def run_root_authenticated_execution(path: Path, output: Path, *, session: Any) -> dict[str, Any]:
+    """Run all original256 cases through genuine ROOT-local live child gates.
+
+    This versioned API deliberately uses the original descriptive registration
+    as workload metadata, not the disabled legacy acceptance CLI. It provides
+    authenticated launch evidence for independent public-only replay followed
+    by terminal/physical/numerical reduction; it confers no distribution trust.
+    """
+    from provider_study_resource import RootAuthenticatedStudySession
+    if type(session) is not RootAuthenticatedStudySession:
+        raise ValueError("ConcreteRootAuthenticatedStudySessionRequired")
+    return run_execution(path, output, study_session=session)

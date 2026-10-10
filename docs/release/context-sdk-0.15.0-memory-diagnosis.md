@@ -1,3 +1,32 @@
+## Original command-stream controls and native categories
+
+Fresh current-artifact controls use the unmodified original broker_load_actor.mjs rather than the accelerated phase actor. Every arm owns a fresh actor and the same current in-memory worker. The full fixture and original actor's ID/text/source/scope/budget checks remain; no independent citation-digest/span check is added to that historical actor.
+
+| Control | Cycles per SDK | Reference final RSS, MiB | Candidate final RSS, MiB |
+| --- | ---: | ---: | ---: |
+| Idle, ten seconds plus ten-second cooldown | 0 | 53.891 | 54.078 |
+| Burst, then ten-second cooldown | 10,000 | 102.078 | 103.500 |
+| One-second cadence, then ten-second cooldown | 60 | 61.859 | 62.406 |
+
+ROOT independently replays 1,647 input pins and 252 raw samples. The resources command measures the original actor's ticket/context maps and rendered bytes; all observed values are zero. It does not observe private SDK pending/listener/socket ownership. Sampled heap decreases occur naturally, while sampled RSS does not decline in these short windows. Sequential order and different operation counts prevent causal or throughput inference against the earlier bulk-phase runs. This is not the original SQLite twelve-client soak.
+
+A separately preregistered instrumented run adds three aggregate vmmap captures to each fresh 10,000-cycle burst arm. It records only category accounting, not memory-object values, stack logs or a corpse fork. ROOT independently verifies 1,663 input pins, 64 resource rows and six raw summaries; each capture identifies the owned PID, stable local before/after birth witness, bounded helper output and unchanged OS utilities. The local birth witness is not external child-admission authentication.
+
+| Rounded VM observation after work and cooldown | Reference | Candidate |
+| --- | ---: | ---: |
+| Reported physical footprint | 65.2 M | 67.9 M |
+| Default malloc-zone resident size | 20.5 M | 21.3 M |
+| Default malloc-zone allocated bytes | 4,251 K after cooldown | 3,874 K after cooldown |
+| Reported dirty-plus-swap fragmentation size | 16.3 M | 17.5 M |
+| Reported fragmentation percentage | 80% | 83% |
+| Memory Tag 255 resident size | 36.8 M | 38.4 M |
+
+Reported physical footprint begins at 17.8/17.9 M. The captures locate growth in allocator accounting and an anonymous tagged category; they do not prove an unbounded leak, identify an owner of that tag or explain the original day-long trajectory. Do not equate total VM residency to process RSS, add overlapping region/zone tables, or treat rounded display values as exact byte counts. The instrumented run adds observation overhead and cannot qualify the uninstrumented acceptance workload.
+
+Evidence: E/original-frontend-memory-control-root01/result.json (SHA256 53e85cee636115a1b82123eb904774097172ccf690db6a4777d2cfbfb1cd9dfc), E/original-frontend-memory-audit-root01/report.json (588e6217c73ef3255f7484b62d6f4469324d22f4f5dc5783ae2dc56ca776edc8), E/original-frontend-native-vm-root01/result.json (a9ac19a4775bf6941e239983bbaa21c934deb60295310adade7cadcc22d35b55) and E/original-frontend-native-vm-audit-root01/report.json (f92c0bb646cc6341a0f7a7b9e4e0d21105d0a3e8ef0d4f4f3989b04e16dcbcd0). Both studies preserve actor exit zero and worker forced SIGKILL with actual reaping, stopped reader/thread and closed streams within five seconds. The initial unexecuted native parser and its source-composition compile refusal remain preserved alongside the corrected parser.
+
+Next diagnosis must connect these categories to ownership and original mixed SQLite cadence, including renewal/reconnect and response faults. All original release memory, endurance and platform gates remain mandatory.
+
 # CIGAR 0.15.0 development memory diagnosis
 
 These observations concern current Darwin ARM64 development packages. They do not qualify release memory limits or the supported-platform matrix.
