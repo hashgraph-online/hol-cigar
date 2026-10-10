@@ -1,3 +1,99 @@
+## Pressure workflow integration applied; original retrieval baseline collected
+
+This is the latest development checkpoint. The goal remains active at approximately
+40% readiness, with 0/10 packages fully release-qualified. All ten original P0/P1
+packages and numerical, platform, endurance and final-artifact gates remain required.
+Only the unfamiliar-human trial is waived. Pre-checkpoint HEAD is
+a1428b348f3ecbc37789a9ec03de7a76913e42dd on release/0.15.0.
+Evidence paths below are relative to CIGAR/releases/cigar-0.15.0-development.
+
+ROOT reviewed pressure source01 and found two problems: its frozen Node test could
+not resolve its development-only import, and the explicit allocation path checked
+the allocation timeout only before each chunk. The final write, fsync or final
+authentication could overrun that timeout while the wider workflow remained live.
+Original packets01/02/03 and all failed QA remain retained and immutable.
+
+Source04 corrects both findings. Its explicit ROOT selection propagates through
+coordinator/controller, version3 case context and both Python and Node monitor
+routes. Version2 monitor requests bind every fresh proof to the original ROOT
+workflow end. Exact nanosecond text and conservative rational-to-float bounds are
+preserved. Allocation stages also clamp to original started_ns + registered timeout;
+failed/partial allocation cannot be retried. The default activate() AST is unchanged.
+Four maintained regression files use the same flat layout in the frozen candidate
+and benchmarks worktree. No native pressure or genuine completed-case claim follows
+from these controls.
+
+Proposal frontier-pressure-activation-source-proposal-04/proposal04.json:
+106186 bytes, SHA2561db124ea5c236f0facfc40f53929370497a607dc3ac10c72be01b3d94ac9fa99.
+ROOT review1aecd5 checks56 artifacts/304 current pins/12 worktree beforeimages/
+six genuine Git beforeimages/four absent new-test targets. Frozen61 Python840d16
+and four Node7ca729 pass. Applicationa15c93 changes exactly16 paths:12 existing
+and four new tests;38 unrelated runtime bodies and292 unaffected pins preserved.
+Receipt pressure-source04-applied-root01.json. Applied61 Pythonb90136, Node4
+92f6dd, Ruff6144e9, strict10-file typingcf691c and diff-check916464 pass.
+Runtime WIP now54 paths, with an empty index before this documentation checkpoint.
+Raw tools: pressure-source04-root-original-tools-01.json and
+pressure04-applied-retrieval-terminal-original-tools-root01.json.
+
+Original retrieval session85991 ends5bb44b with exit0:9990/9990 collected,
+20137 capacity samples,1753088000 observed output bytes,21001.818225 seconds;
+no primary, cell, monitor or cleanup errors. Independent terminal audit4321bf
+checks all9990 registered attempt bindings/ownership joins and232 frozen inputs,
+separated4995 Python/4995 Node. Audit retrieval-original-terminal-audit-root07.json.
+Original result3515853 bytes,
+SHA256739381cbaeabe12cfcbc70daf057916391edb7f046c862f8a83eaf9711ffdc52.
+No pooling or restart. Earlier read-only ownership auditroot05 timed out after
+8356 checked cells; its failure remains, separate from passing suffixroot06 and
+terminalroot07. Full raw event/citation replay and registered independent token
+counter execution remain pending. No labels were read and no held-out benefit,
+candidate comparison or isolated-host performance has been established.
+
+A genuine storage case must retain the original complete256 roster,64MiB checkpoint,
+minimum DB134283264 bytes,45 retained copies and all original auxiliaries/reserves.
+Current compact arithmetic is live171882577920 + artifacts1742913667072 +
+backing/metadata236223201280 =2151019446272 bytes, before pressure allocation.
+Observed external capacity2000189177856, available1928396886016: a222622560256-byte
+gap against available space. Internal available118748995584 cannot provide the
+original200GiB+20GiB backing/metadata reserve. Historical P22 transport's smaller
+DB/checkpoint limits and old1TiB reservation cannot qualify the genuine full study.
+Prerequisites frontier-onecase-runner-development-01/capacity-prerequisites-01.json,
+2024 bytes, SHA256404581fdc79a4d6aaf8a9a4fe51401cef4665dcebcd2cb66aed9c97582670c73.
+Pressure allocation/chunks/occupancy thresholds are not yet registered; no
+capacity credit, volume creation or genuine case0 execution has occurred.
+
+The separate original case0 runner is also reviewed and applied for development:
+frontier-onecase-runner-source-proposal-01/proposal.json82773 bytes,
+SHA25698b547b14fc15100757ec5fa1c176414a476c0c87bfcde34bdeaf8d5fe240b03.
+ROOT53315d checks310 current benchmark inputs and exact beforeimages/patch;
+four frozen sequencing controlsf73209 pass. Application2f8b2e changes only the
+controller and new test_onecase_runner.py, preserving all other WIP and both
+documentation changes. Applied combined65 Python controls9c5265, Ruff78eff2 and
+controller strict typing5e1abe pass. Receipt frontier-onecase-runner-applied-root01.json.
+Its explicit probe retains the complete256 registration, runs original index0,
+declares255 unexecuted and leaves session/full-study completion false. Behavioral
+tests mock owned work and reducer prerequisites; no genuine case or closed prefix1
+was executed. Runtime WIP is now55 paths, with an empty index before checkpoint.
+
+Next: Sol /root/cigar_015_recovery implements a separately reviewed streaming
+full9990 semantic replay/registered token-counter exporter and exact native plan.
+The original aggregate exporter retains all proof/ownership dictionaries and
+serializes them together;4096 selected IDs of96 ASCII bytes across9990 rows alone
+can exceed3.9GiB before Python objects and simultaneous JSON/UTF-8 buffers.
+Do not claim that aggregate path is memory-safe. Preserve its original verification
+logic/counter command and30s counter/5s cleanup/64KiB stdout+stderr/4MiB input bounds,
+all232 original input bytes, runtime-separated streams and failed-cell evidence.
+Freeze bounded per-row proof publication and final manifest, storage/memory/aggregate
+deadline and capacity preservation. No labels or candidate benefit from baseline
+exports. The actual case0 native plan still requires full reserve, independent
+volumes and prospective real pressure thresholds before any workload launch.
+Full256 storage benefit/recovery, retrieval benefit,
+Node retention/plateau, fairness/telemetry, dedicated-native72h uninterrupted and24h
+recovery, all supported platforms and exact final distribution/PROV/SBOM/signature/
+reproducibility remain mandatory. No merge, push, tag, publication, cloud,
+company-data or live-model action is authorized by this checkpoint.
+
+---
+
 ## Signed22 passes all eight original zero-prefix controls
 
 This is the latest checkpoint and supersedes older next-step instructions.
