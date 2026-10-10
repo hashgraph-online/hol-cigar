@@ -1,3 +1,27 @@
+## Current continuation: static corpus review finds a concrete oracle defect
+
+[Corpus readiness](context-sdk-0.15.0-corpus-readiness.md) records ROOT's actual
+coverage/dependency audit `aeb461` and independent QASPER cross-check `3f0f7a`.
+All 555 task/views join; evidence-bearing clusters are scientific 63, code 64,
+business 64. Original 7 unanswerable and 12 unknown scientific tasks remain.
+There are 62 exact-text cross-cluster groups, three involving annotations; no
+contradiction, dependency or expected-refusal fixtures; supplied tuning units
+are empty. These facts require prospective split/power/safety review.
+
+The QASPER exact-first fallback omits 23 containing document IDs across four
+mapped tasks. GPT-6.1 Sol is preparing a bounded importer/test correction
+separately from its storage session/consumer integration. No corpus labels,
+original registrations, native-control evidence or candidate scores changed.
+Do not score the candidate or declare the final oracle complete from the
+existing coverage counts. Original baseline session 94000 is confirmed live
+by `8eaa81`; continue its exact registered roster without replacement/pooling.
+
+The preceding goal turn completed the 126 native controls and independent
+checkpoint commit `8637ce0e02853d7917f5e71434dc617950bea33b`.
+This turn advances static coverage/oracle evidence and correction work.
+Goal active, approximately 40%, 0/10 release-qualified. Only the unfamiliar-human
+trial is waived; all original gates and earlier checkpoint evidence follow.
+
 ## Current checkpoint: corrected corpus passes all 126 affected-task native controls
 
 The corpus input correction is committed as
