@@ -1,3 +1,71 @@
+## Signed21 failed after three controls; final issuer hash exhausts deadline
+
+Goal remains active at approximately 40% readiness, with 0/10 work packages fully
+release-qualified. All ten packages and original numerical, platform, endurance
+and exact-artifact gates remain mandatory; only the unfamiliar-human trial is
+waived. Pre-checkpoint HEAD is a3a4d70b715b15a8ef879bb9e95ffd31ea8a120d.
+
+ROOT44678f prelaunch verifies signed21's42 runtime bodies,303 current pins,
+101 registrations and9 genuine Git beforeimages. The plan explicitly declares
+the root-held private public-verifier profile; all original eight modes and
+240-second aggregate/25-second actor/five-second role and cleanup/64KiB wire/
+16MiB report/128 direct-child bounds remain unchanged. Actuala56f74 launches
+original session38012; fd3b97 ends exit1 after four controls. Positive, replay
+and wrong-role pass. Wrong-ordinal fails during prerequisite authentication,
+before its intended refusal. Remaining four modes, including issuer death,
+were not exercised. No native rerun or pooling occurred.
+
+Failed actor13032 exits1 with empty raw stdout and a retained2482-byte stderr
+trace (SHA-2562fa777c25ce2886c8582e496798e9309694011ee082616affd71b13414d8443b).
+Both capsule13123 and joint public verifier13148 finish with0, input started and
+source-bound cleanup complete. The later authenticate_actor final live issuer
+observation exhausts InventoryDeadline while freshly hashing the Node executable.
+OriginalTransportAckEOF, cancelled admission and both case cleanup errors remain
+failures. Issuer12978 closes normally with0/reaped/streams closed; no downstream
+child-ready or death-ready/completion artifact exists.
+
+ROOT488166 independently reconstructs four private chunked phase artifacts,
+raw actor output joins, guardian birth/terminal records,303+101 pins/42 bodies
+and58 unique outer original child handles. All58 are reaped, streams closed,
+with no outer errors and cleanup within its original five seconds. Audit:
+frontier-current-live21-root-review/failure-disposition-review.json6179 bytes,
+SHA-2568b87232e9d7825f227d4344bb53ef1440cdb5e6404c8be3afb46d669fec0367b.
+Inner children have source-bound receipts, not independent outer OS terminal/
+group receipts. The prospective all-pass auditor remains unexecuted.
+
+ROOT6eb390 joins original parent proof clocks. Failed actor work release leaves
+1.194588875 seconds; the first three leave2.272431625/1.976856834/2.195833915s.
+These are original timestamp intervals, not causal profiling or benefit evidence.
+parent-timing-review.json4545 bytes, SHA-2566870ecbbf01b5da8aee0718cd319e905f8e153fa2b5b9d8ebe2967d8ee2ae5da.
+Exact original tools: original-tools.json14401 bytes, SHA-2561e598e11fc6fdfebde2544ab5b1c6af32c8ad0ccffa7f9440a6a6f5eef93b338.
+
+The previously applied prerelease fix retains its audited three native component
+controls and applied80/Ruff/strict checks. Signed21 remains failed and does not
+qualify that complete path. All49 runtime WIP bodies and three retrieval inputs
+are preserved; this checkpoint commits documentation only.
+
+Next: GPT-6.1 Sol /root/cigar_015_recovery investigates the final public-verifier
+and live-issuer boundary. Its external candidate must keep a fresh independent
+final full Node read, all source/history/allocation/snapshot and live identity/
+parent checks within one held descriptor lifetime. No provisional trusted result
+may escape before finalization; no cached digest, arbitrary supplied callback,
+cross-boundary reuse or extended deadline is allowed. Existing default/private
+ROOT behavior remains. ROOT reviews candidate bytes and actual controls before
+applying. Do not freeze a successor signed packet until ROOT supplies a new HEAD.
+The separate narrow actor-lineage proposal remains unapplied.
+
+Retrieval original session85991 is confirmed live by8c75a1. Latest bounded
+metadata56bf2b records8322/9990 contiguous retained attempts (4164Node/4158Python),
+all with reported actor0/complete cleanup. This is metadata only, without full
+semantic replay or held-out benefit qualification. Preserve original processes,
+input pins and all historical failures. Remaining mandatory work includes full256
+genuine storage benefit/recovery, retrieval benefit, memory plateau, supported
+platforms, dedicated-native72h uninterrupted/24h recovery, fairness/telemetry,
+final PROV and exact distribution/signature/SBOM. No merge, push, tag, publication,
+cloud or company-data access occurred.
+
+---
+
 ## Prerelease runtime-read fix applied after three audited native controls
 
 The goal remains active at approximately 40% readiness, with 0/10 work packages
