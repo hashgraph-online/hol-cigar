@@ -1,3 +1,50 @@
+## Continuation checkpoint: complete baseline-only retrieval registration frozen
+
+The upgrade component is committed as
+`a8b4fcea0cf370e4c224f77d428c545d0f5731f6` on `release/0.15.0`, parent
+`382540081b3cfa7ee9df2218cc2e16200f5ee289`. ROOT `0cda42` verified all
+twelve committed paths against their frozen bodies and a clean worktree at
+that checkpoint. `store-authority-upgrade-commit-root03/checkpoint-tools.json`
+retains actual review, staging, commit and final binding receipts.
+
+ROOT `54f09e`, session `35995` → `599ce6` exited 0 and prepared the
+complete label-blind baseline-only matrix: 555 tasks, 7,210 documents and
+9,990 cells (three original baseline methods × three budgets × both runtimes).
+No SDK/native imports, cell execution, labels or candidate scores were used.
+Exact published 0.14 SDKs and worker, the ARM64 Node runtime, the ordinary
+tokenizer implementation/vocabulary and all six producer source bodies are pinned.
+The public corpus's complete existing task roster is preserved; unannotated
+scientific tasks are not promoted to proven unanswerable tasks.
+
+Evidence under `CIGAR/releases/cigar-0.15.0-development/retrieval-baseline-full-preparation-root01/`:
+
+- `registration/registration.json`: 1,245,734 bytes, SHA-256
+  `9cffddc2908713dce72dab9531f0ff399fe0cc6077ced77f7c0a9443acdcbd06`.
+- `report.json`: 3,005 bytes, SHA-256
+  `5b1b12d44f28bc363ddfbe8bc88a65b684c3c40f1e895eb23e2fb115309000b7`.
+- `independent-preparation.json`: 58,092 bytes, SHA-256
+  `3c1fb128485a3e404fbded84b6b268d2a30e51f8177e6cbe33967209d244997a`.
+  ROOT `fbb255` verifies 219 unique bindings, exact 9,990-cell order/roster,
+  paired treatment identity, 62 Python/125 Node SDK files, worker and counter.
+- Both prepare and independent scripts and original raw tool receipts are retained.
+
+This registration is prospective feasibility evidence, not runtime, label,
+split, licensing, annotation, power or release qualification. Before launch,
+review source-specific output sizing and an owned outer collector/capacity policy.
+All 9,990 original per-cell 300-second, 16 MiB stdout, 1 MiB stderr and 256 MiB
+event-journal caps remain unchanged. The complete combined journal/stdout/stderr
+contract ceiling is 2,859,749,867,520 bytes, before metadata/export overhead;
+it is an upper bound, not an expected corpus size. Fresh public filesystem
+observations are retained. Preserve the storage study's volumes, allocations
+and reserves; do not run a smaller matrix or delete evidence to fit.
+
+GPT-6.1 Sol `/root/cigar_015_recovery` is implementing the authenticated full
+256-case storage growth frontier. ROOT owns baseline execution and independent
+review. History credits must remain separate from live role admission; all
+consumers must verify the same frontier. The full release remains active at
+approximately **40%**, with **0/10 packages fully qualified**. The detailed
+verified upgrade checkpoint and remaining mandatory release gates follow.
+
 ## Current checkpoint: six-case SDK upgrade and authority recovery verified
 
 ROOT completed the original Python/Node × checkpoint restore, row restore and
