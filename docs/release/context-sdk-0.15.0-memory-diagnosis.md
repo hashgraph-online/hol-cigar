@@ -1,0 +1,68 @@
+# CIGAR 0.15.0 development memory diagnosis
+
+These observations concern current Darwin ARM64 development packages. They do not qualify release memory limits or the supported-platform matrix.
+
+## Controlled comparison
+
+The reference uses the verified 0.14.0 soak module bodies, with its original minimal ESM wrapper. The candidate uses the clean-installed 0.15.0 SDK. Both use Node v24.19.0 with executable SHA256 `1f08f0e5b8d9a0136c6219f4cea4d3b4fb8ffa4d96e0ff64869ce0dda6dd6a35`, the same current Python host SDK and the same current native worker. This isolates the SDK comparison; it does not recreate the complete original 0.14.0 system.
+
+Each arm owns one fresh Node actor and in-memory broker. The synthetic fixture has 1,284 documents, a view of 256 documents, three required evidence documents and a 1,024-token allowance. Every compile verifies document ID, text, source, scope count and rendered budget and releases its ticket. Both arms produce rendered SHA256 `c4568b15e323c60350939f9280005da78479033a21ba8f1bd3f45e0f8d7e413f`. This actor check does not independently recompute citation document digests and line ranges; the newly integrated reusable utility independently checks those fields for its registered ASCII single-line fixture.
+
+## Natural-GC diagnostic
+
+The preregistered no-inspector/no-forced-GC run uses four phases of 21,600 cycles, for 86,400 compile-and-forget cycles per SDK. It writes bounded memory observations every 1,000 completed operations, plus initial and final observations: 88 rows per arm.
+
+| Memory observation, MiB | Reference 0.14.0 modules | Candidate 0.15.0 SDK |
+| --- | ---: | ---: |
+| Initial RSS | 53.578 | 53.672 |
+| Sampled peak RSS | 102.250 | 105.500 |
+| Final RSS | 77.234 | 93.500 |
+| Sampled peak live heap | 22.116 | 24.104 |
+| Final live heap | 7.986 | 9.314 |
+| Sampled peak external memory | 3.968 | 4.664 |
+| Final external memory | 2.648 | 2.920 |
+| Final ArrayBuffer memory | 0.330 | 0.603 |
+
+ArrayBuffer memory is included in external memory. Do not add these fields together. RSS, heap capacity, live heap and external memory are different measurements and cannot be subtracted to derive a reliable native-retention total.
+
+Both runs show reductions in RSS and heap capacity during natural execution. Repeated calls alone did not reproduce the original soak's persistent day-long RSS rise in this accelerated single-client workload. This observation does not identify the original cause. Sequential arm order, accelerated cadence, a different control front end, the in-memory worker and the missing other eleven clients prevent treating this as the original twelve-client SQLite soak. Operation-spaced observations can miss peaks. There are no CPU measurements or inferential performance comparisons.
+
+Actual run `56edfa/session41124` ended `77f04d`, exit 0. The driver and outer child limits were prospectively declared as 870 and 900 seconds, with one original five-second cleanup allowance. These diagnostic limits do not alter any release gate.
+
+## Separate allocation profile diagnostic
+
+The earlier fresh sampling run completes 10,000 cycles per SDK, with 4,096-byte sampling interval and forced collection before the initial observation and after each phase.
+
+| Final observation after forced GC, MiB | Reference | Candidate |
+| --- | ---: | ---: |
+| RSS | 78.219 | 76.656 |
+| Live heap | 5.354 | 5.576 |
+
+Both arms return external bytes to 2,578,626 and ArrayBuffer bytes to 143,798. Profiles contain allocation call frames and sampled sizes, not heap-object values or retaining paths. Inspector and runtime allocation sites contribute substantially to those profiles. Sampling estimates are stochastic; `selfSize` totals and individual sample-size totals are reported separately.
+
+The ROOT parser validates profile hashes, unique node IDs, sample references and finite bounded numeric fields. It rejects forged dangling references and duplicate nodes. It classifies raw and percent-encoded `@hol-org` file URLs equivalently. The initial cap refusal and earlier URL-classification error remain preserved with their original results.
+
+## Shutdown and retained failures
+
+The installed Python broker's close implementation deliberately calls `Popen.kill()` and then reaps the worker, stops its I/O thread and closes its owned streams. `cleanup_complete` explicitly does not promise a graceful exit acknowledgement.
+
+The historical root03 run completed its reference work, then failed an incorrect worker-returncode-zero assertion. That attempt remains failed. Fresh root04 and root05 explicitly require the Darwin worker's forced SIGKILL terminal (-9), completed reaping, no live I/O thread and closed owned streams within five seconds. Node actors must still exit zero. No SDK shutdown behavior was changed.
+
+Default `resourceSample()` harness counters are synthetic zeros unless the harness supplies observed state. They are not evidence that the SDK retains no tickets or contexts. The candidate's pending and cleanup-failure fields are actual SDK diagnostics; the old reference lacks those fields.
+
+## Evidence and next qualification steps
+
+E denotes the external development evidence directory `CIGAR/releases/cigar-0.15.0-development`, outside this release worktree.
+
+| Artifact | Namespace | SHA256 |
+| --- | --- | --- |
+| Sampling-run result | installed-node-allocation-diagnostic-root04/result.json | 03b674bb99b8fa3ea1d394d33ad18e389142bc622da5b6f545e33acdcb969cdd |
+| Sampling ROOT audit | node-allocation-independent-audit-root03/report.json | 8cfca0edbce6ab6fcbda4eacf94676cb9a57ddc75d8ab88b5869ee23869a462c |
+| Natural-GC result | installed-node-allocation-diagnostic-root05/result.json | ff41d46ffb74144d67032ecbc9a5f6b57e977b2e5e9153022af1cc0aff1058f1 |
+| Natural-GC ROOT audit | noinspector-memory-independent-audit-root01/report.json | cba82d4648b6447a8281e3760c9d7c53dcee7e0060a0295b5dba6c62347cb6c1 |
+
+ROOT replays 707 pinned inputs and eight profiles for the sampling run, and 711 pinned inputs and 176 sample rows for natural GC. Raw tool outcomes and prior failures remain retained. Existing evidence destinations must not be reused for execution.
+
+The repository now contains a self-contained prepare/run CLI with explicit installed artifact paths and a pinned bundled helper closure. See [usage and verification](../../benchmarks/node_memory_diagnostic/README.md). Seven Python tests, the Node citation golden vector and four refusals, normal Ruff and strict mypy pass. Fresh checks of both external and integrated entry points complete 20 cycles per arm. ROOT independently replays all 1,637 input pins and 12 raw samples for the integrated run; its result SHA256 is `27f3ddd444352a805f6be1d6eff20a14662a0a5c8c89335850e3d855ab0e4911`. These short checks qualify functional CLI behavior, not sustained memory. Further diagnosis must cover the original actor/control front end and cadence, idle clients, compile-only, ticket release, renewal, reconnect, timeout, interrupted and malformed responses, including observed harness retention. Apply a targeted SDK correction only when an ownership defect is demonstrated.
+
+Release acceptance still requires the separate 72-hour uninterrupted macOS ARM64 and Linux x86-64 studies, 24-hour recovery studies, the original mixed twelve-client workload, unchanged identities, hourly RSS gates after warmup, the 2 GiB aggregate cap and all supported-platform/final-artifact checks. Forced GC, shortened or pooled runs and hidden replacements cannot qualify those gates.
