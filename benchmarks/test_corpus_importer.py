@@ -88,6 +88,26 @@ class CorpusImporterTests(unittest.TestCase):
             self.assertEqual(unit.uncertain_queries, ("question-1",))
             self.assertEqual(len(importer.public_unit(unit)["tasks"]), 1)
 
+    def test_qasper_exact_match_keeps_all_normalized_containing_facts(self):
+        paper = scientific(1)
+        paragraphs = ["Alpha findings.", "Discussion: Alpha\nfindings. Followup.", "Unrelated."]
+        paper["full_text"][0]["paragraphs"] = paragraphs
+        answer = paper["qas"][0]["answers"][0]["answer"]
+        answer["evidence"] = [" Alpha findings. "]
+        unit = importer.qasper({"paper": paper})[0]
+        self.assertEqual(unit.labels["question-1"], ("paragraph-0-0", "paragraph-0-1"))
+        self.assertEqual(unit.uncertain_queries, ())
+        self.assertEqual([unit.facts[f"paragraph-0-{i}"] for i in range(3)], paragraphs)
+
+    def test_qasper_partial_containment_mapping_retains_unknown_annotation(self):
+        paper = scientific(1)
+        paper["full_text"][0]["paragraphs"] = ["Alpha findings.", "Discussion: Alpha findings. Followup."]
+        paper["qas"][0]["answers"][0]["answer"]["evidence"] = ["Alpha findings.", "Missing evidence."]
+        unit = importer.qasper({"paper": paper})[0]
+        self.assertEqual(unit.labels["question-1"], ("paragraph-0-0", "paragraph-0-1"))
+        self.assertEqual(unit.uncertain_queries, ("question-1",))
+        self.assertEqual(len(importer.public_unit(unit)["tasks"]), 1)
+
     def test_unanswerable_qasper_keeps_question_and_background(self):
         paper = scientific(1)
         paper["qas"][0]["answers"][0]["answer"].update(unanswerable=True, evidence=[])

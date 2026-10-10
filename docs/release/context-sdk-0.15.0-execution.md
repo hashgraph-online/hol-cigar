@@ -1,3 +1,31 @@
+## Current checkpoint: QASPER containment correction independently verified
+
+The importer now retains every normalized containing fact even when an exact
+match also exists. The two new regressions preserve complete original citation
+units and unknown-annotation semantics. GPT-6.1 Sol's frozen two-source proposal
+passes 40 importer tests, Ruff and strict mypy. ROOT preserves the failing
+pre-fix regression `63c50e` and passing post-fix replay `f12a64`.
+
+A fresh CLI `3fc67b`, session 21627 → `d5b1b0`, completes successfully.
+Independent comparison `ce74a1` verifies all 555 tasks, 7,205 native documents,
+192 source units and 12 unknown tasks. Six compiled artifacts are byte-identical;
+only four support sets change, adding exactly the 23 previously omitted IDs.
+Independent cross-check `5b7d91` checks all 204 scientific questions and finds
+zero containment-mapping differences. See
+[corpus readiness](context-sdk-0.15.0-corpus-readiness.md) for exact evidence.
+
+Original corpora, labels, registrations, failures and native controls remain
+preserved. These fresh annotations are prospective inputs, never substituted
+into the live original study. Session 94000 is confirmed live by `639764`;
+finish the original roster without retry, replacement or pooling. The unchanged
+public workload does not require another affected-task native-control run.
+
+Storage origin-before-capacity consumer integration remains in progress;
+capacity credit stays disabled. Corpus split, power, rights and safety fixtures,
+full storage/retrieval benefits, memory/platform/endurance and final distribution
+qualification remain pending. Goal active, approximately 40%, 0/10 fully
+release-qualified. Only the unfamiliar-human trial is waived.
+
 ## Current continuation: static corpus review finds a concrete oracle defect
 
 [Corpus readiness](context-sdk-0.15.0-corpus-readiness.md) records ROOT's actual

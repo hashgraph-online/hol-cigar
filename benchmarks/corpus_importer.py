@@ -104,8 +104,8 @@ def qasper(data: Any) -> list[Unit]:
                         original = original[len("FLOAT SELECTED: "):]
                     # Match the official reader's normalized containment rule;
                     # retain the entire original fact as the citation unit.
-                    matches = reverse.get(original, []) or [locator for body, locators in reverse.items()
-                                                            if original and original in body for locator in locators]
+                    matches = [locator for body, locators in reverse.items()
+                               if original and original in body for locator in locators]
                     if not matches:
                         incomplete = True
                     support.update(matches)

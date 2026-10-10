@@ -1,6 +1,6 @@
 # Retrieval corpus readiness before candidate comparison
 
-Status: independently reviewed static coverage and mapping defects; final oracle,
+Status: containment mapping corrected and independently verified; final oracle,
 split, power and safety qualification remain pending. The original baseline and
 all corrected native-control artifacts remain unchanged. No candidate scores
 were read and no selector was tuned during this review.
@@ -53,18 +53,33 @@ against their original normalized evidence and every authorized native document.
 It retains the 12 unknown tasks and finds four mapped tasks missing 23 matching
 document IDs, with no unsupported existing IDs in this comparison.
 
-The importer currently prefers exact matches and performs containment only when
-no exact match exists. AI2's reference reader applies containment to every
-paragraph, so exact and longer matching paragraphs can both receive evidence
+The original importer preferred exact matches and used containment only when
+no exact match existed. AI2's reference reader applies containment to every
+paragraph; exact and longer matching paragraphs can both receive evidence
 labels. See the [official reader](https://raw.githubusercontent.com/allenai/qasper-led-baseline/main/qasper_baselines/dataset_reader.py).
 The cross-check preserves the adapter's explicit figure-prefix convention;
 it does not certify every source annotation or that convention.
 
-GPT-6.1 Sol has been asked for a separate importer/test correction with an
-exact-plus-containing-fact regression and preservation of unknown semantics.
-The original labels, corpus, registrations, failures and completed controls
-remain untouched. Review a fresh prospective annotation inventory after the
-correction; never substitute changed labels into an existing scored study.
+The corrected importer retains all normalized containing facts. The two new
+regressions cover exact-plus-containing original facts and partial mapping with
+an unknown annotation. GPT-6.1 Sol's frozen proposal passes 40 importer tests,
+Ruff and strict mypy. ROOT's independent pre-fix regression `63c50e` exits one;
+the same fixture after correction `f12a64` exits zero. Both receipts are retained.
+
+Fresh compilation `3fc67b`, session 21627 → `d5b1b0`, exits zero. ROOT's
+independent comparison `ce74a1` proves the public workload, source mappings,
+unknown-annotation review, tuning metadata, import result and fragment sidecar
+are byte-identical to the previous native-compatible corpus. All 555 tasks,
+7,205 documents and 192 source units remain; only four support sets gain the
+exact 23 missing document IDs. All 12 unknown tasks remain. ROOT `5b7d91`
+cross-checks all 204 scientific questions in the fresh corpus: zero differences,
+missing matching IDs or unexpected IDs.
+
+Original corpora, labels, registrations, failures and completed controls remain
+untouched. Fresh annotations are prospective inputs; never substitute changed
+labels into an existing scored study. Unchanged public inputs do not require
+another affected-task native-control run. This correction does not complete the
+full oracle, split, power, attribution or safety-fixture qualification.
 
 ## Retained evidence
 
@@ -86,3 +101,21 @@ The full baseline disposition, independent original ownership/token replay,
 statistical power assumptions, final four-method registration, distribution
 permissions, concrete counterevidence/authority fixtures and all numerical
 release gates remain required.
+
+## Correction verification artifacts
+
+Under the same development evidence directory:
+
+- `qasper-containment-source-proposal-01/proposal.json`: 2,113 bytes,
+  SHA-256 `617dbcf219f17f8256011b46d31477fa935052f31ba7b8c9d8fb63d014cc3d0d`.
+- `retrieval-qasper-corrected-cli-plan-root01/plan.json`: 3,137 bytes,
+  SHA-256 `9434cb76ee7debd841f22f4dfe7e40037709f35bbd9b4e61fcc1e9632ad1801d`.
+- `retrieval-qasper-corrected-cli-plan-root01/independent-comparison.json`:
+  10,064 bytes, SHA-256
+  `667a021dad06b739321ef7bb57461ed072bbf727d69018c340152b5ed6e1c4c3`.
+- `retrieval-qasper-annotation-crosscheck-root02/report.json`: 8,238 bytes,
+  SHA-256 `0db60847ee35208b5c25b1913b5147f5363cff45b09b32d9fb35d983163735ba`.
+- `qasper-containment-checkpoint-root01/original-tools.json`: 80,761 bytes,
+  SHA-256 `55386f30242f82ee75a5a916b6ea4ad53dc5ea1194d9a5933a5ab33a56f43487`.
+  Actual correction tools, fresh CLI receipts, independent scripts, failing and
+  passing regressions, and the preceding readiness checkpoint tools are retained.
