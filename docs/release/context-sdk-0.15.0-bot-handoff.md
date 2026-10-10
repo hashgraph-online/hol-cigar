@@ -1,5 +1,13 @@
 ## Live continuation: corrected complete baseline study started
 
+ROOT `1820a4` subsequently completes the source-to-document attribution inventory:
+192 source units, all 7,210 documents joined once, unchanged 555-task workload.
+The [distribution review](context-sdk-0.15.0-corpus-distribution.md) records
+publisher terms and the CoNaLa MIT/Stack Overflow contribution-terms discrepancy.
+Redistribution permissions and original contribution notices remain pending;
+no dataset bodies, candidate scores, SDK workers or study cells are produced by
+that metadata-only audit. This does not change the live study's registration.
+
 The independently reviewed Node admission fix is committed as
 `752ce9fd6291722850779f2970ce58a9e709cd45`, parent
 `40bf23c5942766713e945cd39d5162cc0a14c444`. ROOT `c33313` verifies

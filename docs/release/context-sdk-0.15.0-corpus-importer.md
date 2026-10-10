@@ -2,6 +2,11 @@
 
 `benchmarks/corpus_importer.py` compiles locally supplied original QASPER paper JSON, FinQA entry JSON and CoNaLa curated JSON or JSONL. It makes no network, SDK, selector or model calls. Dataset acquisition, licensing and redistribution permissions remain separate from the Apache-licensed adapter code. No dataset bodies are checked into this repository.
 
+The [distribution review](context-sdk-0.15.0-corpus-distribution.md) records the
+current publisher terms, complete source-to-document inventory, missing original
+attribution and evidence-package requirements. Corpus compilation does not grant
+permission to redistribute its inputs or rendered observations.
+
 Run with absolute canonical input paths and a new output directory whose parent already exists:
 
 ```sh
