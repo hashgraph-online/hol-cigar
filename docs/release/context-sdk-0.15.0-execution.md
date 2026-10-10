@@ -1,3 +1,59 @@
+## Native transport sampler passes; capsule fixture correction pending
+
+Goal remains active at approximately 40% readiness; 0/10 work packages are fully
+release-qualified. This checkpoint supersedes older next-step statements.
+Pre-checkpoint HEAD is 57337b39b89faf09dff0b49c22bfd121a8a5d909.
+The six-file diagnostic sampler is ready for a branch-local commit; storage and
+report-retention work remain incomplete. Only the unfamiliar-human trial is waived.
+
+ROOT548316 applied the reviewed scope correction from sampler proposal03:
+the actual unchanged periods are mutation60/proposal300/renewal120/revocation600.
+Historical/default v1 wording and behavior remain unchanged. Explicit diagnostic
+v2 uses public individual-client registration counts; incomplete coverage keeps
+exact active/peak counts null and exposes only tracked lower bounds. Fourteen
+named Node, five legacy Node, 22 Python and two scope controls pass, with retained
+raw QA and reviewed beforeimages. Acceptance workloads cannot opt into this profile.
+
+Fresh setup16fc8e/session57839 ended5bf66f exit0 with262 copied inputs.
+The original native diagnostic6cbcd3/session81639 ended171362 exit0:
+12 mixed agents completed720 cycles in60.004751167 seconds; maximum cycle gap
+was1.010455709 seconds. Two samples contain12 v2 frames from all six Node actors.
+All sampled lifecycle pending/cleanup-failure counts and complete tracked active
+transport counts are zero. No maintenance interval was reached; all four
+maintenance event counts are zero. Original outer process56506 exits0 and
+finishes its original5-second cleanup. Individual actor/worker terminal receipts
+were not separately retained, so no independent terminal-disposition claim is made.
+
+Independent ROOT833f2c replay verifies all762 registered input bindings, API,
+resource and clock reducers, raw journal joins and original stdout/cleanup:
+native-transport-sampler-v2-root02/independent-review.json,2354 bytes,
+SHA-2563cf00e1391b9b79aba800e7a21d5cb1bc6f6cea5781ab939d6b25d42b6c7b7b0.
+Read-only audit02 failed on two-record stdout; audit03 then failed on tuple/list
+representation in clock JSON. Both are preserved; corrected audit04 normalizes
+JSON representation without changing any original evidence or rerunning workload.
+This60-second shared-host probe qualifies diagnostic functionality only, not
+memory stability, replaced-client collection, OS ownership, maintenance or endurance.
+
+The held-capsule wrapper proposal remains external and unapplied. Actual native
+control03 cc3685 fails on CanonicalType while publishing diagnostic floats, with
+no individual receipt retained. Reviewed successor04 fixes private diagnostic
+publication without changing canonical wire bytes or original5-second bounds.
+ROOT98fe33 verifies21 pins; actual04 d0f32e fails on CanonicalEncodingRequired:
+private child70704 exits0 with owned cleanup and receipt retained, but the
+synthetic capsule emits unsorted JSON that the unchanged strict decoder rejects.
+The entire two-control packet is failed. Preserve03/04 and correct the fixture
+in a fresh frozen successor before any application or signed18 launch.
+
+Corrected retrieval original session85991 is confirmed live by ba75e1. Preserve
+its3 input pins and all failed studies separately; do not restart it. Next:
+commit the reviewed six-file sampler; review corrected capsule fixture/native
+controls, apply only after passing actual controls, then prepare fresh signed18.
+Signed17 replay remains failed and provides no full256/capacity credit. Complete
+storage numerical gates, held-out retrieval benefit, memory, supported platforms,
+separate72h/24h endurance and exact final artifacts before release.
+
+---
+
 ## SDK119 clean installs pass; signed17 positive works, replay deadline fails
 
 Goal remains active at approximately 40% readiness; 0/10 work packages are fully

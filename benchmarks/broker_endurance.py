@@ -44,7 +44,8 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.v1", resource_sample_seconds=None):
+def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.v1", resource_sample_seconds=None,
+                  resource_diagnostic_profile=None):
     require(study in ("uninterrupted", "recovery"), "unsupported study")
     require(purpose in ("diagnostic", "acceptance"), "invalid purpose")
     require(
@@ -83,6 +84,11 @@ def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.
         require(type(resource_sample_seconds) is int and 1 <= resource_sample_seconds <= 300,
                 "invalid resource sample interval")
         config["resource_sample_seconds"] = resource_sample_seconds
+    if resource_diagnostic_profile is not None:
+        require(purpose == "diagnostic" and resource_sample_seconds is not None
+                and resource_diagnostic_profile == "cigar.mixed-memory.transport-observed.v1",
+                "explicit diagnostic transport sample profile required")
+        config["resource_diagnostic_profile"] = resource_diagnostic_profile
     return config
 
 
@@ -264,7 +270,8 @@ class PairedJournal:
 
 def freeze(args):
     config = configuration(args.study, args.purpose, args.seconds, args.storage_mode,
-                           getattr(args, "resource_sample_seconds", None))
+                           getattr(args, "resource_sample_seconds", None),
+                           getattr(args, "resource_diagnostic_profile", None))
     require(sys.version_info[:2] == (3, 14), "registered Python 3.14 required")
     require(re.fullmatch(r"[0-9a-f]{40}", args.sdk_commit), "exact source commit required")
     profile = PROFILES.get((sys.platform, platform.machine()))
@@ -383,6 +390,7 @@ def validate_inputs(directory):
             config["seconds"],
             config["storage_mode"],
             config.get("resource_sample_seconds"),
+            config.get("resource_diagnostic_profile"),
         ),
         "configuration drift",
     )
@@ -547,7 +555,9 @@ def run(directory):
     if resource is not None:
         report["node_resource_observations"] = {"path": "node-resource-observations.jsonl",
             "sha256": resource.digest.hexdigest(), "observations": resource.count,
-            "scope": "Diagnostic snapshots only; SDK socket/listener/timer ownership unobserved.",
+            "scope": ("Diagnostic snapshots only; individual-client registered resources observed; OS and replaced-client ownership unobserved."
+                      if plan["configuration"].get("resource_diagnostic_profile") == "cigar.mixed-memory.transport-observed.v1"
+                      else "Diagnostic snapshots only; SDK socket/listener/timer ownership unobserved."),
             "independent_replay": resources, "release_qualified": False}
     with (directory / "result.json").open("xb") as stream:
         stream.write(encoded(report))
@@ -577,6 +587,8 @@ def main():
     setup.add_argument("--seconds", type=int)
     setup.add_argument("--resource-sample-seconds", type=int,
                        help="Diagnostic-only Node snapshots; acceptance workload stays unchanged")
+    setup.add_argument("--resource-diagnostic-profile", choices=("cigar.mixed-memory.transport-observed.v1",),
+                       help="Explicit current-SDK individual-client transport snapshots; never acceptance")
     setup.add_argument(
         "--storage-mode",
         choices=("sqlite-checkpoint.v1", "sqlite-rows.v1"),

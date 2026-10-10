@@ -16,6 +16,8 @@ from typing import Any, cast
 from broker_soak import Soak
 
 MAX_SAMPLE_BYTES = 64 * 1024
+TRANSPORT_PROFILE = "cigar.mixed-memory.transport-observed.v1"
+TRANSPORT_KINDS = {"sockets", "timers", "abort_listeners", "event_handlers", "write_callbacks"}
 
 
 def require(condition: bool, reason: str) -> None:
@@ -40,7 +42,35 @@ def unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def validate_reply(value: Any, pid: int) -> None:
+def transport_counts(value: Any) -> dict[str, Any]:
+    result = closed(value, TRANSPORT_KINDS)
+    for number in result.values():
+        counter(number)
+    return result
+
+
+def validate_transport(value: Any) -> None:
+    v = closed(value, {"schema", "enabled", "scope", "coverage_complete", "saturated",
+                       "omitted_socket_observations", "active", "peak", "tracked_active", "tracked_peak"})
+    require(v["schema"] == "cigar.client-transport-ownership.v1" and v["enabled"] is True
+            and v["scope"] == "individual_client_registered_resources"
+            and type(v["coverage_complete"]) is bool and type(v["saturated"]) is bool,
+            "ResourceSampleTransportSchema")
+    counter(v["omitted_socket_observations"])
+    active, peak = transport_counts(v["tracked_active"]), transport_counts(v["tracked_peak"])
+    require(all(active[k] <= peak[k] for k in TRANSPORT_KINDS), "ResourceSampleTransportPeak")
+    if v["coverage_complete"]:
+        require(v["saturated"] is False and v["omitted_socket_observations"] == 0
+                and transport_counts(v["active"]) == active and transport_counts(v["peak"]) == peak,
+                "ResourceSampleTransportCoverage")
+    else:
+        require(v["active"] is None and v["peak"] is None
+                and (v["saturated"] is True or v["omitted_socket_observations"] > 0),
+                "ResourceSampleTransportCoverage")
+
+
+def validate_reply(value: Any, pid: int, *, profile: str | None = None) -> None:
+    require(profile in (None, TRANSPORT_PROFILE), "ResourceSampleProfile")
     closed(value, {"status", "resources", "sdk"})
     require(value["status"] == "ok", "ResourceSampleStatus")
     r = closed(value["resources"], {"schema", "pid", "runtime", "monotonic_ms", "memory_bytes",
@@ -66,10 +96,15 @@ def validate_reply(value: Any, pid: int) -> None:
                 "ResourceSampleActiveName")
         counter(count)
     sdk = closed(value["sdk"], {"schema", "status", "pending", "max_pending", "cleanup_failures", "transport_ownership"})
-    require(sdk["schema"] == "cigar.sdk-resource-diagnostic.v1", "ResourceSampleSdkSchema")
-    ownership = closed(sdk["transport_ownership"], {"status", "sockets", "listeners", "timers"})
-    require(ownership == {"status": "unobserved", "sockets": None, "listeners": None, "timers": None},
-            "ResourceSampleNoInventedOwnership")
+    if profile is None:
+        require(sdk["schema"] == "cigar.sdk-resource-diagnostic.v1", "ResourceSampleSdkSchema")
+        ownership = closed(sdk["transport_ownership"], {"status", "sockets", "listeners", "timers"})
+        require(ownership == {"status": "unobserved", "sockets": None, "listeners": None, "timers": None},
+                "ResourceSampleNoInventedOwnership")
+    else:
+        require(sdk["schema"] == "cigar.sdk-resource-diagnostic.v2" and sdk["status"] == "observed",
+                "ResourceSampleSdkTransportRequired")
+        validate_transport(sdk["transport_ownership"])
     if sdk["status"] == "unavailable":
         require(all(sdk[key] is None for key in ("pending", "max_pending", "cleanup_failures")),
                 "ResourceSampleMissingCounters")
@@ -84,7 +119,9 @@ def validate_reply(value: Any, pid: int) -> None:
 class ResourceCollector:
     """One shared original deadline for all six existing Node actor replies."""
 
-    def __init__(self, journal: Any, clock: Any = time.monotonic) -> None:
+    def __init__(self, journal: Any, clock: Any = time.monotonic, *, profile: str | None = None) -> None:
+        require(profile in (None, TRANSPORT_PROFILE), "ResourceSampleProfile")
+        self.profile = profile
         self.journal, self.clock = journal, clock
         self.count = 0
 
@@ -113,7 +150,7 @@ class ResourceCollector:
                 try:
                     encoded = json.dumps(value, allow_nan=False, separators=(",", ":")).encode()
                     require(len(encoded) <= MAX_SAMPLE_BYTES, "ResourceSampleFrameBound")
-                    validate_reply(value, actor.process.pid)
+                    validate_reply(value, actor.process.pid, profile=self.profile)
                 except Exception as error:
                     # Retain the binding and classified failure, not unvalidated
                     # text or fields that could contain private application data.
@@ -187,7 +224,7 @@ def replay(path: Any, configuration: dict[str, Any], actor_pids: list[int]) -> d
             require([r["agent"] for r in value["actors"]] == [1, 3, 5, 7, 9, 11], "ResourceSampleOriginalMixedRoster")
             for row in value["actors"]:
                 require(row["pid"] == actor_pids[row["agent"]], "ResourceSampleActorIdentity")
-                validate_reply(row["reply"], row["pid"])
+                validate_reply(row["reply"], row["pid"], profile=configuration.get("resource_diagnostic_profile"))
                 if row["reply"]["sdk"]["status"] == "unavailable":
                     unavailable.add(row["agent"])
             count += 1
@@ -196,7 +233,9 @@ def replay(path: Any, configuration: dict[str, Any], actor_pids: list[int]) -> d
             + configuration["max_unexplained_gap_seconds"], "ResourceSampleFinalMissing")
     return {"schema": "cigar.mixed-memory-resource-replay.v1", "sha256": digest.hexdigest(),
             "samples": count, "node_actors": 6, "maximum_gap_seconds": maximum_gap,
-            "sdk_counters_unavailable_agents": sorted(unavailable), "transport_ownership": "unobserved",
+            "sdk_counters_unavailable_agents": sorted(unavailable), "transport_ownership": (
+                "individual_client_registered_resources" if configuration.get("resource_diagnostic_profile")
+                == TRANSPORT_PROFILE else "unobserved"),
             "diagnostic_frames_verified": True, "release_qualified": False}
 
 
@@ -204,8 +243,14 @@ class ResourceDiagnosticSoak(Soak):
     def __init__(self, directory: Any, plan: Any, journal: Any, resource_journal: Any) -> None:
         super().__init__(directory, plan, journal)
         require(self.config["purpose"] == "diagnostic", "ResourceSamplesDiagnosticOnly")
-        self.resources = ResourceCollector(resource_journal)
+        self.resources = ResourceCollector(resource_journal, profile=self.config.get("resource_diagnostic_profile"))
         self.next_resource_sample = 0.0
+
+    def client_config(self, agent: int, connection: Any) -> Any:
+        value = super().client_config(agent, connection)
+        if self.config.get("resource_diagnostic_profile") == TRANSPORT_PROFILE and agent % 2 == 1:
+            value["resource_diagnostic_profile"] = TRANSPORT_PROFILE
+        return value
 
     def cycle(self) -> None:
         super().cycle()

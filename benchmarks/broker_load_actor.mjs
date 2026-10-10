@@ -56,6 +56,9 @@ async function observed(operation) {
 class Actor {
   constructor(config) {
     this.timeout=config.call_timeout_ms;
+    this.resourceProfile=config.resource_diagnostic_profile??null;
+    if (this.resourceProfile!==null && this.resourceProfile!=="cigar.mixed-memory.transport-observed.v1")
+      throw new Error("InvalidSdkResourceProfile");
     this.client=this.connect(config.connection);
     this.request=config.request;
     this.expected=new Map(config.required_documents.map(document=>[document.id,document]));
@@ -63,7 +66,8 @@ class Actor {
     this.retained=new Map();
     this.contexts=new Map();
   }
-  connect(config) {return new LocalContextClient(LocalBrokerConnection.fromConfig(config),{timeoutMs:this.timeout,maxPending:4});}
+  connect(config) {return new LocalContextClient(LocalBrokerConnection.fromConfig(config),{
+    timeoutMs:this.timeout,maxPending:4,...(this.resourceProfile===null?{}:{transportDiagnostics:true})});}
   async compile() {
     const context=await this.client.compile(this.request);
     try {return [context,checkContext(context,this.expected,this.count,this.request.max_tokens)];}
@@ -104,7 +108,7 @@ class Actor {
         const {nodeResourceDiagnostic}=await import("./node_sdk_resources.mjs");
         return nodeResourceDiagnostic(this.client, {tickets:this.retained.size,contexts:this.contexts.size,
           rendered_bytes:[...this.contexts.values()].reduce(
-            (total,context)=>total+Buffer.byteLength(context.rendered),0)});
+            (total,context)=>total+Buffer.byteLength(context.rendered),0)},this.resourceProfile);
       }
       case "resources_gc": {
         if (!this.gcDiagnostics) {
