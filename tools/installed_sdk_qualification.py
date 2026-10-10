@@ -268,51 +268,89 @@ def run(command: list[str], directory: Path, environment: dict[str, str], log: P
             reader_errors.append(type(error).__name__)
 
     reader = threading.Thread(target=consume, daemon=True)
-    reader.start()
     timed_out = False
+    primary: BaseException | None = None
     deadline = start + timeout
-    # The reader reports failures, but cannot race wait() with a signal. Keep
-    # the leader unreaped while descendants may hold its stdout pipe open.
-    while reader.is_alive() and not overflow.is_set() and not reader_errors:
+    cleanup_started = 0.0
+    cleanup_end = 0.0
+    cleanup_finished = 0.0
+    try:
+        reader.start()
+        # Do not reap the leader while a descendant may retain its pipe.
+        while reader.is_alive() and not overflow.is_set() and not reader_errors:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                timed_out = True
+                break
+            reader.join(timeout=min(0.05, remaining))
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             timed_out = True
-            break
-        reader.join(timeout=min(0.05, remaining))
-    remaining = deadline - time.monotonic()
-    if remaining <= 0:
+        if not timed_out and not overflow.is_set() and not reader_errors:
+            process.wait(timeout=remaining)
+    except subprocess.TimeoutExpired as error:
         timed_out = True
-    if timed_out or overflow.is_set() or reader_errors:
-        stop()
-        reader.join(timeout=10)
-    try:
-        process.wait(timeout=10 if timed_out or overflow.is_set() or reader_errors else remaining)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        stop()
+        primary = error
+    except BaseException as error:
+        primary = error
+    finally:
+        # One allowance for signaling, wait/reap and pipe-reader completion.
+        # It is never restarted after an error or between cleanup operations.
+        cleanup_started = time.monotonic()
+        cleanup_end = cleanup_started + 5
+        if primary is not None or timed_out or overflow.is_set() or reader_errors:
+            try:
+                stop()
+            except BaseException as error:
+                cleanup_errors.append(type(error).__name__)
+        if process.returncode is None:
+            try:
+                process.wait(timeout=max(0.0, cleanup_end - time.monotonic()))
+            except BaseException as error:
+                cleanup_errors.append(type(error).__name__)
         try:
-            process.wait(timeout=10)
-        except (OSError, subprocess.TimeoutExpired) as error:
+            if reader.is_alive():
+                reader.join(timeout=max(0.0, cleanup_end - time.monotonic()))
+            if reader.is_alive():
+                cleanup_errors.append("ReaderCleanupIncomplete")
+            elif process.stdout is not None:
+                process.stdout.close()
+        except BaseException as error:
             cleanup_errors.append(type(error).__name__)
-    except OSError as error:
-        cleanup_errors.append(type(error).__name__)
-        stop()
-        try:
-            process.wait(timeout=10)
-        except (OSError, subprocess.TimeoutExpired) as cleanup_error:
-            cleanup_errors.append(type(cleanup_error).__name__)
-    # No signaling after this point: the owner may now have been reaped.
-    if reader.is_alive():
-        cleanup_errors.append("ReaderCleanupIncomplete")
-    if not reader.is_alive() and process.stdout is not None:
-        process.stdout.close()
+        cleanup_finished = time.monotonic()
+        if cleanup_finished > cleanup_end:
+            cleanup_errors.append("OriginalCleanupDeadline")
     record.update({"returncode": process.returncode, "elapsed_seconds": time.monotonic() - start,
-                   "timed_out": timed_out, "log_overflow": overflow.is_set(), "log_binding": binding(log),
+                   "timed_out": timed_out, "log_overflow": overflow.is_set(),
                    "reader_complete": not reader.is_alive(),
-                   "reader_errors": list(reader_errors), "cleanup_errors": cleanup_errors})
-    require(not reader.is_alive() and not reader_errors and not cleanup_errors and
-            not timed_out and not overflow.is_set() and process.returncode == 0,
-            "command failed; inspect retained attempt log")
+                   "reader_errors": list(reader_errors), "cleanup_errors": cleanup_errors,
+                   "primary_error_class": type(primary).__name__ if primary is not None else None,
+                   "primary_error_message": str(primary)[:4096] if primary is not None else None,
+                   "cleanup_started_monotonic": cleanup_started,
+                   "cleanup_original_end_monotonic": cleanup_end,
+                   "cleanup_finished_monotonic": cleanup_finished,
+                   "cleanup_complete": process.returncode is not None and not reader.is_alive() and
+                       not cleanup_errors and cleanup_finished <= cleanup_end})
+    try:
+        record["log_binding"] = binding(log)
+    except Exception as error:
+        record["log_binding_error_class"] = type(error).__name__
+        if primary is None:
+            primary = error
+    # Log binding is ancillary and may fail after the work/cleanup record.
+    # Retain an earlier primary, otherwise publish this late primary truthfully.
+    record["primary_error_class"] = type(primary).__name__ if primary is not None else None
+    record["primary_error_message"] = str(primary)[:4096] if primary is not None else None
+    if primary is not None and not isinstance(primary, Exception):
+        raise primary
+    try:
+        require(primary is None and record["cleanup_complete"] and not reader_errors and
+                not timed_out and not overflow.is_set() and process.returncode == 0 and
+                "log_binding" in record, "command failed; inspect retained attempt log")
+    except QualificationError as error:
+        if primary is not None:
+            raise error from primary
+        raise
     return b"".join(chunks)
 
 

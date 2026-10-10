@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import itertools
 import sys
 import tarfile
 import tempfile
@@ -256,7 +257,7 @@ class CommandDeadlineTests(unittest.TestCase):
             clocks = [0, 0.5, 1] if wait_error else [0, 2, 3]
             with patch.object(qualification.subprocess, "Popen", return_value=owner), \
                     patch.object(qualification.threading, "Thread", Reader), \
-                    patch.object(qualification.time, "monotonic", side_effect=clocks), \
+                    patch.object(qualification.time, "monotonic", side_effect=itertools.chain(clocks, itertools.repeat(clocks[-1]))), \
                     patch.object(qualification.os, "getpgid", return_value=owner.pid), \
                     patch.object(qualification.os, "killpg", side_effect=kill):
                 with self.assertRaises(qualification.QualificationError):
@@ -272,8 +273,154 @@ class CommandDeadlineTests(unittest.TestCase):
 
     def test_wait_oserror_retains_raw_log_and_cleanup_disposition(self):
         record = self.exercise(wait_error=True)
-        self.assertEqual(record["cleanup_errors"], ["OSError"])
+        self.assertEqual(record["primary_error_class"], "OSError")
+        self.assertEqual(record["cleanup_errors"], [])
         self.assertTrue(record["reader_complete"])
+
+
+class SharedCleanupTests(unittest.TestCase):
+    def test_wait_and_reader_share_one_original_allowance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            now = [0.0]
+            owner = SimpleNamespace(pid=12345, returncode=None, stdout=io.BytesIO(b"retained"))
+            budgets = []
+            signals = []
+            class Reader:
+                def __init__(self, *, target, daemon):
+                    self.target = target
+                    self.alive = True
+                def start(self):
+                    self.target()
+                    now[0] = 2.0
+                def is_alive(self):
+                    return self.alive
+                def join(self, *, timeout):
+                    budgets.append(("reader", timeout))
+                    now[0] += timeout
+                    self.alive = False
+            def wait(*, timeout):
+                budgets.append(("wait", timeout))
+                now[0] += 4.0
+                owner.returncode = -9
+                return -9
+            def kill(group, signal):
+                self.assertIsNone(owner.returncode)
+                signals.append(group)
+            owner.wait = wait
+            attempts = []
+            with patch.object(qualification.subprocess, "Popen", return_value=owner), \
+                    patch.object(qualification.threading, "Thread", Reader), \
+                    patch.object(qualification.time, "monotonic", side_effect=lambda: now[0]), \
+                    patch.object(qualification.os, "getpgid", return_value=owner.pid), \
+                    patch.object(qualification.os, "killpg", side_effect=kill):
+                with self.assertRaises(qualification.QualificationError):
+                    qualification.run(["synthetic"], directory, {}, directory / "log", attempts, timeout=1)
+            self.assertEqual(signals, [owner.pid])
+            self.assertEqual(budgets, [("wait", 5.0), ("reader", 1.0)])
+            self.assertEqual(attempts[0]["cleanup_finished_monotonic"] -
+                             attempts[0]["cleanup_started_monotonic"], 5.0)
+            self.assertTrue(attempts[0]["cleanup_complete"])
+            self.assertTrue(attempts[0]["timed_out"])
+
+    def test_expired_cleanup_never_gets_a_new_reader_allowance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            now = [0.0]
+            owner = SimpleNamespace(pid=12345, returncode=None, stdout=io.BytesIO(b"retained"))
+            budgets = []
+            class Reader:
+                def __init__(self, *, target, daemon):self.target = target
+                def start(self):
+                    self.target()
+                    now[0] = 2.0
+                def is_alive(self):return True
+                def join(self, *, timeout):budgets.append(timeout)
+            def wait(*, timeout):
+                now[0] += timeout
+                raise qualification.subprocess.TimeoutExpired("synthetic", timeout)
+            owner.wait = wait
+            attempts = []
+            with patch.object(qualification.subprocess, "Popen", return_value=owner), \
+                    patch.object(qualification.threading, "Thread", Reader), \
+                    patch.object(qualification.time, "monotonic", side_effect=lambda: now[0]), \
+                    patch.object(qualification.os, "getpgid", return_value=owner.pid), \
+                    patch.object(qualification.os, "killpg"):
+                with self.assertRaises(qualification.QualificationError):
+                    qualification.run(["synthetic"], directory, {}, directory / "log", attempts, timeout=1)
+            self.assertEqual(budgets, [0.0])
+            self.assertFalse(attempts[0]["cleanup_complete"])
+            self.assertIn("ReaderCleanupIncomplete", attempts[0]["cleanup_errors"])
+            self.assertIsNone(attempts[0]["returncode"])
+
+    def test_unreadable_retained_log_records_late_primary_and_cause(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            attempts = []
+            failure = PermissionError("synthetic retained log unavailable")
+            with patch.object(qualification, "binding", side_effect=failure):
+                with self.assertRaises(qualification.QualificationError) as caught:
+                    qualification.run([str(Path(sys.executable).resolve()), "-I", "-c", "print('retained')"],
+                                      directory, qualification.clean_environment(directory), directory / "log", attempts)
+            self.assertIs(caught.exception.__cause__, failure)
+            self.assertEqual(attempts[0]["primary_error_class"], "PermissionError")
+            self.assertEqual(attempts[0]["primary_error_message"], str(failure))
+            self.assertTrue(attempts[0]["cleanup_complete"])
+            self.assertEqual(attempts[0]["returncode"], 0)
+            self.assertEqual((directory / "log").read_bytes(), b"retained\n")
+
+    def test_log_binding_failure_does_not_replace_earlier_work_error(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            original = OSError("synthetic original wait failure")
+            owner = SimpleNamespace(pid=12345, returncode=None, stdout=io.BytesIO(b"retained"))
+            calls = []
+            def wait(*, timeout):
+                calls.append(timeout)
+                if len(calls) == 1:
+                    raise original
+                owner.returncode = -9
+                return -9
+            owner.wait = wait
+            class Reader:
+                def __init__(self, *, target, daemon):self.target = target
+                def start(self):self.target()
+                def is_alive(self):return False
+                def join(self, *, timeout):pass
+            attempts = []
+            with patch.object(qualification.subprocess, "Popen", return_value=owner), \
+                    patch.object(qualification.threading, "Thread", Reader), \
+                    patch.object(qualification.os, "getpgid", return_value=owner.pid), \
+                    patch.object(qualification.os, "killpg"), \
+                    patch.object(qualification, "binding", side_effect=FileNotFoundError("secondary missing log")):
+                with self.assertRaises(qualification.QualificationError) as caught:
+                    qualification.run(["synthetic"], directory, {}, directory / "log", attempts)
+            self.assertIs(caught.exception.__cause__, original)
+            self.assertEqual(attempts[0]["primary_error_class"], "OSError")
+            self.assertEqual(attempts[0]["primary_error_message"], str(original))
+            self.assertEqual(attempts[0]["log_binding_error_class"], "FileNotFoundError")
+            self.assertTrue(attempts[0]["cleanup_complete"])
+
+    @unittest.skipIf(sys.platform == "win32", "private POSIX process group")
+    def test_exited_unreaped_leader_with_reader_held_descendant_is_cleaned(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            code = ("import subprocess,sys; "
+                    "subprocess.Popen([sys.executable,'-I','-c','import time; time.sleep(30)']); "
+                    "print('leader exited, descendant retained stdout',flush=True)")
+            attempts = []
+            with self.assertRaises(qualification.QualificationError):
+                qualification.run([str(Path(sys.executable).resolve()), "-I", "-c", code],
+                                  directory, qualification.clean_environment(directory), directory / "log", attempts,
+                                  timeout=1)
+            record = attempts[0]
+            self.assertTrue(record["timed_out"])
+            self.assertEqual(record["returncode"], 0)
+            self.assertTrue(record["reader_complete"])
+            self.assertTrue(record["cleanup_complete"])
+            self.assertEqual(record["cleanup_pgid"], record["pid"])
+            self.assertLessEqual(record["cleanup_finished_monotonic"], record["cleanup_original_end_monotonic"])
+            self.assertIn(b"leader exited", (directory / "log").read_bytes())
 
 
 if __name__ == "__main__":

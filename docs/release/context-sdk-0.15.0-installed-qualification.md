@@ -113,7 +113,9 @@ native workers. It needs child-process and loopback socket access. Run it as an
 unprivileged account on the platform under test. Do not supply credentials or
 company data. The output is private at creation and preserved on failure; a
 retry needs another directory. Logs are capped at 8 MiB and commands have
-deadlines. Timeout, output overflow, cleanup errors, input drift, failed
+deadlines. Cleanup uses one shared five-second monotonic allowance for
+signaling, reaping and pipe-reader completion; exceeding it fails the receipt.
+Timeout, output overflow, cleanup errors, input drift, failed
 journeys, and mismatched installed bytes fail the receipt. The runner records
 OS process-group cleanup failures rather than treating them as success.
 Windows descendant cleanup still needs platform-specific verification.
