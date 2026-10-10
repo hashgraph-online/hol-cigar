@@ -9,6 +9,7 @@ import time
 from typing import Any, cast
 
 import provider_inventory as inventory
+import provider_native_crypto as native_crypto
 import provider_role_admission
 import provider_signed_bridge as bridge
 
@@ -155,6 +156,7 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
     receipt = proof["receipt"]
     issuer = record["issuer_receipt"]
     policy, bootstrap = record["policy"], record["bootstrap"]
+    crypto_runtime, expected_argv, issuer_argv = native_crypto.recorded_origins(policy, receipt, end)
     if registration["schema"] in ("cigar.signed-protocol-diagnostic.v1", "cigar.signed-native-relay-diagnostic.v1"):
         enrollment = record.get("enrollment")
         bridge.require(type(enrollment) is dict, "RecordedOriginalEnrollmentRequired")
@@ -177,14 +179,13 @@ def replay_role(*, ledger_pin: dict[str, Any], ownership: dict[str, Any], node: 
         and record["final_issuer_receipt"]["cleanup_complete"] is True
         and issuer["original_observation"] == policy["provider_identity"] == bootstrap["provider_identity"]
         and type(receipt["returncode"]) is int and receipt["returncode"] == 0 and receipt["cleanup_complete"] is True
-        and receipt["capsule_sha256"] == policy["verifier"]["sha256"], "OriginalRoleTerminalOrOriginJoin")
-    expected_argv = [policy["node"]["path"], "--input-type=module", "--eval", bridge.CAPSULE_DRIVER,
-                     "--", policy["verifier"]["sha256"], str(policy["verifier"]["bytes"])]
+         , "OriginalRoleTerminalOrOriginJoin")
     bridge.require(receipt["original_observation"]["pid"] == receipt["pid"]
-        and receipt["original_observation"]["executable"] == policy["node"]
+        and receipt["original_observation"]["executable"] == crypto_runtime
         and receipt["original_observation"]["argv"] == receipt["argv"] == expected_argv
         and issuer["original_observation"]["pid"] == issuer["pid"]
-        and issuer["argv"] == [policy["node"]["path"], policy["provider"]["path"]]
+        and issuer["argv"] == issuer_argv
+        and issuer["original_observation"]["executable"] == crypto_runtime
         and record["role_proof"]["request"] == request and record["role_proof"]["envelope"] == record["envelope"]
         and proof["policy_sha256"] == bootstrap["policy_sha256"]
         and proof["key_sha256"] == bootstrap["key_sha256"], "RetainedOriginalVerifierIssuerOrRequestJoin")

@@ -15,7 +15,6 @@ from typing import Any, cast
 import provider_actor_gate as gates
 import provider_actor_replay as replay
 import provider_inventory as inventory
-import provider_issuer
 import provider_launch_transport as transport
 import provider_protocol_exchange as protocol
 import provider_process as observer
@@ -33,7 +32,7 @@ class RootNativeRelay:
                        "RootOwnedNativeRelayRequired")
         bridge.require(sys.platform in ("darwin", "linux"), "NativeRelayPlatformUnsupported")
         self.ledger, self.server = ledger, server
-        self.issuer = provider_issuer.OriginalIssuer(node=ledger.node, program=ledger.program, shared_cleanup_budget=True)
+        self.issuer = ledger.create_issuer(shared_cleanup_budget=True)
         self.reservation: protocol.RootGuardianReservation | None = None
         self.end = 0.0
         self.end_ns = 0

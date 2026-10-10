@@ -15,6 +15,7 @@ import provider_process as observer
 import process_observer
 import endurance_clock_evidence
 import provider_issuer
+import provider_native_crypto
 import provider_role_admission
 import provider_signed_bridge as bridge
 import provider_study_ledger as study_pages
@@ -40,9 +41,11 @@ class ActorGateLedger:
     """
     def __init__(self, *, registration: dict[str, Any], node: dict[str, Any],
                  issuer_program: dict[str, Any], prerequisites: dict[str, dict[str, Any]], root: Path,
-                 shared_cleanup_budget: bool = False) -> None:
+                 shared_cleanup_budget: bool = False, crypto_backend: dict[str, Any] | None = None) -> None:
         bridge.require(type(shared_cleanup_budget) is bool, "OriginalLedgerCleanupProfileRequired")
         self.shared_cleanup_budget = shared_cleanup_budget
+        self.crypto_backend = None if crypto_backend is None else provider_native_crypto.checked_backend(
+            crypto_backend, bridge.caller_deadline(None))
         for pin in (registration, node, issuer_program):
             bridge.descriptor(pin)
         bridge.require(root.is_absolute() and root.resolve(strict=True) == root
@@ -64,6 +67,21 @@ class ActorGateLedger:
         self.native_reservations: dict[tuple[str, str, int], dict[str, Any]] = {}
         self.paging: study_pages.PagedStudyLedger | None = None
         self.actual_role_plan: dict[str, Any] | None = None
+
+    def create_issuer(self, *, deadline: float | None = None,
+                      shared_cleanup_budget: bool | None = None) -> provider_issuer.OriginalIssuer:
+        shared = self.shared_cleanup_budget if shared_cleanup_budget is None else shared_cleanup_budget
+        if self.crypto_backend is None:
+            return provider_issuer.OriginalIssuer(node=self.node, program=self.program,
+                deadline=deadline, shared_cleanup_budget=shared)
+        return provider_native_crypto.NativeIssuer(node=self.node, program=self.program,
+            deadline=deadline, shared_cleanup_budget=shared, backend=self.crypto_backend)
+
+    def original_issuer_matches(self, issuer: provider_issuer.OriginalIssuer) -> bool:
+        if self.crypto_backend is None:
+            return type(issuer) is provider_issuer.OriginalIssuer and issuer.node == self.node and issuer.program == self.program
+        return (type(issuer) is provider_native_crypto.NativeIssuer and issuer.backend == self.crypto_backend
+                and issuer.actor_node == self.node and issuer.program == self.program)
 
     def bind_study(self, manifest: dict[str, Any], *, end: float) -> None:
         bridge.require(self.paging is None and not self.attempted and not self.records,
@@ -120,8 +138,7 @@ class ActorGateLedger:
     def reserve_native(self, case: str, issuer: provider_issuer.OriginalIssuer) -> tuple[object, str]:
         """ROOT-only opaque reservation, sticky even if no native child arrives."""
         bridge.checksum(case)
-        bridge.require(type(issuer) is provider_issuer.OriginalIssuer and issuer.node == self.node
-                       and issuer.program == self.program and not issuer.closed and not issuer.failed
+        bridge.require(self.original_issuer_matches(issuer) and not issuer.closed and not issuer.failed
                        and not issuer.enrolled and issuer.shared_cleanup_budget, "RootPreparedOriginalNativeIssuerRequired")
         identity = (case, "native-initial", 0)
         bridge.require(identity not in self.attempted and len(self.attempted) < (2048 if self.paging is None else self.paging.maximum),
@@ -147,8 +164,7 @@ class ActorGateLedger:
                        and 0 <= ordinal <= 512 and (role == "protocol" or ordinal == 0), "RegisteredOriginalRoleOrdinalRequired")
         if native_issuer is not None:
             bridge.require(role == "native-initial" and ordinal == 0
-                           and type(native_issuer) is provider_issuer.OriginalIssuer
-                           and native_issuer.node == self.node and native_issuer.program == self.program
+                           and self.original_issuer_matches(native_issuer)
                            and not native_issuer.closed and not native_issuer.failed and not native_issuer.enrolled
                            and native_issuer.shared_cleanup_budget,
                            "RootPreparedOriginalNativeIssuerRequired")
@@ -193,8 +209,7 @@ class ActorGateLedger:
                 "case": case, "role": role, "ordinal": ordinal, "child": child, "parent": parent,
                 "nonce": nonce, "started_ns": str(started), "expiry_ns": str(expiry), "inventories": inventories}
             bridge.request(request)
-            issuer = native_issuer if native_issuer is not None else provider_issuer.OriginalIssuer(
-                node=self.node, program=self.program, deadline=end, shared_cleanup_budget=self.shared_cleanup_budget)
+            issuer = native_issuer if native_issuer is not None else self.create_issuer(deadline=end)
             if native_issuer is not None:
                 issuer.revalidate_original_input(end)
             verifier_path = Path(bridge.__file__).resolve().with_name("provider_verify.mjs")
@@ -216,12 +231,18 @@ class ActorGateLedger:
                     source_path = Path(source_pin["path"])
                     bridge.require(bridge.binding(source_path, end) == source_pin, "RootNativeSourceDrift")
                     sources.add(source_path)
+            if self.crypto_backend is not None:
+                sources |= {Path(pin["path"]) for pin in self.crypto_backend["sources"]}
+                sources |= {Path(self.crypto_backend["runtime"]["path"]), Path(self.crypto_backend["build"]["path"])}
             policy = {"schema": "cigar.root-signed-observation-policy.v1", "scope": "signed-observation-only",
                 "acceptance_enabled": False, "platform": sys.platform, "provider": self.program,
                 "provider_identity": issuer.original, "node": self.node, "verifier": bridge.binding(verifier_path, end),
                 "sources": [bridge.binding(path, end) for path in sorted(sources)], "inventories": inventories,
                 "allowed": [bridge.request_binding(request)], "started_ns": str(started),
                 "expiry_ns": str(expiry), "max_requests": 1}
+            if self.crypto_backend is not None:
+                policy["schema"] = provider_native_crypto.POLICY_SCHEMA
+                policy["backend"] = self.crypto_backend
             policy_path = window / "policy.json"
             policy_pin = publish(policy_path, policy, original_deadline=end)
             bootstrap = {"schema": "cigar.root-public-observation-bootstrap.v1", "scope": policy["scope"],
@@ -245,7 +266,8 @@ class ActorGateLedger:
                                "RootNativeReleasePacketRequired")
                 envelope = signed_native["envelope"]
                 record["native_release"] = signed_native
-            verifier = bridge.RootPinnedVerifier(policy_path, policy_sha256=policy_pin["sha256"],
+            verifier_class = bridge.RootPinnedVerifier if self.crypto_backend is None else provider_native_crypto.NativePinnedVerifier
+            verifier = verifier_class(policy_path, policy_sha256=policy_pin["sha256"],
                 key_sha256=bootstrap["key_sha256"], bootstrap=bootstrap, deadline=end)
             admission = provider_role_admission.RootRoleAdmission(verifier, registration=self.registration,
                 admitted_prerequisites=self.prerequisites, deadline=end)

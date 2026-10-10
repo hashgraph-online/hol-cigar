@@ -12,6 +12,7 @@ from typing import Any
 import provider_actor_gate as gates
 import provider_actor_replay as recorded
 import provider_inventory as inventory
+import provider_native_crypto as native_crypto
 import provider_role_admission as roles
 import provider_signed_bridge as bridge
 import provider_study_ledger as pages
@@ -123,6 +124,7 @@ def _replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
             signed = proof["signed_proof"]
             receipt = signed["receipt"]
             issuer = record["issuer_receipt"]
+            crypto_runtime, verifier_argv, issuer_argv = native_crypto.recorded_origins(policy, receipt, end)
             finished = bridge.ns(record["verification_finished_ns"])
             bridge.require(bridge.ns(request["started_ns"]) <= bridge.ns(record["verification_started_ns"])
                            <= finished < bridge.ns(request["expiry_ns"])
@@ -133,16 +135,14 @@ def _replay_case(*, ledger_pin: dict[str, Any], case_ledger_pin: dict[str, Any],
                            and record["final_issuer_receipt"]["cleanup_complete"] is True
                            and issuer["original_observation"] == policy["provider_identity"] == bootstrap["provider_identity"]
                            and issuer["original_observation"]["pid"] == issuer["pid"]
-                           and issuer["original_observation"]["executable"] == node
+                           and issuer["original_observation"]["executable"] == crypto_runtime
                            and issuer["original_observation"]["argv"] == issuer["argv"]
-                           == [node["path"], policy["provider"]["path"]]
+                           == issuer_argv
                            and receipt["returncode"] == 0 and receipt["cleanup_complete"] is True
                            and receipt["original_observation"]["pid"] == receipt["pid"]
-                           and receipt["original_observation"]["executable"] == node
+                           and receipt["original_observation"]["executable"] == crypto_runtime
                            and receipt["original_observation"]["argv"] == receipt["argv"]
-                           == [node["path"], "--input-type=module", "--eval", bridge.CAPSULE_DRIVER,
-                               "--", policy["verifier"]["sha256"], str(policy["verifier"]["bytes"])]
-                           and receipt["capsule_sha256"] == policy["verifier"]["sha256"],
+                           == verifier_argv,
                            "StudyOriginalProviderVerifierClockJoin")
             enrollment = inventory.closed(record["enrollment"],
                 {"requests", "policy_sha256", "expiry_ns", "reply", "started_ns", "finished_ns"})

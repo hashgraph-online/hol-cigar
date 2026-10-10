@@ -20,6 +20,8 @@ import provider_process as observer
 import provider_protocol_exchange as protocol
 import provider_signed_bridge as bridge
 import provider_study_compactor as compactor
+import provider_actor_gate as gates
+import provider_native_crypto as native_crypto
 
 fixtures = importlib.import_module("test_provider_actor_gate")
 
@@ -54,7 +56,13 @@ class OwnedReservation:
 
 
 class NodeCompactorTransportTests(unittest.TestCase):
+    def crypto_backend(self) -> dict[str, Any] | None:
+        return None
+
     def test_real_node_worker_request_waits_for_root_signature(self) -> None:
+        self.owned_transport("compactor-preflight")
+
+    def owned_transport(self, role: str) -> None:
         worker_path = os.environ.get("CIGAR_COMPACTOR_TEST_WORKER")
         if worker_path is None:
             self.skipTest("Explicit installed native worker required for transport component")
@@ -64,6 +72,12 @@ class NodeCompactorTransportTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
         base = fixture.fixture
+        backend = self.crypto_backend()
+        if backend is not None:
+            old = fixture.ledger
+            fixture.ledger = gates.ActorGateLedger(registration=old.registration, node=old.node,
+                issuer_program=old.program, prerequisites=old.prerequisites, root=old.root,
+                shared_cleanup_budget=old.shared_cleanup_budget, crypto_backend=backend)
         end = time.monotonic() + 30
         worker = bridge.binding(Path(worker_path), end)
         source = Path(__file__).resolve().with_name("durable_acceptance_actor.mjs")
@@ -80,10 +94,10 @@ class NodeCompactorTransportTests(unittest.TestCase):
                                 ledger=fixture.ledger, case_id=fixture.case, errors=[])
         sources = [bridge.binding(Path(compactor.__file__).resolve(), end),
                    bridge.binding(Path(compactor.__file__).resolve().with_name("provider_recorded_verify.mjs"), end)]
-        route = compactor.RootCompactorAdmission(owner, worker, sources, time.monotonic() + 5)
+        route = compactor.RootCompactorAdmission(owner, worker, sources, time.monotonic() + 5, role=role)
         self.addCleanup(lambda: route.finish(time.monotonic() + 5))
         route.reserve(cast(protocol.RootGuardianReservation, reservation), end)
-        payload = {"worker": worker, "flag": compactor.FLAGS["compactor-preflight"],
+        payload = {"worker": worker, "flag": compactor.FLAGS[role],
                    "output": str(base.root / "native-preflight"), "route": route.bootstrap}
         assert actor.stdin is not None
         actor.stdin.write(json.dumps(payload).encode())
@@ -110,7 +124,7 @@ class NodeCompactorTransportTests(unittest.TestCase):
         self.assertLess(int(reply["result"]["admission"]["verified_ns"]),
                         int(reply["result"]["request_input_attempted_ns"]))
         record = fixture.ledger.records[-1]
-        self.assertEqual(record["role"], "compactor-preflight")
+        self.assertEqual(record["role"], role)
         self.assertEqual(record["request"]["parent"], original)
         self.assertTrue(record["released"])
         base.keep("node-compactor-transport", {"result": reply, "exchanges": route.exchanges,
@@ -200,3 +214,20 @@ console.log(JSON.stringify({refusal,input_bytes:0,terminal,scope:'public-signatu
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NativeNodeCompactorTransportTests(NodeCompactorTransportTests):
+    """Real current Node/worker, explicit native backend; no storage qualification."""
+    def crypto_backend(self) -> dict[str, Any]:
+        value = os.environ.get("CIGAR_NATIVE_CRYPTO_BACKEND")
+        if value is None:
+            raise ValueError("ExplicitNativeCryptoBackendRequired")
+        path = Path(value)
+        pin = bridge.binding(path, time.monotonic() + 5)
+        backend = native_crypto.read_public_json(pin, time.monotonic() + 5)
+        return native_crypto.checked_backend(backend, time.monotonic() + 5)
+
+    def test_native_compactor_copy_request_has_signed_release(self) -> None:
+        # Empty copy body intentionally returns a worker-level refusal after the
+        # authenticated gate; this proves copy transport, not successful storage.
+        self.owned_transport("compactor-copy")
