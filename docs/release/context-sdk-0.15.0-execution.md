@@ -1,3 +1,34 @@
+## Native builder captures stream within explicit limits
+
+October 11, 2026. The release builder previously buffered complete subprocess
+stdout and stderr before writing logs. ROOT reviewed and integrated a streaming
+runner in the existing, source-captured builder file. Each stream and the stdout
+returned for probe parsing have a 4 MiB logical limit. Overflow, timeout, nonzero
+exit and partial startup preserve failure receipts and available log prefixes.
+Actual short writes are counted so stdin bytes and log hashes remain correct.
+Commands inherit the external owner's process group. Unresolved descendant-held
+pipes retain their thread/stream owners and report incomplete cleanup.
+
+All 16 new maintained runner cases and all 17 existing source-provenance cases
+pass on the applied worktree using the default maintained test paths. The finite
+owner finished in 10.497 seconds, reaped its leader and closed its streams.
+The separately retained old-runner control accepts 5 MiB of stdout, reproducing
+the original missing capture bound. No test assertion or release gate was
+relaxed. See the [maintained 33-case result](../../../releases/cigar-0.15.0-development/native-builder-maintained-execution-root05/result.json),
+[staged candidate result](../../../releases/cigar-0.15.0-development/native-builder-streaming-synthetic-execution-root04/result.json)
+and [old-runner control](../../../releases/cigar-0.15.0-development/native-builder-streaming-synthetic-execution-root04/predecessor-negative.json).
+
+These are real synthetic subprocess and source-fixture tests. No Cargo or native
+build ran. Windows execution, all numerical and endurance gates, and final
+artifact qualification remain pending. Blocking filesystem writes/publication
+and process adoption still rely on the external owner; these logical capture
+limits are not a universal hard quota. Existing bd56f01 checkout/capture and
+older native packets remain historical preparation. The next worker must use
+fresh committed-source capture and capacity admission. All 931 original study
+inputs and 55 existing benchmark changes are preserved. The full release goal
+remains active with no work package fully qualified. See the
+[continuation supplement](../../../releases/cigar-0.15.0-development/continuation-after-native-builder-streaming-root01.json).
+
 ## Required Cargo build configuration is bound
 
 October 11, 2026. Native builds consume the tracked `.cargo/config.toml`, whose

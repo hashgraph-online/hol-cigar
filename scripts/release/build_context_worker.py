@@ -19,6 +19,8 @@ import subprocess
 import sys
 import sysconfig
 import time
+import threading
+import math
 
 import context_native_sources
 import context_platforms
@@ -50,6 +52,257 @@ def host_matches(identity: str) -> bool:
         for key in ("MULTIARCH", "HOST_GNU_TYPE", "SOABI")
     )
     return glibc if libc == ["gnu"] else musl
+
+
+# Logical per-stream capture limits, not a universal native-output quota.
+COMMAND_CAPTURE_LIMIT = 4 * 1024 * 1024
+RETAINED_COMMAND_OWNERS = []
+
+
+def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
+                        timeout=1800, cleanup_seconds=5,
+                        stdout_limit=COMMAND_CAPTURE_LIMIT,
+                        stderr_limit=COMMAND_CAPTURE_LIMIT):
+    """Stream bounded captures; inherit the external owner's process group.
+
+    Reader threads own their streams until EOF. Descendant-held pipes may remain
+    unresolved after cleanup; retain their real owners rather than block closing
+    a stream concurrently with a read. The external group owner disposes them.
+    """
+    started = time.monotonic()
+    end = started + timeout
+    failure_end = None
+    primary = None
+    cleanup_errors = []
+    process = None
+    lock = threading.Lock()
+    changed = threading.Event()
+    stop = threading.Event()
+    readers = []
+    writer = None
+    streams = []
+    files = []
+    sizes = [0, 0]
+    hashes = [hashlib.sha256(), hashlib.sha256()]
+    returned = bytearray()
+    code = None
+
+    def fail(error):
+        nonlocal primary, failure_end
+        with lock:
+            if primary is None:
+                primary = error
+                failure_end = min(end + cleanup_seconds,
+                                  time.monotonic() + cleanup_seconds)
+            stop.set()
+        changed.set()
+
+    def check():
+        if time.monotonic() >= end:
+            raise TimeoutError("CommandTimeout")
+
+    def retain(owner):
+        with lock:
+            RETAINED_COMMAND_OWNERS.append(owner)
+
+    def release(owner):
+        with lock:
+            for index, retained in enumerate(RETAINED_COMMAND_OWNERS):
+                if retained is owner:
+                    del RETAINED_COMMAND_OWNERS[index]
+                    break
+
+    def read_stream(index, stream, target, limit):
+        try:
+            while True:
+                chunk = stream.read(65536)
+                if not chunk:
+                    break
+                overflow = False
+                with lock:
+                    if stop.is_set():
+                        continue  # Drain without further publication after failure.
+                    admitted = chunk[:max(0, limit - sizes[index])]
+                    if admitted:
+                        pending = memoryview(admitted)
+                        while pending:
+                            written = target.write(pending)
+                            if written is None or written <= 0:
+                                raise OSError("CommandLogWrite")
+                            accepted = pending[:written]
+                            sizes[index] += written
+                            hashes[index].update(accepted)
+                            if index == 0:
+                                returned.extend(accepted)
+                            pending = pending[written:]
+                    overflow = len(admitted) != len(chunk)
+                if overflow:
+                    fail("StdoutOverflow" if index == 0 else "StderrOverflow")
+        except BaseException as error:
+            fail(type(error).__name__)
+        finally:
+            for owned in (stream, target):
+                try:
+                    owned.close()
+                except BaseException as error:
+                    fail(type(error).__name__)
+                if owned.closed:
+                    release(owned)
+            release(threading.current_thread())
+            changed.set()
+
+    def write_input(stream):
+        try:
+            view = memoryview(input_bytes)
+            for offset in range(0, len(view), 65536):
+                if stop.is_set():
+                    break
+                pending = view[offset:offset + 65536]
+                while pending and not stop.is_set():
+                    written = stream.write(pending)
+                    if written is None or written <= 0:
+                        raise OSError("CommandInputWrite")
+                    pending = pending[written:]
+        except BrokenPipeError:
+            pass  # communicate() historically ignores a child closing stdin.
+        except BaseException as error:
+            fail(type(error).__name__)
+        finally:
+            try:
+                stream.close()
+            except BaseException as error:
+                fail(type(error).__name__)
+            if stream.closed:
+                release(stream)
+            release(threading.current_thread())
+            changed.set()
+
+    try:
+        if any(type(value) is not int or not 1 <= value <= COMMAND_CAPTURE_LIMIT
+               for value in (stdout_limit, stderr_limit)):
+            raise ValueError("CommandCaptureLimits")
+        if type(timeout) not in (int, float) or not 0 < timeout <= 1800 or not math.isfinite(timeout):
+            raise ValueError("CommandTimeoutProfile")
+        if type(cleanup_seconds) not in (int, float) or not 0 < cleanup_seconds <= 5 or not math.isfinite(cleanup_seconds):
+            raise ValueError("CommandCleanupProfile")
+        if input_bytes is not None and type(input_bytes) is not bytes:
+            raise TypeError("CommandInputBytes")
+        check()
+        for suffix in ("stdout", "stderr"):
+            target = (logs / f"{name}.{suffix}").open("xb", buffering=0)
+            files.append(target)
+            retain(target)
+            check()
+        process = subprocess.Popen(
+            [str(item) for item in command], cwd=cwd, env=env,
+            stdin=subprocess.PIPE if input_bytes is not None else None,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
+        )  # No private session/group: compatible with the external group owner.
+        retain(process)
+        streams = [process.stdout, process.stderr]
+        for stream in streams:
+            retain(stream)
+        for index, stream in enumerate(streams):
+            thread = threading.Thread(target=read_stream,
+                                      args=(index, stream, files[index],
+                                            (stdout_limit, stderr_limit)[index]),
+                                      daemon=True)
+            retain(thread)
+            readers.append(thread)
+            thread.start()
+        if input_bytes is not None:
+            retain(process.stdin)
+            writer = threading.Thread(target=write_input,
+                                      args=(process.stdin,), daemon=True)
+            retain(writer)
+            writer.start()
+        while True:
+            check()
+            with lock:
+                failed = primary is not None
+            if failed:
+                break
+            code = process.poll()
+            if code is not None and all(not t.is_alive() for t in readers) and (writer is None or not writer.is_alive()):
+                if code:
+                    fail("CommandNonzero")
+                break
+            changed.wait(min(.02, max(0, end - time.monotonic())))
+            changed.clear()
+    except BaseException as error:
+        fail(type(error).__name__)
+    finally:
+        # Latch expiry before cleanup; preserve the first error and original end.
+        if primary is None and time.monotonic() >= end:
+            fail("TimeoutError")
+        limit = failure_end if failure_end is not None else end
+        if process is not None:
+            try:
+                if process.poll() is None:
+                    process.kill()  # Leader only; outer owner handles descendants.
+                code = process.wait(timeout=max(.001, limit - time.monotonic()))
+                release(process)
+            except BaseException as error:
+                fail(type(error).__name__)
+                cleanup_errors.append(type(error).__name__)
+            for thread in [*readers, *([writer] if writer is not None else [])]:
+                if thread.ident is None:
+                    release(thread)  # Failed startup never adopted pipe ownership.
+                    continue
+                thread.join(timeout=max(0, limit - time.monotonic()))
+                if thread.is_alive():
+                    cleanup_errors.append("RetainedPipeOwner")
+            for index, stream in enumerate(streams):
+                if index >= len(readers) or readers[index].ident is None:
+                    try:
+                        stream.close()
+                        release(stream)
+                    except BaseException as error:
+                        fail(type(error).__name__)
+                        cleanup_errors.append(type(error).__name__)
+            if input_bytes is not None and (writer is None or writer.ident is None):
+                try:
+                    process.stdin.close()
+                    release(process.stdin)
+                except BaseException as error:
+                    fail(type(error).__name__)
+                    cleanup_errors.append(type(error).__name__)
+        # Only files never adopted by a started reader can be closed here.
+        unadopted = [target for index, target in enumerate(files)
+                     if index >= len(readers) or readers[index].ident is None]
+        for target in unadopted:
+            try:
+                target.close()
+                release(target)
+            except BaseException as error:
+                fail(type(error).__name__)
+                cleanup_errors.append(type(error).__name__)
+    with lock:
+        stop.set()
+        receipt = {
+            "name": name, "argv": [str(item) for item in command],
+            "exit_code": code, "elapsed_seconds": time.monotonic() - started,
+            "stdout_sha256": hashes[0].hexdigest(),
+            "stderr_sha256": hashes[1].hexdigest(),
+            "captured_bytes": list(sizes), "capture_limits": [stdout_limit, stderr_limit],
+            "primary_error": primary, "cleanup_errors": list(cleanup_errors),
+            "command_timeout_seconds": timeout, "cleanup_seconds": cleanup_seconds,
+            "work_end_seconds": end, "first_failure_end_seconds": failure_end,
+            "cleanup_complete": not cleanup_errors and all(s.closed for s in streams + files)
+                                and (process is None or process.stdin is None or process.stdin.closed),
+            "inherited_process_group": True,
+        }
+        result = bytes(returned)
+    # A publication failure remains an error; never substitute a success receipt.
+    try:
+        (logs / f"{name}.receipt.json").write_bytes(canonical_json_bytes(receipt))
+    except BaseException as error:
+        if primary is None:
+            primary = type(error).__name__
+        receipt["primary_error"] = primary
+        receipt["cleanup_errors"].append("ReceiptPublicationFailed")
+        receipt["cleanup_complete"] = False
+    return result, receipt
 
 
 def main() -> None:
@@ -103,34 +356,22 @@ def main() -> None:
         name: str, command: list, *, cwd: Path = ROOT, input_bytes: bytes | None = None
     ) -> bytes:
         print(name, flush=True)
-        started = time.monotonic()
-        result = subprocess.run(
-            [str(item) for item in command],
-            cwd=cwd,
-            env=env,
-            input=input_bytes,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=1800,
+        stdout, receipt = run_bounded_command(
+            command, cwd=cwd, env=env, logs=logs, name=name,
+            input_bytes=input_bytes,
         )
-        stdout = logs / f"{name}.stdout"
-        stderr = logs / f"{name}.stderr"
-        stdout.write_bytes(result.stdout)
-        stderr.write_bytes(result.stderr)
-        checks.append(
-            {
-                "name": name,
-                "argv": [str(item) for item in command],
-                "exit_code": result.returncode,
-                "elapsed_seconds": time.monotonic() - started,
-                "stdout_sha256": digest(stdout),
-                "stderr_sha256": digest(stderr),
-            }
-        )
-        (output / "checks.json").write_bytes(canonical_json_bytes(checks))
-        if result.returncode:
+        checks.append(receipt)
+        try:
+            (output / "checks.json").write_bytes(canonical_json_bytes(checks))
+        except OSError:
+            # Existing command failure remains primary; its per-command receipt
+            # already exists even if the aggregate checks publication fails.
+            if receipt["primary_error"] is not None:
+                raise ReleaseError(f"{name} failed; inspect {logs}") from None
+            raise
+        if receipt["primary_error"] is not None or not receipt["cleanup_complete"]:
             raise ReleaseError(f"{name} failed; inspect {logs}")
-        return result.stdout
+        return stdout
 
     cargo_version = run("cargo-version", [cargo, "--version"]).decode().strip()
     if not cargo_version.startswith("cargo 1.92.0 "):
