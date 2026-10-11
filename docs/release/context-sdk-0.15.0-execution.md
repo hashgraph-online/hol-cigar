@@ -1,4 +1,20 @@
-## Current state: retained Mac install verified; Windows inventory check running
+## Latest terminal result: Windows setup passes; first inventory shard times out
+
+October 11, 2026. Windows26/supervisor27 is now failed and terminal
+(`ec1bd4`, session 28629 closed). All six setup actions passed and were approved:
+both filename checks, both helper transfers and both SHA256 checks. The first
+64-entry shard reached its original 60-second limit. Its local CLI PID/group
+58585 was killed and reaped, with streams closed; guest actor cleanup is unproven.
+No shard or census completed: **0/83 verification receipts**. The failed aggregate
+must not be resumed. Both ROOT tool sessions from this continuation are closed.
+[Independent terminal review](../../../releases/cigar-0.15.0-development/windows-verifier-root-terminal-review12.json)
+is 25,230 bytes, SHA256 `6452621b28e8e5bf06d5eed1dc2a3065d65fb224105711cfa7caab05efcc6158`.
+Next inspect the retained public shard diagnostic and launch path before another
+trial; preserve the 64-entry coverage and original bounds. Mac retained install
+verification passed as described below. Readiness remains about 45%, with 0/10
+fully qualified work packages. The earlier running-state observation is historical.
+
+## Previous observation: retained Mac install verified; Windows check running
 
 October 11, 2026. Engineering readiness remains approximately **45%**, with
 **0/10 work packages fully release-qualified**. All ten packages and original
