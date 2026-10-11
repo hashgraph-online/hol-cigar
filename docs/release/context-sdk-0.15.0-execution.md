@@ -1,3 +1,134 @@
+## Windows archives extracted; installed-file audit remains failed
+
+October 11, 2026. This checkpoint supersedes the environment states below.
+The bootstrap script's guest checksum matches its reviewed source, and its
+actual command finishes exit0 with the namespace-acquired marker. The exact
+new guest root is `C:/Users/construct/cigar-0.15.0-toolchains-cmd06`. Four
+postchecks explicitly report error 4390 (not a reparse point); ACLs grant write
+access only to SYSTEM, Administrators and the qualification user. Root contents
+are exactly `incoming`, `node` and `python-3.14.7`; all three begin empty.
+
+Both authenticated archive transfers, guest archive checksum checks and system
+tar extractions finish exit0 within their separate original windows. The public
+manifest and auditor transfers also finish and their guest checksums match.
+ROOT verifies that the manifest changes only its guest root, preserving all
+5,184 original Python/Node inventory entries. These results establish successful
+extraction, rather than complete installed identity or executable versions.
+
+The combined installed-file audit reaches its original 300-second limit with
+no captured output. Its local SSH leader is killed and reaped and both local
+streams close; guest Python termination is unproven. The audit remains failed
+and its window is not extended. ROOT joins all 19 completed setup receipts,
+including that failure, in [the setup review](../../../releases/cigar-0.15.0-development/windows-toolchain-root-review06.json).
+The two original version actions remain pending, as do complete installed-tree
+verification, MSVC/Windows SDK inspection and native Windows execution.
+
+A separately bounded read-only tasklist returns one `python.exe` process,
+PID 276, and no Python ownership or termination claim is inferred from its name.
+All five critical Python executable/runtime DLL guest checksums match the
+original archive manifest. This is component identity, not full installation
+verification. Packet13 identifies PID 276 as the extracted Python executable,
+creation time `20261011220523.234145+060`, parent 3816. Packet14 identifies that
+parent as Windows CMD, creation time `20261011220515.070238+060`, parent 1368.
+Its child CPU query times out at the original 60-second limit after returning
+the parent fields; no child CPU series or guest termination is established.
+
+The separately transferred and checksum-verified Python marker12 completes
+exit0 with all three exact before/print/after markers. Interpreter startup is
+therefore functional; this does not establish why audit08 timed out. ROOT joins
+all 20 diagnostic receipts, captures, source pins and local cleanup records in
+[the diagnostic review](../../../releases/cigar-0.15.0-development/windows-post-audit-root-review07.json),
+preserving packet14's timeout. Every step retains its own 60-second window,
+five-second cleanup and 64 KiB streams. No guest process is killed or VM restarted.
+The sealed compiler inspection/acquisition preparations remain unexecuted.
+
+A prospective installed verifier covers the unchanged 5,184 inventory entries
+in 81 shards, followed by two complete tree censuses. Eight local behavioral
+tests pass in 42.53 seconds, including valid coverage and rejection of corruption,
+missing/extra files, duplicate/omitted coverage, path escape, symlinks and wrong
+file types. See [the test result](../../../releases/cigar-0.15.0-development/windows-installed-shard-verifier-tests-01/result.json).
+The receipt join requires independent source/transport/capture custody; it can
+accept invented identity fields if handed forged summaries. The census checks
+topology and each shard checks content at its observation time, without claiming
+an atomic snapshot. Windows reparse-attribute checks remain unexecuted. A fresh
+bounded aggregate and new output control must be admitted before guest execution.
+
+Storage investigation identifies the previous roughly 2.15 TB figure as the
+full 256-case durable benchmark's growth/reserve envelope, separate from the
+72-hour/24-hour endurance durations. The existing controller requires distinct
+artifact and pressure devices. Fresh physical-volume metadata shows that split
+placement can fit the unchanged growth bounds with the complete historical
+220 GiB reserve on each volume. See [the source-backed arithmetic](../../../releases/cigar-0.15.0-development/full256-two-volume-capacity-audit-agent01/report.json).
+Dedicated-mount, protected-input, exclusivity and pressure-registration evidence
+remain required; no new volume permissions, pressure allocation or study launch
+occurred. The 55 existing benchmark changes are freshly rehashed and preserved.
+Re-reading work package02 confirms seven distributed target checks and dedicated
+benchmark hosts. It does not explicitly forbid CPU emulation; any proposed
+emulated qualification needs a disclosed environment and its own contention,
+clock and telemetry disposition. Current Windows setup proves no performance or
+endurance gate. All ten original release packages and gates remain required; readiness remains
+approximately 45%, with 0/10 fully release-qualified.
+
+## Windows provisioning: CMD transport verified; PowerShell times out
+
+October 11, 2026. The preceding progress-only response did not advance the
+release. This continuation revalidates the existing Windows process births and
+performs actual read-only guest commands. A CMD echo returns the exact public
+marker. The complete destination inspection and a separate minimal PowerShell
+marker each reach their original 60-second limits without output. Their local
+SSH process groups are killed, leaders reaped and streams closed; this does not
+prove termination of guest PowerShell processes. No installation or guest
+namespace acquisition occurred.
+
+The image-filtered tasklist query returns a quoting error, not a process list.
+Lima 2.2.0 quotes command arguments for a POSIX shell before invoking Windows
+CMD ([source](https://github.com/lima-vm/lima/blob/v2.2.0/cmd/limactl/shell.go)),
+so a filter containing spaces needs a different transport. Preserve these
+failed executions. Next transfer a reviewed public CMD script to an explicitly
+new profile filename and use the system extractor, instead of repeating the
+PowerShell inspection or extending a failed run's deadline. This remains local
+emulated functional setup, with no Windows release qualification claimed.
+
+ROOT independently joins all four actual terminals, capture hashes and eight
+closed/reaped local child records in the
+[transport diagnostic review](../../../releases/cigar-0.15.0-development/windows-transport-diagnostic-root-review01.json).
+Fresh checksum review of all seven cached archives verifies 184,219,222 bytes;
+all 5,184 Python/Node extraction entries match the prior member inventories.
+See [the cached archive review](../../../releases/cigar-0.15.0-development/windows-cached-archives-current-review-root01.json).
+Publisher verification, guest installation, MSVC/Windows SDK, native execution
+and all ten final release gates remain pending. Readiness remains approximately
+45%, with 0/10 packages fully release-qualified.
+
+Five CMD setup03 prechecks then fail before child/output acquisition: the main
+volume has 67,382,505,472 available bytes, below that profile's original
+68,719,476,736-byte reserve. No guest commands execute. The external volume has
+1,925,239,046,144 available bytes. Preserve setup03 and its five failed terminal
+observations; do not lower that profile's reserve or delete retained evidence.
+A separate profile places every writable execution record in the newly acquired
+external `windows-cmd-setup-execution-root04` directory, with the existing
+200 GiB external reserve. Its source inputs stay read-only on the main volume.
+
+Actual owned-volume metadata reveals a group-writable ancestor at
+`/Volumes/BlackThread_4` (uid 501, mode 775). Automatic review approves a single
+inode-checked, nonrecursive permission change to 755; no contents change.
+The unchanged ancestry check then admits setup05. Six public guest prechecks
+and five ancestor checks complete: profile ACL grants full control to SYSTEM,
+Administrators and the qualification user; other enumerated principals have
+read/execute rights. Free guest bytes are 39,146,852,352. System tar is bsdtar
+3.8.4. Profile, Users and drive reparse queries explicitly report error 4390,
+not a reparse point. The proposed guest parent is absent (empty existence marker
+and error 2 from its exact reparse query), rather than an inspected existing
+directory. See the external `prechecks-root-review05.json` under the control
+directory for the six primary terminal/capture joins.
+
+The subsequent setup05 mkdir returns exit1 with a syntax error: CMD's internal
+directory command rejects this forward-slash argument. Preserve that failed
+step; no successful guest namespace acquisition is claimed. A public batch
+script with native Windows paths, separately transferred and checksum-verified,
+is the next bootstrap action. No PowerShell inspection is retried, no deadline
+is enlarged, and no native qualification or installation is inferred from these
+environment diagnostics.
+
 ## Windows functional environment started; toolchain qualification remains pending
 
 October 11, 2026. Fresh unrestricted public observation confirms Linux Running;

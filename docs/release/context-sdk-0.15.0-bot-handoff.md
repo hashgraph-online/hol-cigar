@@ -1,3 +1,91 @@
+## Current checkpoint: Windows extraction complete; audit and qualification pending
+
+October 11, 2026. This supersedes the environment and next-action statements
+below. Goal remains active, approximately 45% ready and 0/10 fully qualified.
+All ten original packages, numerical gates, durations, independent checks and
+platform requirements remain; only the five unfamiliar-human trials are waived.
+Pre-update HEAD is `445df7f150e86a86eb13ae3c30e8b048b208e5a4` on `release/0.15.0`.
+
+ROOT actually acquires the new Windows root
+`C:/Users/construct/cigar-0.15.0-toolchains-cmd06` with checksum-verified public
+bootstrap06. Postchecks verify the four exact non-reparse directories, private
+write ACLs and empty extraction destinations. Python/Node transfers, guest archive
+hashes, system tar extractions and auditor/manifest transfers/hashes all finish
+exit0. No vendor installation scripts or global environment changes execute.
+The 5,184 inventory entries remain unchanged apart from the manifest root.
+
+The combined installed-file audit is FAILED at its original 300-second limit,
+with empty captures. Local SSH PID 22188 is killed/reaped and streams close;
+this does not prove guest actor cleanup. Do not extend this failed window or
+pool it into a passing study. Pending versions and compiler inventory are not
+qualified checks; diagnostics must be labeled according to what they prove.
+The ROOT review `windows-toolchain-root-review06.json` independently joins all
+19 completed setup receipts and capture hashes, retaining the failed audit.
+
+Dedicated diagnostic control:
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/windows-post-audit-diagnostic-execution-root12`
+is actually created 0700. Packet12 tasklist succeeds and shows one `python.exe`,
+PID 276. Five critical-file SHA256 checks match the original manifest; whole-tree
+identity remains unproven. Packet13's fixed-path WMIC presence succeeds. Its
+separately transferred public identity script requests only PID, executable path,
+creation time and parent, with no command lines or environments. Actual fields
+identify extracted Python PID 276, creation `20261011220523.234145+060`, parent
+3816. Packet14 identifies that parent as Windows CMD, creation
+`20261011220515.070238+060`, parent 1368; the child CPU query then reaches the
+original 60-second limit. Child progress, exact command custody and guest cleanup
+remain unproven. PID alone is insufficient authority to kill a process.
+
+ROOT authorizes the independently bounded minimal Python marker as a diagnostic
+after reviewing those scoped fields. It actually passes with exact before,
+print and after-exit0 markers; it is neither an audit08 retry nor installed-tree
+verification. `windows-post-audit-root-review07.json` (16,936 bytes,
+SHA256 `4d56a27e3cf2d5384752f74559b7e1c8659cb29ad6f53a1ab1e81e4b948de0ab`)
+joins all 20 packets12/13/14 receipts, captures, public source pins and local
+cleanup records, preserving the packet14 timeout. No guest process was killed
+and the VM was not restarted. Windows remains Running at the last verified
+host/driver births 19022/19070; re-observe before further actions.
+
+`windows-installed-shard-verifier-proposal-15` preserves all 5,184 original
+inventory entries, 81 shards and two complete topology censuses. Its eight
+local behavioral tests pass in 42.53 seconds; ROOT checks the actual test source,
+captures and pre/post pins in the review above. Receipt summaries require
+independent transport custody: the local test demonstrates invented identity
+fields are accepted if handed forged summaries. Sequential file hashes and
+tree censuses are not an atomic snapshot. Windows attributes are unexecuted.
+Next admit a fresh aggregate/output control, stage and verify public helper
+checksums, execute every shard/census, and independently join coverage and actual
+terminals. Preparation is not guest execution or release qualification.
+
+Public preparations under `CIGAR/releases/cigar-0.15.0-development`:
+
+- `windows-root06-msvc-sdk-inventory-plan-11`: sealed compiler/SDK metadata
+  inspection using actual root06, dedicated proposed control and unchanged proof
+  bounds. It is unexecuted; complete installed identity/versions remain barriers.
+- `windows-vs2022-fixed-bootstrap-acquisition-plan-10`: pinned official VS2022
+  release-history URL and narrow component proposal; unexecuted. Actual missing
+  tool metadata, fresh admission and publisher/version verification remain required.
+- `windows-post-audit-transport-diagnostic-plan-12`,
+  `windows-audit-pid276-identity-plan-13` and
+  `windows-audit-parent3816-observation-plan-14`: 20 actual scoped diagnostics
+  reviewed above. They are terminal; do not treat old local session handles as live.
+- `full256-two-volume-capacity-audit-agent01/report.json`: existing schema requires
+  distinct pressure/artifact devices. Artifact volume3 arithmetic fits unchanged
+  retained growth plus the entire 220 GiB reserve, leaving 20,751,605,760 bytes.
+  Volume4 live arithmetic fits, but currently hosts VM/source/tool data; volume2
+  is an alternative whose live-growth/reserve arithmetic leaves 531,986,874,368
+  bytes before pressure. None is admitted by free-byte arithmetic alone. Verify
+  dedicated mounts, protected-root nonintersection, ownership, exclusivity and all
+  original pressure/observer budgets before any allocation. Other volume contents
+  and permissions are unchanged; no study is launched.
+
+Current detailed evidence and limits are in [the execution tracker](context-sdk-0.15.0-execution.md).
+All 55 existing benchmark changes are freshly byte-verified. Preserve them, the
+931 held inputs, all failures and original 0.14.0 artifacts. Work package02 does
+not explicitly forbid CPU emulation, but requires seven distributed target
+checks, dedicated benchmark hosts and disposition of contention, clock and
+telemetry issues. Do not invent a physical-CPU gate or infer performance/endurance
+qualification from the current emulated Windows functional setup.
+
 ## Current checkpoint: local SDK checks pass; full release qualification remains
 
 October 11, 2026. This entry supersedes the older development checkpoints below.
