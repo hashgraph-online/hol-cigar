@@ -1,3 +1,39 @@
+## Current checkpoint: fresh Windows verifier failed; goal remains active
+
+October 11, 2026. Approximately 45% engineering readiness; 0/10 fully
+release-qualified. All ten packages and original qualification gates remain;
+only the five unfamiliar-human trials are waived. Pre-update HEAD is
+`4e2f06043c31c4a364407e42823fc95adeaa9f89` on `release/0.15.0`.
+
+ROOT actually launches profile20 through supervisor21 after independent source
+review. It is a new aggregate/control, never a resumption of failed profile16.
+All 89 commands, 5,184 members, 81 shards and two censuses are preserved;
+87 shell commands add explicit reconnect. Bounds remain 7,200 seconds total,
+60 seconds per step, five-second cleanup and 64 KiB streams. Sources are in
+`windows-installed-verifier-execution-plan-20` and
+`windows-installed-verifier-supervisor-21`; the actual private control is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/windows-installed-verifier-execution-root20`.
+
+The finite collector exits1, with local supervisor PID5844 reaped and streams
+closed. Public VM status passes; the first `verify-absence` guest command reaches
+its original 60-second limit with empty stdout and a 95-byte reconnect message.
+Both owned Lima children and both supervisor helpers are reaped with streams
+closed. Profile20 is failed and latched, no action approved, no helper transfer
+or shard/census executed, complete verification 0/83. Shell session4929 is
+terminal; do not treat it as live. Guest actor termination remains unproven.
+
+`windows-verifier-root-terminal-review10.json` (2,889 bytes,
+SHA256 `1275c0a50058ad4da756382b572584bbd97a65192999c0e751ac399d47d6dd8a`)
+independently joins actual terminals, registered sources, exact child commands
+and capture hashes. Earlier profile16/audit08 failures and reconnect19 success
+remain intact. Reconnect19 did not prove the timeout cause or reliable filesystem
+access. Do not resume, extend, retry or pool a failed profile. Next diagnose the
+scoped CMD/filesystem/SSH behavior or review the prepared owned-VM recovery18
+before a new full-inventory admission. No VM reset or benchmark mutation occurs
+in this continuation. Preserve all 55 benchmark changes, 931 held inputs and
+original 0.14.0 evidence. All platform, endurance, numerical and final artifact
+qualification remains pending; the release goal is active and incomplete.
+
 ## Current checkpoint: Windows extraction complete; audit and qualification pending
 
 October 11, 2026. This supersedes the environment and next-action statements

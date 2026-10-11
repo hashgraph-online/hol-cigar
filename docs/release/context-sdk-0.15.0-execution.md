@@ -1,3 +1,38 @@
+## Fresh Windows verification stops at the first guest check
+
+October 11, 2026. Release readiness remains an approximate engineering estimate
+of 45%, with 0/10 work packages fully release-qualified. This supersedes the
+prospective next-action state below; it does not change any release gate.
+
+ROOT reviews profile20/supervisor21 as a fresh namespace derived from failed
+profile16, preserving all 5,184 inventory entries, 81 shards, two censuses and
+89 sequential commands. All 87 shell commands explicitly request SSH reconnect;
+two helper transfers retain their original semantics. The source diff preserves
+the original 7,200-second aggregate, 60-second steps, five-second cleanup,
+64 KiB captures and 200 GiB host floor. The new private control is actually
+created at `windows-installed-verifier-execution-root20` on the qualification
+volume, without altering the failed profile16 control.
+
+ROOT launches the independently pinned finite collector and observes its actual
+terminal exit1. The first public VM-status command passes. The first guest
+filename-absence check reaches the original 60-second limit: stdout is empty,
+stderr contains Lima's reconnect message. Its owned local leader is killed and
+reaped, and its streams close. The supervisor stops and latches profile20 failed;
+no action is approved, no helper transfers occur and verification remains 0/83.
+The collector and supervisor are terminal; shell session4929 is closed.
+
+[The independent terminal review](../../../releases/cigar-0.15.0-development/windows-verifier-root-terminal-review10.json)
+joins the registered sources, actual collector terminal, two supervisor helpers,
+two owned Lima children and all capture bytes/hashes. Guest descendants are not
+proven terminated. The earlier successful reconnect19 marker remains a diagnostic
+success; it did not establish successful filesystem checking or the timeout cause.
+Do not resume, extend or pool profile20 or profile16. The next Windows work is
+scoped transport/guest filesystem diagnosis or reviewed owned-VM recovery before
+another full-inventory admission. Versions, compiler inventory, native Windows
+checks and all original endurance, numerical and final distribution gates remain
+pending. No VM reset, SDK build, benchmark mutation or release publication occurs
+in this continuation.
+
 ## Windows archives extracted; installed-file audit remains failed
 
 October 11, 2026. This checkpoint supersedes the environment states below.
