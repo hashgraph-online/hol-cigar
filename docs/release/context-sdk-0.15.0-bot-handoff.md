@@ -80,6 +80,24 @@ Target-specific dependency selection and pinned container availability still
 need verification. The planned production builder requires
 `quay.io/pypa/manylinux_2_28_x86_64@sha256:ae21cd1c8220f773f9b5934f3b845d677494d4cd4b8981c1e416f654e8afa74e`;
 historical d02311 debug artifacts with GLIBC 2.34 are not acceptable.
+
+The next sealed, **unexecuted** owner is
+[linux015-start-and-probe-proposal-01/GUIDE.md](../../../releases/cigar-0.15.0-development/linux015-start-and-probe-proposal-01/GUIDE.md).
+Descriptor SHA256:
+`138ceee63042a89dac06757cadb047933cc5645e327fee0e2b6648e31832cd35`;
+manifest SHA256:
+`48dff7bbc849ede340af5cda4ab7df2372d31fefea5b84cdc9d452b7377be7bb`.
+Its joined deployment manifest rehashes all 586 archives without moving them.
+ROOT verifies the proposal pins (`084902`) but has not yet reviewed or executed
+its start/observe/probe source. Review those modes before issuing admission.
+Fresh public observations and actual process receipts must determine each next
+step; a start timeout does not establish that the VM is stopped.
+
+The latest structured continuation is
+[continuation-after-supervisor-root05.json](../../../releases/cigar-0.15.0-development/continuation-after-supervisor-root05.json),
+with a separately retained pointer at
+`releases/cigar-0.15.0-development/continuation-latest-pointer-after-supervisor-root05.json`.
+
 Preserve all 55 benchmark WIP
 files, all 931 held inputs, original 0.14 artifacts and every failed profile. The
 Windows26 first-shard failure, all seven installed targets, performance/task/PROV/
