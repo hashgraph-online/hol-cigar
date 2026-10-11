@@ -1,3 +1,60 @@
+## Windows functional environment started; toolchain qualification remains pending
+
+October 11, 2026. Fresh unrestricted public observation confirms Linux Running;
+the sandbox's Broken status was a visibility artifact, not a VM failure. An
+authenticated Linux query finds all 45 registered Linux04/05 process IDs absent.
+A separate qualification-user snapshot contains only systemd, sd-pam, sshd and
+the probe. This is scoped current workload evidence, not proof of arbitrary
+guest or unknown-descendant cleanup. No Linux VM recovery action was performed.
+
+The Windows launcher uses a freshly reviewed stopped disk/marker baseline,
+the original secret-free public configuration, a complete 112-byte QCOW2 header
+and the existing 200 GiB reserve/two-guest bounds. Its start capture body, 600-second
+work window, 630-second alarm, five-second reap and 4 MiB log bound remain unchanged.
+The original startup handle finishes with exit0. Separate public OS birth and
+QMP checks verify Windows Running with host PID 19022 and driver PID 19070.
+The current SSH port is 57867, replacing the old 63271. These are observations
+that must be refreshed before further actions, not permanent process identities.
+Private startup output is retained unread and unhashed.
+
+See [the actual terminal review](../../../releases/cigar-0.15.0-development/windows-start-terminal-root-review04.json)
+and [launcher review](../../../releases/cigar-0.15.0-development/windows-current-start-root-review04.json).
+The first tool availability batch reaches its original 60-second limit: Rust,
+Cargo and cl.exe return not-found on the current PATH; Python is incomplete and
+Node unattempted. The failed batch remains in `windows-cmd-toolchain-probe-execution-root01`.
+It does not prove that MSVC is uninstalled, successful version checks, or a native
+build. The two separate remaining-tool probes finish exit0 and record Python/Node
+not on the current PATH. Both retain their own original 60-second windows, partial
+stream custody and all adopted child records; ROOT joins both actual terminals,
+public output and four closed/reaped child receipts. The older failed batch lacks
+its incomplete child's custody row and remains failed, rather than being pooled
+into a passing batch. Private stderr is checked only by size metadata.
+See [the availability review](../../../releases/cigar-0.15.0-development/windows-tool-availability-root-review05.json).
+All five current PATH lookups are negative; this is not proof of installation
+absence. The [offline-toolchain handoff](../../../releases/cigar-0.15.0-development/windows-offline-toolchain-next-action-agent01.json)
+joins seven existing archives and member inventories to a concrete guest layout
+and installed-file identity checks. Its historical Node-live label is superseded
+by the terminal review above. Guest extraction/installation, executable versions,
+MSVC, Windows SDK and publisher verification remain pending. Local
+emulated Windows x64 remains functional development work, not native endurance
+or performance qualification. All ten full release gates remain pending.
+
+## Current source continuity verified against committed and tested bytes
+
+October 11, 2026. The current `e7942cf6526b1df90fc3ce94e79405ab01792c73`
+source capture contains 406 inputs. ROOT independently compares every captured
+file with its Git blob at that commit, then repeats capture and checks the working
+tree status. All 329 SDK/native source files match the earlier tested `5c5f845`
+candidate. The closure adds twelve application/broker assets; its two changed
+inputs are the release assessment and source-capture scripts. No input is removed.
+All 55 benchmark work-in-progress files remain byte-identical and the index is empty.
+
+See [the source continuity audit](../../../releases/cigar-0.15.0-development/current-e794-source-audit-root01.json).
+The checkout remains dirty, so this capture is explicitly diagnostic. It proves
+source continuity; it does not establish fresh compilation, an independent
+builder, installed dependency receipts, or a final release freeze. The complete
+qualification gates remain pending and readiness remains approximately 45%.
+
 ## Full Python functional suite passes after trusted main-volume staging
 
 October 11, 2026. All 56 functional files pass: 776 primary Python tests and

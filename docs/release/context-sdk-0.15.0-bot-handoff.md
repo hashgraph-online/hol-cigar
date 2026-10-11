@@ -9,6 +9,11 @@ update is `2ed26dc45cd5cf7039539831f31072c5fd368a00` on `release/0.15.0`.
 Current authoritative detail is in [the execution tracker](context-sdk-0.15.0-execution.md).
 Evidence paths are relative to `CIGAR/releases/cigar-0.15.0-development`:
 
+- `current-e794-source-audit-root01.json`: all 406 captured current inputs match
+  committed Git blobs at `e7942cf`; all 329 SDK/native inputs match tested `5c5f845`
+  bytes. Twelve inputs are added, two release scripts changed, none removed. All
+  55 benchmark changes remain byte-identical. This dirty-checkout diagnostic is
+  source continuity, not a final freeze, new build or dependency qualification.
 - `continuation-after-python56-pass-root04.json` and
   `python56-main-stage-root-terminal-review04.json`: all 56 Python functional files,
   776 primary tests and 209 subtests pass. Original health checks/settings remain.
@@ -39,13 +44,33 @@ Evidence paths are relative to `CIGAR/releases/cigar-0.15.0-development`:
   and preserved; 931 held inputs were last independently checked by the native review.
   Do not discard or silently alter those inputs or original 0.14.0 artifacts.
 
-All ROOT test sessions above are terminal, closed and reaped. A fresh bounded status
-in `windows-fresh-public-status-agent02/status.json` reports `win01` stopped with no
-host/QEMU PID. The earlier startup file-limit error was already fixed by the existing
-plan03 launcher; do not repeat the abandoned replacement-wrapper investigation.
-Windows AMD64 and authenticated basic commands previously passed, but toolchain
-inventory timed out. Recheck current state and start prerequisites, use the reviewed
-launcher, and probe Rust/MSVC/Windows SDK/Python/Node with bounded `cmd.exe` calls.
+All ROOT test sessions above are terminal, closed and reaped. The newer
+`windows-start-terminal-root-review04.json` supersedes the stopped observation:
+Windows startup finishes exit0 and separate OS/QMP observation confirms Running
+with host PID 19022, QEMU PID 19070 and SSH port 57867. Refresh status/births before
+using them. Linux is Running; its sandbox Broken observation was a visibility
+artifact. All 45 registered Linux04/05 PIDs are currently absent, and a separate
+qualification-user process-name snapshot contains no Python/Node/CIGAR actors.
+Unknown guest descendants and broader cleanup remain unqualified.
+
+The refreshed launcher04 replaces old edit timestamps with the independently
+reviewed current stopped baseline. Its capture body and bounds match successful03;
+the file-limit problem was already fixed. Do not repeat the abandoned wrapper work.
+The 60-second tool batch in `windows-cmd-toolchain-probe-execution-root01` is failed:
+Rust/Cargo/cl.exe are not on current PATH; its Python step is incomplete, Node
+unattempted, and incomplete-child custody missing. Preserve this batch. The newer
+two separate probes finish exit0; `windows-tool-availability-root-review05.json`
+joins both actual terminals and four closed/reaped child records. Python/Node are
+also not on current PATH. No version check or native build ran, and these results
+do not prove that MSVC or any interpreter is uninstalled.
+Seven existing Python/Node/Rust tool archives are in `windows-runtime-downloads-01`;
+the archive audit is component evidence, not installation or publisher signature
+qualification. `windows-offline-toolchain-next-action-agent01.json` provides exact
+archives/member audits, a proposed guest layout and transfer/extraction/installed
+identity/version requirements. Its historical Node-live label is superseded by
+the availability review. No guest installation occurred. MSVC and Windows SDK
+acquisition remain unresolved. All ROOT command sessions are terminal; the two
+VMs remain Running at the last observation and must be revalidated before use.
 Do not read generated password/key/cidata/transcript files. Local emulation is
 functional development evidence, not native x64 performance/endurance qualification.
 
