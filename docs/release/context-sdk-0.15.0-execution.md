@@ -53,6 +53,32 @@ topology and each shard checks content at its observation time, without claiming
 an atomic snapshot. Windows reparse-attribute checks remain unexecuted. A fresh
 bounded aggregate and new output control must be admitted before guest execution.
 
+ROOT subsequently admits and actually executes profile16 through supervisor17:
+89 exact commands, a newly acquired private external control, one immutable
+7,200-second aggregate, 60-second steps, five-second cleanup, and independent
+source/command/capture checks before dependency approval. Five supervisor receipt
+tests pass. The first filename-absence action passes and is approved. The second
+filename-absence action reaches its original 60-second limit without output;
+the owner and supervisor correctly stop and latch the aggregate failed. No helper
+transfer, shard or census occurs; verification coverage remains 0/83 receipts.
+The original audit08 failure is also unchanged. ROOT joins the actual outer
+terminal, five supervisor helpers, four owned Lima child receipts and all captures
+in [the terminal review](../../../releases/cigar-0.15.0-development/windows-verifier-root-terminal-review08.json).
+These local leaders are reaped and streams closed; guest descendants and the SSH
+control master are not thereby proven absent. Do not resume or extend profile16.
+The next action is scoped SSH/VM health recovery, then a fresh prospective
+full-inventory run with retained failure evidence.
+
+The separately registered SSH reconnect19 diagnostic actually passes exit0:
+the exact CMD marker is returned and Lima reports exiting the instance's old
+SSH session. Host/driver births remain 19022/19070. ROOT verifies both actual
+child receipts and capture hashes in
+[the reconnect review](../../../releases/cigar-0.15.0-development/windows-ssh-reconnect-root-review09.json).
+No VM restart or guest-disk change occurs. This establishes one successful
+reconnect diagnostic, without proving the earlier failures' cause or arbitrary
+guest cleanup. A new prospective verification profile can use explicit reconnect
+for each shell action; profile16 remains failed and is never resumed or extended.
+
 Storage investigation identifies the previous roughly 2.15 TB figure as the
 full 256-case durable benchmark's growth/reserve envelope, separate from the
 72-hour/24-hour endurance durations. The existing controller requires distinct

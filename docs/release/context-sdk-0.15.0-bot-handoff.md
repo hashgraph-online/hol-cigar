@@ -52,9 +52,29 @@ captures and pre/post pins in the review above. Receipt summaries require
 independent transport custody: the local test demonstrates invented identity
 fields are accepted if handed forged summaries. Sequential file hashes and
 tree censuses are not an atomic snapshot. Windows attributes are unexecuted.
-Next admit a fresh aggregate/output control, stage and verify public helper
-checksums, execute every shard/census, and independently join coverage and actual
-terminals. Preparation is not guest execution or release qualification.
+ROOT actually admits profile16 and launches supervisor17, with 89 exact commands
+under one immutable 7,200-second aggregate and the same 60/5/64KiB step limits.
+Five local supervisor receipt tests pass. Execution passes/approves
+`verify-absence`, then `wrapper-absence` reaches its original 60-second limit
+with empty captures. Supervisor exits1 and aggregate16 is failed and latched;
+no helper transfer or shard/census executes, so complete verification is 0/83.
+The outer collector and supervisor are terminal; old shell session3221 is closed.
+`windows-verifier-root-terminal-review08.json` (1,891 bytes,
+SHA256 `5c0854781e36c916fe286ccef46e6a99c4cda99e06be90b0c700bc0a1be4f2e4`)
+joins all five helper terminals, four owned Lima child records and actual capture
+bytes/hashes. Local leaders are reaped and streams closed. Guest descendants and
+the SSH control master remain outside that cleanup proof. Do not resume,
+unlatch, extend or pool profile16 into a passing study. No VM restart occurred.
+The separately registered reconnect19 actually passes exit0 with exact
+`CIGAR_RECONNECT19_OK` marker and Lima's old-session exit message. ROOT reviews
+both owned child terminals and captures in
+`windows-ssh-reconnect-root-review09.json` (1,024 bytes,
+SHA256 `f7c5fddce06b7b8b424888f8ae1d35762f36541ad1c43852d5bbb1cf21817d54`).
+No VM restart, guest-disk change or profile16 resumption occurs. Failed commands'
+cause and arbitrary guest cleanup are still unproven. Reconnect shell session4516
+is terminal; do not re-poll it as live. Next use a fresh prospective aggregate
+with reconnect on each shell action to stage/check helpers and complete all
+81 shards/two censuses. The prepared full-VM recovery18 is fallback, not executed.
 
 Public preparations under `CIGAR/releases/cigar-0.15.0-development`:
 
