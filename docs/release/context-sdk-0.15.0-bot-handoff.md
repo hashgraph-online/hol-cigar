@@ -1,4 +1,151 @@
-## Latest terminal result: Windows setup passes; first inventory shard times out
+## October 11 current handoff: P10 cleanup verified; endurance admission pending
+
+The full goal remains active, about **45%** engineering readiness and **0/10**
+fully release-qualified work packages. Preserve every original gate; only the
+five unfamiliar-human trials are waived. The progress-bar turn was informational.
+This continuation executes P10's actual 30 controls in 5.776 seconds, exit 0
+(`536ac5`, session 76121, terminal `1bed02`). That tool handle is closed.
+
+Read [independent ROOT review07](../../../releases/cigar-0.15.0-development/mac-owner-root-review07.json)
+(65,480 bytes, SHA256
+`c66c4dce4e54bc91ae3011844c5ee36d9ee1d774c48572d0e24a2bdf3f226138`).
+It binds all 98 artifacts, fourteen subprocess receipts and 25 source-manifest
+inputs. Every subprocess leader has a return code, closed streams and zero
+retained owners. Twelve receipts have no cleanup errors. Two deliberately failed
+observer/signal controls preserve their expected errors and prove bounded disposal;
+do not describe those actor outcomes as passed. Three child-state observations
+show absent or zombie descendants, without claiming grandchildren were reaped.
+
+The sealed owner is
+`releases/cigar-0.15.0-development/mac-5c-full-endurance-owner-proposal-10`:
+descriptor SHA256
+`fcba16408b1007781f841d7f01187ebfa45ba5767743b018ff3d7381c87ac504`,
+manifest SHA256
+`bfd2d12a37ca3ae336293e475520a15e1425267502f5563e68d739b5ed459977`.
+Actual synthetic output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/mac-endurance-owner-synthetic-root08`.
+Both collectors establish/arm the immutable cleanup end before receipt I/O and
+queued work alarms recheck it. The actual pending-SIGALRM regression proves the
+ledger did not renew that end. All five outer controls assert clean cleanup,
+closed streams, zero retained owners and a return code. Atomic inner-result
+publication also passes its concurrent partial-write and stable-malformed controls.
+
+Keep P08's generated-fixture NameError and P09's formally passing but unqualified
+run: P09's no-worker-before-adoption receipt has six retained handles, open streams,
+no leader return code and ten cleanup errors. Review07 records that contradiction.
+Do not rerun or amend these historical outputs. The initial ROOT audit failed on
+the intentional 4MiB+1 record-overflow input; its source is preserved. Only that
+fixture has an explicit audit exception, with the production record limit unchanged.
+P06/P07 remain unexecuted; earlier P04/P05 failures remain recorded below.
+
+Fresh observation37 (`5c9cfa`) finds all three enrolled VMs Stopped and original
+PIDs 57999/58046/32248/32304 absent. No private config, disk or shutdown-capture
+body was read. Revalidate public state before VM actions. Leave the unrelated
+hiero-pentest controller/VM untouched. Dedicated-host choice remains unanswered;
+do not attest it as satisfied or launch the full 72h/24h studies. This is synthetic
+supervisor qualification, not SDK endurance or a release qualification gate.
+
+Linux source and dependency inputs are now prepared on the host. ROOT independently
+checks all 14,793 tracked archive members and reconstructs exact 5c Git tree
+`4f26bab56aefcb4c743f778c0c4819d26cf05d00`. Read
+[source review01](../../../releases/cigar-0.15.0-development/linux015-source-root-review01.json)
+(140,662 bytes, SHA256
+`7eaf068d8efb9a6df0716deae54af601e50d66768709868d6cf5f8398a2c7b30`).
+Archive: `linux015-source-staging-proposal-01/committed-5c-source.tar`, 65,495,040
+bytes, SHA256 `1da659b2b9f7329e15307d56907ec5b51d57996cf0825031070a9787a80f9dc5`.
+The tar alone is not a Git checkout. Use the self-contained bundle at
+`linux015-git-source-staging-01/source-5c.bundle`, 18,035,738 bytes, SHA256
+`23ff2bde78ecf83440a68bd5fd462b66cbe39f552702a1613ce5bbd88b42edc8`.
+ROOT bundle verification passes (`30d4bd`) with complete history and exact 5c
+HEAD. Preserve its creation collector's scoped-observation PermissionError;
+successful artifact verification does not change that failed custody outcome.
+
+All 586 full-workspace registry archives in 5c Cargo.lock are available with
+verified checksums: 553 checked cached inputs plus 33 newly acquired archives.
+Actual acquisition02 (`288476`, session63607, terminal `a3db56`, exit0) closes
+every inner/outer stream, reaps every leader and records zero retained owners.
+All curl processes inherit group56703 and the same original 600-second end;
+the final outer group witness is empty. No package executes. Read
+[acquisition review01](../../../releases/cigar-0.15.0-development/linux015-acquisition-root-review01.json)
+(45,854 bytes, SHA256
+`2b7b71a236eb013417a74a8d2e4dddcae36764a583c925b6e658f66e08e785fa`).
+New archives are retained at
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-missing-crate-acquisition-root02`.
+Its controller output has the `-controller` suffix. Both outputs are terminal;
+do not rerun or overwrite them. Acquisition01 remains an unexecuted proposal.
+
+Next deploy these verified inputs to the owned Linux guest after fresh Stopped/
+disk admission, bounded start and independent Running/birth/toolchain checks.
+Target-specific dependency selection and pinned container availability still
+need verification. The planned production builder requires
+`quay.io/pypa/manylinux_2_28_x86_64@sha256:ae21cd1c8220f773f9b5934f3b845d677494d4cd4b8981c1e416f654e8afa74e`;
+historical d02311 debug artifacts with GLIBC 2.34 are not acceptable.
+Preserve all 55 benchmark WIP
+files, all 931 held inputs, original 0.14 artifacts and every failed profile. The
+Windows26 first-shard failure, all seven installed targets, performance/task/PROV/
+telemetry/authority evaluation, final distributions and full endurance remain open.
+
+## Previous October 11 qualification host and supervisor controls
+
+The full release goal remains active: all ten packages and original numerical,
+platform and endurance gates remain required; only five unfamiliar-human trials
+are waived. Readiness remains about 45%, with 0/10 fully qualified. The previous
+progress-only turn made no change. This continuation ran P04's 17 real synthetic
+controls (`d753d7/session17620` ended `89abf0`, exit1): one error for a missing
+descendant witness and one failure for six shared-module retained objects. Their
+individual cleanup states were not recorded. Preserve this failed profile; do
+not reset a global counter or remove the descendant assertion to obtain a pass.
+The outer test collector reaped/closed its own leader and streams. GPT-6.1 Sol
+agent cigar_015_recovery is implementing P05 with actual per-test receipts,
+finite readiness and a single outer-owned inherited process group. Review the
+sealed successor and execute its meaningful controls before any acceptance launch.
+
+Linux stop31 ran after fresh birth/disk/QMP checks but ROOT's extracted capture
+namespace omitted JSON, causing NameError at receipt serialization. The local
+stop CLI identity is unrecorded. Independent32 confirmed Linux Stopped. Corrected
+Windows stop33 reached120 seconds; CLI97897 killed/reaped/closed. Observation34
+still showed Running. Force35 preflight later found alreadyStopped, refusing
+before any force CLI. Keep both failed outcomes and their private captures unread.
+Observation36 (`99d924`) independently confirms all three enrolled VMs Stopped
+and original57999/58046/32248/32304 absent. No ROOT tool session remains live.
+
+Read [ROOT review05](../../../releases/cigar-0.15.0-development/endurance-host-root-review05.json)
+(4,602 bytes; SHA256
+`fc4b3c61fd4d5286a42731f3d930f644c5dba6e4823825fcb2b04d5aac32aa0b`).
+All 55 WIP benchmark hashes match checkpoint04; preservation05 SHA256
+`648547e785f519d52b86d7db67cc51aabe5770fa9220cee7925df225883e8e4d`.
+No runtime/source candidate or original0.14 artifact changed.
+
+AC power/system sleep0 were observed without policy edits. Content-free process
+inspection found unrelated virtualization92335/92342; controller cwd metadata
+is the separate hiero-pentest project. Leave it untouched. Dedicated-host choice
+is pending from the maintainer; never attest an unresolved host as dedicated.
+No full 72h/24h study has launched. Next review/execute P05 controls, resolve its
+actual failure evidence and outer custody, then admit a full original-duration
+study only after fresh artifact/source/capacity/power/clock/host proofs. Preserve
+Windows26 failure and all other unchanged qualification work; the marked
+shard000 diagnostic28 remains prepared and unexecuted.
+
+P05 has now actually run (`f5781d/session96565` ended `ad3a96`, exit0): all22
+formal controls pass in4.776 seconds. Eleven subprocess receipts record closed
+streams/zero retained owners, with three observed descendant states. However,
+stderr-overflow records cleanup PermissionError on owned-group-kill; the test
+did not assert that field. ROOT41a283 refused all-clean verification, creating
+no artifact. [Corrected review06](../../../releases/cigar-0.15.0-development/mac-owner-root-review06.json)
+is32,200 bytes, SHA256
+`12dfedb72d7bb801a4b8e6da7513763b7566003abf19b41221e752211df23bd3`;
+it binds all78 retained artifacts and distinguishes formal PASS from cleanup
+qualification FALSE. Never suppress the secondary error to qualify the run.
+
+ROOT also found worker inner-result.json exposed through open('x')+json.dump
+while OutputGuard can read it. Sealed P06 implements bounded exclusive atomic
+publication and two added controls, but is UNEXECUTED. Agent is preparing P07
+to combine it with scoped group-disposition correction/stronger assertions for
+the actual EPERM. Next review sealed P07 and run the combined full suite in a
+fresh external output. Do not mutate frozen05/06, repeat failed P04, launch a
+full study without fresh dedicated-host admission, or claim any release gate met.
+
+## Previous terminal result: Windows setup passes; first inventory shard times out
 
 October 11, 2026. Windows26/supervisor27 is now failed and terminal
 (`ec1bd4`, session 28629 closed). All six setup actions passed and were approved:
