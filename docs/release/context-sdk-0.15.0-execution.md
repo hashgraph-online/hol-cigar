@@ -1,3 +1,45 @@
+## Raw feature evidence has a source-bound assessment path
+
+October 11, 2026. The maintained release tools now assess original memory,
+clock, retrieval and durable-update journals through their existing numerical
+reducers. Registration bytes, consumed source dependencies, candidate/control
+worker and SDK archives, runtime identities and study files are hash-joined.
+Bounded reads and strict path/enrollment checks reject mismatches. Executed
+reducer source is compiled from checked bytes without a cached-code loader.
+The source-capture closure includes all four reducers, the base evaluator and
+the authoritative release plan. Existing function and test bodies are intact.
+
+All 141 maintained tests pass: 77 release checks and 64 unchanged raw-reducer
+regressions. Seventeen new methods cover actual full synthetic 72-hour memory
+replay, the complete durable-update matrix with default bootstrap settings,
+separate Python/Node retrieval bundles, clock-to-memory joins, rehashed evidence
+failures and genuine Git source capture. ROOT checked every expected test ID,
+all 26 execution input pins and all 931 held study inputs plus 55 benchmark
+changes. The finite owner completed in 50.391 seconds, closed its streams and
+reaped both suite leaders without retained owners; observed fixture/output
+allocation peaked at 126,349,312 bytes under the 512 MiB sampled envelope.
+The execution used a 180-second shared work deadline and five-second first-failure
+cleanup allowance. This envelope is sampled admission, not a hard filesystem quota.
+
+See the [141-case result](../../../releases/cigar-0.15.0-development/feature-qualification-maintained-execution-root01/result.json),
+[independent review](../../../releases/cigar-0.15.0-development/feature-qualification-tests-root-review01.json)
+and [assessment instructions](context-sdk-0.15.0-feature-evidence.md).
+These tests exercise synthetic journals and real reducer calls, not actual
+acceptance studies. Original reducer results keep their partial scope; every
+assessment retains release_qualified:false and actionable pending checks.
+Registration hashes do not authenticate preregistration time or independence.
+OS custody, true artifact execution, API authority, input rights/power/citations,
+acknowledged recovery, telemetry, PROV, installed apps and the complete platform
+matrix still need their own raw qualification. The release assembler's refusal
+boundary is unchanged. Native builds and acceptance runs were not launched.
+
+The goal remains active at approximately 40% engineering readiness, with 0/10
+fully release-qualified packages and only the five unfamiliar-human trials waived.
+Fresh final-source native capture and sufficient admitted capacity are still
+required; historical launch packets must not be reused as the changed candidate.
+Continue with the remaining raw API/app/task checks and exact-artifact studies.
+See the [continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-feature-qualification-root01.json).
+
 ## Native validation rejects failed streaming receipts
 
 October 11, 2026. A zero subprocess exit could previously hide recorded capture

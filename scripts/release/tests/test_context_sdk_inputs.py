@@ -333,6 +333,25 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
             stderr=subprocess.PIPE, timeout=10, check=True,
         ).stdout
 
+    def test_feature_replay_dependency_closure_is_captured(self):
+        required = {
+            "scripts/release/context_feature_qualification.py",
+            "benchmarks/endurance_evidence.py", "benchmarks/endurance_clock_evidence.py",
+            "benchmarks/retrieval_evidence.py", "benchmarks/durable_update_evidence.py",
+            "benches/context-evaluation/evaluation.py",
+            "docs/proposals/context-sdk-0.15.0-release-plan.md",
+        }
+        self.assertTrue(required <= set(inputs.EXACT_INPUTS))
+        first = inputs.capture(self.root)
+        for name in required:
+            self.assertEqual(first["files"][name], hashlib.sha256((self.root/name).read_bytes()).hexdigest())
+        path = self.root / "benches/context-evaluation/evaluation.py"
+        path.write_text("changed public verifier\n")
+        self.git("add", "--", "benches/context-evaluation/evaluation.py")
+        self.git("commit", "-m", "changed verifier")
+        second = inputs.capture(self.root)
+        self.assertNotEqual(first["files"][path.relative_to(self.root).as_posix()], second["files"][path.relative_to(self.root).as_posix()])
+
     def test_actual_capture_contains_exact_required_config_bytes(self):
         result = inputs.capture(self.root)
         self.assertTrue(result["clean"])

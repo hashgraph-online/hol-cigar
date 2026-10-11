@@ -1,0 +1,97 @@
+# Assessing CIGAR 0.15.0 raw feature evidence
+
+The release assessment tool recomputes selected dimensions from raw observations.
+It currently supports memory/cadence, clock consistency, retrieval metrics, and
+incremental durable-update metrics. It does not qualify a release. The release
+assembler continues to refuse 0.15.0 until every mandatory gate in the
+[release plan](../proposals/context-sdk-0.15.0-release-plan.md) can be verified.
+
+Run this administrative tool from a reviewed checkout with Python 3.12 or later:
+
+```sh
+python3 -I -B scripts/release/context_feature_qualification.py \
+  --evidence /absolute/path/to/owned-evidence \
+  --registration-sha256 <externally-bound-registration-sha256>
+```
+
+An independent operator must set capacity, time, output and process-cleanup bounds
+before invoking it. Enrollment limits are input limits, not execution admission.
+The command reads evidence and writes assessment JSON to stdout. Source code is
+loaded from the reviewed checkout, compiled from its exact pinned bytes. Do not
+run unreviewed checkout code. Use a dedicated process: loading temporarily changes
+Python's module registry, and the loader refuses concurrent or reentrant loads.
+
+## Register inputs before the study
+
+Create `registration.json` in the evidence root. Its exact fields are:
+
+| Field | Required content |
+| --- | --- |
+| `schema` | `cigar.feature-replay-registration.v1` |
+| `candidate_commit` | Candidate's full 40-character Git commit |
+| `sources` | All seven paths in the tool's `DEPENDENCIES`, each mapped to its SHA-256 |
+| `files` | Evidence-relative POSIX file paths mapped to their SHA-256 |
+| `identities` | Two to sixteen named artifact/commit/platform identities |
+| `studies` | Zero to thirty-two registered raw studies |
+
+Each identity has exactly `source_commit`, `platform` and `artifacts`. Artifacts
+has exactly `worker`, `python_archive`, `node_archive`, `python_executable` and
+`node_executable`, each referencing an enrolled file. Supported study platform
+labels are `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu` and
+`x86_64-pc-windows-msvc`. Labels do not establish binary ABI or runtime provenance.
+
+Each study has exactly `id`, `cell`, `kind`, `directory`, `runtime`, `candidate`
+and `control`. The last two fields name registered identities. Candidate/control
+commits must differ; their worker and both SDK archive hashes must differ; they
+must use the same platform. Duplicate IDs, registered cells or semantic raw cells
+are rejected. Use separate Python and Node retrieval studies. Other supported
+kinds use `mixed` runtime.
+
+| Kind | Raw input and checks |
+| --- | --- |
+| `memory` | `memory-plan.json`, `process-observations.jsonl`; exact candidate, platform, artifact and memory-reducer identity |
+| `clock` | `plan.json`, `observations.jsonl`, `process-observations.jsonl`, `memory-plan.json`; exact artifact/runtime identities and clock-to-memory plan hash, study and purpose joins |
+| `retrieval` | Original `manifest.json` and every enrolled artifact; baseline/candidate worker and runtime-specific package hashes; original numerical and safety evaluator |
+| `durable` | Original `plan.json`, `observations.jsonl`; candidate/reference worker and both SDK hashes; original numerical evaluator |
+
+Register every file in each study subtree, including raw files consumed indirectly
+by a reducer. Unknown summaries such as a registration-level `passed: true` are
+rejected. Bind registration bytes externally; a matching hash alone does not prove
+that registration preceded data collection or that investigators were independent.
+
+## Input limits and custody
+
+The evidence root and its ancestry must resolve without symlinks or junctions.
+Relative input paths reject traversal, drive syntax and aliases. Files must be
+regular, have one link and remain consistent across bounded reads. The tool checks
+registration, source and evidence hashes before and after replay.
+
+Limits are 1 MiB for registration/JSON metadata, 64 KiB for retrieval manifests,
+4 MiB per executed source module, 4,096 enrolled files, 2 GiB per file and 8 TiB
+total logical enrollment. Each study tree also has a finite entry limit. Actual
+execution needs a separately admitted storage and time envelope. These checks do
+not provide immutable descriptor-relative custody, blocking-I/O preemption, OS
+lifetime proof or independent suspend auditing. Windows behavior still needs
+supported-platform execution.
+
+## Interpret the output
+
+The aggregate schema is `cigar.feature-replay-assessment.v1`. Each study includes
+the original `reducer_result`, its identity and a scope of
+`independently-recomputed-partial-dimensions`. Every study and aggregate retain
+`release_qualified: false`; the aggregate lists `pending_required_checks`.
+
+A numerical pass does not prove authorized inputs, held-out independence, power,
+independent counters/citations, actual artifact execution, acknowledged recovery,
+API authority, telemetry overhead, PROV parsing, installed applications, final
+signatures or the complete platform/endurance matrix. Those require additional
+raw checks and independent review. Diagnostic clock results do not establish
+host suspend custody. Synthetic fixtures exercise the verifier; they are never
+actual endurance or performance studies.
+
+The module is also available through
+`context_distribution_release.assess_feature_evidence(directory, registration_sha256)`.
+This callable is separate from the assembler's mandatory release boundary. The
+source-capture tool explicitly includes the assessment module, four reducers,
+base evaluator and authoritative plan, so changes to their bytes change the
+captured source identity.

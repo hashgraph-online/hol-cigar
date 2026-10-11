@@ -543,6 +543,12 @@ def advisories(sbom: dict) -> dict:
     }
 
 
+def assess_feature_evidence(directory: Path, registration_sha256: str) -> dict:
+    """Replay raw partial evidence separately; never bypass the release boundary."""
+    from context_feature_qualification import assess
+    return assess(directory, registration_sha256)
+
+
 def require_feature_release_qualification() -> None:
     """Prevent the legacy compatibility matrix from qualifying the new scope.
 
