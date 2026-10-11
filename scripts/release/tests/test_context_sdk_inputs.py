@@ -283,3 +283,76 @@ class DiagnosticEntrypointTests(unittest.TestCase):
                 )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("assertions enabled", result.stderr)
+
+
+class BuildConfigSourceBindingTests(unittest.TestCase):
+    """Real Git enumeration and real byte reads of the required public config."""
+
+    def setUp(self):
+        self.assertIn(".cargo/config.toml", inputs.EXACT_INPUTS)
+        self.temp = tempfile.TemporaryDirectory(prefix="cigar-build-config-binding-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.git_program = shutil.which("git")
+        self.assertIsNotNone(self.git_program)
+        values = {
+            "PATH": os.defpath, "LANG": "C", "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull, "GIT_TERMINAL_PROMPT": "0",
+            "GIT_AUTHOR_NAME": "Config source fixture",
+            "GIT_COMMITTER_NAME": "Config source fixture",
+            "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+            "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+        }
+        if os.name == "nt":
+            values["SystemRoot"] = os.environ["SystemRoot"]
+        environment = mock.patch.dict(os.environ, values, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.git("init")
+        # Keep production EXACT_INPUTS unmodified: populate every required path.
+        for name in inputs.EXACT_INPUTS:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("public synthetic build input\n")
+        (self.root / "sdk/local-context-release.v1.json").write_text(
+            json.dumps({"core_version": "0.15.0"}) + "\n"
+        )
+        notes = self.root / "docs/release/context-sdk-0.15.0-notes.md"
+        notes.parent.mkdir(parents=True, exist_ok=True)
+        notes.write_text("Synthetic release claims\n")
+        self.config = self.root / ".cargo/config.toml"
+        self.config.write_text("[build]\nincremental = false\n")
+        self.git("add", "--", ".")
+        self.git("commit", "-m", "Synthetic public build config source")
+
+    def git(self, *arguments):
+        return subprocess.run(
+            [self.git_program, "-c", f"core.hooksPath={os.devnull}", "-c",
+             "commit.gpgSign=false", "-c", "core.autocrlf=false", *arguments],
+            cwd=self.root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, timeout=10, check=True,
+        ).stdout
+
+    def test_actual_capture_contains_exact_required_config_bytes(self):
+        result = inputs.capture(self.root)
+        self.assertTrue(result["clean"])
+        self.assertEqual(
+            result["files"][".cargo/config.toml"],
+            hashlib.sha256(self.config.read_bytes()).hexdigest(),
+        )
+
+    def test_config_change_changes_identity_and_refuses_unchanged(self):
+        first = inputs.capture(self.root)
+        self.config.write_text("[build]\nincremental = true\n")
+        second = inputs.capture(self.root, allow_dirty=True)
+        self.assertNotEqual(first["sha256"], second["sha256"])
+        self.assertNotEqual(first["files"][".cargo/config.toml"],
+                            second["files"][".cargo/config.toml"])
+        with self.assertRaisesRegex(ReleaseError, "source changed"):
+            inputs.require_unchanged(self.root, first, allow_dirty=True)
+
+    def test_untracked_config_cannot_satisfy_required_source_input(self):
+        self.git("rm", "--cached", "--", ".cargo/config.toml")
+        self.assertTrue(self.config.is_file())
+        with self.assertRaisesRegex(ReleaseError, "missing a tracked build input"):
+            inputs.capture(self.root, allow_dirty=True)

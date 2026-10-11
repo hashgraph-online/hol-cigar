@@ -1,3 +1,83 @@
+## Required Cargo build configuration is bound
+
+October 11, 2026. Native builds consume the tracked `.cargo/config.toml`, whose
+public settings specify an xtask alias, disabled incremental builds and terminal
+formatting. It was absent from `context_sdk_inputs.EXACT_INPUTS`. ROOT reviewed
+and applied the minimal correction to require and hash that exact file, preserving
+the existing secret/generated-file exclusions and source-binding schema.
+
+All **17 tests** in the maintained release-source test file pass, including three
+new regressions using real synthetic Git repositories and the unmodified
+production input list. They verify the exact configuration hash, canonical
+identity changes after a configuration edit, and refusal when an existing config
+file is no longer tracked. The independent negative control compares the retained
+old and fixed implementations on the same clean Git fixture: the old capture
+omits the consumed config, while the fixed capture binds its bytes and changes
+the source identity. No native worker or Cargo build runs in these controls.
+See the [maintained source tests](../../../releases/cigar-0.15.0-development/source-build-config-capture-root01/result.json)
+and [real-fixture negative control](../../../releases/cigar-0.15.0-development/source-build-config-negative-root01/result.json).
+
+The source and test changes do not intersect any of the 931 held study inputs;
+ROOT verified all of them before and after application. The SDK bodies exercised
+by the Node and installed-package runs below remain unchanged. Native plans and
+the clean checkout prepared for `0368fc` retain their original identity and are
+historical preparation. The next native plan must use the new committed source
+capture, including Cargo configuration, and pass fresh capacity admission.
+All numerical, endurance, platform and final-artifact release gates remain open.
+
+## Committed SDK minimum-Node qualification
+
+October 11, 2026. The reviewed integration is committed on `release/0.15.0` as
+`0368fc90486c028d44b53e9d8b7f608bc2622523`. ROOT independently joined the fresh
+qualification inputs to those Git blobs. All 44 maintained TypeScript test files
+ran serially on the official Node 24.10.0 executable: **415 passed, zero failed,
+cancelled, skipped or todo**. The ten maintained packaging guard cases also
+passed. Strict emission covers the full SDK, and inline source generation passed.
+The finite owner finished in 65.361 seconds, verified all 5580 input bindings and
+staged originals, reaped its leaders and closed their streams.
+
+Both earlier failures remain recorded. Run01 passed 354/379 cases but lacked five
+shared fixtures/contracts; run02 passed 405/406 but lacked the capabilities
+contract at its actual required destination. Packet03 restores the complete
+destination closure from unchanged committed assets. No test body, assertion,
+setting or budget was relaxed. The preparer's earlier claim that the capabilities
+destination already existed is corrected in the later packet and retained in
+the earlier guide. See the [passing whole-suite result](../../../releases/cigar-0.15.0-development/committed-node44-execution-root03/result.json),
+[first retained failure](../../../releases/cigar-0.15.0-development/committed-node44-execution-root01/result.json),
+and [second retained failure](../../../releases/cigar-0.15.0-development/committed-node44-execution-root02/result.json).
+
+The current committed-source production npm profile also passed all six steps:
+strict emission, source maps, production staging, ten package guards, the
+unchanged installed checker, and three installed native reference applications,
+each repeating success and denial checks. This run finished in 14.445 seconds.
+The authentic archive is 4,915,841 bytes, SHA256
+`112ba58414c61c7a71523cf446617d9c3c999c8f36a442ca983dbf863ab5af89`.
+Independent review verifies 207 members against both installed receipts, 96
+source maps, 13 exports/26 targets, 308 official Protobuf members, unchanged
+Apache assets, exact package metadata and bundled worker owner-execute bits.
+Update notification is disabled, owned configuration and offline dependency
+supply remain explicit, and no registry-resolution or network-egress proof is
+claimed. See the [installed result](../../../releases/cigar-0.15.0-development/committed-node-installed-execution-root02/result.json)
+and [independent archive review](../../../releases/cigar-0.15.0-development/reviewed-sdk-branch-integration-root01/committed-installed-archive-review-02.json).
+
+These are functional checks of the committed SDK with the existing
+`119f069/09b907` development worker. Its source identity is unchanged; it is not
+a native build from `0368fc`. ROOT created a separate clean detached checkout
+at `0368fc`, captured its exact SDK/native source closure, and independently
+verified 104 checksum-bound dependency archives plus Rust 1.92 and Apple tool/SDK
+inputs. The native build remains unadmitted because free capacity is below the
+unchanged 64 GiB floor plus 8 GiB output reservation. Tool inventory is static
+evidence, not a hermetic build or supported-platform pass. See the [clean checkout](../../../releases/cigar-0.15.0-development/committed-checkout-root01/result.json)
+and [native static review](../../../releases/cigar-0.15.0-development/committed-checkout-root01/native-static-review.json).
+
+Fresh committed-source native builds and installed checks, all supported-platform
+qualification, the full uninterrupted/recovery studies and numerical memory,
+retrieval, durable-storage and observability gates remain required. None of the
+ten work packages is fully release-qualified; only the previously approved
+five-person usability trial is waived. The full goal remains active.
+The [continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-committed-node-qualification-root01.json)
+records exact evidence, retained failures, source holds and the next actions.
+
 ## Reviewed SDK fixes integrated into the release branch
 
 October 11, 2026. ROOT applied 25 explicitly reviewed nonintersecting source

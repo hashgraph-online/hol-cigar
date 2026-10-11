@@ -14,6 +14,7 @@ from release_lib import ReleaseError, canonical_json_bytes, load_json_bytes
 
 
 EXACT_INPUTS = (
+    ".cargo/config.toml",
     ".gitattributes",
     ".github/actionlint.yaml",
     "Cargo.toml",
