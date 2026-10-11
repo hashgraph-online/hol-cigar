@@ -153,7 +153,7 @@ export class WorkerChannel implements AsyncDisposable {
       }
       return this.exchange(frame, id, this.timeoutMs);
     });
-    this.tail = result.catch(() => undefined);
+    this.tail = result.then(() => undefined, () => undefined);
     try { return await result as T; }
     finally { this.queued--; this.queuedBytes -= frame.length; }
   }

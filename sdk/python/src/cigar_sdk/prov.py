@@ -465,7 +465,9 @@ def parse_json(payload: str | bytes, *, expected_domain: str) -> dict[str, Any]:
 
         document = json.loads(data.decode("utf-8"), object_pairs_hook=members, parse_constant=nonfinite)
         _validate(document, expected_domain)
-    except UnicodeError, TypeError, RecursionError, json.JSONDecodeError:
+    except ProvError:
+        raise
+    except UnicodeError, TypeError, ValueError, RecursionError, json.JSONDecodeError:
         raise ProvError("InvalidProvInput") from None
     return dict(document)
 
@@ -503,3 +505,99 @@ def to_turtle(document: dict[str, Any], *, expected_domain: str) -> str:
     result = "\n".join(lines) + "\n"
     _require(len(result.encode("utf-8")) <= MAX_BYTES, "ProvLimitExceeded")
     return result
+
+
+def _interchange_document(document: Any) -> dict[str, Any]:
+    """Normalize only the supported profile's standard literal equivalents."""
+    _require(type(document) is dict and set(document) <= {"prefix", *SECTIONS} and "prefix" in document)
+    prefixes = document["prefix"]
+    _require(type(prefixes) is dict and {"cigar", "record"} <= set(prefixes) <= set(PREFIXES))
+    _require(all(value == PREFIXES[key] for key, value in prefixes.items()))
+    result = {"prefix": dict(PREFIXES)}
+    total = 0
+    for section in SECTIONS:
+        values = document.get(section, {})
+        _require(type(values) is dict)
+        total += len(values)
+        _require(total <= MAX_RECORDS, "ProvLimitExceeded")
+        result[section] = {}
+        for identity, original in values.items():
+            _require(type(original) is dict)
+            attrs = dict(original)
+            if section in RELATIONS:
+                _require(type(identity) is str and len(identity) <= 130 and re.fullmatch(r"_:[A-Za-z][A-Za-z0-9_]{0,127}", identity) is not None)
+                _require(set(attrs) == set(RELATIONS[section]))
+                identity = "_:r_" + _digest([section, attrs])
+                _require(identity not in result[section], "DuplicateProvRelation")
+            else:
+                _require(type(identity) is str and IDENTIFIER.fullmatch(identity) is not None)
+                for key in ("cigar:startLine", "cigar:endLine"):
+                    value = attrs.get(key)
+                    if type(value) is dict:
+                        _require(set(value) == {"$", "type"} and value["type"] in ("xsd:int", "xsd:integer", "xsd:long", "xsd:positiveInteger", "xsd:nonNegativeInteger"))
+                        lexical = value["$"]
+                        _require(type(lexical) is str and len(lexical) <= 33 and re.fullmatch(r"[+-]?[0-9]{1,32}", lexical) is not None)
+                        number = int(lexical)
+                        _require(abs(number) <= MAX_SAFE_INTEGER)
+                        if value["type"] == "xsd:int":
+                            _require(-(2**31) <= number < 2**31)
+                        if value["type"] == "xsd:positiveInteger":
+                            _require(number > 0)
+                        if value["type"] == "xsd:nonNegativeInteger":
+                            _require(number >= 0)
+                        attrs[key] = number
+                value = attrs.get("cigar:lineageIncomplete")
+                if type(value) is dict:
+                    _require(set(value) == {"$", "type"} and value["type"] == "xsd:boolean")
+                    _require(type(value["$"]) is str and value["$"] in ("true", "false", "1", "0"))
+                    attrs["cigar:lineageIncomplete"] = value["$"] in ("true", "1")
+                for key in ("cigar:observedAtTime", "cigar:validUntilTime"):
+                    value = attrs.get(key)
+                    if value is None:
+                        continue
+                    _require(type(value) is dict and set(value) == {"$", "type"} and value["type"] == "xsd:dateTime")
+                    lexical = value["$"]
+                    _require(type(lexical) is str and len(lexical) <= 40)
+                    match = re.fullmatch(r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})", lexical)
+                    _require(match is not None)
+                    fraction = match[2] or ""
+                    _require(not fraction[3:].strip("0"))
+                    offset = match[3]
+                    if offset != "Z":
+                        _require(int(offset[1:3]) <= 14 and int(offset[4:]) <= 59 and (int(offset[1:3]) != 14 or int(offset[4:]) == 0))
+                    try:
+                        date = datetime.fromisoformat(lexical).astimezone(UTC)
+                        normalized = date.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                    except (ValueError, OverflowError):
+                        raise ProvError("InvalidProvInput") from None
+                    attrs[key] = {"$": normalized, "type": "xsd:dateTime"}
+            result[section][identity] = attrs
+    return result
+
+
+def parse_interchange_json(payload: str | bytes, *, expected_domain: str) -> dict[str, Any]:
+    """Untrusted semantic v1 import, not RDF import or authority admission.
+
+    Named IDs are preserved; blank relation IDs are deterministically rebuilt.
+    Missing empty sections and exact integer/boolean/time equivalents normalize.
+    Unknown constructs and duplicate semantic relations are refused.
+    """
+    _require(type(payload) in (str, bytes))
+    try:
+        data = payload.encode("utf-8") if type(payload) is str else payload
+        _require(len(data) <= MAX_BYTES, "ProvLimitExceeded")
+        def members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            value: dict[str, Any] = {}
+            for key, item in pairs:
+                _require(key not in value)
+                value[key] = item
+            return value
+        def nonfinite(_: str) -> None:
+            raise ProvError("InvalidProvInput")
+        document = _interchange_document(json.loads(data.decode("utf-8"), object_pairs_hook=members, parse_constant=nonfinite))
+        _validate(document, expected_domain)
+        return document
+    except (UnicodeError, TypeError, ValueError, OverflowError, RecursionError) as error:
+        if type(error) is ProvError:
+            raise
+        raise ProvError("InvalidProvInput") from None

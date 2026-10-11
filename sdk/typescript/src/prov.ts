@@ -306,3 +306,81 @@ export function toTurtle(document: ProvDocument, expectedDomain: string): string
     for (const [, targets] of Object.entries(document[section]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) lines.push(`${targets[left]} ${predicate} ${targets[right]} .`);
   const result = lines.join("\n") + "\n"; require(Buffer.byteLength(result) <= MAX_BYTES, "ProvLimitExceeded"); return result;
 }
+
+function interchangeDocument(document: unknown): unknown {
+  require(record(document) && Object.keys(document).every(k => k === "prefix" || (SECTIONS as readonly string[]).includes(k))
+    && Object.hasOwn(document,"prefix") && record(document.prefix));
+  const prefixes = document.prefix;
+  require(Object.hasOwn(prefixes,"cigar") && Object.hasOwn(prefixes,"record") &&
+    Object.keys(prefixes).every(k => Object.hasOwn(PROV_PREFIXES,k) && prefixes[k] === PROV_PREFIXES[k as keyof typeof PROV_PREFIXES]));
+  const result: Record<string, unknown> = {prefix:{...PROV_PREFIXES}};
+  let total = 0;
+  for (const section of SECTIONS) {
+    const values = Object.hasOwn(document,section) ? document[section] : {}; require(record(values));
+    total += Object.keys(values).length; require(total <= MAX_RECORDS,"ProvLimitExceeded");
+    const output: Record<string, Attributes> = {}; result[section] = output;
+    for (let [identity, original] of Object.entries(values)) {
+      require(record(original)); const attributes = {...original};
+      if (RELATIONS[section] !== undefined) {
+        require(identity.length <= 130 && /^_:[A-Za-z][A-Za-z0-9_]{0,127}$/u.test(identity) && exact(attributes,Object.keys(RELATIONS[section]!)));
+        identity = "_:r_" + digest([section,attributes]);
+        require(!Object.hasOwn(output,identity),"DuplicateProvRelation");
+      } else {
+        require(ID.test(identity));
+        for (const key of ["cigar:startLine","cigar:endLine"]) {
+          const value = attributes[key];
+          if (record(value)) {
+            require(exact(value,["$","type"]) && typeof value.type === "string" && ["xsd:int","xsd:integer","xsd:long","xsd:positiveInteger","xsd:nonNegativeInteger"].includes(value.type)
+              && typeof value.$ === "string" && value.$.length <= 33 && /^[+-]?[0-9]{1,32}$/u.test(value.$));
+            const number = BigInt(value.$);
+            require(number >= -BigInt(Number.MAX_SAFE_INTEGER) && number <= BigInt(Number.MAX_SAFE_INTEGER));
+            if (value.type === "xsd:int") require(number >= -(2n**31n) && number < 2n**31n);
+            if (value.type === "xsd:positiveInteger") require(number > 0n);
+            if (value.type === "xsd:nonNegativeInteger") require(number >= 0n);
+            attributes[key] = Number(number);
+          }
+        }
+        const incomplete = attributes["cigar:lineageIncomplete"];
+        if (record(incomplete)) {
+          require(exact(incomplete,["$","type"]) && incomplete.type === "xsd:boolean" &&
+            typeof incomplete.$ === "string" && ["true","false","1","0"].includes(incomplete.$));
+          attributes["cigar:lineageIncomplete"] = incomplete.$ === "true" || incomplete.$ === "1";
+        }
+        for (const key of ["cigar:observedAtTime","cigar:validUntilTime"]) {
+          const value = attributes[key]; if (value === undefined) continue;
+          require(record(value) && exact(value,["$","type"]) && value.type === "xsd:dateTime" && typeof value.$ === "string" && value.$.length <= 40);
+          const match = /^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})$/u.exec(value.$);
+          require(match !== null); const fraction = match[2] ?? "";
+          require(!/[1-9]/u.test(fraction.slice(3)));
+          const local = match[1] + "." + fraction.slice(0,3).padEnd(3,"0") + "Z";
+          const date = new Date(local);
+          require(Number(local.slice(0,4)) >= 1 && Number.isFinite(date.valueOf()) && date.toISOString() === local);
+          const offset = match[3]!;
+          let minutes = 0;
+          if (offset !== "Z") {
+            const hours = Number(offset.slice(1,3)), remainder = Number(offset.slice(4));
+            require(hours <= 14 && remainder <= 59 && (hours !== 14 || remainder === 0));
+            minutes = (hours * 60 + remainder) * (offset[0] === "+" ? 1 : -1);
+          }
+          const normalized = new Date(date.valueOf() - minutes*60_000).toISOString();
+          require(/^[0-9]{4}-/u.test(normalized) && Number(normalized.slice(0,4)) >= 1);
+          attributes[key] = {$:normalized,type:"xsd:dateTime"};
+        }
+      }
+      output[identity] = attributes;
+    }
+  }
+  return result;
+}
+
+/** Untrusted supported semantic v1 import; never RDF/authority admission.
+ * Named IDs survive; blank relation IDs rebuild deterministically. */
+export function parseProvInterchangeJson(payload: string | Uint8Array, expectedDomain: string): ProvDocument {
+  try {
+    require(typeof payload === "string" || payload instanceof Uint8Array);
+    require((typeof payload === "string" ? Buffer.byteLength(payload) : payload.byteLength) <= MAX_BYTES,"ProvLimitExceeded");
+    const source = typeof payload === "string" ? payload : new TextDecoder("utf-8",{fatal:true}).decode(payload);
+    assertUniqueJsonKeys(source);
+    const document = interchangeDocument(JSON.parse(source)); validate(document,expectedDomain); return document;
+  } catch (error) {if (error instanceof ProvError) throw error; throw new ProvError();}
+}

@@ -33,7 +33,7 @@ value=json.loads(body)
 p=Path(value['window_path']);b=p.read_bytes()
 config={'schema':'cigar.sdk-root-native-admission.v1','window':{'path':str(p),'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()},'root_identity':value['root_identity'],'delegate':value['native_delegate'],'sdk_source':value['sdk_source'],'observer_source':value['observer_source'],'records':value['records']}
 try:
- graph=LocalContextBroker('sdk-native',worker_path=value['native']['worker']['path'],native_admission=config) if value['native']['mode']=='--broker' else LocalContextGraph('sdk-native',worker_path=value['native']['worker']['path'],native_admission=config)
+ graph=LocalContextBroker('sdk-native',worker_path=value['native']['worker']['path'],native_admission=config) if value['native']['mode']=='--broker' else LocalContextGraph.create_with_native_admission('sdk-native',worker_path=value['native']['worker']['path'],native_admission=config)
  try:
   if value['native']['mode']=='--graph':
    assert graph.upsert({'id':'a','source':'a','text':'SDK native real work'})

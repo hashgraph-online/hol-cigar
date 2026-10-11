@@ -60,6 +60,7 @@ from cigar_sdk.context_types import (
     LocalClaimReview,
     LocalContextLimits,
     LocalContextRequest,
+    LocalRankedContextRequest,
     LocalDocument,
     LocalEdgeKind,
     LocalSelectionExplanation,
@@ -1015,7 +1016,7 @@ class LocalContextClient:
 
     def compile_ranked_checked(
         self,
-        request: LocalContextRequest,
+        request: LocalRankedContextRequest,
         expected: dict[str, LocalBrokerSourceRevision],
         *,
         timeout: float | None = None,

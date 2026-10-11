@@ -75,6 +75,7 @@ if TYPE_CHECKING:
         LocalContextLimits,
         LocalContextPrompt,
         LocalContextRequest,
+        LocalRankedContextRequest,
         LocalContextResult,
         LocalContextSnapshot,
         LocalDocument,
@@ -186,7 +187,7 @@ _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
             "cigar_sdk.context_types",
             "LocalAnswerAssessment LocalAnswerClaim LocalAnswerDraft LocalAnswerPolicy LocalCitation "
             "LocalClaimAssessment LocalClaimReview LocalContextDelta LocalContextLimits LocalContextPrompt "
-            "LocalContextRequest LocalContextResult LocalContextSnapshot LocalDocument LocalEdgeKind "
+            "LocalContextRequest LocalRankedContextRequest LocalContextResult LocalContextSnapshot LocalDocument LocalEdgeKind "
             "LocalEvidenceBlock LocalGraphStats LocalSelectionStats LocalSourceUpdate LocalTokenCacheStats",
         ),
         (
@@ -295,6 +296,7 @@ __all__ = [
     "LocalContextLimits",
     "LocalContextPrompt",
     "LocalContextRequest",
+    "LocalRankedContextRequest",
     "LocalContextResult",
     "LocalContextSnapshot",
     "LocalContextView",

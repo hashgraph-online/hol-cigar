@@ -15,7 +15,16 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/",
-    "tag": "latest"
+    "tag": "latest",
+    "executableFiles": [
+      "native/darwin-arm64/cigar-context-worker",
+      "native/darwin-x64/cigar-context-worker",
+      "native/linux-x64-gnu/cigar-context-worker",
+      "native/linux-arm64-gnu/cigar-context-worker",
+      "native/linux-x64-musl/cigar-context-worker",
+      "native/linux-arm64-musl/cigar-context-worker",
+      "native/win32-x64/cigar-context-worker.exe"
+    ]
   },
   "type": "module",
   "packageManager": "pnpm@10.34.5",
@@ -47,6 +56,14 @@
       "types": "./dist/telemetry.d.ts",
       "import": "./dist/telemetry.js"
     },
+    "./telemetry/host": {
+      "types": "./dist/host-operational-telemetry.d.ts",
+      "import": "./dist/host-operational-telemetry.js"
+    },
+    "./telemetry/startup": {
+      "types": "./dist/host-startup-lifecycle.d.ts",
+      "import": "./dist/host-startup-lifecycle.js"
+    },
     "./telemetry/isolation": {
       "types": "./dist/telemetry-isolation.d.ts",
       "import": "./dist/telemetry-isolation.js"
@@ -62,6 +79,10 @@
     "./examples/local-workflow": {
       "types": "./dist/examples/local-workflow.d.ts",
       "import": "./dist/examples/local-workflow.js"
+    },
+    "./doctor/operational": {
+      "types": "./dist/operational-doctor.d.ts",
+      "import": "./dist/operational-doctor.js"
     }
   },
   "bin": {
@@ -102,6 +123,6 @@
     "qualify:bundle": "pnpm run build && node dist/examples/verify-shared-bundle.js",
     "vectors": "node src/verify-vectors.ts ../../schemas/vectors/canonical-v1.json",
     "replay": "node src/verify-replay.ts ../../schemas/vectors/replay-v1.json",
-    "pack:check": "pnpm run build && node tests/install.mjs"
+    "pack:check": "pnpm run build && node --test tests/native-install-guards.test.mjs && node tests/install.mjs && node tests/native-install.mjs"
   }
 }

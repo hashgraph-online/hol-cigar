@@ -395,6 +395,7 @@ export class LocalContextClient {
     let timer: NodeJS.Timeout | undefined;
     let releaseTimer: (() => void) | undefined, releaseAbort: (() => void) | undefined;
     let observation: TransportOwnership | undefined;
+    let releaseFrame: (() => void) | undefined;
     try {
       let frame: Buffer;
       try {
@@ -408,6 +409,7 @@ export class LocalContextClient {
         throw new LocalBrokerError("InvalidInput");
       }
       if (frame.length > MAX_FRAME) throw new LocalBrokerError("LimitExceeded");
+      releaseFrame = this.#transportOwnership?.byteLease("command_frame", frame.length);
       const remaining = deadline - performance.now();
       if (remaining <= 0) throw new LocalBrokerError("Timeout");
       if (options.signal?.aborted) throw new LocalBrokerError("Cancelled");
@@ -465,7 +467,7 @@ export class LocalContextClient {
     }
     finally {
       if (timer) clearTimeout(timer);
-      releaseTimer?.(); releaseAbort?.();
+      releaseTimer?.(); releaseAbort?.(); releaseFrame?.();
       if (abort) options.signal?.removeEventListener("abort", abort);
       socket?.destroy(); this.#pending--;
       this.#lastCall = {operation: command.op as string, outcome, total_ms: performance.now() - started,
@@ -674,29 +676,32 @@ async function readFrame(socket: Socket, limit: number, observation?: TransportO
 }
 async function readExact(socket: Socket, length: number, observation?: TransportOwnership): Promise<Buffer> {
   const result = Buffer.allocUnsafe(length);
-  let offset = 0;
-  while (offset < length) {
-    // Consume partial data before waiting again. Re-registering `readable` while
-    // a short prefix remains buffered can spin on nextTick and starve deadlines.
-    const available = Math.min(length - offset, socket.readableLength);
-    if (available > 0) {
-      const bytes: unknown = socket.read(available);
-      if (!Buffer.isBuffer(bytes) || bytes.length !== available) throw new Error();
-      bytes.copy(result, offset);
-      offset += bytes.length;
-      continue;
+  const releaseBytes = observation?.byteLease("active_read_capacity", result.length);
+  try {
+    let offset = 0;
+    while (offset < length) {
+      // Consume partial data before waiting again. Re-registering `readable` while
+      // a short prefix remains buffered can spin on nextTick and starve deadlines.
+      const available = Math.min(length - offset, socket.readableLength);
+      if (available > 0) {
+        const bytes: unknown = socket.read(available);
+        if (!Buffer.isBuffer(bytes) || bytes.length !== available) throw new Error();
+        bytes.copy(result, offset);
+        offset += bytes.length;
+        continue;
+      }
+      if (socket.destroyed || socket.readableEnded) throw new Error();
+      await new Promise<void>((resolve, reject) => {
+        const releases = observation ? Array.from({length:4},()=>observation.token("event_handlers")) : [];
+        const clean = (): void => { socket.off("readable", ready); socket.off("end", closed); socket.off("close", closed); socket.off("error", failed); for (const release of releases) release(); };
+        const ready = (): void => { clean(); resolve(); };
+        const closed = (): void => { clean(); reject(new Error()); };
+        const failed = (error: Error): void => { clean(); reject(error); };
+        socket.once("readable", ready); socket.once("end", closed); socket.once("close", closed); socket.once("error", failed);
+      });
     }
-    if (socket.destroyed || socket.readableEnded) throw new Error();
-    await new Promise<void>((resolve, reject) => {
-      const releases = observation ? Array.from({length:4},()=>observation.token("event_handlers")) : [];
-      const clean = (): void => { socket.off("readable", ready); socket.off("end", closed); socket.off("close", closed); socket.off("error", failed); for (const release of releases) release(); };
-      const ready = (): void => { clean(); resolve(); };
-      const closed = (): void => { clean(); reject(new Error()); };
-      const failed = (error: Error): void => { clean(); reject(error); };
-      socket.once("readable", ready); socket.once("end", closed); socket.once("close", closed); socket.once("error", failed);
-    });
-  }
-  return result;
+    return result;
+  } finally { releaseBytes?.(); }
 }
 
 function observedConnect(socket: Socket, observation: TransportOwnership): Promise<void> {

@@ -1,3 +1,2661 @@
+## Reviewed SDK fixes integrated into the release branch
+
+October 11, 2026. ROOT applied 25 explicitly reviewed nonintersecting source
+paths to `release/0.15.0`. This integrates Python constructor and ranked-request
+compatibility repairs; Python and TypeScript lifecycle, bounded telemetry,
+doctor and PROV corrections; strict TypeScript fixes; native package executable
+metadata and installed regression checks; the updated distribution validator;
+and the native SDK qualification caller. The ten pure package guard cases now
+live in repository test tooling and run in `pack:check` before the existing
+installed checks. No existing package check or reference assertion was removed.
+
+ROOT verified all 931 original study bindings before the transition, including
+71 literal worktree files. The two overlapping benchmark overlays remain
+staged. All 71 bindings and the other archived worktree files still match after
+application. The scoped SDK/HEAD hold is lifted for these nonintersecting changes;
+the original study's literal input holds remain. The registered execution path
+checks retained byte pins and supplied historical commit metadata. Live HEAD
+lookups in standalone benchmark constructors and the already-completed Source06
+preparation script do not run along that path; the preparation script will not
+be rerun or rewritten against the new HEAD.
+
+Before application ROOT preserved 86 exact public beforeimages (2,667,712
+bytes), the old HEAD, dirty status and tracked benchmark/tracker patch. Existing
+tracked and untracked benchmark development is preserved outside the integration
+allowlist. See the [integration plan](../../../releases/cigar-0.15.0-development/reviewed-sdk-branch-integration-root01/plan.json)
+and [actual apply result](../../../releases/cigar-0.15.0-development/reviewed-sdk-branch-integration-root01/apply-result.json).
+
+On the actual worktree, strict TypeScript checking passed, all ten maintained
+Node guard cases passed, and all 18 Python factory/ranked-request compatibility
+cases passed. `git diff --check` is clean. These targeted integration checks do
+not qualify a final native worker or transfer old artifact/endurance acceptance
+to a new commit. Earlier candidate tests remain historical scoped evidence.
+Fresh committed-source builds, exact archive and installed tests, the full
+minimum-runtime suite, numerical benefit and platform/endurance gates remain
+required. The release goal stays active, with 0/10 packages fully release-qualified.
+
+## Production npm package passes; release qualification remains incomplete
+
+October 11, 2026. ROOT admitted and executed the fresh production npm profile02.
+It preserves all 5427 earlier candidate entries, adds one production-staging
+helper, and verifies 5636 manifest bindings. The helper mirrors the release
+builder's asset list and exclusion of compiled tests, setting native-worker
+mode 0755 only in the new package staging directory. Standard npm 11.13.0
+`pack --ignore-scripts` produces the archive; no tar rewriting, install hook,
+installed permission repair or worker override is used.
+
+Strict TypeScript emission, inline source maps, production staging, the
+unchanged maintained installed checker, and the three installed-native
+reference applications all passed on Node 24.10.0. Each application repeats its
+success and denial checks. The owner finished in 17.437 seconds; all directly
+owned leaders were reaped and streams closed. The original 180-second work,
+five-second cleanup, 64 GiB floor and 256 MiB observed output limits remain.
+The concurrent source and production staging reservation is 255,582,208 bytes;
+the observed peaks were 79,320,238 stage/log bytes and 30,573,910 temporary bytes.
+
+ROOT's independent archive review verifies all 207 SDK members against both
+installed receipts, all 96 inline source maps, all 13 exports and 26 targets,
+all 308 official Protobuf members, Apache assets, and worker byte hashes and
+owner-execute permissions. Unlike pnpm, npm preserves the candidate package
+metadata without transformation. The actual npm archive is 4,915,825 bytes,
+SHA256 `9897d500d8c092ac6da78285e16e163bc3106823c68eb6b5cd0fbd9dd7f4223a`.
+See the [production result](../../../releases/cigar-0.15.0-development/node-production-npm-package-execution-root01/result.json)
+and [independent production archive review](../../../releases/cigar-0.15.0-development/node-minimum-package-root-review-02/production-npm-archive-review.json).
+This covers the Mac ARM64 development package, not the complete signed release
+distribution, all seven platforms, numerical benefit or endurance gates.
+
+Although offline installation flags were enabled, the first npm run printed a
+newer-version notice and its separate update notifier was enabled. That profile
+does not establish hermetic absence of external metadata access. Fresh profile03
+explicitly disables the notifier and incorporates reviewed source06. Its five
+steps passed in 21.286 seconds, with all 5653 input bindings and staged original
+bodies preserved. The observed peaks were 79,321,358 stage/log bytes and
+30,573,597 temporary bytes, within the original limits. The installed checker
+now accepts the declared Node engine range `>=24.10.0 <25`, requires owner
+execute for POSIX targets, and exempts Windows targets from POSIX permission
+rules while preserving regular-file and checksum checks. ROOT's ten pure guard
+tests pass, including Node 24.19 acceptance and Node 25/26 rejection. Generated
+reference assertions and package metadata remain byte-identical to source04.
+
+All three actual installed reference applications again pass twice using the
+default bundled worker. The same corrected checker rejects the authentic
+original 0644 archive before npm installation or native launch; its owned
+temporary directory is empty after cleanup. Independent archive review again
+verifies 207 members, 96 source maps, 13 exports/26 targets and 308 official
+dependency members, now with owner-execute assertions. The npm archive is
+byte-identical to the first production run. That is a same-host repeat result,
+not two independent builders. No newer-version notice, npm warning/error or
+native stderr was emitted; standard npm tarball-listing notices are retained.
+No network-egress observation is claimed.
+See the [corrected production result](../../../releases/cigar-0.15.0-development/node-production-npm-package-execution-root02/result.json),
+[corrected archive review](../../../releases/cigar-0.15.0-development/node-minimum-package-root-review-02/production-npm-archive-review-02.json),
+and [corrected-checker negative control](../../../releases/cigar-0.15.0-development/node-native-packaging-negative-control-root02/result.json).
+The stricter validator02 also
+passed ROOT's 13 independent pure controls (tool `76f231`, 0.162 seconds),
+including ownerless execute-bit rejection and the Windows mode exemption.
+Native validation and build ASTs remain unchanged. These controls do not run
+the full distribution validator. Source06's corrected checker is qualified only
+for the registered Mac ARM64 development-package profile. Held runtime and SDK
+sources and HEAD remain unchanged. The source-transition guide maps 26 exact
+latest overlays; two intersect 71 literal worktree bindings in the original
+931-input plan. ROOT must verify all remaining consumers and preserve exact
+beforeimages before applying and committing the 24 nonintersecting paths.
+The two benchmark overlays remain staged pending paired-study disposition;
+archive aliases do not revalidate changed original literal paths.
+See the [source-transition packet](../../../releases/cigar-0.15.0-development/reviewed-sdk-source-hold-transition-proposal-01/descriptor.json).
+The release goal remains active at approximately 40%, with 0/10 packages fully
+qualified and all original remaining gates intact.
+
+The [current continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-production-npm-package-root01.json)
+is 14,174 bytes, SHA256
+`117eb6dfaaf0506f3b24b073d219b69ad7f69f22e8eb8e9006878a372344bbcc`.
+It records actual runtime tools, retained failures, source-transition inventory
+and remaining gates. Both runtime sessions are terminal; no ROOT runtime handle
+remains active. Available space at checkpoint creation was 78,899,732,480 bytes,
+15,589,548,032 below the original paired-study requirement. No long study was
+admitted and no reserve was retired or floor reduced. The next source-integration
+step must also persist the ten guard cases in repository test tooling; the
+current packet's pure guard test file is external evidence and is not one of
+the 26 mapped production overlays.
+
+## Minimum Node installed applications pass; final distribution remains pending
+
+October 11, 2026. The previous progress-bar turn was status only and made no
+development progress. This entry records the preceding completed qualification
+work. On official Node 24.10.0, pnpm 10.34.5 packed the immutable current
+candidate and standard npm 11.13.0 installed it offline with the exact locked
+Protobuf 2.12.1 tar supplied explicitly. The unchanged maintained install checker
+passed. The installed SDK then launched its default bundled worker and all three
+reference applications passed their repeated success and denial journeys.
+
+Independent inspection found a genuine defect in the original package: pnpm
+normalizes undeclared executable files to mode 0644, despite the staged worker's
+execute permission. The reviewed candidate declares the seven native executable
+paths through `publishConfig.executableFiles` and adds an installed-native
+regression to `pack:check`. The same checker rejects the retained original tar
+before installation or native launch. The changes remain in an immutable
+candidate overlay and have not been applied to the held SDK source tree.
+
+The first native attempt returned `Unavailable` for all three applications.
+A finite capability probe showed local socket binding was denied in the default
+sandbox. The identical probe succeeded with approved local execution authority;
+a fresh package run under that authority passed all three applications. Both
+attempts and their diagnostics remain retained. No assertions were weakened.
+
+ROOT verified all 207 regular SDK archive members against both installed
+receipts, 96 inline source maps against candidate sources, all 13 exports and
+26 targets, and all 308 official Protobuf members. Worker hashes and archive and
+installed execute permissions match. The package is 4,922,336 bytes, SHA256
+`1b16c49f3e9370a263b79f80fd9846db26b02dcd2861ada782d156f7767937a3`.
+The finite owner completed in 14.489 seconds; directly owned leaders were reaped
+and streams closed. This proves the registered Mac ARM64 development-package
+profile. It does not prove final native artifacts, registry dependency
+resolution, all seven platforms, or independent two-builder reproducibility.
+The final distribution builder uses npm pack rather than pnpm pack; that
+production path and its proposed updated validator still need qualification.
+
+In this continuation ROOT independently verified 25 validator-proposal bindings
+and reran its 12 pure source-extracted controls successfully (tool `7716c6`,
+0.098 seconds). Native validation and build function ASTs are unchanged.
+Review found that an any-execute-bit check accepts files whose owner cannot
+execute them; a separate correction must require owner execute permission for
+POSIX workers. Review also found that the candidate installed-native regression
+pins exactly Node 24.10.0 and applies archive execute-bit rules to Windows
+binaries. Those production-checker defects remain pending correction. Exact
+runtime pinning remains appropriate for the qualification profile. These pure
+controls do not qualify the full distribution or execute native workers.
+See the [ROOT validator review](../../../releases/cigar-0.15.0-development/node-minimum-package-root-review-02/validator-review-01.json).
+
+See the [actual package result](../../../releases/cigar-0.15.0-development/node-minimum-package-execution-root04/result.json),
+[independent archive review](../../../releases/cigar-0.15.0-development/node-minimum-package-root-review-02/archive-review.json),
+[original-package negative control](../../../releases/cigar-0.15.0-development/node-native-packaging-negative-control-root01/result.json),
+and [current continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-node-minimum-package-root01.json).
+The checkpoint is 12,036 bytes, SHA256
+`7960b3307013fa253aee0acd40b0078de53ac150add2bf4fbe9c406c5e6b1f14`.
+It preserves the previous handoff chain, all failures, terminal process state and
+remaining work. At creation, available space was 81,464,127,488 bytes, below the
+original paired-study requirement by 13,025,153,024 bytes. No study was admitted.
+All ten work packages and numerical, final-artifact, platform, 72-hour
+uninterrupted and separate 24-hour recovery gates remain required. Estimated
+readiness remains 40%, with 0/10 fully release-qualified packages. Only the five
+unfamiliar-human developer trials are waived; the release goal remains active.
+
+## Current Python wheel builds and installs; native qualification remains incomplete
+
+October 11, 2026. ROOT independently admitted the updated platform-package plan,
+including both Python API repairs. Authentic hatchling 1.32.4 built the
+`py3-none-macosx_11_0_arm64` wheel; standard pip installed it offline with no
+dependency resolution or bytecode generation. The unchanged installed
+release-contract test passed. ROOT then verified all 65 archive members against
+the wheel RECORD, all 59 SDK members against the exact current candidate inputs,
+the Apache LICENSE and NOTICE, native worker/manifest hashes, and actual installed
+import origins. The wheel is 4,416,613 bytes, SHA256
+`142f974317f2be2263fb3fd4fa9638f02ae3c358d1b16b872981517dbdde0202`.
+Its worker is explicitly development-only; this is not a final release artifact.
+The three serial package steps completed in 3.976 seconds, under the separate
+180-second deadline, five-second cleanup, 256 MiB observed output envelope and
+64 GiB available-space floor. All directly owned leaders were reaped and streams
+closed. No native CIGAR process ran during those package steps.
+
+Standard pip's `--target` relocation leaves four generated-script RECORD names
+as `../../bin/...`, while their actual files are under `installed/bin`.
+ROOT verified their hashes using that explicit relocation and records that those
+four RECORD paths are not canonical relative paths for the final target folder.
+The archive RECORD itself is complete and exact. No installer metadata was
+rewritten or synthesized. Pip reported that its normal user cache was unavailable
+and disabled; the install still completed offline.
+
+The next 56-file Python attempt was stopped by a monitor that rejected pytest's
+generated temporary-directory link. A later attempt passed 775 tests and 209
+subtests, including the unchanged historical API checks and all 18 new factory
+and ranked-request regression cases. Its only test failure was the unchanged
+canonical-mapping Hypothesis input-generation health check. That attempt also
+exposed a harness error: the bootstrap still read plan06, restoring its old
+temporary/output settings despite the owner remapping its command environment.
+Its temporary-data monitor watched the wrong namespace. Do not qualify that run
+or claim the earlier root02 temporary data remained unchanged. Recorded source
+and staged original bodies were still reverified. No health check or test
+settings were suppressed, relaxed or removed.
+
+An installed-only five-file reference-app attempt was likewise stopped by the
+monitor before qualification. Pytest appends `current` directly to its directory
+prefix; a truncated long test name need not contain an underscore before that
+suffix. The corrected scanner follows the enrolled pytest implementation and
+passed all 11 controls. It admits only a same-parent matching numbered directory
+owned by the current user, counts the link's own bytes, and never follows the
+link. Escape, traversal, wrong-root, missing/wrong-type target, target symlink,
+ownership drift and all staged-input links remain rejected.
+
+The fresh full-suite plan07 binds the actual bootstrap's `--plan` argument to
+the new output namespace and preserves all 56 whole files, source bodies,
+property settings and resource limits. ROOT review06 completed it successfully in
+`sdk-python-full-native-execution-root05`: 776 tests and 209 subtests passed in
+60.38 seconds; the finite owner finished in 66.663 seconds. Strict emission of
+all 101 TypeScript sources also passed. No health check was suppressed, cache
+warmed or copied, test skipped, or property setting changed. The correct output
+namespace was monitored; peak observed temporary data was 34,136,639 bytes.
+All 5477 input bindings and staged original bodies were reverified; directly
+owned leaders were reaped and streams closed, with group disposal signals sent.
+This fresh pass does not explain away the retained earlier health-check failures.
+Installed-reference plan02 then passed 21 tests and seven subtests in 9.98
+seconds; its finite owner completed in 12.597 seconds. Five unchanged whole
+files cover the three reference applications, native graph behavior, local
+runtime/CLI behavior, ranked local retrieval and authentic release metadata.
+Each reference application executes twice and checks its positive and denial
+journeys against maintained fixture expectations. All loaded CIGAR module
+origins point into the actual offline wheel installation; the default bundled
+worker resolver was verified. The observed temporary-data peak was 28,077 bytes.
+Its 2792 inputs and staged original bodies were reverified and its leader was
+reaped with streams closed and owned-group disposal signals sent. This proves
+the registered Mac ARM64 development-wheel profile, not the broader final
+artifact or seven-target qualification. All runtime batches are terminal.
+
+See the [package result](../../../releases/cigar-0.15.0-development/sdk-platform-package-execution-root03/result.json),
+[independent archive review](../../../releases/cigar-0.15.0-development/sdk-platform-package-root-review-03/archive-review.json),
+[unqualified Python attempt](../../../releases/cigar-0.15.0-development/sdk-python-full-native-execution-root04/result.json),
+[complete Python pass](../../../releases/cigar-0.15.0-development/sdk-python-full-native-execution-root05/result.json),
+[corrected full-suite plan](../../../releases/cigar-0.15.0-development/sdk-native-functional-plan-proposal-07/descriptor.json),
+the [installed-reference plan](../../../releases/cigar-0.15.0-development/installed-python-reference-plan-proposal-02/descriptor.json),
+[installed-native result](../../../releases/cigar-0.15.0-development/installed-python-reference-execution-root02/result.json),
+and [verified installed origins](../../../releases/cigar-0.15.0-development/installed-python-reference-execution-root02/installed-origins.json).
+Held runtime sources, HEAD, Source06 and the original 931 paired inputs remain
+unchanged. All ten work packages and original numerical, final-artifact,
+platform, uninterrupted and recovery gates remain required. Readiness remains
+approximately 40%, with 0/10 fully release-qualified packages; only the five
+unfamiliar-human developer trials are waived.
+
+The [latest continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-full-python-and-installed-wheel-root01.json)
+is 12,502 bytes, SHA256
+`7208559edaa4fdda855f9671ef8113103a6fc18fbf98c1faa142225b6396e889`.
+It references the previous complete handoff chain, exact current artifacts,
+all retained failures, terminal owned-process state and the next Node-package
+verification work. At creation, available space was 83,254,939,648 bytes,
+11,234,340,864 below the original paired-study requirement. No study was admitted.
+
+## Native Node integration passes; full Python checks expose two remaining issues
+
+October 11, 2026. ROOT ran the complete remaining 32 Node test files against the
+exact existing development 0.15.0 Mac ARM64 worker: 305 tests passed, with zero
+failures, cancellations, skips or TODOs. Together with the earlier 12-file,
+110-test unit batch, all 44 maintained Node test files have passed on unchanged
+TypeScript candidate bodies. These are distinct functional checks, not pooled
+endurance evidence. Native coverage includes real graph/broker operations,
+source-delta receipts, row/checkpoint storage, backup/restore, authorization,
+revocation, PROV, telemetry isolation, loopback transport cleanup and reference
+applications. The worker remains a development artifact, not a qualified final
+distribution. The independent Node batch finished in 44.862 seconds.
+
+The original Python native batch passed 465 tests and seven subtests but failed
+eight cases: a missing API JSON baseline asset and a bootstrap without a main
+guard, which re-entered pytest in multiprocessing telemetry children. The next
+immutable test package added the two exact maintained baseline JSON files and a
+guarded bootstrap, preserving all existing tests and limits. It passed 472 tests
+and seven subtests, leaving a genuine constructor signature incompatibility.
+
+A reviewed source proposal restores the exact legacy LocalContextGraph
+constructor and adds create_with_native_admission as a separate factory. ROOT
+verified the shared handshake/failure-close body and WorkerChannel are unchanged.
+The factory rejects None and non-dict configurations before launch. Its sole
+explicit benchmark caller is updated in the proposal. The subsequent full Python
+batch ran all 54 existing whole files except the authentic installed release
+metadata test, plus the new ten-case factory regression file: 766 tests and 209
+subtests passed; two cases failed. The constructor contract and all ten factory
+regressions passed. The remaining API mismatch is the selection_policy field
+added to legacy LocalContextRequest. The implementation agent has prepared a
+[separate exported ranked-request subtype](../../../releases/cigar-0.15.0-development/python-ranked-request-abi-proposal-01/descriptor.json),
+with eight new regression cases; ROOT review and a full rerun remain pending.
+Historical API checks and snapshots remain unchanged. The other failure is Hypothesis's input-generation health
+check in the unchanged canonical-mapping property test, which passed in the
+earlier unit batch. No health check was suppressed or relaxed. Three subsequent
+readonly scans show the ROOT monitor traversing 6031 files takes approximately
+70–103 ms per 500 ms interval; that overhead is under investigation and is not
+proof of the failure's cause.
+
+The [next full 56-file Python plan](../../../releases/cigar-0.15.0-development/sdk-native-functional-plan-proposal-06/descriptor.json)
+is frozen with both source repairs and unchanged historical tests/settings.
+ROOT admission and execution remain pending. The
+[latest continuation](../../../releases/cigar-0.15.0-development/continuation-after-native-sdk-abi-repairs-root01.json)
+records this exact next step and references the full previous evidence chain.
+
+All runtime batches are terminal; directly owned leaders were reaped and streams
+closed, with owned-group disposal signals sent. Exact source inputs and staged
+original bodies were reverified after each batch. Synthetic loopback access was
+explicitly admitted. Each batch retained the 600-second aggregate work deadline,
+five-second cleanup, 64 GiB available-space floor, 256 MiB stage/log envelope and
+4 GiB observed temporary-data envelope. The latter is a sampled stop guard, not
+a hard filesystem quota. All failures and prior output namespaces remain intact.
+
+An offline platform-wheel build proposal locates the authentic hatchling 1.32.4
+backend and dependencies, validates 178 enrolled members against six package
+RECORDs, and proposes standard no-index pip installation and the unchanged
+installed release-contract test. No wheel build or install has run. Refresh that
+proposal after the ranked-request repair; do not qualify predecessor SDK bytes.
+
+See [Node native result](../../../releases/cigar-0.15.0-development/sdk-native-node-functional-execution-root01/result.json),
+[full Python result](../../../releases/cigar-0.15.0-development/sdk-python-full-native-execution-root01/result.json),
+[constructor fix](../../../releases/cigar-0.15.0-development/python-graph-native-factory-proposal-01/descriptor.json)
+and [offline package proposal](../../../releases/cigar-0.15.0-development/sdk-platform-package-plan-proposal-02/descriptor.json).
+The [continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-native-sdk-functional-root01.json)
+references the immutable full previous handoff and retains the original ten-package
+scope, failures and release gates. Its SHA256 is
+`f4126ab32e80a8fb50b2104ede4eac190e39978e36714c9043894e1bd56c39a4`.
+Held runtime sources, HEAD, Source06 and the original 931 paired inputs remain
+unchanged. At checkpoint creation, available space was 84,091,437,056 bytes,
+10,397,843,456 below the original paired-study requirement. No endurance study
+was admitted. Readiness remains approximately 40%, with 0/10 fully qualified
+packages and only the five unfamiliar-human trials waived.
+
+## Corrected SDK unit runtime passes 285 Python and 110 Node tests
+
+October 11, 2026. ROOT executed the corrected integrated SDKs in a fresh isolated
+source/package layout: 19 complete Python test files passed 285 tests plus 196
+subtests; 12 complete Node test files passed 110 tests, with zero failures,
+cancellations, skips or TODOs. The run first emitted all 101 TypeScript sources
+using the original strict compiler configuration, then ran the Python and Node
+suites serially. No build hooks, dependency installation or CIGAR worker launch
+occurred. The installed third-party protobuf extension was explicitly enrolled;
+this profile excludes CIGAR workers rather than all native library code.
+
+Coverage includes client contracts, bounded concurrency, channel cleanup races,
+canonical serialization, digest boundaries, retrieval adapters, injected storage
+CLI behavior and workflow sessions. Native-worker/mixed test files, loopback
+integration and authentic Python distribution metadata tests remain separate
+pending work. Complete files were selected prospectively; no failing cases were
+removed or passed by skipping them.
+
+The first attempt emitted TypeScript successfully but failed before pytest
+collection because an installed `py.py` compatibility shim was omitted. Node
+never started in that attempt. Its result and stderr remain immutable. Plan02
+appends nine exact installed standalone helpers/metadata records while preserving
+all 1939 prior entries, the 31 whole-file suites, flags and resource budgets.
+The successful run finished in 17.224 seconds, retaining 59,132,196 logical
+output bytes within the registered 256 MiB envelope and 64 GiB free-space floor.
+This timing describes the unit check, not product performance.
+
+See [corrected runtime plan](../../../releases/cigar-0.15.0-development/sdk-native-free-runtime-plan-proposal-02/descriptor.json),
+[actual runtime result](../../../releases/cigar-0.15.0-development/sdk-native-free-runtime-execution-root02/result.json)
+and [independent review](../../../releases/cigar-0.15.0-development/sdk-native-free-runtime-root-review-02/review-result.json).
+The [full runtime handoff](../../../releases/cigar-0.15.0-development/continuation-after-sdk-unit-runtime-root01.json)
+is 660416 bytes, SHA256
+`f91f8de85474cf6a0a51237de85b3be42fb0b6fb38a103413e2e697c55319d0a`.
+It preserves the full earlier evidence and failures; all 2063 current
+source/compiler/dependency/helper bindings were reverified when written.
+
+Next is a fresh bounded Mac ARM64 SDK test plan using the exact existing 0.15.0
+worker, synthetic data and explicit loopback authority. Existing native artifacts
+and source provenance must be verified before launch. A wheel must use an
+authentic build backend and manifest; hatchling is absent from the current SDK
+venv. No fake or predecessor distribution metadata qualifies this candidate.
+Held W runtime/HEAD/Source06 and original paired inputs remain unchanged. Latest
+available space is 86,059,782,144 bytes, 8,429,498,368 below the paired-study
+94,489,280,512-byte requirement. No study or reservation was admitted. All ten
+original packages, numerical/platform/endurance/final-artifact gates remain
+required. Engineering readiness remains approximately 40%, with 0/10 fully
+qualified packages; only five unfamiliar-human usability trials are waived.
+
+## Full integrated SDK static checks pass after two strict-type fixes
+
+October 11, 2026. ROOT admitted a separate isolated compiler check with the
+original strict TypeScript configuration, all SDK/test sources retained, a
+256 MiB stage/output envelope and 64 GiB available-space floor. This compiler
+check does not use or replace the separate paired-study admission/reservation.
+Exact compiler libraries and installed declaration dependencies were pinned;
+no package install, build hook, SDK initialization or CIGAR native process ran.
+
+The original check passed Python source compilation but failed TypeScript.
+It exposed two genuine errors hidden by narrower prior compiler checks:
+startup telemetry indexed a numeric map without handling an absent value, and
+the doctor CLI explicitly passed undefined optional fields under
+`exactOptionalPropertyTypes`. Missing installed OpenTelemetry declarations also
+caused test typing cascades. Original result, stdout, plans and source bodies
+remain immutable. The corrected source packet adds a numeric guard before
+observation and omits absent doctor options; strict flags and every prior test
+remain unchanged. A separately reviewed declaration closure includes the
+OpenTelemetry test dependencies and 107 compiler standard-library files.
+
+The corrected full check passed all 101 TypeScript source/test files with
+`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and
+`skipLibCheck=false`. Python built-in compilation passed all 49 SDK modules
+and 63 test files, without importing them or writing bytecode. Six additional
+synthetic optional-module checks passed: healthy startup measures/flags,
+missing and nonnumeric measure suppression, omitted doctor defaults, explicit
+optional arguments and fixed-code refusal. No OTel provider was loaded.
+
+See the [strict correction descriptor](../../../releases/cigar-0.15.0-development/sdk-strict-compiler-fix-proposal-01/descriptor.json),
+[actual compiler result](../../../releases/cigar-0.15.0-development/source-only-sdk-compiler-execution-root02/result.json)
+and [independent review](../../../releases/cigar-0.15.0-development/source-only-sdk-compiler-root-review-02/review-result.json).
+The [full static-check handoff](../../../releases/cigar-0.15.0-development/continuation-after-full-sdk-static-checks-root01.json)
+is 514395 bytes, SHA256
+`6e5f874b7f7d6926a449f1af16597a6b287e8d98e92bdd45ccf8de67a214bdef`.
+It retains the complete prior evidence and failed check, with 1247 current
+compiler/source input bindings freshly verified when written.
+
+The next integrated release candidate must include the original 16-file patch
+plus this exact two-file correction delta. The original combined patch alone
+has reproduced strict typing errors. W runtime/HEAD/Source06 and original
+paired inputs remain held and unchanged. Latest observed available space is
+86,153,371,648 bytes, 8,335,908,864 below the 94,489,280,512-byte paired-study
+requirement. This successful static check does not establish installed SDK
+integration, native behavior, platform/endurance/retrieval/storage qualification
+or final artifacts. Engineering readiness remains approximately 40%; 0/10
+packages are fully qualified. All original release gates remain required except
+the five unfamiliar-human usability trials.
+
+## Combined SDK source integration independently reviewed
+
+October 11, 2026. One combined 16-file patch now contains the reviewed host and
+startup telemetry, operational doctor/CLI branches, worker response barrier,
+TCP logical byte ledger and prospective resource profile, and PROV interchange
+with the Python decoder error correction. ROOT independently reconstructed it
+by applying four original frozen patches to ten genuine HEAD beforeimages plus
+six new files. All 16 resulting bodies match the packet and reviewed origins.
+Existing package metadata and exports are preserved; only `./telemetry/host`,
+`./telemetry/startup` and `./doctor/operational` exports are added.
+
+The combined patch passed read-only application checks. The metadata verifier
+checked 410 reviewed inputs; independent assembly checked 468 pinned bindings
+before and after reconstruction. Three separately pinned guide copies remain
+evidence artifacts outside the production patch. Apply the exact 16-file patch;
+do not copy the entire candidate directory. ROOT's first inventory assertion
+failed because it excluded those guides; the original checker and failure remain
+recorded, followed by an exact three-guide allowlist and successful recheck.
+
+See the [combined descriptor](../../../releases/cigar-0.15.0-development/reviewed-sdk-integration-proposal-01/descriptor.json)
+and [independent source integration review](../../../releases/cigar-0.15.0-development/reviewed-sdk-integration-root-review-01/review-result.json).
+The [complete integration handoff](../../../releases/cigar-0.15.0-development/continuation-after-reviewed-sdk-integration-root01.json)
+is 437594 bytes, SHA256
+`974d6557d3f347682cc582b3d9c04bb3bd1ed1af3313c4ce69d62769388e11cc`.
+It retains the full prior evidence and failures, with 468 bindings and all
+16 independently assembled source bodies reverified when written.
+
+This establishes source assembly, not compilation, installed SDK integration,
+native operation or release qualification. Held runtime/HEAD/Source06 and the
+original paired inputs remain unchanged. The next task determines the exact
+source closure and admission for an isolated compilation candidate separately
+from the capacity-heavy studies. Original native platform, endurance, retrieval,
+storage and final artifact gates remain required. Engineering readiness remains
+approximately 40%, with 0/10 fully qualified packages and only the five
+unfamiliar-human usability trials waived.
+
+## PROV decoder errors preserve the public error contract
+
+October 11, 2026. An independent ROOT witness reproduced ordinary Python
+`ValueError` escaping the strict PROV reader on a malformed 5,000-digit integer
+inside its 4 MiB input limit. The interpreter's observed integer limit is 4,300;
+it was not changed. A staged narrow fix propagates existing `ProvError` first,
+then maps ordinary decoder `ValueError` to content-free `InvalidProvInput`.
+A separate composed candidate retains the previously reviewed semantic importer.
+Node source and its scanner remain exact predecessor copies.
+
+Independent controls passed 15 contract cases for each of three Python and two
+Node reader/module APIs, in string and UTF-8 byte form, plus malformed UTF-8 and
+surrogate rejection. Domain, dangling-relation, byte and record-quota failures
+retain their exact codes; all three canonical goldens remain unchanged. Both
+Python default readers preserve exception identity and suppress ordinary decoder
+exception context. Exact reverse projections establish that only the intended
+catch changed. Candidate QA separately passed 8 Python and 6 Node controls,
+including independent PROV/RDF readback. Standalone and combined patches passed
+read-only `git apply --check`.
+
+The frozen packet is [reader-error descriptor](../../../releases/cigar-0.15.0-development/prov-reader-error-surface-proposal-01/descriptor.json),
+with actual ROOT controls in [error-contract review](../../../releases/cigar-0.15.0-development/prov-reader-error-surface-root-review-01/review-result.json).
+The complete inherited handoff is [reader-error continuation](../../../releases/cigar-0.15.0-development/continuation-after-prov-reader-error-review-root01.json),
+359896 bytes, SHA256
+`2c26796d8bbbc53ea240c522d7999c64de0c9a87b15278a3c261cf16980cc45d`.
+
+Latest read-only capacity is 89,358,057,472 bytes against 94,489,280,512 required,
+a 5,131,223,040-byte shortfall. This is not admission or a reservation. Runtime,
+HEAD, Source06 and all paired inputs remain held; no SDK initialization, native
+process, VM or study executed. Work proceeds on one coherent integration packet
+for the already reviewed SDK changes, outside the held worktree. Application,
+installed/native qualification and all original release gates remain pending.
+The goal stays active at approximately 40% engineering readiness and 0/10 fully
+qualified packages; only the five unfamiliar-human trials are waived.
+
+## Supported PROV semantic readback independently reviewed
+
+October 11, 2026. WP08 has a staged opt-in Python `parse_interchange_json`
+and Node `parseProvInterchangeJson`. An independent ROOT witness confirmed that
+the existing strict reader rejects all three actual `prov` 3.2.2 serializer
+round trips despite preserved named IDs: implicit prefixes, typed range integers,
+timestamp formatting and blank relation IDs change. The new readers normalize
+documented equivalents into the existing v1 profile and then apply its validator.
+Strict predecessor function bodies and canonical JSON/Turtle goldens are unchanged.
+
+Independent ROOT review passed 47 semantic cases per SDK, each with string and
+UTF-8 byte inputs, plus invalid UTF-8 and 4 MiB-plus-one rejection. All three actual
+independent-parser outputs read back to the exact canonical goldens. Controls
+cover typed integer datatype/safe-number bounds, boolean lexicals, timezone and
+millisecond equivalence, wrong namespaces/domains, invented authority fields,
+dangling relations, duplicate semantic edges and malformed IDs. Static draft
+review found a Node `__proto__` key could disappear before validation; both
+candidates now validate named IDs before assignment, with a paired rejection
+control. Candidate QA separately passed 11 Python and 11 Node controls, including
+independent RDF graph comparison. The patch passed `git apply --check`.
+
+Import returns untrusted metadata and performs no source/grant/effect admission.
+Named IDs and supported attributes survive; blank relation IDs rebuild
+deterministically and duplicate semantic relations fail. Changed/unknown
+namespaces, unsupported constructs, invalid dates and lossy fractional timestamps
+remain rejected. Original prefix QA and dependent missing-fixture failures,
+pre-fix named-key sources and ROOT's mistyped read-only patch inspection are
+retained. Supported forms and information loss are documented in the packet.
+
+The frozen packet is [PROV interchange descriptor](../../../releases/cigar-0.15.0-development/prov-interoperability-proposal-01/descriptor.json),
+with scope and actual ROOT tools in [independent semantic review](../../../releases/cigar-0.15.0-development/prov-interoperability-root-review-01/review-result.json).
+The complete inherited handoff is [PROV continuation](../../../releases/cigar-0.15.0-development/continuation-after-prov-interoperability-review-root01.json),
+310818 bytes, SHA256
+`1d56b1f61ce9831d124c3b9f7ba3f04908dded5ece56a8382372e6571b9f6b7d`.
+
+Only pure optional modules and already-installed independent parsers executed.
+No SDK/native initialization, installed release archive, VM or study workload
+ran; W runtime, HEAD, Source06 and all paired inputs remain held. Applying the
+patch and installed SDK/native authority/restricted-lineage/platform qualification
+remain pending. No full PROV model, RDF importer or WP08 release qualification is
+claimed. The goal remains active at approximately 40% engineering readiness and
+0/10 fully qualified packages, with all original gates required except the five
+unfamiliar-human usability trials.
+
+## Prospective byte-observation profile integrated and independently reviewed
+
+October 11, 2026. The staged TCP byte ledger now has a prospective benchmark
+consumer and Actor integration. Explicit profile
+`cigar.mixed-memory.frame-bytes-observed.v1` emits normalized
+`cigar.sdk-resource-diagnostic.v3` with `transport_ownership.frame_bytes`.
+It takes one SDK transport snapshot, validates fixed plain-data fields and
+counts, preserves saturation/omission uncertainty, and refuses unsupported SDKs.
+The Actor enables transport diagnostics for this profile, dispatches the new
+consumer and preserves the option after reconnect. Historical null/transport
+profiles retain their outputs and construction options; no old study is changed.
+
+Independent ROOT review passed 16 controls using actual ESM helper modules,
+the frozen ledger and an exact extracted Actor with synthetic SDK boundaries.
+Checks cover new field capture, one snapshot, legacy equality, unsupported
+profiles/SDKs, incomplete maps, peak consistency, getter/proxy rejection,
+normalized copies, opt-in dispatch and reconnect. The combined SDK/benchmark
+patch passed `git apply --check`. Candidate QA separately passed 14 controls;
+its initial cross-VM prototype-equality fixture failures remain preserved.
+Together with the ledger review below, 28 independent checks passed this turn.
+
+No actual SDK constructor/import process loop, native transport, memory study,
+overhead measurement or installed package was executed. Actor diagnostic checks
+sample only the test process's resources. Logical lease zeros still do not
+establish buffer/heap/allocator release. A future diagnosis must preregister the
+new profile and exact updated artifacts; Source06 and all paired inputs remain
+held, and the original TCP agent RSS cause remains unproved.
+
+The reviewed packet is
+[byte-profile descriptor](../../../releases/cigar-0.15.0-development/tcp-frame-byte-resource-profile-proposal-01/descriptor.json),
+with actual ROOT tools and scope in
+[profile integration review](../../../releases/cigar-0.15.0-development/tcp-frame-byte-resource-profile-root-review-01/review-result.json).
+The complete inherited handoff is
+[byte-profile continuation](../../../releases/cigar-0.15.0-development/continuation-after-tcp-byte-profile-review-root01.json),
+271124 bytes, SHA256
+`508c88b5210a4cdc52d587e9fa4abc4355ffa88dcd553ca640c7197776d1a815`.
+The goal remains active, approximately 40% engineering readiness and 0/10 fully
+qualified packages. All original numerical/platform/endurance/final-artifact
+gates remain required; only five unfamiliar-human trials are waived.
+
+## Optional TCP logical byte accounting independently reviewed
+
+October 11, 2026. WP01 now has staged optional current/peak byte counters for
+command frames retained by a call and buffer capacity while `readExact` is
+active. The existing `transportDiagnostics` option enables them. The new
+versioned subrecord contains two fixed keys, scalar leases, explicit coverage
+and saturation, nullable current/peak when incomplete, and tracked counters.
+It retains no buffer, context, identifier or content history. Omitted socket
+observations make read-byte coverage explicitly incomplete.
+
+Independent ROOT review passed 12 exact ledger/read controls, covering partial
+and concurrent reads, success/error/end/close/malformed cleanup, idempotent
+leases, snapshots, overflow, omitted reads and old resource fields. A strict
+isolated ESM TypeScript compile passed, as did `git apply --check`. Candidate
+QA separately passed 18 source-extracted controls, including call cleanup on
+cancellation and timeout and historical consumer/default projection checks.
+ROOT's first fixture failed on a TypeScript constructor parameter property;
+its original result is preserved, and the corrected transform-mode fixture
+passed without changing the frozen candidate.
+
+These counters measure logical scope, not physical allocations, slabs, socket
+buffers, write copies, decoded objects, caller-held buffers or allocator behavior.
+`readExact` includes authentication/header reads and releases its lease when the
+buffer transfers to its caller. Zero leases do not prove no heap retention. No
+TCP RSS cause, plateau, overhead, native wire or installed package is qualified.
+The old benchmark consumer intentionally drops the new fields; work continues
+on a separate prospective byte-observation profile without modifying historical
+profiles or study inputs. The runtime worktree and all paired pins remain held.
+
+The reviewed staged packet is
+[TCP byte descriptor](../../../releases/cigar-0.15.0-development/tcp-frame-byte-ownership-proposal-01/descriptor.json),
+with actual ROOT tools and limitations in
+[byte-accounting review](../../../releases/cigar-0.15.0-development/tcp-frame-byte-ownership-root-review-01/review-result.json).
+The inherited handoff is
+[TCP byte continuation](../../../releases/cigar-0.15.0-development/continuation-after-tcp-logical-bytes-review-root01.json),
+265822 bytes, SHA256
+`825aacd894086e4038de6c34104d15c0ad228d22699fdddc2416f0256530b401`.
+The goal remains active, approximately 40% engineering readiness and 0/10 fully
+qualified packages. All original numerical/platform/endurance/final-artifact
+gates remain mandatory; only the five unfamiliar-human trials are waived.
+
+## Demonstrated worker response retention corrected in a reviewed staged patch
+
+October 11, 2026. WP01 source review found that `WorkerChannel.call()` stores
+`result.catch(() => undefined)` as its ordering tail. A successful promise
+forwards its response, keeping the exact last response reachable through the
+persistent channel. The one-line successor uses
+`result.then(() => undefined, () => undefined)` as a void ordering barrier,
+while returning the exact original response or rejection to the caller.
+
+Independent ROOT review passed 12 exact-source method controls: the predecessor
+ownership witness, successor response identity and void tail, 50 repeated
+responses, FIFO and drain waiting, rejection continuation, queued closing,
+pending and byte admission bounds, invalid input, initial deadline expiry and
+command snapshot behavior. Candidate QA separately passed 12 controls. The
+patch passed `git apply --check`. The initial candidate fixture failure remains
+preserved; its corrected fixture uses Node's built-in TypeScript stripping.
+
+This corrects bounded last-response ownership. The encoded response frame bound
+does not cap decoded object heap. It does not explain original014's six TCP
+agent RSS slopes: those clients use `LocalContextClient`, whereas this fix is
+for the host/native `WorkerChannel`. Tests executed the exact extracted call
+method with controlled boundaries; no constructor, SDK/native transport,
+installed package, GC or RSS acceptance measurement was executed. The worktree
+runtime and paired inputs remain unchanged; applying the patch and native
+integration checks await release of their pin hold. WP01 remains incomplete.
+
+The reviewed packet is
+[void-barrier descriptor](../../../releases/cigar-0.15.0-development/worker-channel-void-barrier-proposal-01/descriptor.json),
+with actual ROOT tools and limitations in
+[ownership review](../../../releases/cigar-0.15.0-development/worker-channel-void-barrier-root-review-01/review-result.json).
+The complete inherited handoff is
+[ownership continuation](../../../releases/cigar-0.15.0-development/continuation-after-worker-response-ownership-review-root01.json),
+259520 bytes, SHA256
+`038e2aea6062e13d6ecaf6a99264121f24aaa9feb11818db52e4dc25a5c965da`.
+The goal remains active at approximately 40% engineering readiness and 0/10
+fully qualified packages. All original gates and the latest capacity denial
+below remain applicable; only the five unfamiliar-human trials are waived.
+
+## Read-only operational doctor independently reviewed; retention work resumes
+
+October 11, 2026. WP07 now has a staged Python and Node file-only operational
+doctor. It checks an explicitly selected worker hash, declared release and
+platform metadata, requested store directory permissions, resource settings,
+and optional public adapter metadata. Reports distinguish checked declarations
+from unverified native version, capabilities, live readiness, recovery and store
+integrity. Store inspection never opens its context contents.
+
+Independent ROOT review passed 16 Python and 16 Node synthetic filesystem
+controls, including fixed content-free errors, incompatible 0.14.0 declarations,
+symlink/hardlink and duplicate-field rejection, exact private directory modes,
+storage resource boundaries, and explicit partial ownership profiles. A strict
+single-module ESM compile passed; a source package fixture resolved and exercised
+all three new public exports while preserving existing exports, for 33 independent
+behavioral checks. The combined integration patch passed `git apply --check`.
+Candidate QA separately passed 29 Python and 27 Node controls; two new Python
+owned-copy regressions preserve and reproduce the immutable predecessor defect.
+Neither set qualifies the installed SDK/CLI, a native worker or telemetry overhead.
+
+The accepted staged packet is
+[doctor descriptor](../../../releases/cigar-0.15.0-development/readonly-doctor-operational-proposal-02/descriptor.json),
+and actual ROOT tools and scope are linked in
+[independent doctor review](../../../releases/cigar-0.15.0-development/readonly-doctor-operational-root-review-01/review-result.json).
+The inherited handoff is
+[doctor continuation](../../../releases/cigar-0.15.0-development/continuation-after-readonly-doctor-review-root01.json),
+254672 bytes, SHA256
+`7ed1f3dcb88f37cc54876afa8ec7b1a084cbf9daa7559b0174f23bd81c020bfa`.
+It preserves all original gates and earlier failures. No pinned runtime, paired
+input, installed archive or Git HEAD changed.
+
+The latest read-only capacity point is 90,184,204,288 bytes available against
+94,489,280,512 required, a 4,305,076,224-byte shortfall. This is not admission
+or a reservation; no workload dispatch, deletion or resizing occurred. Work
+resumes on concrete Node ownership/retention diagnosis and staged corrections.
+WP07 and the full release remain incomplete. Engineering readiness remains an
+approximately 40% estimate, with 0/10 fully qualified packages; all original
+numerical/platform/endurance/exact-artifact gates remain mandatory. Only the
+five unfamiliar-human trials are waived.
+
+## Cached startup telemetry independently reviewed; doctor work continues
+
+October 11, 2026. WP07 now has a staged Python and Node startup/lifecycle
+observer with ten fixed numeric measures and five required validity gauges.
+It reports cached handshake/version/restoration facts and adjacent observed
+epoch transitions. Missing, invalid or expired observations break adjacency,
+including expiry immediately before a new offer without an intervening read.
+Epoch identifiers remain private; public output contains no identifier hashes,
+arbitrary labels, credentials or context. Cached startup observations do not
+establish live readiness, recovery duration/count or unseen restarts.
+
+Independent ROOT review passed 23 Python tests, 22 Node tests and 12 tests
+against the installed OpenTelemetry sdk-metrics 2.11.0 cumulative provider.
+A frozen ESM package fixture resolved both public telemetry subpaths while
+preserving existing exports, for 58 behavioral checks. The combined host P03
+and startup P01 integration patch passed `git apply --check`. These checks do
+not qualify an installed SDK archive, native execution or telemetry overhead.
+No pinned runtime or paired-study input was changed.
+
+The accepted staged packet is
+[startup descriptor](../../../releases/cigar-0.15.0-development/host-startup-lifecycle-telemetry-proposal-01/descriptor.json);
+actual results and scope limits are in
+[independent review](../../../releases/cigar-0.15.0-development/host-startup-lifecycle-root-review-01/review-result.json).
+The complete inherited handoff is
+[startup continuation](../../../releases/cigar-0.15.0-development/continuation-after-startup-lifecycle-provider-review-root01.json),
+248436 bytes, SHA256
+`5b83ce774068c24d98e0591e424812f2d76c5095a312170086202755b2306d0b`.
+It retains every original hard gate, accepted host telemetry evidence and
+earlier failures. It also corrects the Windows next action: original diagnostic
+9354 is already terminal; no VM status, retry or start was attempted.
+
+The latest read-only capacity point is 91,335,823,360 bytes available against
+94,489,280,512 required, a 3,153,457,152-byte shortfall. This observation is
+neither paired-study admission nor a reservation. The original free-space
+floor and two-arm reservation remain unchanged; no deletion or resizing was
+performed. Work continues on functional, staged read-only doctor diagnostics.
+Worktree integration, physical store size, live readiness/recovery, version
+resource coverage, measured overhead and installed-artifact checks remain
+pending. Overall engineering readiness remains approximately 40%, with 0/10
+fully qualified packages and all original numerical/platform/endurance gates
+required. Only the five unfamiliar-human trials are waived.
+
+## Host telemetry corrected against a real OpenTelemetry provider
+
+October 11, 2026. WP07 has a staged Python and Node adapter for logical host
+pressure, retained context, and latest storage commit diagnostics. It uses one
+latest snapshot, 53 fixed gauge instruments, empty attributes, explicit expiry,
+weak callback ownership, and fixed error codes. The optional Node public import
+is `@hol-org/cigar/telemetry/host`; the integration patch also adds that export.
+The pinned worktree and paired-study inputs have not been changed.
+
+Independent ROOT review passed 22 Python tests, 22 Node tests, and 11 tests
+against the installed OpenTelemetry sdk-metrics 2.11.0 cumulative provider.
+An isolated source fixture also resolved the public ESM import, for 56 behavioral
+checks in total. `git apply --check` passed for the staged integration patch.
+These checks do not qualify an installed CIGAR distribution or native workload.
+
+The first real-provider review passed only 2 of 7 tests: the provider retained
+old numeric gauge values after callbacks stopped reporting them. Those failures
+remain preserved. The corrected adapter emits explicit validity flags, and its
+public dashboard reader excludes historical readings after missing/invalid
+offers, expiry, shutdown, commit mode changes, and optional timing omissions.
+Raw cumulative values can remain historical; no missing measurement becomes a
+fake zero. Provider, exporter, factory, and backend failures can prevent validity
+updates from arriving, so their health and timestamp policies remain required.
+
+The accepted source packet is
+[host-operational-telemetry-proposal-03/descriptor.json](../../../releases/cigar-0.15.0-development/host-operational-telemetry-proposal-03/descriptor.json).
+Actual tools, preserved failures, and the independent result are linked from
+[review-result.json](../../../releases/cigar-0.15.0-development/host-operational-telemetry-root-review-02/review-result.json).
+The full inherited handoff is
+[continuation-after-host-telemetry-provider-review-root01.json](../../../releases/cigar-0.15.0-development/continuation-after-host-telemetry-provider-review-root01.json),
+242394 bytes, SHA256
+`a6d57afdbb2a1f6880f9ec879cda2e8a081ec0dded89378c2ce70b183d07c044`.
+
+WP07 remains incomplete: physical store size, recovery and retention epoch
+metrics, readiness/version coverage, measured overhead, worktree integration,
+and final installed-artifact checks remain pending. The complete goal remains
+active at approximately 40% engineering readiness, with 0/10 fully qualified
+work packages. All original numerical, native-platform, endurance, storage,
+retrieval, and exact-distribution gates remain mandatory. Serial015 capacity
+admission is still denied under the unchanged reservation, as recorded below.
+
+## Serial015 prerequisite verification completed; capacity denied
+
+October 11, 2026. ROOT-owned read-only prerequisite root02 completed
+ccfdb8/session57423→a6dc27/exit0: the checker returned1 for the expected capacity
+denial, while the parent explicitly reports completed verification and admission
+false. All931 registered inputs were checked before and after; the current015
+output remains fresh. The report is
+`memory-serial015-prerequisite-full-root02.json` in the development evidence root.
+Available92,963,827,712B is below the unchanged94,489,280,512B requirement
+(64GiB host-free floor plus24GiB two-arm reservation), a1,525,452,800B shortfall.
+Device16777233 and filesystem fragment4096 remain registered; this is a retained
+capacity point, not a future reservation or permission to dispatch.
+
+Root01's checker also denied capacity, but its parent duplicated the existing
+cleanup-budget publication and returned incomplete custody. Its original tools,
+report, receipt and source remain preserved without a qualified owner claim.
+Root02 reuses the exact accepted cleanup budget algorithm. ROOT b45dc2/exit0
+independently verified its actual terminal, returned receipt and process custody.
+The complete inherited handoff is
+[continuation-after-memory-serial015-capacity-denial-root01.json](../../../releases/cigar-0.15.0-development/continuation-after-memory-serial015-capacity-denial-root01.json),
+237586B, SHA256
+`0d698a27d8918855b94c2c309d08229877a7ab07a4a802f9a092961280e444db`.
+It preserves the successful original014 audit, both earlier analysis failures,
+the root01 prerequisite failure and all original release gates.
+
+The goal remains active, approximately40% engineering readiness and0/10 fully
+release-qualified. The capacity question is pending: eligible capacity or a
+separately authorized unrelated-data space action is required, followed by fresh
+checks and independent ROOT serial015 admission. No deletion, floor reduction,
+014 reservation retirement, automatic arm or more014 retry/poll is authorized.
+Original014 descriptive completion and every72-hour/24-hour/native/numerical/
+final-artifact and ten-package gate remain as recorded below.
+
+## Original014 descriptive audit completed; serial015 admission remains pending
+
+October 11, 2026. Actual original014 root03 offline analysis522f88/session90346
+completed b9f44c/exit0 under the original180-second/five-second cleanup contract.
+ROOT independently retained its actual terminal/custody and checkpoint202499:
+continuation-after-memory-original014-command-analysis-root01.json231851B,
+SHA9eef9cd80603ad029f77026102fdba444c4aec5a17c28de387196debd5750149.
+The replay verifies931 registered inputs, all13 inner owner joins,259200 API
+cycles (12×21600),360 source-defined progress records,2050 resource frames and
+the registered process/clock journals. The largest unexplained API gap is
+1.30189 seconds. The source-authenticated worker argument correction is verified;
+both earlier failed analyses remain preserved.
+
+All six baseline Node RSS slopes are1.55–3.621875MiB/hour, above the descriptive
+0.25MiB/hour criterion; the worker slope is0.5984MiB/hour. Descriptive plateau
+is false. These observations establish no cause, native/endurance qualification,
+or release benefit. ROOT controller19 and five actual owner audits completed
+before this local analysis admission; all original72-hour/24-hour and other
+ten-package gates remain mandatory, with0/10 fully release-qualified.
+
+Serial current015 preparation now requires fresh exact L01/Source06/931-pin,
+trusted-volume/output and capacity checks plus independent ROOT admission.
+The original64GiB free floor and24GiB two-arm reservation remain unchanged;
+no014 reservation retirement, artifact deletion or automatic arm is authorized.
+
+## Source-authenticated worker flag reviewed; fresh controller admission pending
+
+October 11, 2026. ROOT independently completed the frozen P04 audit successor:
+69 synthetic controls passed under its separately registered 240-second review
+window (session76953, terminal cce756/exit0). The audit derives the worker's
+`--broker` argument from exact enrolled SDK constructors before lineage checks;
+it preserves all prior failures and does not establish a successful replay of
+the original six-hour journals. The completed original014 diagnostic remains
+terminal e8956f/exit0; both failed offline analyses remain preserved.
+
+Controller P04 separately adds only the explicit v4/52 schema-count pairing.
+Its 17 controls passed; the new v4 admission check uses a mocked owner, while the
+two existing real synthetic CLI cases use copied P03 fixtures. Fresh ROOT review
+preparers now include two additional actual copied v4 CLI success/failure cases.
+Their execution and original014 output root03 admission remain pending. Actual
+offline analysis retains its original 180-second end and single five-second
+failure cleanup. No serial015 arm or SDK workload is dispatched by this work.
+The full ten-package goal remains approximately 40% ready, with 0/10 release-qualified.
+
+## Actual offline retry exposes missing source-defined worker flag; failure preserved
+
+October 11, 2026. Full original ten-package goal remains active at approximately
+40% engineering readiness, with0/10 fully release-qualified. This turn completes
+independent63-control progress-audit replay, then16-control controller replay,
+and produces new actual evidence from original014 offline analysis. HEAD remains
+afc06051; W runtime, Source06 and both paired-arm inputs remain held. Original9354
+is completed e8956f/exit0; no original diagnostic is restarted or pooled.
+
+Frozen controller P03 descriptor5052B
+SHAe52dc5a58a30edb1d48f98b9b62bb399881d8f033980eb54046cebea584a9b68,
+manifest685173B SHA6325aab42faf945c5a87ce72341af76709952da1c96d87a54ac884952970c14c,
+plan1607B SHAea73c1fdede80c47cdd1f43efe5ccea501b4fd241f4059c5d7e7c102b9e1e452.
+Independent f2c140/session37891 reaches35525e/exit0 in31.802s under original90s:
+16 controls,4015 pre/post bindings, ten production import origins and two actual
+synthetic owned CLI cases. Exact schema/count pairs v2/38 andv3/46 are supported;
+crossed pairs refused and legacy acceptance retained. Parent/child ownership,
+180s work and five-second first-failure cleanup mechanics remain unchanged.
+Independent2e7069 audits five actual owners and freezes fresh local ROOT admission.
+Controller P02's Path.endswith test-fixture failure stays preserved; P03 changes
+that hook to exact Path comparison. Synthetic tests provide no actual-study credit.
+
+Real offline retry424aa3/session44933 terminates67ceb3/exit1. Child b8b33f fails
+AuditInnerOriginalArgv at the worker lineage check; controller4eec13 has no cleanup
+errors and zero retained I/O. ROOT source09ebd2/189eff verifies the exact frozen
+LocalContextBroker constructor passes('--broker',) to _WorkerChannel, whose Popen
+uses[str(binary),*arguments]. P03 incorrectly expected[study/worker] without that
+flag. Source-derived5844b5 matches ALL13 retained initial/creation command digests
+using[study/worker,'--broker'] and unchanged twelve actor vectors. This confirms
+an audit reconstruction defect; it does not establish observed OS argv authority.
+
+Independent3e78f8 audits failed child command/birth/group/reap/capture/helper/
+interpreter/returned-publication joins under the original180s/five-second cleanup
+budget. It binds the exact SDK constructor source and13-owner metadata; no full
+original journal replay or final931 posthash is complete. Both real failures and
+all immutable packets/namespaces remain retained. No serial015 dispatch occurs.
+
+Current full inherited handoff:
+continuation-after-memory-original014-lineage-failure-root01.json204821B
+SHA584b5732d3ccdedc700f07cf7640ead49350cd026d93433bcca85a1147f974cc.
+Failure terminal audit13044B
+SHAdaca0bd3662b31a673a192b65641e38ad0ad6cdd09a77e8b1bdb5f49a1aa2009.
+
+Next: freeze/review source-authenticated constructor/argv audit successor and
+realistic--broker copied fixtures with omission/foreign-flag/source/substitution
+refusals. Independently replay before fresh runner plan/admission/output and
+offline analysis only. Successful original audit and fresh registered-capacity
+checks precede serial015. Native72h/separate24h recovery, Windows, full256 storage,
+held-out three-domain retrieval and final exact distributions remain required;
+only five unfamiliar-human trials are waived.
+
+## Progress-stream audit independently passes63 checks; actual study retry pending
+
+October 11, 2026. This turn makes concrete progress; the preceding status-only
+turn made no development progress. Full original ten-package goal remains active
+at approximately40% engineering readiness, with0/10 fully release-qualified.
+W runtime and both paired memory-arm inputs remain held. Original9354 stays
+completed e8956f; P02, controllerP01 and c06002 failed offline analysis are preserved.
+
+Frozen progress-audit P03 descriptor4051B
+SHA197afaa6328f7a9eb60b59c2a740692c9c63fcbb7640c9009f3086b474f1d36f,
+manifest19236B SHA9d570d87f12ffbacb420a2ae18772b6f59c1f1da73d9bf52ad1ec6fb05e4f150,
+source-manifest9503B SHA64d8ae10cebaccee7358034138cdcacdfb7b69e77cfcf3ffd3aad0bb616cf01b.
+All38 prior control IDs remain, with8 added controls. Whole capture stays65536B;
+only the unique final report is bounded8192B. Progress rows require exact source
+fields, LF framing, ordered multiples60, finite typed counters/time, coverage
+derived from independently replayed cycles and exact primary-journal maintenance/
+timing boundaries. ROOT source review exposed bare-CR framing acceptance; P03
+refuses it. Exact original print AST behavior and rehashed counter/time mutations
+through complete audit() are exercised. No original study or SDK workload is read.
+
+Independent ROOT b57bce/session61952 reaches d70d68/exit0 in129.974s under its
+fresh original180s synthetic budget. All46 frozen controls plus17 independent
+custody, complete-call and timing-boundary controls pass without skips, with3923
+pre/post bindings. Complete copied fixture has21600 cycles,360 progress records,
+931 unique small pins,13 inner owners and2161 resource frames. Fixture inputs={}
+does not qualify actual archive/harness/native closure or original journals.
+Independent e74f47 verifies actual outer command/birth/group/reap/capture/helper/
+interpreter/returned-publication closure and preserves all original release gates.
+
+Current full inherited checkpoint:
+continuation-after-memory-progress-audit-root01.json196510B
+SHA7623db2c217aa41ea2fa64e4455ee7b5190f3bad41fe62433de196981dfaf406.
+Terminal audit1151216B
+SHA3e309c7f2545fb3b46b15df7fc477eb1bc084823b029ab997217dfc5e94883a4.
+No actual original931/journal replay or release qualification is claimed.
+
+Next: freeze and independently replay the minimal owned180s controller successor
+that supports exact schema/count pairs v2/38 and v3/46, while preserving original
+clock/cleanup/ownership mechanics. Its first crossed-pair test fixture error
+(Path.endswith) is being preserved and corrected without relaxing the assertion.
+Mint fresh ROOT local admission/plan/output for original014 offline analysis only.
+No serial015 until successful original audit and fresh capacity. Only the five
+unfamiliar-human trials are waived; all other original gates remain required.
+
+## Original014 offline audit failure preserved; progress-stream correction pending
+
+October 11, 2026. The preceding status-only turn made no development progress.
+This continuation revalidates the worktree and the preserved failure checkpoint.
+The full ten-package goal remains active at approximately 40% engineering
+readiness, with 0/10 packages fully release-qualified. Runtime and both paired
+memory-arm inputs remain held; only the five unfamiliar-human trials are waived.
+
+Frozen analysis controller P01 independently passes 14 controls, including two
+actual synthetic guardian/CLI cases, with 4006 pre/post bindings and ten production
+import origins. ROOT launch 0ed24a/session45785 reaches 711832/exit0 in 11.673s
+under its original 90s budget. Independent 617dbc audits five actual owners and
+freezes local offline-analysis admission. These checks qualify the analysis
+runner's tested scope, not the original study or a release gate.
+
+Actual original014 offline analysis c06002 terminates with exit1 in 0.849s.
+Its child fails AuditBodyBound because P02 incorrectly limits the complete
+run-owner stdout to 8192 bytes. Original stdout is 56531 bytes: 360 periodic
+progress records and one 3037-byte final report, within the unchanged original
+65536-byte capture limit. This is an audit-parser defect, not a failed original
+diagnostic. Original9354 remains completed e8956f/exit0 and is not restarted.
+
+Independent 8ad05c verifies the failed analysis owner's command, process birth,
+group, reap, capture, source/interpreter and returned receipt publication joins,
+with actor exit1, guardian exit-9, original five-second cleanup budget and zero
+retained I/O. The full original931 input rehash and journal replay are incomplete.
+P02, controller P01 and the failed output namespace remain preserved unchanged.
+
+Current inherited checkpoint:
+continuation-after-memory-original014-analysis-failure-root01.json, 193110 bytes,
+SHA256 b9f073edfbeafe96b8df533cf253b911bd5b7e6fb78a907bc3e4440d11054daa.
+Failure terminal audit: memory-original014-analysis-failure-terminal-audit-root01.json,
+10948 bytes, SHA256 d6ced0d4c762ba6d09d14e51f4d5a738c96cbfa92cfae9587a4dad8b677e88f8.
+
+Next: freeze and independently replay a separate P03 audit that validates the
+complete source-defined progress stream against primary journal cycles, timing
+and maintenance counters, then validates its unique final report. Preserve the
+65536-byte total capture and 8192-byte final-report limits. Retry only offline
+analysis with a fresh plan, admission and output namespace. No serial015 arm
+before successful original audit and fresh capacity checks. Required native72h,
+separate24h recovery, Windows, full256 storage, three-domain held-out retrieval
+and exact-distribution release checks remain outstanding.
+
+## Original014 diagnostic reaches actual terminal; independent evidence audit pending
+
+October 11, 2026. The full ten-package release goal remains active at approximately
+40% engineering readiness, with0/10 packages fully release-qualified. Previous
+turn made progress through50 independent full synthetic audit checks/3917pins
+and actual outer receipt closure. This turn preserves the actual terminal of
+the SAME original9354 diagnostic without restart, authenticates its retained
+10-string argv/localplan/Source06 entry for pending offline analysis and finds
+three concrete prospective-runner defects. HEADba6e17 remains afc06051; W runtime,
+Source06 and both paired-arm inputs stay held. Only five unfamiliar-human trials
+are waived; every other original gate remains required.
+
+Original9354 reaches authoritativee8956f/exit0 with no live session and empty
+output. Exact tool object is memory-original014-terminal-tool-root01.json126 B
+SHA3e202d24c627d962d9e19fe01caca15299e6f006ca75cab1cfdcf39878cf7cf0.
+Source-bound final entry report has work_passed=true, no primary/cleanup/secondary
+error, start1133024210211625/end1154744210211625 and prepublication disposition
+1154636861507041. Saved source reportbc47a3 records statuspassed/failurenull,
+21600.0021926s,21600 cycles for each12 actors/259200 total, API maximum unexplained
+gap1.301889875s and2050 Node resource frames. Old SDK counters remain unavailable.
+These are source-reported results, without independent full-journal replay or
+memory/platform/OS/endurance qualification. Six hours do not satisfy72h/24h gates.
+
+ROOT19ad1b freezes terminal-registration1784 B
+SHA10f880f46114c5cfbfc2a0aa730f684d14a6d2d34ca00d1fc10c6b09b26d9bb5,
+plus separate authentication-scope1464 B
+SHAc0681f9f7f6386b543ee22e11860453cbd5367aae637929d745ee4d5bab7a337.
+Registration binds actual terminal, exact334345B local plan,14512B original
+Source06 entry and retained actual argv. The argv is not a reconstructed tool
+transcript; no original outerguardian existed. This permits only a future bounded
+descriptive offline audit after runner freeze/review. Original931 input hashes,
+full API/resource/process/clock journals and original-owner audit remain pending;
+no serial015 arm is dispatched.
+
+Developing prospective180s runner source-onlyc5a9ee review finds three bugs:
+successful collector IO includes a required third scope field that initial
+exact-two-field equality rejected; output assignment before freshness/mkdir
+could publish into a rejected namespace; raw source-closure read lacked bounded
+strong acquisition. Sol corrects these before freezing: exact scoped zeroIO
+check, acquired_root latched INSIDE mkdir callback before postcheck and bounded
+retained read_object. Source-only45c826 confirms acquired-root latch and corrected
+receipt handling. Agent reports12 source controls and two real synthetic guardian/
+CLI cases passing; this still requires frozen artifacts and independent ROOT
+replay. No developing runner is admitted for actual study analysis.
+
+Full inherited handoff: continuation-after-memory-original014-terminal-root01.json
+185516 B SHA2955e3b7e8265b8b326996a823ce15cbd021171f9452d3e012b265d0fc6269ee,
+actual8fed6d/exit0. Raw actual tools37918 B
+SHA1940934267b336f0faf2db58d6605d8330aec43d075348369e891b914bfeb3e1.
+It retains all original packages, release gates, prior failures and independent
+P02 evidence. Final bounded resource point4ae54a sample2049/21590.0098s has
+six unchangedNode PID fields/no reported failure/summedRSS534806528; point only,
+without process-completeness, plateau/cause or qualification claims.
+
+Next: freeze/review actual owned180s analysis launcher with originalfirstfailure5s,
+replay real synthetic success/failure and returned receipt custody, then ROOT
+supplies the preserved actual terminal/registration to independently audit all
+931 inputs and original journals. Inspect complete evidence before fresh capacity
+and serial015. No pooling, forcedGC, new originalguardian or restart. Native72h
+and separate24h recovery, Windows, full256 storage, three-domain held-out retrieval
+and final exact distributions remain required.
+
+## Complete copied synthetic memory audit independently passes50 checks
+
+October 11, 2026. Full original ten-package goal remains active at approximately
+40% engineering readiness, with0/10 fully release-qualified packages. Previous
+turn made progress through41 component checks and actual outer receipt closure.
+This turn independently verifies complete copied synthetic audit wiring and its
+new report/clock/body/phase joins. Freshbcf89d confirms afc06051; W runtime,
+Source06 and both memory-arm inputs remain held. Only five unfamiliar-human
+trials are waived; all original numerical/native/endurance/distribution gates
+remain required.
+
+Frozen memory-terminal-audit-proposal-02 descriptor4798 B
+SHA6563cd22ff0edab726f2b97ec8c79dba57a2f01b87454ce366caf655ad397a33,
+manifest15040 B SHA3b26a87460e5f824b8cdec77e84aeca112365c417660790a258716f90e9b39df,
+and source-manifest9503 B SHAb779d91d166c7810d8023461cb6034737f013d25b36a8be47b5c9a9e68a12d51
+retain all33 prior control IDs and add5 full-flow controls. Exact original
+seven AST source bodies,25 artifacts/11 references and3 module import origins
+are bound. The first full fixture exposed P01's actual clock tuple/JSON-list
+comparison defect; failed source/test snapshots and failure01f395->3f4362
+remain preserved. Successor normalizes only original clock JSON serialization,
+without changing values or original reducer checks.
+
+Independent2fde10/session70787 reachesa301cd/exit0 in28.204s under original90s.
+All38 frozen controls,8 ROOT custody controls and4 ROOT full-call-path controls
+pass without skips, with3917 exact pre/post bindings. Complete copied flow uses
+931 unique small fixture input paths,13 inner owners and2161 resource frames,
+plus original API/clock/resource and6h descriptive process reducers. ROOT
+rehashed negative cases prove full-call checks refuse changed capture limits,
+freeze timeout121 despite matching receipt/config/body digests, changed resource
+wrapper path and changed process birth despite matching report/body digests.
+Stored/captured8192 run reports, closed freeze directory/planSHA output, memory
+plan body, resource path/body/count and phase timeout/capture limits are joined.
+
+Fixture inputs={} deliberately does not exercise actual archive/native/harness
+closure. Invented fixture terminal and copied receipts provide no original
+command authority, OS lifetime, plateau/cause or endurance qualification. No
+SDK/native/VM/model workload, actual original journals or931 hashes were read.
+Independent207290 audits actual ROOT outer command/birth/group/reap/capture/
+helper/interpreter and returned publication/zero retained I/O under original5s
+cleanup. OriginalSource06 default snapshot receipts stay subordinate to actual
+original tool terminal; no missing outer guardian is invented.
+
+ROOT preparer failede869b7 before launch because it assumed P01's schema key.
+Unchanged failed01 script and raw result are preserved. Explicit ROOT02 adapter
+requires P02's full_copied_synthetic_audit_wiring_tested key; no production/schema
+or test assertion is weakened. Actual01a9fe preparation then launches the owned
+independent replay. P01 remains immutable and its evidence remains component-only.
+
+Full inherited handoff: continuation-after-memory-terminal-full-wiring-root01.json
+180560 B SHA1f3323dc3a7f13ae2af25b29bcef3eba60146e30c44087b63faf608933d5724e,
+actual207290/exit0. Terminal audit1162677 B
+SHA6d2d83709f373b6a0706e1eefa3ed9ddf44cc7f0e70dbfb5b8d98afcfddc5caa,
+memory-full-wiring-original-tools-root01.json33262 B
+SHAaeaf7e702bcb4b717462d7c275a59d2d07c8e29c193e8919e9e81eadb8a7c737.
+All original gates, other packages and previous failures remain inherited.
+
+Original9354 remains freshly live7d30a2. Bounded complete pointd02e6e is
+sample1990/20964.0314s, six unchanged Node PID fields, no reported failure and
+528269312 summed RSS bytes. Point only; no full process/plateau/cause/qualification
+claim. Preserve same handle to authoritative terminal. Sol prepares an isolated
+owned180s offline analysis launcher with original first-failure5s cleanup and
+borrowed absolute end. Freeze/review it, then ROOT supplies actual original
+terminal and frozen registration for full931 ownership/API/resource/process/
+clock audit before serial015. No automatic arm, pooling, restart or forced GC.
+
+## Independent memory audit components pass; complete audit wiring remains pending
+
+October 11, 2026. The original ten-package goal remains active at approximately
+40% engineering readiness, with 0/10 packages fully release-qualified. The
+preceding status turn was a verified wait: actual4ffae4 confirmed original9354
+live. This turn makes concrete progress through immutable component replay and
+an actual outer command/birth/group/reap/capture/returned-publication audit.
+HEAD remains afc06051; W runtime, Source06 and both memory-arm inputs are held.
+Only the five unfamiliar-human trials are waived; all other gates remain required.
+
+Latest inherited checkpoint is continuation-after-memory-terminal-components-root02.json
+177011 B SHAc240189852e2cdc909e74c03d7dc18eb45d1041577cf15a2f1d90a5c57fbbc27,
+actualabdc42/exit0. It preserves root01 below and binds subsequent source feedback.
+Fresh4d73ae confirms the same original9354 live. Developing successor source-only
+75123c/efcf58 shows the complete copied synthetic flow and the correction for
+clock tuples serialized as JSON lists; its agent-reported first failure and
+successful replay still require ROOT inspection of immutable evidence. ROOT
+also requests freeze capture directory/planSHA equality, run capture/report
+equality, guardian-config/receipt timeout equality, per-phase original bounds
+and exact65536 capture limits. All are original-source joins, without claiming
+native/OS/endurance qualification from fixture metadata. Await frozen successor.
+
+Frozen memory-terminal-audit-proposal-01 descriptor5490 B,
+SHA9a224a902b5a720c47c5fd2b314aa6c25f7d480569fe6c9a277c7c8b7456e5a1,
+manifest11247 B SHA3fc632b41b8c57cdcfca01430194bf6506cfc886122fd7c6e9446d697a1d00d8,
+and source-manifest9455 B SHA581d03398ae5d3cdf59ff0b9c8587639648e34c4015f7d84f1c5fe2dd65099b0
+bind seven original AST replay source namespaces. Source review corrected
+command newline framing, exact raw birth-body digest, original entry-result.json
+filename, borrowed original analysis end and explicit helper/interpreter custody.
+It preserves the direct original tool command rather than inventing an outer
+guardian. Custody checks now join private launch/group/reservation, actor reap,
+control body framing/digests and exact helper/interpreter bytes.
+
+Independent7501ae/session92458 reaches60979c/exit0 under its original90s work end.
+All33 frozen controls and8 additional ROOT controls pass without skips, with86
+exact pre/post bindings. The ROOT controls use copies of an archived prior real
+synthetic receipt and refuse rehashed foreign guardian/group, private actor,
+unreaped actor, changed body and lost-reservation records. Copied fixture metadata
+does not prove new subprocess or original-study custody. Independent015ae4
+audits the actual outer process and returned collector closure: zero retained
+streams/rawFDs, original5s cleanup, exact command/birth/group/reap/captures and
+helper/interpreter images. No SDK/native/VM/model workload was dispatched.
+
+This is component-only evidence. A successful complete audit flow has not yet
+been tested; original study journals and its931 pins have not been replayed.
+Sol continues an isolated successor with931 unique synthetic input paths,
+all13 inner-owner joins, complete resource/API/clock/process projections and
+study-plan/resource-result digest/count joins. Freeze and independently replay
+before any original terminal analysis or serial015 arm. No execution admission
+or OS-lifetime/full-endurance qualification follows from these controls.
+
+Full inherited checkpoint: continuation-after-memory-terminal-components-root01.json
+175674 B SHA07f4a3d0b20d48ee1291e9adebb2ef66fdf21d05e56f9d498313099488a53b84.
+Terminal audit: memory-terminal-components-terminal-audit-root01.json34112 B
+SHA4b5b85e7b490cb72b6f85901868a5ed17320c3782ab1bb6b334c055ef869648f.
+Actual raw tools: memory-terminal-audit-original-tools-root01.json163168 B
+SHAff8d8c6368ce13e671c60087d6b14b289225e427025b3b9cc3b720de9a7f0598.
+The checkpoint retains all original packages, earlier failures and release gates.
+
+Original9354 remains live6acb52. Bounded complete pointcdcb3f is
+sample1956/20609.0104s, six unchanged Node PID fields, no reported failure and
+526073856 summed RSS bytes. This is a point observation, without whole-process
+coverage, plateau/cause or qualification claims. Preserve the same handle through
+authoritative terminal and complete931pins plus ownership/API/resource/process/
+clock audit before reduction or serial015. Native72h plus separate24h recovery,
+Windows, full256 storage, three-domain held-out retrieval and final distribution
+gates remain required. No pooling, forced GC or restart is authorized.
+
+## Guardian descriptor custody independently verified; full memory audit continues
+
+October 11, 2026. The complete ten-package release goal remains active at
+approximately 40% engineering readiness, with 0/10 packages fully qualified.
+The preceding progress-bar reply was status only; this continuation makes
+concrete progress through an immutable successor review, actual subprocess
+controls and returned-receipt audits. Only five unfamiliar-human trials are
+waived. Fresh 61f8f5 confirms HEAD afc06051; W runtime, Source06 and both paired
+memory-arm inputs remain held unchanged.
+
+Frozen P10 descriptor 3905 B,
+SHA 175b404a13dd32f058f7598299cd58378d3a0c2cf592292c18a3e015c729e727,
+and manifest 100865 B,
+SHA eac33770b4fe59300143f3e201d77e69baa984148a4fcae1089f3340880bbb2b,
+retain all 129 P09 control IDs and add nine. Four runtime bodies change,
+one guardian helper is added, and 21 runtime bodies remain exact P09 bytes.
+Inactive source closure remains 23 bodies; active closure enrolls all 26.
+Candidate has no bytecode. Original failure/projection artifacts remain bound.
+
+Independent ROOT ac35b6/session80779 reaches actual b17b37/exit0 under its
+original 90s work end in 35.955s. All 138 frozen controls, 12 original legacy
+controls and 14 additional ROOT controls pass without skips. The report has
+1071 pre/post bindings and 25 exact Python import origins. Actual parent
+duplicate identity and closure, actor descriptor exclusion, no-spawn duplicate
+postcheck retention/disposal and inactive default no-transfer behavior are
+verified. Actual postlaunch disposal failure retains private supervisor custody
+and closes/reaps it under the original shared cleanup end. It does not assert
+successful actor execution or reader/writer/full cleanup.
+
+ROOT fixture failures are preserved rather than reclassified as passes:
+bda35b/session3626 -> 1cad94/exit1 and 78fb1a/session49611 -> 161a7a/exit1.
+Each passed the first 160 checks, then failed two of four new ROOT controls.
+ROOT01 omitted the failed-child cleanup budget; ROOT02 reserved a slightly later
+end than the collector had already requested. Existing controls correctly
+refused wait/receipt closure, leaving an empty fault receipt and an explicitly
+retained stream that affected the following zero-owner check. ROOT03 corrects
+only the fixture: latch first failure, clip monotonically to the earlier
+requested end, publish the required shared reservation, then invoke the original
+collector. No production edit, deadline extension or weaker assertion obtains
+the successful replay. Both incomplete inner fault receipts remain unqualified.
+
+Independent 858e32 audits eight complete outer/child owner command/birth/group/
+reap/capture/source/returned-publication joins, one separately scoped actual
+pre-I/O disposal join, and the two failed fixture outer owners. Returned P10
+owners have zero retained collector streams/rawFDs. Parent/child prepaid byte
+and file partitions and original five-second cleanup joins remain exact.
+Guardian terminal publication precedes guardian-local close; parent-close
+observations do not prove independent post-close guardian OS lifetime.
+Fresh-root acquisition/anchor relocation, rejected partial link artifacts,
+native/raw/thread/transitive/OS writes, all-output capacity and real SDK/BPE
+dispatch remain unresolved. This scoped result grants no full-study admission.
+
+Latest full inherited handoff: continuation-after-publication-p10-root02.json
+171980 B, SHA 5798d828f320fb63070f696fbdff3c7113ba11d87084e4b4a57d22265a3bad6d,
+actual 40e319/exit0. It retains root01's independently successful audit and adds
+subsequent source feedback and freshly live original9354 poll14b587.
+Terminal audit: publication-p10-terminal-audit-root01.json 362957 B,
+SHA 56e4cf635b3bd24d5bbe730106f517d7f4026e47c5776cb09a1efefe851cd55e.
+publication-p10-original-tools-root01.json preserves actual launch/poll outputs,
+source reads, preparation and fresh-state tools; it is bound by that handoff.
+All earlier failures, original plans and release gates remain inherited.
+
+Original memory9354 is freshly live 303a50. Complete bounded b6e338 is
+sample1816/19135.0157s, with six unchanged Node PID fields and no reported failure.
+515129344 summed RSS bytes are derived from the six resource-point rows;
+this is not full process coverage, a completed memory gate, or a cause/plateau
+claim. ArrayBuffers remain included in external, without double counting.
+Preserve the same handle to authoritative terminal, then complete original
+931 input pins, ownership, API/resource/process/host-clock journals and exact
+descriptive reducer review before serial015. Sol prepares an isolated complete
+offline terminal audit and adversarial synthetic controls without reading live
+journals or dispatching SDK/native/VM/model workloads. Its developing code has
+not been independently executed by ROOT. Early source-only633061 review finds
+command framing/birth-body/path joins to correct before freezing. Original
+Source06 writes entry-result.json; original command framing includes LF and
+terminal birth digests bind exact file bytes. Retained original outer argv has
+ten strings, correcting earlier prose that called it eleven. Directory-only
+9a1747 finds actual freeze/run owner directories and no separate outer guardian
+directory. Do not invent an outer guardian receipt: authenticate original direct
+tool-command terminal and exact Source06 source/argv/clock/postpublication
+semantics separately from child collector-owner receipts. Full external guardian
+or OS-lifetime proof remains unproven. The proposed offline analysis-body timer
+does not establish whole-command ownership; frozen ROOT analysis registration
+and independently owned launcher are still required. No pooling, forced GC or restart.
+Native 72h and separate 24h recovery, Windows, full256 storage, independent
+three-domain retrieval benefits and final exact distribution gates remain held.
+
+## Three publication defects corrected and independently replayed
+
+October 11, 2026. The full ten-package goal remains active at approximately40%
+engineering readiness, with0/10 packages fully release-qualified. This turn makes
+concrete progress through demonstrated defects, implementation corrections and
+independent complete successor review. All original release gates remain held;
+only the five unfamiliar-human trials are waived. Fresh7a7c05 confirms afc06051.
+W runtime, Source06 and both paired memory-arm inputs remain unchanged.
+
+Frozen P09 descriptor3044 B,
+SHA4ae470f36cc73d1d912b554c6cd8760fa73486fb3f57cb44c2206506dbbd589a,
+and manifest92331 B,
+SHA2f115dfa8956cdce53e0168f1bad5d7f0f4fdbe606536f222e9e5f5c88f9fdbe,
+retain all122 P05 control IDs and add7. Exactly3 production modules and1 test
+change from P05;22 runtime bodies remain identical. Candidate has no bytecode.
+Original P06 cache exclusion, P07 unresolved alias gap, P08 bare-fixture timer
+exit142 and subsequent quota-before-window refusal remain preserved. No production
+clock, native cap or inactive default is weakened to obtain passing controls.
+
+Independent ROOT efee83/session10504 reaches actual5ed80b/exit0 under its original
+90s end in31.498s. All129 frozen controls,12 legacy controls and10 additional
+ROOT controls pass without skips. The report contains1037 pre/post bindings and
+24 exact Python import origins. Actual replaced created-source link is refused;
+real substituted FIFO is opened nonblocking and refused before final publication.
+Failed construction retains the actual acquired rawFD and refuses another install.
+The synthetic disposal-window reset is test teardown only, not a production
+deadline renewal. Actual guarded counter now returns zero retained streams/rawFDs.
+
+Independent13a1ae audits6 owner command/birth/group/reap/capture/exact-source/
+returned-publication joins: outer ROOT, guarded counter, charge-only counter,
+short-role actor, original no-helper child and expected failed registered child.
+All actual returned owners have zero retained streams/rawFDs. The failed parent
+retains its failure and disjoint prepaid child cleanup; original5s cleanup and
+aggregate byte/file joins are verified. Physical receipts65536, native frames
+33554432, native replies67108864 and cell journals256MiB remain unchanged.
+
+Full inherited handoff: continuation-after-publication-p09-root01.json146005 B,
+SHA6b9c73fe8eeb5ddbe3eca8bca11ca6715cc9a24b71caa4fe9c5ffa0ab170908d.
+Terminal audit: publication-p09-terminal-audit-root01.json341775 B,
+SHAbdce6f7a984d2ee6d7e4087ce1be411382ae4b8964b09fd3528d95264af472c9.
+Actual raw tools: publication-p09-original-tools-root01.json37186 B,
+SHA42cea99afe16d6ea7e10c7a5204a42f6947e6c5b69a72d75d1554aecfd647e52.
+Failed P05 run, scripts, audit and fixtures remain inherited unchanged.
+
+Sol now implements explicit descriptor custody for guardian subprocess control
+files in an isolated successor. Inactive guardian behavior must remain exact;
+the new transfer must retain actual duplicates before fallible checks, exclude
+the actor from inheriting them, and close every parent/guardian copy under the
+original ends. Freeze and independently replay before any execution admission.
+Fresh-root creation identity, anchor relocation, rejected partial link artifacts,
+native/raw/thread/OS paths and capacity remain explicit unresolved scope. This
+successful synthetic review grants no universal output or full-study admission.
+
+Original memory9354 is freshly lived93eff. Complete bounded a5e648 is
+sample1668/17582.012s with six unchanged PID fields, no reported failure and
+506101760 summed RSS bytes. It remains a live diagnostic, not a completed memory
+qualification or cause/plateau claim. Preserve the same handle through terminal,
+full931 pins and original owner/API/resource/process/clock review before serial015.
+No SDK/native/VM cohort, pooling or forced GC is dispatched during either arm.
+Native72h plus separate24h recovery, Windows, full256 storage, independent
+three-domain retrieval benefits and exact final artifacts remain required.
+
+## Independent held-publication replay finds three release-blocking defects
+
+October 11, 2026, 00:44 PDT. The complete ten-package goal remains active at
+approximately 40% engineering readiness, with 0/10 packages fully release-qualified.
+The preceding progress-bar turn was status only. This continuation produces
+independent candidate evidence and sends concrete defects for implementation.
+Only the five unfamiliar-human trials are waived; all original numerical,
+native, endurance and exact-distribution gates remain required. Fresh a619c0
+confirms HEAD afc06051; W runtime, Source06 and both memory-arm inputs remain held.
+
+P05 descriptor2244 B, SHA8d94c31f1cbd890e52908a06fef9af5a107634ad40b8e8d90be1fa242879b41c,
+freezes25 runtime bodies,24 Python plus Node, all109 predecessor control IDs and
+13 added controls. Independent ROOT e3ec9e/session55009 reaches actual900ca1/exit1:
+all122 frozen controls and12 legacy controls pass, followed by8/9 ROOT controls.
+The actual counter returns retained_finalization_io.streams=1 instead of0.
+ROOT preserves the failure rather than accepting closure. Its outer owner has
+verified command/birth/group/reap/capture joins, cleanup complete and zero retained
+streams/rawFDs. The counter assertion prevented saving its returned disposition;
+its pre-close receipt alone cannot prove actual final owner closure.
+
+Two further defects are independently reproduced: failed helper construction
+leaves an acquired actual rawFD open with neither budget.held nor HELD_OWNERS
+retaining it; ROOT's separate external owner disposes that controlled FD. A
+previously created source replaced by a foreign regular file is accepted by
+same-parent link publication. A real FIFO fixture also shows link acquisition
+missing O_NONBLOCK; ROOT intercepts the potentially blocking open before dispatch,
+so this is not a claim that an actual hang was run. Full ROOT post-run pin report
+was not published after the failed assertion; the later failure audit rechecks
+packet/fixture/owner sources separately. P05 candidate has no bytecode caches.
+
+Sol continues isolated corrections for constructor custody, created-source inode
+binding/nonblocking link and underlying-stream/NamedStream alias identity. The
+agent reports20 focused helper controls, including an actual synthetic counter
+and precise expired-close retention. P06/P07 are preparation-only; clean frozen
+P08 and independent complete replay remain pending. No developing code is run
+by ROOT and no candidate is applied to W. Explicit fresh-root creation identity,
+anchor relocation, rejected partial link artifacts, guardian/native/raw/thread
+outputs and filesystem overhead remain outside universal containment claims.
+
+Native application review f8938b joins22 exact Git bodies to the two selected
+build-source receipts, with25 pre/post pins. It covers graph, selection, prompt,
+snapshot, answer, views, chunking, explanation, tokenizer, library and worker
+units. Native frame33554432 and response67108864 caps are unchanged. Report
+native-stdio-callees-review-root01/review.json35713 B,
+SHAeba90b930215f534889305757ae1aefb18adf62961186e2689d6a2213355f4f7.
+Textual source inventory is not a semantic callgraph, transitive OS/lifetime
+write proof, broker-endurance claim, hermetic build or capacity admission.
+
+Full inherited handoff50454f: continuation-after-publication-p05-failure-root02.json,
+137156 B, SHAd0d32d4be28bf269581bbb76b61dcddc3e478a778dafd26beb1724c3bfc46368.
+Failure audit226 references: publication-p05-failed-replay-audit-root02.json67893 B,
+SHA22f00e433994293515672ec5c7cc23a45aa9dacebd689a64e88fd7c1b23fc341.
+Raw tools: publication-p05-original-tools-root01.json181565 B,
+SHAea38641fc756d19e62d795fa0e2e9a715fdcd739c9b4dd4bdab6270121ada962.
+Terminal900ca1 fields are a ROOT-recorded summary, not a full raw terminal
+transcript or exact finish clock. Initial audit520d86 failed on a mistaken
+list-versus-count comparison; preserved root01 and corrected root02 change only
+that assertion. No failed implementation or evidence packet is overwritten.
+
+Original memory9354 is freshly live178498. Bounded complete a1ce63 shows
+sample1627/17149.008s, six unchanged PID fields, no reported failure and501153792
+summed RSS bytes. This is point evidence, not completed memory/cause qualification.
+Preserve the same handle through authoritative terminal and full931 input pins,
+owner/API/resource/process/clock audit before serial015. No forced GC, pooling,
+concurrent SDK/native cohort or VM launch. All prior mandatory gates are inherited.
+
+## Terminal receipt checks implemented; held-directory integration continues
+
+October 11, 2026, 00:26 PDT. The complete ten-package goal remains active at
+approximately 40% engineering readiness, with 0/10 packages fully release-qualified.
+The previous turn made concrete progress with the independently replayed P03
+127 controls and original ownership audits. This continuation implements offline
+receipt checks and reviews developing held-directory code. Original numerical,
+native, endurance and exact-artifact gates remain required; only the five
+unfamiliar-human trials are waived. Fresh HEAD967b2f remains afc06051; runtime WIP,
+Source06 and both paired memory-arm inputs remain held.
+
+memory-terminal-owner-joins-root01.py implements separate actual-terminal,
+original-entry, outer-owner, inner-receipt and diagnostic-scope checks. The inner
+receipt keeps its original 65536-byte limit, rejects duplicate/nonfinite JSON,
+joins exact body digest to returned cleanup, requires all13 original acquired
+owners and their initial/creation PID joins, and preserves the original5s cleanup
+end. A complete published snapshot cannot erase later cleanup failure. A live
+handle, observation timeout or failed terminal cannot authorize another arm.
+These functions are one component of the future independent terminal audit;
+they do not prove full command/birth/group/capture or kernel lifetime, nor do
+they replay API/resource/process/host-clock journals or recheck all931 inputs.
+
+Actual4d3ca4/exit0 passes13 adversarial synthetic controls without skips in0.003s,
+including missing/replaced owners, actual reader/stream flag gaps, changed receipts,
+renewed cleanup ends, late cleanup failure, and diagnostic-scope drift. No live
+study journals are read and no SDK/native/GC workload executes. Manifest0a0238
+freezes memory-terminal-owner-joins-manifest-root01.json, 4176 B,
+SHA c217449c00fa6d2ebf2fe7142b3cc226d334edb30fc7856b7d784ef91f6d10ab,
+with10 pre/post source/control references, including exact local plan and four
+Source06 bodies joined to its registered931-pin inventory. Preparing these checks
+after the diagnostic began does not make them preregistered acceptance gates.
+Actual9354 terminal and full original postpublication/ownership/API/resource/
+process/clock/pin review still precede serial current015 admission.
+
+Sol continues scifact-held-publication-development-01 outside W. Its developing
+scope includes descriptor-relative parent/child reports, owner receipt/captures/
+command acquisition, selected child Path.open writes, and directory/link/unlink
+wrappers. Conditional helper imports preserve inactive defaults. Agent-reported
+3f7ffa passes37 focused controls, including30 publication predecessors and7 held
+controls; ROOT has not independently replayed that unfrozen directory. Original
+agent integration failure5844cc is retained: fdopen.name is an integer FD.
+NamedStream now delegates the actual stream while preserving pathname metadata.
+Full original109 controls and remaining proof/index/subprocess/raw-write inventory
+are still required before successor freezing and independent review.
+
+ROOT reads115fc6/b4f8dd/00d9d7 without executing developing code. It sends concrete
+followups for retained stream ownership before raw-FD transfer, the fresh-root
+mkdir-to-open substitution gap, and inode anchoring versus live pathname ancestry
+when admitted directories move. Existing append acquisition must bind an authorized
+created inode or refuse unbound hardlink substitution: no-follow alone is
+insufficient. FIFO acquisition must not block before the regular-file check.
+Same-parent link's identity check can detect a changed source after partial
+publication; that is not prevention. These are implementation scope concerns,
+not independently demonstrated candidate failures or universal containment claims.
+Native/dependency lifetime output paths, filesystem overhead and full capacity
+remain unproven. Original capture/journal caps and first-failure ends remain held.
+
+Full inherited handoff: continuation-after-held-publication-preparation-root01.json,
+132368 B, SHA c0d53d1a4c64b2ecaf6722da51ac39f04d889febea23c69ebe406ce249b97866.
+Preparation audit: held-publication-preparation-audit-root01.json, 6999 B,
+SHA 5d54fd064ef5c4c58583bda01b704654db3c25e540853b35134d19ea515d0ef8.
+Raw source/tool evidence: held-publication-original-tools-root01.json, 139094 B,
+SHA 580c6e2a8294fb2809e8854689807c799ea990e835727747726adb99359715dd.
+Truncated source inspection and absent guessed filenames remain recorded; neither
+is treated as complete proof. All prior P03/native/recovery/Windows/retrieval/
+storage/exact-artifact evidence and mandatory gates remain inherited unchanged.
+
+Original memory9354 is freshly lived51c6f. Complete bounded resource ed272e is
+sample1542/16254.025s with six unchanged Node PID fields, no reported failure,
+and492421120 summed RSS bytes. This point establishes no plateau, cause or completed
+study. Preserve the original handle through authoritative terminal; no restart,
+pooling, forced GC, concurrent SDK/native cohort or VM launch. Full256 storage,
+native72h uninterrupted and separate24h recovery, Windows, held-out retrieval and
+exact-distribution qualification remain required.
+
+## Whole-entry publication partitions independently exercised
+
+October 11, 2026, 00:16 PDT. The complete ten-package goal remains active at
+approximately 40% engineering readiness, with 0/10 packages fully release-qualified.
+The preceding progress-bar response was status only. This continuation independently
+verifies a concrete publisher successor and selected native startup sources.
+Original numerical, native, endurance and exact-artifact gates remain required;
+only the five unfamiliar-human trials are waived. Fresh HEAD37f0c3 remains
+afc06051. Runtime WIP and both memory-study source closures remain held.
+
+Sol freezes scifact-publication-integration-proposal-03/descriptor.json, 2157 B,
+SHA 3504ded4c6a9cab498c253eb66d3b01501df1abd2447ee13f0a4b9dad3fc7d94;
+manifest.json, 27485 B,
+SHA db23a1c1f87c275e300e64085b201e41e3afbd4917fbe29d52fb8f4324994e65.
+Eight runtime bodies change and sixteen remain byte-identical to P02. Registered
+parent and child partitions sum exactly to the aggregate; the parent prepays the
+child allowance before dispatch and cannot publish within its child subtree.
+Explicit writer roles preserve the original 256 MiB cell journal reservation
+even with a short actor timeout. Receipt accounting prepays 128 KiB for the
+unchanged 64 KiB physical receipt cap, covering conservative double charges.
+Static canonical ancestry checks refuse existing symlink aliases. Exceptional
+parent/child exits reset the installed guard. Directory acquisitions consume the
+finite path-slot quota; filesystem inode/extent overhead remains unproven.
+
+ROOT02 launch c056f7/session64110 reaches authoritative terminal128def/exit0
+within 21.491 s of its original owned 90 s window. All 109 frozen controls,
+12 original legacy Python controls and six independent controls pass without
+skips. ROOT verifies 911 exact pre/post bindings and 23 Python import origins.
+Four retained synthetic child cases exercise the actual counter, a short-timeout
+cell journal, no-helper default operation, and registered parent-to-child failure.
+The last case retains the parent failure and child cleanup within its prepaid
+subtree; it does not report success. The static alias case refuses before writing
+to the sibling directory. No SDK, native worker, BPE, oracle or model is dispatched.
+
+Terminal audit b1b19f joins the successful outer owner and four retained child
+cases through command/birth/group/reap/raw captures and returned receipt closure,
+with zero retained streams/raw FDs. ROOT01 terminal5626e9 failed an obsolete ROOT
+accounting expectation after its 109 frozen and 12 legacy controls passed; its
+outer cleanup completed, and all files remain retained. The first counter's
+returned disposition was not saved after that assertion, so its pre-close receipt
+is not promoted to full closure proof. Audit attempt480c15 incorrectly expected
+single-object stdout; actual stdout has two original synthetic CLI JSON records
+and the final ROOT record. Fresh audit ROOT02 validates all three rows. No failed
+attempt is treated as qualifying evidence.
+
+native-stdio-source-review-root01/review.json, 17749 B,
+SHA 0e82870d56ecff446456a57b088bf245f5523910ad8f3858ee3eb23283cb7d85,
+joins 12 exact Git blob bodies from the selected 0.14/0.15 builds and checks
+24 pre/post bindings. Both Cargo locks match the actual tiktoken-rs 0.12.0 crate
+checksum; seven archived members match local source. Its embedded ordinary
+vocabulary exactly matches the independent counter artifact. Manual review traces
+the selected no-argument stdio worker, in-memory graph and embedded tokenizer
+startup. This does not prove all native/dependency OS, allocator, panic, crash or
+lifetime output paths, hermetic compilation, filesystem containment or capacity.
+Original native capture and journal limits remain unchanged.
+
+Frozen INVENTORY-WIP.md contains older development status. The separate immutable
+scifact-publication-integration-status-corrigendum-01/manifest.json, 1273 B,
+SHA 087796495bdefafdaa64f4643b340229715d11297e197abc3922006aa24a51a5,
+corrects that status without altering P03. Static path checks do not close the
+check/write race. Sol now develops an isolated held-directory/no-follow relative
+acquisition successor with deterministic pathname-swap, root-replacement and
+descriptor-cleanup controls. Its early helper controls are implementation evidence,
+not integrated/native/OS qualification. Universal output bounds, allocation
+overhead, physical capacity and full scientific dispatch remain unadmitted.
+
+Full inherited handoff: continuation-after-publication-p03-root02.json, 128252 B,
+SHA f638890a7412a6604055986719e57aa79ea8981d5b95c638a0312cd7bc228271.
+Terminal audit: scifact-publication-p03-terminal-audit-root02.json, 325179 B,
+SHA 66a6d662641794c554342698aa7ed12161fae40490c35dace1b2a2d7d5249525.
+Original source/tool results and both ROOT runs remain in the matching P03 packets.
+
+Original memory9354 is freshly live59b4bd. Complete bounded resource a90c0f is
+sample1478/15579.009 s with six unchanged Node PID fields, no reported failure,
+and 492519424 summed RSS bytes. This point does not establish a plateau, cause or
+completed study. Original 931-pin and full owner/API/process/resource/clock
+terminal audit still precedes reduction and the serial current015 arm. No restart,
+pooling, forced GC, concurrent SDK/native study or VM launch. Full256 storage,
+native72 h uninterrupted and separate24 h recovery, Windows, held-out retrieval
+and exact-distribution qualification remain required and inherited unchanged.
+
+## Publisher integration independently exercised; remaining accounting gaps reproduced
+
+October 10, 2026, 23:49 PDT. The full ten-package goal remains active at
+approximately 40% engineering readiness, with 0/10 packages fully release-qualified.
+The preceding user-facing progress-bar turn was status only. This continuation
+produces new source and process evidence without changing the live-study runtime.
+Original numerical, native, endurance and final-artifact gates remain required;
+only the five unfamiliar-human trials are waived. Fresh HEAD521c64 remains
+afc06051. Runtime WIP and both memory-study source closures remain held.
+
+Sol freezes scifact-publication-integration-proposal-02/descriptor.json, 920 B,
+SHA a9a9f09a938089bd2e12845c1f598e8e96bb443e4cc62bfd534198266d061bfd;
+manifest.json, 15161 B,
+SHA 546e24ce847ad9f8523150361208e8a4aadcb88ef673424dd4273ff5f6da2f87.
+Six publisher/owner bodies change; seventeen runtime bodies remain byte-identical
+to the accepted matrix closure. One parent-only helper is added. Explicit active
+hooks charge producer, export, proof and collector publications before writes;
+captures and guardian pending/final controls reserve their original caps.
+No-helper default copies remain usable. Whole-entry installation and universal
+output/capacity bounds remain unestablished.
+
+ROOT03 launch b81db2/session11119 reaches authoritative terminal67c9c8/exit0
+within 2.58 s of the original owned 90 s window. All 19 frozen controls, 12
+original legacy Python controls and five independent controls pass without skips.
+All 17 predecessor control IDs remain. ROOT verifies 868 exact pre/post bindings,
+23 actual Python import origins, and three real synthetic Python child owners.
+The ordinary counter reserves eight output paths and charges 398462 B, including
+actual command/receipt bodies; original stdout/stderr/control caps remain intact.
+A real default child also runs successfully with the helper absent from sys.modules.
+No SDK, native worker, Node, BPE, oracle or prediction workload is dispatched.
+
+Two independent controls reproduce genuine incomplete accounting: a diagnostic
+actor with a 10 s timeout writes events.jsonl without a journal reservation,
+because P02 infers that reservation from exact timeout300; and a lexical path
+under the budget root traverses a symlink into a sibling directory. These are
+documented gaps, not acceptance tests for a complete output bound. Sol continues
+a new isolated successor with explicit writer roles, canonical ancestry checks,
+whole-entry parent/child budget installation and complete output inventory.
+Static path checks alone will not establish race-free filesystem containment or
+native/dependency lifetime bounds. Original caps and first-failure ends stay held.
+
+ROOT01/9062a5 fails on two ROOT fixture assumptions: an absent wrong-origin file
+raises FileNotFoundError, and the returned owner disposition includes an expected
+scope field. Its failed actor lacked a shared failure-cleanup budget, so its outer
+cleanup receipt also remains failed. Recorded supervisor PID13659 has no match
+in point inspection d91924; that does not retroactively establish complete cleanup.
+ROOT02/97174c preserves the exclusive timer's refusal of nested contexts; its failed
+actor cleanup completes with zero retained streams/raw FDs. ROOT03 uses corrected
+fixtures and a failure wrapper borrowing the same original end without stacking
+timers. All failed scripts, output, receipts and original tool results are retained.
+
+Terminal audit0e3277 independently joins the successful outer owner and three
+synthetic child owners through command/birth/group/reap/raw captures and returned
+publication closure, with zero retained streams/raw FDs. The audit does not promote
+the preserved failed ROOT attempts or synthetic controls to release qualification.
+Full inherited handoff: continuation-after-publication-integration-root01.json,
+119430 B, SHA 8f80c802eea3a94f02df239cf8183a0c405c771601af5e3fada096b67c463556.
+Terminal audit: scifact-publication-integration-terminal-audit-root01.json,
+295862 B, SHA 3c100a87476b6ebf839d7d1dcc4ec062071ea9bd0045600e3365dfb52bb61c36.
+
+Original memory9354 is freshly live5bc3cc. Complete bounded resource886d47 is
+sample1322/13940.013 s, with six unchanged Node PID fields, no reported failure
+and 474349568 summed RSS bytes. This point does not establish a plateau, cause
+or completed study. The original 931-pin owner/API/process/resource/clock terminal
+audit still precedes reduction and the serial current015 arm. No restart, pooling,
+forced GC, concurrent SDK/native study or VM launch. Full256 storage, native
+72 h uninterrupted and separate24 h recovery, Windows, held-out retrieval and
+exact-distribution qualification remain required and inherited unchanged.
+
+## Full public diagnostic workload and output admission controls verified
+
+October 10, 2026, 23:28 PDT. Full ten-package goal remains active at approximately
+40% engineering readiness, 0/10 fully release-qualified. The previous continuation
+made progress with93 workflow controls and original custody audits. This one
+prepares the actual complete public workload and independently verifies concrete
+output/metadata admission helpers. Original numerical/native/endurance/artifact
+gates remain required; only the five unfamiliar-human trials are waived. Fresh
+HEAD3ba6b6 remains afc06051. Runtime WIP and live-study sources remain held.
+
+Original owned public preparation9119e0/session18565 reaches authoritative
+terminal a2eaec/exit0 in4.44s. Parent and child share the same original90s end.
+All5183 original whole-paper records and300 original closed public query records
+are preserved. Explicit host views allow the complete public corpus for each
+query, with no mandatory roots or edges; this policy is chosen independently of
+annotations and does not test enterprise authorization/mandatory closure.
+No oracle or predictions are read and no SDK/native/BPE workload runs. Seed1504
+still yields the full7200 scientific diagnostic cells, all methods/runtimes/budgets.
+
+scifact-public-workload-inputs-root01/preparation.json9067B
+SHA0c76fe91da12cdb9814a55fbe46b7707a20375041e48c1d23a2fbf7a32b4bed9;
+workload.json24753781B SHAc3cfa145c27f8d525ce477b07dd0b42dd1125584e7676eec692c8ef041afa6c8;
+views.json16552866B SHA2b55d8845a25ef9b896ef3b833a8b653d8374d231cd6bc190e63ed8517ca2739.
+ROOT8a8e9f/exit0 independently checks49 exact pre/post bindings, full public
+corpus/query/view identity, preparation birth/group/reap/returned closure and
+11 output-model controls without skips. Actual ordinary vocabulary has199998
+unique token/rank rows and maximum token length128bytes. The rendered-byte bound
+is conditional on successful independent ordinary-BPE verification; it cannot
+justify lowering unverified native capture/journal limits.
+
+Authorized GPT-6.1 Sol freezes scifact-output-admission-proposal-01:
+descriptor1129B SHA1baa51eb8c0257d928d21ac6583b9cbea3e197ccb3139f45a4f2d8d8bb79593b;
+manifest3613B SHAc5ceaab2758e3b718cfce2603b0554b5bd29e072ea3180850673ab36ae531ac6.
+ROOT79cf1c/session67394 reaches authoritative terminal c8c0d7/exit0 within8.69s
+of its original90s end. Independently replayed17 new admission controls plus
+11 original model controls all pass without skips, with60 exact pre/post byte
+bindings. The ledger charges bytes/files before publication, keeps charges after
+a partial sink failure and permanently refuses after the first overflow. Exact
+Unicode path/JSON boundaries, one-byte overflow and invalid metadata are covered.
+These guards remain standalone and unapplied; no runtime ceiling follows yet.
+
+ROOT independently reproduces request sizing from every300queries/3budgets:
+maximum base55544B, flat-trial upper56089B, ranked-request upper56346B;
+replace_source call bodies8162376B per cell. Native transport framing is excluded.
+Original actor and counter hardcaps total2092223692800B before metadata and
+filesystem inode/extent/directory overhead. No lower capture caps, tight native
+response bound, all-output ceiling, capacity admission or implicit reservation
+retirement is claimed. Sol continues isolated actual producer/export/collector/
+owner publisher integration, including pending/partial/failure artifacts and
+original deadline/primary-error preservation. Fresh rights/exposure/OS/clock/
+ROOT stage plans and eligible volume capacity remain required before dispatch.
+Exposed scientific diagnostics remain separate from final held-out3domain gates.
+
+Original memory9354 remains freshly live06c0e7. Latest bounded complete line
+a796b3 is sample1214/12804.012s with unchanged six Node PID fields, no reported
+failure and466501632 summed RSS bytes. Full original931-pin owner/API/process/
+resource/clock terminal audit still precedes reduction or the serial current015
+arm. No restart, pooling, forced GC, concurrent native/SDK study or VM launch.
+
+Full inherited handoff45b8f9:
+continuation-after-public-output-preparation-root01.json108937B
+SHA6e574080e228cead0aa0fa374f8c22228dd6650a7981c42e1a8244cfc65b3402.
+Its terminal audit independently joins both actual QA owners, raw captures,
+original commands/birth/group/reap and closed returned publication with zero
+retained streams/rawFDs. All recovery/Windows/retrieval/storage/native/final
+artifact requirements are inherited unchanged. Reports and original tool receipts
+are recorded in the matching scifact-public/output-model/admission JSON files.
+Goal active; no package is fully qualified or release claim advanced.
+
+## Full scientific workflow dispatch implemented and independently verified
+
+October 10, 2026, 23:20 PDT. Full ten-package goal remains active at approximately
+40% engineering readiness, 0/10 fully release-qualified. The latest user-facing
+progress bar was status only; this continuation revalidated the authoritative
+plan, unchanged HEADafc06051 and same live original9354, then completed functional
+source integration and independent verification. All original numerical/native/
+endurance/artifact gates remain required; only five unfamiliar-human trials are
+waived. Runtime WIP and current-study source inputs remain held.
+
+Authorized GPT-6.1 Sol freezes scifact-native-matrix-proposal-02. Descriptor1573B
+SHA87357f4fb0e89d4239544d075488d04b2d0104f1a1c0b002d0d60e94906c0e98;
+manifest268468B SHA7c61ba20f3ffefd09217a0e1fe53cff46fd5b41b5bcd5c592bf42a9be938471d.
+Freeze/run join the existing export/seal/score entry modes under one original
+absolute work end. Individual cells preserve300s work,5s cleanup and original
+capture limits. The complete4-method/2-runtime/3-budget/300-task shape remains
+7200cells. Legacy default execution remains unchanged.
+
+ROOT a05179/session68744 reaches authoritative terminal eb7300/exit0 within the
+original90s entry window. Independently replayed79 maintained controls,12
+original legacy Python controls and two additional controls all pass without
+skips. All67 old maintained test IDs remain. ROOT verifies856 exact pre/post
+bindings,22 actual Python import origins/23 runtime closure files, four actual
+Python/Node archive-worker equality joins and the exact original baseline
+ordinary-counter descriptor. Existing pure Node controls are inherited unchanged;
+the original legacy live Node subprocess case is explicitly excluded here.
+
+Independent controls reproduce P01's precollector budget-refusal gap and execute
+P02's actual producer loop with real run_cell and a mocked collector. The first
+failed attempt is retained, a second cell namespace is never created, and no
+partial success result is published. Existing collector failure-end reservations
+and primary errors survive without renewal. Synthetic full7200 registration and
+mocked24-cell receipt tests are source controls, not actual native SDK execution.
+
+Terminal audit027551 independently verifies867 pre/post bindings, original
+birth/command/group/terminal/reap joins, raw output digests, actual returned
+publication closure and zero retained finalization streams/rawFDs. ROOT's first
+audit95baf9 wrongly assumed the returned receipt lacked an additional disposition
+field. Actualda7e3f identifies that expected field; a separate root02 audit checks
+its exact zero-owner counts. The original script/failure and P01 history remain
+preserved. Neither a serialized pre-close receipt nor a point PID absence is
+used as proof of returned closure.
+
+No actual native/SDK/BPE, annotations, rights/exposure/power, OS ownership or
+capacity admission is claimed. Prospective86400s run duration is an aggregate
+deadline, not proof7200cells finish. Actor journal/capture hardcaps alone total
+2061080985600B, excluding counter proofs and filesystem metadata. Sol continues
+an isolated source-derived full-output/block-rounding bound and capacity controls.
+Fresh eligible-volume ancestry/floor/reservations and independently ROOT-issued
+complete public-workload/diagnostic approval/stage plans remain necessary before
+real execution. Exposed scientific diagnostics cannot replace the final frozen
+three-domain held-out retrieval benefit and noninferiority gates.
+
+Same original memory9354 is freshly live2584b2. Bounded complete line62cbe9 is
+sample1157/12203.015s, six original Node PID fields unchanged, no reported failure
+and463224832 summed RSS bytes. Full original owner/API/process/resource/clock and
+931-pin terminal audit still precedes reduction or the serial current015 arm.
+No restart, pooling, forced GC, concurrent SDK/native cohort or VM launch occurs.
+
+Full inherited handoff adc693:
+continuation-after-native-matrix-controls-root01.json,102082B
+SHA83b6f1b6dc065baa2ee4907e514fb3371bee1804ed5c09ca76c525a687f16427.
+Reports: scifact-native-matrix-root-review-root01.json and
+scifact-native-matrix-terminal-audit-root02.json. Original tool reads, failures,
+owned terminal and live observations remain in the matching original-tools and
+checkpoint-original-tools JSON files. All recovery/Windows/retrieval/storage/
+native/final-artifact gates are inherited unchanged. Goal active.
+
+## Manual ticket cleanup diagnostic implemented and independently verified
+
+October 10, 2026, 22:55 PDT. Full ten-package goal remains active at approximately
+40% engineering readiness, 0/10 fully release-qualified. The prior continuation
+made progress by independently reviewing exact enrolled Node ownership source.
+This continuation implements and verifies the bounded descriptive reducer needed
+to distinguish manual ticket-forget outcomes from SDK cleanup counters. All
+original scope/numerical/native/endurance/artifact gates remain required; only
+five unfamiliar-human trials are waived. Fresh HEAD01ded1 remains afc06051;
+runtime WIP and current-study inputs remain held.
+
+Existing authorized GPT-6.1 Sol freezes node-manual-forget-reducer-proposal-01:
+three Python bodies,14 packet/context bindings and five exact Source06 origins.
+Descriptor1236B SHAf603484f3ac92ed9b7ccd7d1558d2ca2ab6089361324e0c836a00a040a0c7708;
+manifest6601B SHA99e064237de5d0a7e96856fcdabf9974dc6d6e61c8351e5c40dfb850c0b21ef0.
+ROOT168fac independently passes15 synthetic behavioral controls with no skips,
+21 exact pre/post bindings, all five original Source06 pin/copy joins, seven
+exact validator function ASTs and three actual candidate import origins.
+
+The functional reducer streams bounded rows and retains fixed six-actor scalar
+summaries. It counts returned manual forget successes/errors separately from
+SDK cleanup_failures; unavailable fields stay null. Compile errors with no
+returned forget observation remain returned-unobserved, because compile may
+attempt its own cleanup internally. Controls cover missing outcomes, actor or
+worker identity changes, unexpected epoch/restart, malformed/oversized/duplicate/
+nonfinite records, invalid sample deadlines, missing final records and digest
+failures. The in-process CLI function roundtrip uses synthetic temporary files;
+a late input-digest failure leaves no output. No actual SDK/native/Node or study
+journal analysis is performed.
+
+Resource map minima/maxima, memory endpoints and last completed maintenance
+association are descriptive. Epoch is absent and remains unobserved; association
+does not establish cause. Original five-second API progress, complete maintenance
+assertions and original whole-run clock/OS/terminal custody require the separate
+study audit. The reducer has no whole-entry timer admission: actual analysis
+requires a separately registered bounded command after authoritative terminal.
+No memory bound, plateau, accumulating-owner defect, allocator attribution or
+release gate is established. Earlier source-packet preparation/style failures
+and ROOT's guessed REVIEW.md absence are preserved; frozen source controls pass.
+
+Same original memory9354 is freshly live252e48. Latest bounded complete line
+2a9728 is sample1031/10878.014s with unchanged six Node PID fields, no failure
+and466075648 summed RSS bytes. Warm-up is complete. Whole owner/API/process/
+resource/clock journals and all931-pin terminal checks remain due before any
+descriptive reduction or serial current015 arm. No original restart, pooling,
+forced GC, VM or concurrent SDK/native cohort is introduced.
+
+Full inherited handoff savedd5dfbf:
+continuation-after-manual-forget-reducer-controls-root01.json,96926B
+SHAee41aa261e62e4a7d961590eaa44de5bbf19910d0ab1d4f8beeb97d7b9d51796.
+ROOT report: node-manual-forget-reducer-root-review-root01.json; original reads,
+source controls and live observations: node-manual-forget-reducer-root-original-tools-root01.json.
+The full inherited recovery/Windows/retrieval/native/artifact gates are verified
+unchanged. Goal active; final candidate and release qualification remain due.
+
+## Exact enrolled Node ownership source independently reviewed
+
+October 10, 2026, 22:48 PDT. Full ten-package goal remains active at approximately
+40% engineering readiness, 0/10 fully release-qualified. The latest user-facing
+progress-bar reply was status-only; this continuation revalidated original9354
+and completed exact-source review. Original scope and all numerical/native/
+endurance/artifact gates remain mandatory; only five unfamiliar-human trials
+are waived. Fresh HEAD5c577a remains afc06051; runtime WIP and live-study inputs
+remain held.
+
+Original node-memory-exact-source-analysis-01 is preserved. ROOTff542b passes
+30 exact pre/post bindings,15 original Source06 and16 live-L01 input joins,
+plus all eight native source commit/blob joins against the enrolled build
+receipts. Original post-integrity counts24 inputs:16 source/plan/build rows and
+eight native copies; the agent's25-binding message is corrected separately.
+Four stale actor line references are also corrected in the ROOT report: client
+construction69-70, persistent maps64/66-67, ordinary cycle137-145 and configure
+198-203. Behavioral findings match the inspected source; no SDK/runtime runs.
+
+Manual ordinary-cycle forget outcomes are recorded by the actor. SDK
+cleanup_failures only counts withContext failures, so a zero counter cannot
+prove the actor's manual cleanup. Original v1 transport fields remain
+unobserved, and published014 SDK lifecycle fields remain unavailable/null.
+Pending drops after socket.destroy requests; close-backed socket accounting
+ends on actual close. This supports a discriminating measurement, not a
+demonstrated close backlog. Current-client counters do not cover replaced
+clients. Retained map counts/rendered bytes can be joined to maintenance events;
+native quota/map source bindings do not measure Node actor heap ownership.
+No accumulating-owner defect, measured RSS cause or proof of leak absence is
+established; no speculative fix or silent instrumentation is applied.
+
+Existing authorized GPT-6.1 Sol now prepares a functional bounded streaming
+descriptive reducer for manual forget, maintenance and Node resources, with
+meaningful synthetic missing-outcome/identity/malformed-record controls.
+This isolated proposal requires review and a fully terminal, audited study
+before actual journal analysis. It is not retrospective preregistration or
+release qualification. No W/Source06/HEAD, SDK/native/Node workload, GC or VM
+change occurs during this continuation.
+
+Same original memory9354 is freshly livecf2a8c. Bounded complete line8dd5c1 is
+sample989/10432.014s with unchanged six Node PID fields, no failure and471515136
+summed RSS bytes. This point does not prove a plateau, cause, full-series
+coverage or terminal cleanup. Whole owner/API/process/resource/clock journals
+and all931-pin terminal checks remain due before the serial current015 arm.
+
+Full inherited handoff saved7f9ebc:
+continuation-after-node-memory-exact-source-review-root01.json,90305B
+SHA99cd650d5b73adc6fe91fb0ce69294800dfb268a9967d4f37a58e83480e58521.
+ROOT report: node-memory-source-root-review-root01.json. Original inspection,
+review and live tool outputs are retained in the corresponding original-tools
+and live-original-tools JSON records. All ten packages and remaining release
+gates remain incomplete; the goal stays active.
+
+## Functional shared export independently replayed; actual synthetic counters retained
+
+October 10, 2026, 22:40 PDT. Full ten-package goal remains active at approximately
+40% engineering readiness, 0/10 fully release-qualified. The prior turn made
+progress with74Python/6Node, exact metadata-body refusals and110-binding custody
+audit; this turn closes the functional shared-export source-control gap.
+All original numerical/native/endurance/artifact gates remain mandatory; only
+the five unfamiliar-human trials are waived. HEAD725482 is still afc06051;
+runtime WIP, Source06 and all live-study sources remain held.
+
+Frozen whole-entry P03 descriptor1676B SHA9491141c974ebdf72f85d14ab5a15ab3c37661b06e437a26d22038f81033b076
+binds28 bodies,22 runtime files,28 immediate beforeimages and a separately pinned
+original legacy baseline. P02's67-control run had66passes/one AST baseline-layout
+failure; that packet and original failure are preserved. P03 changes only the
+maintained test's baseline path and adds five actual parent-export controls;
+production is byte-identical to accepted P01. ROOT independently replays67 frozen
+plus12 original legacy Python controls with no skips, all62 P01 IDs retained,
+145 exact pre/post bindings and both independent metadata drift refusals.
+Original90-second ROOT controller ends eb725f exit0. Separate pinned Node57c453
+passes six controls; runtime/actor/test bindings match614a0f/44d4a1.
+
+The new positive route actually runs parent CLI export, seal and score with24
+guardian-owned synthetic Python character counters through unchanged
+SharedExportGuard, export_core and counter collector. Wrong independent guard
+SHA refuses before output; insufficient original35-second counter reservation
+refuses before launch; actual counter exit7 and64KiB overflow retain partial
+files, child budget and owned disposal. Original counter30s/cleanup5s limits
+remain. Synthetic historical actor birth/terminal/SDK/journal records remain
+explicit fixtures; the registered response schema does not make character
+counts ordinaryBPE or native/SDK qualification.
+
+ROOT separately retains a complete roundtrip in
+scifact-whole-entry-real-export-retained-root03 with sibling frozen inputs in
+scifact-whole-entry-real-export-frozen-inputs-root03. Only fixture root/nested
+temporary storage are overridden; no guard/core/counter implementation is
+patched. All24 actual counter receipts, exact commands, birth/status joins,
+request lengths/hash artifacts, responses/proofs and all three parent original
+ends/publication/cleanup are checked before/after in256 bindings. Original
+controller ends f80eb7 exit0. ROOT4ee2b2 independently audits407 bindings across
+both controllers, source QA and retained roundtrip; final returned receipts
+have complete publication/closure and zero retained final streams/rawFDs.
+The collector records input byte count; no independent delivered-input digest
+is invented. Actual native study admission/release qualification remain false.
+
+Two ROOT retention failures are preserved: the first successful route's nested
+temporary registration was deleted before audit; the second storage correction
+hit OutputInsideProtectedInputs. Its check is retained, and the corrected frozen
+input namespace is a sibling. Both failed outer owners have actor terminal1,
+group signal and incomplete absolute finalization/empty serialized receipt;
+later successes do not repair those histories. Explicitly reviewed public
+PID/PPID/PGID/status/comm check d97a83 finds no current rows for1792,1793,5064,5067;
+this is only a point observation, not original reap/whole-lifetime proof. Default
+ps sandbox denial7ad133 and approved identical check are preserved; no argv,
+environment or secret fields were read.
+
+Same original memory9354 is freshly live86c807. Bounded latest complete line5ceff3
+is sample945/9968.018s/no failure with unchanged six Node PID fields and459374592
+summed RSS bytes. Warm-up is complete; SDK ownership/naturalGC/plateau/cause,
+full API/process/resource/clock journals and all931-pin original terminal audits
+remain pending. No original restart, native/SDK/VM workload, final descriptive
+reduction or qualification occurs during this turn. Existing authorized Sol now
+performs read-only exact enrolled Node SDK ownership analysis; any concrete
+defect proposal must remain outside W while paired studies run.
+
+Full inherited handoff saved5230ca:
+continuation-after-functional-shared-export-and-retained-counters-root01.json.
+ROOT reports: scifact-whole-entry-root-review-root03.json,
+scifact-whole-entry-retained-roundtrip-root03.json and
+scifact-whole-entry-real-export-terminal-audit-root01.json. Native ordinaryBPE,
+actual SDK/current7200 producer work, whole-command admission, fresh FS/capacity,
+final independent3domain benefit, full256storage/native72h+24hrecovery/Windows24h
+and final release-artifact gates remain due.
+
+## Whole-entry controls independently verified; ARM64 runtime bytes joined
+
+October 10, 2026, 22:26 PDT. Full ten-package goal remains active at approximately
+40% engineering readiness and 0/10 fully release-qualified packages. Only the
+five unfamiliar-human trials are waived. All original numerical, native-platform,
+endurance and exact-artifact gates remain required. HEAD a87abc confirms
+afc06051; runtime WIP, Source06 and live-study inputs remain held.
+
+Frozen whole-entry P01 adds exact parsed-body SHA joins for plan and independent
+admission, complete22-file runtime enrollment/actual parent import origins,
+shared original-end guard integration, primary error retention, bounded file
+ownership and exclusive pending/final publication. ROOT separately replays
+62 frozen plus12 original legacy Python controls without skips, retains all40
+P03 test IDs, verifies94 bindings before/after and21 actual runtime import
+origins. Selected pinned Node908427 passes six controls with three exact runtime,
+actor and test bindings matching before421d58/afterd97935. Tests use synthetic
+receipts/character counters; no actual SDK/native/BPE/gold work occurs.
+
+Original ROOT62b27a metadata witness froze the inspected mutable collect AST,
+mocked all metadata/owners/child operations and demonstrated two discarded
+parsed-body bindings: a changed plan command and formatting-only admission.
+Both witnesses now refuse before namespace creation/dispatch in frozen P01.
+This is an evaluation correctness witness; no actual authenticated or OS runtime
+bypass is claimed. Original observation, witness and all failures remain retained.
+
+The first ROOT outer QA controller failed1a0a8a after all74 inner Python controls
+passed: its callback minted an end fractionally later than the collector's
+existing requested cleanup reservation. Its empty actor receipt, original raw
+streams, guardian terminal and controller are preserved. Fresh controller root02
+uses the accepted collector_end reservation and ends0fb2d1 exit0. Independent
+ROOT8e6ddb verifies110 bindings, original90-second clock, guardian birth/status,
+original actor terminal, group reservation/signal-before-reap, all three threads,
+exact stdout/stderr, returned receipt publication/closure and zero retained final
+streams/rawFDs. Source/control QA is accepted; actual native study admission and
+release qualification remain false. Reports: scifact-whole-entry-root-review-root02.json,
+scifact-whole-entry-root-terminal-audit-root01.json and original tool receipts.
+
+ROOTf952ec resolves an on-disk Node identity difference using exact local Apple
+Mach-O headers, seven parser controls, before/after whole-file hashes and direct
+same-FD slice byte comparison. Original/usr/local/bin/node is244989616B universal;
+its121306800B ARM64 slice at offset123682816 equals the complete selected thin
+ARM64 runtime byte-for-byte, SHAbe9d3ef06b5e767a6f8e55a20a0ea1fc656bb494d0ceed94c1363c119a87a481.
+Full containers remain distinct. This does not prove historical OS architecture
+selection, current mapped-image bytes, memory cause or correction. Exact-original
+reproduction and causal/native-platform gates remain pending; no runtime was
+launched by that identity review.
+
+Same original memory session9354 is freshly livec694d7. Bounded tail499e24 observes
+sample863/9107.0095s/no failure, unchanged six Node PID fields and456081408 summed
+RSS bytes. Warm-up is complete; final plateau/cause, SDK ownership, natural-GC,
+whole-process lifetime, API/process/resource/clock and all931-pin terminal audits
+remain due. This latest complete-line read does not supersede the independently
+verified695-frame prefix or imply a full journal audit. No restart or concurrent
+native/SDK/VM workload is admitted by these observations.
+
+The next source gap is functional shared-guard export: existing guard/core
+selection control explicitly mocks those implementations, while actual full24
+child seal/score and whole parent guardian seal pass. Existing authorized Sol is
+building an actual synthetic Python character-counter export/seal/score roundtrip
+through SharedExportGuard and export_core, preserving counter30s/cleanup5s.
+Actual native counter, fresh FS/capacity, original whole-command ROOT custody,
+complete7200 SDK producer work and final independent3domain gates remain pending.
+Full inherited handoff saved3d6d5b:
+continuation-after-whole-entry-controls-and-arm64-identity-root01.json.
+
+## Two-hour memory warm-up observed; diagnostic reducer controls pass
+
+October 10, 2026. Full ten-package goal remains active at approximately 40%
+engineering readiness and 0/10 fully release-qualified packages. Previous turn
+made progress through independently verified streaming P03 correction, 52 Python
+and six Node controls, retained failures and complete handoff. All original
+numerical/native/endurance/artifact gates remain mandatory; only the five
+unfamiliar-human trials are waived. W runtime, HEAD and Source06 pins are held.
+
+Same original memory session9354 is freshly live7861fe. Bounded tail62b906 observes
+sample690/7285.010s/no failure, same six Node PIDs and468140032 summed RSS bytes.
+ROOT actual703360 independently verifies695 complete resource frames and4170
+actor frames through7328.010s, past the original two-hour warm-up boundary.
+Registered scalar/schema, sequences, per-actor monotonic clocks and original
+five-second collection windows match; same-FD complete prefix is reread exactly,
+inode remains stable, appends are allowed, and four frozen bindings match before
+and after. The maximum resource gap remains11.0208s under the registered resource
+cadence/maintenance allowance; it is not the five-second API/whole-process gate.
+SDK counters remain unavailable; ownership and natural-GC notifications remain
+unobserved. These are partial diagnostic observations, not plateau, causal or
+whole-process-lifetime proof. Full terminal and all931-pin checks remain due.
+
+The six-hour producer deliberately skips the full72h memory replay. ROOT now
+provides an explicit diagnostic reducer in
+memory-six-hour-diagnostic-reducer-root01.py, outside W. It extracts only the
+frozen endurance_evidence scalar functions, Memory class and replay AST, replacing
+the sole fixed duration assignment with21600s. It refuses acceptance/recovery
+plans and retains the original14-role process identity, maintenance/cadence,
+two-hour warm-up, hourly-median least-squares RSS slope and first/final two-hour
+calculations. Descriptive results always remain release-unqualified. This
+analysis tool was prepared after the study started; it does not retroactively
+preregister the run or replace original72h qualification. No actual full journal
+has been reduced; source/clock/API/ownership closure must precede its use.
+
+Actual ROOT73ca3e/session13184 ends322402, exit0, seven synthetic lazy-stream
+controls/no skips pass. Exact six-hour14-role streams produce all four measured
+hourly windows, retain a1MiB/h growth failure, refuse process replacement,
+forcedGC, missing final verification and unexplained gaps, and refuse acceptance
+before observations. Two source/script bindings match before/after. No actual
+live journal, SDK, native worker or forcedGC is executed by these controls.
+Reports/raw: memory-six-hour-diagnostic-reducer-controls-root01.json,
+memory-six-hour-reducer-original-tools-root01.json (21receipts),
+memory-six-hour-reducer-final-state-original-tools-root01.json and
+memory-live-warmup-prefix-resource-review-root01.json. Original542-frame prefix
+review and all earlier evidence remain unchanged.
+
+Full inherited state is saved by actual1e9c37 in
+continuation-after-six-hour-descriptive-reducer-controls-root01.json. Its memory
+state uses latest verified prefix sample694; printed tool metadata refers to the
+earlier bounded tail sample690. Both observations are retained with their scope.
+After authoritative first-arm terminal, independently audit original owner
+birth/command/13child dispositions, pipes/threads/rawFDs, publication, API/process/
+resource/clock journals and931pins; then descriptive reduction and fresh capacity
+precede the serial current015-selected-runtime-v1 arm. Do not restart, pool
+interrupted runs, or reuse failed namespaces. All final release gates remain due.
+
+Existing authorized GPT-6.1 Sol is still implementing whole-entry diagnostic
+collector integration outside W. Its mutable development reports six initial
+synthetic controls and a full24 child roundtrip in progress, preserving an initial
+bootstrap-argv fixture failure. Nested export is still being integrated with the
+shared original end; no mutable ROOT execution or actual SDK/native/counter/gold/
+VM dispatch is admitted by those development reports. Freeze and independent
+ROOT replay remain the next source/control step.
+
+## Streaming ordinal correction independently replayed; whole-entry collector next
+
+October 10, 2026. Full ten-package goal remains active at approximately 40%
+engineering readiness, with 0/10 fully release-qualified packages. Only the five
+unfamiliar-human trials are waived; all original numerical, native-platform,
+endurance and exact-artifact gates remain mandatory. Read-only HEAD f68476
+confirms afc06051. Existing runtime WIP and all running-study inputs remain held.
+
+The previous progress-bar turn yielded new evidence: original ROOT streaming
+review session14761 finished 7a0484 with 34 frozen and 12 original Python controls
+passing, but an independent controlled witness reproduced a prelabel phase gap.
+Matching aggregate success counts allowed proof ordinal0 on an error cell while
+another successful cell had no proof; sealing/validation returned before the
+later score check, and the synthetic annotation boundary was reached. The
+registered_export mock and absence of actual gold/SDK/native execution are
+explicitly retained. This is an evaluation correctness witness, not an actual
+authenticated-runtime bypass or native qualification claim. P01 is held.
+
+Immutable streaming P03 descriptor 2028B SHA6f41ddfe180cab1aa32f2cf74f84219521be1ae73a0c40b3fdb61421af5260c2
+changes only the streaming module and tests from P01. Both seal and validate_seal
+finish an ordered one-to-one success-observation/proof ordinal and cell merge
+before publication or annotations. Missing/extra/foreign proofs refuse; the
+proof-index digest is exhausted and both readers close with primary failures
+preserved. P02's strict Iterator.close typing failure and the separate misaddressed
+typing follow-up are preserved; P03 uses Generator annotations.
+
+ROOT actual 894f4b/session2712 ends 00390f, exit0: 40 frozen plus 12 original Python
+controls pass without skips, all34 prior test IDs are retained, and 71 exact
+bindings match before/after. The same independent controlled gap now refuses
+sealing, validation and scoring before projection. The 40 controls include an
+actual isolated complete24 synthetic CLI roundtrip and a rehashed counts-equal
+CLI witness refusing before a nonexistent oracle opens. Separate ROOT Node
+c5f331 passes six controls without skips; selected runtime, frozen actor and test
+bytes match before92c6c7 and after59844b. Synthetic character counters do not prove
+native ordinary BPE. Source/control scope accepted; execution readiness remains
+false. ROOT report scifact-streaming-pipeline-root-review-root02.json retains
+P01 report/root01.json; 31 original receipts are saved in
+scifact-streaming-successor-root-original-tools-root01.json.
+
+ROOT actual79a946 also records six public kernel point observations matching the
+retained owner birth: parent38566/group38565, original start-second fields and
+selected executable path. Seven frozen bindings match, including source-bound
+command hash and on-disk runtime bytes. The initial default ps sandbox denial
+and approved identical public metadata read049555 are retained. No argv,
+environment or secret files were read. This point check does not prove mapped
+image bytes, whole lifetime, terminal ownership, plateau or cause.
+
+Same memory session9354 is freshly live7236b3. Bounded tail2414e5 observes sample648,
+6840.020 elapsed seconds, failure_class null, unchanged six Node PIDs and
+468451328 summed RSS bytes. Two-hour warm-up remains incomplete; natural-GC
+notifications and published014 SDK ownership are absent. Full terminal ownership,
+API/process/resource/clock and all931-pin audit remain due before fresh capacity
+and admission of the registered serial second arm. Never restart on observation
+timeout or treat these partial observations as final endurance qualification.
+
+Existing authorized GPT-6.1 Sol is implementing whole-entry diagnostic collector
+integration outside W: export metadata/seal/score original-start deadlines,
+retained rawFD owners, bounded capture, terminal cleanup, primary error
+preservation, exact independent ROOT/source/plan origins and atomic publication.
+Use existing reviewed owners where compatible; synthetic controls and immutable
+ROOT replay precede any actual dispatch. No W/Source06/HEAD/native/SDK/BPE/gold/VM
+change or release occurred. Full resumable scope is inherited in
+continuation-after-streaming-ordinal-successor-and-kernel-point-root01.json.
+
+## Live memory resource prefix verified; streaming integration in development
+
+October 10, 2026, 21:29 PDT. The previous goal turn made concrete progress:
+ROOT independently replayed the versioned diagnostic pipeline controls and
+original public-input scope. The full ten-package goal remains active at
+approximately40% engineering readiness;0/10 packages are fully release-qualified.
+All original numerical/native/endurance/artifact gates remain required; only
+the five unfamiliar-human trials are waived. HEADafc06051 remains unchanged,
+fresh read-only Gitce40ba. Pinned sources and all existing runtime WIP remain held.
+
+Actual ROOTf0fa76 verifies542 complete original resource-journal frames through
+5715.018 elapsed seconds. The same six observed PID fields persist; sequence,
+registered scalar/schema checks, per-actor monotonic clocks and original five-
+second collection deadlines pass for all3252 actor frames. A bounded same-FD
+complete prefix is reread exactly; inode identity remains stable and appended
+bytes are permitted. Incomplete trailing bytes are excluded, not treated as a
+terminal failure. Four frozen context/source/script bindings match before/after.
+Only the seven scalar/schema validators are extracted from the pinned resource
+module; broker/SDK workload imports are not executed. This consistency replay
+does not independently prove process births, ownership or whole-run coverage.
+
+The maximum resource-sample gap is11.0208s under the registered ten-second
+resource cadence and its maintenance allowance. It is not the API/whole-process
+unexplained-gap gate. Aggregate recheck574a3e keeps external and ArrayBuffer
+accounting separate: ArrayBuffers are already included in external. First/last
+summed Node RSS is390561792/457375744 bytes; these pre-warm-up observations do
+not establish plateau, root cause or allocator attribution. Warm-up remains
+incomplete; natural-GC notifications and published014 SDK ownership are absent.
+Same original session9354 remains live8673ee and freshly1a485f; never restart it
+because an observation times out. All original terminal/ownership/API/resource/
+clock/931-pin checks remain due before serial second-arm admission.
+
+Existing authorized GPT-6.1 Sol is developing
+scifact-streaming-pipeline-development-01 outside W. Its current source preserves
+failed/refused cells by ordered runtime-stream merge, expands only diagnostic
+source closure, joins actor/journal/counter request/response/owned-receipt bytes,
+and derives the tokenizer from the registered external counter. Agent reports
+six initial streaming controls and the existing20 pipeline controls passing;
+these are development results, not independently frozen/replayed ROOT evidence.
+Complete CLI roundtrip,7200-cell streaming, registration-bound scorer, explicit
+guard/native-entry/source-origin joins and broader tamper controls are still
+being implemented. No native/counter/SDK/gold/VM dispatch follows from those
+synthetic receipts, and the original final three-domain/power gates remain.
+
+Reports: memory-live-prefix-resource-review-root01.json and
+memory-live-prefix-resource-original-tools-root01.json. The previous accepted
+diagnostic source/control report remains
+scifact-versioned-pipeline-root-review-root02.json. All failed attempts and old
+packets are retained; no final release claim or scope reduction is made.
+
+## Versioned diagnostic pipeline independently reviewed
+
+October 10, 2026, 21:24 PDT. The full ten-package goal remains active at
+approximately 40% engineering readiness, with 0/10 fully release-qualified
+packages. All original numerical, native-platform, endurance and exact-artifact
+gates remain required; only the unfamiliar-human trials are waived. HEAD
+afc06051 and all 55 runtime WIP bodies remain unchanged. The previous progress-bar
+turn was a verified wait: original session9354 remained live466a5f.
+
+ROOT's actual label-blind witness516890 verifies the original5183 paper and300
+query inputs and demonstrates legacy DocumentIdentity and TaskDocumentInventory
+refusals. The in-memory prefix is only a length-guard witness, not a replacement
+dataset. Separate synthetic witness8315be demonstrates why a diagnostic consumer
+must join domain, policy_revision and tokenizer to registered expectations. The
+low-level verifier deliberately keeps proofs unqualified; this witness establishes
+no security vulnerability or authenticated-runtime bypass.
+
+Frozen scifact-versioned-pipeline-proposal-01 contains ten bodies and retains six
+current and six HEAD before images. It adds separate scientific-only registration
+and workload schemas, original numeric paper IDs, full authorized views up to8192,
+required roots up to4096, and a predeclared64 semantic-rank bound. Legacy schemas
+remain strict. Public preparation, complete ordered prediction sealing and
+post-seal scoring are callable through a CLI. Snapshot domain/policy/tokenizer
+joins, complete cell order, failed-row retention, citations and closure are checked
+before annotation projection. Current flat skips optional overflow and is explicitly
+distinct from historical prefix-stop flat.
+
+ROOT launch0b5bae/session93811 ends de823a: all20 new and12 original Python
+controls pass, but ROOT expects UnauthorizedCitation while the actual correct
+refusal is DeniedCitation. The original checker/failure are preserved. Separate
+corrected checker97a831/session61718 ends a659f0, exit0: same32 controls pass with
+45 exact pre/post bindings, all5183 original public papers/300 queries preserve
+full scope, all7200 paired cells are present, and the independent denied-citation
+witness refuses correctly. The original Node subprocess test is excluded from
+this Python replay and recorded explicitly. Separate pinned Node replay716fe3
+passes all six frozen controls/no skips; runtime/actor/test hashes match before
+75dde2 and after93ff8e. No SDK, native counter, diagnostic gold or VM executes.
+
+Source/control scope is accepted, execution readiness is not. In-memory seal CLI
+bounds do not establish full7200-row streaming admission; actual actor/journal/
+counter provenance, native entry compatibility and rights/exposure/dispatch joins
+remain pending. Existing authorized GPT-6.1 Sol is implementing those concrete
+integration steps outside W. Independent final three-domain labels, family
+independence, sufficient power and measured0.15 retrieval benefit remain required.
+
+Same memory session9354 remains live5a00dc. Bounded tail7fdfe9 observes sample516,
+5455.006 elapsed seconds, failure_class null, unchanged six Node PIDs and
+466780160 summed RSS bytes. The two-hour warm-up remains incomplete; SDK ownership
+and natural-GC notification evidence remain absent. No plateau/cause/correction
+claim follows. Keep pins/HEAD unchanged; audit this original arm at authoritative
+terminal before fresh-capacity admission of the serial second arm.
+
+Reports: scifact-versioned-pipeline-root-review-root02.json,
+scifact-original-protocol-boundaries-root01.json and
+retrieval-registered-metadata-witness-root01.json. Original receipts and failed
+ROOT checker are retained in
+scifact-versioned-pipeline-and-boundary-original-tools-root01.json; final Git,
+live-handle and bounded-resource observations are in
+scifact-versioned-pipeline-final-state-original-tools-root01.json.
+
+## Coverage fixes and retained SciFact diagnostic integration verified
+
+October 10, 2026, 21:05 PDT. This checkpoint supersedes older next-step
+instructions. The full ten-package goal remains active at approximately 40%
+engineering readiness, with 0/10 fully release-qualified packages. All original
+numerical, native-platform, endurance and exact-artifact gates remain required;
+only the unfamiliar-human trials are waived. Pinned code, HEAD and the 55 runtime
+WIP bodies remain unchanged while memory session9354 runs. Only this unpinned
+tracker is edited; all new source proposals and evidence are outside W.
+
+ROOT successor02 replay 4838ce passes 36 controls, zero skips and 21 pre/post
+bindings. All original22 IDs and exact source01 before images remain. The original
+family-only exposure witness is now refused under the separately enrolled exact
+historical family inventory. Six-comparison power sensitivity is explicitly
+separate from the single-comparison approximation; neither approves actual power.
+ROOT then checks final citation-range successor04. Initial checker720728 stops
+before tests because ROOT expected two before images while the packet correctly
+retains all four. Corrected separate checker c974dc compares all four exact
+source03 bodies and passes45 controls/no skips with26 pre/post bindings. Same
+complete text with a truncated end_line is independently refused. Both ROOT
+scripts/results remain; no failed attempt is relabeled successful.
+
+Actual retained source review57409e verifies nine historical input bindings
+before and after. A new ROOT preregistration d40527 binds71 inputs and all15
+original sealed prediction cells. Actual diagnostic14d197 fails before scoring
+at SciFactCitedPapers. Independent exact-source audit7f1ec0 finds one original
+publisher cited_doc_ids list has a repeated ID; all300 lists have valid integer
+corpus members, no outside IDs and at most five entries. Citation metadata is
+distinct from gold evidence. No claim, label or source row is dropped or deduped.
+
+Frozen proposal05 preserves the citation list's original order/multiplicity
+without adding support, contradiction, rationales or graph edges. Selected
+citations, rationale sentence inventories and explicit closure duplicate guards
+remain strict. ROOT333d3c independently passes48 controls/no skips with30 exact
+pre/post bindings, including original source04 before images and unchanged intake
+bodies. Source05 is held outside W; source/control acceptance is not release or
+final held-out cohort admission.
+
+Separate preregistration cf0c58 binds75 inputs and all15 original sealed cells
+before the replacement actual diagnostic:5a01c0/session51321 ends daf6ee, exit0.
+It verifies all5183 original whole-paper nodes against the prepared source, all
+300 original queries/annotations (124support,64contradiction,112 no-annotated-
+evidence),45952 exact sentence facts, original rationale labels/alternatives and
+publisher citation-list multiplicity. Character, UTF-8 byte and physical-line
+sentence ranges roundtrip. All4500 original historical predictions join exact
+support/contradiction paper hits, complete rationale containment, whole-paper
+citation text/source/start/end ranges and registered budgets. All75 inputs and
+the preregistration remain exact before/after. No SDK, native counter, current
+0.15 candidate, model or VM executes. ROOT reads the original diagnostic gold in
+the scorer role; individual labels are not sent to the selector implementer.
+
+This validates functional compatibility with an exposed diagnostic dataset and
+v0.12.0/v0.14.0-development historical predictions. It does not reproduce a new
+0.14.0-release-versus-0.15 study, prove sentence-selector recall/reasoning success,
+close new corpus licensing/attribution or establish independent final labels,
+sufficient power or the required retrieval benefit. Explicit supplemental
+unanswerable/closure annotations remain absent; empty evidence stays undefined
+for semantic no-answer claims. All original555/9990 baseline artifacts remain.
+
+Reports: retrieval-coverage-source02-root-controls.json,
+retrieval-coverage-source04-root-controls-root02.json,
+retrieval-coverage-source05-root-controls-root01.json,
+retained-scifact-inputs-root-review-root01.json and
+scifact-retained-projection-root02.json. Original failed script/preregistration
+root01 remain. The new preregistration is
+scifact-retained-projection-preregistration-root02.json,
+SHAe9ec7ff7d902125f2171552d13de925b8f4d2c22019c1b29db6b2890beb2a8ac.
+Actual receipts: scifact-coverage-and-real-diagnostic-original-tools-root01.json
+and root02.json; final source packet:
+retrieval-coverage-intake-proposal-05/ROOT-descriptor.json.
+
+Same memory session9354 is confirmed live0b00dd. Bounded taila8ac16 observes
+sample409 at4319.024 seconds with failure_class null, unchanged six Node PIDs
+and455032832 bytes summed Node RSS. Two-hour warm-up remains incomplete; SDK
+ownership remains unavailable and natural-GC notification instrumentation absent.
+No plateau or cause/correction claim follows. Do not restart, alter pins or commit
+HEAD. After authoritative terminal and original ownership/API/resource/clock/pin
+audit, admit the registered second diagnostic arm serially with fresh capacity.
+
+## Baseline feasibility verified; historical-family intake gap reproduced
+
+October 10, 2026, 20:53 PDT. This checkpoint supersedes older next-step
+instructions below. Engineering readiness remains approximately 40%; 0/10
+packages are fully release-qualified. All ten original P0/P1 packages and
+their numerical, platform, endurance and exact-distribution gates remain
+required. Only the unfamiliar-human trials are waived. HEAD and the 55
+runtime WIP bodies remain unchanged; this tracker is outside the live
+diagnostic's pins. No commit, candidate/SDK execution, VM start or release
+action occurred in this review.
+
+ROOT preregistration 84af2b freezes the baseline-only feasibility script and
+14 input bindings before execution. Actual f15f8b/session59257 ends 669ac5,
+exit0 in 12.28 seconds. The script checks all 9,990 original proof bodies
+against their original index bytes/digests before and after analysis, joins
+each proof's selected IDs and independently counted rendered tokens to the
+original registered cell and runtime row, and retains separate 4,995-row
+Python and Node streams. All original 555 task identities join the workload.
+No SDK, native counter, candidate, model or VM runs. Separate aggregate
+recheck 89b564 verifies domain macro arithmetic and equality of the two
+runtime observation/metric streams for these three baseline methods only.
+
+At 2,048 tokens the released default's macro annotated-evidence recall is
+0.43077275770294615. Its loose theoretical recall headroom is
+0.5692272422970539, so this ceiling does not rule out the required ten-point
+gain. It does not prove achievable candidate benefit within the budget or
+graph constraints. There are 536 evidence-bearing tasks in 191 eligible
+clusters (63 scientific, 64 code, 64 business). The 12 unannotated and seven
+genuinely unanswerable cases remain separate. Zero currently annotated
+violations cannot establish absent contradiction, refusal, mandatory or
+graph-edge coverage. The 10,000 whole-cluster bootstrap uses seed8 and
+task-weighted domain means. Baseline-control confidence intervals are
+diagnostic only; power_review_complete and release_qualified remain false.
+No candidate variance, sufficient power, independent held-out provenance or
+candidate superiority follows. ROOT read gold in the scorer role; no
+individual labels were forwarded to the implementation agent or used for
+selector tuning.
+
+Reports: retrieval-baseline-feasibility-root01.json and its separate
+preregistration/script. Original receipts, including the terminal and
+aggregate recheck, are saved in
+retrieval-baseline-feasibility-and-intake-original-tools-root01.json.
+
+The frozen coverage intake proposal01 independently passes all 22 controls,
+zero skips, actual d24ccb. ROOT checks 15 unique descriptor, manifest,
+candidate, context, public-review and QA input bindings before and after.
+A separate synthetic witness installs a historical source-family exposure
+with a different exact document digest in the actual fixture history.
+prepare_review still accepts because exposed families are absent from the
+closed exposure metadata. This is a structural omission, not a real cohort
+approval or a bypass of the required independent ROOT enrollment. Proposal01
+is not admitted. The original packet, witness and outcomes remain preserved
+in retrieval-coverage-intake-root-review-root01.py/.json. Existing GPT-6.1 Sol
+is preparing an explicit historical-family successor, original-comparison
+power sensitivity, and a functional separate SciFact diagnostic annotation
+projection preserving rationale labels and uncertainty. No external gold
+fetch, actual license approval, candidate tuning or dispatch is authorized
+by this source review.
+
+Same memory session9354 is confirmed live by 68e589; it is never restarted
+on an observation timeout. Bounded resource tail 1c1780 observes sample340
+at 3594.020 seconds, failure_class null and the same six Node PIDs. Summed
+Node RSS is 454033408 bytes. The two-hour warm-up is incomplete; SDK
+transport ownership remains unavailable and natural-GC notification
+instrumentation is absent. No plateau, cause, correction or endurance
+qualification follows. Keep pinned inputs/HEAD unchanged. After this arm's
+authoritative terminal and full audit, admit the second six-hour diagnostic
+arm serially under fresh capacity checks. Original 72-hour uninterrupted and
+separate 24-hour recovery platform gates remain mandatory.
+
+## Recovery and Windows capture controls verified; retrieval evaluation next
+
+October 10, 2026, 20:37 PDT. This checkpoint supersedes older next-step
+instructions below. The goal remains active at approximately40% engineering
+readiness;0/10 packages are fully release-qualified. All original P0/P1 gates
+remain mandatory; only the unfamiliar-human trial is waived. HEADafc06051 and
+the55 runtime WIP bodies remain unchanged. No index, native recovery, VM,
+cloud, push, tag, merge or publication action occurred.
+
+The frozen recovery successor02 is independently replayed by ROOT:
+a6b6b3/session73779 endedf21256, exit0. All84 controls pass with zero skips,
+retaining61 original controls and adding23. The inventory comprises83 behavioral
+controls and one default no-hook AST projection contract. ROOT verifies432
+unique regular input bindings/248979740 bytes and188 original-template members/
+11995120 bytes before and after the tests. The32 frozen sources have only four
+changed existing bodies, two added bodies and26 unchanged bodies; all changed
+before images join proposal01 exactly. Default wait/input/stream/output handler
+outcomes, actual pre-wait failed-child budget refusal/retention, raw-FD ownership,
+bounded receipt publication and a real short SIGALRM interrupt pass. Original
+development and ROOT failures remain retained and are not relabeled successful.
+
+Packet: mixed-memory-original-recovery-execution-proposal-02/ROOT-descriptor.json.
+Independent report: mixed-memory-recovery-successor02-controls-root-review-root01.json.
+Actual command receipts: mixed-memory-recovery-successor02-original-tools-root01.json.
+These are source and control checks. Separate actual ROOT admission is still
+absent; the112GiB conservative capacity requirement and no concurrent SDK
+dispatch remain. They do not establish original36-owner/24-epoch recovery,
+memory cause, endurance or release qualification.
+
+The existing local diagnostic remains the same session9354: poll0940ce confirms
+it live. Bounded tail3d2ded observes sample188 at1990.017 seconds, no reported
+failure and the same six Node PIDs. Warm-up is incomplete; published014 SDK
+transport ownership remains explicitly unobserved. Do not infer a plateau or
+root cause from this startup observation, restart the run, change pinned code
+or commit HEAD. After its terminal and full independent audit, admit the second
+registered diagnostic arm sequentially under fresh capacity checks.
+
+ROOT independently checks the frozen Windows pipe successor01:89b5e8 passes
+seven controls and17 pre/post bindings/58650028 bytes. Exact read/public_status/
+verify_stopped AST, start argv/bounds/configuration/helper remain unchanged;
+the inherited file-size mutation is removed. This packet is not admitted:
+actual private-pipe witness15238c finds that expired cleanup retains PID/FD
+numbers but no strong actual-owner registry. When the caller clears the primary
+traceback, both real pipe objects disappear and their FDs implicitly close after
+the refusal, outside its retained cleanup end. No process/VM/SDK is launched.
+Original ROOT witnessc36934 failed its expected-dead weakref assertion because
+the traceback still retained the frame. Both scripts and actual outcomes are
+preserved; the corrected witness uses no forced garbage collection.
+
+Reports: windows-pipe-source-review-root01.json and
+windows-pipe-retained-owner-defect-root02.json. Raw commands:
+windows-pipe-source-review-original-tools-root01.json. Proposal02 adds a bounded
+strong registry. Actual ROOT witnessb256ce separately confirms that its unguarded
+poll still runs at observed7.0 beyond the shared6.0 end; the actual owner and pipe
+FDs now remain retained. Report: windows-pipe-expired-poll-defect-root01.json.
+
+Frozen proposal03 guards poll under the same cleanup end. ROOT independent
+f70005 passes all10 controls/no skips and23 pre/post bindings/58691491 bytes;
+the exact collector remains unchanged, with original guards/start argv/bounds/
+configuration/helper preserved. Factory owners and actual pipe/raw FDs survive
+cleared primary traceback, registry cap4 refuses acquisition, and expired
+poll/kill/wait/close actions are all refused. Report:
+windows-pipe-source03-review-root01.json. All earlier packets and failures remain.
+
+Separate ROOT preregistrationd345f0 binds this helper and source review before
+actual9c6ede runs four short synthetic Python children in0.341 seconds. Normal
+capture permits a separate5242880-byte child data file; all combined capture logs
+remain <=4194304 bytes. Nonzero7, overflow and selector-setup failure retain their
+expected outcomes. Original actual handles/private PGIDs/terminal values,
+waitpid ECHILD, stdout/stderr and private-file closure, empty retained registry,
+unchanged RLIMIT_FSIZE, seven registration inputs and23 packet inputs before/after
+are verified. No SDK, VM, network or company-data operation runs. Report:
+windows-pipe-real-process-controls-root01.json; preregistration:
+windows-pipe-real-process-controls-preregistration-root01.json; actual commands:
+windows-pipe-source03-review-original-tools-root01.json. This is a functional
+synthetic process-control check, not VM startup, Windows platform or endurance
+qualification. Fresh actual VM permission/capacity and no competing diagnostic
+remain required before start.
+
+Latest memory poll60dd37 confirms session9354 still live. Bounded tailfe5453
+observes sample247 at2613.010 seconds, no reported failure, six original Node PIDs
+and419708928 bytes summed Node RSS. Two-hour warm-up remains incomplete; all six
+published SDK ownership responses are unavailable. No plateau or cause claim
+follows. Existing GPT-6.1 Sol retrieval preparation resumes separately. Baseline
+retrieval coverage, exact
+licenses/prior exposure and baseline-only power review remain pending as detailed
+below; the9990 completed baseline cells are preserved.
+
+## Baseline semantic export verified; local memory diagnostic running
+
+October 10, 2026. This checkpoint supersedes older next-step instructions below.
+The goal remains active at approximately 40% engineering readiness, with 0/10
+packages fully release-qualified. All original P0/P1 scope, numerical, platform,
+endurance and final-artifact gates remain required. Only the unfamiliar-human
+trial is waived. HEAD remains afc06051eb167051bc928ef17d8173ff24f6acc9 on
+release/0.15.0; the 55 runtime WIP paths and empty index are preserved. This
+tracker is outside the running diagnostic's input pins and is updated without
+changing HEAD. Evidence paths below are relative to
+CIGAR/releases/cigar-0.15.0-development.
+
+Original streaming baseline export session37708 ended66272b with exit0.
+All9990 cells were verified, with no primary/secondary/monitor failure and a
+closed monitor. Actual terminal: retrieval-stream-frozen03-native-terminal-root01.json.
+The independent full auditroot01 ended6ca18a with CounterExactControlFiles at
+counter2600. That failure remains recorded. The original collector explicitly
+retains possible birth/terminal publication pending files; its guardian can be
+killed between atomic hard-link publication and unlinking the temporary name.
+
+The separate root02 auditor accepts only the three required canonical controls
+and the two original optional pending names, requiring complete recorded hashes,
+identical canonical/pending bytes and the same device/inode. Fourteen tamper
+controls pass1a12cf, including altered bytes, unrelated names, missing controls,
+symlinks and identical content on a different inode. Full audit session72402
+ended537751 with exit0 after215.533s: all9990 original attempt/artifact/journal/
+citation/snapshot/closure/token-counter joins, separated4995 Python/4995 Node
+rows, and all305 pre/post input bindings verified. Eight retained terminal
+pending hard links are explicitly counted. Audit:
+retrieval-stream-frozen03-terminal-audit-root02.json; original tools:
+retrieval-auditor-root02-original-tools-root01.json and
+retrieval-stream-frozen03-full-audit-root02-terminal.json. No exporter rerun,
+label read, candidate comparison, held-out benefit or general tokenizer-parity
+claim follows from this completed baseline audit.
+
+The subsequent ROOT baseline-only input reviewd87e49 checks six exact input
+bindings before/after and joins555 producer/scorer tasks,7205 documents and192
+source clusters. Each domain has64 clusters; scientific evidence-bearing tasks
+cover63 clusters after excluding unresolved annotation-review cases. Business/code
+have258/93 answerable tasks; scientific has185 answerable,7 genuine unanswerable
+and12 unannotated tasks. All555 tasks have zero contradiction annotations, zero
+explicit refusal expectations and zero mandatory IDs; the workload has zero graph
+edges. The successful9990 baseline therefore cannot alone establish required
+counterevidence, refusal or dependency-closure coverage. ROOT read the gold
+inventory for this eligibility review; individual gold labels were not written
+to its aggregate report or sent to the implementation agent. Candidate scores
+remain unread, no candidate cell ran, and no selector was tuned from this review.
+
+Report: retrieval-baseline-cohort-coverage-review-root01.json. Primary publisher
+license observations are recorded with source links in
+retrieval-baseline-license-primary-source-check-root01.json; exact original
+revision/attribution and actual prior exposure joins remain pending. Original
+preparation explicitly retains both review requirements as pending. Missing
+annotations cannot become unanswerable gold, and zero contradiction cases cannot
+qualify counterevidence safety. Preserve the original baseline while preparing
+separate frozen evaluation coverage, then perform baseline-only power review
+before the final four-method/both-SDK/all-budget candidate comparison. Actual
+tools: retrieval-baseline-input-review-original-tools-root01.json. The existing
+implementation agent has this source-only followup after recovery/Windows fixes.
+
+Source06's independently reviewed77 controls and both offline setup audits pass.
+Its first six-hour published014-selected-runtime attempt, session75768, ended
+53e394 with exit1 during LocalContextBroker initialization, before client or
+resource samples. The failed external namespace is preserved. Exact ancestry
+inspectionac30ec found /Volumes/BlackThread_4 mode0775; the original a616 native
+storage guard rejects a group-writable, nonsticky ancestor. The store was never
+created. Outer freeze/run ownership cleanup reports complete; the inner partial
+constructor disposition remains incomplete, with the worker reaped and streams
+closed but reader coverage unobserved. Do not relabel it a successful study.
+Actual tools: mixed-memory-source06-sustained014-actual-tools-root01.json.
+
+A separately registered local-volume diagnostic preserves every Source06 code,
+SDK/runtime, workload and cadence byte and all930 original input bindings, adding
+the frozen original plan as pin931. Only output/device/free-space registration
+changes. Local plan334345 bytes,
+SHA2567b72f02bfa7cf8b6172e4b6706391e2f9778a3223bffe42f3eb180c36fe58ba0;
+registration mixed-memory-sustained-local-volume-proposal-01. Trusted ancestry
+and fresh selected-plan preflight995807 pass. The internal host-free floor is
+64GiB, with24GiB reserved for two diagnostic arms; external permissions and the
+original failed study remain unchanged. Review:
+mixed-memory-source06-local014-execution-review-root01.json.
+
+Local published014-selected-runtime launches e626c5 as original session9354.
+Poll the same live handle; do not restart on observation timeout. Actual
+a94a5e confirms it running. Initial four resource samples0bb21d contain the
+same six Node PIDs and no failure; first process sample4686a6 records six Python,
+six Node, one worker and the host. These startup observations prove neither
+plateau nor leak cause. Launch receipt:
+mixed-memory-source06-local014-native-launch-root01.json. After actual terminal,
+independently audit ownership, API/resource/clock series and all931 input pins,
+then admit the registered current015-selected-runtime-v1 arm sequentially.
+Both six-hour runs are diagnostics, separate from original-runtime recovery
+reproduction and required final72h uninterrupted/24h recovery qualification.
+
+Recovery component checkpoint02 independently passes34 controls6bbc50. Separate
+capacity closure reviewd0b577 passes four controls and joins three exact a616
+native source blobs. A later recursive formatter changed the private developing
+dependency02 copies; their drift is explicitly recorded, and those current
+bodies cannot stand in for the previously reviewed bytes. Immutable checkpoints,
+Source06, original templates, worktree runtime and export inputs were untouched.
+The successor recovery execution packet freezes new candidate bytes and reports
+61 passing controls8e33de, lint and strict typing from the implementation agent.
+ROOT has not yet admitted that full packet or its optional collector deadline
+interface. Review entry: mixed-memory-original-recovery-execution-proposal-01/FINAL-REVIEW.json.
+Independent ROOT successor review now passes61 controlsd0e062 with all410 regular
+input bindings and all188 separately registered original-template members checked
+before and after execution. The actual fixture is the registered template harness,
+joined to the exact historical37428-byte source hash. The first ROOT reviewer
+failedb9c2dc before tests because it searched only the regular-pin list for that
+fixture; its script and failure receipt remain preserved. Successor report:
+mixed-memory-recovery-full-packet-controls-root-review-root02.json.
+
+Those passing controls do not admit execution. ROOT reproducer62fcdf finds that
+collector_end consults primary_error before run_actor promotes a recorded nonzero
+actor return code to ActorExitNonzero. A failed child with reserved cleanup end
+1000001 receives parent end1000005; absence of the child's budget is also accepted
+at this boundary. Separate actual before/candidate wait-handler AST reproduction
+13114b finds default no-hook ValueError propagation changed into a recorded cleanup
+error. Both defects require successor fixes and integration controls, preserving
+the frozen proposal01 and original default behavior. Reports:
+mixed-memory-recovery-full-packet-deadline-defect-root01.json and
+mixed-memory-recovery-full-packet-default-handler-defect-root01.json. Raw ROOT tools:
+mixed-memory-recovery-full-packet-review-original-tools-root01.json. The existing
+GPT-6.1 Sol implementation agent is preparing a separate successor; no native
+recovery run is admitted. Latest local diagnostic poll58fbe1 confirms the same
+session9354 live. Bounded resource taild9e9d8 observes sample121 at1280.01 seconds,
+six unchanged Node PIDs, and no reported failure; the two-hour warm-up is incomplete.
+
+The separate local recovery registration conservatively retains Source06's24GiB
+reservation and fails its112GiB admission requirement at current free capacity;
+no reservation is silently released. Full256 storage still needs at least
+2151019446272 bytes before pressure allocation, and native Linux x86-64 host
+availability remains unresolved. No cloud, publication, merge, push or tag occurred.
+
+The exact Windows2892-byte startup diagnostic authorized by the user was inspected
+with credential redaction1c4ccb. It reports QEMU terminated by "filesize limit
+exceeded"; no credential/key/cidata/transcript file was read. Original collector
+source14aaff installs RLIMIT_FSIZE soft/hard4MiB in the limactl child to cap its
+private log. That process-wide limit also applies to descendant QEMU data files.
+ROOT synthetic control767ee0 executes the original limit function's AST in an
+actual short-lived Python child: its separate data file reaches4194304 bytes and
+then raises EFBIG errno27, while stdout is81 bytes and stderr is empty. Report:
+windows-start-inherited-file-cap-control-root01.json; actual tools:
+windows-start-file-cap-diagnosis-original-tools-root01.json. A separate successor
+collector must bound captured output independently from its VM disk budget; the
+failed start packet remains unchanged and no VM was started during this diagnostic.
+The existing implementation agent has the followup after the recovery correction.
+
+---
+
 ## Pressure workflow integration applied; original retrieval baseline collected
 
 This is the latest development checkpoint. The goal remains active at approximately

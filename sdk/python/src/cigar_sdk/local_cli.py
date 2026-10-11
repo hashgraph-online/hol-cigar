@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from cigar_sdk.context import LocalContextError, LocalContextGraph, get_local_context_capabilities
 from cigar_sdk.examples.local_workflow import run_local_workflow
 
 
 def main(argv: list[str] | None = None) -> int:
+    operational_args = sys.argv[1:] if argv is None else argv
+    if "--operational" in operational_args:
+        from cigar_sdk.operational_doctor import operational_main
+        return operational_main(operational_args)
     parser = argparse.ArgumentParser(prog="cigar-context", description=__doc__)
     parser.add_argument("command", choices=["doctor", "demo"])
     parser.add_argument("--json", action="store_true", help="emit a machine-readable result")

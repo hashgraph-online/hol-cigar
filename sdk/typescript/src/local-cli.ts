@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { LocalContextGraph, LocalContextError, getLocalContextCapabilities } from "./context-api.js";
 import { runLocalWorkflow } from "./examples/local-workflow.js";
 
+if (process.argv.slice(2).includes("--operational")) {
+  const { operationalMain } = await import("./operational-doctor.js");
+  process.exitCode = operationalMain(process.argv.slice(2));
+} else {
 const args = process.argv.slice(2);
 const usage = "Usage: cigar-context <doctor|demo> [--json] [--worker /absolute/trusted/worker] [--read-only]\n" +
   "Runs locally. No HOL service, account, API key or model provider is required.";
@@ -64,4 +68,6 @@ if (command === "--help" || command === "-h" || !command) {
       `CIGAR ${capabilities.package_version}: ${code} on ${capabilities.platform}.\n${guidance}`);
     process.exitCode = 1;
   }
+}
+
 }

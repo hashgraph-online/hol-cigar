@@ -26,6 +26,7 @@ from cigar_sdk.context_types import (
     LocalContextLimits,
     LocalContextPrompt,
     LocalContextRequest,
+    LocalRankedContextRequest,
     LocalContextResult,
     LocalContextSnapshot,
     LocalDocument,
@@ -506,7 +507,35 @@ class LocalContextGraph(_WorkerChannel):
         limits: LocalContextLimits | None = None,
         worker_path: str | Path | None = None,
         timeout: float = 30.0,
-        native_admission: _native_admission.NativeAdmissionOptions | None = None,
+    ) -> None:
+        self._initialize(domain, limits=limits, worker_path=worker_path, timeout=timeout, native_admission=None)
+
+    @classmethod
+    def create_with_native_admission(
+        cls,
+        domain: str,
+        *,
+        native_admission: _native_admission.NativeAdmissionOptions,
+        limits: LocalContextLimits | None = None,
+        worker_path: str | Path | None = None,
+        timeout: float = 30.0,
+    ) -> Self:
+        """Create a graph through an explicit, independently registered native admission."""
+        if type(native_admission) is not dict:
+            raise LocalContextError("InvalidInput")
+        graph = cls.__new__(cls)
+        graph._initialize(domain, limits=limits, worker_path=worker_path, timeout=timeout,
+                          native_admission=native_admission)
+        return graph
+
+    def _initialize(
+        self,
+        domain: str,
+        *,
+        limits: LocalContextLimits | None,
+        worker_path: str | Path | None,
+        timeout: float,
+        native_admission: _native_admission.NativeAdmissionOptions | None,
     ) -> None:
         super().__init__(worker_path, timeout, (), native_admission)
         try:
@@ -614,7 +643,7 @@ class LocalContextGraph(_WorkerChannel):
         """Observe exact mandatory rendered tokens without retaining a context."""
         return cast(LocalBudgetPreflight, self._call({"op": "preflight_budget", "request": request, "budget": budget}))
 
-    def explain_ranked(self, request: LocalContextRequest, snapshot: LocalContextSnapshot) -> LocalRankedExplanation:
+    def explain_ranked(self, request: LocalRankedContextRequest, snapshot: LocalContextSnapshot) -> LocalRankedExplanation:
         """Observe known authorized supplied roots for an exact current ranked snapshot."""
         return cast(
             LocalRankedExplanation, self._call({"op": "explain_ranked", "request": request, "snapshot": snapshot})

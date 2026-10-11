@@ -85,10 +85,11 @@ def artifact_names(platform_ids: set[str]) -> set[str]:
     }
 
 
-def archive_files(path: Path) -> dict[str, bytes]:
+def archive_files(path: Path, *, modes: dict[str, int] | None = None) -> dict[str, bytes]:
     """Inspect bounded regular members without extracting attacker-chosen paths."""
     result = {}
     total = 0
+    require(modes is None or not modes, "archive mode output must start empty")
 
     def add(name: str, size: int, read) -> None:
         nonlocal total
@@ -121,6 +122,8 @@ def archive_files(path: Path) -> dict[str, bytes]:
                 mode = member.external_attr >> 16
                 require(not stat.S_ISLNK(mode), "wheel contains a link")
                 add(member.filename, member.file_size, lambda m=member: archive.read(m))
+                if modes is not None:
+                    modes[member.filename] = stat.S_IMODE(mode)
     else:
         with tarfile.open(path, "r:gz") as archive:
             members = archive.getmembers()
@@ -139,6 +142,8 @@ def archive_files(path: Path) -> dict[str, bytes]:
                     member.size,
                     lambda m=member: archive.extractfile(m).read(MAX_FILE + 1),
                 )
+                if modes is not None:
+                    modes[member.name] = stat.S_IMODE(member.mode)
     return result
 
 
@@ -259,6 +264,137 @@ def validate_native(
     return report
 
 
+def verify_npm_contract(npm: dict[str, bytes]) -> None:
+    """Pure current public package contract; not worker/build/runtime qualification."""
+    package = json.loads(npm["package/package.json"])
+    require(
+        package["name"] == "@hol-org/cigar" and package["version"] == VERSION,
+        "npm identity mismatch",
+    )
+    require(package["license"] == "Apache-2.0", "npm license metadata mismatch")
+    require(
+        package["publishConfig"]
+        == {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "tag": "alpha" if IDENTITY["channel"] == "alpha" else "latest",
+            "executableFiles": [
+                f"native/{key}/{value['executable']}"
+                for key, value in context_platforms.platforms().items()
+            ],
+        },
+        "npm publication target mismatch",
+    )
+    require(
+        package["engines"]["node"] == ">=24.10.0 <25" and package["type"] == "module",
+        "npm runtime contract mismatch",
+    )
+    require(
+        package["dependencies"] == {"@bufbuild/protobuf": "2.12.1"},
+        "npm runtime dependencies changed",
+    )
+    require(
+        not {"preinstall", "install", "postinstall"} & package["scripts"].keys(),
+        "npm must not download workers on install",
+    )
+    require(
+        package["bin"]
+        == {
+            "cigar-context": "./dist/local-cli.js",
+            "cigar-store": "./dist/store-cli.js",
+        },
+        "npm diagnostic entrypoint missing",
+    )
+    expected_exports = {
+        '.': {
+            'types': './dist/index.d.ts',
+            'import': './dist/index.js',
+        },
+        './context': {
+            'types': './dist/context-api.d.ts',
+            'import': './dist/context-api.js',
+        },
+        './prov': {
+            'types': './dist/prov.d.ts',
+            'import': './dist/prov.js',
+        },
+        './ingestion': {
+            'types': './dist/ingestion.d.ts',
+            'import': './dist/ingestion.js',
+        },
+        './retrieval': {
+            'types': './dist/retrieval.d.ts',
+            'import': './dist/retrieval.js',
+        },
+        './telemetry': {
+            'types': './dist/telemetry.d.ts',
+            'import': './dist/telemetry.js',
+        },
+        './telemetry/host': {
+            'types': './dist/host-operational-telemetry.d.ts',
+            'import': './dist/host-operational-telemetry.js',
+        },
+        './telemetry/startup': {
+            'types': './dist/host-startup-lifecycle.d.ts',
+            'import': './dist/host-startup-lifecycle.js',
+        },
+        './telemetry/isolation': {
+            'types': './dist/telemetry-isolation.d.ts',
+            'import': './dist/telemetry-isolation.js',
+        },
+        './examples/shared-views': {
+            'types': './dist/examples/shared-views.d.ts',
+            'import': './dist/examples/shared-views.js',
+        },
+        './examples/reference-apps': {
+            'types': './dist/examples/reference-apps.d.ts',
+            'import': './dist/examples/reference-apps.js',
+        },
+        './examples/local-workflow': {
+            'types': './dist/examples/local-workflow.d.ts',
+            'import': './dist/examples/local-workflow.js',
+        },
+        './doctor/operational': {
+            'types': './dist/operational-doctor.d.ts',
+            'import': './dist/operational-doctor.js',
+        },
+    }
+    require(package["exports"] == expected_exports, "npm public exports changed")
+    for entry in expected_exports.values():
+        for target in entry.values():
+            require("package/" + target.removeprefix("./") in npm, "npm export target missing")
+    for name in (
+        "README.md",
+        "AGENT_GUIDE.md",
+        "BROKER_GUIDE.md",
+        "SELECTION_EXPLANATIONS.md",
+        "SYNTAX_INGESTION.md",
+        "llms.txt",
+        "LICENSE",
+        "NOTICE",
+        "dist/local-cli.js",
+        "dist/store-cli.js",
+    ):
+        require(
+            bool(npm.get("package/" + name)),
+            "npm standalone documentation or diagnostic missing",
+        )
+    require(
+        not any(name.startswith("package/dist/tests/") for name in npm),
+        "source tests leaked into npm package",
+    )
+    for name, content in npm.items():
+        if name.endswith(".js.map"):
+            source_map = json.loads(content)
+            require(
+                len(source_map["sources"]) == len(source_map["sourcesContent"])
+                and all(
+                    isinstance(value, str) for value in source_map["sourcesContent"]
+                ),
+                "npm source map is not self-contained",
+            )
+
+
 def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
     platforms = context_platforms.platforms()
     require(
@@ -267,7 +403,7 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
     )
     closure, _, _, _ = context_native_sources.inspect(artifacts, SOURCE_VERSIONS)
 
-    def worker_files(files: dict, prefix: str, expected: set[str]) -> None:
+    def worker_files(files: dict, modes: dict, prefix: str, expected: set[str]) -> None:
         actual = {
             name[len(prefix) :].split("/")[0]
             for name in files
@@ -278,6 +414,10 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
             "package is missing a worker or contains an unexpected platform",
         )
         for key in expected:
+            executable = f"{prefix}{key}/{platforms[key]['executable']}"
+            require(executable in files and executable in modes, "packaged worker or mode missing")
+            if not key.startswith("win32-"):
+                require(modes[executable] & stat.S_IXUSR, "packaged POSIX worker lacks owner execute")
             manifest = json.loads(files[f"{prefix}{key}/manifest.json"])
             require(
                 manifest == workers[key]["worker"],
@@ -300,81 +440,14 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
                 "packaged native source closure differs from distributed archives",
             )
 
-    npm = archive_files(artifacts / f"hol-org-cigar-{VERSION}.tgz")
-    package = json.loads(npm["package/package.json"])
-    require(
-        package["name"] == "@hol-org/cigar" and package["version"] == VERSION,
-        "npm identity mismatch",
-    )
-    require(
-        package["publishConfig"]
-        == {
-            "access": "public",
-            "registry": "https://registry.npmjs.org/",
-            "tag": "alpha" if IDENTITY["channel"] == "alpha" else "latest",
-        },
-        "npm publication target mismatch",
-    )
-    require(
-        package["engines"]["node"] == ">=24.10.0 <25" and package["type"] == "module",
-        "npm runtime contract mismatch",
-    )
-    require(
-        package["dependencies"] == {"@bufbuild/protobuf": "2.12.1"},
-        "npm runtime dependencies changed",
-    )
-    require(
-        not {"preinstall", "install", "postinstall"} & package["scripts"].keys(),
-        "npm must not download workers on install",
-    )
-    require(
-        package["bin"] == {"cigar-context": "./dist/local-cli.js"},
-        "npm diagnostic entrypoint missing",
-    )
-    for export in (
-        ".",
-        "./context",
-        "./examples/local-workflow",
-        "./examples/shared-views",
-    ):
-        for target in package["exports"][export].values():
-            require(
-                "package/" + target.removeprefix("./") in npm,
-                "npm export target missing",
-            )
-    for name in (
-        "README.md",
-        "AGENT_GUIDE.md",
-        "BROKER_GUIDE.md",
-        "SELECTION_EXPLANATIONS.md",
-        "SYNTAX_INGESTION.md",
-        "llms.txt",
-        "LICENSE",
-        "NOTICE",
-        "dist/local-cli.js",
-    ):
-        require(
-            bool(npm.get("package/" + name)),
-            "npm standalone documentation or diagnostic missing",
-        )
-    require(
-        not any(name.startswith("package/dist/tests/") for name in npm),
-        "source tests leaked into npm package",
-    )
-    for name, content in npm.items():
-        if name.endswith(".js.map"):
-            source_map = json.loads(content)
-            require(
-                len(source_map["sources"]) == len(source_map["sourcesContent"])
-                and all(
-                    isinstance(value, str) for value in source_map["sourcesContent"]
-                ),
-                "npm source map is not self-contained",
-            )
-    worker_files(npm, "package/native/", set(workers))
+    npm_modes = {}
+    npm = archive_files(artifacts / f"hol-org-cigar-{VERSION}.tgz", modes=npm_modes)
+    verify_npm_contract(npm)
+    worker_files(npm, npm_modes, "package/native/", set(workers))
     for key in workers:
         tag = "py3-none-" + platforms[key]["wheel_tag"]
-        wheel = archive_files(artifacts / f"hol_cigar-{PYTHON_VERSION}-{tag}.whl")
+        wheel_modes = {}
+        wheel = archive_files(artifacts / f"hol_cigar-{PYTHON_VERSION}-{tag}.whl", modes=wheel_modes)
         info = f"hol_cigar-{PYTHON_VERSION}.dist-info/"
         metadata = BytesParser().parsebytes(wheel[info + "METADATA"])
         require(
@@ -444,7 +517,7 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
                     checksum == "sha256=" + value and size == str(len(wheel[name])),
                     "wheel RECORD hash mismatch",
                 )
-        worker_files(wheel, "cigar_sdk/_native/", {key})
+        worker_files(wheel, wheel_modes, "cigar_sdk/_native/", {key})
     sdist = archive_files(artifacts / f"hol_cigar-{PYTHON_VERSION}.tar.gz")
     require(
         not any("/_native/" in name for name in sdist),
