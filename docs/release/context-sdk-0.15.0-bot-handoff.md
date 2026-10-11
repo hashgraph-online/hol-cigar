@@ -1,3 +1,61 @@
+## Current checkpoint: local SDK checks pass; full release qualification remains
+
+October 11, 2026. This entry supersedes the older development checkpoints below.
+The goal is active at approximately 45% readiness, with 0/10 work packages fully
+release-qualified. All ten original packages and gates remain; only five
+unfamiliar-human trials are waived. Implementation commit before this documentation
+update is `2ed26dc45cd5cf7039539831f31072c5fd368a00` on `release/0.15.0`.
+
+Current authoritative detail is in [the execution tracker](context-sdk-0.15.0-execution.md).
+Evidence paths are relative to `CIGAR/releases/cigar-0.15.0-development`:
+
+- `continuation-after-python56-pass-root04.json` and
+  `python56-main-stage-root-terminal-review04.json`: all 56 Python functional files,
+  776 primary tests and 209 subtests pass. Original health checks/settings remain.
+  Standard dependency paths plus trusted main-volume staging corrected the local
+  harness. All three failed full runs and the diagnostic are preserved. Do not
+  rerun the completed profile as though it were still active.
+- `installed-node-root-terminal-review02.json`: six genuine offline npm packaging
+  and installed steps pass; three applications run twice with original denials.
+  All 210 archive members match runtime identity records; default worker mode and
+  checksum are checked. Original tests remove installed temporary trees.
+- `authentic-python-wheel-root-review01.json` and
+  `installed-python-and-property-profile-root-review01.json`: authentic wheel,
+  offline installation/release contract and installed-only 21 tests/seven subtests
+  pass. Apache metadata and 75 installed files are verified.
+- `functional-sdk-root-terminal-review02.json` and
+  `native10-terminal-root-review01.json`: 415 Node tests and ten guards, plus
+  180 primary Rust tests pass. Native helper ignores are the original subprocess
+  helpers. SDK/native component evidence is bound to `5c5f845`, not a final freeze
+  of the later release-tool commit.
+- `feature02-root-terminal-review03.json`: all 178 synthetic release/reducer
+  regressions pass with 167 original test bodies preserved. Raw reference/task/broker
+  replay is integrated and source capture includes its transitive dependencies.
+  All assessments still refuse release qualification. Initial fixture/source-closure
+  failures remain. Frozen runner path labels are historical; operative pins include
+  all four changed source/test files.
+- `feature02-branch-local-commit-root01.json`: the six-file integration commit
+  includes no benchmark edits. All 55 pre-existing benchmark changes are byte-verified
+  and preserved; 931 held inputs were last independently checked by the native review.
+  Do not discard or silently alter those inputs or original 0.14.0 artifacts.
+
+All ROOT test sessions above are terminal, closed and reaped. A fresh bounded status
+in `windows-fresh-public-status-agent02/status.json` reports `win01` stopped with no
+host/QEMU PID. The earlier startup file-limit error was already fixed by the existing
+plan03 launcher; do not repeat the abandoned replacement-wrapper investigation.
+Windows AMD64 and authenticated basic commands previously passed, but toolchain
+inventory timed out. Recheck current state and start prerequisites, use the reviewed
+launcher, and probe Rust/MSVC/Windows SDK/Python/Node with bounded `cmd.exe` calls.
+Do not read generated password/key/cidata/transcript files. Local emulation is
+functional development evidence, not native x64 performance/endurance qualification.
+
+Next: capture the final source and dependency closure after the release-tool change,
+continue supported-platform and independent-builder checks, and finish every
+original required raw study and gate. Native Mac/Linux 72-hour uninterrupted and
+separate 24-hour recovery studies, Windows 24-hour evidence, held-out benefits,
+independent authority/task/fault checks, telemetry, PROV parsing and final signed
+distribution evidence remain pending. No package is ready for publication.
+
 ## Pressure workflow integration applied; original retrieval baseline collected
 
 This is the latest development checkpoint. The goal remains active at approximately

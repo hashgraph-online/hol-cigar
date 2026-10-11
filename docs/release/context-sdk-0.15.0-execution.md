@@ -1,3 +1,39 @@
+## Full Python functional suite passes after trusted main-volume staging
+
+October 11, 2026. All 56 functional files pass: 776 primary Python tests and
+209 subtests, in 69.59 seconds. Strict TypeScript emission also passes. The fresh
+owner's only code change moves staging from the external volume into its private
+main-volume control directory; the helper retains only the standard `site-packages`
+path correction. The strategy, 300-example setting, deterministic setting and all
+health checks stay intact. Its original 600-second window and resource limits
+remain; peak sampled main allocation is 121,970,688 bytes under the 256 MiB cap.
+The owner postverifies all source/stage inputs, closes streams and retains no
+owners. ROOT independently rehashes all 236 SDK/source joins and the actual worker.
+Three prior failed full runs and the failed diagnostic remain historical evidence.
+This successful run supports the layout fix locally, rather than proving isolated
+I/O causation or an endurance result.
+
+See the [passing Python review](../../../releases/cigar-0.15.0-development/python56-main-stage-root-terminal-review04.json)
+and [current checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-python56-pass-root04.json).
+Do not restart this completed profile. The release-tool integration is committed
+as `2ed26dc45cd5cf7039539831f31072c5fd368a00`; SDK/native component evidence remains
+bound to the earlier `5c5f845` candidate. A fresh final source freeze is still needed.
+
+A fresh bounded Lima status check reports `win01` stopped with no host/QEMU PID.
+See `windows-fresh-public-status-agent02/status.json` in the development evidence
+directory. The historical startup file-size limit was already corrected; reuse
+that reviewed launcher after fresh start admission. Authenticated Windows AMD64
+architecture/basic commands were previously checked, but toolchain inventory
+timed out. Next check Rust/MSVC/Windows SDK/Python/Node availability using bounded
+`cmd.exe` probes. Recheck live status before starting; historical status is not
+ongoing ownership proof. Local x86-64 emulation on this ARM host can exercise
+functional compatibility, but does not satisfy native performance/endurance gates.
+
+The active goal is approximately 45% ready, with 0/10 work packages fully
+release-qualified. All ten packages and original numerical, platform, independent
+builder, separate endurance, benefit, authority, telemetry, PROV and signed-artifact
+gates remain required. Only the five unfamiliar-human trials are waived.
+
 ## Raw application, task and broker replay integration passes regressions
 
 October 11, 2026. Release assessment now accepts the original reference application,
@@ -30,10 +66,11 @@ packet remains preparation evidence and was not executed.
 See the [178-test independent review](../../../releases/cigar-0.15.0-development/feature02-root-terminal-review03.json),
 [operator instructions](context-sdk-0.15.0-feature-evidence.md) and
 [continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-installed-sdk-and-feature02-root01.json).
-Next, review the fresh full Python staging profile on the trusted main volume.
+At the integration commit, the next action was to review the fresh full Python
+staging profile on the trusted main volume; its successful result is recorded above.
 Its original helper, 56 files, 2,688 dependency origins, settings and health checks
 remain unchanged, with the existing 256 MiB main-volume envelope covering stage,
-temporary files and logs. It has not been admitted or executed. Use the
+temporary files and logs. The execution used the
 [corrected six-argument launch note](../../../releases/cigar-0.15.0-development/new-worker-python56-main-stage-root04-CORRECTED-LAUNCH.md);
 the frozen packet's original GUIDE omitted required plan/input digests.
 
