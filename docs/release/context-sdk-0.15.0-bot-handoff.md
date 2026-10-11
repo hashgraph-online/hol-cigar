@@ -1,3 +1,82 @@
+## Current state: retained Mac install verified; Windows inventory check running
+
+October 11, 2026. Engineering readiness remains approximately **45%**, with
+**0/10 work packages fully release-qualified**. All ten packages and original
+gates remain; only the five unfamiliar-human trials are waived. This update
+supersedes the operational next actions below, preserving their history.
+
+Windows diagnostic22 reaches its original 60-second limit on the filename
+absence command, with empty captures; none of its three later actions executes.
+Routine stop18 reaches its original 120-second limit; its local CLI is killed,
+reaped and streams close. A later independent observation finds Windows Stopped
+and both old PIDs absent. The original stop result remains failed. Force-stop23
+receives no permission and never executes because its Running precondition is
+no longer true. Start24 reaches its original 180-second limit, with its local
+CLI killed/reaped and streams closed. A separate later observation confirms
+Running with new host/QEMU PIDs **32248/32304**, SSH port **56945**, matching disk
+device/inode, QMP `lima-win01` Running and both old PIDs absent. This independent
+state observation does not relabel stop18 or start24 as successful and does not
+prove guest diagnostic actor cleanup.
+
+[Independent Running25](../../../releases/cigar-0.15.0-development/windows-independent-running-root25.json)
+(1,478 bytes, SHA256 `677367f852fec016d8060e3a496be65f5c93f3ecd990b74c97e1fb4fef92e31b`)
+binds the new births. Prepared profile26/supervisor27 uses fresh Running proofs,
+QMP and disk continuity instead of a fabricated successful-start predicate.
+All 5,184 original entries, 89 actions, 81 shards, two censuses and original
+7,200-second aggregate/60-second step/five-second cleanup bounds remain. ROOT
+reviewed the pinned sources and all eleven registration inputs. Five targeted
+admission tests passed (`cb55dc`). ROOT launched profile26/supervisor27 with the
+original bounds (`d98b15`, session `28629`, collector/supervisor PIDs
+55286/55293). The public journal observed in `af91ee` records both filename
+absence actions as passed and approved, and the verifier-copy proof as passed.
+The installed-tree shard/census verification remains incomplete. Observe the
+existing session and receipts before any further VM action; do not launch a
+duplicate or resume a failed aggregate. These are observation-time facts.
+
+Mac retained-install02 fails before its npm CLI because the exact tool inventory
+omits the known owned empty `tools/npm/npmrc`. The original template explicitly
+declares that empty file. Install03 includes it as the 2,952nd exact ledger row,
+but its sampled allocation monitor encounters `FileNotFoundError` during npm's
+normal cache removal/rename, signals the owner, and fails after about 14.1 seconds.
+This is not the original deadline expiring. The npm leader is killed/reaped and
+streams close; the install is not qualified. All failed controls/logs remain.
+
+[Mac staging04](../../../releases/cigar-0.15.0-development/mac-5c-endurance-staging-proposal-04/descriptor.json)
+prepares up to three complete bounded rescans after disappearance, retaining
+original deadlines, floor and envelope. Unresolved races still fail; receipts
+separate races from completed samples and make no hard-quota claim. Six targeted
+filesystem/guard tests passed (`1744ac`). The actual offline install passed
+(`4b340b`); both npm and its owner exited zero, were reaped and closed streams.
+The monitor recorded 34 completed samples and a 23,805,952-byte peak, with zero
+races in this run; this is sampled coverage, not a hard quota. Independent ROOT
+review (`6797d8`) verified all 210 CIGAR and 308 protobuf archive file bodies,
+exact membership, and the exact worker digest. The two declared CLI files gained
+executable bits (0644 to 0755); other recorded modes matched. Two earlier ROOT
+review failures (overly strict CLI modes and a wrong Python-style native path)
+remain preserved, with corrected source identities in the successful receipt.
+[Independent installed identity](../../../releases/cigar-0.15.0-development/mac-retained-stage-root-review06.json)
+(102,759 bytes; SHA256 `2fe4a96a88f2a9846271ca068606b7e0d9c4a06349bb8075549de111f81c5627`)
+is filesystem evidence only, with no new SDK execution or release qualification.
+The complete 2,952-row tool ledger and genuine 5c5f artifacts remain unchanged.
+No 72-hour or 24-hour study has started.
+
+[Full Mac endurance proposal](../../../releases/cigar-0.15.0-development/mac-5c-full-endurance-proposal-01/descriptor.json)
+contains the unchanged full-duration commands and source closure. ROOT review,
+a concrete finite owner, capacity admission, power/clock checks, and verified
+VM stops are pending before dedicated-host study launch. First observe the
+running Windows verification; do not stop its VM during the trial.
+
+ROOT's release version validator passes with expected `0.15.0` and nine uv pins.
+Current context crate, both SDKs, locks, release records and runtime constants
+already declare 0.15.0. Remote workspace/Windows adapter 0.9.4 is a separate
+release identity. Genuine Mac artifacts bind source commit 5c5f8458; they are
+not relabeled as current branch artifacts. The original plan specifies OS and
+architecture, dedicated hosts, and explicit contention/suspension/clock/telemetry
+disposition. It does not mandate physical CPUs. An emulated Linux profile must
+be prospectively disclosed and evaluated against unchanged gates; old 0.14/debug
+artifacts remain unqualified. Preserve all 931 held inputs, 55 benchmark changes,
+original 0.14 evidence and every failed profile. Final qualification remains open.
+
 ## Current checkpoint: fresh Windows verifier failed; goal remains active
 
 October 11, 2026. Approximately 45% engineering readiness; 0/10 fully
