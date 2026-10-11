@@ -14,6 +14,7 @@ from email.parser import BytesParser
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -147,6 +148,54 @@ def archive_files(path: Path, *, modes: dict[str, int] | None = None) -> dict[st
     return result
 
 
+def validate_native_command_check(row: dict, *, streaming_required: bool) -> None:
+    """A zero leader exit cannot override failed streaming ownership/capture."""
+    require(
+        type(row) is dict and type(row.get("name")) is str
+        and type(row.get("exit_code")) is int and row["exit_code"] == 0,
+        "native build checks are incomplete",
+    )
+    streaming = {
+        "captured_bytes", "capture_limits", "primary_error", "cleanup_errors",
+        "command_timeout_seconds", "cleanup_seconds", "work_end_seconds",
+        "first_failure_end_seconds", "cleanup_complete", "inherited_process_group",
+    }
+    present = streaming.intersection(row)
+    if not present:
+        require(not streaming_required, "native streaming receipt is missing")
+        return  # Historical diagnostic only; never final release qualification.
+    require(present == streaming, "native streaming receipt is incomplete")
+    require(
+        row["primary_error"] is None
+        and type(row["cleanup_errors"]) is list and not row["cleanup_errors"]
+        and row["cleanup_complete"] is True
+        and row["inherited_process_group"] is True
+        and row["first_failure_end_seconds"] is None,
+        "native streaming command failed or cleanup is incomplete",
+    )
+    captured, limits = row["captured_bytes"], row["capture_limits"]
+    require(
+        type(captured) is list and type(limits) is list
+        and len(captured) == len(limits) == 2
+        and all(type(value) is int for value in captured + limits)
+        and limits == [4 * 1024 * 1024, 4 * 1024 * 1024]
+        and all(0 <= size <= limit for size, limit in zip(captured, limits)),
+        "native streaming capture bounds are invalid",
+    )
+    require(
+        type(row["command_timeout_seconds"]) in (int, float)
+        and row["command_timeout_seconds"] == 1800
+        and type(row["cleanup_seconds"]) in (int, float)
+        and row["cleanup_seconds"] == 5
+        and type(row["work_end_seconds"]) in (int, float)
+        and math.isfinite(row["work_end_seconds"]) and row["work_end_seconds"] > 0
+        and type(row.get("elapsed_seconds")) in (int, float)
+        and math.isfinite(row["elapsed_seconds"])
+        and 0 <= row["elapsed_seconds"] <= row["command_timeout_seconds"],
+        "native streaming command timing is invalid",
+    )
+
+
 def validate_native(
     directory: Path, platform_id: str, binding: dict, *, diagnostic: bool = False
 ) -> dict:
@@ -183,6 +232,16 @@ def validate_native(
             binding.get("clean") is True and recorded_source == binding,
             "native worker source binding mismatch",
         )
+    checks = report["checks"]
+    require(type(checks) is list, "native build checks are incomplete")
+    current_builder = file_record(ROOT / "scripts/release/build_context_worker.py")["sha256"]
+    streaming_required = (
+        not diagnostic
+        or recorded_source["files"].get("scripts/release/build_context_worker.py")
+        == current_builder
+    )
+    for row in checks:
+        validate_native_command_check(row, streaming_required=streaming_required)
     required = {
         "cargo-version",
         "rustc-version",
@@ -208,7 +267,6 @@ def validate_native(
         row["name"] == "stalled-worker-build" for row in report["checks"]
     ):
         required.add("stalled-worker-build")
-    checks = report["checks"]
     require(
         {row["name"] for row in checks} == required
         and len(checks) == len(required)
@@ -224,7 +282,18 @@ def validate_native(
         )
         require(file_record(directory / name) == record, "native receipt file mismatch")
     for row in checks:
-        for stream in ("stdout", "stderr"):
+        if "captured_bytes" in row:
+            receipt_path = f"logs/{row['name']}.receipt.json"
+            require(
+                receipt_path in report["files"]
+                and load_json(directory / receipt_path) == row,
+                "native streaming receipt differs from aggregate check",
+            )
+        for index, stream in enumerate(("stdout", "stderr")):
+            record = file_record(directory / f"logs/{row['name']}.{stream}")
+            if "captured_bytes" in row:
+                require(record["bytes"] == row["captured_bytes"][index],
+                        "native streaming captured log length mismatch")
             require(
                 file_record(directory / f"logs/{row['name']}.{stream}")["sha256"]
                 == row[f"{stream}_sha256"],

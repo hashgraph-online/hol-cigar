@@ -1,3 +1,36 @@
+## Native validation rejects failed streaming receipts
+
+October 11, 2026. A zero subprocess exit could previously hide recorded capture
+failure or incomplete cleanup in native build checks. The distribution validator
+now requires complete, successful streaming receipts for final release checks,
+validates capture and timing fields, joins each published receipt to its aggregate
+check, and checks captured byte counts against real logs. Marker-free historical
+receipts remain usable only for explicit diagnostics from an older builder.
+Current-builder diagnostics require the complete streaming receipt contract.
+
+All 76 maintained cases across distribution, release assembly, builder capture
+and source binding pass, including 12 new receipt cases. The finite owner finished
+in 16.114 seconds, closed its streams and reaped its leader. Three retained controls
+invoke the exact old validator on the same synthetic artifact fixtures: it accepts
+recorded primary failure, incomplete cleanup and cleanup errors; the fixed validator
+rejects each. Binary and source-archive semantic inspection is mocked in these
+synthetic fixtures, so this result does not qualify native artifacts or platforms.
+See the [passing result](../../../releases/cigar-0.15.0-development/native-receipt-maintained-execution-root02/result.json),
+[old-validator controls](../../../releases/cigar-0.15.0-development/native-receipt-maintained-execution-root02/native-receipt-predecessor-negative.json)
+and [independent review](../../../releases/cigar-0.15.0-development/native-receipt-tests-root-review01.json).
+
+The first run also passed all 76 cases, then failed saving an extra control because
+its filename collided with the builder test's retained control. That failed run
+is preserved; only the extra control filename and new output namespace changed
+for the passing rerun. Existing assertions, budgets and release gates are intact.
+All 931 held study inputs and 55 benchmark changes remain preserved. Native07 and
+older launch packets retain their original source identity and must not be reused
+after this commit. Fresh source capture/admission, feature-evidence validators,
+numerical benefits and the complete platform/endurance matrix remain required.
+The goal stays active at approximately 40% engineering readiness, with 0/10
+fully release-qualified packages. See the
+[continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-native-receipt-validation-root01.json).
+
 ## Native builder captures stream within explicit limits
 
 October 11, 2026. The release builder previously buffered complete subprocess

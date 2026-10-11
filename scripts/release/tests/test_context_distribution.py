@@ -204,5 +204,203 @@ class DistributionBoundaryTests(unittest.TestCase):
                     context_platforms.inspect_binary(path, "win32-x64")
 
 
+class NativeStreamingReceiptTests(unittest.TestCase):
+    """Real validate_native/report/log joins with synthetic artifact bytes.
+
+    Only native binary/source-archive semantic inspection is mocked; no native
+    program is executed and these fixtures cannot qualify a release artifact.
+    """
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="cigar-native-receipt-test-")
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name)
+        self.platform = "darwin-arm64"
+        self.binding = {
+            "clean": True,
+            "files": {
+                "Cargo.toml": "a" * 64,
+                "scripts/release/build_context_worker.py": distribution.file_record(
+                    distribution.ROOT / "scripts/release/build_context_worker.py"
+                )["sha256"],
+            },
+        }
+        metadata = context_platforms.platforms()[self.platform]
+        native = self.directory / "native" / self.platform
+        native.mkdir(parents=True)
+        source = self.directory / "source"
+        source.mkdir()
+        worker = native / metadata["executable"]
+        worker.write_bytes(b"synthetic worker, never executed")
+        archive = source / f"cigar-context-{distribution.VERSION}.crate"
+        archive.write_bytes(b"synthetic crate, never imported")
+        self.closure = {"archives": {"cigar-context": distribution.file_record(archive)["sha256"]}}
+        manifest = {
+            "core_version": distribution.VERSION,
+            "sdk_release": distribution.VERSION,
+            "protocol": distribution.PROTOCOL,
+            "target": metadata["target"],
+            "sha256": distribution.file_record(worker)["sha256"],
+            "source_archive_sha256": distribution.file_record(archive)["sha256"],
+            "source_archives_sha256": self.closure["archives"],
+        }
+        (native / "manifest.json").write_text(json.dumps(manifest))
+        (native / "source-closure.json").write_text(json.dumps(self.closure))
+        logs = self.directory / "logs"
+        logs.mkdir()
+        names = ["cargo-version", "rustc-version", "package", "build", "core-tests",
+                 "adapter-tests", "worker-version", "worker-compile", "dependencies",
+                 "stalled-worker-build"]
+        rows = []
+        for name in names:
+            stdout = logs / f"{name}.stdout"
+            stderr = logs / f"{name}.stderr"
+            stdout.write_bytes(b"synthetic output\n")
+            stderr.write_bytes(b"")
+            rows.append({
+                "name": name, "argv": ["synthetic-only"], "exit_code": 0,
+                "elapsed_seconds": 0.01,
+                "stdout_sha256": distribution.file_record(stdout)["sha256"],
+                "stderr_sha256": distribution.file_record(stderr)["sha256"],
+                "captured_bytes": [stdout.stat().st_size, 0],
+                "capture_limits": [4 * 1024 * 1024, 4 * 1024 * 1024],
+                "primary_error": None, "cleanup_errors": [], "cleanup_complete": True,
+                "command_timeout_seconds": 1800, "cleanup_seconds": 5,
+                "work_end_seconds": 10000.0, "first_failure_end_seconds": None,
+                "inherited_process_group": True,
+            })
+        for row in rows:
+            (logs / f"{row['name']}.receipt.json").write_text(json.dumps(row))
+        self.report = {
+            "schema": "cigar.native-worker-build.v1", "status": "native-tested",
+            "platform": self.platform, "target": metadata["target"],
+            "source_binding": self.binding, "checks": rows,
+            "files": {path.relative_to(self.directory).as_posix(): distribution.file_record(path)
+                      for path in self.directory.rglob("*") if path.is_file()},
+            "worker": manifest, "binary": {"synthetic": True},
+        }
+
+    def write_report(self):
+        path = self.directory / "build.json"
+        path.write_text(json.dumps(self.report))
+        return path
+
+    def validate(self, *, diagnostic=False):
+        self.write_report()
+        with (
+            mock.patch.object(distribution.context_native_sources, "inspect",
+                              return_value=(self.closure, None, None, None)),
+            mock.patch.object(context_platforms, "inspect_binary",
+                              return_value={"synthetic": True}),
+        ):
+            return distribution.validate_native(
+                self.directory, self.platform, self.binding, diagnostic=diagnostic
+            )
+
+    def make_legacy(self):
+        streaming = {"captured_bytes", "capture_limits", "primary_error", "cleanup_errors",
+                     "command_timeout_seconds", "cleanup_seconds", "work_end_seconds",
+                     "first_failure_end_seconds", "cleanup_complete", "inherited_process_group"}
+        for row in self.report["checks"]:
+            for key in streaming:
+                row.pop(key)
+
+    def test_current_complete_streaming_receipts_pass_real_validator(self):
+        self.assertEqual(self.validate(), self.report)
+        self.assertEqual(self.validate(diagnostic=True), self.report)
+
+    def test_zero_exit_cannot_mask_primary_cleanup_or_incomplete_receipt(self):
+        for key, value in [
+            ("primary_error", "TimeoutError"), ("cleanup_errors", ["RetainedPipeOwner"]),
+            ("cleanup_complete", False), ("cleanup_complete", 1),
+            ("inherited_process_group", False), ("first_failure_end_seconds", 10005.0),
+            ("cleanup_errors", None), ("primary_error", False),
+        ]:
+            with self.subTest(field=key, value=value):
+                saved = json.loads(json.dumps(self.report))
+                self.report["checks"][0][key] = value
+                with self.assertRaises(ReleaseError):
+                    self.validate()
+                self.report = saved
+
+    def test_partial_streaming_fields_are_rejected_even_for_legacy_diagnostic(self):
+        self.make_legacy()
+        self.binding["files"]["scripts/release/build_context_worker.py"] = "b" * 64
+        self.report["checks"][0]["cleanup_complete"] = True
+        with self.assertRaisesRegex(ReleaseError, "incomplete"):
+            self.validate(diagnostic=True)
+
+    def test_legacy_marker_free_diagnostic_remains_supported(self):
+        self.make_legacy()
+        self.binding["files"]["scripts/release/build_context_worker.py"] = "b" * 64
+        self.assertEqual(self.validate(diagnostic=True), self.report)
+
+    def test_current_builder_marker_free_diagnostic_is_rejected(self):
+        self.make_legacy()
+        with self.assertRaisesRegex(ReleaseError, "missing"):
+            self.validate(diagnostic=True)
+
+    def test_legacy_marker_free_final_release_is_rejected(self):
+        self.make_legacy()
+        self.binding["files"]["scripts/release/build_context_worker.py"] = "b" * 64
+        with self.assertRaisesRegex(ReleaseError, "missing"):
+            self.validate()
+
+    def test_streaming_capture_or_timing_malformed_records_are_rejected(self):
+        for key, value in [
+            ("captured_bytes", [True, 0]), ("captured_bytes", [-1, 0]),
+            ("captured_bytes", [4 * 1024 * 1024 + 1, 0]),
+            ("capture_limits", [4 * 1024 * 1024]),
+            ("capture_limits", [0, 4 * 1024 * 1024]),
+            ("command_timeout_seconds", True), ("command_timeout_seconds", 1801),
+            ("cleanup_seconds", 6), ("work_end_seconds", -1),
+            ("elapsed_seconds", 1801), ("elapsed_seconds", "0.01"),
+            ("exit_code", False),
+        ]:
+            with self.subTest(field=key, value=value):
+                saved = json.loads(json.dumps(self.report))
+                self.report["checks"][0][key] = value
+                with self.assertRaises(ReleaseError):
+                    self.validate()
+                self.report = saved
+
+    def test_missing_streaming_field_is_rejected(self):
+        del self.report["checks"][0]["primary_error"]
+        with self.assertRaisesRegex(ReleaseError, "incomplete"):
+            self.validate()
+
+    def test_missing_published_receipt_is_rejected(self):
+        relative = "logs/build.receipt.json"
+        del self.report["files"][relative]
+        (self.directory / relative).unlink()
+        with self.assertRaisesRegex(ReleaseError, "receipt differs"):
+            self.validate()
+
+    def test_rehashed_foreign_published_receipt_is_rejected(self):
+        relative = "logs/build.receipt.json"
+        path = self.directory / relative
+        foreign = json.loads(path.read_bytes())
+        foreign["elapsed_seconds"] = 0.02
+        path.write_text(json.dumps(foreign))
+        self.report["files"][relative] = distribution.file_record(path)
+        with self.assertRaisesRegex(ReleaseError, "receipt differs"):
+            self.validate()
+
+    def test_rehashed_capture_length_cannot_override_real_log_size(self):
+        row = next(row for row in self.report["checks"] if row["name"] == "build")
+        row["captured_bytes"][0] = 1
+        relative = "logs/build.receipt.json"
+        path = self.directory / relative
+        path.write_text(json.dumps(row))
+        self.report["files"][relative] = distribution.file_record(path)
+        with self.assertRaisesRegex(ReleaseError, "log length"):
+            self.validate()
+
+    def test_streaming_validation_preserves_log_hash_join(self):
+        (self.directory / "logs/build.stdout").write_bytes(b"foreign output")
+        with self.assertRaises(ReleaseError):
+            self.validate()
+
+
 if __name__ == "__main__":
     unittest.main()
