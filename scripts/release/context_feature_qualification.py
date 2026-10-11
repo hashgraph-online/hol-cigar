@@ -20,13 +20,27 @@ DEPENDENCIES = (
     "benchmarks/durable_update_evidence.py",
     "benches/context-evaluation/evaluation.py",
     "docs/proposals/context-sdk-0.15.0-release-plan.md",
+    'benchmarks/reference_app_evidence.py',
+    'benchmarks/task_outcome_evidence.py',
+    'benchmarks/shared_views.py',
+    'benchmarks/broker_storage.py',
+    'benchmarks/broker_load.py',
+    'benchmarks/broker_faults.py',
+    'benchmarks/broker_soak.py',
+    'benchmarks/broker_load.v1.json',
+    'benchmarks/broker_endurance.py',
+    'benchmarks/broker_load_actor.py',
+    'benchmarks/broker_load_actor.mjs',
+    'sdk/fixtures/reference-apps-v1.json',
+
 )
 PLATFORMS = {"aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"}
 ARTIFACTS = {"worker", "python_archive", "node_archive", "python_executable", "node_executable"}
 MAX_FILE = 2 * 1024**3
-MAX_FILES = 4096
-MAX_TOTAL = MAX_FILES * MAX_FILE  # 8 TiB logical enrollment; not an execution admission.
+MAX_FILES = 65536
+MAX_TOTAL = MAX_FILES * MAX_FILE  # 128 TiB logical enrollment; not an execution admission.
 MAX_STUDIES = 32
+MAX_REGISTRATION = 16 * 1024**2
 _LOAD_LOCK = threading.Lock()
 PENDING = (
     "authority-evidence-and-API-raw-replay", "72h-MacARM-and-Linux-uninterrupted",
@@ -148,32 +162,41 @@ def contained_tree(root, name, inventory):
     return directory
 
 
-def load_sources(source_root, pins):
+def load_sources(source_root, pins, requested=()):
     closed(pins, DEPENDENCIES)
     verify_inventory(source_root, pins)
     require(digest(Path(__file__)) == pins[DEPENDENCIES[0]], "FeatureRunningSource")
     require(_LOAD_LOCK.acquire(blocking=False), "FeatureConcurrentSourceLoad")
     modules = {}
     original_path = list(sys.path)
-    prior = sys.modules.get("evaluation")
+    local_names = ("evaluation", "shared_views", "broker_storage", "broker_load", "broker_faults")
+    absent = object()
+    prior = {name: sys.modules.get(name, absent) for name in local_names}
     try:
-        for kind, name in (("evaluation", DEPENDENCIES[5]), ("memory", DEPENDENCIES[1]),
-                           ("clock", DEPENDENCIES[2]), ("retrieval", DEPENDENCIES[3]), ("durable", DEPENDENCIES[4])):
+        ordered = [("evaluation", DEPENDENCIES[5]), ("memory", DEPENDENCIES[1]),
+                   ("clock", DEPENDENCIES[2]), ("retrieval", DEPENDENCIES[3]), ("durable", DEPENDENCIES[4]),
+                   ("reference", "benchmarks/reference_app_evidence.py"), ("task", "benchmarks/task_outcome_evidence.py")]
+        if "broker" in requested:
+            ordered.extend((name, "benchmarks/"+name+".py") for name in
+                           ("shared_views", "broker_storage", "broker_load", "broker_faults"))
+            ordered.append(("broker", "benchmarks/broker_soak.py"))
+        for kind, name in ordered:
             path = secure(source_root, name)
             body = read_bound(path, 4*1024*1024, True)
             require(hashlib.sha256(body).hexdigest() == pins[name], "FeatureExecutedSource")
-            module = types.ModuleType("evaluation" if kind == "evaluation" else "_cigar_feature_"+kind)
+            module = types.ModuleType(kind if kind in local_names else "_cigar_feature_"+kind)
             module.__file__ = str(path)
-            if kind == "evaluation":
-                sys.modules["evaluation"] = module
+            if kind in local_names:
+                sys.modules[kind] = module
             exec(compile(body, str(path), "exec"), module.__dict__)
             modules[kind] = module
     finally:
         sys.path[:] = original_path
-        if prior is None:
-            sys.modules.pop("evaluation", None)
-        else:
-            sys.modules["evaluation"] = prior
+        for name, previous in prior.items():
+            if previous is absent:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
         _LOAD_LOCK.release()
     verify_inventory(source_root, pins)
     return modules
@@ -187,11 +210,22 @@ def identity(root, value, inventory):
     return {role: inventory[secure(root, path).relative_to(root).as_posix()] for role, path in value["artifacts"].items()}
 
 
+def bound_task_path(directory, record, registration, root):
+    closed(record, {"path", "bytes", "sha256"})
+    require(type(record["path"]) is str and type(record["bytes"]) is int, "FeatureTaskBinding")
+    path = Path(record["path"])
+    require(path.is_absolute() and path.is_relative_to(directory), "FeatureTaskContainment")
+    path = secure(root, path.relative_to(root).as_posix())
+    name = path.relative_to(root).as_posix()
+    require(registration["files"].get(name) == record["sha256"] and path.stat().st_size == record["bytes"], "FeatureTaskBinding")
+    return path
+
+
 def replay_study(root, study, registration, modules):
     closed(study, {"id", "cell", "kind", "directory", "runtime", "candidate", "control"})
     require(type(study["id"]) is str and re.fullmatch(r"[a-z0-9-]{1,64}", study["id"]), "FeatureStudyID")
     require(type(study["cell"]) is str and re.fullmatch(r"[a-z0-9-]{1,64}", study["cell"]), "FeatureCell")
-    require(study["kind"] in {"memory", "clock", "retrieval", "durable"} and study["runtime"] in {"python", "node", "mixed"}, "FeatureStudyKind")
+    require(study["kind"] in {"memory", "clock", "retrieval", "durable", "reference", "task", "broker"} and study["runtime"] in {"python", "node", "mixed"}, "FeatureStudyKind")
     identities = registration["identities"]
     candidate = identities[study["candidate"]]
     control = identities[study["control"]]
@@ -202,7 +236,7 @@ def replay_study(root, study, registration, modules):
     require(all(c[k] != b[k] for k in ("worker", "python_archive", "node_archive")), "FeatureIdenticalTreatment")
     directory = contained_tree(root, study["directory"], registration["files"])
     kind = study["kind"]
-    require(kind == "retrieval" or study["runtime"] == "mixed", "FeatureRuntimeMatrix")
+    require(kind in {"retrieval", "reference"} or study["runtime"] == "mixed", "FeatureRuntimeMatrix")
     if kind == "memory":
         plan = read_json(directory/"memory-plan.json")
         require(plan["source_commit"] == candidate["source_commit"] and plan["platform"] == candidate["platform"], "FeatureMemoryIdentity")
@@ -232,14 +266,82 @@ def replay_study(root, study, registration, modules):
                                 ("candidate_package", c[study["runtime"]+"_archive"]), ("baseline_package", b[study["runtime"]+"_archive"])):
             require(digest(artifacts[manifest[field]][1]) == expected, "FeatureRetrievalArtifacts")
         result = modules[kind].evaluate(directory)
-    else:
+    elif kind == "durable":
         plan = modules[kind].validate_plan(read_json(directory/"plan.json"))
         for name, expected in (("candidate", c), ("reference", b)):
             variant = plan["variants"][name]
             require(variant["worker_sha256"] == expected["worker"] and
                     all(variant["sdk_sha256"][r] == expected[r+"_archive"] for r in ("python", "node")), "FeatureDurableArtifacts")
         result = modules[kind].evaluate(plan, modules[kind].read_rows(directory/"observations.jsonl", plan)[0])
-    raw_cell = plan["study"] if kind == "memory" else plan["configuration"]["study"] if kind == "clock" else kind
+    elif kind == "reference":
+        require(study["runtime"] in {"python", "node"}, "FeatureReferenceRuntime")
+        fixture = read_json(directory/"fixture.json", 8*1024*1024)
+        original = read_json(secure(Path(modules[kind].__file__).parents[1],
+                                    "sdk/fixtures/reference-apps-v1.json"), 8*1024*1024)
+        require(modules[kind].identity(fixture) == modules[kind].identity(original), "FeatureOriginalAppFixture")
+        checks = []
+        for application in ("department", "engineering", "launch"):
+            for attempt in range(2):
+                output = read_json(directory/(application+"-"+str(attempt)+".json"), 8*1024*1024)
+                require(output.get("application") == application and output.get("runtime") == study["runtime"], "FeatureAppRuntime")
+                checks.append(modules[kind].evaluate(output, fixture))
+        result = {"application_checks": checks, "authored_fixture_checks_passed": True,
+                  "installed_origin_authenticated": False, "actual_native_execution_authenticated": False,
+                  "independent_tokenizer_check": False, "release_qualified": False}
+    elif kind == "task":
+        manifest_path = directory/"manifest.json"
+        manifest = read_json(manifest_path, 8*1024*1024)
+        task_plan_path = bound_task_path(directory, manifest["plan"], registration, root)
+        plan = read_json(task_plan_path, 8*1024*1024)
+        for artifact in plan["artifacts"]:
+            require(artifact["runtime"] in {"python", "node"}, "FeatureTaskRuntime")
+            expected = c if artifact["method"] == modules[kind].METHODS[2] else b
+            for field, role in (("worker", "worker"), ("package", artifact["runtime"]+"_archive"),
+                                ("runtime_executable", artifact["runtime"]+"_executable")):
+                path = bound_task_path(directory, artifact[field], registration, root)
+                require(digest(path) == expected[role], "FeatureTaskArtifactIdentity")
+        result = modules[kind].evaluate({"schema": "cigar.task-outcome-request.v1", "evidence_root": str(directory),
+                                       "manifest": {"path": str(manifest_path), "bytes": manifest_path.stat().st_size,
+                                                    "sha256": digest(manifest_path)}})
+    else:
+        plan = read_json(directory/"plan.json")
+        require(plan["schema"] in {"cigar.broker-soak-plan.v1", "cigar.broker-endurance-plan.v1"}
+                and plan["sdk_commit"] == candidate["source_commit"], "FeatureBrokerSource")
+        require(plan["inputs"]["worker"] == c["worker"] and plan["inputs"]["python.whl"] == c["python_archive"]
+                and plan["inputs"]["node.tgz"] == c["node_archive"]
+                and plan["python_executable_sha256"] == c["python_executable"]
+                and plan["node_executable_sha256"] == c["node_executable"], "FeatureBrokerArtifacts")
+        for name in modules[kind].HARNESSES:
+            require(plan["inputs"]["harness/"+name] == registration["sources"]["benchmarks/"+name], "FeatureBrokerProducerSource")
+        config = plan["configuration"]
+        require(type(config["seconds"]) is int and 60 <= config["seconds"] <= 259200
+                and config["agents"] == 12 and config["runtime"] == "mixed"
+                and config["max_unexplained_gap_seconds"] == 5 and config["max_maintenance_seconds"] == 30
+                and config["max_total_rss_bytes"] == 2*1024**3
+                and config["max_observation_bytes"] == 2*1024**3, "FeatureBrokerLimits")
+        if plan["schema"] == "cigar.broker-soak-plan.v1":
+            require(config == modules[kind].configuration(config["seconds"]), "FeatureOriginalSoakConfiguration")
+        else:
+            require(config["study"] in {"uninterrupted", "recovery"} and config["purpose"] in {"acceptance", "diagnostic"}, "FeatureEnduranceConfiguration")
+            duration = 259200 if config["study"] == "uninterrupted" else 86400
+            require(config["seconds"] <= duration and (config["purpose"] != "acceptance" or config["seconds"] == duration), "FeatureEnduranceDuration")
+            periods = dict(modules["memory"].PERIODS)
+            if config["study"] == "recovery":
+                periods["restart"] = 3600
+            require(config["periods_seconds"] == periods and
+                    plan["inputs"]["harness/broker_endurance.py"] == registration["sources"]["benchmarks/broker_endurance.py"], "FeatureEnduranceProducer")
+            memory_plan = read_json(directory/"memory-plan.json")
+            require(digest(directory/"memory-plan.json") == plan["memory_plan_sha256"] and
+                    memory_plan["source_commit"] == candidate["source_commit"] and
+                    memory_plan["platform"] == candidate["platform"] and
+                    memory_plan["study"] == config["study"] and memory_plan["purpose"] == config["purpose"] and
+                    all(memory_plan["artifacts"][k] == v for k,v in c.items()), "FeatureBrokerMemoryJoin")
+        result = modules[kind].replay(directory, plan)
+        result.update({"authored_expected_observed_consistency_only": True,
+                       "independent_authority_semantics_verified": False,
+                       "installed_origin_authenticated": False, "OS_lifetime_verified": False,
+                       "release_qualified": False})
+    raw_cell = plan["study"] if kind == "memory" else plan["configuration"]["study"] if kind == "clock" else plan["configuration"].get("study", "soak") if kind == "broker" else kind
     return {"id": study["id"], "raw_cell": raw_cell, "kind": kind, "platform": candidate["platform"], "cell": study["cell"], "runtime": study["runtime"],
             "scope": "independently-recomputed-partial-dimensions", "reducer_result": result,
             "release_qualified": False}
@@ -255,8 +357,8 @@ def assess(evidence_root, registration_sha256, source_root=ROOT):
     require(not root.is_symlink() and root.is_dir() and root.resolve() == root.absolute()
             and not root.is_junction() and all(not parent.is_symlink() and not parent.is_junction() for parent in root.parents), "FeatureRoot")
     registration_path = secure(root, "registration.json")
-    require(digest(registration_path, 1024*1024) == registration_sha256, "FeatureRegistrationBinding")
-    registration = closed(read_json(registration_path), {"schema", "candidate_commit", "sources", "files", "identities", "studies"})
+    require(digest(registration_path, MAX_REGISTRATION) == registration_sha256, "FeatureRegistrationBinding")
+    registration = closed(read_json(registration_path, MAX_REGISTRATION), {"schema", "candidate_commit", "sources", "files", "identities", "studies"})
     require(registration["schema"] == "cigar.feature-replay-registration.v1", "FeatureRegistrationSchema")
     require(type(registration["candidate_commit"]) is str and re.fullmatch(r"[0-9a-f]{40}", registration["candidate_commit"]), "FeatureCommit")
     require(type(registration["identities"]) is dict and 2 <= len(registration["identities"]) <= 16 and
@@ -265,7 +367,8 @@ def assess(evidence_root, registration_sha256, source_root=ROOT):
     verify_inventory(root, registration["files"])
     for value in registration["identities"].values():
         identity(root, value, registration["files"])
-    modules = load_sources(Path(source_root), registration["sources"])
+    modules = load_sources(Path(source_root), registration["sources"],
+                           {s.get("kind") for s in registration["studies"] if type(s) is dict and type(s.get("kind")) is str})
     results = []
     ids = set()
     cells = set()
@@ -284,7 +387,7 @@ def assess(evidence_root, registration_sha256, source_root=ROOT):
         results.append(result)
     verify_inventory(root, registration["files"])
     verify_inventory(Path(source_root), registration["sources"])
-    require(digest(registration_path, 1024*1024) == registration_sha256, "FeatureRegistrationChanged")
+    require(digest(registration_path, MAX_REGISTRATION) == registration_sha256, "FeatureRegistrationChanged")
     return {"schema": "cigar.feature-replay-assessment.v1", "registration_sha256": registration_sha256,
             "candidate_commit": registration["candidate_commit"], "studies": results,
             "pending_required_checks": list(PENDING), "release_qualified": False,

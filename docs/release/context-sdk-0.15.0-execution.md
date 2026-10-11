@@ -1,3 +1,123 @@
+## Raw application, task and broker replay integration passes regressions
+
+October 11, 2026. Release assessment now accepts the original reference application,
+task outcome and broker journal formats alongside memory, clock, retrieval and
+durable-update inputs. It invokes the maintained reducers from pinned source,
+checks candidate/control and runtime-specific artifact identities, and captures
+the new transitive dependencies and producer assets. Reference results retain
+unproven installed origin and native execution; broker results explicitly retain
+the authored expectation-map authority limitation. Every assessment still returns
+`release_qualified: false`, and the assembler's refusal boundary is unchanged.
+
+All 178 preregistered tests pass across twelve whole files: 88 release tests and
+90 raw-reducer tests. ROOT checks every test ID, all 42 execution input pins and
+preservation of 167 original test bodies. Eleven new tests cover the new replay
+paths and source capture. The finite owner retains its original 180-second work
+window and five-second cleanup allowance, closes all streams and retains no
+owners. Sampled fixture/output allocation peaks at 126,464,000 bytes under the
+512 MiB envelope. These are synthetic regression fixtures, not acceptance studies.
+All 55 pre-existing benchmark changes are independently rehashed and preserved.
+
+The first attempt ran 78 release tests: 77 passed, one failed and class setup
+errored before ten new cases could run. Its reducer group did not run. The fixes
+rename a fixture loop variable that shadowed its evaluator module and add twelve
+required dependencies to explicit source capture. No assertion or gate is removed.
+The final change includes four source/test files. The frozen runner registration's
+three-path and unchanged-helper labels are historical metadata; operative source
+pins include the corrected helper and are postverified. An unused metadata-only
+packet remains preparation evidence and was not executed.
+
+See the [178-test independent review](../../../releases/cigar-0.15.0-development/feature02-root-terminal-review03.json),
+[operator instructions](context-sdk-0.15.0-feature-evidence.md) and
+[continuation checkpoint](../../../releases/cigar-0.15.0-development/continuation-after-installed-sdk-and-feature02-root01.json).
+Next, review the fresh full Python staging profile on the trusted main volume.
+Its original helper, 56 files, 2,688 dependency origins, settings and health checks
+remain unchanged, with the existing 256 MiB main-volume envelope covering stage,
+temporary files and logs. It has not been admitted or executed. Use the
+[corrected six-argument launch note](../../../releases/cigar-0.15.0-development/new-worker-python56-main-stage-root04-CORRECTED-LAUNCH.md);
+the frozen packet's original GUIDE omitted required plan/input digests.
+
+## Installed packages pass locally; Python health check remains open
+
+October 11, 2026. Against the frozen `5c5f845857f971e68a440182b0d2a40dc675a61d`
+worker, the complete Node functional suite passes all 415 tests and ten packaging
+guards. The authentic macOS ARM64 Python wheel builds with Hatchling, installs
+through offline pip and passes its release contract. Its installed-only five-file
+check passes 21 tests and seven subtests; module origins and the default bundled
+worker are checked. ROOT verifies the wheel RECORD, Apache license metadata,
+75 installed files and worker checksum. See the
+[wheel review](../../../releases/cigar-0.15.0-development/authentic-python-wheel-root-review01.json)
+and [installed Python review](../../../releases/cigar-0.15.0-development/installed-python-and-property-profile-root-review01.json).
+
+The genuine npm archive passes all six maintained packaging/install steps and
+three reference application tests, each running twice with their original denial
+assertions. ROOT verifies all 210 archive members, recorded installation identities
+and the bundled worker's executable mode and checksum. Two declared CLI entry
+points acquire executable mode through standard npm installation. The original
+tests remove their installed temporary trees; ROOT joins retained identity records
+to archive bytes rather than claiming a later rehash of removed installations.
+The earlier missing-working-directory failure remains preserved. See the
+[installed Node review](../../../releases/cigar-0.15.0-development/installed-node-root-terminal-review02.json).
+
+The full 56-file Python functional suite remains unqualified: 775 tests pass,
+one fails and 209 subtests pass. Three complete attempts retain their original
+health check: slow generation took 3.502 seconds, 4.556 seconds after declared
+Unicode initialization, and 1.022 seconds after correcting third-party dependency
+paths to `site-packages`. The last attempt keeps the original bootstrap except
+for that directory literal and preserves all 2,688 dependency origins. Profiling
+the unchanged selected property finds 2.812 seconds in Hypothesis local-constant
+discovery on the earlier layout; profiler timings are wall time, and the single
+profile disables plugin autoload. These observations support investigation of
+dependency layout and external-volume I/O, but do not prove a sufficient fix.
+No health check, strategy, example count or assertion is weakened. Retain the
+[latest failed result](../../../releases/cigar-0.15.0-development/new-worker-python-suite-controller-execution-root03/result.json).
+
+Installed-package evidence covers one local architecture and this historical
+source candidate. Independent builders, all supported platforms, separate
+72-hour uninterrupted and 24-hour recovery studies, held-out benefits, authority,
+telemetry, PROV parsing and final signatures remain pending. Release-tool changes
+below require a fresh final source capture. The goal remains active at roughly
+40% readiness, with 0/10 work packages fully release-qualified.
+
+## Exact-source macOS native build passes after trusted temporary-path correction
+
+October 11, 2026. The clean detached `5c5f845857f971e68a440182b0d2a40dc675a61d`
+candidate now completes all ten native builder commands on macOS ARM64. The full
+Rust run passes 180 primary tests with no failures. Its three ignored worker
+entries are subprocess helpers invoked by parent tests; no new test or gate was
+waived. Worker SHA-256 is `78dfab1197e245f1cc4b5f049abd51968800ccbddf9249aee183de3117117fd2`.
+
+The prior attempt failed 28 storage tests because its temporary directory inherited
+the external volume's nonsticky group-writable ancestor. The unchanged 37-case
+worker binary passed 34 cases, with the same three helper entries ignored, on a
+trusted main-volume temporary path. Storage safety code and assertions are intact.
+Seven supplemental controls check the corrected two-volume capacity, ancestry and
+allocation guards. The fresh full build retains its original 1,800-second window,
+five-second failure cleanup allowance and aggregate 8 GiB sampled envelope, with
+an additional 512 MiB main-volume temporary subset constraint. Its terminal owner
+closed streams and retained no owners; observed allocation peaked at 1,705,607,168
+bytes. Failed attempts and raw logs remain preserved.
+
+ROOT independently verified 39 artifact/log files, all ten command receipt joins,
+394 source files, tool/dependency closure, and all 931 held inputs plus 55 benchmark
+changes. See the [native terminal review](../../../releases/cigar-0.15.0-development/native10-terminal-root-review01.json)
+and [unchanged-binary comparison](../../../releases/cigar-0.15.0-development/main-temp-results-root-review01.json).
+This proves one native build component, not release qualification. Independent
+builders, other platforms, exact installed SDK packages, endurance and all feature
+benefit gates remain pending. Historical SDK results retain their original worker
+identity. The fresh 56-file Python functional run against the new worker completed
+with 775 passed, one failed, and 209 successful subtests. Its sole failure is the
+original Hypothesis input-generation health check in
+`test_normalization_preserves_admitted_key_cardinality`: two valid inputs took
+3.502 seconds. Strict TypeScript emission passed and 114 staged Python files
+compiled; all staged and source inputs were postverified. The failed run remains
+preserved and unqualified. Investigate cache initialization and observer cost
+before a fresh retry; retain the original strategy, example count and health
+checks. The package release-contract file requires the new authentic wheel and
+is explicitly deferred to that qualification stage.
+The goal stays active at approximately 40% engineering readiness, with 0/10 fully
+release-qualified work packages.
+
 ## Raw feature evidence has a source-bound assessment path
 
 October 11, 2026. The maintained release tools now assess original memory,

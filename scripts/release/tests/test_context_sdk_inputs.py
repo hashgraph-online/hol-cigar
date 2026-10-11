@@ -333,6 +333,23 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
             stderr=subprocess.PIPE, timeout=10, check=True,
         ).stdout
 
+    def test_additional_feature_reducer_import_closure_is_captured(self):
+        required = {
+            "benchmarks/reference_app_evidence.py", "benchmarks/task_outcome_evidence.py",
+            "benchmarks/shared_views.py", "benchmarks/broker_storage.py", "benchmarks/broker_load.py",
+            "benchmarks/broker_faults.py", "benchmarks/broker_soak.py", "benchmarks/broker_load.v1.json",
+            "benchmarks/broker_endurance.py", "benchmarks/broker_load_actor.py", "benchmarks/broker_load_actor.mjs", "sdk/fixtures/reference-apps-v1.json",
+        }
+        self.assertTrue(required <= set(inputs.EXACT_INPUTS))
+        before = inputs.capture(self.root)
+        for name in required:
+            self.assertEqual(before["files"][name], hashlib.sha256((self.root/name).read_bytes()).hexdigest())
+        path = self.root/"benchmarks/broker_load.py"
+        path.write_text("changed public transitive verifier\n")
+        after = inputs.capture(self.root, allow_dirty=True)
+        self.assertNotEqual(before["sha256"], after["sha256"])
+        self.assertNotEqual(before["files"]["benchmarks/broker_load.py"], after["files"]["benchmarks/broker_load.py"])
+
     def test_feature_replay_dependency_closure_is_captured(self):
         required = {
             "scripts/release/context_feature_qualification.py",
