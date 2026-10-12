@@ -1,4 +1,4 @@
-## October 11 current result: packaging fix committed; Linux cleanup controls verified
+## October 11 current result: verified source candidate; fresh Linux staging running
 
 The full release goal remains **active**, approximately **45%** engineering
 readiness and **0/10** fully release-qualified work packages. All ten original
@@ -207,6 +207,44 @@ namespace, the explicit vendor argument, new source/builder pins, tested cleanup
 owner, and a collector allowing exactly the two new report-bound package-source
 files. Keep failed R01/R02 intact. No native build was retried after controls55.
 
+Fresh source preparation57 retains its failed unsupported raw-commit Git bundle
+request (`024cc4`, exit1). Source58 passed (`24cc87`, session8894, terminal
+`71247e`, exit0) in32.868 seconds under a separate60-second owner. It exports
+full committed candidate `f0d8f3721c492694d2b64f0f81268678c9b9cde6`; the self-contained
+bundle advertises documentation-only descendant `6c666512`, and the archive
+contains the exact candidate tree `b0725736016cc96f689255168da607710c88179e`.
+[ROOT source review01](../../../releases/cigar-0.15.0-development/linux015-source-f0d8-root-review01.json)
+SHA256 `c077db785751e298057d624da4ab96d623392bdec98effb34f1fe1896dae88f1`
+independently verifies all14794 archive bodies/modes against captured Git blob IDs
+and the inventory, all nine Git command receipts and outer custody, exact builder
+and test hashes, plus retained failed57 raw diagnostics and group absence.
+Source outputs use fresh external volume root02 because E has only43.97GiB free;
+the original64GiB+256MiB source capacity admission remains unchanged. No files were
+deleted and no refs, index or working tree changed during export.
+
+Candidate proposal59 is retained as source-only, with stale nested descriptor
+pins and an inert16GiB registration text error explicitly recorded. Resolver60
+rebuilds metadata in dependency order and retains actual8GiB executable limits.
+It passes (`6d58b8`, session79557, terminal `55e3af`, exit0).
+[ROOT resolution review04](../../../releases/cigar-0.15.0-development/linux015-resolution-root-review04.json)
+SHA256 `3e274b18a2c3530b2df8d6f7a68396ef9bf280435f81af09d0c3db2ff6d2c460`
+verifies72 source-closure rows, original stage/build bounds, exact tested owner50
+namespace projection, explicit offline vendor argument, all transfer hashes and
+24 static plan reads per host profile. Failed ROOT audit03 retains its incorrect
+11-asset assertion; corrected04 checks the actual ten assets plus one manifest.
+
+**Fresh stage60 is running:** actual `a819a3`, session5767. Its descriptor SHA256 is
+`136a942d983a8c6deab957f98a9f608607f39ef0c9e4c30a178c6ff4002ea99a`.
+Admission SHA256 `1abdd451fa6facdc7360b6c7e2267a3966e76284d37251d7e862887e29782983`
+joins fresh public82 and both ROOT source/resolution reviews. Guest namespace is
+`/home/construct.guest/cigar-015-native-f0-03`; host output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-stage-resolved-root60-probe`.
+Original host600/guest600/fixed5 and8GiB guest envelope/reserve remain enforced.
+Poll the same actual handle; an observation timeout is not terminal. Collector61
+is prepared but unexecuted. Stage must pass and be independently audited before
+the separate offline native build is admitted. No native build or endurance study
+has started for this new candidate.
+
 Concrete host SDK archive proposal45 prepares authentic Linux wheel/npm build
 commands with existing trusted backends and a shared180-second deadline. Its five
 admission regressions passed (`c4711f`, exit0, five tests in0.550 seconds); ROOT
@@ -229,11 +267,13 @@ artifact binding. Proposal33 records authentic Linux-target wheel/npm packaging
 using existing trusted host backends, followed by genuine Linux installed suites.
 No Mac artifact substitution or runtime qualification is implied by host packaging.
 
-Checkpoint root08 retains the previously confirmed live stage61204 as historical
-state. The stage and build are now terminal; root09 binds
-these actual terminal observations and the then-pending correction. The next
-root10 checkpoint must bind the controls52 pass and committed correction. Root07 retains its known stale-live image race. Public78 becomes
-historical after diagnostic admission. Linux remains Running with unchanged82787/82835 births;
+Checkpoint root08 retains previously live stage61204 as historical state; that
+stage and build are terminal. Root09 records those terminal observations, root10
+binds the committed controls52 correction, and root11 binds actual55/56 controls
+and freshly verifies all55 benchmark WIP hashes. The next root12 checkpoint must
+bind source58/resolver60 evidence and the observed stage5767 handle. Root07 retains
+its stale-live image race. Public82 is historical after admission. Linux remains
+Running with unchanged82787/82835 births;
 macOS and Windows remain Stopped. Do not mutate unrelated virtualization or read
 private startup captures/configuration/credentials/disk bodies. All55 benchmark
 WIP and931 held inputs remain preserved. No full endurance study, release-wide
