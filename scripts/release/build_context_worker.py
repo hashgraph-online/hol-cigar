@@ -23,6 +23,7 @@ import threading
 import math
 
 import context_native_sources
+import evidence_workspace
 import context_platforms
 import context_sdk_inputs
 from release_lib import ReleaseError, canonical_json_bytes, reject_evidence_directory
@@ -305,6 +306,113 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
     return result, receipt
 
 
+
+def require_package_vendor_directory(path):
+    """Securely open each ancestor and check its actual ownership/mode."""
+    import stat
+    for ancestor in (path, *path.parents):
+        fd = evidence_workspace._open_absolute_directory(ancestor, create_final=False, private_final=False)
+        try:
+            info = os.fstat(fd)
+            sticky_root_parent = ancestor != path and info.st_uid == 0 and bool(info.st_mode & stat.S_ISVTX)
+            if (not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, os.geteuid())
+                    or (info.st_mode & 0o022 and not sticky_root_parent)):
+                raise evidence_workspace.EvidenceWorkspaceError("untrusted offline package vendor directory: " + str(ancestor))
+        finally:
+            os.close(fd)
+
+
+def package_native_sources(run, cargo, root, target_dir, output, releases,
+                           *, vendor=None, allow_dirty=False):
+    """Package an unpublished adapter using its genuine Cargo-produced archive.
+
+    The explicit vendor input is copied into a fresh directory source. No index,
+    dependency declaration, source lockfile, or produced archive is rewritten.
+    Cargo resolves the adapter with the checksum of its actual packaged bytes.
+    """
+    dirty = ["--allow-dirty"] if allow_dirty else []
+    command = [cargo, "package", "--locked", "--no-verify"]
+    if vendor is None:
+        run("package", command + ["-p", context_native_sources.ADAPTER,
+                                  "-p", context_native_sources.CONTEXT] + dirty)
+        return
+    vendor = Path(vendor).absolute()
+    for ancestor in (vendor, *vendor.parents):
+        if ancestor.is_symlink():
+            raise ReleaseError("offline package vendor ancestry contains a link")
+    if not vendor.is_dir():
+        raise ReleaseError("offline package vendor is not a directory")
+    require_package_vendor_directory(vendor)
+    run("package-adapter", command + ["--offline", "-p", context_native_sources.ADAPTER] + dirty)
+    version = releases[context_native_sources.ADAPTER]
+    archive = target_dir / "package" / f"{context_native_sources.ADAPTER}-{version}.crate"
+    # The existing archive parser rejects traversal, links, special files,
+    # duplicate members, >4096 members and >64MiB compressed/expanded payload.
+    members = context_native_sources.read_archive(archive, f"{context_native_sources.ADAPTER}-{version}")
+    if ".cargo-checksum.json" in members or any(":" in name for name in members):
+        raise ReleaseError("packaged adapter contains a reserved or drive-qualified path")
+    import tomllib
+    manifest = tomllib.loads(members["Cargo.toml"].decode())
+    if manifest["package"]["name"] != context_native_sources.ADAPTER or manifest["package"]["version"] != version:
+        raise ReleaseError("packaged adapter identity mismatch")
+    overlay = output / "package-vendor"
+    overlay.mkdir(mode=0o700)
+    records = {}; total = 0; count = 0; directory_count = 0
+    for directory, dirs, files in os.walk(vendor, followlinks=False):
+        source_dir = Path(directory)
+        require_package_vendor_directory(source_dir)
+        directory_count += 1
+        if directory_count > 100000:
+            raise ReleaseError("offline package vendor directory count exceeds bounds")
+        for name in dirs + files:
+            source = source_dir / name
+            if source.is_symlink():
+                raise ReleaseError("offline package vendor contains a link")
+        destination = overlay / source_dir.relative_to(vendor)
+        destination.mkdir(mode=0o700, exist_ok=True)
+        for name in files:
+            source = source_dir / name
+            import stat
+            file_fd, before = evidence_workspace._open_absolute_regular(source, 64 * 1024 * 1024)
+            if not stat.S_ISREG(before.st_mode):
+                raise ReleaseError("offline package vendor contains a special file")
+            count += 1; total += before.st_size
+            if count > 100000 or before.st_size > 64 * 1024 * 1024 or total > 2 * 1024**3:
+                os.close(file_fd)
+                raise ReleaseError("offline package vendor exceeds capture bounds")
+            target = destination / name
+            with os.fdopen(file_fd, "rb") as incoming, target.open("xb") as outgoing:
+                opened = os.fstat(incoming.fileno()); sha = hashlib.sha256(); copied = 0
+                while chunk := incoming.read(65536):
+                    copied += len(chunk)
+                    if copied > before.st_size:
+                        raise ReleaseError("offline package vendor grew during copy")
+                    outgoing.write(chunk); sha.update(chunk)
+                after = os.fstat(incoming.fileno())
+            identity = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+            if copied != before.st_size or identity(before) != identity(opened) or identity(before) != identity(after) or identity(before) != identity(source.stat()):
+                raise ReleaseError("offline package vendor changed during copy")
+            target.chmod(before.st_mode & 0o755)
+            records[target.relative_to(overlay).as_posix()] = {"bytes": copied, "sha256": sha.hexdigest()}
+    adapter = overlay / f"{context_native_sources.ADAPTER}-{version}"
+    adapter.mkdir(mode=0o700)  # Existing adapter input is ambiguous and refused.
+    for relative, payload in members.items():
+        path = adapter / relative; path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream: stream.write(payload)
+    checksums = {"package": digest(archive), "files": {name: hashlib.sha256(payload).hexdigest() for name, payload in members.items()}}
+    with (adapter / ".cargo-checksum.json").open("xb") as stream:
+        stream.write(canonical_json_bytes(checksums))
+    receipt = {"schema": "cigar.offline-package-source.v1", "vendor_input": str(vendor),
+               "vendor_files": records, "adapter_archive": str(archive),
+               "adapter_archive_sha256": checksums["package"], "adapter_files": checksums["files"],
+               "registry_publication_proven": False}
+    with (output / "package-source.json").open("xb") as stream:
+        stream.write(canonical_json_bytes(receipt))
+    config = output / "package-source.toml"
+    config.write_text('[source.crates-io]\nreplace-with = "native-package-source"\n[source.native-package-source]\ndirectory = ' + json.dumps(str(overlay)) + '\n')
+    run("package", command + ["--offline", "--config", str(config), "-p", context_native_sources.CONTEXT] + dirty)
+
+
 def main() -> None:
     if sys.flags.optimize:
         raise ReleaseError("native qualification requires assertions enabled")
@@ -315,6 +423,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target-dir", type=Path, required=True)
     parser.add_argument("--cargo", default="cargo")
+    parser.add_argument("--offline-package-vendor", type=Path, help="explicit verified Cargo directory-source input; no registry acquisition")
     parser.add_argument("--evidence-dir", type=Path)
     parser.add_argument(
         "--allow-dirty",
@@ -389,21 +498,9 @@ def main() -> None:
     )
     if not rustc_version.startswith("rustc 1.92.0 "):
         raise ReleaseError("native builds require Cargo/Rust 1.92.0")
-    run(
-        "package",
-        [
-            cargo,
-            "package",
-            "--locked",
-            "--no-verify",
-            "-p",
-            "cigar-windows-ipc",
-            "-p",
-            "cigar-context",
-            *(["--allow-dirty"] if args.allow_dirty else []),
-        ],
-    )
     source_versions = context_native_sources.versions(ROOT)
+    package_native_sources(run, cargo, ROOT, target_dir, output, source_versions,
+                           vendor=args.offline_package_vendor, allow_dirty=args.allow_dirty)
     for name in sorted(context_native_sources.archive_names(source_versions)):
         shutil.copyfile(target_dir / "package" / name, sources / name)
     archive = sources / f"cigar-context-{version}.crate"
@@ -632,6 +729,10 @@ def main() -> None:
                 "sha256": digest(path),
                 "bytes": path.stat().st_size,
             }
+    if args.offline_package_vendor is not None:
+        for name in ("package-source.json", "package-source.toml"):
+            path = output / name
+            files[name] = {"sha256": digest(path), "bytes": path.stat().st_size}
     context_sdk_inputs.require_unchanged(ROOT, source, allow_dirty=args.allow_dirty)
     report = {
         "schema": "cigar.native-worker-build.v1",

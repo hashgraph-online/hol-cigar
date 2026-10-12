@@ -136,4 +136,98 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(out,b'out'*1000);self.assertEqual(row['captured_bytes'],[3000,3000]);self.assertIsNone(row['primary_error'])
     def test_final_registry_empty(self):
         self.assertFalse(namespace['RETAINED_COMMAND_OWNERS'])
+
+class OfflinePackageTests(unittest.TestCase):
+    """Real Cargo archive resolution; no compilation or dependency build scripts."""
+    def test_unpublished_adapter_resolves_from_genuine_archive_offline(self):
+        import shutil, tarfile, tomllib
+        sys.path.insert(0, str(SOURCE.parent))
+        import context_native_sources, evidence_workspace
+        cargo = os.environ.get('NATIVE_BUILDER_TEST_CARGO') or shutil.which('cargo')
+        self.assertTrue(cargo, 'ROOT must supply the enrolled Cargo 1.92 executable')
+        root=Path(tempfile.mkdtemp(dir=EVIDENCE,prefix='offline-package-')); workspace=root/'workspace';workspace.mkdir()
+        vendor=root/'vendor';vendor.mkdir();home=root/'cargo-home';home.mkdir()
+        (home/'config.toml').write_text('[net]\noffline = true\n[source.crates-io]\nreplace-with = "fixture-vendor"\n[source.fixture-vendor]\ndirectory = '+json.dumps(str(vendor))+'\n')
+        (workspace/'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = ["adapter", "context", "vendor-fixture"]\n')
+        for directory,name,version in [('adapter','cigar-windows-ipc','0.9.4'),('context','cigar-context','0.15.0'),('vendor-fixture','fixture-vendor','1.0.0')]:
+            crate=workspace/directory;(crate/'src').mkdir(parents=True)
+            manifest='[package]\nname = "'+name+'"\nversion = "'+version+'"\nedition = "2021"\npublish = ["crates-io"]\n'
+            if directory=='context':manifest+='[target.\'cfg(windows)\'.dependencies]\ncigar-windows-ipc = { version = "=0.9.4", path = "../adapter", optional = true, default-features = false }\n'
+            (crate/'Cargo.toml').write_text(manifest);(crate/'src/lib.rs').write_text('pub fn fixture() {}\n')
+        env={'PATH':str(Path(cargo).parent)+os.pathsep+'/usr/bin:/bin','CARGO_HOME':str(home),'CARGO_TARGET_DIR':str(root/'target'),'TMPDIR':str(root/'temporary'),'GIT_CONFIG_GLOBAL':'/dev/null','GIT_CONFIG_SYSTEM':'/dev/null','GIT_CONFIG_NOSYSTEM':'1','GIT_TERMINAL_PROMPT':'0'}
+        (root/'temporary').mkdir()
+        logs=root/'logs';logs.mkdir();records=[]
+        def command(name,argv):
+            self.assertFalse((logs/(name+'.receipt.json')).exists(), 'raw receipt name must be exclusive')
+            out,row=run(argv,cwd=workspace,env=env,logs=logs,name=name,timeout=30)
+            records.append(row)
+            (root/'command-receipts.json').write_bytes(namespace['canonical_json_bytes'](records))
+            self.assertTrue(row['cleanup_complete']);self.assertEqual(row['cleanup_errors'],[])
+            if row['primary_error']:raise RuntimeError(name+' failed: '+str(row['primary_error']))
+            return out
+        command('fixture-lock',[cargo,'generate-lockfile','--offline'])
+        command('fixture-vendor-package',[cargo,'package','--locked','--offline','--no-verify','--allow-dirty','-p','fixture-vendor'])
+        vendor_archive=root/'target/package/fixture-vendor-1.0.0.crate'
+        vendor_members=context_native_sources.read_archive(vendor_archive,'fixture-vendor-1.0.0')
+        vendored=vendor/'fixture-vendor-1.0.0';vendored.mkdir(mode=0o700)
+        for name,payload in vendor_members.items():
+            file=vendored/name;file.parent.mkdir(parents=True,exist_ok=True);file.write_bytes(payload)
+        with tarfile.open(vendor_archive,'r:gz') as archive:
+            for member in archive:
+                if member.isfile():
+                    relative=member.name.split('/',1)[1]
+                    (vendored/relative).chmod(member.mode & 0o755)
+        (vendored/'.cargo-checksum.json').write_bytes(namespace['canonical_json_bytes']({'package':hashlib.sha256(vendor_archive.read_bytes()).hexdigest(),'files':{name:hashlib.sha256(payload).hexdigest() for name,payload in vendor_members.items()}}))
+        vendor_before={str(file.relative_to(vendor)):(hashlib.sha256(file.read_bytes()).hexdigest(),file.stat().st_mode & 0o777) for file in vendor.rglob('*') if file.is_file()}
+        (root/'vendor-before.json').write_bytes(namespace['canonical_json_bytes'](vendor_before))
+        originals={str(path.relative_to(workspace)):path.read_bytes() for path in workspace.rglob('*') if path.is_file()}
+        (root/'workspace-before.json').write_bytes(namespace['canonical_json_bytes']({name:hashlib.sha256(body).hexdigest() for name,body in originals.items()}))
+        with self.assertRaises(RuntimeError):
+            command('predecessor-package',[cargo,'package','--locked','--offline','--no-verify','--allow-dirty','-p','cigar-windows-ipc','-p','cigar-context'])
+        self.assertEqual(records[-1]['exit_code'],101)
+        self.assertIn(b'cigar-windows-ipc',(logs/'predecessor-package.stderr').read_bytes())
+        helpers=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('require_package_vendor_directory','package_native_sources')]
+        ns=dict(Path=Path,os=os,hashlib=hashlib,json=json,digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest(),context_native_sources=context_native_sources,evidence_workspace=evidence_workspace,ReleaseError=RuntimeError,canonical_json_bytes=namespace['canonical_json_bytes'])
+        exec(compile(ast.Module(body=helpers,type_ignores=[]),str(SOURCE),'exec'),ns)
+        output=root/'output';output.mkdir()
+        ns['package_native_sources'](command,cargo,workspace,root/'target',output,{'cigar-context':'0.15.0','cigar-windows-ipc':'0.9.4'},vendor=vendor,allow_dirty=True)
+        adapter=root/'target/package/cigar-windows-ipc-0.9.4.crate'
+        context=root/'target/package/cigar-context-0.15.0.crate'
+        members=context_native_sources.read_archive(context,'cigar-context-0.15.0')
+        published=tomllib.loads(members['Cargo.toml'].decode())['target']['cfg(windows)']['dependencies']['cigar-windows-ipc']
+        self.assertEqual(published['version'],'=0.9.4');self.assertNotIn('path',published)
+        lock=tomllib.loads(members['Cargo.lock'].decode())
+        row=next(row for row in lock['package'] if row['name']=='cigar-windows-ipc')
+        self.assertEqual(row['source'],context_native_sources.REGISTRY)
+        self.assertEqual(row['checksum'],hashlib.sha256(adapter.read_bytes()).hexdigest())
+        receipt=json.loads((output/'package-source.json').read_bytes())
+        self.assertEqual(receipt['adapter_archive_sha256'],row['checksum'])
+        checksum=json.loads((output/'package-vendor/cigar-windows-ipc-0.9.4/.cargo-checksum.json').read_bytes())
+        self.assertEqual(checksum['package'],row['checksum'])
+        for name,sha in checksum['files'].items():self.assertEqual(hashlib.sha256((output/'package-vendor/cigar-windows-ipc-0.9.4'/name).read_bytes()).hexdigest(),sha)
+        self.assertEqual(originals,{str(path.relative_to(workspace)):path.read_bytes() for path in workspace.rglob('*') if path.is_file()})
+        vendor_after={str(file.relative_to(vendor)):(hashlib.sha256(file.read_bytes()).hexdigest(),file.stat().st_mode & 0o777) for file in vendor.rglob('*') if file.is_file()}
+        self.assertEqual(vendor_before,vendor_after)
+        (root/'vendor-after.json').write_bytes(namespace['canonical_json_bytes'](vendor_after))
+        self.assertEqual(set(receipt['vendor_files']),set(vendor_before))
+        for name,(sha,mode) in vendor_before.items():
+            copied=output/'package-vendor'/name
+            self.assertEqual(hashlib.sha256(copied.read_bytes()).hexdigest(),sha)
+            self.assertEqual(copied.stat().st_mode & 0o777,mode)
+            self.assertEqual(receipt['vendor_files'][name]['sha256'],sha)
+        (root/'workspace-after.json').write_bytes(namespace['canonical_json_bytes']({str(path.relative_to(workspace)):hashlib.sha256(path.read_bytes()).hexdigest() for path in workspace.rglob('*') if path.is_file()}))
+        commands_before=len(records)
+        vendor.chmod(0o777)
+        try:
+            with self.assertRaises(evidence_workspace.EvidenceWorkspaceError):
+                ns['package_native_sources'](command,cargo,workspace,root/'target',output,{'cigar-context':'0.15.0','cigar-windows-ipc':'0.9.4'},vendor=vendor,allow_dirty=True)
+        finally:vendor.chmod(0o700)
+        self.assertEqual(len(records),commands_before)
+        root.chmod(0o777)
+        try:
+            with self.assertRaises(evidence_workspace.EvidenceWorkspaceError):
+                ns['package_native_sources'](command,cargo,workspace,root/'target',output,{'cigar-context':'0.15.0','cigar-windows-ipc':'0.9.4'},vendor=vendor,allow_dirty=True)
+        finally:root.chmod(0o700)
+        self.assertEqual(len(records),commands_before)
+
 if __name__=='__main__':unittest.main()

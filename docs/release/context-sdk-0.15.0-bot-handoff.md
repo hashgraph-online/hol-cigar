@@ -138,11 +138,49 @@ verifies five host receipts and joins all three Cargo/rustc/package stdout,
 stderr and command receipts to independently collected checks. The751-byte package
 stderr has SHA256 `5d881bde2ec856a853818ebc81172e91528d72be6dd234857bba4f2b79f3e9d6`.
 This identifies a real offline packaging failure, not an absent vendor mount.
-The implementation agent is preparing a functional release-builder correction
-and meaningful regressions, plus a separate cleanup-reporting correction.
+The implementation agent prepared the functional builder correction and meaningful
+regressions documented below, plus a separate cleanup-reporting correction.
 No retry is authorized by a source-only proposal: inspect and execute the relevant
 controls before registering a fresh candidate/namespace. Do not resume either
 failed namespace, weaken offline/source controls, extend cleanup, or pool timers.
+
+The functional offline packaging correction is now implemented in the maintained
+builder through `--offline-package-vendor`. It packages the authentic adapter
+archive first and copies the explicit vendor source into a fresh bounded overlay,
+with locked offline resolution and no source/archive rewrite. The helper rejects
+untrusted directory/ancestor permissions and uses secure regular-file reads.
+`package-source.json` and its configuration are bound into the build report.
+
+Actual controls48 (session96834, terminal `3d99ab`, exit1) retain a fixture failure:
+the synthetic manifests initially omitted production publish settings. Controls49
+(session33724, terminal `69e5b8`, exit1) reproduce the intended old Cargo101 and
+successfully package both corrected archives, then catch a real writable-vendor
+guard defect. The failed repeated call overwrote the first adapter raw receipt;
+its aggregate receipt and matching log hashes remain, with that limitation
+explicit in ROOT review02. Neither failed suite is qualified or pooled.
+
+Corrected controls52 (session79822, terminal `c45a3c`, exit0) pass all17 maintained
+tests under a separate original180-second owner. The original16 capture tests are
+AST-identical. ROOT
+[offline package review03](../../../releases/cigar-0.15.0-development/native-offline-package-root-review03.json)
+SHA256 `ead49550b8a9e67ae950cb7998687fe3b79447eaa64ae76b4cf318af532d43e9`
+independently joins all five actual Cargo command receipts and stream hashes,
+three genuine fixture archives, unchanged workspace/lock/vendor snapshots,
+copied vendor hashes/modes and authentic adapter checksum in the packaged context
+lock. Directory and ancestor permission refusals occur before another command.
+This is real host archive qualification, not the full production Linux586-crate
+build. The tested builder SHA256 is
+`2b7f2feacef2468472eab86debebb542ec171a2a0ae127989a495936081213d6`;
+the maintained test SHA256 is
+`21b0856a9546be559cbdc168b002597516122730d4f2ec69ba43966d16259c6d`.
+
+Cleanup-monitor proposal50 and nine controls are source-only and unexecuted.
+It checks the existing shared failure budget around allocation scans; its causal
+claim and custody must be tested independently without extending fixed5 cleanup.
+The next production attempt requires a fresh clean source candidate and R03
+namespace, the explicit vendor argument, new source/builder pins, tested cleanup
+owner, and a collector allowing exactly the two new report-bound package-source
+files. Keep failed R01/R02 intact. No native build was retried after controls52.
 
 Concrete host SDK archive proposal45 prepares authentic Linux wheel/npm build
 commands with existing trusted backends and a shared180-second deadline. Its five
@@ -167,9 +205,9 @@ using existing trusted host backends, followed by genuine Linux installed suites
 No Mac artifact substitution or runtime qualification is implied by host packaging.
 
 Checkpoint root08 retains the previously confirmed live stage61204 as historical
-state. The stage and build are now terminal; the next root09 checkpoint must bind
-these actual terminal observations, new reviews and any subsequently tested
-correction. Root07 retains its known stale-live image race. Public78 becomes
+state. The stage and build are now terminal; root09 binds
+these actual terminal observations and the then-pending correction. The next
+root10 checkpoint must bind the controls52 pass and committed correction. Root07 retains its known stale-live image race. Public78 becomes
 historical after diagnostic admission. Linux remains Running with unchanged82787/82835 births;
 macOS and Windows remain Stopped. Do not mutate unrelated virtualization or read
 private startup captures/configuration/credentials/disk bodies. All55 benchmark
