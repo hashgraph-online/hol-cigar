@@ -1,4 +1,4 @@
-## October 12 latest handoff: R05 terminal failure audited; review corrected Windows verifier
+## October 12 latest handoff: Linux R05 and Windows42 terminal failures audited
 
 Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
 packages and numerical/platform/distribution/endurance gates; only five unfamiliar
@@ -28,7 +28,30 @@ assertions in its owner and proof helper despite corrected registration. Request
 GPT-6.1 Sol is preparing fresh41 with a meaningful runtime source-closure control.
 ROOT must review and execute controls, then admit a fresh full verification of ALL
 5184 members,81x64 shards/two censuses/89 actions/7200 aggregate/60step/fixed5;
-no shortened or pooled verification. No Windows verifier is currently live.
+no shortened or pooled verification. P41 source preflight `c18fb0` rejected its
+unenrolled executed public helper digest before controls/VM actions. Fresh42
+adds that exact helper to both ledgers. All9 controls passed (`6b6fdf`,21653,
+terminal `75b007`, exit0). ROOT audit `7ef7b2`:
+`windows42-controls-root-review01.json`,3,580 bytes, SHA256
+`4faed0f180a2df7a63c50aee62602f2406bf66aa1e701d5849dac4d3d287c14f`.
+Actual test asserted the inherited timeout receipt/ledger; that temporary inner
+receipt was not retained separately. Preserve all failures39/40/41 unexecuted.
+
+**ROOT handle26263 is terminal**, actual launch `41291a`, terminal `cbc9ae`,
+exit1. Prior running poll `5ee81b` is historical. Fresh public100 and
+`windows42-full-verifier-admission-root01.json` bind its source/current VM.
+External output is `windows-installed-verifier-execution-root42`, sole adopted
+outer group77735. Six setup actions passed, but first original shard owner hit
+its60-second deadline, return-9/empty captures/no owner result. No inventory
+receipt is complete. ROOT failure audit `18f5e7` is
+`windows42-failure-root-review01.json`,24,714 bytes, SHA256
+`ed59b8423f6a13ce1fa42b9dec863808de5a32db7cdb12fb77ebc471def00126`.
+It verifies20 helper rows/all capture spans/setup receipts/shared cutoff and
+current77735 absence. Preserve outer cleanup `owned-group-disposal`/`ValueError`;
+original cleanup and guest cleanup are not qualified. Exact owner phase is
+unknown because it published only on completion. GPT-6.1 Sol is preparing
+source-only phase/child-journal diagnostics without shrinking64-member coverage
+or raising deadlines. No full verifier/native build is live. Do not resume42.
 
 R06 assessment suggests four Cargo jobs in the same4CPU/8GiB guest, retaining
 all original deadlines and full coverage. This is an unexecuted proposal, not a
@@ -37,7 +60,10 @@ compiler closure and would require separately joined full x64 runtime checks.
 Next Linux action requires review and fresh admission; do not blindly restart R05.
 Checkpoint16 remains immutable historical evidence. Publish a fresh checkpoint
 with actual terminal handles, new audit, docs HEAD and unchanged55 benchmark pins.
-No push/merge/tag/publication. Full remaining gates and capacity question stay open.
+Source-only97 checks priorguest4549/4551/4550/container05 absence and resources;
+98 resolves fresh R06/four jobs after required review bindings are supplied.
+Both remain unexecuted and require ROOT review/admission. No push/merge/tag/
+publication. Full remaining gates and capacity question stay open.
 
 ## October 12 previous handoff: continue full Windows verification; Linux30157 was live
 

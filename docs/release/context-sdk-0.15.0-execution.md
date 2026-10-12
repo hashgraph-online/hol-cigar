@@ -1,4 +1,4 @@
-## October 12 latest execution: R05 failure audited; Windows full verifier correction pending
+## October 12 latest execution: Linux R05 and Windows42 failures audited
 
 Goal remains **active**, about **45%** engineering readiness and **0/10** fully
 release-qualified packages. All ten original packages and numerical, platform,
@@ -39,7 +39,35 @@ in both `run.py` and `root-proof40.py`. Preserve39/40 unexecuted. Requested GPT-
 Sol is preparing fresh41 with corrected runtime pin closure and a regression
 control. All 5,184 members, 81 complete 64-row shards, two censuses, 89 actions,
 7200-second aggregate, original60/fixed5 and resource bounds remain mandatory.
-No live Windows verifier or Linux native build is currently claimed.
+P41 then failed ROOT source preflight (`c18fb0`) because its executed public
+helper digest was not enrolled. No control directory or VM action was created.
+Fresh42 enrolls that exact helper in both ledgers without weakening closure.
+All nine source-closure/custody controls passed (`6b6fdf`, session21653, terminal
+`75b007`, exit0), independently audited by `7ef7b2`:
+`windows42-controls-root-review01.json`,3,580 bytes, SHA256
+`4faed0f180a2df7a63c50aee62602f2406bf66aa1e701d5849dac4d3d287c14f`.
+The real inherited timeout and immutable ledger were asserted by the executed
+test; its temporary inner receipt is not independently retained. These controls
+do not qualify a native artifact or the full installed-file inventory.
+
+Fresh public proof100 (`bc0d3f`) and ROOT admission bind the reviewed full42
+profile. Actual launch `41291a`, **ROOT session26263**, subsequently ended at
+`cbc9ae`, exit1. Do not treat the prior running poll `5ee81b` as current liveness.
+Six setup actions passed, but the first full original shard owner timed out at
+its original60-second end, return-9 with empty captured stdout/stderr. Its owner
+result is missing; no installed-file receipt is complete. Output:
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/windows-installed-verifier-execution-root42`.
+One adopted outer group77735 contained the helpers/SSH children and is currently
+absent. ROOT failure audit `18f5e7`, `windows42-failure-root-review01.json`,
+24,714 bytes, SHA256
+`ed59b8423f6a13ce1fa42b9dec863808de5a32db7cdb12fb77ebc471def00126`,
+verifies20 helper journal rows, every capture span, six setup receipts and the
+original7200/60/fixed5 cutoff joins. Outer cleanup retained an
+`owned-group-disposal`/`ValueError`; original cleanup is not qualified and guest
+cleanup is unproven. The failed owner publishes only at completion, so its exact
+blocked phase remains unproven. GPT-6.1 Sol is preparing source-only diagnostics
+that persist phase/child identity before waiting, preserving the full64-member
+shard and deadlines. No native build or full Windows verifier is currently live.
 
 R06 source assessment recommends evaluating four Cargo jobs within the same
 registered four-CPU/eight-GiB guest and all original deadlines/coverage. Scaling
@@ -49,7 +77,9 @@ validation, so it is not an already qualified shortcut. Transfer95 and productio
 archives96 remain unexecuted without genuine successful native evidence. All55
 held benchmark hashes passed audit07 unchanged. Checkpoint16 is historical;
 the next checkpoint must replace its live30157 description with terminal evidence.
-No push, merge, tag or publication occurred.
+Source-only97 prepares prior guest4549/4551/owner4550/container05 absence and
+resource admission;98 prepares the fresh four-job R06 resolution with required
+review bindings unset. Neither has executed. No push, merge, tag or publication occurred.
 
 ## October 12 previous execution: Windows direct SSH works; Linux build was live
 
