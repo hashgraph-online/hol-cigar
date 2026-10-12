@@ -1,4 +1,31 @@
-## October 11 latest handoff: P86 controls verified; poll fresh R05 staging
+## October 11 latest handoff: poll R05 native build30157
+
+R05 staging45547 completed (`dbc983`, exit0). Stage evidence collection33427
+completed (`ba4a0f`, exit0). Independent audit `58e398` is
+`linux015-stage-root-review05.json`,82,663 bytes, SHA256
+`ed9acdf5f304edca3baaed68cdcea15e18317ce486506622e460ddd0aea7d1be`.
+All40 host/5 guest receipts,31 host journals,11 transfer hashes, cleanf0 source,
+30,553 vendor snapshot records and exact tested body projections pass. This is
+staging qualification; native build and final platform qualification remain open.
+
+**Live ROOT session30157**, launch `1f332d`, confirmed by `2b15ff`, owns the R05
+native build. Poll that same handle. Resolved profile:
+`linux015-production-build-resolved-87/build`; external output:
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-build-resolved-root87-probe`.
+Guest rootR05/container05, two Cargo jobs, original4400host/4200guest/1800command,
+fixed5 cleanup,8GiB envelope and full features/tests remain. Fresh public proof97
+and build admission root87 bind the stage audit/current VM identities. First and
+last commands independently verify all151 toolchain entries; neither native
+artifact success nor postcheck completion may be inferred from a live handle.
+
+After actual terminal status: audit raw streams/receipts and all group journals,
+source/native provenance, pre/post checks and cleanup. Collectors90/91 are sealed
+unexecuted R05 failure/log profiles, each requiring fresh admission. A successful
+build needs fresh authentic native transfer/archive enrollment; failed R04 profiles
+75/77 must not be reused or relabeled. Goal remainsactive,about45%,0/10 fully
+qualified. Original full scope and the additional-volume question remain intact.
+
+## October 11 previous handoff: P86 controls verified; poll fresh R05 staging
 
 Goal remains **active**, approximately **45%** engineering readiness, **0/10**
 fully release-qualified packages. Preserve all ten original work packages and

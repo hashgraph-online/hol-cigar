@@ -1,4 +1,28 @@
-## October 11 latest execution: seven custody controls pass; fresh R05 staging
+## October 11 latest execution: R05 staging audited; native build running
+
+Fresh R05 staging45547 is terminal `dbc983`, exit0. Collection89 is terminal
+`ba4a0f`, exit0, session33427. Independent stage audit `58e398` passed:
+`linux015-stage-root-review05.json`,82,663 bytes, SHA256
+`ed9acdf5f304edca3baaed68cdcea15e18317ce486506622e460ddd0aea7d1be`.
+It verifies40 host/5 guest receipts,31 immutable host group journals and current
+group absence,11 transfer hashes, cleanf0 checkout, all30,553 snapshot records,
+29 explicit permission corrections and145 preserved executable files. No extracted
+tree independent rehash or continuous-allocation claim is made; exact tested
+extraction/snapshot bodies and sampled8GiB envelope remain bound.
+
+**R05 native build is now running**, launch `1f332d`, session30157, confirmed by
+`2b15ff`. Fresh public proof97 admits current owned Linux birth/disk/QMP,4CPU/8GiB
+and maximum2 running guests. Source is `linux015-production-build-resolved-87/build`;
+external output `linux015-production-build-resolved-root87-probe`; guestR05 and
+container05. Two Cargo jobs, original4400host/4200guest/1800command/fixed5, full
+feature/test coverage, pinned image/toolchain and offline dependencies remain.
+Poll the same30157 handle; do not restart on observation expiry. Native artifacts,
+post-toolchain151 and native/SDK qualification remain **unproven** until actual
+terminal output and independent audit. Failed R04 and all previous evidence remain.
+Source-only failure collectors90/91 are prepared, never substitute for actual
+execution. Goal stays active, approximately45%,0/10 fully release-qualified.
+
+## October 11 previous execution: seven custody controls pass; fresh R05 staging
 
 Goal **active**, approximately **45%** engineering readiness, **0/10** fully
 release-qualified packages. All ten original P0/P1 packages, numerical thresholds,
