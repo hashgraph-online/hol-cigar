@@ -1,4 +1,52 @@
-## October 11 current result: verified source candidate; fresh Linux staging running
+## October 11 current result: R03 build failure diagnosed; transfer guards passed
+
+The release goal remains **active**, approximately **45%** engineering readiness
+and **0/10** fully qualified packages. All ten work packages and their original
+gates remain required; only the five unfamiliar-human usability trials are waived.
+The previous progress-bar turn made no development changes. This continuation
+verified the actual terminal failure and completed ten artifact-transfer controls.
+
+The clean production source candidate is
+`f0d8f3721c492694d2b64f0f81268678c9b9cde6`. R03 staging completed successfully
+(`a819a3`, session5767, terminal `c40eb0`, exit0), followed by read-only collection61
+(`d73609`, session49002, terminal `0fd9d9`, exit0).
+[ROOT stage review03](../../../releases/cigar-0.15.0-development/linux015-stage-root-review03.json)
+SHA256 `9f670e6d417021f499662da266f11e4b3e4c8bb761a25cd99d635c1a0f3a0b03`
+verifies 38 host and five guest receipts, eleven transfers and the source-bound
+extraction of 30,553 vendor files. Stage elapsed 359.360 seconds within its original
+600-second window. This does not independently rehash every extracted file.
+
+**Build60 failed and is terminal** (`3cbf1d`, session51150, terminal `4f6264`,
+exit1). Its full 151-entry toolchain precheck passed. Actual Cargo version,
+Rust version and offline adapter packaging commands returned zero. The unchanged
+strict attachment reader then rejected vendor `quick-error-1.2.3/LICENSE-MIT`
+because its authentic producer mode is `0664`. No native manifest or build report
+was produced; the post-build toolchain check did not run. The original source
+inventory contains 29 payload files with group/world-write bits.
+
+Unlike the prior failed attempts, the corrected cleanup owner published its final
+aggregate. Read-only collection65 completed (`1c51b6`, session48492, terminal
+`a90e97`, exit0). [ROOT failure review04](../../../releases/cigar-0.15.0-development/linux015-build-failure-root-review04.json)
+SHA256 `08242ee79d634d62b3f7480b5777cee971caec6ffde64c3cfbbffad056eba68e`
+joins thirteen host receipts and guest failure/cleanup receipts to raw hashes and
+their original host4400/guest4200/fixed5 deadlines. It verifies the recorded owner
+birth and build-command group absent, and the named container absent or nonrunning.
+It does not prove the guest outer group absent, independently verify the omitted
+adapter-package raw streams, or qualify a native artifact.
+
+Actual transfer controls68 passed (`3387ef`, session36581, terminal `7727da`,
+exit0): ten tests in 2.482 seconds under the qualified external60/fixed5 owner.
+The actual null-binding launcher exited1 with `ResolvedNativeBindingRequired`
+before creating its transfer output. Structural positive fixtures establish guard
+behavior; authentic native positive qualification remains pending.
+
+GPT-6.1 Sol is preparing a staging correction: authenticate the unchanged archive
+bytes and producer modes, remove write bits `022` from newly created private
+copies, preserve executable bits, and record producer/effective modes. The generic
+file guard remains strict. Review and test this correction before a separately
+registered R04 attempt; retain all R01/R02/R03 failures and original bounds.
+
+## Historical October 11 checkpoint: R03 staging was still running
 
 The full release goal remains **active**, approximately **45%** engineering
 readiness and **0/10** fully release-qualified work packages. All ten original

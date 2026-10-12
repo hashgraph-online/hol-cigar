@@ -1,4 +1,54 @@
-## October 11 current handoff: verified source candidate; fresh Linux staging running
+## October 11 current handoff: R03 terminal; vendor snapshot correction pending
+
+Goal **active**, approximately **45%** engineering readiness, **0/10** fully
+release-qualified packages. Preserve the entire release plan and all original
+qualification gates. Only the five unfamiliar-human usability trials are waived.
+The previous status-only turn was no progress; this continuation diagnosed the
+actual native build failure and executed ten artifact-transfer guard controls.
+
+The clean source candidate remains
+`f0d8f3721c492694d2b64f0f81268678c9b9cde6`. R03 stage5767 is terminal `c40eb0`,
+exit0; collection49002 is terminal `0fd9d9`, exit0. ROOT stage review03 SHA256
+`9f670e6d417021f499662da266f11e4b3e4c8bb761a25cd99d635c1a0f3a0b03`
+verifies 38 host/five guest receipts, eleven transfers and source-bound vendor
+extraction. Do not poll these as live or restart them.
+
+**R03 build51150 is terminal `4f6264`, exit1.** The full toolchain precheck and
+three Cargo/Rust commands succeeded, including genuine offline adapter packaging.
+The strict attachment reader refused producer mode0664 on
+`vendor/quick-error-1.2.3/LICENSE-MIT`. The sealed vendor inventory confirms that
+mode and identifies 29 payload files with write022 bits. No build report/native
+manifest exists, and the post-toolchain check did not execute.
+
+Collection65 session48492 is terminal `a90e97`, exit0. Authoritative
+[ROOT failure review04](../../../releases/cigar-0.15.0-development/linux015-build-failure-root-review04.json)
+is 44,410 bytes, SHA256
+`08242ee79d634d62b3f7480b5777cee971caec6ffde64c3cfbbffad056eba68e`.
+It authenticates raw failure receipts, publication of the corrected owner
+aggregate, original deadlines and absence observations. Guest outer group absence
+and adapter-package raw stream hashes remain explicitly unproven. Original
+host4400/guest4200/fixed5 bounds are unchanged; no failed attempt may be resumed.
+
+Controls68 session36581 is terminal `7727da`, exit0: ten guard tests passed in
+2.482 seconds. The actual launcher rejected missing provenance before creating
+transfer output or reaching SCP. These are structural controls, not successful
+native artifact qualification. Packets62/67/68 have not transferred native files.
+
+Next: obtain and inspect Sol's staging proposal69, verify exact input/source pins,
+and run its bounded controls against the actual strict builder and genuine Cargo.
+The correction must authenticate producer bytes/modes, create fresh private files
+with effective mode `producer_mode & ~022`, preserve execution bits and record both
+modes. Do not relax `evidence_workspace`, change the sealed vendor inventory or
+invent registry packages. Register a fresh R04 only after its controls pass; full
+pre/post toolchain and original production deadlines remain mandatory. Keep all
+55 unrelated benchmark WIP files and held study inputs unchanged.
+
+ROOT has no live test/build handle after the sessions above completed. Sol's
+source preparation can still be active; inspect agent status separately. The older
+root12 checkpoint script is an **unexecuted stale draft** describing stage5767 as
+live. Replace its pending fields before publishing root12; root11 remains historical.
+
+## Historical October 11 checkpoint: R03 staging was still running
 
 The full release goal remains **active**, approximately **45%** engineering
 readiness and **0/10** fully release-qualified work packages. All ten original
