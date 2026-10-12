@@ -1,4 +1,73 @@
-## October 11 current result: validator fixed; R04 compile timeout audited
+## October 11 latest execution: seven custody controls pass; fresh R05 staging
+
+Goal **active**, approximately **45%** engineering readiness, **0/10** fully
+release-qualified packages. All ten original P0/P1 packages, numerical thresholds,
+separate72h/24h studies and final artifact gates remain required. Only the five
+unfamiliar-human trials are waived. The preceding progress-bar turn was **no
+progress** (status inspection); this continuation supplies new execution evidence.
+
+P84 remains rejected and unexecuted: a snapshot serialization/write failure could
+skip remaining emergency observation. P85 is preserved source-only. P86 adds a
+bounded best-effort snapshot helper and host process-group journaling through the
+unchanged qualified collector. Snapshot failure stays secondary, cannot produce
+a successful exit, and never renews the original cleanup cutoff. Full seven-case
+controls ran under original60/fixed5/4MiB streams/256MiB sampled output/200GiB floor:
+launch `ed2938`, session96707, terminal `89fc68`, exit0, seven tests in0.783s.
+The real sleeping child timed out; snapshot serialization then failed; the real
+emergency child still completed under the same immutable0.5s work/5s cleanup ledger.
+[Independent control audit86](../../../releases/cigar-0.15.0-development/linux015-two-job-controls-root-review86.json)
+is10,843 bytes, SHA256
+`4ea0597710f6b5ce55bb19c9da9e48278a09454f061617f3be63c93583a0747f`.
+It verifies all seven raw results, absent groups28559/28562, emergency marker,
+original ledger and all55 WIP hashes. The timed-out return object is asserted by
+the executed pinned test; raw ledger/journal/streams are independently retained,
+but that return object is not separately serialized. No native qualification follows.
+
+Fresh read-only prestage admission87 ran (`993ec7`, session46897, terminal
+`2cd58c`, exit0), with independent audit `c9a8ff`.
+[Admission audit87](../../../releases/cigar-0.15.0-development/linux015-prestage-root-review87.json)
+is8,484 bytes, SHA256
+`0108018e373a10c1a8f3d298db49440b69eb598219c3f3334305970f13872a72`.
+Known old guest processes3526/3527/3528 and groups3526/3528 are currently absent;
+the previously unproven guest outer group's current absence is now observed.
+R04/R05 named containers are absent and R05 destination was unused. Current
+Linux resources:4CPU,8GiB configured,7,480,768kB available memory,35,090,923,520
+bytes free, x86_64 kernel6.8.0-146. These samples do not explain historical
+contention. Original R04 host-group identity/absence remains unproven. R04 remains
+failed, never pooled or reused. No private files, destructive cleanup or VM starts.
+
+Fresh P87 resolution completed under original60/fixed5 (`7690e7`, session63074,
+terminal `6764a2`, exit0). Initial independent audit `c891dd` failed because ROOT
+compared a three-field pin with rows also retaining `guest_name`; diagnostic
+`704d59` proves the actual bytes/hashes match. Failed source/audit and correction
+record remain retained. Corrected independent audit `bfc92e` passed without
+repeating resolution or altering source metadata.
+[Resolution audit88](../../../releases/cigar-0.15.0-development/linux015-resolution-root-review88.json)
+is110,087 bytes, SHA256
+`59f6f1739e129ef34a68bbda13e5c023a7972646950a8ef80bb06df8b1a3755b`.
+It freshly joins all70 registered source inputs, genuine assets, exact tested
+body projections,14 stage/3 build commands, source/toolchain pre/post checks,
+all original bounds and55 WIP hashes. Compiled source remainsf0; validator956 is
+separate. Jobs2 is a preregistered resource configuration, not a measured benefit.
+
+**Fresh R05 staging is running**, launch `e00fcd`, session45547, confirmed live
+by `9e9a0c`. Scope: `linux015-production-build-resolved-87/stage`, external output
+`linux015-production-stage-resolved-root87-probe`, guest
+`/home/construct.guest/cigar-015-native-f0-05`. Fresh public proof95 admits the
+same owned Linux birth/disk,2 running guests and Linux QMP identity. Original
+host/guest600 and fixed5 cleanup remain. Do not restart or resume R04. Poll the
+same45547 handle until authoritative terminal status; observation expiry is not
+terminal. Independent stage/deployment/vendor-snapshot audit is required before
+native build. Build has **not launched**; its original4400host/4200guest/1800command,
+fixed5, full feature/test matrix, offline dependencies and fresh target remain.
+
+Storage capacity question remains pending; full durable study still requires
+2,151,019,446,272 bytes before pressure. Windows echo31 proves transport only;
+full native/distribution/endurance/performance/task/telemetry/PROV/authority gates
+remain pending. Nothing pushed, merged, tagged or published. Verified checkpoint15
+is historical; publish and independently verify the next actual-state checkpoint.
+
+## October 11 previous result: validator fixed; R04 compile timeout audited
 
 Goal **active**, approximately **45%** engineering readiness and **0/10** fully
 release-qualified packages. All ten original P0/P1 packages and numerical gates

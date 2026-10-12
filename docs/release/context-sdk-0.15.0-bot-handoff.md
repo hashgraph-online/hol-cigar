@@ -1,4 +1,67 @@
-## October 11 current handoff: committed validator; failed R04 fully diagnosed
+## October 11 latest handoff: P86 controls verified; poll fresh R05 staging
+
+Goal remains **active**, approximately **45%** engineering readiness, **0/10**
+fully release-qualified packages. Preserve all ten original work packages and
+numerical/platform/final artifact gates; only five unfamiliar-human trials waived.
+Previous progress-bar turn was **no progress**; this turn executed new controls,
+read-only VM admission, source resolution and fresh staging.
+
+Do not execute P84: ROOT review84 rejected its publication exception behavior.
+Sealed P85 remains source-only. P86's bounded secondary snapshot and qualified
+collector group journaling passed all seven actual controls (`ed2938`,96707,
+terminal `89fc68`, exit0). ROOT audit `bf95d9` is
+`linux015-two-job-controls-root-review86.json`,10,843 bytes, SHA256
+`4ea0597710f6b5ce55bb19c9da9e48278a09454f061617f3be63c93583a0747f`.
+The real timeout/snapshot failure/emergency retained one original ledger. Raw
+streams/journals and current process absence are independently audited; the
+timeout return object was asserted live by the pinned test, not separately saved.
+Controls establish helper behavior, never native/release qualification.
+
+Read-only admission87 (`993ec7`,46897, terminal `2cd58c`, exit0) proves current
+absence of old guest groups3526/3528 and processes3526/3527/3528, both named
+containers and the unused R05 destination. ROOT audit `c9a8ff` is
+`linux015-prestage-root-review87.json`,8,484 bytes, SHA256
+`0108018e373a10c1a8f3d298db49440b69eb598219c3f3334305970f13872a72`.
+Guest outer3526 current absence is now proven. Historical original host-group
+identity/absence remains unproven; do not fabricate it or reuse failed R04.
+Current4CPU/8GiB public resource observations do not prove historical cause.
+
+P87 source resolution (`7690e7`,63074, terminal `6764a2`, exit0) is independently
+verified by `bfc92e`: `linux015-resolution-root-review88.json`,110,087 bytes,
+SHA256 `59f6f1739e129ef34a68bbda13e5c023a7972646950a8ef80bb06df8b1a3755b`.
+All70 source-closure inputs, genuine source/vendor/image/toolchain, exact tested
+body projections,14/3 commands, pre/post toolchain151 and original bounds remain.
+ROOT's initial audit87 metadata comparison failed (`c891dd`); diagnosis `704d59`
+confirms matching actual bytes/hashes, preserving extra `guest_name`. Retain the
+failed audit and corrected88 source; resolution was not repeated.
+
+**Current live ROOT handle45547**: fresh R05 stage, launch `e00fcd`, latest live
+poll `9e9a0c`. External output:
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-stage-resolved-root87-probe`.
+Resolved source: `linux015-production-build-resolved-87/stage`; guest root:
+`/home/construct.guest/cigar-015-native-f0-05`. Stage host/guest600/fixed5 are
+unchanged. Fresh public proof95 verifies same owned Linux birth/disk/QMP and
+maximum2 running guests. Poll this same handle; do not restart on an observation
+timeout. Source-only agent is preparing a fresh R05 stage evidence collector.
+Do not call source preparation, tool intent or state files proof of execution.
+
+After terminal stage: independently collect/audit exact deployment, vendor
+snapshot, all raw custody and group journals. Only after successful audit and
+fresh current resource/VM/source admission launch the **unexecuted** build profile:
+original4400host/4200guest/1800command/fixed5,2 Cargo jobs, full original features
+and qualification matrix. Genuine compiled candidate remainsf0; validator956 is
+separately pinned. New final candidate freeze still required. Failed R04 native
+transfer75/archives77 must not run or be relabeled; use fresh authentic artifacts
+and new enrollment if R05 succeeds.
+
+All55 WIP hashes verified unchanged; held931 preserved. Capacity question for
+the full2,151,019,446,272-byte durable study remains pending. Full72h/24h,
+seven-platform installed distributions, retrieval/storage benefits, independent
+task, telemetry, PROV, authority and final artifact gates remain incomplete.
+No push/merge/tag/publication. Checkpoint15 is an immutable historical snapshot;
+the next verified checkpoint must retain original scope and actual live state.
+
+## October 11 previous handoff: committed validator; failed R04 fully diagnosed
 
 Goal **active**, approximately **45%** engineering readiness, **0/10** fully
 release-qualified packages. Preserve all ten P0/P1 packages and original gates.
