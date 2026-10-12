@@ -77,9 +77,22 @@ validation, so it is not an already qualified shortcut. Transfer95 and productio
 archives96 remain unexecuted without genuine successful native evidence. All55
 held benchmark hashes passed audit07 unchanged. Checkpoint16 is historical;
 the next checkpoint must replace its live30157 description with terminal evidence.
-Source-only97 prepares prior guest4549/4551/owner4550/container05 absence and
-resource admission;98 prepares the fresh four-job R06 resolution with required
-review bindings unset. Neither has executed. No push, merge, tag or publication occurred.
+Read-only admission97 executed (`8b6775`, session79892, terminal `d319c4`, exit0).
+ROOT audit `cf1871`, `linux015-r06-prestage-root-review97.json`,4,842 bytes,
+SHA256 `677110587f11d425dba953b92a435edd1a7d0eb868567be747f5f4b1dc8f8dc9`,
+now independently proves current guest4549/4551 groups and4549/4550/4551 PIDs
+absent, containers05/06 absent and the R06 destination unused. This supersedes
+the earlier guest outer4549 uncertainty for current absence only. Guest resources:
+four CPUs, MemAvailable7,491,076 KiB, no swap and32,878,616,576 free bytes.
+No scaling benefit, historical cause or continuous resource bound is inferred.
+
+ROOT rejected unresolved98 before execution: its resolver still clones old87
+R05/two-job source, uses old output substitutions and reports jobs2 despite its
+four-job proposal. Preserve98 unexecuted. GPT-6.1 Sol is preparing corrected99
+with a genuine R06/four-job source and semantic namespace/coverage admission.
+Windows43 is source-only: fresh tasklist/manual review, phase/child-adoption
+markers and full original64-row diagnostic; ROOT source review/execution pending.
+No push, merge, tag or publication occurred.
 
 ## October 12 previous execution: Windows direct SSH works; Linux build was live
 

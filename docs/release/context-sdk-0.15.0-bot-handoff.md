@@ -60,10 +60,22 @@ compiler closure and would require separately joined full x64 runtime checks.
 Next Linux action requires review and fresh admission; do not blindly restart R05.
 Checkpoint16 remains immutable historical evidence. Publish a fresh checkpoint
 with actual terminal handles, new audit, docs HEAD and unchanged55 benchmark pins.
-Source-only97 checks priorguest4549/4551/4550/container05 absence and resources;
-98 resolves fresh R06/four jobs after required review bindings are supplied.
-Both remain unexecuted and require ROOT review/admission. No push/merge/tag/
-publication. Full remaining gates and capacity question stay open.
+Admission97 executed (`8b6775`,79892, terminal `d319c4`, exit0); independent
+ROOT audit `cf1871`, `linux015-r06-prestage-root-review97.json`,4,842 bytes,
+SHA256 `677110587f11d425dba953b92a435edd1a7d0eb868567be747f5f4b1dc8f8dc9`,
+proves current4549/4551 group absence,4549/4550/4551 PID absence, named05/06
+container absence and unused R06 root. Earlier guest outer4549 uncertainty is
+superseded for current absence only. Resources:4CPU/MemAvailable7,491,076 KiB/
+Swap0/free32,878,616,576 bytes; not historical cause or scaling proof.
+
+**Do not execute98.** ROOT read `6b8a26` found its resolver still points to old87
+R05/two-job source, old output substitutions and jobs2 metadata. GPT-6.1 Sol is
+preparing99 with genuineR06/four-job source closure and semantic admission.
+Windows43 source-only diagnostics preserve full64-row coverage and original
+deadlines, adding phase/host-child markers. First requires fresh directSSH
+tasklist and ROOT manual review; do not stage or diagnose before that review.
+ROOT review/execution pending. No push/merge/tag/publication. Full remaining
+gates and capacity question stay open.
 
 ## October 12 previous handoff: continue full Windows verification; Linux30157 was live
 
