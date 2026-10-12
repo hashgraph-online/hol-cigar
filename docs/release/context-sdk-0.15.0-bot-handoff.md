@@ -1,10 +1,11 @@
-## October 11 current handoff: R03 terminal; vendor snapshot correction pending
+## October 11 current handoff: R04 native build running after full snapshot audit
 
 Goal **active**, approximately **45%** engineering readiness, **0/10** fully
 release-qualified packages. Preserve the entire release plan and all original
 qualification gates. Only the five unfamiliar-human usability trials are waived.
 The previous status-only turn was no progress; this continuation diagnosed the
-actual native build failure and executed ten artifact-transfer guard controls.
+actual native build failure, executed ten artifact-transfer guard controls, and
+verified the private vendor snapshot correction through 22 passing regressions.
 
 The clean source candidate remains
 `f0d8f3721c492694d2b64f0f81268678c9b9cde6`. R03 stage5767 is terminal `c40eb0`,
@@ -34,19 +35,59 @@ Controls68 session36581 is terminal `7727da`, exit0: ten guard tests passed in
 transfer output or reaching SCP. These are structural controls, not successful
 native artifact qualification. Packets62/67/68 have not transferred native files.
 
-Next: obtain and inspect Sol's staging proposal69, verify exact input/source pins,
-and run its bounded controls against the actual strict builder and genuine Cargo.
-The correction must authenticate producer bytes/modes, create fresh private files
-with effective mode `producer_mode & ~022`, preserve execution bits and record both
-modes. Do not relax `evidence_workspace`, change the sealed vendor inventory or
-invent registry packages. Register a fresh R04 only after its controls pass; full
-pre/post toolchain and original production deadlines remain mandatory. Keep all
-55 unrelated benchmark WIP files and held study inputs unchanged.
+The correction is now source-reviewed and tested. Failed controls69 (session78098,
+terminal `c9a806`, exit1) passed 21/22 cases but omitted the original capture fixture;
+preserve this run. Separate controls72 restored the authentic fixture and passed
+all 22 tests (session31694, terminal `9efa91`, exit0). ROOT snapshot review01 is
+12,247 bytes, SHA256
+`f988f8f81bb9255085dc0e3e08b3ed062f8174fa7ad320391e1913abe2e268b5`.
+The production builder remains strict and unchanged. The tested staging helper
+SHA256 `b41d21d57b77e93e6278d37b64a87130cf604a33603a1c43b1e9afacba01063c`
+authenticates producer bytes/modes, copies files with effective mode
+`producer_mode & ~022`, preserves execution bits and records both modes. The
+expired-input test now proves refusal before output creation. Genuine Cargo,
+unchanged workspace/input modes and exact copied bytes were independently audited;
+this is host regression evidence, not full Linux native qualification.
 
-ROOT has no live test/build handle after the sessions above completed. Sol's
-source preparation can still be active; inspect agent status separately. The older
-root12 checkpoint script is an **unexecuted stale draft** describing stage5767 as
-live. Replace its pending fields before publishing root12; root11 remains historical.
+Resolver70 completed `aa117b`, exit0; independent ROOT resolution review05 is
+77,209 bytes, SHA256
+`22968fb6b0bd1d660a7fa495280cc8576d62ea7a2ab1e3d03459aebdd34cb526`.
+Fresh public86/admission70 launched **R04 staging** `5e6c3e`, session38730, now
+terminal `f37390`, exit0. Collection71 (`24e655`, session1887) is terminal
+`0c109d`, exit0. ROOT stage review04 (`9f9faf`) is92,109 bytes, SHA256
+`b54ddafa21de443d90dac30a1278b9632dbc13755b787ae0603d6278b8972e31`.
+It verifies forty host/five guest receipts, eleven transfers, clean f0 source,
+source-bound extraction and the complete 30,553-row private snapshot joined to
+producer inventory. All29 mode changes and145 execution-bit files match. Stage
+elapsed355.783 seconds;64 allocation samples peak1,135,546,368 bytes, zero races.
+Owner3429 original birth and command group are absent. No independent complete
+disk-tree rehash, continuous quota or grandchildren-reaping claim is made.
+Guest `/home/construct.guest/cigar-015-native-f0-04`; host output
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-stage-resolved-root70-probe`.
+**Native build70 is now running**: `a8fee9`, session53284, admitted by fresh
+public88 `53d842`. Re-poll the exact handle; no restart after an observation timeout.
+Host output
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-build-resolved-root70-probe`.
+Descriptor SHA256
+`39130ebd3db04db01d48634e3a358f451cdc49840beaeda70ed4334d7011511a`
+was executed with admission70 SHA256
+`d0f7ba0ea9abd7a24bacdc4fc5c37bdfc0e5052e1b56190e9ed9e51edfca3bb0`.
+No build success or authentic native artifact qualification is claimed.
+
+Next: poll actual build53284. After its actual terminal result, inspect the final
+aggregate and use fresh public proof/admission for collection73 if successful,
+or74 for failure diagnosis. Original errors and partial outputs must remain intact.
+Original build4400/guest4200/fixed5, pinned offline image, 151-entry pre/post
+toolchain rechecks and secure source guards remain mandatory. Packets73/74 are
+source-only success/failure collectors with adapter-package raw logs included;
+inspect them before execution. Keep all 55 benchmark WIP files and held inputs.
+
+ROOT checkpoint12 was actually published `056682` and verified `533606`:
+44,799 bytes, SHA256
+`52687c27296c392cf6a9eb9eb25d4dd624e80d711e42d8a47b38817658b540f8`.
+It describes the earlier terminal R03 state; the unexecuted old root12 draft remains
+inert. Publish a fresh checkpoint after this entry, binding the actual live
+build53284 and full staging audit rather than copying the historical no-live assertion.
 
 ## Historical October 11 checkpoint: R03 staging was still running
 

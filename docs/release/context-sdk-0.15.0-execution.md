@@ -1,10 +1,11 @@
-## October 11 current result: R03 build failure diagnosed; transfer guards passed
+## October 11 current result: full private snapshot verified; R04 native build running
 
 The release goal remains **active**, approximately **45%** engineering readiness
 and **0/10** fully qualified packages. All ten work packages and their original
 gates remain required; only the five unfamiliar-human usability trials are waived.
 The previous progress-bar turn made no development changes. This continuation
-verified the actual terminal failure and completed ten artifact-transfer controls.
+verified the actual terminal failure, completed ten artifact-transfer controls,
+and verified the private vendor correction through 22 regression tests.
 
 The clean production source candidate is
 `f0d8f3721c492694d2b64f0f81268678c9b9cde6`. R03 staging completed successfully
@@ -40,11 +41,50 @@ The actual null-binding launcher exited1 with `ResolvedNativeBindingRequired`
 before creating its transfer output. Structural positive fixtures establish guard
 behavior; authentic native positive qualification remains pending.
 
-GPT-6.1 Sol is preparing a staging correction: authenticate the unchanged archive
-bytes and producer modes, remove write bits `022` from newly created private
-copies, preserve executable bits, and record producer/effective modes. The generic
-file guard remains strict. Review and test this correction before a separately
-registered R04 attempt; retain all R01/R02/R03 failures and original bounds.
+The staging correction authenticates the unchanged archive bytes and producer
+modes, removes write bits `022` from newly created private copies, preserves
+executable bits, and records producer/effective modes. The generic file guard
+and production builder are unchanged. Initial controls69 failed overall
+(`21ae2c`, session78098, terminal `c9a806`, exit1): 21 of 22 tests passed, but a
+carried baseline fixture was missing. That run and its raw failure remain intact.
+Separate corrected controls72 added the authentic fixture and passed (`e6ce35`,
+session31694, terminal `9efa91`, exit0) under original180/fixed5 bounds.
+[ROOT snapshot review01](../../../releases/cigar-0.15.0-development/native-vendor-snapshot-root-review01.json)
+is 12,247 bytes, SHA256
+`f988f8f81bb9255085dc0e3e08b3ed062f8174fa7ad320391e1913abe2e268b5`.
+It verifies all 22 tests, sixteen preserved capture-test ASTs, five real Cargo
+command receipts, three genuine archives, registry/lock checksums, unchanged
+workspace/input bytes and producer modes, and private/overlay effective modes.
+These host controls do not qualify the full 586-crate Linux production build.
+
+Resolver70 passed (`aa117b`, exit0). ROOT resolution review05 (`2ac5f7`,
+session10358, terminal `0c4586`, exit0), SHA256
+`22968fb6b0bd1d660a7fa495280cc8576d62ea7a2ab1e3d03459aebdd34cb526`,
+verifies all 72 closure inputs, exact tested staging bytes, original cleanup-owner
+namespace projection, transfer hashes and 24 plan reads per stage/build profile.
+Fresh public86 proof (`b923e3`) admitted **R04 staging** (`5e6c3e`, session38730).
+It completed `f37390`, exit0; read-only collection71 (`24e655`, session1887)
+completed `0c109d`, exit0. ROOT stage review04 (`9f9faf`) is 92,109 bytes, SHA256
+`b54ddafa21de443d90dac30a1278b9632dbc13755b787ae0603d6278b8972e31`.
+It independently joins forty host and five guest receipts, all eleven transfers,
+clean f0 source, original archive/inventory hashes and every one of the 30,553
+snapshot records. All 29 permission changes and 145 execution-bit files match;
+recorded owner3429 birth and command group are absent. Stage elapsed355.783 seconds
+within its original600 limit. All64 allocation samples (peak1,135,546,368 bytes,
+zero races) remain sampled evidence rather than continuous quota proof. Entire
+extracted disk contents/modes were not independently re-read. R04 guest is
+`/home/construct.guest/cigar-015-native-f0-04`; retained stage host output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-stage-resolved-root70-probe`.
+
+Fresh public88/admission70 (`53d842`) admitted **R04 native build** (`a8fee9`,
+session53284), confirmed live by its launch result. Re-poll that exact handle;
+do not restart after an observation timeout. Host output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-build-resolved-root70-probe`.
+Original host4400/guest4200/fixed5 bounds, pinned image, offline networking,
+8GiB guest envelope/reserve and all151 toolchain checks remain required.
+No successful build or native artifact is claimed. Packets73/74 are prepared,
+unexecuted build-success/failure collectors; inspect before use. Retain all
+R01/R02/R03 failures and original bounds.
 
 ## Historical October 11 checkpoint: R03 staging was still running
 
