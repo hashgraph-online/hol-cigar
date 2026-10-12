@@ -1,4 +1,4 @@
-## October 11 current result: verified stage; offline package failure under correction
+## October 11 current result: packaging fix committed; Linux cleanup controls verified
 
 The full release goal remains **active**, approximately **45%** engineering
 readiness and **0/10** fully release-qualified work packages. All ten original
@@ -174,13 +174,38 @@ build. The tested builder SHA256 is
 the maintained test SHA256 is
 `21b0856a9546be559cbdc168b002597516122730d4f2ec69ba43966d16259c6d`.
 
-Cleanup-monitor proposal50 and nine controls are source-only and unexecuted.
-It checks the existing shared failure budget around allocation scans; its causal
-claim and custody must be tested independently without extending fixed5 cleanup.
+The packaging correction and its17-test regression are committed in
+`f0d8f3721c492694d2b64f0f81268678c9b9cde6`. A new production source bundle must
+include that full committed candidate; the old5c bundle lacks the corrected builder.
+
+Cleanup transport53 failed host preflight (`72dcf4`, exit1) because its plan omitted
+the `start` field read by the unchanged host runner. No guest commands executed.
+Keep53/54 and the failure record intact. Successors55/56 restore the complete
+plan scaffold without permitting VM start; two static controls per launcher pass
+(`191b89` and `588800`). All42/37 registered input pins were independently verified.
+
+Actual Linux controls55 passed (`523651`, session78457, terminal `64d098`, exit0)
+under original host60/guest60/fixed5 bounds. Collection56 passed (`baf525`,
+session85225, terminal `041fc6`, exit0) under original host60/guest45/fixed5.
+[ROOT cleanup monitor review01](../../../releases/cigar-0.15.0-development/linux015-cleanup-monitor-root-review01.json)
+is43734 bytes, SHA256
+`b14a47fee7eff8078d0be029ebda4d93d53923927f94a1b6f52de9dee28cecf0`.
+It verifies the actual nine-test log (13.867 seconds),30 host receipts and raw
+streams, six real finite child receipts, all nine retained fixture directories,
+1000 authored monitor payload hashes and the4096-byte full-scan payload. The
+suite and both group observers report clean custody; inherited group3054 is
+independently observed absent. Existing valid failure ends remain unchanged.
+The expired-end negative spawns no child and retains its expected handler-restore
+timeout; no timely cleanup claim applies to that already expired deadline.
+
+Proposal50 now has actual prospective controls for failure detection before and
+during allocation scans. Cleanup executes the production AST with finite Python
+children substituted for Docker transport. These results do not identify the
+sole cause of failed production41 or qualify actual Docker/container cleanup.
 The next production attempt requires a fresh clean source candidate and R03
 namespace, the explicit vendor argument, new source/builder pins, tested cleanup
 owner, and a collector allowing exactly the two new report-bound package-source
-files. Keep failed R01/R02 intact. No native build was retried after controls52.
+files. Keep failed R01/R02 intact. No native build was retried after controls55.
 
 Concrete host SDK archive proposal45 prepares authentic Linux wheel/npm build
 commands with existing trusted backends and a shared180-second deadline. Its five
