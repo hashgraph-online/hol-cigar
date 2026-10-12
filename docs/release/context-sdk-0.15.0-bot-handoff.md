@@ -1,4 +1,45 @@
-## October 12 latest handoff: continue full Windows verification; poll Linux30157
+## October 12 latest handoff: R05 terminal failure audited; review corrected Windows verifier
+
+Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
+packages and numerical/platform/distribution/endurance gates; only five unfamiliar
+human trials are waived. This continuation completed an independent R05 failure
+audit. Previous progress-bar turn observed log collector91 terminal0 (`39297b`).
+
+**Do not poll Linux30157 as live.** It ended `389938`, exit1. Failure90/session21365
+ended `45486f`, exit0; logs91/session67316 ended `39297b`, exit0. Independent
+`linux015-native-build-failure-root-review07.json` is24,976 bytes, SHA256
+`3557eaf563c9fde74e90cfd411b8ce4eece6b4a4e67d55c13f72ecf814f32c60`.
+Cargo hit its original1800-second timeout after1800.098368597999 seconds, exit-9,
+`TimeoutError`; stdout0/stderr1646 contains compilation progress, no compiler error.
+Build report/native manifest/post151 are missing. Original4400/4200/1800/fixed5,
+sourcef0/validator956 distinction, full matrix and failed R04/R05 evidence remain.
+
+Audit07 verifies host aggregate, bounded pre-emergency snapshot and emergency
+observation under the original failure cutoff, exact raw streams and current
+recorded host-group absence including outer66198. Container is absent/nonrunning,
+guest4551 absent and owner4550 same birth absent; guest outer4549 absence remains
+unproven. ROOT audit06 failed on an incorrect assumption that90/91 created group
+journals; preserve its source/tool error `0cbfad`. Corrected07 uses actual receipts.
+All55 held benchmark hashes remain unchanged. No native transfer95/archive96 ran.
+
+Windows37/38 transport and interpreter evidence below remains valid. Do not execute
+full verifier39/40:39 lacks required shared custody;40 has stale aggregate hash
+assertions in its owner and proof helper despite corrected registration. Requested
+GPT-6.1 Sol is preparing fresh41 with a meaningful runtime source-closure control.
+ROOT must review and execute controls, then admit a fresh full verification of ALL
+5184 members,81x64 shards/two censuses/89 actions/7200 aggregate/60step/fixed5;
+no shortened or pooled verification. No Windows verifier is currently live.
+
+R06 assessment suggests four Cargo jobs in the same4CPU/8GiB guest, retaining
+all original deadlines and full coverage. This is an unexecuted proposal, not a
+scaling/memory claim. Cross-compilation lacks pinned target toolchain/sysroot/C
+compiler closure and would require separately joined full x64 runtime checks.
+Next Linux action requires review and fresh admission; do not blindly restart R05.
+Checkpoint16 remains immutable historical evidence. Publish a fresh checkpoint
+with actual terminal handles, new audit, docs HEAD and unchanged55 benchmark pins.
+No push/merge/tag/publication. Full remaining gates and capacity question stay open.
+
+## October 12 previous handoff: continue full Windows verification; Linux30157 was live
 
 Goal **active**, about45%,0/10 fully qualified. Preserve all ten original packages
 and numerical/platform/distribution/endurance gates; only the five-human trial is

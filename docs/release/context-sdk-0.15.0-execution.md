@@ -1,4 +1,57 @@
-## October 12 latest execution: Windows direct SSH works; Linux build remains live
+## October 12 latest execution: R05 failure audited; Windows full verifier correction pending
+
+Goal remains **active**, about **45%** engineering readiness and **0/10** fully
+release-qualified packages. All ten original packages and numerical, platform,
+distribution and endurance gates remain required; only the five-human trial is waived.
+The preceding progress-bar turn produced the actual terminal observation for log
+collector91 (`39297b`, session67316, exit0), changing the next action to raw audit.
+This continuation completed that independent audit and corrected the handoff.
+
+**Linux R05 is terminal, not running:** native session30157 ended at `389938`,
+exit1. Do not poll it as live or restart/pool the failed run. Failure collector90
+ended at `45486f` (session21365, exit0); log collector91 ended at `39297b`
+(session67316, exit0). Their exact public raw streams are retained separately.
+[Independent failure audit07](../../../releases/cigar-0.15.0-development/linux015-native-build-failure-root-review07.json)
+is 24,976 bytes, SHA256
+`3557eaf563c9fde74e90cfd411b8ce4eece6b4a4e67d55c13f72ecf814f32c60`.
+It verifies original 4400-second host, 4200-second guest, 1800-second command
+and fixed five-second cleanup bounds, full source bindings, four successful
+toolchain/packaging checks and all raw command receipts. Cargo compilation ended
+with `TimeoutError`, exit-9 after 1800.098368597999 seconds. Captured stdout was
+empty and stderr contained 1,646 bytes of compilation progress, without a compiler
+error. Native build report, native manifest and post-toolchain151 check are missing.
+Two jobs did not establish a qualified build or a measured performance benefit.
+
+Unlike failed R04, R05 published its host aggregate and 3,742-byte pre-emergency
+snapshot under the same original failure cutoff; emergency observation also
+finished within that cutoff. Recorded host groups, including outer66198, are
+currently absent. The named container is absent or nonrunning, guest command
+group4551 is absent and guest owner4550's same birth is absent. Guest outer4549
+absence remains unproven; current resource observations do not establish the
+historical cause. Failed ROOT audit06 (`0cbfad`) assumed observer group journals
+that the sealed90/91 collectors do not create. Its source/error are preserved;
+corrected07 audits the actual recorded receipts and current group absence.
+
+Windows direct SSH and Python38 remain independently verified. Full verifier39
+was not executed: ROOT required shared aggregate custody and failure cutoffs.
+Fresh40 adds that custody, but source review found stale aggregate digest checks
+in both `run.py` and `root-proof40.py`. Preserve39/40 unexecuted. Requested GPT-6.1
+Sol is preparing fresh41 with corrected runtime pin closure and a regression
+control. All 5,184 members, 81 complete 64-row shards, two censuses, 89 actions,
+7200-second aggregate, original60/fixed5 and resource bounds remain mandatory.
+No live Windows verifier or Linux native build is currently claimed.
+
+R06 source assessment recommends evaluating four Cargo jobs within the same
+registered four-CPU/eight-GiB guest and all original deadlines/coverage. Scaling
+and memory headroom are unproven; no R06 build is launched. Mac cross-compilation
+would require a pinned Linux target/sysroot/linker/C compiler and full x64 runtime
+validation, so it is not an already qualified shortcut. Transfer95 and production
+archives96 remain unexecuted without genuine successful native evidence. All55
+held benchmark hashes passed audit07 unchanged. Checkpoint16 is historical;
+the next checkpoint must replace its live30157 description with terminal evidence.
+No push, merge, tag or publication occurred.
+
+## October 12 previous execution: Windows direct SSH works; Linux build was live
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. The preceding progress-bar turn was a verified
