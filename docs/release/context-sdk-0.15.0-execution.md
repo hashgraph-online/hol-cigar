@@ -1,4 +1,69 @@
-## October 11 latest execution: R05 staging audited; native build running
+## October 12 latest execution: Windows direct SSH works; Linux build remains live
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. The preceding progress-bar turn was a verified
+wait on actual session30157. This continuation produced new execution evidence;
+all ten original packages, numerical/platform/artifact gates and the sole human
+trial waiver remain unchanged.
+
+Windows tasklist33 (`a08098`, session15915, terminal `acdcca`, exit1) timed out
+at its original60-second limit. It produced no inventory and only the95-byte
+Lima reconnect message. ROOT audit35 verifies every raw capture, unchanged bounds
+and current absence of local groups99682/99687. Guest-side cleanup is not inferred.
+The two33 parser controls and two corrected34 controls passed;34 validates Python
+stdout while retaining stderr. Neither Python33 nor Python34 was executed.
+
+Direct SSH37 (`d98da7`, session86443, terminal `230b2a`, exit0) succeeded without
+exiting Lima's existing SSH master. It uses the existing generated configuration
+as an authentication reference, with multiplexing disabled for this invocation.
+ROOT helpers read only configuration metadata; no credential or configuration
+bodies were inspected. Fresh endpoint/birth/QMP/disk/max2 admission held, with
+original60/fixed5/4MiB/200GiB bounds. The77-process public inventory and empty stderr
+are independently verified by
+[audit37](../../../releases/cigar-0.15.0-development/windows-direct-ssh-root-review37.json):
+15,817 bytes, SHA256
+`5910c3581a29bcae9ec3f93ebaa4061ebced511b566544fbaeabe47ee6b93c12`.
+No Python, certutil or Node image was present. The original timeout's exact cause
+remains unproven; success demonstrates a usable alternate transport.
+
+A separate tasklist38 (`2ee994`, session95225, terminal `a54773`, exit0) shows
+previously observed command PIDs1232/1440/4004 currently absent. ROOT independently
+audited the72-process inventory and issued the exact manual review before the
+separate Python38 action. Python38 (`ccd376`, session22702, terminal `824bbe`,
+exit0) returned exactly `Python 3.14.7` with empty stderr.
+[Python audit38](../../../releases/cigar-0.15.0-development/windows38-python-root-review01.json)
+is2,598 bytes, SHA256
+`df5836fa315e64e6754cd5ee1a633b4ce8391bb30b37e03e39a629751b904575`.
+This proves interpreter version/transport only. Full5,184-file inventory, original
+81 complete64-row shards/two censuses/89 actions/7200 aggregate and native/SDK
+qualification remain required. Failed29/26 are never resumed or pooled.
+
+ROOT rejected transfer92's nested test descriptor before execution: three rows
+paired stale paths/sizes with newer hashes. Archive94 also retained the old77
+controller path. Both sealed packets remain unchanged. Source-only fresh95/96
+correct those bindings and output namespaces;96 has not executed. Complete95
+guard controls ran (`971d89`, session73272, terminal `1721b5`, exit0):10 tests,
+including the real launcher refusing a null native binding before any output/SCP.
+[Independent control audit95](../../../releases/cigar-0.15.0-development/linux015-native-transfer-controls-root-review95.json)
+is6,954 bytes, SHA256
+`feaf63f96e6745da16c4a9c6bb88e7e2534ba21a4cb9dbdef1050ba78fba6582`.
+The positive case is synthetic; no ELF/native artifact is qualified by this suite.
+Original60/fixed5 bounds and all55 benchmark hashes were verified unchanged.
+
+Failure collectors90/91 passed complete source-projection preflight (`51711b`,
+session50664, terminal `b45e8a`, exit0), but neither guest collection has executed.
+ROOT's37/38 preflight schema errors (`de46c5`, `f038e7`) occurred before any guest
+action/control-directory creation; corrected audits and both failures are retained.
+
+**Linux R05 native session30157 remains live**, confirmed by actual poll `37f8df`.
+Poll that same handle; do not restart from an observation timeout. Original full
+4400host/4200guest/1800command/fixed5 and two Cargo jobs remain. The151-entry
+toolchain precheck passed; native report/postcheck/ELF/SDK success remains unproven.
+Sourcef0, validator956 and documentation HEAD remain distinct. No publication,
+push, merge or tag occurred. Full endurance/retrieval/storage/task/standards gates
+and additional durable-study capacity remain open.
+
+## October 11 previous execution: R05 staging audited; native build running
 
 Fresh R05 staging45547 is terminal `dbc983`, exit0. Collection89 is terminal
 `ba4a0f`, exit0, session33427. Independent stage audit `58e398` passed:

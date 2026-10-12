@@ -1,4 +1,67 @@
-## October 11 latest handoff: poll R05 native build30157
+## October 12 latest handoff: continue full Windows verification; poll Linux30157
+
+Goal **active**, about45%,0/10 fully qualified. Preserve all ten original packages
+and numerical/platform/distribution/endurance gates; only the five-human trial is
+waived. Previous progress-bar turn was a verified wait; this continuation is progress.
+
+Windows33 tasklist timed out at original60 (`a08098`,15915, terminal `acdcca`,
+exit1), stdout0/stderr95, local CLI cleanup verified; guest cleanup unproven.
+Source34 corrected stdout version parsing; both parser controls passed, but no
+Python33/34 action ran. Audit35 records all raw receipts and current local group
+absence. Do not repeat failed29/33 or infer that `--reconnect` fixed them.
+
+**Working transport:** direct SSH with the existing generated `ssh.config` reference,
+current enrolled loopback port, `BatchMode=yes`, `ControlMaster=no`, `ControlPath=none`
+and `ControlPersist=no`. ROOT helpers inspect configuration metadata only, never
+its body or key bodies. No existing master/socket/configuration was changed.
+Fresh births/QMP/disk/max2 and original60/fixed5/4MiB/200GiB remain required per action.
+
+Direct37 tasklist (`d98da7`,86443, terminal `230b2a`, exit0) is independently audited:
+`windows-direct-ssh-root-review37.json`,15,817 bytes, SHA256
+`5910c3581a29bcae9ec3f93ebaa4061ebced511b566544fbaeabe47ee6b93c12`.
+Its77-process snapshot had no Python/certutil/Node image. Follow-on38 tasklist
+(`2ee994`,95225, terminal `a54773`, exit0) independently proves observed command
+PIDs1232/1440/4004 currently absent. Exact ROOT manual approval:
+`windows38-tasklist-root-review01.json`,13,528 bytes, SHA256
+`527ea8989d6f61185d0e1e4d841c32cb7b5e070cd2a649be3720638aac920900`.
+Current disappearance does not retrospectively qualify failed guest cleanup.
+
+Python38 (`ccd376`,22702, terminal `824bbe`, exit0) returned exact3.14.7/empty
+stderr. `windows38-python-root-review01.json`,2,598 bytes, SHA256
+`df5836fa315e64e6754cd5ee1a633b4ce8391bb30b37e03e39a629751b904575`.
+Next: review fresh full Windows verifier proposal39 when sealed. Preserve ALL5,184
+members,81×64-row shards plus2 complete censuses,89 actions,7200 aggregate/60step/
+fixed5, original resource bounds and unchanged verifier15 body. Bind actual current
+source/endpoint/configuration metadata and shared original aggregate custody.
+No resume of26/29, no pooled deadlines or shortened-shard qualification.
+
+Transfer92 is rejected/unexecuted: stale nested provenance paths/sizes and own
+descriptor pin. Archive94 is unexecuted and retains an unsafe old77 output
+controller namespace. Preserve both. Fresh95/96 correct closure/output paths;
+96 still needs ROOT full source admission and genuine native binding.
+All10 transfer95 controls passed (`971d89`,73272, terminal `1721b5`, exit0),
+including actual null-binding refusal before output/SCP. ROOT independent audit95:
+`linux015-native-transfer-controls-root-review95.json`,6,954 bytes, SHA256
+`feaf63f96e6745da16c4a9c6bb88e7e2534ba21a4cb9dbdef1050ba78fba6582`.
+Synthetic fixtures qualify no ELF. Authentic build93 collection, actual ELF inspection,
+native transfer95 and production archives96 remain pending successful build evidence.
+
+**Live Linux R05 ROOT handle30157** (`1f332d`, latest actual poll `37f8df`).
+Same guestR05/container05; original4400/4200/1800/fixed5,2 jobs,8GiB/fullcoverage.
+Pre-toolchain151 passed; post151/native report/artifacts remain unproven. Poll the
+same handle without restarting. After authoritative terminal status: failure90/91
+or success93, each with fresh VM/resource/source admission and independent raw audit.
+Complete failure90/91 projection preflight passed (`51711b`,50664, terminal
+`b45e8a`, exit0); no guest collector ran. Sourcef0 is distinct from validator956
+and docs HEAD; final genuine freeze/requalification is still required.
+
+ROOT preflight schema errors `de46c5`/`f038e7` had no guest actions or control
+creation; corrected37/38 audits retain failures. All55 benchmark hashes remain
+preserved, index must be empty after this docs-only commit. Held931/capacity/full
+remaining scope unchanged. No push/merge/tag/publication. Checkpoint16 remains
+immutable historical evidence; next checkpoint must bind this actual execution state.
+
+## October 11 previous handoff: poll R05 native build30157
 
 R05 staging45547 completed (`dbc983`, exit0). Stage evidence collection33427
 completed (`ba4a0f`, exit0). Independent audit `58e398` is
