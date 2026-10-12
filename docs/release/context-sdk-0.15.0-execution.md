@@ -1,4 +1,4 @@
-## October 11 current result: source staged; offline production build running
+## October 11 current result: build failure corrected; fresh stage running
 
 The full release goal remains **active**, approximately **45%** engineering
 readiness and **0/10** fully release-qualified work packages. All ten original
@@ -39,39 +39,98 @@ with zero sampling races. These are sampled observations, not continuous quota
 proof or a grandchildren-reaping claim. Stage elapsed422.467 host seconds remains
 inside its original600-second limit.
 
-**Production build is now running: poll session69367.** Actual start tool
-`22cd30`; latest confirmed live poll `344532`. Build descriptor SHA256
-`b2c3af262ada692750192fc7a9b63f9e98b2831fd6688700f07bd040bfb9a965`,
-source `releases/cigar-0.15.0-development/linux015-production-build-resolved-11/build`.
-Admission root11 SHA256
-`acdec826213d677e7adb9928491c8b0e81c8cec44bec05940d221006c8a8f532`
-binds fresh public69, ROOT stage review and resolution review. Guest root:
-`/home/construct.guest/cigar-015-native-5c`. Host output:
-`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-build-resolved-root11-probe`.
-The original host4400/guest4200/fixed5-second bounds remain. The Docker container
-`cigar015-5c-native-qualification-01` uses the exact pinned manylinux image,
-network none, pull never, UID501, readonly source/vendor/toolchain, offline Cargo
-and one build job. Full toolchain pre/post rechecks use the verified151-entry
-manifest SHA256 `960f814e28e04b02d5db49e23eb0da2580ba2e704baa0703ad2d565a98c46bf7`.
-Do not restart on observation expiry, execute a second build into this namespace,
-or claim a successful/qualified worker before terminal output review.
+**Production build11 failed and is terminal.** Actual start `22cd30`, session69367,
+terminal `53eeb5`, exit1. The first full toolchain recheck passed; the builder
+then rejected group/world-writable `/src/.cargo/config.toml` created by Git under
+the guest's permissive umask. Docker exited1 with clean inner capture/child custody.
+The outer owner subsequently raised `KeyError: CIGAR_SHARED_FAILURE_PATH` while
+starting container inspection: it set the child environment but omitted the
+parent environment binding required by the inner collector. Its final aggregate
+was not published. No build report, checks or native manifest exists, and the
+post-toolchain check did not run. Do not qualify or resume this attempt.
 
-Next after actual build termination: inspect host result; mint a fresh public
-proof and independently collect full guest receipts, output hashes and exact
-named-container state. Prepared collection29 supports streaming bounded hashes
-and exact raw-result SCP under its original60/45/fixed5 limits; its successor32
-adds explicit owner-birth observation. Preserve unexecuted27/28/29 and failed
-profiles. Independently join transferred raw results, all allocation samples,
-build report and native manifest. Proposal31 independently checks maintained ELF
-architecture/interpreter/dependency/GLIBC-floor rules using authenticated worker
-bytes; it still needs actual artifact binding. Installed SDK qualification needs
-genuine new Linux wheel/npm artifacts, pinned runtime/dependencies and existing
-full positive/negative/reference suites; Mac artifacts cannot substitute.
+Independent failure collection35 (`4883da`, session93579, terminal `2d3eec`,
+exit0) inspects only registered public logs/receipts, original owner identity,
+group journal and exact named-container state. ROOT
+[build failure review01](../../../releases/cigar-0.15.0-development/linux015-build-failure-root-review01.json)
+SHA256 `52c5ca76c2ebc3121cee9e38d782db343f29a11893cb81c849dded31c40a5b89`
+verifies13 host receipts, the failed inner Docker receipt, bounded Docker observer,
+owner2460 original birth absent, inherited group2462 absent, and exact named
+container absent. Missing outer receipt remains explicitly unproven custody;
+independent absence does not reconstruct it or prove grandchildren reaping.
+The initial mistyped interpreter path (`cd3e10`, exit127) launched no guest action.
+The corrected collector used original60/45/fixed5 limits.
+
+The immutable failed build source is
+`releases/cigar-0.15.0-development/linux015-production-build-resolved-11/build`,
+descriptor SHA256
+`b2c3af262ada692750192fc7a9b63f9e98b2831fd6688700f07bd040bfb9a965`.
+Guest `/home/construct.guest/cigar-015-native-5c` and host
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-build-resolved-root11-probe`
+remain retained. Original host4400/guest4200/fixed5 limits are unchanged. Full
+pre/post toolchain checks remain required for the next separate attempt.
+
+Fix36 supplies the narrowly missing parent failure-ledger binding. Successor37
+adds a private stage umask without weakening the secure source guard. Actual
+Linux controls38 pass (`0482af`, session46875, terminal `3bffde`, exit0), with
+independent collection39 (`ea7341`, session99282, terminal `489cf9`, exit0).
+[ROOT regression review01](../../../releases/cigar-0.15.0-development/linux015-owner-regression-root-review01.json)
+SHA256 `adc2aa86eaa0d423c195fe7251c8347adbac5862b3a8a3acd05b25708f77ac77`
+verifies five tests in9.071 guest seconds,34 host receipts,12 inner child receipts,
+the suite and both final observers, all10 transfers and78 raw rows. The original
+missing-ledger branch fails as expected; corrected cleanup succeeds, while
+nonzero/timeout outcomes retain their original failure ledgers and clean custody.
+A real Git clone reproduces the old0664/0775 modes, and the private clone has
+0600/0700 modes with identical authored bytes and index100755. The original5c
+secure-file guard rejects the old clone and accepts the corrected clone. These
+cleanup tests execute the exact production AST branch with finite Python children
+substituted for Docker transport; they do not qualify an actual native build.
+The inherited suite group2620 is independently absent; no reaping claim extends
+to unobserved grandchildren.
+
+Preparation40 reserves separate guest `/home/construct.guest/cigar-015-native-5c-02`.
+Its registered Cargo configuration projects the vendor directory into that new
+namespace; vendor02 archive/inventory and the source5c bundle remain unchanged.
+Actual resolver41 (`61dd71`, exit0) runs under the qualified external60-second
+owner with clean capture/process custody. ROOT resolution review02 SHA256
+`8c42e3616d64257eddef6cb947d0f1efa43bc047fe8c412ec3ddea6af811250e`
+verifies all63 closure entries and all resolved input pins, original stage/build
+bodies projected only to the new namespace, the two tested owner fixes, and the
+174-byte Cargo configuration projection. Failed11 remains untouched.
+
+**Poll stage session61204 first.** Actual new stage starts `11a7e8`; confirmed live
+poll `306bd3`. Its resolved source is `linux015-production-build-resolved-41/stage`,
+descriptor SHA256
+`b4d0b25e19ad02193f4ee0ea85a430fefbccab27e2eb9b910e6e81b253f6a2d5`.
+Admission41 SHA256
+`4050bbd5a7f4380468b1e1d1a3956d2b17183d1cf3627e635926e430de61f79e`
+binds fresh public73 and actual ROOT control/resolution reviews. Host output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-stage-resolved-root41-probe`.
+Original host600/guest600/fixed5 limits remain. Do not restart because a poll expires.
+After terminal, fresh public proof and independent collection42 are required;
+its descriptor SHA256 is
+`077b0cb0b33acaf79f85742123996f486e0d21f4a9974f375832185659d1cb45`.
+Audit the stage before fresh independent build admission. The unexecuted build
+has descriptor SHA256
+`46f37fcdf0adc26adb92269d37562cf84aed26ead2232ef11631a452b9f5ce85`,
+original host4400/guest4200/fixed5 limits, and the same pinned offline image.
+Collector43 and transfer44 are prepared for actual successful output in R02;
+both require independent ROOT joins. Older31/32/34 refer to the old namespace.
+
+After a future successful build, independently collect and join its full guest
+receipts, output hashes, allocation samples, owner birth and named-container state.
+Prepared collection32 has a raw-result SCP and explicit owner-birth observation;
+it was not run on missing failed11 results. Preserve unexecuted27/28/29/32/34.
+Proposal31 independently checks maintained ELF architecture/interpreter/dependency/
+GLIBC-floor rules using authenticated worker bytes; it needs an actual successful
+artifact binding. Proposal33 records authentic Linux-target wheel/npm packaging
+using existing trusted host backends, followed by genuine Linux installed suites.
+No Mac artifact substitution or runtime qualification is implied by host packaging.
 
 Checkpoint root07 is retained with a known stale-live race: its creation followed
 terminal poll `685d6c`, yet recorded session11085 live. Use the next root08 checkpoint
-for corrected terminal state and this build's latest actual poll. Public69 becomes
-historical after admission. Linux remains Running with unchanged82787/82835 births;
+for corrected terminal state and the confirmed live61204 stage handle. Public73 becomes
+historical after stage admission. Linux remains Running with unchanged82787/82835 births;
 macOS and Windows remain Stopped. Do not mutate unrelated virtualization or read
 private startup captures/configuration/credentials/disk bodies. All55 benchmark
 WIP and931 held inputs remain preserved. No full endurance study, release-wide
