@@ -1,4 +1,88 @@
-## October 11 current handoff: container setup verified; pinned image/build next
+## October 11 current handoff: production controls verified; acquisition04 live
+
+Full release goal **active**, approximately **45%** engineering readiness,
+**0/10** fully qualified packages. Preserve all ten original P0/P1 packages and
+every original numerical/platform gate; only five unfamiliar-human trials are
+waived. Runtime source remains `5c5f845857f971e68a440182b0d2a40dc675a61d`.
+No source/vendor deployment, production Linux build or full endurance study has
+started. No push, merge or publication is authorized.
+
+**Poll live session11085 first.** Actual image acquisition04 began at tool
+`18e6d7`; the latest poll confirms it is running. Never restart it because an
+observation expires. Its source is
+`releases/cigar-0.15.0-development/linux015-pinned-image-acquisition-proposal-04`;
+descriptor SHA256
+`c00e8c28c817e2523e1a520f4a247db5d4bfdba40d8da4befc2a3944f6b244c1`.
+Guest root is `/home/construct.guest/cigar-015-image-acquisition-04`; host output
+is `/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-image-acquisition-root04-probe`.
+Original guest600/host660/fixed5 bounds and pinned manylinux2.28 digest remain.
+Admission root04 binds fresh public65 and daemon review03. This is a separate
+attempt using possible daemon cache reuse, not a continuation or repair of failed03.
+
+Preserve failed acquisition03 (`e12b9d`, session52253, terminal `75fd92`, exit1)
+and read-only collection20 (`7c96c5`, session35690, terminal `aa5f7d`, exit0).
+It timed out at600 guest seconds; Docker info passed, pull was killed-9, inspection
+did not run. Recorded CLI custody is clean, owner2092 and two groups are absent;
+21 unique layers downloaded and19 unpacked per capture. No daemon-task cleanup
+claim is made. ROOT failure review SHA256:
+`cf44e82c28651620ffeb309c7dc04cd2be6b8b155ed041a0f29b521b1edfaf45`.
+Inspection23 (`d8c8f9`, session91886, terminal `4ef1d1`, exit1) confirms no such
+image, with clean recorded CLI custody. Its failure review SHA256:
+`b7b7a15c63292251b8d67ab8202da70d8b0b77fe4256e0e36f16c06a74f8674f`.
+
+Verified toolchain21: `18b494`, session81582, terminal `642691`, exit0. ROOT
+[toolchain review01](../../../releases/cigar-0.15.0-development/linux015-toolchain-root-review01.json)
+SHA256 `2d1f72c49a6e062e54341fa72630404b89167d5c40ccd2234cbade5b2b5069d2`.
+Manifest SHA256 `960f814e28e04b02d5db49e23eb0da2580ba2e704baa0703ad2d565a98c46bf7`;
+151 entries/128 regular files/629,288,854 hashed bytes, no symlinks. Manifest and
+raw reserved-container absence receipt are under external
+`linux015-toolchain-preflight-root21-probe`. Guest manifest is
+`/home/construct.guest/cigar-015-toolchain-preflight-21/toolchain-manifest.json`.
+ROOT verifies nine host receipts and the bounded guest Docker receipt. Pre/post
+build checks must use this actual SHA and guest21 path.18–20 stay unexecuted.
+
+Verified owner controls10/profile22: `772398`, session44783, terminal `40331f`,
+exit0; independent collection24: `e30be1`, session69493, terminal `359453`, exit0.
+[ROOT owner review01](../../../releases/cigar-0.15.0-development/linux015-production-owner-controls-root-review01.json)
+SHA256 `0156715fc72e913189ca17cc40015087169b520ce154150cabbc67defac57123`.
+Four real-process cases pass in28.886s;26 host receipts and45 raw rows cover
+atomic publication, actual readiness, SIGHUP, TERM/INT, clean custody and two
+final batch observers. Nine groups/four owner births are absent. Negative actor
+outcomes stay failed; suite passes. No pre-journal-gap or grandchildren-reaping claim.
+
+Fresh daemon25 passes: `b7d77f`, session95550, terminal `221089`, exit0.
+Daemon review03 SHA256
+`6c8f108b3c201ddf83773e30b7ed2e0361634a7486811be46d866db4d4afe785`;
+original Docker1772/containerd1712 births and41,546,428,416 free bytes verified.
+Public65 observes Linux Running, macOS/Windows Stopped; it becomes historical
+after use. Do not restart Linux or mutate unrelated virtualization.
+
+Next, after acquisition04 terminal:
+
+1. Mint fresh public66 and admission for prepared read-only profile26, descriptor
+   SHA256 `3cce5d1b22dc01590f8797354d2ec265179b34ce873cb2822b75945303191061`.
+   Collect only guest04 public receipts; retain any failure.
+2. If acquisition04 passes, execute prepared `linux015-image-root-review02.py`
+   against actual output/collection26. Inspect its exact image digest/platform,
+   owner birth and groups. The unused review01 source targets failed03 and cannot
+   qualify it. Save raw inspection receipt/stdout with source/hash joins for resolution.
+3. Review resolver12 (`linux015-build-resolution-proposal-12`), descriptor SHA256
+   `3ca883ddda88c63989201b01fc3ae217e340e4c8098e2a3e230430276aa6c42a`.
+   Its four file-integrity tests pass with clean custody at root02 (`643b49`).
+   Preserve root01 (`431094`): tests pass but sandbox process observer failed.
+   Resolve only with actual successful image inventory, toolchain21 and owner reviews.
+4. Audit the new resolved transport, mint fresh independent stage/build admissions,
+   deploy exact5c Git bundle/vendor02, then execute the unchanged production builder
+   in the pinned image with no network. Original stage600/build4400 host and
+   stage600/build4200 guest/fixed5 remain. Independently recheck named-container
+   disposition and output identity before any native/distribution qualification.
+
+All55 benchmark WIP and931 held inputs remain preserved; verify fresh benchmark
+hashes before checkpointing. Preserve original0.14.0, all failed profiles and all
+original remaining gates. The previous root06 checkpoint is historical until the
+new checkpoint binds this continuation, documentation commit and live handle.
+
+## Previous October 11 handoff: container setup verified; pinned image/build next
 
 Full release goal **active**, approximately **45%** engineering readiness,
 **0/10** fully qualified packages. The previous progress-only turn made no changes.
