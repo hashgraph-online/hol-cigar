@@ -1,4 +1,95 @@
-## October 11 current handoff: SDK source controls passed; native build still running
+## October 11 current handoff: committed validator; failed R04 fully diagnosed
+
+Goal **active**, approximately **45%** engineering readiness, **0/10** fully
+release-qualified packages. Preserve all ten P0/P1 packages and original gates.
+Only the five unfamiliar-human usability trials are waived. The preceding
+progress-bar turn was a verified wait (`cfb017`); this continuation is progress.
+
+Functional commit `95669720f78cd00425b6f27b7b418b8e84eb8808` changes only
+`scripts/release/context_distribution.py` and its maintained test file. It accepts
+offline adapter packaging only with registered hash/size metadata, exact schema,
+genuine retained archive/member identities, locked/offline commands and source
+replacement. Existing reports and strict streaming/log/source checks remain.
+Full31 tests passed (`841ac7`, session9921, terminal `11f28e`, exit0), including
+nine new real-validator cases. Existing test-class ASTs are unchanged. ROOT's
+initial32-test assumption failed (`875610`); corrected review derives the31 names
+from the authoritative AST and joins every raw result without repeating tests.
+
+[ROOT validator review81](../../../releases/cigar-0.15.0-development/native-offline-validator-tests-root-review81.json)
+is8,346 bytes, SHA256
+`ef85d82b17c9df633e71f1288a3b614144b10e541b060e3508e16f815c375ff1`.
+It verifies original180/fixed5 bounds, source/proposal pins, closed custody,
+absent owned group/leader and all55 WIP hashes. These synthetic fixtures establish
+validator behavior; they do not qualify a native worker.
+
+**Linux build53284 is terminal `862008`, exit1, `PublicationEnd`.** No current
+ROOT build/test tool handle is live. Do not resume the failed R04 profile or
+reuse its destination. The clean compiled source remains
+`f0d8f3721c492694d2b64f0f81268678c9b9cde6`, separate from validator956. Final
+source bindings require genuine enrollment of the chosen final candidate.
+The prior stage04 snapshot audit remains valid, but it is not build qualification.
+
+Failure collection74: launch `c58ecb`, session23304, terminal `153367`, exit0.
+Missing compiler-log collection83: launch `7eb819`, session13097, terminal `ea10cb`,
+exit0. Fresh proofs91/92 and distinct external output directories were used.
+[ROOT native failure review05](../../../releases/cigar-0.15.0-development/linux015-native-build-failure-root-review05.json)
+is17,675 bytes, SHA256
+`5cef4bb6149a411cc0d86375f92cf14ab757486ca1fc6d2d17dc50c27fa715d2`.
+It joins source pins, both raw collections, all successful packaging receipts,
+the failed compile receipt and907-byte stderr. Cargo/Rust versions and genuine
+adapter/context packaging passed. Compilation timed out at1800.133s, exit-9,
+with closed streams and no recorded cleanup error. The stderr lists dependency
+compilation through `syn`; it does not contain a compiler error. Original
+host4400/guest4200/command1800/fixed5 limits remain unchanged.
+
+The guest failure aggregate and first-failure ledger agree. Guest owner3527's
+same birth and command group3528 are absent; the named container is absent.
+Guest outer group3526 and original host group absence remain unproven. The host
+aggregate was not published before its latched cleanup deadline. No native
+report/manifest exists, and the full151-entry postcheck did not execute. The
+precheck passed. Current resource samples cannot explain retrospective contention.
+Preserve all failures and raw evidence. Do not run transfer75 or packaging77
+without authentic successful native evidence and independent provenance review.
+
+Windows30 start command is terminal `bdbb35`, exit1, timeout; independent public
+observation confirms Windows Running with fresh48863/48924 identities. Chain29
+first absence1579 is terminal `65f49e`, exit0, explicit0x80070002. Second absence8442
+is terminal `3b440c`, exit1, timeout. The chain is halted: no transfers, hashes or
+marked shard ran. Guest actor cleanup29 remains unproven. Do not resume chain29.
+Separate CMD echo31 is terminal `f30609`, exit0, session28714, exact marker, with
+fresh birth/QMP/disk/max2 admission; it accessed no guest files.
+[ROOT Windows review32](../../../releases/cigar-0.15.0-development/windows-diagnostics-root-review32.json)
+is6,089 bytes, SHA256
+`8d5a2a0b83c8613f6df87b302f9e2f9dc405d17ab5c9fe1571df40f8ab74c928`.
+It verifies public captures, original bounds and absence of all owned CLI groups.
+Private startup stdout/stderr remain unread; their body hashes are not independently
+verified. Echo success does not establish full5184-file inventory or native/SDK
+qualification. Windows platform qualification remains incomplete.
+
+Next available work: ROOT review of source-only
+`linux015-two-job-build-proposal-84`. It proposes fresh R05/container05 with
+two Cargo jobs inside the current4CPU/8GiB guest, original1800/4200/4400/fixed5
+limits and unchanged feature/test coverage. The source is not resolved or executed.
+Its pre-emergency custody snapshot is atomically published only within the same
+latched deadline and explicitly incomplete, never successful cleanup proof. Run
+meaningful lifecycle/boundary controls before source resolution or a new build;
+fresh R04 cleanup/resource/source admission remains required.
+
+Full durable qualification still needs2,151,019,446,272 bytes before additional
+pressure. Observation02 records a235,152,146,432-byte external shortfall and
+insufficient internal reserve. A request for an additional dedicated volume is
+pending; no full study, reduced roster or reserve waiver is authorized by that wait.
+All55 benchmark WIP files and held931 inputs remain intact. All original72h/24h,
+seven-platform, retrieval/storage benefit, task, telemetry, PROV, authority and
+final artifact gates remain required. Nothing was pushed, merged or published.
+
+Verified checkpoint14 is53,335 bytes, SHA256
+`f3c1040e42c1c328688a183e539027d2e19411cec9082d7bb258ac0407ca45c7`.
+After this documentation commit ROOT publishes checkpoint15 with actual HEAD,
+exact new review pins, preserved scope/remaining/WIP and an empty live-handle list.
+Use the new pointer only after independent publication verification.
+
+## Historical October 11 handoff: SDK source controls passed; native build still running
 
 Goal **active**, approximately **45%** engineering readiness, **0/10** fully
 release-qualified packages. All ten original P0/P1 packages and numerical gates

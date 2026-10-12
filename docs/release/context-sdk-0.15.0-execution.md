@@ -1,4 +1,77 @@
-## October 11 current result: nine SDK source controls passed; native build running
+## October 11 current result: validator fixed; R04 compile timeout audited
+
+Goal **active**, approximately **45%** engineering readiness and **0/10** fully
+release-qualified packages. All ten original P0/P1 packages and numerical gates
+remain required; only the five unfamiliar-human usability trials are waived.
+The preceding progress-bar turn was a verified wait (`cfb017`, actual live53284).
+This continuation made a functional code change and collected new failure evidence.
+
+Commit `95669720f78cd00425b6f27b7b418b8e84eb8808` fixes the release validator's
+rejection of the genuine offline `package-adapter` step. Acceptance requires both
+registered metadata files, exact producer schema, retained adapter archive/member
+hashes and identity, locked offline command arguments and source replacement.
+Normal reports retain their previous check set; duplicate, unexpected or failed
+checks and streaming receipt/log mismatches remain denied. Remote vendor rows
+are bounded provenance, not registry publication or independent vendor-tree proof.
+
+The complete maintained validator suite passed: launch `841ac7`, session9921,
+terminal `11f28e`, exit0; **31 tests**, including nine new offline cases, in25.471s.
+Original180/fixed5 bounds,4MiB captures,256MiB sampled output and64GiB floor held.
+[ROOT validator review81](../../../releases/cigar-0.15.0-development/native-offline-validator-tests-root-review81.json)
+is8,346 bytes, SHA256
+`ef85d82b17c9df633e71f1288a3b614144b10e541b060e3508e16f815c375ff1`.
+It joins all31 declared test names, raw captures, unchanged source/proposal pins,
+all55 benchmark WIP hashes and absent owned group/leader. The earlier ROOT audit
+incorrectly expected32 tests (`875610`); its failure remains retained. Synthetic
+validator fixtures do not qualify native artifacts.
+
+**R04 native build53284 is terminal `862008`, exit1, `PublicationEnd`.** Do not
+poll it as live, resume it or restart its failed destination. Fresh admitted
+failure collection74 (`c58ecb`, session23304, terminal `153367`, exit0) and missing
+compiler-log collection83 (`7eb819`, session13097, terminal `ea10cb`, exit0)
+completed without a new build. Their original host60/guest45/fixed5 limits held.
+[ROOT native failure review05](../../../releases/cigar-0.15.0-development/linux015-native-build-failure-root-review05.json)
+is17,675 bytes, SHA256
+`5cef4bb6149a411cc0d86375f92cf14ab757486ca1fc6d2d17dc50c27fa715d2`.
+It independently verifies collector inputs, raw receipts/hashes, source identity
+and original host4400/guest4200/command1800/fixed5 limits. Cargo/Rust identities
+and both genuine offline packaging steps succeeded. Native compilation failed
+with `TimeoutError`, exit-9, elapsed1800.133s; its907-byte stderr shows dependency
+compilation through `syn`, without a compiler error. No native report/manifest
+exists; the151-entry precheck passed and the postcheck did not run.
+
+Guest owner3527's recorded birth and command group3528 are absent; the named
+container is absent. Guest outer group3526 and original host group absence
+remain unproven. The guest failure aggregate exists, but the host aggregate was
+not published before its latched cleanup cutoff. Current four-CPU/load/free-space
+observations are not retrospective contention proof. Native transfer75 and genuine
+SDK packaging77 remain unexecuted. The compiled source remains authentic
+`f0d8f3721c492694d2b64f0f81268678c9b9cde6`; validator956 is separately pinned.
+Future final-candidate source bindings must be genuinely enrolled, never relabeled.
+
+Windows startup30 timed out (`bdbb35`), although separate observation found the
+VM Running. Chain29's first absence passed (`65f49e`, explicit0x80070002); its
+second timed out (`3b440c`). The chain halted before any transfer or marked shard.
+New independent CMD echo31 passed (`41297e`, session28714, terminal `f30609`,
+exit0), with an exact marker and fresh Running/birth/QMP/disk admission.
+[ROOT Windows review32](../../../releases/cigar-0.15.0-development/windows-diagnostics-root-review32.json)
+is6,089 bytes, SHA256
+`8d5a2a0b83c8613f6df87b302f9e2f9dc405d17ab5c9fe1571df40f8ab74c928`.
+It verifies public raw captures, original deadlines and absent owned CLI groups;
+private startup bodies remain unread. Echo success does not qualify file inventory,
+native builds or installed SDK behavior. Full Windows qualification remains pending.
+
+Next: review source-only two-job proposal84 and its explicitly incomplete
+pre-emergency custody snapshot; run meaningful lifecycle/boundary controls before
+resolving any fresh R05 build. It preserves the original deadlines, full coverage
+and4CPU/8GiB guest. It is unexecuted and not a proven performance fix. Full durable
+storage still requires2,151,019,446,272 bytes before additional pressure; the
+approved volume is short235,152,146,432 bytes at recorded observation02. Additional
+dedicated volume information remains requested; no full storage study has started.
+All original endurance, platform, benefit, task, telemetry, PROV, authority and
+final-distribution gates remain. All current ROOT tool sessions are terminal.
+
+## Historical October 11 result: nine SDK source controls passed; native build running
 
 Goal **active**, approximately **45%** engineering readiness and **0/10** fully
 release-qualified packages. All original P0/P1 scope and numerical gates remain;
