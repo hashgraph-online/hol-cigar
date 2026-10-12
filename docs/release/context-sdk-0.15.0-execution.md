@@ -1,4 +1,220 @@
-## October 11 current result: supervisor cleanup controls verified
+## October 11 current result: Linux controls and container installation verified
+
+The latest progress-bar turn was informational. This continuation executed the
+Linux controls and exact package metadata checks. The release goal remains active:
+approximately **45%** engineering readiness and **0/10** fully qualified packages.
+The separate original 72-hour/24-hour studies, platform, performance, task,
+interoperability, authority and final distribution gates remain required. Only
+the five unfamiliar-human trials are waived.
+
+Controls05, transported through profile11, failed (`a29267`, session29397,
+terminal `e4b068`, exit1). Six setup/hash commands passed. The guest suite ran
+eight tests in13.056seconds with one descendant-readiness failure. Read-only
+profile12 (`bf1ebf`, session48062, terminal `92f095`, exit0) collected43 raw rows.
+The child existed in its enrolled group, but no readiness record arrived within
+five seconds. All actor leaders and both final batch observers were reaped with
+closed streams, zero retained owners and no cleanup errors. The aggregate was
+published. ROOT review02 binds this failure and independently proves observer
+cleanup inside its original failure deadline; do not relabel the suite passed.
+
+Controls06 replaces only the fixture's startup with `os.fork()` and minimal
+atomic PID/PGID readiness publication. It keeps the five-second readiness limit,
+0.5-second injected timeout, six-second case, 60-second suite and fixed
+five-second failure cleanup. No assertions or tests were removed. Collector and
+inner collector bytes are identical to05 and the installation02 collector.
+
+Actual profile13 (`990f08`, session16439, terminal `8b12b8`, exit0) passes all
+eight controls in6.863 guest seconds. Its eight host commands and eleven
+preflight observers pass. Read-only profile14 (`2adb71`, session21911, terminal
+`58f4e5`, exit0) collects43 raw rows. ROOT directly verifies ready child1518,
+parent1517, shared group1517, the post-readiness timeout, two-process witnesses,
+immutable queued-alarm cleanup and both final observers1541/1542. Every test
+leader is reaped with closed streams and zero retained owners. Six actor outcomes
+are deliberately failed fault injections; two are clean. The eight-control suite
+passes. This qualifies the controls, not any full release work package.
+
+Read [guest control ROOT review03](../../../releases/cigar-0.15.0-development/linux015-guest-control-root-review03.json)
+(12,993bytes, SHA256
+`4b3200a373fdb49d47b23ca547229496b28eee22d3fbe0aafc09fce6c4cb9475`).
+It binds24 host receipts, the exact transferred helpers, raw test/readiness
+records and final observer disposition. Prior controls04/05 failures are retained.
+
+Exact metadata07 (`adf84a`, session30215, terminal `369a0b`, exit0) verifies
+runc1.3.4-0ubuntu1~24.04.1, containerd2.2.1-0ubuntu1~24.04.3 and
+docker.io29.1.3-0ubuntu3~24.04.2 on amd64. ROOT review01 checks all nine process
+receipts and each version, filename, archive size and advertised SHA256.
+Read [package metadata ROOT review01](../../../releases/cigar-0.15.0-development/linux015-package-metadata-root-review01.json)
+(2,547bytes, SHA256
+`f87ea806e89ba8b494e4fe7a213362591fb078da82767a0a99abaafd5fd4130b`).
+These are metadata hashes; this metadata check alone does not verify package
+bodies. The actual installation and package-body checks below supersede the
+earlier availability state. No image pull or production build has occurred.
+
+Installation transport03 failed before its package command (`f0be47`, session72061,
+terminal `2c0cec`, exit1). Its SHA dictionary shadowed the VM identity variable;
+the next preflight comparison failed even though public VM state was unchanged.
+ROOT launch-failure review01 verifies the three transferred helper hashes and
+the absent installation command directory. The failed launcher did not publish
+its aggregate, so no full leader-cleanup claim is made for it. Preserve guest03
+helpers and all captures. Successor04 changes only the dictionary name and
+host/guest namespace, keeping original600s guest/660s host/5s cleanup bounds.
+
+Actual installation04 (`01834b`, session89232, terminal `2cb630`, exit0) passes.
+Read-only collection15 (`3bb2ae`, session45391, terminal `fa8bac`, exit0) passes.
+The guest downloads all three pinned archives into its owned cache, verifies
+exact sizes/SHA256, then installs without further download. ROOT checks the
+recorded archive hashes, exact installed versions,20 host receipts and all five
+guest command receipts. All command leaders are reaped with closed streams,
+zero retained owners and no cleanup errors. The installer1588's original birth
+and all five recorded command groups are absent at independent collection.
+DockerPID1772 and containerdPID1712 report active/running and intentionally
+persist as infrastructure; their births have not yet been revalidated. No
+daemon-disposal claim is made. There are2,735 complete allocation samples and
+zero sampling races. Read
+[installation ROOT review01](../../../releases/cigar-0.15.0-development/linux015-installation-root-review01.json)
+(6,540bytes, SHA256
+`8e630823d78a3639d45fdd45852727e97b787ff1106b9aa9cc54777aceba9431`).
+
+Next review a NEW resolved pinned-image acquisition registration bound to this
+installation review. The original manylinux2.28 digest,600s guest image scope,
+660s host scope and fixed5s failure cleanup remain. Verify fresh Docker identities,
+capacity and empty owned Docker config before pulling. Then independently verify
+the image, deploy verified5c Git bundle/vendor02 and run the unchanged production
+builder. Deployment/build07 is prepared, not executed; it also corrects the
+stage's borrowed timer and canonicalizes tar permissions. Full Rust-toolchain
+pins and host/guest/container custody review remain required before the build.
+Fresh public54 observes Linux Running with the same82787/82835 births; disk
+bytes are now5,090,508,800, same device/inode/mode. macOS/Windows are Stopped.
+Mint a fresh proof before any VM action. All55 benchmark WIP and931 held inputs
+remain preserved. Every ROOT handle above is terminal. Structured root06 records
+the current evidence and next action without narrowing the original release scope.
+
+## Previous October 11 result: Linux startup and offline vendor verified
+
+The last progress-bar turn was informational and made no development change.
+This continuation makes concrete qualification progress: the corrected Linux
+launcher starts the owned x86-64 VM, and an independent audit verifies the
+complete offline dependency bundle. The full goal remains active, approximately
+45% engineering readiness and **0/10** fully release-qualified work packages.
+All original release gates remain; only the five unfamiliar-human trials are waived.
+
+Startup02 returned1 immediately (`6f9cdb`); its leader73056 exited with closed
+streams, no retained owners and no cleanup errors. Its 375-byte private stderr
+capture remains unread. A separate PATH lookup proves that `/usr/bin:/bin`
+cannot find QEMU while the original bootstrap PATH can. This is a confirmed
+launcher defect, but not proof of the unread error's complete cause. Independent
+public39 confirms all enrolled VMs Stopped afterward. Preserve the failed receipt.
+
+Sealed startup03 restores only the original bootstrap PATH, adds direct QEMU
+identity/library-location pins and uses a fresh output namespace. Its descriptor
+SHA256 is `38a55f3f107a2f19d3ed782d338e4cb7e6b5bc3aca91707742f7a89ee46d17f4`.
+Fresh public40 (`b6aca5`) proves Stopped state, original process-birth absence and
+the same disk identity. Actual startup03 (`1505c4`, session34867, terminal
+`9f73d4`, exit0) finishes inside its original180-second window. Leader82780
+returns0 with closed streams, zero retained owners, no cleanup errors and an
+empty final process-group witness. All three preflight observers also exit cleanly.
+The 1,825-byte private startup capture remains unread; it is not hashed.
+
+Independent public41 (`a39f79`) confirms Linux Running with hostAgentPID82787
+and driverPID82835, recording fresh process births. macOS and Windows remain
+Stopped at that observation. Linux disk device16777257/inode401/mode0600/UID501
+is unchanged. Revalidate before subsequent VM actions; successful startup alone
+does not qualify the SDK or establish a dedicated benchmark host.
+
+Actual probe03 (`ad8a32`, session25960, terminal `4cef79`, exit1) proves Rust and
+Cargo1.92.0 on x86_64-unknown-linux-gnu. The third command finds `/usr/bin/docker`
+missing and returns127. The aggregate is failed; Podman and pinned-image probes
+were not executed. Every observer/command leader is reaped, streams closed, zero
+owners retained and final groups empty. A focused runtime-location probe is the
+next action, not a continuation of the failed aggregate.
+[Independent startup/probe review01](../../../releases/cigar-0.15.0-development/linux015-start-probe-root-review01.json)
+binds thirteen receipts, public41 and all startup03 source inputs; it is11,311
+bytes, SHA256 `45086bd18642fa8f84890a76de7e084dd786f6bb573a8f043077c68b73a74a6c`.
+
+Vendor01 completed extraction but did not preserve executable file permissions;
+retain it as unqualified deployment evidence. Fresh vendor02 preserves ordinary
+source permissions and completes in25.245 seconds without executing dependencies.
+Its138,173,450-byte deployment tar SHA256 is
+`f09161c4e1a7ba28e59e44404d9cac3e61f0e6ed6ae4b2d9311210d4574f2af6`.
+ROOT review02 (`f4be8e`, session58668, terminal `0315a4`, exit0) independently
+checks all586 locked source archives,29,967 payload files,586 Cargo checksum
+records and all30,553 deployed files. Archive/tar/filesystem bytes and permissions
+match, including145 executable payload files. Original audit01 (`2f38b0`) falsely
+compared tar mode100644 with permission mode0644; preserve its failed source.
+Review02 uses canonical permission bits, with no artifact changes or relaxed
+permission gate. This proves the deployment inputs, not Linux-selected dependency
+coverage or a production build.
+
+Production guest deployment/build tooling is being prepared using exact5c Git
+history, vendor02 and the original pinned manylinux2.28 image. It must preserve
+clean Git, offline Cargo and the maintained production builder. Host SSH disposal
+does not establish disposal of guest processes or daemon-owned containers; those
+ownership domains require verified finite controls before build execution. No
+production Linux build or full endurance study has started. Dedicated-host
+admission, all seven distributions, Windows endurance/faults, held-out retrieval,
+durable benefits and independent task/telemetry/PROV/authority gates remain open.
+
+### Linux prerequisites and actual guest-control failure
+
+Focused availability04 passes (`ba1f78`, session22639, terminal `6d4a61`):
+Ubuntu 24.04, x86-64, UID501, kernel6.8.0-146-generic. Docker, Podman, nerdctl and
+ctr are absent in the explicit system PATH. Metadata05 passes (`ee99ad`,
+session12099, terminal `3d9364`) and verifies noninteractive sudo availability.
+The Docker candidate is29.1.3-0ubuntu3~24.04.2,35,558,504bytes, SHA256
+`bd5c22d42d4ce3021958b7a8d627701597f61a1a9867ba83fe3c841f04991e3a`.
+[Prerequisite review01](../../../releases/cigar-0.15.0-development/linux015-prerequisite-root-review01.json)
+binds fourteen clean process receipts and exact public metadata (3,846bytes,
+SHA256 `176fcd39baec1f7d6e3e07e75f566df1f182c56e91c20eee079a82f287aeb58e`).
+Simulation06 also passes (`cb68c4`, session12692, terminal `59365b`): exactly three
+new packages, no upgrades or removals. Resolved versions are
+runc1.3.4-0ubuntu1~24.04.1, containerd2.2.1-0ubuntu1~24.04.3 and the Docker
+candidate above. Exact dependency metadata07 remains unexecuted. No package or
+container image has been installed.
+
+Guest controls04 were actually transferred and invoked through the qualified
+host collector (`008fd4`, session20453, terminal `31758a`, exit1). Six directory/
+transfer/hash commands pass. The guest runner fails during final group observation:
+its original deadline interrupts a ps query, then a0.001-second reap raises
+TimeoutExpired. The local CLI9376 returns1, closes streams, retains zero owners
+and has no cleanup errors; its final host group is empty. Host receipts do not
+prove guest cleanup. Preserve the aggregate and collect actual guest receipts;
+do not retry it, describe eight controls as passed, or admit installation.
+Actual host output is
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-guest-controls-transport-root08-probe`.
+Guest helpers/results remain at `cigar-015-collector-controls-04` and
+`cigar-015-collector-controls-results-04` under `/home/construct.guest`.
+
+Read-only collection10 passes (`b09427`, session34956, terminal `e560ab`, exit0).
+It retains41 public raw rows. Actual unittest output says eight tests ran in
+12.095 guest seconds, with one failed descendant-readiness assertion. The
+0.5-second fixture was terminated before its second process was observed. All
+eight per-test receipts have closed streams, zero retained owners, leader return
+codes and no cleanup errors: two clean actor outcomes and six deliberately
+failed controls. Every one of eight journal groups is absent at this later
+observation. That later absence does not repair the failed runner receipt or
+prove its final ps observer was disposed inside the original five-second window.
+The guest aggregate result was not published. The interval before the first
+test is about23.48 guest seconds; source loading, startup and imports are not
+separately measured, so do not assign a sole cause or infer clock drift.
+
+[Guest-control ROOT review01](../../../releases/cigar-0.15.0-development/linux015-guest-control-root-review01.json)
+binds22 host receipts, all41 collected rows, all eight test receipts and helper
+transfer hashes (12,326bytes, SHA256
+`0d0f2d1932dbd842781fb967f87aaba756bb35f62a1ad7bf97d906919d16de01`).
+The next correction adds bounded descendant readiness and batches final
+observation of the exact enrolled sessions. Retain the original60-second suite
+and immutable five-second cleanup; do not delete the descendant assertion or
+reset the failed run. Controls03/09 remain unexecuted. Installation01 remains
+unexecuted and unadmitted; its registration deliberately requires verified
+metadata/control review hashes. No Docker daemon, image or build was created.
+
+The actual [vendor review02](../../../releases/cigar-0.15.0-development/linux015-vendor-root-review02.json)
+is707bytes, SHA256 `b0739079be3d670d568e8fa8f69ee067c49843bfdf6b4d491807442e9eaea1c6`.
+It proves all30,553 source/tar/filesystem file bodies and permission modes,
+including145 executable payloads, and all586 Cargo checksum records. It does
+not qualify target-selected dependencies, a build or installed Linux SDKs.
+
+## Previous October 11 result: supervisor cleanup controls verified
 
 The previous progress-bar turn was informational and made no development change.
 This continuation executes the sealed P10 supervisor suite: all **30 controls
