@@ -1,4 +1,62 @@
-## October 11 current handoff: R04 native build running after full snapshot audit
+## October 11 current handoff: SDK source controls passed; native build still running
+
+Goal **active**, approximately **45%** engineering readiness, **0/10** fully
+release-qualified packages. All ten original P0/P1 packages and numerical gates
+remain required; only the five unfamiliar-human usability trials are waived.
+The preceding progress-bar turn was a verified wait: the original build53284
+was actually polled live. This turn completed nine new source-binding controls.
+
+The clean candidate remains `f0d8f3721c492694d2b64f0f81268678c9b9cde6`.
+Original Linux native build53284 remains live (actual poll `21ec0a`), with no
+terminal aggregate observed. Preserve its original host4400/guest4200/fixed5
+bounds. Re-poll this handle; never restart because an observation times out.
+Full151-entry post-build toolchain verification and authentic native artifacts
+are still pending. The earlier successful R04 snapshot audit remains valid.
+
+[ROOT pending-packet review01](../../../releases/cigar-0.15.0-development/linux015-ready-packets-root-review01.json)
+is72,443 bytes, SHA256
+`1ff9c9a68122023098641952acfb0762fee9c9935c0bc03e48eee70d55f67c92`.
+It verifies collectors73/74 input pins, embedded guest bodies and fixed plan
+accesses, and native-transfer75's exact projection of the reviewed68 guard.
+Packet75 binds R04, current resolution05 and collection73; it is unexecuted and
+still requires an independent actual raw native-artifact review before SCP.
+
+The same review independently joins all190 tracked SDK origins to the current
+source inventory. Historical origin checkout names are preserved. Packet76 had
+an incorrect predecessor manifest pin and is retained unexecuted. Replacement77
+removes that inconsistent reference and validates complete, unique source joins
+before output creation. Genuine PEP517/npm backends, dependency inputs and
+original180/fixed5 packaging bounds remain unchanged.
+
+New controls78 actually passed: launch `b246ce`, session2314, terminal `d3bb06`,
+exit0; nine tests in2.730 seconds under original60/fixed5 bounds. They cover real
+current SDK bytes, changed origins/inventory/candidate, omitted/duplicate joins,
+changed/omitted entries and an actual null-native-binding launcher rejection.
+[ROOT source-control review02](../../../releases/cigar-0.15.0-development/linux015-sdk-source-controls-root-review02.json)
+is4,291 bytes, SHA256
+`31171dd6a0362668478e65635b23750e8001a127b15f5380765a4a998e2406ff`.
+It independently verifies raw streams, all216 preregistered input pins, custody,
+the absent process group/direct PIDs, actual expected child exit1, and absence
+of packaging outputs. The initial review01 failed because it assumed a fixture
+ledger path; review02 uses the observed controller ledger and joins its exact
+deadline to the child receipt. No tests were repeated or failure evidence erased.
+These are source controls, not successful native or SDK distribution qualification.
+
+Next: await actual53284 terminal; inspect its aggregate, then mint fresh public
+proof/admission for reviewed73 success or74 failure collection. Independently
+audit owner/container/source/toolchain/raw artifact evidence before transfer75,
+ELF/glibc2.28 review and genuine SDK packaging77. All endurance, platform,
+benefit, task, telemetry, PROV, authority and final distribution gates remain.
+All55 benchmark WIP files and held inputs must remain intact.
+
+Verified checkpoint13 is50,132 bytes, SHA256
+`391840d026e038be994c5595c8b87d7f5f5fb5a1da7db0537232639272a791c3`.
+After this documentation commit, ROOT publishes checkpoint14 using a fresh
+actual build poll, actual HEAD and exact review pins. Use its continuation
+pointer only after publication is independently verified; a writer/config draft
+alone does not establish execution or process liveness.
+
+## Historical October 11 handoff: R04 build after full snapshot audit
 
 Goal **active**, approximately **45%** engineering readiness, **0/10** fully
 release-qualified packages. Preserve the entire release plan and all original

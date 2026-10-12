@@ -1,4 +1,47 @@
-## October 11 current result: full private snapshot verified; R04 native build running
+## October 11 current result: nine SDK source controls passed; native build running
+
+Goal **active**, approximately **45%** engineering readiness and **0/10** fully
+release-qualified packages. All original P0/P1 scope and numerical gates remain;
+only the five unfamiliar-human usability trials are waived. The preceding
+progress-bar turn was a verified wait on actual live build53284. This turn
+completed independent pending-packet review and nine new source controls.
+
+The current clean candidate remains `f0d8f3721c492694d2b64f0f81268678c9b9cde6`.
+Original native build53284 is still live (`21ec0a`), with no terminal aggregate
+observed. Do not resume/restart it after an observation timeout. Original
+host4400/guest4200/fixed5 bounds and full151-entry pre/post checks are unchanged.
+
+[ROOT pending-packet review01](../../../releases/cigar-0.15.0-development/linux015-ready-packets-root-review01.json)
+SHA256 `1ff9c9a68122023098641952acfb0762fee9c9935c0bc03e48eee70d55f67c92`
+verifies all collector73/74 inputs and exact embedded guest bodies, fixed plan
+accesses, native-transfer75's exact reviewed guard projection, and all190 tracked
+SDK origin bytes against the current source inventory. Collectors and transfer
+remain unexecuted; actual native evidence is still required.
+
+Packet76's incorrect predecessor manifest reference is retained. Replacement77
+corrects it and checks complete, unique SDK source enrollment before creating
+outputs. Existing dependency/tool inputs, genuine PEP517/npm packaging commands
+and original180/fixed5 packaging bounds are preserved. New controls78 passed
+(`b246ce`, session2314, terminal `d3bb06`, exit0): nine tests in2.730 seconds.
+They exercise real current SDK bytes; reject changed origin/inventory/candidate,
+omitted/duplicate joins and changed/omitted entries; and launch an actual
+null-binding rejection before packaging output creation.
+
+[ROOT source-control review02](../../../releases/cigar-0.15.0-development/linux015-sdk-source-controls-root-review02.json)
+SHA256 `31171dd6a0362668478e65635b23750e8001a127b15f5380765a4a998e2406ff`
+independently verifies raw streams, all216 input pins, fixed deadlines, closed
+custody, absent owned group/direct PIDs and expected null-launcher exit1. The
+first audit's mistaken fixture-ledger assumption remains recorded; the corrected
+audit joins the observed controller ledger. These controls do not qualify
+authentic native artifacts, wheel/npm distributions or installed Linux behavior.
+
+Next: poll original53284 to its actual terminal result; collect through73 or74
+with fresh public proof/admission, audit complete raw native evidence, then
+transfer75 and qualify ELF/glibc2.28, genuine packaging77 and installed SDKs.
+All55 benchmark WIP files and held inputs remain preserved. All original
+endurance, platform, benefit, task, telemetry, PROV and authority gates remain.
+
+## Historical October 11 result: private snapshot verified; R04 build started
 
 The release goal remains **active**, approximately **45%** engineering readiness
 and **0/10** fully qualified packages. All ten work packages and their original
