@@ -196,6 +196,103 @@ def validate_native_command_check(row: dict, *, streaming_required: bool) -> Non
     )
 
 
+def validate_offline_package_source(directory: Path, report: dict, platform_id: str,
+                                    *, diagnostic: bool) -> None:
+    """Bind the optional adapter check to the producer's offline source receipt.
+
+    Vendor rows are bounded provenance, not independent proof of registry
+    publication or replay of a remote vendor tree. The packaged adapter itself
+    is checked against the retained genuine source archive.
+    """
+    import tomllib
+    from pathlib import PureWindowsPath
+    names = ("package-source.json", "package-source.toml")
+    require(all(name in report["files"] for name in names),
+            "offline package source metadata is missing")
+    for name in names:
+        require(file_record(directory / name) == report["files"][name],
+                "offline package source metadata hash mismatch")
+    def pairs(values):
+        result = {}
+        for name, value in values:
+            require(name not in result, "duplicate offline package source field")
+            result[name] = value
+        return result
+    try:
+        receipt = json.loads((directory / names[0]).read_bytes(), object_pairs_hook=pairs)
+        config = tomllib.loads((directory / names[1]).read_text(encoding="utf-8"))
+    except (ValueError, UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise ReleaseError("malformed offline package source metadata") from error
+    require(type(receipt) is dict and set(receipt) == {
+        "schema", "vendor_input", "vendor_files", "adapter_archive",
+        "adapter_archive_sha256", "adapter_files", "registry_publication_proven"},
+        "offline package source schema mismatch")
+    require(receipt["schema"] == "cigar.offline-package-source.v1"
+            and receipt["registry_publication_proven"] is False,
+            "offline package source authority mismatch")
+    def relative(name):
+        return (type(name) is str and bool(name) and not name.startswith("/")
+                and ":" not in name and "\\" not in name
+                and all(part not in ("", ".", "..") for part in name.split("/")))
+    def sha(value):
+        return type(value) is str and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+    vendor = receipt["vendor_files"]
+    require(type(vendor) is dict and len(vendor) <= 100000,
+            "offline package vendor inventory bound")
+    total = 0
+    for name, row in vendor.items():
+        require(relative(name) and type(row) is dict and set(row) == {"bytes", "sha256"}
+                and type(row["bytes"]) is int and 0 <= row["bytes"] <= MAX_FILE
+                and sha(row["sha256"]), "offline package vendor row is invalid")
+        total += row["bytes"]
+    require(total <= 2 * 1024**3, "offline package vendor total bound")
+    adapter = context_native_sources.ADAPTER
+    version = SOURCE_VERSIONS[adapter]
+    archive_name = f"{adapter}-{version}.crate"
+    archive = directory / "source" / archive_name
+    require(f"source/{archive_name}" in report["files"]
+            and file_record(archive) == report["files"][f"source/{archive_name}"]
+            and sha(receipt["adapter_archive_sha256"])
+            and file_record(archive)["sha256"] == receipt["adapter_archive_sha256"],
+            "offline packaged adapter archive mismatch")
+    members = context_native_sources.read_archive(archive, f"{adapter}-{version}")
+    expected = {name: hashlib.sha256(body).hexdigest() for name, body in members.items()}
+    require(receipt["adapter_files"] == expected and ".cargo-checksum.json" not in members,
+            "offline packaged adapter file inventory mismatch")
+    try:
+        package = tomllib.loads(members["Cargo.toml"].decode("utf-8"))["package"]
+    except (KeyError, ValueError, UnicodeError) as error:
+        raise ReleaseError("offline packaged adapter manifest is invalid") from error
+    require(package.get("name") == adapter and package.get("version") == version,
+            "offline packaged adapter identity mismatch")
+    path_type = PureWindowsPath if platform_id == "win32-x64" else PurePosixPath
+    require(type(receipt["vendor_input"]) is str and path_type(receipt["vendor_input"]).is_absolute()
+            and type(receipt["adapter_archive"]) is str
+            and path_type(receipt["adapter_archive"]).is_absolute()
+            and path_type(receipt["adapter_archive"]).name == archive_name,
+            "offline package producer path mismatch")
+    rows = {row["name"]: row for row in report["checks"]}
+    require("package-adapter" in rows and "package" in rows,
+            "offline package checks are incomplete")
+    adapter_args = rows["package-adapter"].get("argv")
+    context_args = rows["package"].get("argv")
+    require(type(adapter_args) is list and type(context_args) is list
+            and all(type(a) is str for a in adapter_args + context_args)
+            and bool(adapter_args) and bool(context_args), "offline package command schema mismatch")
+    dirty = ["--allow-dirty"] if diagnostic and adapter_args[-1:] == ["--allow-dirty"] else []
+    require(adapter_args[1:] == ["package", "--locked", "--no-verify", "--offline", "-p", adapter] + dirty,
+            "offline adapter package command mismatch")
+    require(len(context_args) == 9 + len(dirty) and context_args[0] == adapter_args[0]
+            and context_args[1:5] == ["package", "--locked", "--no-verify", "--offline"]
+            and context_args[5] == "--config" and context_args[7:] == ["-p", context_native_sources.CONTEXT] + dirty,
+            "offline context package command mismatch")
+    config_path = path_type(context_args[6])
+    require(config_path.is_absolute() and config_path.name == "package-source.toml"
+            and config == {"source": {"crates-io": {"replace-with": "native-package-source"},
+                                      "native-package-source": {"directory": str(config_path.parent / "package-vendor")}}},
+            "offline package source replacement mismatch")
+
+
 def validate_native(
     directory: Path, platform_id: str, binding: dict, *, diagnostic: bool = False
 ) -> dict:
@@ -242,6 +339,11 @@ def validate_native(
     )
     for row in checks:
         validate_native_command_check(row, streaming_required=streaming_required)
+    offline = any(row["name"] == "package-adapter" for row in checks) or any(
+        name in report["files"] for name in ("package-source.json", "package-source.toml")
+    )
+    if offline:
+        validate_offline_package_source(directory, report, platform_id, diagnostic=diagnostic)
     required = {
         "cargo-version",
         "rustc-version",
@@ -253,6 +355,8 @@ def validate_native(
         "worker-compile",
         "dependencies",
     }
+    if offline:
+        required.add("package-adapter")
     if platform_id == "win32-x64" and (
         not diagnostic
         or any(row["name"] == "linker-version" for row in report["checks"])

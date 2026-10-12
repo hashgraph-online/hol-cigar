@@ -402,5 +402,133 @@ class NativeStreamingReceiptTests(unittest.TestCase):
             self.validate()
 
 
+class NativeOfflinePackageReceiptTests(unittest.TestCase):
+    """Real receipt validation; synthetic archives do not qualify native builds."""
+    setUp = NativeStreamingReceiptTests.setUp
+    write_report = NativeStreamingReceiptTests.write_report
+    validate = NativeStreamingReceiptTests.validate
+
+    def refresh(self):
+        for row in self.report["checks"]:
+            (self.directory / f"logs/{row['name']}.receipt.json").write_text(json.dumps(row))
+        self.report["files"] = {
+            p.relative_to(self.directory).as_posix(): distribution.file_record(p)
+            for p in self.directory.rglob("*") if p.is_file() and p.name != "build.json"}
+
+    def offline(self):
+        import io
+        import tarfile
+        import hashlib
+        adapter = distribution.context_native_sources.ADAPTER
+        version = distribution.SOURCE_VERSIONS[adapter]
+        members = {"Cargo.toml": f'[package]\nname="{adapter}"\nversion="{version}"\npublish=["crates-io"]\n'.encode(),
+                   "src/lib.rs": b"pub fn fixture() {}\n"}
+        archive = self.directory / "source" / f"{adapter}-{version}.crate"
+        with tarfile.open(archive, "w:gz") as tar:
+            for name, body in members.items():
+                info = tarfile.TarInfo(f"{adapter}-{version}/{name}")
+                info.size = len(body)
+                info.mode = 0o644
+                tar.addfile(info, io.BytesIO(body))
+        self.meta = {"schema": "cigar.offline-package-source.v1", "vendor_input": "/inputs/vendor",
+                     "vendor_files": {"fixture-1/src/lib.rs": {"bytes": 3, "sha256": hashlib.sha256(b"abc").hexdigest()}},
+                     "adapter_archive": f"/target/package/{archive.name}",
+                     "adapter_archive_sha256": distribution.file_record(archive)["sha256"],
+                     "adapter_files": {n: hashlib.sha256(b).hexdigest() for n, b in members.items()},
+                     "registry_publication_proven": False}
+        self.config = '[source.crates-io]\nreplace-with="native-package-source"\n[source.native-package-source]\ndirectory="/out/worker/package-vendor"\n'
+        row = json.loads(json.dumps(self.report["checks"][0]))
+        row["name"] = "package-adapter"
+        row["argv"] = ["cargo", "package", "--locked", "--no-verify", "--offline", "-p", adapter]
+        self.report["checks"].append(row)
+        for suffix in ("stdout", "stderr"):
+            (self.directory / f"logs/package-adapter.{suffix}").write_bytes(
+                (self.directory / f"logs/cargo-version.{suffix}").read_bytes())
+        package = next(r for r in self.report["checks"] if r["name"] == "package")
+        package["argv"] = ["cargo", "package", "--locked", "--no-verify", "--offline", "--config",
+                           "/out/worker/package-source.toml", "-p", "cigar-context"]
+        self.publish()
+
+    def publish(self):
+        (self.directory / "package-source.json").write_text(json.dumps(self.meta))
+        (self.directory / "package-source.toml").write_text(self.config)
+        self.refresh()
+
+    def test_current_offline_receipts_pass(self):
+        self.offline()
+        self.assertEqual(self.validate(), self.report)
+        self.assertEqual(self.validate(diagnostic=True), self.report)
+
+    def test_adapter_requires_both_registered_metadata_files(self):
+        self.offline()
+        for name in ("package-source.json", "package-source.toml"):
+            saved = self.report["files"].pop(name)
+            with self.assertRaises(ReleaseError): self.validate()
+            self.report["files"][name] = saved
+
+    def test_metadata_body_must_match_registered_hash(self):
+        self.offline()
+        (self.directory / "package-source.json").write_text("{}")
+        with self.assertRaises(ReleaseError): self.validate()
+
+    def test_rehashed_schema_authority_and_adapter_inventory_are_checked(self):
+        self.offline()
+        for key, value in [("schema", "foreign"), ("registry_publication_proven", True),
+                           ("adapter_archive_sha256", "a" * 64), ("adapter_files", {}),
+                           ("adapter_archive", "/wrong.crate"), ("vendor_input", "relative")]:
+            with self.subTest(key=key):
+                old = self.meta[key]; self.meta[key] = value; self.publish()
+                with self.assertRaises(ReleaseError): self.validate()
+                self.meta[key] = old
+        self.publish()
+
+    def test_vendor_rows_are_bounded_and_canonical(self):
+        self.offline()
+        for rows in [{"../escape": {"bytes": 3, "sha256": "a" * 64}},
+                     {"safe": {"bytes": True, "sha256": "a" * 64}},
+                     {"safe": {"bytes": 64 * 1024**2 + 1, "sha256": "a" * 64}},
+                     {"safe": {"bytes": 3, "sha256": "invalid"}}]:
+            self.meta["vendor_files"] = rows; self.publish()
+            with self.assertRaises(ReleaseError): self.validate()
+
+    def test_source_replacement_and_locked_offline_commands_are_exact(self):
+        self.offline()
+        self.config = self.config.replace("/out/worker/package-vendor", "/foreign/vendor")
+        self.publish()
+        with self.assertRaises(ReleaseError): self.validate()
+        self.config = self.config.replace("/foreign/vendor", "/out/worker/package-vendor")
+        self.publish()
+        for name in ("package-adapter", "package"):
+            row = next(r for r in self.report["checks"] if r["name"] == name)
+            old = row["argv"][:]; row["argv"].remove("--offline"); self.refresh()
+            with self.assertRaises(ReleaseError): self.validate()
+            row["argv"] = old
+
+    def test_duplicate_unexpected_and_failed_checks_remain_denied(self):
+        self.offline()
+        row = self.report["checks"][-1]
+        self.report["checks"].append(dict(row))
+        with self.assertRaises(ReleaseError): self.validate()
+        self.report["checks"].pop()
+        row["name"] = "unexpected"; self.refresh()
+        with self.assertRaises(ReleaseError): self.validate()
+        row["name"] = "package-adapter"; row["primary_error"] = "TimeoutError"; self.refresh()
+        with self.assertRaises(ReleaseError): self.validate()
+
+    def test_offline_adapter_receipt_and_log_joins_remain_required(self):
+        self.offline()
+        self.report["files"].pop("logs/package-adapter.receipt.json")
+        with self.assertRaises(ReleaseError): self.validate()
+        self.refresh()
+        (self.directory / "logs/package-adapter.stdout").write_bytes(b"foreign")
+        self.refresh()
+        with self.assertRaises(ReleaseError): self.validate()
+
+    def test_metadata_without_adapter_check_is_denied(self):
+        self.offline()
+        self.report["checks"].pop()
+        with self.assertRaises(ReleaseError): self.validate()
+
+
 if __name__ == "__main__":
     unittest.main()
