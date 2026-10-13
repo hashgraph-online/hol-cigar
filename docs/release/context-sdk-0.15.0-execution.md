@@ -1,4 +1,52 @@
-## October 13 current execution: hold courier198; correct integration before guest execution
+## October 13 current execution: corrected courier202 full32 controls and independent audit pass
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and gates remain; only the five-human trial is waived. The
+preceding continuation made progress by identifying and independently recording
+198's source defects, committing its dispatch hold and verifying checkpoint36.
+This continuation tested the fresh correction against the complete control suite.
+
+**202 is sealed; all32 host-only controls passed**, ROOT `df56fc`, under the
+original60/fixed5. Independent `733471`, E/linux202-source-controls-root-review01.json
+7,641B SHA256 `d0c9831adf71bb91b690ce358fde66fd4f30ccabc497abf21be503ce813bf053`,
+schema cigar.root.installed202.controls-review.v1, verifies all named cases,
+source/input closure, full raw logs, current control-group absence, the genuine
+failed child exit7/marker/PID/PGID/journal, identical child/parent failure cutoff,
+actual timer-restoration evidence and the retained80,000-byte FD fixture. All22
+predecessor cases plus ten new runtime cases ran afresh; no passes were pooled.
+Legacy14 semantic cases are distinct from the full32-case suite. No guest run
+or native qualification follows from these host controls.
+
+The corrected runtime anchors a conservative host45 before acquisition while
+preserving the independent actual guest45 clock. Transfers and observer work
+use that existing cutoff; successful borrowed preflights restore the same host60.
+Initial preflight/semantic failures publish a negative aggregate within the
+remaining original cutoff. Failed observer bytes are retained before decisions;
+complete raw evidence joins actual courier authentication, owner and batch groups.
+Read-only disposition authenticates the UID0 adoption/result/first-failure ledger
+and uses its original remaining limit. Identity-only or expired evidence stays
+unproven. No-child tools skips the empty-group helper call. Qualified174, P10 and
+host_inner bodies remain unchanged. Sealed198 remains held and preserved.
+
+202 descriptor SHA256
+`64f2b2c2250d0490db7b9ffbaf0da29d0c6f37a2a35a5e81ae397fda99a35a1c`;
+manifest SHA256 `b0f50096fbcc54900931f1b05e311f747249b2edf3e8021619c123833f66bcc8`.
+All actual202 source/tools/capability phases are pending. Their admissions require
+the exact32-control review plus ROOT's actual native197 terminal tool observation;
+that latter requirement authorizes scheduling, not a native success claim.
+
+**Native197 remains directly live**, latest poll `566ac0`, exact session69894.
+Keep original4400host/4200guest/1800compile/fixed5/full profile/resource limits;
+no competing guest/installed/namespace actions or other owned VM starts. ROOT
+prepared E/review-linux197-host-terminal-root01.py (`45a8eb` syntax only), not
+executed or qualified. After genuine terminal inspect the current host receipts,
+obtain fresh public151 and collect/audit authentic200 success or201 failure.
+Then202 actual prerequisites and a fresh resolver can proceed separately.
+All55 held files remain unchanged and931 labels unread. Capacity, runtime/
+platform/distribution/benefit/backup-restore/freeze/independent-build and separate
+72h/24h endurance gates remain required; no original failure is relabelled.
+
+## October 13 previous execution: hold courier198; correct integration before guest execution
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and gates remain; only the five-human trial is waived. The

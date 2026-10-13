@@ -1,4 +1,56 @@
-## October 13 current handoff: hold198 dispatch; fresh202 correcting actual helper interfaces
+## October 13 current handoff: use controlled202 after native197 terminal; preserve held198
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages/gates remain; only five-human trial waived. ROOT owns runtime,
+tests, W/Git/VM/V. Existing GPT-6.1 Sol agent sealed202 and stopped at the source
+boundary. All55 held files remain unchanged and931 labels unread.
+
+**First poll exact69894**, launch `85cf68`, last confirmed live `566ac0`.
+No other owned VM starts or competing guest/installed/namespace work before
+authoritative terminal. Preserve original4400host/4200guest/1800compile/fixed5,
+full LTO/features/tests/offline/no-pull/4jobs4CPU8GiB and every resource bound.
+ROOT-prepared E/review-linux197-host-terminal-root01.py is syntax-checked only
+(`45a8eb`); inspect it before using actual terminal chunk/exit as arguments.
+It verifies retained host streams and recorded groups, preserving actual failures;
+it cannot qualify guest native products. Then fresh public151 and the genuine
+200 success or201 failure collection/admission/raw audit described below. No old
+172 failure, f0 product or144 archive may substitute for current197 evidence.
+
+**Fresh202 is sealed and its full32 host controls independently passed.**
+E/linux015-private-prerequisite-observation-proposal-202 descriptor1,703B SHA256
+`64f2b2c2250d0490db7b9ffbaf0da29d0c6f37a2a35a5e81ae397fda99a35a1c`;
+manifest25,062B SHA256
+`b0f50096fbcc54900931f1b05e311f747249b2edf3e8021619c123833f66bcc8`;
+registration SHA256
+`c1ff89e7a04af36d76f37150de185d1c1e3930922ab22b7669484ad4f44a9c3b`.
+Actual controls `df56fc` and independent `733471`:
+E/linux202-source-controls-root-review01.json7,641B SHA256
+`d0c9831adf71bb91b690ce358fde66fd4f30ccabc497abf21be503ce813bf053`,
+schema cigar.root.installed202.controls-review.v1. All32 ran afresh with
+original60/fixed5; real failed-child marker/exit7/PID/PGID/journal, exact shared
+failure cutoff, timer restoration, complete logs/inputs and80,000-byte FD verified.
+Keep original198 held; its22 cases did not cover the recorded integration defects.
+
+After197 terminal, fresh202 admissions bind this actual review and real terminal
+tool observation {session_id:69894, terminal_chunk:actual, exit_code:actual integer}.
+Both successful and failed terminal can authorize scheduling; neither grants
+native qualification. Each source/tools/capability run uses its own fresh public
+proof and exact phase descriptor, original guest45 from acquisition/single host60/
+fixed5, full407, authenticated courier and existing helpers. Host conservative45
+is anchored before acquisition; timers never renew. Failed observer raw bytes and
+authentic remaining ledger/adoption/result identity are retained for disposition;
+unknown/expired evidence stays unproven. Actual202 tool-metadata ROOT review is
+required before capability. Phase descriptors are in202/descriptor.json. No actual
+202 guest phase, UV version, prime, installed or root success proof has run yet.
+Only independently audited actual202 results can support the fresh resolver;
+193 still binds192, and historical191 paths cannot admit new outputs.
+
+All preceding stage196/199 and transfer176/copy178/loader185 proofs remain as
+recorded. Preserve all failures and unread/unhashed Windows private stop captures.
+Capacity/platform/runtime/distribution/benefit/backup-restore/freeze/independent
+build and separate72h/24h gates remain pending. Keep the full goal active.
+
+## October 13 previous handoff: hold198 dispatch; fresh202 correcting actual helper interfaces
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages/gates remain; only five-human trial waived. ROOT owns runtime,
