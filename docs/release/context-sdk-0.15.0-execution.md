@@ -1,4 +1,107 @@
-## October 13 current execution: corrected courier202 full32 controls and independent audit pass
+## October 13 current execution: current Linux native artifacts validated; source202 passed; tools202 failure preserved
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/distribution/benefit/capacity/endurance
+gates remain required; only the five-human usability trial is waived. The last
+progress-bar turn was **no progress**: it checked existing review results and
+reported status. This continuation updates authoritative development records.
+
+**Native197 is terminal and passed**, `85cf68`/69894/`267099`, exit0. Do not
+poll or restart it as live. Independent host audit `cadde1`,
+E/linux197-host-terminal-root-review01.json SHA256
+`9de80fa3fddb4319646f525deab99dce2bc4c6f8bee66dd01792e84638474b17`,
+verified six commands/21 preflights, all54 full host streams and recorded host
+group absence under original4400host/4200guest/1800compile/fixed5. The full
+LTO/features/offline/no-pull/tests/4jobs4CPU8GiB profile was preserved.
+
+**Current200 evidence collection passed**, `b10a93`/32699/`b89641`, exit0,
+under original45guest/60host/fixed5. Independent `e8aa0b`,
+E/linux200-native-build-evidence-root-review01.json SHA256
+`a091a6801b7171820cebf830f7af315d07d67fe24f3388623056410ee59c0240`,
+joins81 host receipts,39 raw transfers, all11 native command receipts and the
+authentic407-file clean26a source binding. Core tests report180 top-level passes,
+41 nested filtered child observations and three ignored helper cases; these are
+not221 unique tests. Linux adapter tests contain zero tests. Guest owner and
+recorded child groups were absent and the container absent or nonrunning; outer
+guest-group absence remains unproven. Allocation sampling is not a quota proof.
+
+**Current203 complete native validation passed**, `c03d74`.
+E/linux203-complete-native-root-review01.json25,838B SHA256
+`99c70286e947c86f023907f646d3a282c7d26dffb9bc768267847a1ef120a278`
+records the maintained context_distribution.validate_native validator with
+diagnostic=False. All44 assembled artifacts, current407-file source, source
+archive/closure, notices, ELF and glibc inspection passed. The eight missing
+artifacts were transferred by `b78d12`/91713/`ff084b`, exit0, after all12 fresh
+203 host controls (`2192c0`) and independent control audit (`4079b8`). Complete
+output is E/linux015-r10-complete-native-root01; worker SHA256
+`0f70f06763669fade1a10b0183eeaf054efba5460c43a7d7525049638aceb0b1`.
+This qualifies this current clean26a Linux x86-64 GNU native generation only.
+Final source freeze, independent rebuild byte comparison, installed SDKs, other
+platforms, benefit measurements and full endurance remain pending. Historical
+172/189 failures and f0/144 products are preserved without substitution.
+
+**Actual202 source prerequisite passed**, `00e007`/25685/`ce787b`, exit0.
+Independent `0cd369`, E/linux202-source-observation-root-review01.json SHA256
+`99c4777f8ea948ef84ef4909c58685fe7560f2b68a940118283ad07cd4423435`,
+verifies29 host/three guest receipts, all407 source records, ten authenticated
+courier files, four qualified174 helpers, acquisition clock, UID0 adoption,
+result custody and actual owner/recorded-group absence. Original45guest/60host/
+fixed5 and copy178/UV identity remain. ROOT reviewer01's roster-layout assertion
+failed and is retained; fresh reviewer02 corrected the audit, without rerunning
+the source observation. This is source-input qualification only, not UV version,
+prime, installed SDK or operating-system hermeticity qualification.
+
+**Actual202 tools failed and capability is held**, `63e955`/26937/`103c32`,
+exit1. Independent `fdfbc4`, E/linux202-tools-failure-root-review01.json SHA256
+`eb82b34e6d58aecd6279b16dd9f96174c537da40b1c676e549c158aad421a549`,
+verifies29 host receipts, full negative observer bytes, authentic failure ledger,
+disposition within the same original fixed5 cutoff and actual owner/acquisition
+absence. No tool or capability pass is claimed. A bounded read-only diagnostic
+(`eb40a7`/62182/`878a75`) found regular UID0 binaries: unshare/ip0755 and mount04755.
+The hardcoded0755 requirement explains the observed RegularFileIdentity refusal.
+Diagnostic bodies were not read, and no full tool SHA/five-field identity was
+published. Never chmod the system mount or resume the occupied202 tools paths.
+
+**Fresh204 is sealed and all48 controls passed**, ROOT `da43ba`, under the
+original60/fixed5. Independent reviewer03 `1a8805`,
+E/linux204-source-controls-root-review01.json10,200B SHA256
+`11c39fd963aa9e559fa3c3385d8d863ce4edc3674501e955b23fce3e2869e13b`,
+verifies complete source pins,48 named cases, full raw logs, genuine failed child
+custody, timer restoration, retained FD-copy/mutation/deadline/alias/fault and
+host-reader fixtures. Host copy fixtures explicitly simulate the donor UID0;
+they cannot qualify real Linux tool copies. Failed ROOT reviewers01/02 are
+preserved: their literal fixture-size expectations were wrong. Fresh reviewer03
+derives the sizes from the inspected literals; no tests were rerun or pooled.
+
+**Actual204 stage failed**, `9d1477`/73014/`9ab186`, exit1. No tool directory
+or tool copy was created. The UID0 copy walker rejected the exact enrolled
+UID501 home ancestor; the attempted original remaining-cutoff disposition also
+failed because its phase validator omitted stage. Independent `7caf52`,
+E/linux204-stage-failure-root-review01.json32,009B SHA256
+`807e3a712f2de5cec072d3478f96a0836cd5907590578e677bea9efa2f6cb1a7`,
+verifies31 host receipts/62 full streams, negative observer bytes, authenticated
+10-file courier/four helpers and the unchanged fixed5 host ledger. Both observer
+and disposition returned1. Original guest cleanup is unqualified. A separate
+read-only metadata diagnostic `5f87e6`/22351/`bcf6bf`, exit0, observed owner24061,
+acquisition24023 and recorded guest group24057 absent at its later boundary;
+it does not repair the failed original disposition. Exact home metadata is
+UID501/mode0750/device-inode[64769,262145]. System mount remains04755 and tool
+bodies were not read. The48 passing controls lacked these two actual route joins;
+retain their limited scope and hold204 tools/capability. Never resume occupied204.
+
+The existing GPT-6.1 Sol implementation agent prepares source-only205 using the
+actual failure/ancestor proof. It must authenticate that exact employee-owned
+ancestor, keep UID0/private0700 control/tool directories, correct the stage
+disposition route, and add meaningful positive/negative walker and route controls.
+Only actual independently audited stage and tools can admit capability. Real tool
+hashes/stable identities remain unknown until a genuine successful stage. No205
+guest phase, UV version, prime or installed SDK qualification has run.
+All ROOT runtime handles above are terminal; latest public155 is historical,
+next fresh public counter156. All55 held benchmark files stay hash-identical and
+931 held labels unread. The full capacity shortfall and separate72h/24h studies
+remain required; the goal is incomplete.
+
+## October 13 previous execution: corrected courier202 full32 controls and independent audit pass
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and gates remain; only the five-human trial is waived. The

@@ -1,4 +1,89 @@
-## October 13 current handoff: use controlled202 after native197 terminal; preserve held198
+## October 13 current handoff: current native203 qualified; hold failed204 and inspect corrected205
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and every original gate; only five-human trial waived.
+ROOT owns W/Git/tests/VM/V; the existing requested GPT-6.1 Sol implementation
+agent prepares source-only205. All55 held files unchanged and931 labels unread.
+
+**No ROOT runtime handle remains live.** Native19769894 ended at `267099`,
+exit0; collection20032699 at `b89641`, source20225685 at `ce787b`, tools20226937
+at `103c32` exit1, metadata diagnostic62182 at `878a75`, controls20313509 at
+`2192c0`, transfer20391713 at `ff084b`, stage20473014 at `9ab186` exit1 and
+metadata diagnostic22351 at `bcf6bf` exit0. Do not poll or restart these as live.
+Latest public155 is historical; next156. Linux-only4CPU8GiB; Windows/mac stopped
+at the last public observation. Obtain a fresh public proof for guest admission.
+
+**Current clean26a Linux native generation passed the maintained non-diagnostic
+validator**, ROOT `c03d74`, E/linux203-complete-native-root-review01.json SHA256
+`99c70286e947c86f023907f646d3a282c7d26dffb9bc768267847a1ef120a278`.
+All44 artifacts/current407 source/ELF/glibc/licenses/source closure verified;
+output E/linux015-r10-complete-native-root01. This is one current native target,
+not final release freeze, independent rebuild, installed/runtime matrix, benefit,
+endurance or signed distribution qualification. Host197 review SHA256
+`9de80fa3fddb4319646f525deab99dce2bc4c6f8bee66dd01792e84638474b17`
+and actual200 build-evidence review SHA256
+`a091a6801b7171820cebf830f7af315d07d67fe24f3388623056410ee59c0240`
+retain actual full receipts and original4400/4200/1800/fixed5. Core180 top-level
+passes plus41 nested observations are not221 unique tests; Linux adapter has0.
+Guest outer-group absence remains unproven; sampled allocation is not quota proof.
+
+**Keep actual202 source pass**, independent review SHA256
+`99c4777f8ea948ef84ef4909c58685fe7560f2b68a940118283ad07cd4423435`,
+E/linux202-source-observation-root-review01.json. It authenticates actual407
+source records, copy178/UV identity, clocks, courier and disposition. It grants
+source-input prerequisite scope only. No source rerun is needed for tool repair.
+
+**Do not resume202 tools or dispatch its capability phase.** Preserved tools
+failure review E/linux202-tools-failure-root-review01.json SHA256
+`eb82b34e6d58aecd6279b16dd9f96174c537da40b1c676e549c158aad421a549`
+joins genuine RegularFileIdentity refusal and original immutable failure cutoff.
+The metadata-only diagnostic found donor mount04755 versus verifier0755;
+unshare/ip0755. No full binary hash/five-field identity was produced. Preserve
+the failed observer bytes, parent/guest ledgers and read-only disposition.
+No system permission changes or broad mode exception is justified.
+
+**204 is sealed and all48 fresh controls passed** (`da43ba`), independently
+audited at `1a8805`, review SHA256
+`11c39fd963aa9e559fa3c3385d8d863ce4edc3674501e955b23fce3e2869e13b`.
+Retain failed ROOT reviewers01/02; their fixture lengths were corrected in03,
+without rerunning tests. Host fixtures simulate donor UID0 and prove no guest copy.
+
+**Do not resume204 stage or dispatch204 tools/capability.** Actual stage
+`9d1477`/73014/`9ab186`, exit1, failed at the enrolled UID501 home ancestor before
+tool directory/copy acquisition. Its original disposition rejected phase stage
+and failed too. E/linux204-stage-failure-root-review01.json32,009B SHA256
+`807e3a712f2de5cec072d3478f96a0836cd5907590578e677bea9efa2f6cb1a7`,
+ROOT `7caf52`, verifies all31 host receipts/full62 streams/courier/helper/fixed5
+joins, exact failures and preserved negative bytes. Original guest cleanup is
+unqualified. Later diagnostic `5f87e6`/22351/`bcf6bf`, exit0, observed owner24061
+and acquisition24023 absent and recorded group24057 ESRCH. This is a later
+observation, not a replacement cleanup budget or repaired original result.
+The same review authenticates home UID5010750/device-inode[64769,262145],
+stageCONTROL UID00700 and absent tools directory. No full tool SHA/identity exists.
+
+**Next: inspect source-only205 successor when sealed.** It must allow the exact
+authenticated employee home ancestor with nofollow/current-path joins, preserve
+UID0/private0700 control/tool directories, handle stage in the authentic disposition
+route and include real walker/route positive and negative controls. ROOT runs all
+frozen controls and independent audit before guest admission. Stage hashes exact
+donors before creating private0755 new-inode copies; donor04755 stays unchanged.
+Tools reverify private bytes/identities and authentic bounded loader closure.
+Capability requires independently reviewed actual stage/tools and uses private
+tools only. Retain original45guest/60host/fixed5 and qualified174/P10 helpers.
+Then fresh resolver/version/prime/installed work may use genuine successor reviews,
+never193's192-schema binding or old191 paths. No205 guest phase, UV version,
+prime or installed qualification has run yet.
+
+Fresh SDK packaging may consume the current203 generation with authentic407
+source and complete-native proof; historical144 archives cannot substitute.
+Preserve failures172/189/194/198/202/204, original0.14 artifacts and unread/unhashed
+Windows private stop captures. Full256 physical capacity still lacks224,372,453,376B
+under its original requirement; no shrinking/deleting/pool/reservation claim.
+Separate72h uninterrupted and24h recovery studies are not started. Every original
+runtime/platform/distribution/benefit/migration/backup-restore/freeze/independent
+build and release gate remains. Keep the goal active and accurately qualified.
+
+## October 13 previous handoff: use controlled202 after native197 terminal; preserve held198
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages/gates remain; only five-human trial waived. ROOT owns runtime,
