@@ -1,4 +1,63 @@
-## October 12 latest handoff: Linux R05 and Windows42 terminal failures audited
+## October 13 latest handoff: R06 build launched after staging audit
+
+Goal **active**, approximately45%,0/10 fully release-qualified. Preserve all ten
+original packages and numerical/platform/distribution/endurance gates; only the
+five-human trial is waived. The previous progress-bar turn was status-only;
+this continuation completed actual staging, independent audits and a fresh build
+launch. Do not shrink scope to make a partial result appear release-qualified.
+
+**First action: poll ROOT session73964**, actual R06 build launch `0efc63`.
+Output is V/linux015-production-build-resolved-root99-probe. Never restart from
+an observation timeout; inspect that same handle or authoritative receipts.
+Fresh public105 (`a3cb4a`), build admission99 and independent resolution/stage
+audits bind fresh guest06/container06, sourcef0, four jobs, four CPUs/eight GiB,
+original4400/4200/1800/fixed5 and full features/tests. Four-job performance and
+memory fit are unmeasured. Native build/report/post151 are unproven. Failed
+R04/R05 stay failed, separate and unpooled. Builderf0, validator956 and docs HEAD
+are distinct; final freeze/requalification remains required.
+
+Corrected source99 admission `078836`, resolver `6eb914`, independent audit
+`044f34`/session59928/terminal `15dfc4`/exit0 produced
+E/linux015-resolution-root-review99.json,110,207B, SHA256
+`1714885346eefedb7e46f2be453c1aead18518a89bcd2f5bc91873ef3d1797c7`.
+Old98 remains rejected, unexecuted. Expired public102 was not reused after the
+interruption. Actual R06 stage `46b9af`/session71025 ended `500f36`, exit0.
+Actual read-only collector104 `b7ad5f`/session20991 ended `13cbfc`, exit0.
+ROOT stage audit `0fde31`, E/linux015-stage-root-review06.json,86,800B, SHA256
+`41fcb886b452df40b2d21014321a8fe3057efbad7f61e8c12959f614edcef878`,
+verifies40 host/five guest receipts,11 transfers, clean sourcef0,30,553 complete
+vendor records,29 permission changes,145 executable files and current guest
+owner/group absence. It does not independently rehash the extracted tree.
+All55 held benchmark hashes remain unchanged. ROOT preflight error `65ba42`
+used the wrong historical source folder; corrected `6e4ee2` verified byte-exact
+P89 host owner and the actual embedded R06 collector before execution.
+
+**Do not poll Windows46559 as live:** launch `9d9704`, terminal `3477b9`, exit1.
+Windows44 fresh tasklist timed out at original60 without SSH stdout/stderr.
+Durable SSH child adoption and projected public status survived owner termination;
+owner final receipt is missing. ROOT `3049a9` independent failure review:
+E/windows44-tasklist-failure-root-review01.json,30,141B, SHA256
+`a939b8c7047bf89bfec911333f3067e5ba67dd727ae3349f0a5112d33ddf4805`.
+Original local cleanup passed within original fixed5; current recorded host
+actors are absent. Guest cleanup and exact handshake/auth/guest-command phase
+remain unproven. No manual tasklist approval or dependent44 copies/checks ran.
+Preserve43 unexecuted and42 failed. All5184 members/81x64 shards/two censuses,
+89 actions,7200 aggregate/60 step/fixed5 remain required for full qualification.
+
+Windows44 controls actually passed `5e55fa`/session25980/terminal `35dcf6`, exit0.
+Independent ROOT audit `e5be4f`, E/windows44-controls-root-review02.json,32,384B,
+SHA256 `a6c8138b1bbc931d21351a7e611b81a3d8ced134ac226fa5bd0ae3a2781f4836`,
+retains actual outer-timeout phase/child-adoption/shared-ledger evidence.
+Failed ROOT audit01 `a13f30` incorrectly used `work_end_ns` instead of the actual
+adoption field `original_end_ns`; preserve it. Requested GPT-6.1 Sol agent
+/root/cigar_015_recovery is preparing Windows105 transport-phase diagnostics,
+source-only; ROOT must review source and controls before executing them. No
+credentials/config bodies/private logs were inspected, and no publication ran.
+
+Checkpoint17 is historical and has no live handle; the next verified checkpoint
+must include the observed current73964 state and all actual closed handles above.
+
+## October 12 previous handoff: Linux R05 and Windows42 terminal failures audited
 
 Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
 packages and numerical/platform/distribution/endurance gates; only five unfamiliar

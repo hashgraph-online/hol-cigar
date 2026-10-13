@@ -1,4 +1,67 @@
-## October 12 latest execution: Linux R05 and Windows42 failures audited
+## October 13 latest execution: R06 staged and building; Windows44 timeout audited
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. All ten original packages and numerical,
+platform, distribution and endurance gates remain required; only the five-human
+trial is waived. The preceding progress-bar turn was a status observation, with
+no implementation or qualification change. This continuation made execution
+progress; the user's interruption did not terminate or restart an admitted run.
+
+Corrected source99 passed ROOT admission `078836`; source98 remains rejected and
+unexecuted. ROOT bound a prospective resource assessment, explicitly recording
+that four-job scaling and memory fit are unmeasured. Actual metadata resolver
+`6eb914` succeeded. Independent audit `044f34`, session59928, terminal `15dfc4`,
+exit0, verifies the complete resolved source/command/input joins:
+`linux015-resolution-root-review99.json`,110,207 bytes, SHA256
+`1714885346eefedb7e46f2be453c1aead18518a89bcd2f5bc91873ef3d1797c7`.
+The configuration uses fresh guest06/container06, four jobs, the same four CPUs
+and eight GiB, and original4400/4200/1800/fixed5 bounds and full release coverage.
+Expired public proof102 was not reused after the interruption; fresh103 admitted
+the actual stage.
+
+**R06 stage completed:** launch `46b9af`, session71025, terminal `500f36`, exit0.
+Read-only evidence collector104 launched `b7ad5f`, session20991, terminal
+`13cbfc`, exit0. ROOT audit `0fde31`, `linux015-stage-root-review06.json`,86,800
+bytes, SHA256 `41fcb886b452df40b2d21014321a8fe3057efbad7f61e8c12959f614edcef878`,
+verifies40 host receipts, five guest receipts, all11 transfers, clean sourcef0,
+all30,553 vendor snapshot records,29 permission normalizations and145 preserved
+executable files. Same-birth guest owner and inherited group are absent. All55
+held benchmark hashes are unchanged. Snapshot receipts prove the admitted
+extraction; an independent rehash of the extracted tree is not claimed.
+
+**R06 build launched:** actual `0efc63`, ROOT session73964, output
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/linux015-production-build-resolved-root99-probe`.
+Fresh public105 (`a3cb4a`) and `linux015-build-admission-root99.json` bind the
+actual launch. Poll this same handle; never restart based only on an observation
+timeout. Completion, native artifacts, post-toolchain151 and numerical benefit
+are unproven. Failed R04/R05 remain separate failed runs. Builder sourcef0,
+validator956 and the documentation HEAD remain distinct; final source freeze and
+full final-candidate qualification are still required.
+
+Windows43 remains source-only and unexecuted. Fresh44 fixed prior-endpoint joins,
+inherited host-group custody and streaming capture persistence. All three actual
+controls passed (`5e55fa`, session25980, terminal `35dcf6`, exit0). Independent
+audit `e5be4f`, `windows44-controls-root-review02.json`,32,384 bytes, SHA256
+`a6c8138b1bbc931d21351a7e611b81a3d8ced134ac226fa5bd0ae3a2781f4836`,
+verifies phase/child-adoption retention when the owner dies before its final
+receipt, the immutable original failure ledger and current control-group absence.
+ROOT audit01 incorrectly expected `work_end_ns` in an adoption receipt that uses
+`original_end_ns`; its failed source/error `a13f30` is preserved.
+
+**Windows44 tasklist is terminal failed:** actual launch `9d9704`, session46559,
+terminal `3477b9`, exit1. It hit original60, return-9, with no SSH stdout/stderr.
+Durable SSH child identity and projected public-status captures were retained;
+owner final receipt is missing. ROOT audit `3049a9`,
+`windows44-tasklist-failure-root-review01.json`,30,141 bytes, SHA256
+`a939b8c7047bf89bfec911333f3067e5ba67dd727ae3349f0a5112d33ddf4805`,
+verifies original60/fixed5, actual local cleanup and current host actor absence.
+SSH handshake/authentication/guest-command phase and guest cleanup remain unproven.
+No manual tasklist approval or dependent44 staging occurred. Requested GPT-6.1
+Sol is preparing source-only Windows105 transport-phase diagnostics; review is
+required before their execution. Full Windows5184-member/81-shard/two-census
+qualification remains pending. No push, merge, tag or publication occurred.
+
+## October 12 previous execution: Linux R05 and Windows42 failures audited
 
 Goal remains **active**, about **45%** engineering readiness and **0/10** fully
 release-qualified packages. All ten original packages and numerical, platform,
