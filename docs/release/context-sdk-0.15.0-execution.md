@@ -38,6 +38,22 @@ are unproven. Failed R04/R05 remain separate failed runs. Builder sourcef0,
 validator956 and the documentation HEAD remain distinct; final source freeze and
 full final-candidate qualification are still required.
 
+Read-only resource observer106 launched `ccd697`, session36050, terminal
+`3d3127`, exit0. ROOT audit `ed6410`,
+`linux015-resource-observation-root-review106-03.json`,29,359 bytes, SHA256
+`9672329645930d7b28d19fedcd5c1f9306b74f32ce58af92de7bc9f938bd5b2d`,
+verifies six samples scheduled five seconds apart inside original60/45/fixed5.
+Owner9060 and enrolled group9061 were present throughout that 25-second window.
+MemAvailable ranged7,411,372–7,416,608 KiB, with no swap. The supervisor used
+2,496 CPU ticks,29.09% of aggregate guest CPU ticks; the guest's observed busy
+fraction was44.10%. Compiler-specific usage, continuous memory bounds, scaling
+benefit and historical timeout cause are not established. The observer has some
+concurrent overhead. GPT-6.1 Sol is assessing the source cost of repeated full-tree
+allocation scans; the live R06 profile is unchanged. ROOT audit errors `a8a143`
+and `44f6f7` assumed an emergency field and group directory absent from the
+actual P97 observer schema; both sources/errors are preserved. Corrected03
+audits recorded receipt groups and actual captures.
+
 Windows43 remains source-only and unexecuted. Fresh44 fixed prior-endpoint joins,
 inherited host-group custody and streaming capture persistence. All three actual
 controls passed (`5e55fa`, session25980, terminal `35dcf6`, exit0). Independent
@@ -55,11 +71,31 @@ owner final receipt is missing. ROOT audit `3049a9`,
 `windows44-tasklist-failure-root-review01.json`,30,141 bytes, SHA256
 `a939b8c7047bf89bfec911333f3067e5ba67dd727ae3349f0a5112d33ddf4805`,
 verifies original60/fixed5, actual local cleanup and current host actor absence.
-SSH handshake/authentication/guest-command phase and guest cleanup remain unproven.
-No manual tasklist approval or dependent44 staging occurred. Requested GPT-6.1
-Sol is preparing source-only Windows105 transport-phase diagnostics; review is
-required before their execution. Full Windows5184-member/81-shard/two-census
-qualification remains pending. No push, merge, tag or publication occurred.
+The historical failed action's exact phase and guest cleanup remain unproven.
+No manual tasklist approval or dependent44 staging occurred.
+
+Windows105's two filter controls passed `8b35b9`, exit0, independently audited
+at `fae1b6`: `windows105-controls-root-review01.json`,12,850 bytes, SHA256
+`bca398ccf89f844f31904b7ec9e7cafe944434fd8987a7c887de2506a3f98392`.
+The initial ROOT wrapper `4786c6` assumed the wrong manifest filename and stopped
+before control output/actions; corrected02 uses the inspected `manifest.json`.
+Passive banner launched `d9e6e5`, session89881, terminal `b2e3a5`, exit0. ROOT
+audit `2a73d5`, `windows105-banner-root-review01.json`,29,927 bytes, SHA256
+`937aebe0b617d9f75484f3fb57c9b98ce4a01e69e34ba923b567abdc2552e90d`,
+verifies localhost TCP/banner, zero application bytes sent and original custody.
+Separate authenticated echo launched `a6e54c`, session34423, terminal `9cf3c4`,
+exit0. ROOT audit `408f41`, `windows105-ssh-phase-root-review01.json`,30,568 bytes,
+SHA256 `4eec7209103f4c5cff87371919b8273c6485237bc09627ad1ffb1d3d1157fa52`,
+verifies normalized handshake/authentication/channel/guest-echo phases and original
+local custody. Raw verbose line bodies are not retained; fixed whitelisted phase
+labels and byte counts/hashes are retained. Current connectivity is proven, the
+earlier timeout cause and guest cleanup are not. Requested GPT-6.1 Sol is preparing
+fresh full Windows107, now source-only sealed at
+E/windows-installed-verifier-direct-ssh-plan-107; ROOT review and all12 controls
+remain pending. Its separate tasklist preparation requires a fresh manual ROOT
+review before the full launch. All5184 members/81 shards/two censuses/89 actions/
+7200 and original60/fixed5 remain mandatory. Defer that heavy inventory until R06 ends.
+No push, merge, tag or publication occurred.
 
 ## October 12 previous execution: Linux R05 and Windows42 failures audited
 

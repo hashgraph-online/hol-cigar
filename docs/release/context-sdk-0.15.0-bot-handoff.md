@@ -28,6 +28,19 @@ ROOT stage audit `0fde31`, E/linux015-stage-root-review06.json,86,800B, SHA256
 verifies40 host/five guest receipts,11 transfers, clean sourcef0,30,553 complete
 vendor records,29 permission changes,145 executable files and current guest
 owner/group absence. It does not independently rehash the extracted tree.
+Read-only observer106 `ccd697`/session36050 ended `3d3127`, exit0. Independent
+`ed6410`, E/linux015-resource-observation-root-review106-03.json,29,359B SHA256
+`9672329645930d7b28d19fedcd5c1f9306b74f32ce58af92de7bc9f938bd5b2d`,
+verifies six samples five seconds apart inside original60/45/fixed5. Owner9060
+and commandgroup9061 were present throughout the25-second window. Available
+memory7,411,372–7,416,608KiB, no swap; owner2,496 CPU ticks/29.09% of aggregate
+guest ticks, overall observed busy44.10%. This is limited-window evidence with
+observer overhead; no compiler-specific attribution, continuous memory bound,
+four-job benefit or historical cause is proven. Agent is assessing full-tree
+monitoring cost from source; keep live R06 unchanged. Preserve ROOT errors
+`a8a143`/`44f6f7`, which assumed emergency/group-directory fields absent from the
+actual P97 schema. Corrected03 uses recorded receipt groups/current absence.
+
 All55 held benchmark hashes remain unchanged. ROOT preflight error `65ba42`
 used the wrong historical source folder; corrected `6e4ee2` verified byte-exact
 P89 host owner and the actual embedded R06 collector before execution.
@@ -50,9 +63,27 @@ SHA256 `a6c8138b1bbc931d21351a7e611b81a3d8ced134ac226fa5bd0ae3a2781f4836`,
 retains actual outer-timeout phase/child-adoption/shared-ledger evidence.
 Failed ROOT audit01 `a13f30` incorrectly used `work_end_ns` instead of the actual
 adoption field `original_end_ns`; preserve it. Requested GPT-6.1 Sol agent
-/root/cigar_015_recovery is preparing Windows105 transport-phase diagnostics,
-source-only; ROOT must review source and controls before executing them. No
-credentials/config bodies/private logs were inspected, and no publication ran.
+/root/cigar_015_recovery sealed source-only full Windows107 at
+E/windows-installed-verifier-direct-ssh-plan-107: registration14,672B SHA256
+`5ae8b8d40f95145de5da6355f318705433f1c77eee9fc7a292ae2acea6463082`.
+Its separate E/windows107-tasklist-preparation requires fresh tasklist/manual
+ROOT review before full staging. ROOT source review and all12 controls remain
+unexecuted. Defer heavy inventory until R06 ends; preserve all original scope.
+
+Windows105 subsequently established current connectivity without retrying44:
+two filter controls `8b35b9` passed, independently `fae1b6`, review12,850B SHA256
+`bca398ccf89f844f31904b7ec9e7cafe944434fd8987a7c887de2506a3f98392`.
+ROOT wrapper01 `4786c6` used the wrong manifest filename and stopped before output
+or actions; corrected02 uses actual `manifest.json`. Passive banner `d9e6e5`,
+session89881, terminal `b2e3a5`, exit0; ROOT `2a73d5` review29,927B SHA256
+`937aebe0b617d9f75484f3fb57c9b98ce4a01e69e34ba923b567abdc2552e90d`.
+Separate authenticated echo `a6e54c`, session34423, terminal `9cf3c4`, exit0;
+ROOT `408f41` review30,568B SHA256
+`4eec7209103f4c5cff87371919b8273c6485237bc09627ad1ffb1d3d1157fa52`.
+E/windows105-ssh-phase-root-review01.json verifies current handshake/auth/channel
+and exact public echo, with original local custody. Fixed phase labels/hashes
+are retained; raw verbose line bodies are discarded. Neither the prior timeout
+cause nor guest cleanup is inferred. No native qualification or publication ran.
 
 Checkpoint17 is historical and has no live handle; the next verified checkpoint
 must include the observed current73964 state and all actual closed handles above.
