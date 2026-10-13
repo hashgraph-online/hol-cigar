@@ -14,7 +14,8 @@ Running with hostAgent82787/QEMU82835 and their recorded births,4CPU/8GiB,
 SSH57884. E/windows-native-isolation-root-review01.json SHA256
 `5d292d4c9bbe9eb56a7f27cf469f94d6c39e9792661413bc505b91becd46e460`
 joins passed idle metadata and failed stop separately. This is prospective VM
-isolation evidence, not proof of the cause of native172's timeout. Next public147.
+isolation evidence, not proof of the cause of native172's timeout. Public147 is
+the latest boundary observation; next public148.
 
 192 full10 and193 full20 controls passed; independent review `ec8e25`:
 E/linux192-source-controls-root-review01.json SHA256
@@ -49,8 +50,23 @@ output, with controls for stale payloads and bounded semantic-failure publicatio
 Retain original600stage/4200guest/4400host/1800build/fixed5/full native tests/
 LTO/features/offline/toolchain/resource coverage. Prior189 failure stays enrolled.
 
-The existing implementation agent prepares194, then196/197 source-only. ROOT
-must inspect sealed outputs and qualify every fresh control before dispatch.
+194 is now sealed and all14 controls passed `dbf69d`; independent `403089`,
+E/linux194-source-controls-root-review01.json SHA256
+`4ada75b07b63606460640c4a2df43136c8051db3a47e869bc8bb292b606c8627`.
+Its actual source observation `0f33e1` failed before any raw guest source report:
+the 88,800-byte inline script caused `/bin/bash: Argument list too long`.
+Preserve194 and do not dispatch its tools/capability transports. Audit `03b2a6`,
+E/linux194-source-transport-failure-root-review01.json SHA256
+`3cb9a46895bacbc8907f7a8c8755bfb13a85bf5257deb03e3a864befb7d842ce`,
+retains five terminal host receipts, ten complete raw files and current group
+absence.193 still requires real observation proofs and remains unadmitted.
+
+The existing implementation agent prepares196/197, then198 source-only.
+Fresh198 must use authenticated bounded file courier transfers rather than
+inline the full roster. Keep all407 entries, actual174/176 helper/copy bindings,
+original45guest/60host/30child/fixed5 and every resource/custody guard. A fresh
+resolver must explicitly join the eventual198 schemas; no old192 proof alias.
+ROOT must inspect sealed outputs and qualify every fresh control before dispatch.
 Actual176 transfer/178 all2,675 copies/185 separate loader proof remain valid;
 native172 remains failed. Installed SDK pairs, all platforms, benefit/capacity,
 final freeze/independent rebuild and separate72h/24h remain mandatory pending.

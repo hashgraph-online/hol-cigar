@@ -59,11 +59,30 @@ as passing from log contents. Preserve the partial R09 incoming directory,
 transfer source hash joined to the final serialized payload before output,
 plus bounded semantic-failure publication controls. No R09 resume or hash bypass.
 
+Fresh194 corrected the guest helper mapping and added actual-transfer and inline
+closure controls. All14 passed `dbf69d`; independent review `403089`,
+E/linux194-source-controls-root-review01.json2,652B SHA256
+`4ada75b07b63606460640c4a2df43136c8051db3a47e869bc8bb292b606c8627`.
+Exact stable-FD helper bytes are compiled, scanner is explicitly authenticated,
+UIDs are confined and borrowed child timers restore the same absolute owner end.
+**Actual194 source observation still failed**, `0f33e1`, exit1: the transport's
+88,800-byte inline script exceeded the shell argument limit. The complete stderr
+is `/bin/bash: Argument list too long`. Four preflights passed, the first command
+failed, and no source observation report or second current-disposition command
+completed. Independent audit `03b2a6`,
+E/linux194-source-transport-failure-root-review01.json5,047B SHA256
+`3cb9a46895bacbc8907f7a8c8755bfb13a85bf5257deb03e3a864befb7d842ce`,
+joins all five host receipts/ten raw files/currently absent groups.194 tools and
+capability dispatch are held because they share that inline transport. Preserve
+194; fresh198 must use authenticated bounded file courier transfers and keep
+all407 source entries, original custody/deadlines and actual observation audits.
+193 remains unadmitted; a fresh resolver must join the eventual198 audits.
+
 All ROOT sessions named above are terminal. The implementation agent remains
 source-only; no native/version/prime/installed/platform pass is claimed.
 Actual176/178/185 prerequisites remain valid, native172 remains failed, all55
 held benchmark hashes remain unchanged and931 held labels remain unread.
-Public146 is the latest recorded boundary observation; next counter147.
+Public147 is the latest recorded boundary observation; next counter148.
 Separate72h/24h, complete platform/runtime matrix, benefit/capacity gates,
 final freeze and independent rebuild remain pending. No merge/push/publication.
 
