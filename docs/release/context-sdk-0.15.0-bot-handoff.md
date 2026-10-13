@@ -1,4 +1,62 @@
-## October 13 current handoff: full7 native controls and full13 corrected input controls
+## October 13 current handoff: preserve failed189; use fresh guest bootstrap and unused R10
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep
+all ten original packages and gates; only the five-human trial is waived.
+ROOT owns W/Git/tests/VM/V; reuse the existing GPT-6.1 Sol source-only agent.
+All named ROOT sessions are terminal; do not poll them as live or restart them.
+All55 held benchmark inputs remain unchanged and931 labels unread.
+
+Windows stop92642 ended `9d70ab`, exit1, TimeoutError original180/fixed5.
+Its private-capture bodies must stay unread and unhashed. No force-stop occurred.
+Independent public145 `6a1c9e` and146 prove Windows/macOS Stopped at their
+observation boundaries and original Windows48863/48924 absent. Linux remains
+Running with hostAgent82787/QEMU82835 and their recorded births,4CPU/8GiB,
+SSH57884. E/windows-native-isolation-root-review01.json SHA256
+`5d292d4c9bbe9eb56a7f27cf469f94d6c39e9792661413bc505b91becd46e460`
+joins passed idle metadata and failed stop separately. This is prospective VM
+isolation evidence, not proof of the cause of native172's timeout. Next public147.
+
+192 full10 and193 full20 controls passed; independent review `ec8e25`:
+E/linux192-source-controls-root-review01.json SHA256
+`4aa1c881bc5398d69ee80ddc04e8423adced174a68d871f6152c1ea7310a6331`;
+E/linux193-source-controls-root-review01.json SHA256
+`cad484c421ce2ce6fd58212dc5659c2420d0a27ac2d5f69d25d1f385db70c13e`.
+193 sealed descriptor SHA256
+`9fb892fce09ef1f256e78793bc9bd6da73391506ba2670e85a0766d338017e1e`,
+self-free manifest SHA256
+`5d64fa5c11e04a9f163b44ff0ebbb8baa50f91dc4121b5d391394b8411c8ab28`.
+It correctly binds R08/source and the actual407 enrollment; actual guest proofs
+remain pending.192 is statically refused before dispatch: metadata.source_helpers
+is a host-path dictionary, but the guest iterates file-record dictionaries.
+Require fresh194 mapping the exact already-transferred guest helpers, including
+every compiled module's authenticated source, then inspect and run all controls.
+Use actual compatible observation audits or a sealed resolver successor; do not
+invent192 proofs or modify192/193 in place. Version/prime paths remain unused.
+
+**Do not resume189/R09 or dispatch190.** Fresh admission observations passed
+`58a05a`/41554/`5cd8b6`, review `a05819`, but actual stage `1216b6`/73908/
+`c6b5a0` failed TransferHashMismatch at command13. All12 received hashes equal
+actual host source hashes. Only the registered expected payload-manifest hash
+is stale (expected a49be13a…5737402, actual c60da673…3415c0a). Guest stage14
+was never dispatched. No R09 native build or owner started. The partial R09
+incoming directory must be preserved. E/linux189-transfer-failure-root-review01.json
+SHA256 `284f05e56905e0078c1421d65c9945d84e07f051caece981c25644f4dc1b65b5`
+joins all118 public capture files and59 currently absent recorded host groups.
+No aggregate/snapshot was published; individual terminal receipts are missing,
+so do not infer59 passing receipts from raw logs. Fresh196/197 must use unused
+R10 and recompute all12 expected hashes from final serialized sources before
+output, with controls for stale payloads and bounded semantic-failure publication.
+Retain original600stage/4200guest/4400host/1800build/fixed5/full native tests/
+LTO/features/offline/toolchain/resource coverage. Prior189 failure stays enrolled.
+
+The existing implementation agent prepares194, then196/197 source-only. ROOT
+must inspect sealed outputs and qualify every fresh control before dispatch.
+Actual176 transfer/178 all2,675 copies/185 separate loader proof remain valid;
+native172 remains failed. Installed SDK pairs, all platforms, benefit/capacity,
+final freeze/independent rebuild and separate72h/24h remain mandatory pending.
+Older entries below are historical and do not authorize reusing occupied roots.
+
+## October 13 previous handoff: full7 native controls and full13 corrected input controls
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/benefit/capacity/endurance/distribution

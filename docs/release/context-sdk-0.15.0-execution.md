@@ -1,4 +1,73 @@
-## October 13 latest controls: native source fixed; expired reads refuse before IO
+## October 13 current execution: source controls pass; staging enrollment failure identified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original work packages and all numerical, platform, distribution, benefit,
+capacity and endurance gates remain; only the five-human usability trial is
+waived. This continuation produced new controls and actual staging/failure
+evidence. The preceding progress-bar turn polled the exact Windows stop handle
+to its terminal failure, changing the next action; it was not a release pass.
+
+**Windows is independently observed stopped.** The idle metadata check
+`2dd12e`/45933/`a1fa8c` passed its original60-second window. It found only its
+own CMD/PowerShell observer ancestry among the enumerated build/qualification
+process names. The normal stop `6bc11c`/92642/`9d70ab` nevertheless failed with
+TimeoutError under original180/fixed5. That command remains failed. Fresh public
+observation145 (`6a1c9e`) separately reports Windows/macOS Stopped and original
+Windows hostAgent48863/QEMU48924 absent; Linux retains its recorded birth,
+4CPU/8GiB. Independent audit `5a5eb1`,
+E/windows-native-isolation-root-review01.json3,218B SHA256
+`5d292d4c9bbe9eb56a7f27cf469f94d6c39e9792661413bc505b91becd46e460`,
+keeps those claims separate. Private stop captures remain unread and unhashed.
+No force-stop, reboot, disk modification or cause of the native timeout is claimed.
+
+**Full192 and193 source controls passed independently.**192 full10 `63a5a7`
+and193 full20 `c85590` each ran under original60/fixed5. Independent full-log,
+input-closure and current group-absence audit `ec8e25` emits
+E/linux192-source-controls-root-review01.json2,388B SHA256
+`4aa1c881bc5398d69ee80ddc04e8423adced174a68d871f6152c1ea7310a6331`
+and E/linux193-source-controls-root-review01.json2,794B SHA256
+`cad484c421ce2ce6fd58212dc5659c2420d0a27ac2d5f69d25d1f385db70c13e`.
+193 uses the authentic maintained R08/source enrollment, rejects project/f0/
+non407/changed bindings, and requires real source/tool/capability/current-path
+observations before resolution. Structural fixtures are not guest proofs.
+
+**Do not dispatch192.** ROOT static inspection found its run.py supplies
+source_helpers as a dictionary with host paths, while guest_driver.py iterates
+it as file-record dictionaries. Authentication would fail before observation;
+the host paths also require explicit mapping to the already-transferred guest
+root173/source.192 remains unexecuted. The existing GPT-6.1 Sol implementation
+agent prepares fresh194 with closed guest helper records and controls for this
+actual encoded bootstrap.193 still requires compatible actual observation
+audits or a separately sealed resolver successor; no proof is fabricated.
+
+**Actual R09 stage189 failed at the hash assertion before guest staging.**
+Fresh read-only isolation/cold-root admission `58a05a`/41554/`5cd8b6` passed;
+review `a05819` authenticates current prior actor/group/container absence and
+the unused R09 root. Actual stage `1216b6`/73908/`c6b5a0`, exit1, stopped at
+command13 with TransferHashMismatch; guest stage14 and native build were never
+dispatched. All12 transferred hashes equal the actual host source files, but
+the expected payload-manifest hash is stale: expected a49be13a…5737402,
+actual host/guest c60da673…3415c0a. The other11 expected hashes match.
+Independent forensic audit `2dc822`,
+E/linux189-transfer-failure-root-review01.json42,178B SHA256
+`284f05e56905e0078c1421d65c9945d84e07f051caece981c25644f4dc1b65b5`,
+pins118 complete public streams and59 group journals, all currently absent.
+The semantic exception bypassed aggregate receipt/snapshot publication; those
+individual terminal collector receipts are missing and are not reconstructed
+as passing from log contents. Preserve the partial R09 incoming directory,
+189/190 and every failure. Require unused R10 and fresh196/197, with every
+transfer source hash joined to the final serialized payload before output,
+plus bounded semantic-failure publication controls. No R09 resume or hash bypass.
+
+All ROOT sessions named above are terminal. The implementation agent remains
+source-only; no native/version/prime/installed/platform pass is claimed.
+Actual176/178/185 prerequisites remain valid, native172 remains failed, all55
+held benchmark hashes remain unchanged and931 held labels remain unread.
+Public146 is the latest recorded boundary observation; next counter147.
+Separate72h/24h, complete platform/runtime matrix, benefit/capacity gates,
+final freeze and independent rebuild remain pending. No merge/push/publication.
+
+## October 13 previous controls: native source fixed; expired reads refuse before IO
 
 The actual transfer/private-copy/UV-loader milestone below remains qualified as
 an input prerequisite. Goal **active**, approximately **45%**, **0/10** fully
