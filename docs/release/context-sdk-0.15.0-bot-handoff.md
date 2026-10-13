@@ -45,6 +45,15 @@ Linux FD support is true. A second timer interrupt in partial-row publication
 left final results[]; preserve it. No old/new comparison or production benefit
 is proven. Partial Windows109 concurrency is disclosed.
 
+**117 candidate-only scan passed and closed:** `5b3679`/19378/`215ab0`, exit0.
+Independent ROOT `fb49f3`: E/linux015-scanner-fit-root-review117.json,26,789B
+SHA256 `42e3a2623af5aebf1c003de2f98f6fea8cf6ef556c9ba5469bb3206377b8b875`.
+Exact112 scanner traversed all88,181 R06 entries in22.71184368 wall seconds,
+22.686283234 CPU seconds, rounded2,239,139,840 bytes, no races, within the original
+45/60/fixed5. Linux FD capabilities and current recorded host group absence were
+verified. One candidate scan does not establish matched comparison, production
+memory bounds or full-build benefit. Never pool it with failed115.
+
 **Windows109 full attempt is failed and closed:** `397dc4`/43233/`d70a37`, exit1.
 Tasklist preparation `fe7420`/78051/`e99709` passed and independent manual ROOT
 review `765c87` admitted it: E/windows109-tasklist-root-review02.json,40,446B
@@ -62,12 +71,16 @@ Independent ROOT `bd0132`: E/windows109-linux115-failures-root-review01.json,
 74,879B SHA256 `1bea0557086a3c970dc14000e754e9b98d3fe6d0740c35409bccbd0e699a6025`.
 Small exact Windows shard phase/capture copies and manifest are in
 E/windows109-shard000-phase-evidence-root01. Requested GPT-6.1 Sol is preparing
-source-only116 targeted phase diagnosis and117 candidate-only full-root timing.
+source-only116 targeted phase diagnosis and118 fresh R07 scanner resolution.
 ROOT must inspect/admit them; no another full verifier or production build yet.
+R07 must use fresh guest07/container07, carry the exact scanner asset through
+payload manifests and source hashes, and retain full release features/tests and
+4400/4200/1800/fixed5/stage600/four jobs/four CPUs/eight GiB. No failed tree reuse.
 Keep complete-root accounting,500ms cadence, ledger checks, retry/ceilings/floors
 and all original deadlines. Preserve55 held benchmark hashes and full remaining
 gates. Checkpoint18 is historical; next checkpoint must record all terminal
 states and actual113/114/112/109/115 outcomes. No publication occurred.
+Include actual117 success and its precise limitations in the new checkpoint.
 
 ## October 13 previous handoff: poll R06; use Windows109 and scanner112 proposals
 

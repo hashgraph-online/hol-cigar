@@ -49,6 +49,17 @@ preserve that exact outcome. Windows109 overlapped part of this observation.
 Production scanner adoption remains pending; a separately registered candidate
 observation must retain its own original45/60/fixed5 and cannot pool this failure.
 
+That separate candidate-only117 observation passed `5b3679`/session19378/
+terminal `215ab0`, exit0. Independent ROOT `fb49f3`,
+E/linux015-scanner-fit-root-review117.json,26,789B SHA256
+`42e3a2623af5aebf1c003de2f98f6fea8cf6ef556c9ba5469bb3206377b8b875`,
+verifies the exact112 scanner completed the entire88,181-entry R06 tree in
+22.71184368 wall seconds and22.686283234 CPU seconds, rounded2,239,139,840 bytes,
+with no sampling races and all required Linux FD capabilities. Original45/60/
+fixed5, full-root accounting and all55 benchmark hashes were preserved. This is
+one completed candidate scan, not a matched baseline comparison or whole-build
+benefit. Production adoption and another full build remain unexecuted.
+
 Windows tasklist109 passed `fe7420`/session78051/terminal `e99709`, exit0.
 ROOT manual process/custody/source review `765c87`,
 E/windows109-tasklist-root-review02.json,40,446B SHA256
@@ -66,8 +77,11 @@ Independent ROOT audit `bd0132`, E/windows109-linux115-failures-root-review01.js
 verifies both actual failures, original limits, retained raw spans, six Windows
 setup approvals, current recorded host absence and unchanged55 benchmark hashes.
 Requested GPT-6.1 Sol is preparing source-only targeted Windows116 diagnosis and
-separate candidate117 observation. Checkpoint18 is historical; sessions73964,
-43233 and60162 are closed. No push, merge, tag or publication occurred.
+fresh Linux118/R07 resolution with the independently reviewed scanner. Fresh
+guest07/container07, complete source/asset joins and unchanged release features,
+tests and original deadlines must be independently admitted before execution.
+Checkpoint18 is historical; sessions73964,43233,60162 and19378 are closed.
+No push, merge, tag or publication occurred.
 
 ## October 13 previous review: fresh Windows namespace and anchored scanner controls
 
