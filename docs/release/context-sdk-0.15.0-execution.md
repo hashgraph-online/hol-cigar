@@ -1,4 +1,85 @@
-## October 13 latest execution: Windows128 setup passed; native controls failed
+## October 13 latest execution: R07 build passed; Windows135 full verification running
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. All ten original packages and numerical,
+platform, distribution, benefit and endurance gates remain required; only the
+five-human trial is waived. Earlier entries below are historical snapshots.
+
+**Linux R07 build12062 is terminal and successful**, launch `364a5d`, terminal
+`324b8f`, exit0. Independent host review `ca9280`,
+E/linux015-r07-host-terminal-root-review01.json,15,436B SHA256
+`d78970952ee0a19fc3b6c00553da208031a367b801e176553959353bfbb9d1e6`,
+verified all three command rows, six public preflights, host group cleanup and
+both151-entry toolchain checks. Preserve original4400host/4200guest/1800command/
+fixed5, full features/package/tests/LTO, sourcef0 and four jobs/CPUs/eight GiB.
+Do not poll12062 as live or restart this completed build.
+
+**Complete report/log collection136 passed**, `970eb0`/31673/`1c3043`, exit0.
+Independent ROOT `841330`, E/linux136-build-evidence-root-review01.json,27,443B
+SHA256 `ec57c661cb32dfac84d76239a6dbba5dfe830dbda41eeb3cb7e5b3b561af30fb`,
+verified81 host receipts (39 commands/42 preflights),39 retained raw files, all11
+streaming command receipts,44 declared guest artifact hashes, exact sourcef0
+identity, owner same-birth absence, command-group absence and named-container
+absence. Raw core logs contain180 top-level passes and41 filtered child-process
+pass observations; these are separate counts. Three ignored helpers are invoked
+by bounded parent tests. Linux adapter suite has zero platform-specific tests.
+The eight initially missing artifacts subsequently transferred and passed
+complete native validation (see137 below). Independent build comparison,
+installed SDK qualification, final
+release freeze, benefit measurements and full endurance remain pending.
+
+Collection134 failed its first SCP of the root-owned receipt. Its complete
+authenticated inline receipt and successful observation were retained, with
+independent failure/partial-evidence audit `a9ccd2`,
+E/linux134-partial-collection-root-review01.json,24,291B SHA256
+`7545794352a710067a436443c7a11943a8dbd7511793ec12b6521fbfecf13444`.
+136 fixed host retention without changing guest permissions; four routing
+controls passed. No failed run was relabelled passed or pooled with136.
+
+**Windows130 native custody controls and both131 inventories passed.** All13
+131 actions were independently reviewed. Both reference and candidate produced
+the same full5,184-entry inventory. Their single diagnostic timing pair does not
+qualify a performance claim. Independent controls review
+E/windows130-readiness-controls-root-review01.json SHA256
+`78c5c2e9afd52d4c29b922c43986231871385adea734b4c3093684e0a25977fc`;
+candidate inventory review E/windows131-candidate-inventory-timing-root-review01.json
+SHA256 `34cfb02ac2b0718f9187cfd72e1596ee659147580fc86a3f21ed3457d5f9d5c7`.
+Failed128 remains failed, including its recorded host cleanup errors.
+
+132 failed one stale negative fixture (16/17 passed). Corrected133 passed17/17,
+but ROOT refused its full profile before VM action because the nested preparation
+plan violated a flat-layout assertion. Fresh135 corrected the exact directory
+join and added a meaningful regression control. All18 controls passed and were
+independently reviewed: E/windows135-controls-root-review01.json,50,861B SHA256
+`c43bb968396f51c694669bc9175a82f22e26ecb9bb5ff20cb153dd168d773d57`.
+Fresh tasklist preparation `3f0d97`/47681/`9369a8`, exit0, showed no Python,
+Node, Cargo, rustc or CIGAR workers. ROOT retained that manual process review.
+
+**Full Windows135 verifier is running**, launch `3ebbdb`, ROOT session73185.
+Poll this same handle; do not restart after an observation timeout. Output:
+V/windows-installed-verifier-execution-root135. All89 actions,5,184 members,
+81 original-width64 shards/two censuses, original7200 aggregate/60 action/shared
+fixed5 and original resource/capture bounds remain unchanged. At the latest
+metadata observation,13 actions/seven shards were approved and no failure/final
+result existed. This partial observation is not complete installed qualification.
+**Artifact transfer137 and complete native validation passed.** All ten138
+structural controls passed `e0179a`, independent audit
+E/linux138-structural-controls-root-review01.json SHA256
+`6fee0c10ecc9ce381728c9e0aeca539e5433f805640b97afe5d9fd44da2d230c`.
+Actual transfer `19d9c6`/29584/`1cde7e`, exit0, retained all eight files under the
+original60/fixed5 bounds. Independent ROOT `ea8624`,
+E/linux137-complete-native-root-review01.json,25,841B SHA256
+`cc8add3f632df2d992bb2a6cb0cd03a38ca0d9a6e125575141adaf4c58b5ec76`,
+verified19 host receipts, all eight hashes and all44 assembled artifacts at
+E/linux015-r07-complete-native-root01. The actual distribution native validator
+passed with diagnostic=False against the original sourcef0 binding, whose406
+file hashes were joined to the independently retained source inventory. Source
+archive/closure, offline packaging, raw logs and ELF/glibc inspection passed.
+Worker SHA256 `5f0b055c7d302e82e3a5589464cadfdd62d943c2ced36a8125b753e4b9e7fc5d`.
+This qualifies the recorded build tree; final release qualification remains false.
+All55 held benchmark file hashes remain unchanged. No publication occurred.
+
+## October 13 previous execution: Windows128 setup passed; native controls failed
 
 Goal **active**, about45%,0/10 fully release-qualified. All ten original packages
 and release-plan numerical/platform/distribution/endurance gates remain required;

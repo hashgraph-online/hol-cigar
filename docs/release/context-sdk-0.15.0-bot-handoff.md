@@ -1,4 +1,75 @@
-## October 13 latest handoff: poll Linux12062; preserve Windows128 failure
+## October 13 latest handoff: poll Windows73185; finish R07 artifact qualification
+
+Goal **active**, approximately45%,0/10 fully release-qualified. Preserve all ten
+original packages and gates; only the five-human trial is waived. Entries below
+are historical. ROOT owns tests/VM/V/W/Git; GPT-6.1 Sol prepares source in E.
+
+**First action: poll ROOT73185**, Windows135 full verifier launch `3ebbdb`.
+It was confirmed live after source/local controls and fresh tasklist preparation.
+Never restart because an observation expires. Output
+V/windows-installed-verifier-execution-root135; original89 actions/5,184 members/
+81shards64/two censuses/7200 aggregate/60 action/sharedfixed5 are unchanged.
+Latest metadata:13 actions/seven shards approved, no failure or final result.
+After terminal, independently verify all83 file/census receipts and exact complete
+join; a zero outer exit alone does not prove installed qualification. If it fails,
+preserve all captures and independently observe exact guest cleanup; host SSH
+exit is insufficient. Local18 controls passed (`2eb909`/39150/`c340d5`), audit
+E/windows135-controls-root-review01.json SHA256
+`c43bb968396f51c694669bc9175a82f22e26ecb9bb5ff20cb153dd168d773d57`.
+Tasklist preparation47681 is CLOSED (`9369a8`, exit0).
+
+**Linux12062 is CLOSED**, `364a5d`/`324b8f`, exit0; do not restart or poll as live.
+Both151-entry pre/post toolchain checks passed. Independent host review
+E/linux015-r07-host-terminal-root-review01.json SHA256
+`d78970952ee0a19fc3b6c00553da208031a367b801e176553959353bfbb9d1e6`.
+Full collection136 is CLOSED, `970eb0`/31673/`1c3043`, exit0. Independent audit
+`841330`, E/linux136-build-evidence-root-review01.json,27,443B SHA256
+`ec57c661cb32dfac84d76239a6dbba5dfe830dbda41eeb3cb7e5b3b561af30fb`,
+binds81 host receipts,39 raw files, all11 command receipts/raw logs,44 guest
+artifact hashes and sourcef0. Tests:180 top-level passes plus41 filtered child
+observations; three intentionally ignored helpers are invoked by parents.
+No unique221-test claim. Linux adapter suite has zero platform-specific tests.
+
+**Linux artifact qualification is now complete for the recorded R07 build.**
+All ten138 structural controls passed `e0179a`, independent review
+E/linux138-structural-controls-root-review01.json SHA256
+`6fee0c10ecc9ce381728c9e0aeca539e5433f805640b97afe5d9fd44da2d230c`.
+137 exact eight transfers `19d9c6`/29584/`1cde7e` completed, exit0;29584 is CLOSED.
+Independent `ea8624`, E/linux137-complete-native-root-review01.json,25,841B SHA256
+`cc8add3f632df2d992bb2a6cb0cd03a38ca0d9a6e125575141adaf4c58b5ec76`,
+verified19 host receipts, all eight transferred hashes and all44 assembled files.
+Complete report tree: E/linux015-r07-complete-native-root01. Actual distribution
+validate_native passed diagnostic=False against sourcef0; all406 recorded source
+file hashes joined the independent source inventory. Native ELF/glibc, packaged
+source archives/closure, offline packaging and raw command logs were checked.
+Worker SHA256 `5f0b055c7d302e82e3a5589464cadfdd62d943c2ced36a8125b753e4b9e7fc5d`.
+
+**Next Linux action:** prepare sourcef0 SDK distribution/installed qualification
+from that complete tree, adapting the existing source-only96 packaging workflow
+only after inspecting its current source and admission contracts. Independent
+build byte comparison remains separate. Never treat the recorded build as the
+final release freeze or claim a final release from its passed native validation.
+Public117 is historical; new VM actions require fresh admission. Structural
+fixtures remain separate from the genuine137 provenance and artifact tree.
+
+Collection134 is CLOSED and FAILED (`88cb41`/57790/`f7f9ef`, exit1); its root-only
+receipt SCP failed. Full authentic inline metadata was retained and audited at
+E/linux134-partial-collection-root-review01.json SHA256
+`7545794352a710067a436443c7a11943a8dbd7511793ec12b6521fbfecf13444`.
+136 passed four routing controls and retained receipt bytes without permission
+changes. Preserve134; do not pool it with136 or relabel it passed.
+
+All13 Windows131 actions completed;130 native controls and both5,184 inventories
+were independently reviewed. 128 stays failed. 132 failed its stale fixture;
+133 local17 passed but its full VM profile was refused before execution for the
+nested preparation layout. 135 fixes that join and adds the18th control. Preserve
+each disposition and source packet. No full Windows135 result is yet recorded.
+All55 held benchmark hashes remain unchanged; index contains no benchmark edits.
+Final freeze, all platform/distribution checks, held-out retrieval/storage benefit,
+dedicated72h uninterrupted/24h recovery studies and original durable capacity
+requirements remain incomplete. No push, merge, tag or publication occurred.
+
+## October 13 previous handoff: poll Linux12062; preserve Windows128 failure
 
 Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
 packages and all original release gates; only the five-human trial is waived.
