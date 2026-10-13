@@ -49,7 +49,14 @@ MemAvailable ranged7,411,372–7,416,608 KiB, with no swap. The supervisor used
 fraction was44.10%. Compiler-specific usage, continuous memory bounds, scaling
 benefit and historical timeout cause are not established. The observer has some
 concurrent overhead. GPT-6.1 Sol is assessing the source cost of repeated full-tree
-allocation scans; the live R06 profile is unchanged. ROOT audit errors `a8a143`
+allocation scans; the live R06 profile is unchanged. Its sealed assessment at
+E/linux015-r06-monitor-complexity-assessment-01/assessment.md (3,533 bytes,
+SHA256 `b703cba3669e58181eeed8c4e8efb2f90660e46ab4a01ae680f7d9cb2c8ff044`)
+identifies repeated full-root scans and duplicate `lstat` calls. ROOT read the
+actual monitor (`a88642`). Source-only108 is preparing a traversal optimization
+that retains complete accounting,500ms cadence, per-entry cutoff/ledger checks,
+three rescans and all original ceilings/floors. No implementation, measured
+scanner benefit or production profile change is claimed. ROOT audit errors `a8a143`
 and `44f6f7` assumed an emergency field and group directory absent from the
 actual P97 observer schema; both sources/errors are preserved. Corrected03
 audits recorded receipt groups and actual captures.

@@ -37,7 +37,14 @@ memory7,411,372–7,416,608KiB, no swap; owner2,496 CPU ticks/29.09% of aggregat
 guest ticks, overall observed busy44.10%. This is limited-window evidence with
 observer overhead; no compiler-specific attribution, continuous memory bound,
 four-job benefit or historical cause is proven. Agent is assessing full-tree
-monitoring cost from source; keep live R06 unchanged. Preserve ROOT errors
+monitoring cost from source; keep live R06 unchanged. Assessment is now sealed at
+E/linux015-r06-monitor-complexity-assessment-01/assessment.md,3,533B SHA256
+`b703cba3669e58181eeed8c4e8efb2f90660e46ab4a01ae680f7d9cb2c8ff044`.
+ROOT inspected actual monitor `a88642`. Requested agent is preparing source-only
+108 to remove duplicate stats while retaining full-root accounting/cadence and
+all original safety checks. Source review, representative/adverse controls and
+actual guest timings are required before any future production adoption; no
+scanner benefit is yet demonstrated. Preserve ROOT errors
 `a8a143`/`44f6f7`, which assumed emergency/group-directory fields absent from the
 actual P97 schema. Corrected03 uses recorded receipt groups/current absence.
 
