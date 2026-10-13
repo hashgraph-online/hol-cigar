@@ -1,3 +1,68 @@
+## October 13 current handoff: native172 failed; complete fresh qualification
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten work packages and every original gate; only the five-human trial is
+waived. ROOT owns W/Git/tests/VM/V; reuse the existing GPT-6.1 Sol agent. All55
+held benchmark files remain hash-identical; held931 labels stay unread.
+
+**Do not poll or restart session68730 as live:** native172 ended `32cf51`, exit1.
+ROOT sessions52224,64351 and5710 are also terminal. Four native preparation
+commands/eight preflights passed, command4 failed, post-toolchain command5 skipped.
+E/linux172-terminal-failure-root-review01.json11,733B SHA256
+`3b9fcc4c102a460dc7a4a0d9844aaa01d511bd32872598d96ab5d88fb3d8e557`.
+R08 root/container/source/failed evidence below remain immutable. No continuation
+of that failed run or oldf0 product can become a new native qualification pass.
+
+**Underlying failure now identified from actual complete logs:** Rust release
+compilation timed out under original1,800seconds, elapsed1,800.0467/exit-9.
+The log ends at CIGAR compilation; no compiler error was reported before timeout.
+Tests did not start. Actual184 collection `39defb`/5710/`83cbd3` exit0 and audit
+`2f2f60` verify nine host receipts/60 queried paths/33 complete raw files.
+E/linux184-failure-collection-root-review01.json18,374B SHA256
+`2f26df285b900ba48b9691127ad089c3eeb931b6b3a13311dd25fcbf988048e9`.
+V/linux015-native26a-failure-root184-probe/raw contains full Docker/command/owner
+logs, checks and source metadata. Current known owner/group/container absence
+was observed; this does not retroactively prove original cleanup. Historicalf0
+same-command elapsed1,502.6851 is one observation. Complete406/407 source joins
+show identical Rust/Cargo/native-build-script hashes; five distribution-tooling
+paths changed. Do not diagnose linker/CPU contention without stronger evidence.
+
+Next native action: investigate build operating conditions, then prepare a fresh
+full profile in a new root/container after a concrete correction or reviewed
+isolation change. Keep cold source/target, exact PyPA image/toolchain, all native
+commands/tests/LTO/offline packages,4CPU/8GiB,4200guest/4400host/1800command/fixed5,
+and every resource bound. Never extend the deadline or pool interrupted work.
+Success-only180 collector remains unadmitted (its six-row/nine-preflight predicate
+does not match failed172). Failed preparation179 and unexecuted183 remain preserved.
+
+**Full180 eight controls and fresh182 eight Windows controls are audited.**
+180 audit E/linux180-collection-controls-and-source-root-review01.json6,412B SHA256
+`b7c0f5ae6173ee5f145ecde842872108c0e538ac429b6911b0f358de0e6e2d43`.
+182 audit E/windows182-full-controls-root-review03.json12,593B SHA256
+`045fc24131c8f4b1b7e0bc0cdcc3c7bb27362c2901319ce0f9db48e06aeebead`.
+182 changes only the nested fixture's borrowed_timer declaration; all runtime
+helpers are identical177. Preserve failed1777/8/AlreadyArmedOwnerTimer, original
+fixture1s/fixed5 and full suite60. Reviewers01/02 failed path/fixture-count assumptions
+and are retained; reviewer03 verifies all actual records. No prior passes pooled.
+No Windows guest action has run; full89/5184/81x64/two censuses/7200/60/fixed5 remain.
+
+**Actual184 diagnostics are complete**, not a native success. Source184 descriptor
+SHA256 `1b9a0f3ce1a29268b114d56d3d1bf66ec8e3ae10a539b1f79e37d46f715976ca`;
+manifest SHA256 `c2db63ff6ac205172a8f5935f7e35afd4c051ffebd95ad11e50166996de750fa`.
+Five selector controls passed; source/control review E/linux184-source-controls-root-review01.json
+3,323B SHA256 `746727b63041868c679ea8c9b2d55d50b711dc28c95242c87cdb135294c8c7c8`.
+Public VM proof137 is historical after collection; counter138 is available for
+the next fresh admission. Linux and Windows Running, macOS Stopped, max2 unchanged.
+
+Sealed source178 handles authenticated config import and private-copy only;
+requires actual176 transfer review/full60 assets/27 archives/current actor absence.
+It keeps historicalf0 dependency evidence unchanged and new native/SDK roles null.
+Its six controls are unexecuted. Source185 UV loader transport is preparing:
+actual private-copy audit and full private UV hash/ELF/ldd proof are prerequisites
+to version/prime; no guessed dependencies. ROOT must inspect each sealed packet
+and qualify its controls before actual execution. All private/installed/platform/
+benefit/capacity/final-freeze/independent-build/72h+24h work remains pending.
+
 ## October 13 latest handoff: transfer controls passed; preserve native172
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve

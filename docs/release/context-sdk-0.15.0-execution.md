@@ -1,3 +1,64 @@
+## October 13 current execution: native compilation timeout identified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Every
+original work package and numerical, platform, benefit, capacity and endurance
+gate remains; only the five-human trial is waived. The preceding goal turn made
+progress (six176 controls, exact source/Windows timing audits and docs commit).
+This continuation completed further controls and actual failure investigation.
+
+**Native172 is terminal and failed**, session68730/terminal `32cf51`, exit1.
+It must no longer be reported as running. Four preparation commands and eight
+preflights passed; combined native command index4 failed, and post-toolchain
+command index5 did not run. Independent terminal audit `aa92d2`,
+E/linux172-terminal-failure-root-review01.json11,733B SHA256
+`3b9fcc4c102a460dc7a4a0d9844aaa01d511bd32872598d96ab5d88fb3d8e557`.
+Original4400host/4200guest/fixed5 were retained. Sampled guest output peaked at
+2,275,651,584 bytes; this is sampled accounting, not a hard-quota proof. Preserve
+the full failed run. Success-only collector180 is unadmitted; no native product,
+test or new SDK qualification is inferred from preparation/packaging successes.
+
+**Actual failure collection184 passed**, `39defb`/5710/`83cbd3`, exit0. Nine host
+receipts, the complete60-path present/absent roster and33 full raw files were
+independently joined. Current owner birth, recorded child groups and exact named
+container are absent/nonrunning; current absence does not retroactively qualify
+original cleanup. Audit `2f2f60`, E/linux184-failure-collection-root-review01.json
+18,374B SHA256 `2f26df285b900ba48b9691127ad089c3eeb931b6b3a13311dd25fcbf988048e9`.
+The actual build receipt shows `cargo build --locked --release` with original
+features/target timed out at1,800.0467 seconds, exit-9. No compiler error was
+reported before the timeout; subsequent test phases never started. Historicalf0
+completed the same command in1,502.6851 seconds. That single earlier observation
+does not qualify performance or establish CPU/linker contention. Authentic406
+versus407 source bindings show no Rust, Cargo or native-build-script change;
+five changed paths concern distribution tooling. Preserve every deadline and
+full cold-build requirement while investigating operating conditions.
+
+**Full eight180 collector controls passed** `fd71c3`; independent audit `03e05f`,
+E/linux180-collection-controls-and-source-root-review01.json6,412B SHA256
+`b7c0f5ae6173ee5f145ecde842872108c0e538ac429b6911b0f358de0e6e2d43`.
+Four routing cases overlap136; four terminal cases are new. Failed preparation179
+`0f22dc` stopped on a nonexistent descriptor path before VM actions and remains
+preserved. Source183's undefined row index was caught before execution; fresh184
+uses a closed selector, all five controls passed `da9344` and audit `a5791b`.
+Original45guest/60host/fixed5/log/capture/floor/custody bounds remain.
+
+**Fresh full eight182 Windows host controls passed**, `6ac5eb`/64351/`c5f567`.
+Failed177 full suite (`9ff745`/52224/`f35d90`) remains7/8: its nested fixture did
+not declare borrowing an already armed timer.182 changes only that fixture's
+timer handoff; runtime helpers and original1second/fixed5 fixture/60second suite
+remain. Independent audit `edaad0`, E/windows182-full-controls-root-review03.json
+12,593B SHA256 `045fc24131c8f4b1b7e0bc0cdcc3c7bb27362c2901319ce0f9db48e06aeebead`.
+It verifies unchanged original verification/PS parser ASTs, all5,184 manifest
+members/full64 shard25 and three real synthetic PS outcomes. Original89-action
+Windows profile remains unqualified and must run fresh; no prior passes pooled.
+
+Source178 config/private-copy prerequisite is sealed but unexecuted; it requires
+actual176 transfer proof and leaves current native/SDK roles null. The existing
+GPT-6.1 Sol agent prepares separate185 UV loader observation. Private copies,
+UV version/priming, installed SDKs, all platforms, benefits/capacity, final freeze,
+independent cold rebuild and separate72h/24h remain pending. All55 held benchmark
+files remain unchanged and931 held labels unread. No ROOT tool session is live
+after the observed terminal results above. No retry, push or publication occurred.
+
 ## October 13 transfer controls and Windows timing diagnosis
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
