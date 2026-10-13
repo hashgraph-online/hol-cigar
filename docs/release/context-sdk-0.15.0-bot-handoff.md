@@ -1,4 +1,76 @@
-## October 13 latest handoff: qualify loader closure and private staging from passed census163
+## October 13 latest handoff: preserve live native172; qualify private staging next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and all original gates remain; only the five-human trial is
+waived. ROOT owns W/Git/tests/VM/V; reuse the existing GPT-6.1 Sol source-only agent.
+All55 benchmark WIP files remain hash-identical; held931 labels remain unread.
+
+**First action: poll live session68730**, launch `b40f04`, last confirmed running
+by `c5920d`. This is the full native172 profile for genuine source
+`26a162f649ed08b629a12eede71f07063cfab86e`, guest root
+`/home/construct.guest/cigar-015-native-26a-08`, named container
+`cigar015-26a-native-qualification-08`. E/linux015-native26a-complete-build-root172
+contains run.py, the now-pinned snapshot.py, plan, descriptor and registration.
+Descriptor SHA256 `373b3bfba452ab7b419b6e46c460ba38bc668978a7faddd94a5111e045460cbb`;
+plan SHA256 `088fc9d1c16a94fc61500ca572be503ed1409ee5113512e06b48d3acd6404149`;
+E/linux172-native-build-admission-root01.json SHA256
+`8f889ba616164b88717d261192ef4261d2a9663cffedf8430ca2fc89524b26c6`.
+Host evidence is V/linux015-native26a-build-root172-probe. Fresh path/container/image
+checks precede the original toolchain precheck, full build/test/LTO/offline packages
+and postcheck in one original4400host aggregate; guest owner remains4200/fixed5,
+4CPU/8GiB,8GiB sampled root and reserve. No result is presumed. An observation
+timeout is not terminal; re-poll the same handle. Independently audit terminal raw
+evidence and exact named-container disposition before using new worker/crates.
+
+Preserve first build165 wrapper failure `a6594c`, exit1: missing local snapshot.py
+before guest commands. V/linux015-native26a-build-root165-probe stayed empty.
+Corrected172 source audit E/linux172-corrected-native-build-root-review01.json
+1,653B SHA256 `9bf51a69b4602dcf4bf03cd78ed63229c19468719e6fbbfdcd86e7613890d4e2`.
+Do not rerun failed165 or reinterpret it as a native test failure/pass.
+
+**Actual loader closure168 is complete and audited:** launch `86e44f`, session67248,
+terminal `c7a57b`, exit0,20 commands/23 preflights/5 ELF inputs/16 ldd queries/
+11 required libraries/103 public guest files. E/linux168-loader-closure-root-review01.json
+82,478B SHA256 `319985903fbe7f4765d674761e2ce26f1aba12db08b9f80f0900cfc981db4de6`.
+Exact observation and supplementary manifest copies are under
+E/linux168-closure-evidence-root01; their pins, all raw captures/graph edges/aliases
+and metadata/tool origins are in that audit. Tcl hashes are
+`f177b1c446832c93178784bcdcfcd29bb7d41826fb7f34c4f64186ab7a1cff7e`
+and `5f517c3a3eed58df53c6cd405fb035315edbad08e32178032f7a3683a064382d`.
+Selected163 census remains unchanged. Failed164 stays failed; its first two raw
+queries revealed the absent-from-census dependencies. Metadata169 proved regular
+UID501/0775 files before fresh hashes. No generic128MiB cap increase or donor chmod.
+
+**R08 source staging is qualified:** `ed023c`/50313/`aaad0f`, exit0, followed by
+collection170 `666d6a`/59923/`a67faa`. Independent full audit
+E/linux170-r08-stage-root-review01.json114,919B SHA256
+`f58b237d06317fb22c786e9461adeee6c40b583ebb68732d69f8b789d5d760a2`
+checks42 host/5 guest receipts, clean26a,12 transfers and30,553 vendor rows.
+Historical f0/144 native/SDK artifacts retain their original identities.
+
+**Private-stage174 full22 controls passed:** `fa0496`; independent audit
+E/linux174-private-controls-root-review01.json4,741B SHA256
+`dc243981e968ee15a01801eb080f523671ca14cac3c057a1adcc1f02944f2573`.
+Preserve failed17321/22 (`63310a`): one fixture self-comparison selected the wrong
+census row.174 fixes only that selector; all runtime helpers remain identical.
+E/linux015-private-runtime-stage-proposal-174 registration SHA256
+`6ea9ad4212d9e0661e05d4fd45130f86655cdc41925aaf9021dc4ae12c16c287`;
+manifest SHA256 `4cf63a226e9ff548c0c7b8f46bf13a5cc4560615a09b01099afd9102d41411b7`.
+It binds the actual168 audit, exact supplementary identities and canonical maps,
+preserves the authoritative large-libpython enrollment, and rejects null/changed
+transfer proofs before acquisition. Controls do not establish real staging.
+
+The existing implementation agent prepares source-only176 actual27-archive/source
+transfer preparation. Guest runtime root173 remains unused. After native172 ends,
+inspect176 and qualify genuine archive/source transfer, private runtime copies,
+UV loader/version, namespace/offline cache and full new26a installed SDK phases.
+No competing guest workload or final endurance study should start during172.
+Maintain original600/660 copy/prime and2160/2190 installed,900 Runner/30 oracle/fixed5.
+Windows135, all platform/runtime pairs, benefit/capacity, final freeze/cold rebuild
+and separate72h uninterrupted/24h recovery gates remain mandatory pending. No
+push/merge/tag/registry/cloud/live-model authorization is inferred from this work.
+
+## October 13 previous handoff: qualify loader closure and private staging from passed census163
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original work packages and every original gate remain. Only the five-human trial

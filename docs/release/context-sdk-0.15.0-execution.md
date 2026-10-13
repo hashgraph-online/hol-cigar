@@ -1,4 +1,71 @@
-## October 13 latest execution: complete runtime donor census passed
+## October 13 latest execution: loader graph passed; genuine native rebuild running
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and every original numerical, platform, capacity and endurance
+gate remain. Only the five-human trial is waived. This continuation made concrete
+progress; the preceding user-requested progress-bar turn was a status report only.
+
+Actual tools164 passed (`9f60ea`/53724/`26aaf9`): all18 commands and21 preflights.
+The audit authenticated root-owned ldd/Bash/ps and the real GLIBC2.39 version.
+E/linux164-tools-root-review01.json31,242B SHA256
+`91cb4955b466c03e53a09e002b25a6e4d96de649ef9b4b032b994a0c40f5aa6b`.
+Full8 policy controls passed separately (`7dd4e6`), then full15 controls168 passed
+(`ea9382`), including the reused8 cases; do not report23 unique controls.
+
+Preserve failed closure164 (`e55d7a`/57389/`ba0fd3`, exit1). Its actual `_tkinter`
+output named two Tcl libraries absent from the selected163 donor census. Separate
+read-only collection166 and metadata169 passed; neither retroactively qualifies164.
+Failure audit E/linux164-failure-and166-collection-root-review01.json17,585B SHA256
+`376b14f52b7408843b48d190ae0de0977cc5bd6214c8b5f924b5f23658bba194`.
+Both exact observed regulars fit128MiB; their UID501/mode0775 metadata was recorded
+before new body hashing. No generic guard increase, donor chmod or library omission.
+
+**Fresh complete loader168 passed** (`86e44f`/67248/`c7a57b`, exit0): all20 commands,
+23 preflights, original5 ELFs,16 real ldd queries,11 canonical required libraries,
+103 exact public guest evidence files and no missing libraries. Independent audit
+E/linux168-loader-closure-root-review01.json82,478B SHA256
+`319985903fbe7f4765d674761e2ce26f1aba12db08b9f80f0900cfc981db4de6`
+joins the entire raw graph, aliases, actual two supplementary Tcl hashes, tool and
+metadata proofs, original600guest/660host/30command/fixed5, and recorded group absence.
+Original163 stays byte-identical. This qualifies the registered loader graph;
+private copies, UV execution, full Python resource closure and installed phases
+are still pending. It does not establish OS hermeticity or grandchild reaping.
+
+**Genuine26a/R08 staging passed** (`ed023c`/50313/`aaad0f`, exit0). Independent
+collection170 and audit verify42 host/5 guest receipts, all12 transfer hashes,
+clean26a Git identity and all30,553 vendor records (29 normalized modes,145 execute
+bits retained). E/linux170-r08-stage-root-review01.json114,919B SHA256
+`f58b237d06317fb22c786e9461adeee6c40b583ebb68732d69f8b789d5d760a2`.
+The extracted tree was not independently rehashed; this is stage qualification.
+
+The first local build165 wrapper failed (`a6594c`, exit1) on a missing snapshot.py
+before any guest command. Its empty output root and source remain preserved.
+Fresh172 includes the exact qualified snapshot helper and fresh read-only
+path/container/image checks before all three original native commands. Audit
+E/linux172-corrected-native-build-root-review01.json1,653B SHA256
+`9bf51a69b4602dcf4bf03cd78ed63229c19468719e6fbbfdcd86e7613890d4e2`.
+**Full native172 profile is live:** launch `b40f04`, session **68730**, most recently
+polled `c5920d` as running. Original4200guest/4400host/fixed5,4CPU/8GiB and all
+original native tests/LTO/offline packages remain. Poll this handle; never restart
+because an observation times out. No native build success is claimed yet.
+
+Private-stage173 controls failed21/22 (`63310a`) because its positive fixture used
+a shadowed self-comparison and selected types.py instead of the library. Only the
+selector changed in fresh174; all runtime helpers are byte-identical. **All22 fresh
+controls174 passed** (`fa0496`). Audit E/linux174-private-controls-root-review01.json
+4,741B SHA256 `dc243981e968ee15a01801eb080f523671ca14cac3c057a1adcc1f02944f2573`
+preserves the failure and verifies the full corrected suite. This is structural
+coverage, not actual private-copy/UV/namespace/cache/installed qualification.
+
+All55 held benchmark hashes remain unchanged; held931 labels remain unread.
+Existing implementation agent prepares source-only176 transfer preparation.
+Next: monitor172, independently collect/audit its terminal result, then qualify
+actual174 private staging, source/archives/namespace/UV/cache and new26a SDK builds.
+Windows135, all seven platforms/runtime pairs, final freeze/independent rebuild,
+benefit/capacity and separate72h uninterrupted/24h recovery gates remain pending.
+No push, merge, tag, registry publication, live model or cloud spending occurred.
+
+## October 13 previous execution: complete runtime donor census passed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and original release/resource/benefit/endurance gates remain.
