@@ -1,4 +1,67 @@
-## October 13 current handoff: preserve failed189; use fresh guest bootstrap and unused R10
+## October 13 current handoff: qualified R10 staging; native197 session69894 live
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep
+all ten original packages and all gates; only five-human usability trial waived.
+ROOT owns W/Git/tests/VM/V. Existing GPT-6.1 Sol agent works source-only198.
+All55 held benchmark hashes stay unchanged and931 labels unread.
+
+**First action: poll exact live native session69894.** Launch `85cf68`, direct
+live poll `c97ef8`; host-only observation
+E/linux197-live-host-observation-root34-01.json SHA256
+`d81ab4c01189b1c8de5b9e34622cf85a12146037b15a4c031c932a96828e021b`.
+V/linux015-native26a-isolated-build-root197-probe has command4 capture, no
+command5 or aggregate yet. Guest root /home/construct.guest/cigar-015-native-26a-10,
+container cigar015-26a-native-qualification-10. No other ROOT tool session live.
+Never resume/restart on an observation timeout. Preserve original4400host/
+4200guest/1800compile/fixed5/full tests/LTO/features/offline/no-pull/4jobs4CPU8GiB/
+all resource bounds. Do not start Windows/macOS or run any guest probes, namespace
+observers or installed work until69894 is authoritatively terminal. Source-only
+198 preparation may continue; its execution stays pending. Source-only controls
+do not qualify actual guest observations. Native172 remains failed and historical
+f0/native/archive evidence cannot substitute for current26a products.
+
+**Actual R10 stage196 passed and its full collection/audit is available.**
+Stage `d09483`/17054/`e74628`, exit0,15 commands/48 preflights/original600/fixed5.
+Collection199 `a955e1`/2889/`5fd2ef`, exit0,original45guest/60host/fixed5.
+E/linux199-r10-stage-root-review01.json139,084B SHA256
+`9fffee97238a68d82a224afe95f4a63e161a384503a3d6f6cb1d445c761f6e1b`,
+schema cigar.root.linux196.stage-review.v1, passed:true. It joins72 host and five
+guest receipts,12 actual transfer hashes, clean26a Git checkout/authentic407
+binding,30,553 vendor records,29 normalized modes and145 execute bits. Source/
+vendor extracted files were not individually rehashed; keep that qualification
+limit. Stage owner18236/startticks16692184/group18240 absent; fresh build scope
+rechecked them and the actual cold output/worker-target and control paths.
+Fresh admission E/linux-r10-build-scope-root-review01.json SHA256
+`26d70b54e2c6cb3260eac136992d5dde93abc1273656274321e213624eebc6f3`
+and E/linux-r10-build-admission-root01.json SHA256
+`8a84a78603158dd6dd5c0252b6394531d99f1ed3af8f9fe6d184aa0e72185493`
+already consumed to launch197; do not reuse their freshness for new work.
+
+196/197 source controls passed all10 `3b34dd`; independent `c1541a`,
+E/linux196197-source-controls-root-review01.json11,943B SHA256
+`16331361c16a86ceb5dd759866dd854b1db452d69ff08d8429cfa94ee239e754`.
+Stage descriptor SHA256
+`a08b4ba26f66841ce1e30cbdd037eb3979cceb89c243b8ab8e085d3cfd579196`;
+build descriptor SHA256
+`d2096275a41bf544ffe7fd1b2313352dd04ecde3e9f910b3d73a3ca42528f0b1`.
+Full12 host bytes and genuine407 binding are verified before stage output;
+semantic failures retain actual CLI receipts and a fixed first-failure ledger.
+Preserve failed189/R09 and194; neither may be resumed or labelled qualified.
+
+Public150 is the latest admission snapshot and now historical; next151. Windows/
+macOS were Stopped, Linux same82787/82835 births Running/4CPU8GiB/SSH57884.
+Private Windows stop captures remain unread/unhashed; failed stop remains failed.
+198 must transport full407 as authenticated files with bounded argv, maintaining
+original aggregate60 across its courier and observer custody. Actual source/tool/
+private-fork capability audits and a fresh resolver still pending. Capacity
+observation E/release-capacity-observation-root34.json SHA256
+`f29b4b0c04d759fe03f5633ff77867376e5c0bcb944d4a5f16f1bedb0c88c0fe`
+shows minimum224,372,453,376-byte shortfall for full256 physical copies; no
+reservation or independent-pool claim. All release/endurance/benefit/freeze gates
+remain mandatory. After197 terminal, independently collect/audit its genuine
+success or failure before current-native or installed admission.
+
+## October 13 previous handoff: preserve failed189; use fresh guest bootstrap and unused R10
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep
 all ten original packages and gates; only the five-human trial is waived.

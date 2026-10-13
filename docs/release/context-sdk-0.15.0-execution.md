@@ -1,4 +1,67 @@
-## October 13 current execution: source controls pass; staging enrollment failure identified
+## October 13 current execution: corrected R10 staging qualified; full native build running
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original work packages and all numerical/platform/distribution/benefit/capacity/
+endurance gates remain; only the five-human trial is waived. The preceding goal
+turn made progress through actual source controls, failure diagnoses and committed
+handoff. This turn qualified corrected staging and launched the full native run.
+
+**Fresh196/197 full10 controls passed**, `3b34dd`, original60/fixed5. Independent
+audit `c1541a`, E/linux196197-source-controls-root-review01.json11,943B SHA256
+`16331361c16a86ceb5dd759866dd854b1db452d69ff08d8429cfa94ee239e754`,
+verifies all original seven cases plus final12-source hash/407 binding checks,
+stale/cross-source/circular refusals and a real local child whose passing CLI
+receipt is retained separately from a semantic failure and immutable5-second
+ledger. Full source/payload checks now precede runtime output acquisition.
+Guest helper algorithms remain identical except the exact R10 root name.
+Failed189/R09 remains preserved; its stale hash is neither bypassed nor relabelled.
+
+**Actual R10 staging passed and is independently qualified as staging.** Fresh
+read-only admission `17864e`/30211/`f439b2`, audit `fc3121`, verified Linux-only
+VM state, unused R10, prior scoped absence and preserved partial R09. Stage
+`d09483`/17054/`e74628`, exit0, completed15 commands/48 public preflights under
+original600/fixed5. All12 received hashes match the final serialized payload.
+Read-only evidence collection `a955e1`/2889/`5fd2ef`, exit0, retained its original
+45guest/60host/fixed5. Independent audit `444423`,
+E/linux199-r10-stage-root-review01.json139,084B SHA256
+`9fffee97238a68d82a224afe95f4a63e161a384503a3d6f6cb1d445c761f6e1b`,
+schema cigar.root.linux196.stage-review.v1, verifies72 host/five guest receipts,
+all12 transfers, actual clean26a Git receipts and the authentic407 source binding,
+all30,553 vendor snapshot records,29 permission normalizations and145 preserved
+execute-bit files. The stage owner18236/startticks16692184 and group18240 are
+currently absent. Peak sampled guest-root allocation was1,177,341,952 bytes;
+sampling is not a hard quota. Individual extracted vendor/source disk files were
+not independently rehashed; no such stronger claim is made. No native pass yet.
+
+**Full native197 is live: poll exactly69894.** Fresh build admission
+`758b40`/7597/`b20d68`, audit `af57eb`, confirms current stage/prior group absence,
+cold output/worker-target and build-control paths, capacity and Linux-only VMs.
+Actual launch `85cf68`, session69894, uses fresh root
+/home/construct.guest/cigar-015-native-26a-10 and container
+cigar015-26a-native-qualification-10. Direct poll `c97ef8` confirms it running.
+Host-only observation `a88763`, E/linux197-live-host-observation-root34-01.json
+1,384B SHA256 `d81ab4c01189b1c8de5b9e34622cf85a12146037b15a4c031c932a96828e021b`,
+records command4 dispatched, command5 not yet dispatched and no aggregate result.
+No guest query was added. Preserve original4400host/4200guest/1800compilation/
+fixed5, full LTO/features/offline/no-pull/native tests,4jobs/4CPU/8GiB and resource
+guards. Do not start other owned VMs or run guest observers/installed work until
+this exact handle is authoritatively terminal. Observation timeout is not a
+reason to restart. Native172 remains failed; old products do not qualify this run.
+
+Existing GPT-6.1 Sol agent prepares source-only198 bounded authenticated file
+courier observation transport; no198 controls or guest observations are claimed.
+193/194 stay unadmitted/failed as recorded below. Actual176/178/185 input proofs
+remain valid. Current public150 is historical after admission; next151.
+Metadata-only capacity observation `b40f9f`,
+E/release-capacity-observation-root34.json902B SHA256
+`f29b4b0c04d759fe03f5633ff77867376e5c0bcb944d4a5f16f1bedb0c88c0fe`,
+still finds at least224,372,453,376 additional bytes needed for the registered
+full256 physical-copy envelope; raw free sums do not prove independent storage
+pools or reservation. No files were deleted or shrunk. All55 held files remain
+hash-identical,931 labels unread. Full runtime/platform matrix, benefits,
+capacity, freeze/independent rebuild and separate72h/24h remain pending.
+
+## October 13 previous execution: source controls pass; staging enrollment failure identified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original work packages and all numerical, platform, distribution, benefit,
