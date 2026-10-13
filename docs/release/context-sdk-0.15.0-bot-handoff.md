@@ -1,4 +1,41 @@
-## October 13 latest handoff: collect completed R07 stage; no build admission yet
+## October 13 latest handoff: poll live R07 build12062
+
+Goal **active**, about45%,0/10 fully release-qualified. All ten original packages
+and complete numerical/platform/distribution/endurance gates remain required;
+only five-human trials are waived. The previous progress-bar turn was status-only.
+This continuation collected and independently audited R07 staging and launched
+the unchanged full Linux build. All55 held benchmark files remain unchanged.
+
+**First action: poll ROOT session12062**, launch `364a5d`. Poll `1b6d5d` confirmed
+running. No terminal is recorded here. Do not restart after an observation timeout;
+re-poll the same handle or inspect authoritative public state. Output is
+V/linux015-production-build-resolved-root123-probe. Metadata `e2e52a` showed
+toolchain-recheck stdout123B, build step1 present and final result absent.
+Original4400host/4200guest/1800command/fixed5, full features/package/tests/LTO,
+sourcef0, scanner112 and four jobs/four CPUs/eight GiB are unchanged. Admission
+E/linux015-build-admission-root123.json,1,121B SHA256
+`102fee2fb9c33f83d447357e3ed5702fe2d4a32aedfab4bc2bae5b5fb53d4ecd`,
+binds fresh public114, full stage audit and resolution123. Native qualification
+and the post-toolchain recheck still require actual terminal receipts and audit.
+
+**Collector59801 is closed**, actual `b8d433`/`304016`, exit0; never poll as live.
+Stage14000 remains closed. Independent stage audit `59a05e`:
+E/linux015-stage-root-review07.json,114,209B SHA256
+`1cae738420751fbf832af2d80ae2fc33cc365b771457c21c508dc63d253b4266`.
+It verified42 host/five guest receipts, all12 transfers, exact scanner/owner,
+all30,553 full vendor snapshot records and clean Git sourcef0. Guest owner10224
+same birth/group10228 were absent. Complete public collected receipts live at
+V/linux015-r07-stage-evidence-root124-probe. Extracted-tree independent rehash and
+continuous allocation claims remain false. Historical R04/R06 text in124 and
+unused build transfer map are not readiness evidence; actual R07 command and
+payload joins were reviewed and the build map is disabled by transfer_sha_step=-1.
+
+GPT-6.1 Sol implementation agent prepares source-only125/126 portable Windows
+timing/transport. ROOT owns all tests/VM actions. Require actual Windows ownership
+controls and fresh process review after116 before timing. Preserve116 failure and
+122 refusal; no full Windows verification is established. No publication occurred.
+
+## October 13 previous handoff: collect completed R07 stage; no build admission yet
 
 Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
 packages and full numerical/platform/distribution/endurance gates; only the

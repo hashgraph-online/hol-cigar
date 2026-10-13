@@ -1,4 +1,38 @@
-## October 13 latest execution: R07 staged; inventory and transfer controls verified
+## October 13 latest execution: R07 stage audited; full build running
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. All ten original packages and gates remain
+required; only the five-human trial is waived. The previous progress-bar turn
+was status-only. This continuation completed actual stage evidence collection
+and independent review, then launched the full Linux build.
+
+Collector124 launch `b8d433`, session59801, terminal `304016`, exit0. It retained
+the complete stage result and 6,117,394-byte vendor snapshot under
+V/linux015-r07-stage-evidence-root124-probe, using original60host/45guest/fixed5.
+Independent ROOT `59a05e`, E/linux015-stage-root-review07.json,114,209B SHA256
+`1cae738420751fbf832af2d80ae2fc33cc365b771457c21c508dc63d253b4266`,
+verified42 host receipts, five guest receipts, all12 transfer hashes, full30,553
+vendor snapshot records and exact scanner112/guest owner bytes. Guest owner10224
+same birth and command group10228 were absent. Clean Git sourcef0 was verified.
+The extracted tree was not independently rehashed; sampling does not prove a
+continuous allocation bound. This is stage qualification, not release qualification.
+
+**Full R07 build launched**, actual `364a5d`, ROOT session12062. Poll `1b6d5d`
+confirmed running; metadata `e2e52a` showed the toolchain recheck produced123B,
+step1 started and no final aggregate yet. Poll this same handle; do not restart
+because an observation times out. Build output is
+V/linux015-production-build-resolved-root123-probe. Fresh public114 and
+E/linux015-build-admission-root123.json bind the verified stage and resolution123.
+Original4400host/4200guest/1800command/fixed5, release LTO, full features/package/
+tests, offline dependencies and four jobs/four CPUs/eight GiB are unchanged.
+Build success, native reports and post-toolchain identity are still unproven.
+
+Windows125 portable timing and126 fresh transport remain source-only. Require
+actual Windows custody controls and fresh process review before timing. Preserve
+failed116 and refused/unexecuted122. All55 held benchmark hashes remain unchanged.
+No push, merge, tag or publication occurred.
+
+## October 13 previous execution: R07 staged; inventory and transfer controls verified
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. All ten original packages and numerical,
