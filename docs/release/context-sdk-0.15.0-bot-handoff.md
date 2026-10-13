@@ -1,3 +1,57 @@
+## October 13 current handoff: full7 native controls and full13 corrected input controls
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/benefit/capacity/endurance/distribution
+gates remain; only the five-human trial is waived. ROOT owns W/Git/tests/VM/V.
+Existing GPT-6.1 Sol agent prepares source-only192 observation prerequisites.
+All ROOT sessions are terminal; all55 held files are unchanged,931 labels unread.
+
+**Use fresh189/190 for prospective R09, never refused186/187.** Source packets:
+E/linux015-native26a-isolated-stage-proposal-189 and
+E/linux015-native26a-isolated-build-proposal-190. Actual full seven controls
+passed `f98933`; authoritative admission review is
+E/linux189190-source-controls-root-review02.json3,136B SHA256
+`c529d0131f95bfd83b40d18092497a7a9684dd1d3168fe50367396de514deb68`,
+schema cigar.root.linux189190.controls-review.v1. Stage runtime descriptor
+21,103B SHA256 `b066ee2a6ccaeda257028f7a82c022cbedffb5fd20e5b9cbb3c370b5db4e95e0`;
+build runtime descriptor22,722B SHA256
+`964a9850cb3697cbe32f4ab549f0159774a3b81e78bd2723402fd0b51a6f3788`.
+The helper rejects self rows/conflicting pins under the original owner deadline
+before output. Full closures and unchanged guest/scanner/snapshot bytes are
+audited. Require fresh actual cold-source/isolation/capacity/scoped-absence/public
+proofs and all original coverage/budgets before action. Windows remains Running;
+ROOT has not stopped it or started staging/build. No cure or dedicated-host claim.
+
+**Do not dispatch188 or191.**188 run01 stopped before tests due ROOT fixture
+precreation; corrected run02 completed13 with11 passes/one failure/one error.
+E/linux188-failed-controls-root-review02.json2,805B SHA256
+`ba77e380e513d5cb51ebbc70216c0a6c93437ca9592036a38c88af6e836a8acd`
+preserves both actual failures. Native/historical refusal worked; that fixture's
+error phrase was wrong. Expired root-level reads genuinely lacked a pre-open
+deadline check. Fresh191 fixes entry/leaf checks and tests three expired paths
+with os.open forbidden, both historical role refusals and full original controls.
+Actual full13 `f7369b` passes; independent review
+E/linux191-source-controls-root-review01.json3,036B SHA256
+`ade0b8c96655f4805430a291709b5d9e6e8d06e73b0391467b0a9d66dd455053`.
+191 source descriptor5,707B SHA256
+`59d6e021ef31597fc39a8c8c9f2d61602f9992b1316bbf9166ad9eaf84702e95`;
+manifest5,048B SHA256 `c7eeecf709fd348283e31c87155e088bb17136e37d4209110a0872031b492389`.
+These controls are structural, not authentic source/namespace/scope proofs.
+
+The agent's192 source inspection found immutable staging uses R08/source but
+191 requires R08/project. ROOT has no authenticated project path.192 must observe
+the maintained source path and project absence separately, retain actual407
+source/tool/capability/scoped-process receipts, and never invent a passing proof
+or move/copy/symlink a checkout. After its seal, prepare fresh193 binding policy/
+schemas to actual authenticated R08/source;191 remains immutable/unadmitted.
+Inspect and qualify all new controls before actual version/prime execution.
+
+Actual176 transfer,178 all2,675 private copies and separately qualified185 UV
+loader below remain valid. UV version, cache prime, installed SDKs, current native
+artifacts, all platforms, benefits/capacity/freeze/independent rebuild and separate
+72h/24h remain pending. Failed reviewers are preserved. Public142 is historical,
+next143. Continue original scope; do not infer ready packages from prerequisites.
+
 ## October 13 latest handoff: actual private copies and UV loader proof completed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve

@@ -1,3 +1,50 @@
+## October 13 latest controls: native source fixed; expired reads refuse before IO
+
+The actual transfer/private-copy/UV-loader milestone below remains qualified as
+an input prerequisite. Goal **active**, approximately **45%**, **0/10** fully
+release-qualified; every original package and gate remains, except the waived
+five-human trial. No ROOT tool session is live and no VM stop/build/version/prime
+has run in this continuation after the recorded prerequisite collections.
+
+Fresh189/190 correct both refused186/187 self-manifest pins; all seven complete
+controls passed `f98933`. Independent review `c28489`,
+E/linux189190-source-controls-root-review02.json3,136B SHA256
+`c529d0131f95bfd83b40d18092497a7a9684dd1d3168fe50367396de514deb68`,
+authenticates full source closures and unchanged guest/scanner/snapshot bodies,
+with source enrollment before output. Source-only admission cases do not prove
+actual Windows isolation, fresh staging, native build or platform qualification.
+The original stage/build/full command/test/LTO/offline/deadline/resource gates
+remain;186/187 are preserved unexecuted and no input pin is skipped.
+
+Source188 controls first failed before tests (`5242df`) because ROOT's wrapper
+precreated the runner-owned fixture directory. Preserve that run. Fresh wrapper
+then ran all13 (`0a9d7a`):11 passes, one failure and one error. The actual policy
+opened a root-level input before checking an expired deadline; a separate
+historical-refusal fixture incorrectly required a later error phrase. Whole
+suite stays failed; no passes pooled. Independent failure review `c28489`,
+E/linux188-failed-controls-root-review02.json2,805B SHA256
+`ba77e380e513d5cb51ebbc70216c0a6c93437ca9592036a38c88af6e836a8acd`.
+
+Fresh191 adds original-end checks before initial and leaf opens and requires
+absolute registered pins. Expired existing/absent/root paths now forbid every
+open call in the regression test; both non-null historical native/archive roles
+remain refused. All13 controls passed fresh `f7369b`, independent review `04c16b`,
+E/linux191-source-controls-root-review01.json3,036B SHA256
+`ade0b8c96655f4805430a291709b5d9e6e8d06e73b0391467b0a9d66dd455053`.
+Immutable174/150/185 helpers and original bounds remain. Preserve failed review
+`b1e627` (incorrect function-name assumption); corrected reviewer checks the
+actual enrollment.verify call, not a guessed method name.
+
+191 remains unadmitted: its source policy requires R08/project, while source
+inspection identifies the maintained checkout at R08/source. No authenticated
+project proof exists. The existing GPT-6.1 Sol agent prepares192 actual source/
+namespace-tool/current-scope observations, explicitly preserving this mismatch.
+A fresh193 policy binding must use the actual authenticated source path; do not
+fabricate a project proof, add a symlink or resume191. Actual UV version, offline
+priming, installed SDK/runtime/platform matrix, new native artifacts, benefits/
+capacity/freeze/independent rebuild and separate72h/24h remain pending. All55 held
+files stay unchanged and931 labels unread. Next public VM counter is143.
+
 ## October 13 latest execution: private runtime copied and UV loader qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
