@@ -39,13 +39,35 @@ production speedup. Preserve failed audit01 (access-time identity comparison)
 and02 (exact OSError class instead of its actual subclass);03 corrects those
 audit assumptions without changing tests or scanner source.
 
-Next: review/admit fresh source-only115 actual Linux guest timing/support observer
-before scanner adoption or another production build. Keep complete-root accounting,
-500ms cadence, ledger checks, retry/ceilings/floors and all original deadlines.
-Windows109's13 controls are verified; fresh tasklist/manual ROOT review and all89
-installed-tree actions remain pending. Preserve all55 held benchmark hashes and
-the full remaining gate list. Checkpoint18 is historical; next checkpoint must
-record73964 closed and the actual113/114/112 results. No publication occurred.
+**115 is now failed and closed:** `0fa28d`/60162/`ee47da`, exit1. Original45-second
+before-scan timed out after72,989 enumerated entries; after was not attempted.
+Linux FD support is true. A second timer interrupt in partial-row publication
+left final results[]; preserve it. No old/new comparison or production benefit
+is proven. Partial Windows109 concurrency is disclosed.
+
+**Windows109 full attempt is failed and closed:** `397dc4`/43233/`d70a37`, exit1.
+Tasklist preparation `fe7420`/78051/`e99709` passed and independent manual ROOT
+review `765c87` admitted it: E/windows109-tasklist-root-review02.json,40,446B
+SHA256 `a3e32d0323ff9ca3594bba55b74fe411c35bc4c7d2d8c11be89eb98d9647a5d4`.
+All six setup actions and hashes passed; shard000's original60-second helper
+window caused outer shutdown under the same shared five-second failure end.
+Actual retained stdout4,254B proves CMD/Python/manifest processing reached
+member_begin/done0..26, then member_begin27 `DLLs/_tkinter.pyd`, without done27
+or a final64-member receipt. This identifies the last observed operation,
+not a proven file fault. Inner owner/supervisor final receipts are missing.
+Current recorded host actors/group94925 are absent; remote cleanup is unproven.
+Do not reuse109 helper/wrapper names, resume its aggregate, or pool earlier runs.
+
+Independent ROOT `bd0132`: E/windows109-linux115-failures-root-review01.json,
+74,879B SHA256 `1bea0557086a3c970dc14000e754e9b98d3fe6d0740c35409bccbd0e699a6025`.
+Small exact Windows shard phase/capture copies and manifest are in
+E/windows109-shard000-phase-evidence-root01. Requested GPT-6.1 Sol is preparing
+source-only116 targeted phase diagnosis and117 candidate-only full-root timing.
+ROOT must inspect/admit them; no another full verifier or production build yet.
+Keep complete-root accounting,500ms cadence, ledger checks, retry/ceilings/floors
+and all original deadlines. Preserve55 held benchmark hashes and full remaining
+gates. Checkpoint18 is historical; next checkpoint must record all terminal
+states and actual113/114/112/109/115 outcomes. No publication occurred.
 
 ## October 13 previous handoff: poll R06; use Windows109 and scanner112 proposals
 

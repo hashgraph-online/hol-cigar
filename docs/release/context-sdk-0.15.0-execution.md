@@ -40,12 +40,34 @@ evidence, not a production speedup claim. Earlier independent audit01 failed
 because it compared access time; audit02 expected exact OSError rather than the
 actual ENOTDIR subclass. Both failed audit sources/results remain preserved.
 
-Scanner108 remains rejected. Production scanner adoption and actual guest timing
-remain pending; requested GPT-6.1 Sol is preparing source-only timing observer115.
-Windows109's13 controls remain qualified; its fresh tasklist/manual ROOT review
-and full89-action installed-tree verification still need execution. Checkpoint18
-is historical and must not be used to claim session73964 is running. No push,
-merge, tag or publication occurred.
+Scanner108 remains rejected. Actual timing observer115 failed: `0fa28d`,
+session60162, terminal `ee47da`, exit1. The original scanner exceeded its45-second
+guest window after enumerating72,989 entries without completing. The candidate
+scan was not attempted, and no comparison is established. Linux FD support was
+observed. A second timer interrupt during partial-row publication left results[];
+preserve that exact outcome. Windows109 overlapped part of this observation.
+Production scanner adoption remains pending; a separately registered candidate
+observation must retain its own original45/60/fixed5 and cannot pool this failure.
+
+Windows tasklist109 passed `fe7420`/session78051/terminal `e99709`, exit0.
+ROOT manual process/custody/source review `765c87`,
+E/windows109-tasklist-root-review02.json,40,446B SHA256
+`a3e32d0323ff9ca3594bba55b74fe411c35bc4c7d2d8c11be89eb98d9647a5d4`,
+admitted the unchanged full profile. Full109 failed `397dc4`/session43233/
+terminal `d70a37`, exit1. Six setup actions and their hashes were verified before
+shard000 hit its original60-second cutoff. Retained output proves Python started,
+completed27 members and began ordinal27 `DLLs/_tkinter.pyd`; no complete64-member
+receipt exists. Outer group94925 was closed under the shared five-second failure
+cutoff; inner owner and supervisor final receipts are missing. Guest cleanup and
+full installed/native qualification remain unproven; do not resume this attempt.
+
+Independent ROOT audit `bd0132`, E/windows109-linux115-failures-root-review01.json,
+74,879B SHA256 `1bea0557086a3c970dc14000e754e9b98d3fe6d0740c35409bccbd0e699a6025`,
+verifies both actual failures, original limits, retained raw spans, six Windows
+setup approvals, current recorded host absence and unchanged55 benchmark hashes.
+Requested GPT-6.1 Sol is preparing source-only targeted Windows116 diagnosis and
+separate candidate117 observation. Checkpoint18 is historical; sessions73964,
+43233 and60162 are closed. No push, merge, tag or publication occurred.
 
 ## October 13 previous review: fresh Windows namespace and anchored scanner controls
 
