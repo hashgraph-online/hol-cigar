@@ -1,4 +1,69 @@
-## October 13 latest handoff: stage genuine private inputs after qualified ownership controls
+## October 13 latest handoff: complete runtime census and rebuild the genuine new source
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and every original gate; only the five-human trial is
+waived. The preceding goal turn made concrete product/ownership-control progress.
+ROOT owns W/Git/tests/VM/V. The existing GPT-6.1 Sol agent prepares source-only162.
+No push/merge/tag/registry publication is authorized by this local work.
+
+**New genuine26a source is available:** clean checkout
+E/linux015-sdk-source-26a-root01, all14,795 tracked files/51,737,720 bytes/45 executable
+modes/Git blob IDs and407 maintained input hashes authenticated. Source binding
+`c042b61085c12388c910c642ce00ef159598b64395ce823ba1a4a35e9ff31dcc`.
+E/linux154-clean-source-root-review01.json2,592B SHA256
+`1732b7433ef66ae9ac82d578995b7e72df4a9bb34dde3b2831274123e085af33`.
+Source bundle V/linux015-git-source-26a-staging-root155/evidence/source-26a.bundle
+19,287,897B SHA256
+`4249e9d3779ac128372852acb903b28572bd75ab28a9dc50d50a692ecb93b997`;
+independent E/linux155-source-bundle-root-review01.json5,784B SHA256
+`1781140d71750d4e81707d5bf52a78ff896c3de756dd8ea7fda81a31c7470502`.
+No native/SDK rebuild occurred. Keep26a source identity and f0/144 artifact identities
+distinct; final source freeze is still pending. All55 benchmark WIP hashes are unchanged.
+
+**17 more complete controls passed:**9 private-copy/extraction controls153
+(`302e9e`) and8 exact metadata-exclusion controls159 (`ec00cc`). Independent proofs:
+E/linux153-private-controls-root-review01.json10,090B SHA256
+`32543b8b9c6119773f07dea834983346186455f384ac6d84ed52228f26282779`;
+E/linux159-metadata-controls-root-review01.json2,640B SHA256
+`4a517cadda9830e5d69807c428ffc5dace86afdaf7c1338c2044e7fc75403be9`.
+These prove synthetic mechanisms/refusals and retained partials, not authentic UV
+execution or a complete installed phase. Original60/fixed5 resource profiles remained.
+
+**Preserve both failed censuses:**156 `834349`/69226/`c3a958` failed on a selected
+hidden filename;160 `e8f7d6`/20048/`f01191` failed the regular/type/size/UID guard.
+Neither published a complete runtime manifest. Metadata-only158
+`51196e`/23982/`2603c6` found five exact packaging paths; their bodies, including
+`.npmrc`, remain unread.159 implements exact stat-checked exclusions. Metadata-only161
+`b6fd4c`/13921/`199a17` found the sole bound outlier: required Python
+`lib/libpython3.14.so.1.0`,136,655,376B, regular,0775, UID501. Its body remains
+unread by the diagnosis. Independent failure/metadata proofs are
+E/linux156-failure-and158-metadata-root-review01.json11,543B SHA256
+`f88332f6cac83f1fd474a6495ac10656e5410f3c09c10138731b41a70e017017` and
+E/linux160-failure-and161-outlier-root-review01.json10,550B SHA256
+`a0be1d4e7bf9556bc3b0712db53942cfbb086b96049c575a2b1f27ee3e147a1e`.
+All ROOT sessions above plus154(67918/`a10f3e`),155(17057/`79119b`) are terminal.
+No ROOT execution handle is live. Current public VM125 proof is historical; refresh
+before any new admission. Both audits prove host group absence, not guest reaping.
+
+**Next action:** inspect sealed source-only162 and execute its complete meaningful
+boundary controls, then freshly admit a complete census in a new private root.
+Do not omit the required shared library to make the inventory pass. The128MiB
+per-file heuristic is not an original release gate: permit only the exact observed
+large-library identity through64KiB streaming while retaining the default guard,
+2GiB aggregate/8MiB manifest/600guest660host/fixed5 and all original resource/gate
+limits. Require the actual complete census hash/FD identity before copying it.
+No generic size-cap increase or full-file allocation. The17 previously passed
+controls must not be pooled into a failed-census pass.162 remains source-only until
+ROOT reviews and executes it;153/159/156/160 remain immutable.
+
+Then qualify canonical aliases/system loader closure, genuine private runtime/UV
+copies and versions, offline dependency/cache resolution, and matching fresh26a
+native/source/SDK artifacts before full2160guest2190host installed phases. Keep
+Runner900/oracle30/fixed5; full installed execution remains unadmitted. Windows135
+remains failed. All original platform, benefit, capacity, final freeze/independent
+byte comparison and72h uninterrupted/24h recovery work remains pending.
+
+## October 13 previous handoff: stage genuine private inputs after qualified ownership controls
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages and every original release gate. Only the five-human

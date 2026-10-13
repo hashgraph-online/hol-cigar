@@ -1,4 +1,80 @@
-## October 13 latest execution: installed ownership controls passed and recipe committed
+## October 13 latest execution: current source authenticated; runtime staging controls qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and all original numerical/platform/distribution/benefit/
+endurance gates remain; only the five-human trial is waived. The preceding goal
+turn made progress by committing the recipe and qualifying all19 ownership controls.
+This continuation authenticated a new committed source checkout/bundle, qualified
+17 more staging controls, and diagnosed two preserved runtime-census refusals.
+
+**Genuine clean current-source checkout154 passed.** Local clone `814e53`, detached
+checkout `e75457`/94822/`71da61`, and bounded source authentication
+`06e6db`/67918/`a10f3e`, exit0, established commit
+`26a162f649ed08b629a12eede71f07063cfab86e`, tree
+`018bae2f36cfe586b9f46b2007ee4045f741291b`. All14,795 tracked files,
+51,737,720 source bytes,45 executable modes and Git blob IDs were verified.
+The actual maintained clean source binder captured407 inputs with digest
+`c042b61085c12388c910c642ce00ef159598b64395ce823ba1a4a35e9ff31dcc`.
+Independent audit E/linux154-clean-source-root-review01.json2,592B SHA256
+`1732b7433ef66ae9ac82d578995b7e72df4a9bb34dde3b2831274123e085af33`.
+The original development checkout and its55 benchmark WIP files were preserved.
+
+**Self-contained source bundle155 passed**, `faf540`/17057/`79119b`, exit0.
+Its19,287,897 bytes have SHA256
+`4249e9d3779ac128372852acb903b28572bd75ab28a9dc50d50a692ecb93b997`.
+Git verified complete history and exact26a HEAD/release branch references. Independent
+E/linux155-source-bundle-root-review01.json5,784B SHA256
+`1781140d71750d4e81707d5bf52a78ff896c3de756dd8ea7fda81a31c7470502`.
+This is genuine new source for staging/rebuild; no f0 binary or144 archive was relabelled.
+
+**All9 private-copy/UV extraction controls153 passed**, `302e9e`, exit0.
+Independent E/linux153-private-controls-root-review01.json10,090B SHA256
+`32543b8b9c6119773f07dea834983346186455f384ac6d84ed52228f26282779`
+verified fresh byte-identical copies/new inodes,0775-to0755 normalization without
+changing donor permissions, no overwrite, source-link/hash/expiry/shared-ledger
+refusals, descriptor closure and retained failed partials. UV used a synthetic
+ELF fixture; authentic extraction/version was not executed.
+
+**Runtime census156 failed** on `UnexpectedRuntimeDonorName`,
+`834349`/69226/`c3a958`, exit1. No complete manifest was published. Fresh158
+filename-only metadata inspection passed `51196e`/23982/`2603c6`, exit0,
+observing8,797 entries and exactly five selected packaging/config paths. Their
+bodies remain unread, including the empty npm `.npmrc`. Independent failure/
+metadata audit E/linux156-failure-and158-metadata-root-review01.json11,543B SHA256
+`f88332f6cac83f1fd474a6495ac10656e5410f3c09c10138731b41a70e017017`.
+Source-only159 excludes exactly those paths after regular-file/size/mode/UID
+checks, retaining unknown/changed/secret-path refusals. **All8 exclusion controls
+passed**, `ec00cc`, exit0; independent E/linux159-metadata-controls-root-review01.json
+2,640B SHA256 `4a517cadda9830e5d69807c428ffc5dace86afdaf7c1338c2044e7fc75403be9`.
+
+**Fresh census160 also failed**, `e8f7d6`/20048/`f01191`, exit1, on
+`RuntimeDonorRegularBound`. Read-only outlier metadata161 passed
+`b6fd4c`/13921/`199a17`, exit0. The sole outlier is the required regular Python
+shared library `lib/libpython3.14.so.1.0`:136,655,376 bytes, mode0775, UID501.
+Its body was not read by the diagnosis; no160 manifest was published. Independent
+E/linux160-failure-and161-outlier-root-review01.json10,550B SHA256
+`a0be1d4e7bf9556bc3b0712db53942cfbb086b96049c575a2b1f27ee3e147a1e`.
+Both failure audits retain original first-failure deadlines, raw captures and
+empty cleanup-error lists, and independently observe recorded host groups absent.
+They do not retroactively establish a complete census or guest cleanup guarantee.
+
+**Next: review source-only162 exact large-library enrollment.** The128MiB input
+guard was a staging implementation heuristic, not a user release gate. The required
+shared library must remain in the runtime. A fresh preregistered exception may admit
+only its exact observed role/path/size/mode/UID while preserving the default guard,
+64KiB streaming,2GiB census aggregate,8MiB manifest,600guest/660host and fixed5
+cleanup. Obtain its authentic full census hash/identity before private copying.
+No generic input-cap increase, whole-file allocation or original release/resource
+gate change is proposed. Existing153/159 sources and failed156/160 stay unchanged.
+
+All ROOT handles listed above are terminal. Full runtime census, private-copy/UV
+version/cache/loader/alias qualification and full installed phases remain pending.
+The new26a source has not been rebuilt into native/SDK artifacts. Historical R07
+f0/144 passes remain exact historical evidence. Final freeze/independent rebuild,
+all runtime pairs/platforms, benefit/capacity and separate72h/24h studies remain
+required. No push, merge or publication occurred.
+
+## October 13 previous execution: installed ownership controls passed and recipe committed
 
 Goal remains **active**, approximately **45%**, **0/10** fully release-qualified.
 All ten original packages and all original numerical, platform, distribution,
