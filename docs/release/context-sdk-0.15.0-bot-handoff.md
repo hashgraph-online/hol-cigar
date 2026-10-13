@@ -1,4 +1,49 @@
-## October 13 latest handoff: complete runtime census and rebuild the genuine new source
+## October 13 latest handoff: qualify loader closure and private staging from passed census163
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original work packages and every original gate remain. Only the five-human trial
+is waived. ROOT owns W/Git/tests/VM/V; the existing GPT-6.1 Sol agent prepares
+source-only164 loader observation. No push/merge/tag/registry publication.
+
+**Full162 module17 controls passed**, `89ba82`, exit0. Its nine reused copy cases
+and eight large-library cases are overlapping coverage, not34 unique controls.
+Independent E/linux162-large-controls-root-review01.json12,444B SHA256
+`66045bb72df18a956d33767ea95cfcf4175494054da715d3fc3557ab5e54cbef`.
+The real5MiB fixture proved read calls at most64KiB. Structural positive metadata
+does not qualify an actual large-file copy; complete census provenance is required.
+
+**Fresh complete census163 passed:** `0e3955`/23199/`1743ed`, exit0, all3 commands
+and6 preflights, original600guest660host/fixed5. Exact local census is
+E/linux163-runtime-census-root01.json1,280,391B SHA256
+`5eec4b5ad1e22d9eaec97e87b4b7e207db1ed5d2fd3bd31dd7df2b43411e3779`.
+It contains2,633 regulars (715Python/1,918Node),370,536,508 total bytes, five unread
+metadata exclusions and one alias `lib/libpython3.14.so -> libpython3.14.so.1.0`.
+Required library136,655,376B SHA256
+`c86bd7acd285a87f44e8e46ad5db67c5d3bc29a057b6d2a15000ce7ede9dc46f`;
+identity `[64769,262536,136655376,1704067200000000000,1791387606533303053]`,
+producer0775/effective0755, UID501. Its exact metadata exception preserves all
+other128MiB/default/2GiB aggregate/8MiB manifest/64KiB streaming/original limits.
+Independent E/linux163-runtime-census-root-review01.json15,548B SHA256
+`1713a047372c5025acc196d40618165bdaa2a2263ce95fc16c410700764a9df2`.
+Do not convert the separate failed156/160 runs into passes.
+
+**Next action:** inspect sealed164 after arrival and execute its finite tool
+identity/version/ldd and recursive canonical dependency observer. All five ELF
+candidates are listed in163 review:Pythonbin,Nodebin,libpython,_dbm and_tkinter.
+Actual system/runtime library paths and missing-library disposition must come from
+raw observations. Then adapt a fresh private-copy/UV/cache stage explicitly to162
+census schema and its authoritative pin;153's pending schema is not silently valid.
+Canonical aliases need reviewed copies or an exact declared link contract. No
+original donor chmod, credential/config body reads, generic cap increase or library
+omission. All source162 copies remain unexecuted despite complete donor hashing.
+
+Source26a checkout/bundle154/155 is ready; fresh source-bound native/SDK products
+and full installed qualification still need actual execution. Historical f0/144
+artifacts stay exact historical identities. No ROOT handle is live; all55 WIP hashes
+remain unchanged. Windows135 and all final platform/benefit/capacity/independent
+rebuild/72h uninterrupted/24h recovery work remain pending.
+
+## October 13 previous handoff: complete runtime census and rebuild the genuine new source
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages and every original gate; only the five-human trial is

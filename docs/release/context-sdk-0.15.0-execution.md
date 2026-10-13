@@ -1,4 +1,49 @@
-## October 13 latest execution: current source authenticated; runtime staging controls qualified
+## October 13 latest execution: complete runtime donor census passed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and original release/resource/benefit/endurance gates remain.
+Only the five-human trial is waived. This continuation made concrete progress:
+new26a source/bundle authenticated, staging controls qualified, and a fresh complete
+runtime donor census passed after two separately preserved source refusals.
+
+**The complete17 source162 controls passed**, `89ba82`, exit0, under the original
+60-second/fixed5 profile. This suite includes the nine private-copy/extraction cases
+and eight exact-large-library cases; these counts overlap earlier153 coverage.
+Independent E/linux162-large-controls-root-review01.json12,444B SHA256
+`66045bb72df18a956d33767ea95cfcf4175494054da715d3fc3557ab5e54cbef`.
+Wrong role/path/size/type/mode/owner and missing/corrupt/duplicate census inputs
+refused. A real5MiB synthetic copy verified every read request stayed at most64KiB.
+No actual library/private runtime/UV copy is inferred from those structural tests.
+
+**Fresh full donor census163 passed**, `0e3955`/23199/`1743ed`, exit0. All three
+registered commands completed in one original660-second host aggregate with a
+600-second guest census and fixed5 cleanup. It hashed2,633 selected required regular
+files:715 Python and1,918 Node/npm, totaling370,536,508 bytes. The required Python
+shared library was retained and hashed through64KiB reads; SHA256
+`c86bd7acd285a87f44e8e46ad5db67c5d3bc29a057b6d2a15000ce7ede9dc46f`.
+The default128MiB guard remains for other files, with one exact stat/proof-enrolled
+136,655,376-byte library exception.2GiB aggregate/8MiB manifest and original
+release/resource bounds stayed unchanged. Five exact packaging/config metadata
+paths remained unread. One canonical libpython alias was recorded without traversal.
+
+Independent ROOT audit `5251bf`, E/linux163-runtime-census-root-review01.json15,548B
+SHA256 `1713a047372c5025acc196d40618165bdaa2a2263ce95fc16c410700764a9df2`,
+joins all9 host receipts/raw captures, exact source transfers, bounded compressed
+transport, role/path/identity/hash metadata, original executable143 hashes, exact
+library enrollment, five unread exclusions and current recorded host group absence.
+The exact1,280,391-byte census copy is E/linux163-runtime-census-root01.json SHA256
+`5eec4b5ad1e22d9eaec97e87b4b7e207db1ed5d2fd3bd31dd7df2b43411e3779`.
+Failed156 and160 remain failed; no partial results were pooled into this new pass.
+
+**Next:** inspect source-only164 finite loader observer for all five authenticated
+ELF candidates, then qualify canonical loader/library/alias dependencies and fresh
+private copies/UV version/offline caches. The new26a source/bundle remains ready
+for a genuine native/SDK rebuild. Full installed phases remain unadmitted. No ROOT
+execution handle is live;163 is terminal. All55 benchmark WIP hashes are unchanged.
+Windows135, final freeze/independent rebuild, both runtime pairs/all platforms,
+benefit/capacity and separate72h uninterrupted/24h recovery gates remain pending.
+
+## October 13 previous execution: current source authenticated; runtime staging controls qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and all original numerical/platform/distribution/benefit/
