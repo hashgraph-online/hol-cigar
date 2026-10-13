@@ -1,4 +1,107 @@
-## October 13 latest execution: R06 staged and building; Windows44 timeout audited
+## October 13 latest qualification: R06 failure audited; all scanner controls passed
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. All ten original packages and numerical,
+platform, distribution and endurance gates remain required; only the five-human
+trial is waived. The preceding progress-bar turn was a status observation, not
+implementation progress. This continuation completed actual evidence collection
+and independent qualification-harness controls.
+
+**R06 is terminal, failed, and preserved.** Actual launch `0efc63`, ROOT
+session73964, terminal `e8167b`, exit1. Do not poll it as live, restart it, or pool
+it with R04/R05. The host aggregate and 3,743-byte `pre-emergency.json` were
+published; the emergency observation completed within the original failure
+cutoff. Original4400/4200/1800/fixed5 and full features/tests were unchanged.
+
+Exact-path observer113 passed `e2338d`, session6670, terminal `3ef022`, exit0.
+Separate complete failure/log collectors114 passed `7bcff9`/session48885/
+terminal `c09fee` and `4e4c1d`/session38757/terminal `0ccfa5`, both exit0.
+Independent ROOT audit `014182`, E/linux015-r06-native-build-failure-root-review01.json,
+25,349B SHA256 `1d1863ef452dc4819d807c0b494ec3e7310b97024c1495be1a49a6b6b2bf882d`,
+joins complete raw command receipts, sourcef0 packaging, original deadlines,
+host snapshot/emergency and fresh cleanup observations. The first four Cargo
+checks succeeded. Full release compilation hit the original1800-second command
+limit at1800.175431406009 seconds, exit-9/TimeoutError. Complete stderr is1,755B
+of compiler progress, with no reported compiler error. Native report, manifest,
+adapter/core test receipts and postcheck151 are absent. The owner9060's recorded
+birth, command group9061, owner PGID9059 and exact named container06 are now absent.
+Failed evidence is retained; no native qualification is established.
+
+**All14 scanner112 controls passed**, actual `2ac92f`, session75112,
+terminal `ce7c7e`, exit0,8.280 seconds of test execution. Independent ROOT
+audit `472444`, E/linux015-phase113-scanner112-root-review03.json,47,262B SHA256
+`3f574ab2c876412dc7c1bd61c51857da6b29cefa6edc5584ae5798b6a21ddbef`,
+checks source closure, actual retained directory-swap/I/O traces, descriptor
+closure, current host group absence and all55 unchanged benchmark hashes.
+The fixture includes30,553 regular sample files plus its nested directory and
+executable:30,555 entries. Old/new rounded allocation agrees; old61,110 explicit
+lstat calls compare with new30,555 entry-stat calls. This is accounting/control
+evidence, not a production speedup claim. Earlier independent audit01 failed
+because it compared access time; audit02 expected exact OSError rather than the
+actual ENOTDIR subclass. Both failed audit sources/results remain preserved.
+
+Scanner108 remains rejected. Production scanner adoption and actual guest timing
+remain pending; requested GPT-6.1 Sol is preparing source-only timing observer115.
+Windows109's13 controls remain qualified; its fresh tasklist/manual ROOT review
+and full89-action installed-tree verification still need execution. Checkpoint18
+is historical and must not be used to claim session73964 is running. No push,
+merge, tag or publication occurred.
+
+## October 13 previous review: fresh Windows namespace and anchored scanner controls
+
+Goal remains **active**, approximately45% engineering readiness,0/10 fully
+release-qualified. All ten original packages and numerical/platform/distribution/
+endurance gates remain required; only the five-human trial is waived. The preceding
+progress-bar turn was a verified wait on actual73964 (`31bf4c`), not implementation
+completion. This turn produced new source-review, control and regression evidence.
+
+**R06 is still running in ROOT session73964**, actual launch `0efc63`. Poll that
+same handle; do not restart it because an observation times out. Actual current
+polls include `300576`, `75913f`, `d3a982`, `88a4d5`. The reviewed four-job source,
+fresh guest06/container06, original4400/4200/1800/fixed5 and full features/tests
+remain unchanged. Read-only host metadata `a6b19a` observed about2957 seconds
+since admission: precheck0 stdout123/stderr0; build-owner step1 stdout0/stderr0;
+postcheck2 not created. No native qualification or benefit is established.
+That metadata command used an incorrect guessed snapshot filename; actual reviewed
+snapshot source publishes `pre-emergency.json` (`a1b920`). Do not infer its absence
+from the guessed-name observation. Requested GPT-6.1 Sol is preparing source-only
+read-only phase observer113, with exact paths and bounded mutable-log snapshots.
+
+**Windows107 was rejected before execution.** ROOT `8a6081`,
+E/windows107-source-root-rejection01.json,49,110B SHA256
+`c825158cc1366dc193e3cc320d3450784a92017a4d53ec5252d3ee4e745be764`,
+verifies86/89 commands still referenced historical `cigar-installed-verifier42.cmd`.
+Preserve107 source and prior42 files; no107 controls or VM actions ran.
+Fresh109 corrects every actual command/destination and adds a namespace refusal
+control. All13 controls passed (`b54a65`, session42270, terminal `0c268f`, exit0).
+Independent ROOT audit `f4d69e`, E/windows109-controls-root-review01.json,40,390B
+SHA256 `59a6f30330923071e22da6c327fdf8ad98bd3cdc742746b8934e7f4684c80c81`,
+verifies actual retained outer-timeout phase/adoption/shared ledger, source closure,
+fresh89-command namespace and all5184 inventory-source entries. The old0.2-second
+custody control's temporary receipt is asserted by its test but removed by teardown;
+the retained1-second outer/direct-child controls are independently audited.
+Full installed-tree verification, fresh109 tasklist/manual ROOT review and native
+qualification remain pending. Defer heavy Windows inventory until R06 ends.
+
+**Scanner108 is not adopted.** ROOT synthetic witness `bc3ef0`,
+E/linux015-scanner108-directory-swap-root-witness01.json,1,290B SHA256
+`530facde9119fb847578ec4e4f919183ece7f529002b4af46eaea3e069005dda`,
+reproduced a directory changed to a symlink after stat/before recursion: actual
+scanner counted an unenrolled synthetic canary,1/4096 became2/8192 entries/bytes.
+Only owned synthetic fixtures were used; source108 and live R06 were unchanged.
+Fresh110 anchors directory descriptors and checks identities, retaining full-root
+accounting/cadence/cutoffs/ledger/retry/ceilings/floors. Four small focused controls
+passed `5d233a`, exit0; ROOT audit `9aed24`,
+E/linux015-anchors-controls-root-review110.json,8,339B SHA256
+`802899290743259dacbf98021c3eee30b66f052e8b469f09f3f6e3b6ac0e37df`.
+Those four assertions do not replace the complete14-control profile or guest timing.
+Fresh112 preserves110 scanner/owner bytes, strengthens actual-trigger/errno checks
+and retains descriptor/inode traces. Its entire14-test command, representative
+30553-file accounting comparison and actual guest timing remain unexecuted.
+Do not pool the four focused110 tests into full112 qualification or claim benefit.
+No production source/owner change, push, merge, tag or publication occurred.
+
+## October 13 previous execution: R06 staged and building; Windows44 timeout audited
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. All ten original packages and numerical,

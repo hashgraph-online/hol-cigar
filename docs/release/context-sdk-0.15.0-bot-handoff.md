@@ -1,4 +1,105 @@
-## October 13 latest handoff: R06 build launched after staging audit
+## October 13 latest handoff: R06 closed; scanner112 controls independently verified
+
+Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
+packages and complete numerical/platform/distribution/endurance gates; only the
+five-human trial is waived. The previous progress-bar turn was status-only.
+This continuation collected and independently audited actual failure/control
+evidence. No ROOT qualification execution handle remains live at this checkpoint.
+
+**Never poll73964 as live or restart R06.** Launch `0efc63`, terminal `e8167b`,
+exit1. V/linux015-production-build-resolved-root99-probe contains the host
+aggregate and actual3,743B `pre-emergency.json`; preserve both and all raw streams.
+Original4400/4200/1800/fixed5/full-profile/four-job/four-CPU/eight-GiB scope was
+unchanged. R04/R05/R06 remain separate failed runs.
+
+Observer113 `e2338d`/6670/`3ef022` passed. Complete114 failure collection
+`7bcff9`/48885/`c09fee` and logs `4e4c1d`/38757/`0ccfa5` passed separately under
+original60/45/fixed5, without pooling their timers. Independent ROOT `014182`:
+E/linux015-r06-native-build-failure-root-review01.json,25,349B SHA256
+`1d1863ef452dc4819d807c0b494ec3e7310b97024c1495be1a49a6b6b2bf882d`.
+It verifies sourcef0/clean30553-vendor staging, four successful command checks,
+actual1800.175431406009-second build TimeoutError/exit-9, full1,755B compiler
+progress stderr, original snapshot/emergency deadlines and fresh cleanup.
+Owner9060's recorded birth, groups9061/9059 and exact named container06 are
+absent. Native/report/adapter/core/post151 are missing. Do not infer memory fit,
+compiler fault, monitor causality or production benefit from this failure.
+Full raw copies are E/linux015-r06-failure-collection-root114-raw.json,50,254B
+SHA256 `48772e0f6ac7fa49362ebc8d8ba243a28d40534d14d62bc80f21533e2dfc2d84`,
+and E/linux015-r06-logs-collection-root114-raw.json,6,737B SHA256
+`9c35a99ca2511bc8c7505ee0c22428e2416ef1fbcb51c5ef128881a60d203576`.
+
+**Whole14 scanner112 controls passed**, `2ac92f`/75112/`ce7c7e`, exit0.
+Independent ROOT `472444`: E/linux015-phase113-scanner112-root-review03.json,
+47,262B SHA256 `3f574ab2c876412dc7c1bd61c51857da6b29cefa6edc5584ae5798b6a21ddbef`.
+All actual anchor traces retained; descriptors closed, outside synthetic inode
+unvisited, swaps caused ENOTDIR and injected I/O fault caused EIO. The30,553-file
+fixture plus two nested entries gives equal rounded allocations; old61,110
+explicit lstat calls versus new30,555 entry-stat calls. This does not measure
+production speedup. Preserve failed audit01 (access-time identity comparison)
+and02 (exact OSError class instead of its actual subclass);03 corrects those
+audit assumptions without changing tests or scanner source.
+
+Next: review/admit fresh source-only115 actual Linux guest timing/support observer
+before scanner adoption or another production build. Keep complete-root accounting,
+500ms cadence, ledger checks, retry/ceilings/floors and all original deadlines.
+Windows109's13 controls are verified; fresh tasklist/manual ROOT review and all89
+installed-tree actions remain pending. Preserve all55 held benchmark hashes and
+the full remaining gate list. Checkpoint18 is historical; next checkpoint must
+record73964 closed and the actual113/114/112 results. No publication occurred.
+
+## October 13 previous handoff: poll R06; use Windows109 and scanner112 proposals
+
+Goal **active**, about45%,0/10 fully release-qualified. All ten original packages
+and full numerical/platform/distribution/endurance gates remain; only five-human
+trials are waived. Previous progress-bar turn was a verified wait `31bf4c` on
+actual73964. This turn yielded source refusals and actual control/witness evidence.
+
+**First action remains poll ROOT session73964**, actual launch `0efc63`, output
+V/linux015-production-build-resolved-root99-probe. Actual live observations include
+`300576`, `75913f`, `d3a982`, `88a4d5`. Original fresh guest06/container06/four jobs/
+four CPUs/eight GiB/full profile/4400/4200/1800/fixed5 are unchanged. No native
+manifest/report/post151 success or measured benefit is proven. Do not restart from
+an observation timeout. Host metadata `a6b19a` at about2957 seconds since admission
+shows precheck0 stdout123/stderr0, owner step1 no bytes, postcheck2 not created.
+Its guessed snapshot filename was wrong; actual snapshot code uses
+`pre-emergency.json` (`a1b920`). Do not infer missing snapshot from that observation.
+Requested implementation agent is preparing read-only exact-path phase113;
+ROOT must review/admit it before observing mutable native logs.
+
+**Do not execute107.** ROOT `8a6081` rejection E/windows107-source-root-rejection01.json
+49,110B SHA256 `c825158cc1366dc193e3cc320d3450784a92017a4d53ec5252d3ee4e745be764`
+proves86/89 actual commands still used old42 wrapper path despite the GUIDE.
+No107 controls/VM actions ran. Fresh E/windows-installed-verifier-direct-ssh-plan-109
+and E/windows109-tasklist-preparation use fresh executable/output namespaces.
+All13 actual controls passed `b54a65`/session42270/terminal `0c268f`, exit0.
+ROOT `f4d69e` independent E/windows109-controls-root-review01.json,40,390B SHA256
+`59a6f30330923071e22da6c327fdf8ad98bd3cdc742746b8934e7f4684c80c81`.
+It verifies retained1-second outer/direct-child phase/ledger evidence and all89
+fresh command joins. The separate0.2-second old custody receipt was removed by
+test teardown; don't claim independent retention of it. Full5184-member/81-shard/
+two-census/89-action/7200/original60/fixed5 remains pending. Fresh tasklist/manual
+ROOT review must precede full109 staging; defer heavy inventory until R06 terminal.
+
+**Do not adopt108.** Actual ROOT synthetic witness `bc3ef0`,
+E/linux015-scanner108-directory-swap-root-witness01.json,1,290B SHA256
+`530facde9119fb847578ec4e4f919183ece7f529002b4af46eaea3e069005dda`,
+shows queued path recursion followed a replaced directory symlink and counted an
+unenrolled synthetic canary. No project/private dataset was inspected; fixtures,
+old108 source and live R06 are preserved. New110 uses anchored directory descriptors
+and no-follow relative opens; original accounting and safety profile are retained.
+Only four focused small controls actually passed `5d233a`/exit0, independently
+`9aed24`, E/linux015-anchors-controls-root-review110.json,8,339B SHA256
+`802899290743259dacbf98021c3eee30b66f052e8b469f09f3f6e3b6ac0e37df`.
+Fresh E/linux015-anchored-scanner-controls-proposal-112 keeps110 code bytes but
+strengthens actual trigger/errno checks and per-case raw FD/inode traces.
+Whole14 controls, representative30553-file comparison and actual guest timing are
+unexecuted; do not pool focused110 into full112 or change the running R06 owner.
+
+Checkpoint18 is historical. The next checkpoint must retain these actual new
+states/receipts, source112/109 and the current confirmed73964 observation. All55
+held benchmark hashes remain unchanged; no publication occurred.
+
+## October 13 previous handoff: R06 build launched after staging audit
 
 Goal **active**, approximately45%,0/10 fully release-qualified. Preserve all ten
 original packages and numerical/platform/distribution/endurance gates; only the
