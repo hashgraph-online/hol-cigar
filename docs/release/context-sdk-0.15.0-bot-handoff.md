@@ -1,4 +1,47 @@
-## October 13 latest handoff: poll live R07 build12062
+## October 13 latest handoff: poll Linux12062; preserve Windows128 failure
+
+Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
+packages and all original release gates; only the five-human trial is waived.
+Previous turn and this continuation made actual qualification progress. All55
+held benchmark files remain unchanged.
+
+**First action: poll ROOT12062**, R07 launch `364a5d`, latest running poll `6b7c69`.
+No terminal is recorded here. Metadata `dfed94`: step1 present, no aggregate or
+step2;151-entry toolchain precheck passed. Never restart because observation
+times out. Exact output V/linux015-production-build-resolved-root123-probe,
+original4400/4200/1800/fixed5/full features/package/tests remain unchanged.
+
+**Windows56341 is closed and failed**; launch `8908d2`, terminal `5bcb53`, exit1.
+Ten separately admitted128 setup actions passed and were independently reviewed.
+Tasklist `667f1a`/74969/`5302f6`, process audit `0d50fd`:
+E/windows128-tasklist-root-review01.json,30,858B SHA256
+`a5a93974c1855eb03171bdd36ae93eb2d9973014327ccbf16e0c4145422fb1cf`.
+Actual files and output use128; two inherited GUIDE126 labels are descriptive.
+All original60/fixed5/source/capture/capacity guards were retained.
+
+Native controls observed normal668 exit0, nonzero1296 exit7 and deadline3800
+exit124/jobzero/known handle exit. Original0.5 deadline expired before a ready
+marker was observed; deadline.ready missing caused FileNotFoundError. Descendant
+test and final four-control summary were never reached. Preserve complete raw
+V/windows-inventory-timing-execution-root128/native-job-controls captures and
+partial guest incoming/native-job-controls128 fixture. No timing was admitted.
+Independent `ea5e21`, E/windows128-native-failure-root-review01.json,32,912B SHA256
+`8d6fa85650bede25c978d1eb624697f1c87cb10ff14eef0b920accdc297b4153`,
+retains outer cleanup errors (disposal ValueError/kill PermissionError).
+Host97719 group and actors97727/97729 were currently absent; errors remain and
+negative host cleanup is unqualified. Do not infer prior116 guest cleanup.
+
+125/126 refused/unexecuted;127/128 immutable/failed. Prospective129 is unexecuted
+and must refuse failed128. GPT-6.1 Sol prepares a fresh source-only replacement:
+0.5 startup cancellation records actual readiness, and executing parent/grandchild
+readiness plus0.5 operation stays inside original12 and global45guest/60host/fixed5.
+E/windows-next-custody-controls-root-contract01.json preserves every user release
+gate and never changes127's marker requirement or claims128 passed. Review actual
+new sources/proof joins before execution; require new real controls and complete
+candidate timing before full5184/81shards/two-census/89action qualification.
+ROOT owns all tests/VM/V/W/Git actions. No publication occurred.
+
+## October 13 previous handoff: poll live R07 build12062
 
 Goal **active**, about45%,0/10 fully release-qualified. All ten original packages
 and complete numerical/platform/distribution/endurance gates remain required;

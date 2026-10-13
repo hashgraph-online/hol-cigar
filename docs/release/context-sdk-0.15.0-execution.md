@@ -1,4 +1,47 @@
-## October 13 latest execution: R07 stage audited; full build running
+## October 13 latest execution: Windows128 setup passed; native controls failed
+
+Goal **active**, about45%,0/10 fully release-qualified. All ten original packages
+and release-plan numerical/platform/distribution/endurance gates remain required;
+only the five-human trial is waived. Previous turn completed the R07 stage audit
+and launched its build. This turn made actual Windows setup/control progress.
+
+**Linux R07 build12062 remains live**, launch `364a5d`, latest poll `6b7c69`.
+Public metadata `dfed94` showed step1 still present, no final aggregate or step2.
+Its151-entry toolchain precheck passed. Original4400/4200/1800/fixed5 and full
+features/package/tests remain unchanged. Poll the same handle; do not restart
+after an observation timeout. Build/native/post-toolchain qualification is pending.
+
+**All ten Windows128 setup actions passed with independent ROOT reviews**:
+fresh tasklist, three explicit absences, three source copies and three exact
+source hashes. Actual process review `0d50fd`,
+E/windows128-tasklist-root-review01.json,30,858B SHA256
+`a5a93974c1855eb03171bdd36ae93eb2d9973014327ccbf16e0c4145422fb1cf`.
+Sources are reference15, inventory121 candidate and job-owned helper127. All
+actions retained original60/fixed5,64KiB streams,16MiB/256-entry control envelope,
+200GiB floor and fresh current-proof SSH endpoints. Setup is not timing evidence.
+
+**128 native controls failed**, launch `8908d2`, session56341, terminal `5bcb53`,
+exit1. Normal and nonzero child observations passed; the original0.5-second
+deadline case recorded known exit124, exact job membership/birth and jobzero,
+but no executing-ready marker. `deadline.ready` was missing, producing
+FileNotFoundError. The descendant case and final four-control summary never ran.
+Independent ROOT `ea5e21`, E/windows128-native-failure-root-review01.json,32,912B
+SHA256 `8d6fa85650bede25c978d1eb624697f1c87cb10ff14eef0b920accdc297b4153`,
+retains all raw failures and deadlines. Host outer cleanup also recorded
+owned-group-disposal ValueError and owned-group-kill PermissionError. Current
+recorded host actors/group were absent; that does not erase these errors or prove
+qualified negative-path cleanup. Reference/candidate timing was not admitted.
+
+Preserve127/128 and its partial synthetic fixture; never relabel the run passed.
+125/126 remain refused/unexecuted. Prospective129 refuses failed128. Source-only
+replacement controls separate0.5 startup cancellation from a genuine executing
+parent/grandchild0.5 operation within one original12-second case and global45/
+60/fixed5. Contract E/windows-next-custody-controls-root-contract01.json explicitly
+preserves the old failure and all user release gates. Actual new controls and
+timing still require independent qualification. All55 held benchmark hashes are
+unchanged; no publication occurred.
+
+## October 13 previous execution: R07 stage audited; full build running
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. All ten original packages and gates remain
