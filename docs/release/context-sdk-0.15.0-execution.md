@@ -1,3 +1,55 @@
+## October 13 latest execution: private runtime copied and UV loader qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical, platform, benefit, capacity and endurance gates
+remain; only the five-human trial is waived. The preceding progress-bar turn was
+a status check, with no new qualification. This continuation made actual progress.
+
+**Actual176 offline-input transfer passed**, `93daea`/97532/`f6b349`, exit0:
+65 commands,68 preflights,60 assets/30,210,086 bytes and27 archives. Independent
+audit `d522e6`, E/linux176-actual-transfer-root-review01.json73,590B SHA256
+`7c7a5241dee020099dfa9db6eedf8fa24ee338451ad33693749e2114892d44b0`
+joins133 host receipts/266 complete captures, the complete61-file SHA roster,
+UID0/mode0600 independent guest inodes and current same-birth transfer actor
+absence. Command order is joined through sealed source and receipt ordinals;
+command argv was not separately captured. Original660/45/fixed5 and all bounds
+remain. Historicalf0 dependency provenance is preserved, with no SDK relabelling.
+
+**Actual178 config import and private copy passed**, `f4942d`/16546/`def651`,
+exit0, seven commands/ten preflights,58.8771 host seconds. All six config controls
+passed `8c1eb0`; source/control audit `cec00b`, resolution audit `617b99`.
+Actual read-only collection `4b1c9f`/47450/`a0efb4` independently rehashed every
+one of2,675 private targets, retaining all five complete guest raw reports.
+Independent full audit `860184`, E/linux178-private-copy-root-review01.json
+15,266B SHA256 `d7a2299143c7311291c52f613d7055f84ec3930747040f4372c4b0678fbaf6a3`.
+Original600guest/660host, collection45guest/60host, fixed5, all capture/envelope/
+reserve gates and independent regular copies remain. Current owner PID and
+recorded driver group were absent; no grandchildren-reaping claim is made.
+
+**Actual private UV loader prerequisites are now independently qualified.**
+All nine185 policy controls passed `731c9a`, audit `bccfb7`. Actual read-only
+observation `3c587e`/2317/`ae0cd9` passed with seven dependencies, six resolving
+to authenticated private copies and one initially unenrolled interpreter alias.
+Preserve that observation as unqualified. Separate alias observation `0794e4`/
+8792/`73a1dc` proved the root-owned symlink chain to the existing168 canonical
+loader,236,616B SHA256 `c20a2dc8917c755f02b94049356320fe1f62ac7d9f8994731f807d9df39302da`,
+with its original identity and full bytes. Full seven-dependency/recursive168/
+private-copy join `6829d3` emits E/linux185-UV-loader-root-review01.json6,170B
+SHA256 `74d5cddfbbd80e820d8787270317a8fe5e82051cf3a8e903cb6e2e002d862273`.
+This qualifies the exact subject's loader graph, not UV execution, OS hermeticity,
+cache priming or installed SDKs. No missing/unparsed dependencies were ignored.
+
+**Native172 remains failed** under its original1,800-second compilation limit;
+no current native product or test success is inferred. The existing GPT-6.1 Sol
+agent sealed prospective R09 stage186/build187 with unchanged full coverage and
+deadlines, requiring fresh cold roots and Linux-only VM isolation. Their six
+controls are unexecuted. Windows remains Running; ROOT has not stopped any VM.
+Source188 prepares authenticated UV version and original174 offline priming,
+requiring actual proofs. All runtime/platform pairs, benefit/capacity gates,
+final freeze, independent rebuild and separate72h/24h remain pending. All55 held
+benchmark files remain unchanged and931 labels unread. No ROOT tool session is
+live after the terminal results above. No push, merge or publication occurred.
+
 ## October 13 current execution: native compilation timeout identified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Every

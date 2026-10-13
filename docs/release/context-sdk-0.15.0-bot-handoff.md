@@ -1,3 +1,69 @@
+## October 13 latest handoff: actual private copies and UV loader proof completed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten packages and every original gate; only the five-human trial is waived.
+ROOT owns W/Git/tests/VM/V; reuse the existing GPT-6.1 Sol source-only agent.
+All55 held benchmark files remain hash-identical; held931 labels stay unread.
+
+**No ROOT tool session is live.** Native172/68730 ended `32cf51`, exit1; do not
+restart or poll it as live. Its original1,800-second compilation timeout remains
+unresolved. New closed handles this continuation:97870/`81d885`,97532/`f6b349`,
+90866/`2f5d44`,16546/`def651`,47450/`a0efb4`,2317/`ae0cd9`,8792/`73a1dc`, all exit0.
+
+**Actual176 transport is qualified as an input prerequisite.** E/linux176-actual-transfer-root-review01.json
+73,590B SHA256 `7c7a5241dee020099dfa9db6eedf8fa24ee338451ad33693749e2114892d44b0`;
+all65 commands/68 preflights/133 receipts/266 complete captures,60 assets,
+27 archives and complete61-file SHA command. Guest review wrapper is
+E/linux176-guest-transfer-review-root01.json67,192B SHA256
+`af5d43d799adad586057a17ea801836a7da6c518aff7546a5dbf7282f0d3d492`.
+Root173 now exists with authentic source/proofs/incoming. Neither courier176 nor
+this transport may be reacquired/resumed. Oldf0 dependency provenance is unchanged;
+historical native/SDK artifacts cannot qualify current26a. Original660/45/fixed5.
+
+**Actual178 private copy is complete and audited.** Six config controls and
+independent source/resolution audits passed. Resolved packet
+E/linux015-private-config-resolved-178/descriptor.json26,189B SHA256
+`4240462c713daa3282adc8f5ba985cde3358bbbb74bd5399108d8c8fa4775b30`.
+Host evidence V/linux015-private-config-copy-root178-probe; raw read-only full
+collection V/linux178-copy-collection-root01. All2,675 targets were independently
+rehashed; five complete original reports are E/linux178-copy-evidence-root01.
+Authoritative review E/linux178-private-copy-root-review01.json15,266B SHA256
+`d7a2299143c7311291c52f613d7055f84ec3930747040f4372c4b0678fbaf6a3`;
+schema cigar.root.installed173.private-copy-review.v1, passed:true. It pins actual
+copy-result/config, private root device/inode, UV identity and namespace, with
+qualified original600/660 custody and fresh owner/driver absence. Root173 assets,
+copy-owner and courier178 now exist; no copy rerun or output overwrite.
+
+**Actual UV loader review is available for the next prerequisite.** Nine185
+controls passed. Actual observation `3c587e`/2317/`ae0cd9` retained the unresolved
+interpreter alias; keep E/linux185-actual-observation-root-review01.json diagnostic.
+Separate actual alias `0794e4`/8792/`73a1dc` proves /lib64 ->usr/lib64 and the
+loader symlink to the existing168 canonical regular file. All seven dependencies
+join the recursive168 graph and independently hashed private copies. Final
+E/linux185-UV-loader-root-review01.json6,170B SHA256
+`74d5cddfbbd80e820d8787270317a8fe5e82051cf3a8e903cb6e2e002d862273`,
+schema cigar.root.installed173.private-uv-loader-review.v1, passed:true. It does
+not claim UV version execution, cache priming, OS hermeticity or installed SDKs.
+Source188 prepares separate authenticated version/prime transport using these
+actual proofs. Inspect its sealed source and qualify full controls before any
+admission; null/uncertain prerequisites must still refuse before output.
+
+**Next native work is prospective R09, not a continuation of failed172.**
+Source186 stage and187 build are sealed, with six source controls unexecuted:
+E/linux015-native26a-isolated-stage-proposal-186 and
+E/linux015-native26a-isolated-build-proposal-187. Require authentic172 failure/
+184 diagnostics, fresh clean26a/407/cold-target/capacity proofs and Running Linux
+4CPU/8GiB with Windows/macOS Stopped before every action. This proposed isolation
+is not a proven timeout cure or dedicated physical-host qualification. Windows
+is currently Running; ROOT has not stopped/restarted any VM. Preserve all original
+stage/build/command/cleanup/envelope gates, full commands/tests/LTO/offline packages
+and no-pull image/toolchain identity. Inspect before controls or execution.
+
+Public proof142 is historical after alias observation;143 is the next counter.
+All installed runtime/platform pairs, numerical benefits/capacity, final freeze,
+independent cold rebuild and separate72h uninterrupted/24h recovery remain. Do
+not pool failures or infer qualified work packages from these input prerequisites.
+
 ## October 13 current handoff: native172 failed; complete fresh qualification
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
