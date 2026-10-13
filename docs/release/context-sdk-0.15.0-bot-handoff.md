@@ -1,4 +1,63 @@
-## October 13 latest handoff: R06 closed; scanner112 controls independently verified
+## October 13 latest handoff: collect completed R07 stage; no build admission yet
+
+Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
+packages and full numerical/platform/distribution/endurance gates; only the
+five-human trial is waived. Previous goal turn and this continuation made actual
+qualification progress. All55 held benchmark files remain unchanged.
+
+**R07 stage14000 is closed**, actual launch `759e12`, terminal `9e9d90`, exit0.
+First action is review/admit source-only124 and independently collect the stage
+receipts. V/linux015-production-stage-resolved-root123-probe is the fresh output.
+Never poll14000 as live or restart/reuse this stage. Sourcef0,
+guest `/home/construct.guest/cigar-015-native-f0-07`, container07, exact scanner112,
+four jobs/four CPUs/eight GiB and original600/fixed5 stage are admitted. Host
+metadata `964eeb` observed12 copies then step13 SHA stdout1,644B and step14 owner
+started before terminal publication. Final host aggregate now exists; full guest
+source state, scanner custody and cleanup still need independent review.
+Build4400/4200/1800/fixed5,
+full features/LTO/package/tests remains unexecuted and separately gated.
+
+Resolved123 independent audit `a88e91`:
+E/linux015-resolution-root-review123.json,113,683B SHA256
+`372d3ba50b64af00046960666d4d8d2aaaa668c0db2f7ee568c73e1620f92b49`.
+It joins actual source/asset/transfer/hash/exec paths, not just GUIDE claims.
+Stage descriptor SHA256 `e8f644866fe0093adee404335d5c2f9a8e621c701a9b63664e44a4393ea4444b`;
+build `e9eb0897862403c54ccc009ca82846ce61272ad85dfb2b9da7fb30d33722e6e1`.
+All six transfer controls `e00589` passed, independent `d52b86`,
+E/linux123-controls-root-review01.json,13,387B SHA256
+`84a7b3c2b5e2cdfb6886f3e622139fc26127dd7d19e83753ed4bce605710a48a`.
+Fresh119 actual `138106`/78567/`e8a496`, independent `0f794a`,
+E/linux015-r07-prestage-root-review119.json,28,220B SHA256
+`154607f3fd8c9f0ab4dfe677598ed58bbd03fc198da318de725b9b2615308971`.
+Fresh public112/stage admission123 must not be reused after freshness expires.
+
+**116 is failed and closed.** Tasklist, two absences, two copies and two exact
+source hashes passed independently. Focused member27 `376b94`/26230/`bc36b2`
+hit original60/fixed5 before inventory_ready: only CMD/Python entry and full
+manifest read1,378,275B/70.464ms are observed. No member inspection, full64 or
+retrospective guest cleanup is proven. Independent `58045f`:
+E/windows116-member27-failure-root-review01.json,29,411B SHA256
+`b3ab28a6321282a410577bbd12d97b35b2e5100c71ad8f763845e38692284f27`.
+All eight121 inventory controls passed `3ddf49`/16636/`eb72c7`, independent
+`4deb7c`, E/windows121-controls-root-review01.json,20,019B SHA256
+`20ef764777f5b0647ea456c460731a727f8c77cfd26a574ea8933a5f21064dd1`.
+The candidate preserves full5,184-entry inventory results and all other verifier
+functions. Actual Windows timing, all64/member hashes and full89 qualification
+still remain. Require fresh process review after116 before new guest work.
+
+**Do not execute118/120 stage or122.**118 SOURCE pointed at unchanged99 candidate;
+120 metadata resolved but stage hash index remained12 while SHA command is13.
+Both refused before stage; original99/118/120 artifacts remain preserved.
+122's transferred timing script unconditionally uses Unix-only signal APIs;
+it remains unexecuted. Source125/126 correction is pending. Requested GPT-6.1 Sol
+is preparing source-only124 R07 stage collector and portable Windows timing.
+ROOT owns all tests/VM actions; implementation agent performs source-only work.
+
+Checkpoint19 is historical. Next checkpoint must record actual stage14000 handle
+or genuine terminal, all116/119/120/121/123 dispositions, original scope and55
+benchmark hashes. No push, merge, tag or publication occurred.
+
+## October 13 previous handoff: R06 closed; scanner112 controls independently verified
 
 Goal **active**, about45%,0/10 fully release-qualified. Preserve all ten original
 packages and complete numerical/platform/distribution/endurance gates; only the

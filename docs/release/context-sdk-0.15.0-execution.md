@@ -1,4 +1,73 @@
-## October 13 latest qualification: R06 failure audited; all scanner controls passed
+## October 13 latest execution: R07 staged; inventory and transfer controls verified
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. All ten original packages and numerical,
+platform, distribution and endurance gates remain required; only five-human
+trials are waived. The preceding goal turn made actual control, cleanup-audit,
+timing and documentation progress. This continuation adds actual Windows setup,
+failure localization, eight inventory controls, six transfer controls and fresh
+R07 staging. None establishes final release qualification.
+
+**R07 staging completed**, launch `759e12`, ROOT session14000, terminal
+`9e9d90`, exit0. Do not poll14000 as live or restart/reuse this stage.
+Sourcef0, fresh guest07/container07, four jobs/four CPUs/eight GiB, exact scanner112
+and full package/features/tests remain unchanged. Stage has its original600-second
+window/fixed5 cleanup. Host metadata `964eeb` showed all15 step directories,
+step13 hash stdout1,644B and stage-owner step14 started with no capture bytes;
+that observation preceded terminal completion. Final host aggregate exists.
+Complete independent guest source/vendor/scanner/custody review remains pending;
+stage exit0 does not establish native or final release qualification.
+
+**Corrected R07 source123 passed full independent resolution review.** Actual
+resolver `6e43d0`, exit0, metadata only. ROOT `a88e91`,
+E/linux015-resolution-root-review123.json,113,683B SHA256
+`372d3ba50b64af00046960666d4d8d2aaaa668c0db2f7ee568c73e1620f92b49`,
+checks actual executable/source/payload/hash/command joins, all12 transfers,
+hash command13 and authenticated guest execution14. Stage descriptor23,106B
+SHA256 `e8f644866fe0093adee404335d5c2f9a8e621c701a9b63664e44a4393ea4444b`;
+build descriptor23,388B SHA256
+`e9eb0897862403c54ccc009ca82846ce61272ad85dfb2b9da7fb30d33722e6e1`.
+Build remains unexecuted and requires completed stage audit/fresh admission.
+Six actual-plan controls passed `e00589`, exit0; independent ROOT `d52b86`,
+E/linux123-controls-root-review01.json,13,387B SHA256
+`84a7b3c2b5e2cdfb6886f3e622139fc26127dd7d19e83753ed4bce605710a48a`.
+
+Fresh119 observation `138106`/78567/`e8a496` passed. ROOT `0f794a`,
+E/linux015-r07-prestage-root-review119.json,28,220B SHA256
+`154607f3fd8c9f0ab4dfe677598ed58bbd03fc198da318de725b9b2615308971`,
+joins actual prior9060 birth/groups9059/9061/container06 absence, new root07/
+container07 absence and bounded resource/clock/current public VM identity.
+Fresh public112 and stage admission123 bind the actual stage separately.
+
+**Windows116 focused diagnostic failed before inventory readiness.** All seven
+setup actions passed with independent custody/source-hash reviews. Actual
+member27 launch `376b94`/session26230/terminal `bc36b2`, exit1, hit original60/
+fixed5. It emitted CMD/Python entry and read the1,378,275B manifest in70.464ms,
+then no inventory_ready or member inspection. This does not establish a file
+fault or a measured bottleneck. ROOT `58045f`,
+E/windows116-member27-failure-root-review01.json,29,411B SHA256
+`b3ab28a6321282a410577bbd12d97b35b2e5100c71ad8f763845e38692284f27`,
+verifies retained phases and current host group absence. Guest cleanup is
+unproven; whole64 was not executed and must not be inferred from setup success.
+
+**All eight inventory121 controls passed**, `3ddf49`/16636/`eb72c7`, exit0.
+ROOT `4deb7c`, E/windows121-controls-root-review01.json,20,019B SHA256
+`20ef764777f5b0647ea456c460731a727f8c77cfd26a574ea8933a5f21064dd1`,
+checks full actual5,184-entry equality under POSIX/Windows lexical semantics,
+adversarial paths/conflicts and unchanged other verifier function ASTs.
+Windows runtime benefit and installed/native qualification remain pending.
+
+Preserve refused source118 (resolver read old99 candidate), and source/resolved
+metadata120 (stale transfer hash index12); neither staged a guest. Preserve
+unexecuted122: its timing script calls Unix-only SIGALRM/setitimer on Windows.
+Refusal receipts are E/linux015-resolution118-root-source-refusal01.json,
+E/linux015-resolution120-root-stage-refusal01.json and
+E/windows122-root-source-refusal01.json. Python API availability was checked
+against https://docs.python.org/3.14/library/signal.html. Requested GPT-6.1 Sol
+is preparing source-only124 stage collection and125/126 portable timing.
+All55 held benchmark hashes remain unchanged; no publication occurred.
+
+## October 13 previous qualification: R06 failure audited; all scanner controls passed
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. All ten original packages and numerical,
