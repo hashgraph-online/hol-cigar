@@ -1,3 +1,51 @@
+## October 13 latest handoff: transfer controls passed; preserve native172
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten packages and every original gate; only the five-human trial is waived.
+The previous status turn was a verified wait (`c22c92` running session68730).
+This turn completed the six176 controls and two independent evidence audits.
+
+**First action: poll live session68730**, launch `b40f04`, actual latest poll
+`b53607` running. Original4200guest/4400host/fixed5 and named R08 container/root
+are unchanged; details below. No success is presumed and no competing guest work
+or restarted native build is authorized by a polling timeout.
+
+**Source176 sealed and reviewed; guest transfer unexecuted.** E/linux015-private-input-transfer-proposal-176
+descriptor24,487B SHA256 `4fe73efbc784c57d36e421cfef03e6d2464be1632c5587b0c5153048ad1e5b91`;
+manifest3,550B SHA256 `2436af55d2e117d3e5ffd6f587cfe9f39811c4cdc858448dfbd4092b1407f368`;
+plan48,190B SHA256 `3ac10a6692ea142988fa76b96e072535532c74d21a5d34afd1899804631226d7`.
+All six structural controls passed `432a0e`; independent source/control audit
+`d13f5a`, E/linux176-controls-and-source-root-review02.json3,698B SHA256
+`12631f259e61122214c971400480516f30b245be634a1ae3146bdbe7a1dedd1b`.
+Complete60 assets/30,210,086 bytes =174 source closure, six actual proof roles,
+two transport helpers and27 authentic archives.65 commands copy61 destinations
+including inventory; index62 hashes all61 before UID0 dispatch. Fresh UID501
+courier176 and UID0 root173 source/proofs/incoming; assets directory must remain
+uncreated for174 exclusive acquisition. See176 GUIDE for original45 copier,
+660 transport/fixed5 and source/actor/current-birth/capacity admission requirements.
+
+Preserve failed reviewer01/tool `648b71`. Reviewer02 explicitly distinguishes
+unchanged historicalf0/package144 dependency provenance from current26a; generic
+dependency archives are reusable, old native/SDK artifacts are not new evidence.
+Actual176 guest result, SHA joins, new inodes/UID0mode0600 and current same-birth
+actor absence must be independently reviewed before authentic config import.
+Private-copy/prime600/660 and installed2160/2190/900Runner/30oracle/fixed5 remain.
+
+**Windows135 evidence now has a timing diagnosis**, `ede10e`, E/windows135-timing-root-review02.json
+3,893B SHA256 `6f2d80e28ad4363d508422fee0f43d9cb62c364732933a173f682139ef03ad0d`.
+Owner-to-SSH phase0.139s leaves59.86s; full64begin63done, no per-member timings.
+Do not claim input hashing consumed the deadline, file corruption, AV cause or
+original guest cleanup. Original135 remains failed; all89actions,64x81/5,184
+members/two censuses/7200aggregate/60action/fixed5 must run fresh. Preserve
+failed timing reviewer01 `ed1cfc`; reviewer02 checks the known CMD marker exactly.
+The existing GPT-6.1 Sol source-only agent prepares177 bounded timing and cleanup
+cause diagnostics, followed by174 authenticated config/UV/private-stage transport.
+No VM/tests/W/Git/V-body/network actions delegated. ROOT owns W/Git/tests/VM/V.
+
+All55 held benchmark files remain unchanged and931 held labels unread. Full
+platform/runtime matrix, new26a SDK artifacts, benefits/capacity, final freeze,
+independent rebuild and separate72h uninterrupted/24h recovery remain mandatory.
+
 ## October 13 latest handoff: preserve live native172; qualify private staging next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten

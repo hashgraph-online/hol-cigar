@@ -1,3 +1,47 @@
+## October 13 transfer controls and Windows timing diagnosis
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+work packages and original numerical, platform, benefit, capacity and endurance
+gates remain; only the five-human trial is waived. The preceding progress-bar
+turn was a **verified wait**: actual poll `c22c92` confirmed session68730 live.
+This continuation completed new controls and independent diagnostic audits.
+
+**All six sealed176 transfer controls passed**, tool `432a0e`, exit0, under the
+original60/fixed5 external owner. Independent audit `d13f5a` authenticates all60
+assets/30,210,086 bytes, the complete174 source closure, six proof roles and all27
+third-party archives, and joins all65 commands/61 copied destinations to the
+exact SHA command at index62. E/linux176-controls-and-source-root-review02.json
+3,698B SHA256 `12631f259e61122214c971400480516f30b245be634a1ae3146bdbe7a1dedd1b`.
+These controls are structural; actual guest transfer/private runtime copies,
+UV execution, cache priming and full installed qualification remain pending.
+
+Preserve failed audit `648b71` and its reviewer01: it incorrectly assumed the
+historical dependency manifest's source commit equalled current26a. Reviewer02
+explicitly verifies historicalf0/package144 provenance and current26a transport
+identity separately. The same third-party dependency archives can be reused;
+historical native/SDK artifacts cannot qualify the new source generation.
+Sealed176 source/plan/descriptor remain unchanged; no VM transfer was started.
+
+**Windows135 timing audit passed**, `ede10e`. Exact original failure, journal,
+phase, adoption, raw member events and5,184-member manifest joins establish that
+SSH startup began about0.139 seconds after owner start, leaving about59.86 seconds
+of the original60. The raw stream contains all64 begins and63 completions, with
+no per-member timestamps. Input rehashing did not exhaust the action deadline;
+the evidence does not establish corruption, antivirus or a particular slow-file
+cause. Original Windows135 remains failed, guest cleanup unproven, and the25
+completed shards cannot be reused as fresh full qualification. E/windows135-timing-root-review02.json
+3,893B SHA256 `6f2d80e28ad4363d508422fee0f43d9cb62c364732933a173f682139ef03ad0d`.
+Preserve failed parser audit `ed1cfc`: fresh reviewer02 validates the exact known
+CMD entry marker before parsing all remaining lines; it skips no unknown output.
+
+**Native172 remains live**, launch `b40f04`, session **68730**, latest actual
+poll `b53607` running. Keep original4200guest/4400host/fixed5,4CPU/8GiB. Do not
+restart on observation timeout or start competing guest work. The existing
+GPT-6.1 Sol agent prepares source-only177 timing/cleanup instrumentation, then
+authenticated174 config import/private-copy/UV prerequisites. ROOT owns execution.
+All55 held benchmark files remain hash-identical; held931 labels remain unread.
+No native172 success, installed release readiness or publication is claimed.
+
 ## October 13 latest execution: loader graph passed; genuine native rebuild running
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
