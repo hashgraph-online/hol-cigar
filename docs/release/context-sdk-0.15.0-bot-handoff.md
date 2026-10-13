@@ -59,6 +59,17 @@ is currently Running; ROOT has not stopped/restarted any VM. Preserve all origin
 stage/build/command/cleanup/envelope gates, full commands/tests/LTO/offline packages
 and no-pull image/toolchain identity. Inspect before controls or execution.
 
+**Do not execute186/187:** ROOT enrollment preflight subsequently found an
+empty-file self-pin in each top manifest. E/linux186187-source-enrollment-root-review02.json
+24,450B SHA256 `2da8635e5ba01ca4471d9783847bd217087a4eb786ebcbb2a4c56c9a88bf2d52`
+records both exact mismatches,147 verified local rows and48 external rows whose
+bodies were not read. Preserve186/187 byte-identically and unadmitted; after188
+seal, use fresh189/190 packets with manifests excluding their own self-reference
+and outer records pinning actual published manifests. No controls/VM action has
+run for these refused packets. Keep original coverage, budgets and isolation
+conditions. Failed source reviewer01 `c325a5` and checkpoint29 reviewer01 `4db2bb`
+are preserved; neither failure changes successful176/178/185 evidence.
+
 Public proof142 is historical after alias observation;143 is the next counter.
 All installed runtime/platform pairs, numerical benefits/capacity, final freeze,
 independent cold rebuild and separate72h uninterrupted/24h recovery remain. Do

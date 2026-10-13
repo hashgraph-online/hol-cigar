@@ -50,6 +50,16 @@ final freeze, independent rebuild and separate72h/24h remain pending. All55 held
 benchmark files remain unchanged and931 labels unread. No ROOT tool session is
 live after the terminal results above. No push, merge or publication occurred.
 
+ROOT subsequently refused the sealed186/187 enrollment before controls or VM
+actions: both top manifests enroll their own path with an empty-file hash. Local
+preflight `cf42d0`, E/linux186187-source-enrollment-root-review02.json24,450B
+SHA256 `2da8635e5ba01ca4471d9783847bd217087a4eb786ebcbb2a4c56c9a88bf2d52`,
+verifies147 local pin rows and identifies both mismatches;48 external registered
+bodies remain unread in this source-only preflight. Preserve those packets;
+prepare fresh corrected189/190 after188 is sealed. No source pin is skipped to
+admit execution. Preserve failed reviewer01 `c325a5` (registration schema) and
+checkpoint29 reviewer01 `4db2bb` (wrong nested stage path assumption).
+
 ## October 13 current execution: native compilation timeout identified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Every
