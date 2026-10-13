@@ -1,4 +1,68 @@
-## October 13 latest handoff: poll Windows73185; finish R07 artifact qualification
+## October 13 latest handoff: use qualified Linux144 archives; preserve failed Windows135
+
+Goal **active**, approximately45%,0/10 fully release-qualified. All ten original
+packages and numerical/platform/distribution/benefit/endurance gates remain;
+only the five-human trial is waived. ROOT owns tests/VM/V/W/Git; the existing
+GPT-6.1 Sol implementation agent prepares source in E. Entries below are historical.
+
+**No ROOT tool handle is live.** Windows73185 is CLOSED/FAILED (`a33705`, exit1);
+Linux package50200 is CLOSED (`c78e51`, producer exit0 but archive contract failed);
+checkout10738 is CLOSED (`965f0f`, exit0); readiness8289/61036 are CLOSED
+(`7eaa23`/`406120`, exit0); source audit88792 is CLOSED (`67b036`, exit0);
+replacement archive84314 is CLOSED (`fc9b8b`, exit0). Do not poll or restart these
+closed handles. Original native12062/collections31673/29584 remain terminal.
+
+**Next action: complete Linux installed-archive prerequisites.** Recorded clean
+sourcef0 (`f0d8f3721c492694d2b64f0f81268678c9b9cde6`) and complete native R07 tree
+E/linux015-r07-complete-native-root01 passed independent audits. New Linux144
+wheel/sdist/npm plus two source crates passed the maintained full archive contracts:
+E/linux144-distribution-artifacts-root01;
+[independent review](../../../releases/cigar-0.15.0-development/linux144-archives-root-review01.json),
+12,336B SHA256 `66963ae161525ac010254b78e3263455bd7a20a27545d9e1ea022d57b1efa780`.
+Seven actual source/binding/copy controls passed; no installed native worker ran.
+The wheel is4,924,081B SHA256
+`acb720d3b8207bc1e3b713382691023c6c81eee695f0db6fc663fcfa03e04ea1`;
+sdist213,771B SHA256 `bbd76a037ecb651b9a7acce7284a88981616fe839f5a9d5b690c160f5520447e`;
+npm5,372,536B SHA256 `0c23aad32967cb8c170ce26443fc72ba04bcb52df1378e7b19eb689939e463e7`.
+
+Source-only E/linux015-installed-qualification-proposal-143 remains UNADMITTED.
+Its historical141 archive inputs are unqualified and must be replaced in a fresh
+packet with genuine144 pins/audit. Review its bounded read-only readiness source
+before execution and use a fresh public VM admission. Obtain exact current Linux
+Python3.14.7/Node24.19.0 runtime pins, UV and the full locked pytest/hypothesis/
+hatchling/runtime wheelhouse and npm dependency cache. Do not relabel host Node
+as the Linux runtime. Full maintained wheel/sdist/npm/oracle/reference applications/
+shared views/positive-negative installed checks require a qualified operation owner,
+raw capture and failure cleanup adaptation; existing maintained900/30-second
+subprocess timeouts alone do not prove custody. Offline network isolation is still
+required. A prospective single-Linux `--allow-diagnostic` only allows a partial
+platform matrix; all Linux installed checks remain and no full release follows.
+
+**Windows135 failed at shard-025 after25 approved shards.** All89 actions/5,184
+members/81 original64-member shards/two censuses/7200 aggregate/60 action/fixed5
+remain mandatory; do not resume partial approvals or loosen the timers. The failed
+stream has64 beginnings and63 completions, last beginning
+`Doc/html/c-api/memory.html`. The inner result/SSH capture receipt is missing;
+the outer reports owned-group-disposal ValueError. Independent failure audit
+E/windows135-terminal-failure-root-review01.json,26,510B SHA256
+`99d9d096f73724a50637eb637d43cd9ae48fdefbb842c1f46bf2b96ceb65e2a7`.
+Fresh142 tasklist and exact owned-process query passed with raw capture joins;
+zero owned verifier processes were observed. Query review
+E/windows142-process-query-root-review01.json,13,709B SHA256
+`98e29cb81086cac1ed4a327a50a22953cd750a81576eb4a64b42354c37b158be`.
+The616B PowerShell progress stderr and prior audit refusals are preserved. Current
+host/guest process absence does not retroactively qualify original five-second
+cleanup. Fix and test the full verifier failure/custody path before a fresh run.
+
+140's compiler symlink refusal and141's actual missing wheel/sdist assets remain
+failed. The fresh144 stage adds authentic one-byte py.typed and byte-identical
+copies of five already enrolled guides; all190 old source joins are retained.
+All55 held benchmark hashes remain unchanged. Final freeze/rebuild, all seven
+native platform/distribution/installed qualifications, independent retrieval/
+durable benefits, original durable capacity and separate dedicated72h/24h studies
+remain incomplete. No push, merge, tag or publication occurred.
+
+## October 13 previous handoff: Windows73185 was live; finish R07 qualification
 
 Goal **active**, approximately45%,0/10 fully release-qualified. Preserve all ten
 original packages and gates; only the five-human trial is waived. Entries below

@@ -1,4 +1,83 @@
-## October 13 latest execution: R07 build passed; Windows135 full verification running
+## October 13 latest execution: Linux archive contracts passed; Windows135 failed
+
+Goal remains **active**, approximately **45%** engineering readiness and **0/10**
+fully release-qualified packages. All ten original packages and numerical,
+platform, distribution, benefit and endurance gates remain required; only the
+five-human trial is waived. The estimate is not a measured release-pass rate.
+Entries below are historical snapshots.
+
+**Windows135 is terminal and failed**, launch `3ebbdb`, session73185, terminal
+`a33705`, exit1. Do not poll73185 as live or resume its completed shards.
+The full profile retained its original89 actions/5,184 members/81 shards64/
+two censuses/7200 aggregate/60 action/sharedfixed5. It approved25 shards before
+shard-025 timed out. Its raw stream records64 member beginnings and63 completions;
+the last started member was Python documentation `Doc/html/c-api/memory.html`.
+This does not diagnose that file as faulty. The owner was killed before publishing
+its result and SSH capture receipt. The outer receipt also records
+owned-group-disposal ValueError; cleanup is unqualified. Independent failure audit
+`674233`, [retained review](../../../releases/cigar-0.15.0-development/windows135-terminal-failure-root-review01.json),
+26,510B SHA256 `99d9d096f73724a50637eb637d43cd9ae48fdefbb842c1f46bf2b96ceb65e2a7`,
+retains the raw failure joins and current host-group absence without converting
+partial approvals into a complete pass.
+
+**Fresh read-only Windows142 observation passed.** Three scope controls passed
+`4ea852`, independent review `cd23ad`. Tasklist `6adafe`/8289/`7eaa23` and a separately
+admitted process query `fc6df2`/61036/`406120` completed, exit0, under original60/
+fixed5. The scoped query found zero remaining processes matching the exact owned
+135 verifier paths. Independent query audit `0380ce`,
+[process review](../../../releases/cigar-0.15.0-development/windows142-process-query-root-review01.json),
+13,709B SHA256 `98e29cb81086cac1ed4a327a50a22953cd750a81576eb4a64b42354c37b158be`,
+preserves the616B stderr containing two completed PowerShell module-preparation
+progress records. Prior audit refusals `9b36d7` and `113895` remain recorded.
+No signals were sent. Current absence does not qualify135's original cleanup.
+
+**The clean sourcef0 checkout passed a full independent audit.** All14,794 tracked
+files, bytes, hashes and executable modes matched the authentic source inventory;
+HEAD/tree/clean Git checks passed. Review
+E/linux140-clean-source-root-review01.json SHA256
+`9d645535727008f3667bffdb7d8cf1634efdd63b71733ca760515c2a520d4b70`.
+The recorded R07 native build and all44 artifacts remain qualified as below.
+
+**Packaging140 and141 failures are preserved.** 140 refused a registered compiler
+symlink before stage creation. 141 used the independently verified canonical
+compiler paths and successfully produced three archives, but the actual maintained
+archive contract failed: the wheel lacked its typing marker and five guides;
+the sdist lacked the marker. Independent failure audit `472960`,
+E/linux141-package-contract-failure-root-review01.json SHA256
+`c46a5b56504be73f104291b3b993b54ffe5fc3e41decb43e7a72e1f2f22fdc20`.
+Producer success was not treated as archive qualification or installed-test admission.
+
+**Replacement144 archive contracts passed.** The staging correction preserves
+all190 prior SDK source joins, adds the genuine one-byte typing marker (191 joins),
+and copies the five already pinned guides into the wheel package with exclusive
+outputs and source/hash receipts. All seven actual binding/copy controls passed
+`749617`, independent review `e60725`. The offline producer `d0390e`/84314/`fc9b8b`
+completed, exit0, within original180/sharedfixed5 and unchanged resource bounds.
+Independent audit `cb7a8c`,
+[archive review](../../../releases/cigar-0.15.0-development/linux144-archives-root-review01.json),
+12,336B SHA256 `66963ae161525ac010254b78e3263455bd7a20a27545d9e1ea022d57b1efa780`,
+joins all eight owner receipts/raw captures, the six packaging steps, three SDK
+archives and two source crates. Maintained full Linux member contracts passed:
+Apache metadata/licenses, wheel RECORD, entrypoints, portable sdist, native source
+closure and all five exact native payload bytes in wheel/npm. The marker and
+five wheel guides also match authentic source bytes. All55 held benchmark hashes
+remain unchanged. No Linux native worker executed on the macOS host.
+
+The qualified archive copies are E/linux144-distribution-artifacts-root01.
+**Installed SDK execution has not run.** Source-only143 is unadmitted: its archive
+binding still refers to failed141 and its genuine Linux UV/full locked wheelhouse,
+npm cache/current runtime/qualified installed owner inputs are missing. Next,
+review its finite readiness probe, obtain exact authentic dependency/runtime pins,
+adapt the full maintained installed workflow to qualified custody, and bind144's
+review before execution. Do not substitute smoke tests or claim the seven-platform
+release from this Linux-only archive review.
+
+No ROOT tool handle remains live at this checkpoint. Final source freeze,
+independent rebuild, all supported-platform installed checks, held-out retrieval/
+durable benefit, dedicated72h uninterrupted/24h recovery studies and the original
+durable capacity gates remain pending. No push, merge, tag or publication occurred.
+
+## October 13 previous execution: R07 build passed; Windows135 was running
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. All ten original packages and numerical,
