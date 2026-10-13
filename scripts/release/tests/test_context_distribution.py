@@ -530,5 +530,129 @@ class NativeOfflinePackageReceiptTests(unittest.TestCase):
         with self.assertRaises(ReleaseError): self.validate()
 
 
+
+
+class InstalledDependencyGroupsTests(unittest.TestCase):
+    def test_invalid_python_group_contracts_refuse_before_install(self):
+        import qualify_context_distribution as qualification
+        for fault in ("missing-group", "missing-root", "wrong-version", "duplicate-root", "duplicate-lock"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory); base = root / "sdk/python"; base.mkdir(parents=True)
+                project = '[dependency-groups]\nprov-test=["prov==3.2.2","rdflib==7.6.0"]\ntelemetry-test=["opentelemetry-sdk==1.44.0"]\n'
+                lock = ''.join('[[package]]\nname='+json.dumps(name)+'\nversion='+json.dumps(version)+'\n' for name,version in {"pytest":"9.1.1","hypothesis":"6.168.0","prov":"3.2.2","rdflib":"7.6.0","opentelemetry-sdk":"1.44.0"}.items())
+                if fault == "missing-group": project = project.split('telemetry-test')[0]
+                elif fault == "missing-root": project = project.replace(',"rdflib==7.6.0"','')
+                elif fault == "wrong-version": project = project.replace('prov==3.2.2','prov==9.9.9')
+                elif fault == "duplicate-root": project = project.replace('"prov==3.2.2"','"prov==3.2.2","prov==3.2.2"')
+                else: lock += '[[package]]\nname="prov"\nversion="3.2.2"\n'
+                (base / "pyproject.toml").write_text(project); (base / "uv.lock").write_text(lock)
+                with self.assertRaises(ReleaseError): qualification.installed_test_dependencies(root)
+
+    def test_full_mandatory_groups_use_locked_versions(self):
+        import qualify_context_distribution as qualification
+        requirements = qualification.installed_test_dependencies(qualification.ROOT)
+        self.assertIn("prov==3.2.2", requirements)
+        self.assertIn("rdflib==7.6.0", requirements)
+        self.assertIn("opentelemetry-sdk==1.44.0", requirements)
+        self.assertTrue(any(value.startswith("pytest==") for value in requirements))
+        self.assertTrue(any(value.startswith("hypothesis==") for value in requirements))
+
+
+
+class InstalledNodeDependencyTests(unittest.TestCase):
+    def fixture(self):
+        import base64, hashlib, io, tarfile, shutil
+        import tempfile
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / "sdk/typescript").mkdir(parents=True)
+        names = {"@opentelemetry/api": "1.9.1", "@opentelemetry/core": "2.11.0",
+                 "@opentelemetry/resources": "2.11.0", "@opentelemetry/sdk-metrics": "2.11.0",
+                 "@opentelemetry/semantic-conventions": "1.43.0", "@bufbuild/protobuf": "2.12.1"}
+        (root / "sdk/typescript/package.json").write_text(json.dumps({"devDependencies": {"@opentelemetry/sdk-metrics": "2.11.0"}}))
+        rows, lock = [], "packages:\n"
+        for index, (name, version) in enumerate(names.items()):
+            path = root / f"{index}.tgz"
+            body = json.dumps({"name": name, "version": version}).encode()
+            with tarfile.open(path, "w:gz") as archive:
+                entry = tarfile.TarInfo("package/package.json"); entry.size = len(body)
+                archive.addfile(entry, io.BytesIO(body))
+            raw = path.read_bytes(); integrity = "sha512-" + base64.b64encode(hashlib.sha512(raw).digest()).decode()
+            lock += f"  '{name}@{version}':\n    resolution: {{integrity: {integrity}}}\n"
+            rows.append(dict(name=name, version=version, path=str(path), bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(), integrity=integrity))
+        (root / "pnpm-lock.yaml").write_text(lock)
+        manifest = root / "manifest.json"
+        data = dict(schema="cigar.installed-node-test-dependencies.v1", source_lock_sha256=hashlib.sha256(lock.encode()).hexdigest(), packages=rows)
+        manifest.write_text(json.dumps(data)); return root, manifest, data
+
+    def test_authentic_local_test_only_closure(self):
+        import qualify_context_distribution as qualification
+        root, manifest, data = self.fixture()
+        self.assertEqual(qualification.installed_node_test_dependencies(root, manifest), [Path(row["path"]) for row in data["packages"]])
+
+    def test_actual_prepare_refuses_invalid_inputs_before_output_or_runner(self):
+        import qualify_context_distribution as qualification
+        for fault in ("python-group", "node-manifest"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory); base = root / "sdk/python"; base.mkdir(parents=True)
+                project = '[dependency-groups]\nprov-test=["prov==3.2.2","rdflib==7.6.0"]\ntelemetry-test=["opentelemetry-sdk==1.44.0"]\n'
+                if fault == "python-group": project = '[project]\nname="fixture"\n'
+                (base / "pyproject.toml").write_text(project)
+                (base / "uv.lock").write_text(''.join('[[package]]\nname='+json.dumps(name)+'\nversion='+json.dumps(version)+'\n' for name,version in {"pytest":"9.1.1","hypothesis":"6.168.0","prov":"3.2.2","rdflib":"7.6.0","opentelemetry-sdk":"1.44.0"}.items()))
+                output = root / "MUST_NOT_EXIST"
+                args = SimpleNamespace(platform="linux-x64-gnu", candidate=root / "candidate", output=output,
+                                       runtime="current", allow_diagnostic=False, node_test_dependency_manifest=None)
+                with mock.patch.object(qualification, "ROOT", root), mock.patch.object(qualification, "host_matches", return_value=True), mock.patch.object(qualification, "runtime_versions", return_value=qualification.RUNTIMES["current"]), mock.patch.object(distribution, "verify_candidate", return_value={"platforms":["linux-x64-gnu"],"source_binding":{},"diagnostic":False}), mock.patch.object(context_sdk_inputs, "require_unchanged"), mock.patch.object(distribution, "Runner") as runner:
+                    with self.assertRaises(ReleaseError): qualification.prepare(args)
+                    runner.assert_not_called()
+                self.assertFalse(output.exists())
+
+    def test_registered_archive_oversize_refuses_before_file_read(self):
+        import qualify_context_distribution as qualification
+        root, manifest, data = self.fixture()
+        data["packages"][0]["bytes"] = 16 * 1024 * 1024 + 1
+        manifest.write_text(json.dumps(data))
+        with mock.patch.object(distribution, "file_record") as read:
+            with self.assertRaises(ReleaseError): qualification.installed_node_test_dependencies(root, manifest)
+            read.assert_not_called()
+
+    def test_reusable_generator_authenticates_and_exclusively_publishes(self):
+        import context_node_test_inputs as inputs
+        root, _, data = self.fixture()
+        for row in data["packages"]:
+            source = Path(row["path"])
+            source.rename(root / (row["name"].lstrip("@").replace("/", "-") + "-" + row["version"] + ".tgz"))
+        output = root / "generated"
+        result = inputs.generate(root, output, archive_directory=root, acquire=False, npm="MUST_NOT_EXECUTE")
+        document = json.loads(result.read_bytes())
+        self.assertEqual(len(document["packages"]), 6)
+        self.assertEqual(document["source_lock_sha256"], hashlib.sha256((root / "pnpm-lock.yaml").read_bytes()).hexdigest())
+        with self.assertRaises(FileExistsError): inputs.generate(root, output, archive_directory=root, acquire=False, npm="MUST_NOT_EXECUTE")
+
+    def test_generator_rejects_ambiguous_lock_before_output(self):
+        import context_node_test_inputs as inputs
+        root, _, _ = self.fixture()
+        lock = root / "pnpm-lock.yaml"; lock.write_bytes(lock.read_bytes() + lock.read_bytes())
+        output = root / "MUST_NOT_EXIST"
+        with self.assertRaises(ReleaseError): inputs.generate(root, output, archive_directory=root, acquire=False, npm="MUST_NOT_EXECUTE")
+        self.assertFalse(output.exists())
+
+    def test_missing_manifest_refuses(self):
+        import qualify_context_distribution as qualification
+        with self.assertRaises(ReleaseError): qualification.installed_node_test_dependencies(Path("."), None)
+
+    def test_missing_duplicate_wrong_version_and_corrupt_archive_refuse(self):
+        import qualify_context_distribution as qualification
+        for fault in ("missing", "duplicate", "version", "corrupt", "lock"):
+            with self.subTest(fault=fault):
+                root, manifest, data = self.fixture()
+                if fault == "missing": data["packages"].pop()
+                elif fault == "duplicate": data["packages"][-1] = data["packages"][0]
+                elif fault == "version": data["packages"][3]["version"] = "9.9.9"
+                elif fault == "corrupt": Path(data["packages"][0]["path"]).write_bytes(b"invalid")
+                elif fault == "lock": (root / "pnpm-lock.yaml").write_text("packages:\n")
+                manifest.write_text(json.dumps(data))
+                with self.assertRaises(ReleaseError): qualification.installed_node_test_dependencies(root, manifest)
+
 if __name__ == "__main__":
     unittest.main()

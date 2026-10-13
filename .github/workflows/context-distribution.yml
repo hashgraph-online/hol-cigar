@@ -189,9 +189,12 @@ jobs:
       - name: Install and test exact archives on macOS or Windows
         if: runner.os != 'Linux'
         run: |
+          python scripts/release/context_node_test_inputs.py --acquire \
+            --output "${RUNNER_TEMP}/node-test-inputs" --npm "$(command -v npm)"
           python scripts/release/qualify_context_distribution.py prepare \
             --candidate "${RUNNER_TEMP}/candidate" --output "${RUNNER_TEMP}/installed" \
-            --platform "${CIGAR_PLATFORM}" --runtime "${CIGAR_RUNTIME}" --uv "$(command -v uv)" --npm "$(command -v npm)"
+            --platform "${CIGAR_PLATFORM}" --runtime "${CIGAR_RUNTIME}" --uv "$(command -v uv)" --npm "$(command -v npm)" \
+            --node-test-dependency-manifest "${RUNNER_TEMP}/node-test-inputs/manifest.json"
       - name: Run macOS consumers with all network access denied
         if: runner.os == 'macOS'
         run: |
@@ -209,10 +212,15 @@ jobs:
             --tag cigar-context-consumer scripts/release/containers
           docker run --rm --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly" --mount "type=bind,src=${RUNNER_TEMP},dst=/out" \
+            --workdir /src cigar-context-consumer scripts/release/context_node_test_inputs.py \
+            --acquire --output /out/node-test-inputs --npm /usr/local/bin/npm
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly" --mount "type=bind,src=${RUNNER_TEMP},dst=/out" \
             --env UV_CACHE_DIR=/out/uv-cache --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory \
             --env GIT_CONFIG_VALUE_0=/src --workdir /src cigar-context-consumer \
             scripts/release/qualify_context_distribution.py prepare --candidate /out/candidate --output /out/installed \
-            --platform "${CIGAR_PLATFORM}" --runtime "${CIGAR_RUNTIME}" --uv /usr/local/bin/uv --npm /usr/local/bin/npm
+            --platform "${CIGAR_PLATFORM}" --runtime "${CIGAR_RUNTIME}" --uv /usr/local/bin/uv --npm /usr/local/bin/npm \
+            --node-test-dependency-manifest /out/node-test-inputs/manifest.json
           docker run --rm --network none --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly" --mount "type=bind,src=${RUNNER_TEMP},dst=/out" \
             --env UV_CACHE_DIR=/out/uv-cache --workdir /src cigar-context-consumer \

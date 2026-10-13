@@ -9,6 +9,9 @@ No phase calls a model provider or uses an LLM to judge the fixture answers.
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
+import re
 import errno
 import json
 import os
@@ -68,10 +71,93 @@ def environment(output: Path) -> dict:
     result = os.environ.copy()
     result.pop("CIGAR_TEST_WORKER", None)
     result.pop("CIGAR_TEST_STALLED_WORKER", None)
+    result.pop("CIGAR_TEST_OTEL_PACKAGE", None)
     result["PYTHONPATH"] = ""
     result["PYTHONIOENCODING"] = "utf-8"
     result["npm_config_cache"] = str(output / "npm-cache")
     return result
+
+
+def installed_test_dependencies(root: Path) -> list[str]:
+    """Install exact locked roots for every mandatory Python installed-test group."""
+    locked = tomllib.loads((root / "sdk/python/uv.lock").read_text())
+    project = tomllib.loads((root / "sdk/python/pyproject.toml").read_text())
+    versions = {}
+    require(isinstance(locked.get("package"), list), "test dependency lock package list missing")
+    groups_document = project.get("dependency-groups")
+    require(isinstance(groups_document, dict), "mandatory dependency-groups document missing")
+    for item in locked["package"]:
+        name = item["name"].lower().replace("_", "-")
+        require(name not in versions, "ambiguous test dependency lock entry")
+        versions[name] = item["version"]
+    required = {"pytest", "hypothesis"}
+    groups = {"prov-test": {"prov", "rdflib"}, "telemetry-test": {"opentelemetry-sdk"}}
+    for group, expected in groups.items():
+        entries = groups_document.get(group)
+        require(isinstance(entries, list) and bool(entries), "mandatory installed-test group missing")
+        names = set()
+        for requirement in entries:
+            require(isinstance(requirement, str) and requirement.count("==") == 1,
+                    "installed-test group requires exact locked versions")
+            name, version = requirement.split("==")
+            name = name.lower().replace("_", "-")
+            require(name not in names, "duplicate installed-test group root")
+            names.add(name)
+            require(versions.get(name) == version, "installed-test group differs from lock")
+            required.add(name)
+        require(names == expected, "mandatory installed-test group roots differ")
+    require(required <= versions.keys(), "mandatory test dependency missing from lock")
+    return [f"{name}=={versions[name]}" for name in sorted(required)]
+
+
+def installed_node_test_dependencies(root: Path, manifest_path: Path | None) -> list[Path]:
+    """Authenticate test-only local tarballs against the committed pnpm lock."""
+    require(manifest_path is not None, "test-only Node dependency manifest required")
+    manifest_path = manifest_path.absolute()
+    require(all(not ancestor.is_symlink() for ancestor in (manifest_path, *manifest_path.parents)),
+            "Node test manifest path contains symlink")
+    require(manifest_path.is_file() and 0 <= manifest_path.stat().st_size <= 65536,
+            "Node test manifest exceeds input bound")
+    manifest = load_json(manifest_path)
+    lock = (root / "pnpm-lock.yaml").read_bytes()
+    require(manifest.get("schema") == "cigar.installed-node-test-dependencies.v1",
+            "unsupported Node test dependency manifest")
+    require(manifest.get("source_lock_sha256") == hashlib.sha256(lock).hexdigest(),
+            "Node test dependency lock changed")
+    package = load_json(root / "sdk/typescript/package.json")
+    metrics = package["devDependencies"]["@opentelemetry/sdk-metrics"]
+    names = {"@opentelemetry/api", "@opentelemetry/core", "@opentelemetry/resources",
+             "@opentelemetry/sdk-metrics", "@opentelemetry/semantic-conventions",
+             "@bufbuild/protobuf"}
+    rows = manifest.get("packages")
+    require(isinstance(rows, list) and len(rows) == len(names), "incomplete Node test closure")
+    seen, archives = set(), []
+    for row in rows:
+        name, version = row["name"], row["version"]
+        require(name in names and name not in seen, "duplicate or unexpected Node test dependency")
+        seen.add(name)
+        if name == "@opentelemetry/sdk-metrics":
+            require(version == metrics, "Node metrics version differs from source")
+        pattern = r"(?m)^  '" + re.escape(name + "@" + version) + r"':\n    resolution: \{integrity: (sha512-[A-Za-z0-9+/=]+)\}"
+        matches = re.findall(pattern, lock.decode())
+        require(len(matches) == 1 and matches[0] == row["integrity"], "Node test dependency differs from lock")
+        archive = Path(row["path"]).absolute()
+        require(all(not ancestor.is_symlink() for ancestor in (archive, *archive.parents)),
+                "Node test archive path contains symlink")
+        require(type(row.get("bytes")) is int and 0 <= row["bytes"] <= 16 * 1024 * 1024,
+                "Node test archive registered size exceeds bound")
+        require(archive.is_file() and archive.stat().st_size == row["bytes"],
+                "Node test archive size differs before reading")
+        require(distribution.file_record(archive) == {"bytes": row["bytes"], "sha256": row["sha256"]},
+                "Node test archive changed")
+        body = archive.read_bytes()
+        require("sha512-" + base64.b64encode(hashlib.sha512(body).digest()).decode() == row["integrity"],
+                "Node test archive integrity differs from lock")
+        info = json.loads(distribution.archive_files(archive)["package/package.json"])
+        require(info["name"] == name and info["version"] == version, "Node archive package identity differs")
+        archives.append(archive)
+    require(seen == names, "missing Node test dependency")
+    return archives
 
 
 def prepare(args) -> None:
@@ -92,9 +178,19 @@ def prepare(args) -> None:
     context_sdk_inputs.require_unchanged(
         ROOT, report["source_binding"], allow_dirty=report["diagnostic"]
     )
+    test_dependencies = installed_test_dependencies(ROOT)
+    node_test_archives = installed_node_test_dependencies(ROOT, args.node_test_dependency_manifest)
     output = args.output.absolute()
     output.mkdir(parents=True, exist_ok=False)
     runner = distribution.Runner(output, environment(output))
+    configs = output / "owned-npm-configs"
+    configs.mkdir(mode=0o700)
+    for name in ("user.npmrc", "global.npmrc"):
+        (configs / name).write_bytes(b"")
+        (configs / name).chmod(0o600)
+    runner.environment["npm_config_userconfig"] = str(configs / "user.npmrc")
+    runner.environment["npm_config_globalconfig"] = str(configs / "global.npmrc")
+
     metadata = context_platforms.platforms()[args.platform]
     worker = (
         candidate
@@ -123,12 +219,6 @@ def prepare(args) -> None:
     }
     archives = candidate / "artifacts"
     dependency_receipts = {}
-    locked = tomllib.loads((ROOT / "sdk/python/uv.lock").read_text())
-    test_dependencies = [
-        f"{item['name']}=={item['version']}"
-        for item in locked["package"]
-        if item["name"] in {"pytest", "hypothesis"}
-    ]
     for kind, archive in (
         (
             "wheel",
@@ -225,6 +315,13 @@ def prepare(args) -> None:
     npm.mkdir()
     (npm / "package.json").write_text('{"private":true,"type":"module"}\n')
     command = distribution.npm_command(args.npm)
+    test_dependencies_project = output / "npm-test-dependencies"
+    test_dependencies_project.mkdir()
+    (test_dependencies_project / "package.json").write_text('{"private":true,"type":"module"}\n')
+    runner.run("npm-test-dependencies-install", [*command, "install", "--offline",
+               "--ignore-scripts", "--no-audit", "--no-fund", *node_test_archives],
+               cwd=test_dependencies_project)
+    runner.environment["CIGAR_TEST_OTEL_PACKAGE"] = str(test_dependencies_project / "package.json")
     runner.run(
         "npm-install",
         [
@@ -632,6 +729,7 @@ def main() -> None:
     parser.add_argument("--runtime", choices=RUNTIMES, default="current")
     parser.add_argument("--uv", default="uv")
     parser.add_argument("--npm", default="npm")
+    parser.add_argument("--node-test-dependency-manifest", type=Path)
     parser.add_argument("--stalled-worker", type=Path)
     parser.add_argument("--allow-diagnostic", action="store_true")
     parser.add_argument("--evidence-dir", type=Path)

@@ -1,4 +1,91 @@
-## October 13 latest execution: Linux archive contracts passed; Windows135 failed
+## October 13 latest execution: installed-test recipe fixed; offline inputs and namespace verified
+
+Goal **active**, approximately45% engineering readiness,0/10 fully release-qualified
+packages. All ten original packages and numerical/platform/distribution/benefit/
+endurance gates remain; only the five-human trial is waived. The previous goal
+turn made concrete progress: qualified144 archives replaced failed141 and the
+Windows135 failure was audited. Earlier entries below are historical.
+
+**Linux runtime readiness143 passed**, `1d4933`/16151/`ed4fba`, exit0. Independent
+audit `32d02b`, E/linux143-readiness-root-review01.json,7,453B SHA256
+`2d3e92267239f88c2af643a678fe1d15ca10959479a47b7844483c3122a3eacc`,
+joins two commands/five public preflights, exact Python3.14.7/Node24.19.0/npm
+hashes and clean host receipts. UV was absent at the three inspected Linux paths.
+The authoritative tool policy requires UV0.12.18, minimum Protobuf6.33.5 and
+current Protobuf7.36.2; host UV0.12.3 is not the required Linux installer.
+
+**All27 test/tool dependency archives were acquired and independently audited.**
+21 Python/tool wheels include the16 locked test packages (including complete PROV
+and OpenTelemetry groups), the pinned build backend closure, UV0.12.18 and the
+current Protobuf wheel. Actual `de0f1a`/73050/`425ae1`, exit0, retained26,417,907B.
+Independent `fe6fa8`,
+[wheelhouse review](../../../releases/cigar-0.15.0-development/linux015-offline-python-wheelhouse-root-review01.json),
+26,295B SHA256 `7dc593283c729de9e1d9a5b7392ed5f062919dd5ea579e69792cd303f1da16ad`,
+verifies all lock/public metadata joins, wheel identities, complete RECORD/member
+hashes and the UV ELF64 x86-64 member without extracting or executing it.
+Six Node tarballs cover the complete locked test-only OpenTelemetry metrics closure
+and production Bufbuild dependency. Actual `2c97e6`/34384/`4e6027`, exit0;
+independent `0dd8e0`, E/linux015-offline-node-tarballs-root-review01.json,416,959B
+SHA256 `2a61822892a3cfd3b4371c3d317a01e29d65ab4c11ba447cbeb08f36be273298`,
+joins original pnpm SHA512 integrity, exact package identities and all regular
+members. No packages were installed. The initial metadata request failed TLS
+issuer-chain verification (`982723`) and is preserved. Fresh acquisition used the
+pinned public system CA bundle with certificate/hostname verification enabled;
+no verification was disabled. Unexecuted Node source03 allowlist mismatch was
+caught before execution and retained; corrected04 was used for the successful run.
+
+**Disposable Linux namespace capability146 passed**, `8270f4`/56405/`981414`, exit0.
+Independent `0ffb51`, E/linux146-namespace-root-review01.json,5,859B SHA256
+`e8be207584c3ab4efabd315909bdd3880da4e0f19dff6cbd93e333ac97de78fc`,
+joins one command/four public preflights. The probe established distinct private
+network/mount namespaces before changing private mount propagation/sysfs, observed
+only loopback, enabled it, completed a real local TCP exchange and received kernel
+ENETUNREACH101 for outbound connection. Parent namespace identities stayed unchanged;
+no child workloads or persistent/global configuration changes occurred. This
+qualifies namespace capability, not an installed phase or its descendant cleanup.
+
+**The maintained installed-test recipe now includes the mandatory adapter tests.**
+Python preparation installs exact locked pytest/Hypothesis/PROV/telemetry roots.
+Node preparation authenticates six test tarballs against the committed pnpm lock,
+then installs them offline into a separate test project with explicit routing.
+SDK production dependencies are unchanged. Missing/duplicate/mismatched inputs,
+oversized archives and manifests refuse before installation. The reusable
+context_node_test_inputs.py helper supports authenticated local archives or an
+explicit separate acquisition phase. Both CI prepare callers generate/pass the
+manifest; release README documents the operator commands. The helper is included
+in the source binding, so the final candidate must use a fresh source closure.
+Recorded f0 native/archive passes remain historical evidence for those exact inputs.
+
+145's initial37-test module passed. 147's first two-suite aggregate failed when
+its output sampler raced synthetic temporary-file cleanup; the40-test distribution
+suite had completed, but the source-binding suite was incomplete. Preserve the
+failed aggregate (`d788c2`/78092/`be3dac`, exit1). Fresh148 records at most three
+metadata retries within the same original60/fixed5, with unchanged resource bounds.
+**Both complete modules then passed:40 distribution tests and19 source-binding
+tests**, `c5c8fb`/9272/`17fe2f`, exit0. Independent `2e7f7d`,
+E/installed148-product-tests-root-review01.json,6,391B SHA256
+`354392d160533ba0a54ecd38ad3afc4eb73e012fa9916b7820a77f9619008357`.
+The new regression actually invokes prepare with valid mocked prerequisites and
+invalid dependency inputs, proving no output/Runner creation; it replaces the
+earlier AST-position assertion. No failed runs were pooled or relabelled passed.
+
+**Actual offline helper execution149 also passed**, `6e7ef3`, exit0, using all
+six genuine tarballs and a non-executable npm sentinel. It exclusively published
+the validated manifest with all source-lock/SRI/package/hash joins. Independent
+`c45703`, E/installed149-real-input-generator-root-review01.json,6,030B SHA256
+`5301952ba15eb73549245332de5c9c4afcfb755d884ecbe626e407f47e8aaa35`.
+No network, npm installation or Linux worker ran in that check.
+
+**Full installed execution remains unadmitted.** 145/147 source boundaries retain
+unresolved legitimate installer-link accounting, shared failure-ledger/control
+receipt joins, guest staging/cache/UV version and full phase custody. Source-only150
+is preparing those corrections, including a discovered scanner API argument/return
+mismatch; it has not established a run. No ROOT test/VM handle remains live.
+All55 held benchmark hashes are unchanged. Windows135 remains failed. Final freeze/
+rebuild, both runtime pairs/all platforms, benefit measurements, durable capacity
+and separate dedicated72h/24h studies remain required. No publication occurred.
+
+## October 13 previous execution: Linux archive contracts passed; Windows135 failed
 
 Goal remains **active**, approximately **45%** engineering readiness and **0/10**
 fully release-qualified packages. All ten original packages and numerical,

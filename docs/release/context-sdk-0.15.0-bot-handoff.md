@@ -1,4 +1,76 @@
-## October 13 latest handoff: use qualified Linux144 archives; preserve failed Windows135
+## October 13 latest handoff: finish installed ownership and stage authenticated inputs
+
+Goal **active**, approximately45%,0/10 fully release-qualified. Preserve all ten
+original packages and numerical/platform/distribution/benefit/endurance gates;
+only the five-human trial is waived. ROOT owns tests/VM/V/W/Git; the existing
+GPT-6.1 Sol agent prepares source in E. Earlier entries are historical.
+
+**No ROOT execution handle is live.** Runtime143 session16151 closed `ed4fba`, exit0;
+Python acquisition73050 closed `425ae1`, exit0; Node34384 closed `4e6027`, exit0;
+namespace56405 closed `981414`, exit0; initial145 unit13205 closed `a900a2`, exit0;
+147 two-suite78092 closed `be3dac`, exit1; fresh148 session9272 closed `17fe2f`, exit0.
+All earlier24 checkpoint handles remain terminal; Windows73185 stays failed.
+
+**Concrete new product change:** the maintained qualifier now installs exact locked
+Python PROV/telemetry test roots and authenticates the six locked Node test inputs,
+installed separately from SDK production dependencies. The new public
+scripts/release/context_node_test_inputs.py supports local authenticated archives
+or explicit separate acquisition; both CI prepare callers route its manifest.
+README documents the commands. Input bounds are16MiB per TGZ/64KiB manifest,
+and real prepare refusal regressions replace the brittle AST guard test.
+Full40 distribution tests plus19 source-binding tests passed in one fresh original
+60/fixed5 profile148; audit E/installed148-product-tests-root-review01.json SHA256
+`354392d160533ba0a54ecd38ad3afc4eb73e012fa9916b7820a77f9619008357`.
+Failed147 filesystem-sampler race is preserved; do not treat its partial40 pass
+as a complete aggregate. Corrected148 records at most three bounded metadata retries.
+The public offline generator ran against all six real tarballs and passed:
+E/installed149-real-input-generator-root-review01.json SHA256
+`5301952ba15eb73549245332de5c9c4afcfb755d884ecbe626e407f47e8aaa35`.
+
+**Authenticated inputs available now:**
+
+- Linux Python3.14.7/Node24.19.0/npm hashes freshly verified by143;
+  E/linux143-readiness-root-review01.json SHA256
+  `2d3e92267239f88c2af643a678fe1d15ca10959479a47b7844483c3122a3eacc`.
+- All21 wheels at V/linux015-offline-python-wheelhouse-root01; audit
+  E/linux015-offline-python-wheelhouse-root-review01.json SHA256
+  `7dc593283c729de9e1d9a5b7392ed5f062919dd5ea579e69792cd303f1da16ad`.
+  Includes all16 locked test packages, build closure, UV0.12.18 and both Protobuf
+  6.33.5/7.36.2. UV archive/member ELF/hash/mode verified; not extracted or run.
+- All six Node tarballs at V/linux015-offline-node-tarballs-root02; audit
+  E/linux015-offline-node-tarballs-root-review01.json SHA256
+  `2a61822892a3cfd3b4371c3d317a01e29d65ab4c11ba447cbeb08f36be273298`.
+  Original pnpm SHA512/metadata/member hashes and complete OTEL metrics closure
+  plus Bufbuild verified. No guest cache or installation is yet qualified.
+- Central E/linux015-installed-authentic-inputs-root01.json SHA256
+  `475505230e2e6c4369127330530d855c70cf8c94582b746e216e0e2e7e873fc4`
+  joins27 dependency archives/runtimes/qualified144 review. Its namespace-pending
+  flag is historical; the later146 capability audit below supersedes that flag.
+- Disposable private network/mount namespace146 passed with onlylo, real loopback
+  TCP and kernel ENETUNREACH101; parent namespace identities unchanged. Audit
+  E/linux146-namespace-root-review01.json SHA256
+  `e8be207584c3ab4efabd315909bdd3880da4e0f19dff6cbd93e333ac97de78fc`.
+  This proves capability, not full installed namespace/custody qualification.
+
+**Next action:** inspect the fresh source-only150 owner correction after sealing.
+145/147 are preserved and explicitly UNADMITTED for a full installed run. Resolve
+exact UV venv/npm.bin installer-produced link accounting without relaxing input
+no-symlink rules; shared first-failure/capture ledger and timeout-control receipt
+joins; and the mismatched frozen112 scanner call/return API. Execute meaningful
+positive/negative controls under original timers before admission. Then assemble/
+stage genuine SDK candidate/dependencies and observe UV version/cache/namespace
+under a qualified full phase owner. 900-second maintained Runner and30-second
+raw-oracle limits remain; do not replace the full workflow with smoke checks.
+
+The helper/qualifier/source-input changes require a fresh final source binding and
+candidate requalification. Do not relabel f0 R07 native/144 archives as the final
+new source or forge provenance. Preserve failed metadata01 TLS issuer error,
+unexecuted Node source03 allowlist refusal, failed147 sampler and Windows135.
+All55 held benchmark hashes remain unchanged. Final freeze/rebuild, minimum and
+current runtime pairs/all seven native platforms, benefit/capacity and independent
+72h uninterrupted/24h recovery gates remain pending. No push/merge/publication.
+
+## October 13 previous handoff: use qualified Linux144 archives; preserve failed Windows135
 
 Goal **active**, approximately45%,0/10 fully release-qualified. All ten original
 packages and numerical/platform/distribution/benefit/endurance gates remain;

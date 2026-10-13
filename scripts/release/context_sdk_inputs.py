@@ -62,6 +62,7 @@ EXACT_INPUTS = (
     "scripts/release/check_python_coverage.py",
     "scripts/release/context_registry_readback.py",
     "scripts/release/qualify_context_distribution.py",
+    "scripts/release/context_node_test_inputs.py",
     "scripts/release/context_sdk_cases.py",
     "scripts/release/containers/context-consumer.Dockerfile",
     "scripts/release/containers/context-python.sh",
