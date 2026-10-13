@@ -1,4 +1,63 @@
-## October 13 latest execution: installed-test recipe fixed; offline inputs and namespace verified
+## October 13 latest execution: installed ownership controls passed and recipe committed
+
+Goal remains **active**, approximately **45%**, **0/10** fully release-qualified.
+All ten original packages and all original numerical, platform, distribution,
+benefit and endurance gates remain mandatory; only the five-human trial is waived.
+The preceding progress-bar-only turn made no authoritative change. This continuation
+committed the tested recipe and completed new Linux ownership qualification controls.
+
+Commit `10d40b933fcf91d3064ac743b640b6e2a7b40b1e` contains the installed Python
+PROV/telemetry dependency fix, authenticated Node test-input helper, both CI routes,
+source-binding update, meaningful refusal tests and documentation. Its validation
+remains the complete 59-test run148 and genuine six-archive helper execution149.
+All 55 held benchmark files remain untouched; no push or publication occurred.
+
+**The entire source-only150 control suite now passed on Linux.** ROOT transport151
+staged all 19 exact authenticated source files in a new private guest directory
+before running all 19 controls in the original 60-second host aggregate. Actual
+`36cb44` / session24046 / terminal `0ff43d`, exit0; the complete suite ran in
+29.984 seconds. It exercised real child execution, expected nonzero exits,
+expired-operation refusal, owner death before adoption, executing descendant
+timeout, output overflow, locked Python dependency roots, and exact installer-link
+accounting with unexpected/changed/writable/symlink target refusals. Qualified
+input scanning and collectors were unchanged; installer-output links are counted
+without traversal. These are synthetic controls, not installed SDK results.
+
+Fresh read-only transport152 collected the complete fixture tree and queried
+exactly its seven enrolled guest groups: `3dba24` / session62790 / `50f0c1`, exit0.
+The independent ROOT audit `b9481e` passed:
+[ownership control audit](../../../releases/cigar-0.15.0-development/linux150-controls-root-review01.json),
+13,511 bytes, SHA256
+`606c1f5fd55078a9ed5614d12205daa6c51ea292c0784c2f7c805d38c69763c6`.
+It verified complete test-method coverage, all 354 synthetic fixture entries,
+reconstructed JSON hashes, raw capture hashes, actual child adoption and descendant
+identity, immutable shared first-failure joins, fixed five-second cleanup, and
+current guest/host group absence. Large overflow captures remain retained in the
+guest; their all-x contents and hashes were independently checked. No grandchild
+reaping or full product ownership claim is inferred from process absence.
+
+The unexecuted transport150 source bundle exceeded Linux's per-argument bound;
+ROOT detected this before launch and preserved it. Fresh151 compressed the exact
+same authenticated source bytes. A failed ROOT preparer compilation also stopped
+before writing its output. Neither is a failed SDK test or a passed qualification.
+
+**Next: stage genuine runtime/dependency prerequisites and rebuild a current-source
+candidate.** Source-only153 is being prepared by the existing GPT-6.1 Sol agent.
+Runtime143 authenticated executable bytes but did not authenticate the complete
+Python standard-library/loader/npm closure. The existing mode0775 Python is not
+accepted as an installer-link target: obtain a genuine private byte-identical copy
+without changing existing files or relaxing target trust. UV0.12.18 extraction,
+version, offline wheelhouse/npm cache, real installer-link behavior, complete phase
+namespace/custody and a new candidate binding remain pending. Full installed150
+prepare/offline execution remains **unadmitted**. Historical f0 native and144 SDK
+archives cannot be relabelled as current-source final artifacts.
+
+Both new ROOT sessions are terminal; no ROOT execution handle is live. Windows135
+remains failed. Final freeze/rebuild, minimum/current runtime pairs, all seven
+native platforms, held-out retrieval/durable benefits, storage capacity and separate
+dedicated 72-hour uninterrupted / 24-hour recovery studies remain required.
+
+## October 13 previous execution: installed-test recipe fixed; offline inputs and namespace verified
 
 Goal **active**, approximately45% engineering readiness,0/10 fully release-qualified
 packages. All ten original packages and numerical/platform/distribution/benefit/

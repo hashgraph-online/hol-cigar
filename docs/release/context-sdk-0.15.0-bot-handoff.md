@@ -1,4 +1,53 @@
-## October 13 latest handoff: finish installed ownership and stage authenticated inputs
+## October 13 latest handoff: stage genuine private inputs after qualified ownership controls
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and every original release gate. Only the five-human
+trial is waived. ROOT owns W/Git/tests/VM/V; the existing GPT-6.1 Sol agent prepares
+source-only packets in E. No push, merge, tag or registry publication is authorized.
+
+The tested installed dependency/helper/CI/source-binding changes are committed as
+`10d40b933fcf91d3064ac743b640b6e2a7b40b1e`. Run148 passed all59 module tests;
+run149 authenticated all six genuine Node archives without npm/network execution.
+All55 benchmark WIP hashes are unchanged. The previous progress-bar-only turn
+made no authoritative change; this continuation made concrete progress.
+
+**Full19 P150 controls passed** in fresh ROOT transport151 on the existing Linux
+VM. Actual `36cb44`/24046/`0ff43d`, exit0, complete19 tests29.984s. Read-only
+fixture collection152 also passed: `3dba24`/62790/`50f0c1`, exit0. Independent
+E/linux150-controls-root-review01.json13,511B SHA256
+`606c1f5fd55078a9ed5614d12205daa6c51ea292c0784c2f7c805d38c69763c6`
+proves all354 entries, actual timeout/adoption/overflow/expected-exit/dependency/
+link controls, raw and reconstructed JSON hashes, immutable shared ledger and
+fixed5 cleanup, and current absence of exactly seven guest groups plus recorded
+host groups. Synthetic source/fixtures/raw captures remain at
+`/home/construct.guest/cigar015-installed-controls-root151/{source,evidence}`.
+Host captures are V/linux015-installed-controls-root151-probe and
+V/linux015-installed-controls-review-root152-probe. No ROOT handle remains live.
+
+Unexecuted ROOT transport150 exceeded the Linux argument bound and is preserved.
+Fresh151 uses compressed exact same source bytes; it does not change controls.
+ROOT preparer compilation failure `858414` preceded any output write. Preserve
+it and all earlier metadata/TLS, sampler, packaging and Windows failures.
+
+**Next action:** inspect sealed source-only153 staging prerequisites, then qualify
+its finite observers/copy/extraction controls before executing them. The existing
+GPT-6.1 Sol agent is preparing the source now. Obtain full genuine Python stdlib/
+ELF loader/npm closure, a fresh private runtime copy, UV0.12.18 member/version,
+offline wheelhouse/cache and exact input manifests. Historical Python mode0775 is
+not an accepted link target; do not chmod old inputs or weaken trust. Runtime143
+proves executable bytes only. All27 authentic dependency archives and146 namespace
+capability remain available. Actual UV/npm installer behavior and full phase
+custody remain unqualified. Source commit/candidate must be a genuine new binding:
+do not relabel f0 R07 native/144 archives as final current-source artifacts.
+
+Full installed prepare/offline remains **unadmitted** despite synthetic controls.
+Keep2160 guest/2190 host phases, maintained Runner900/raw oracle30, fixed5 cleanup,
+original resource bounds and all original release gates. Windows135 remains
+failed; a fresh full verifier is still required after failure/custody fixes.
+Final freeze/rebuild, both runtime pairs/all platforms, benefit/capacity and
+independent72h uninterrupted/24h recovery studies remain pending.
+
+## October 13 previous handoff: finish installed ownership and stage authenticated inputs
 
 Goal **active**, approximately45%,0/10 fully release-qualified. Preserve all ten
 original packages and numerical/platform/distribution/benefit/endurance gates;
