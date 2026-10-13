@@ -1,4 +1,37 @@
-## October 13 current execution: courier and terminal collectors controlled; native build still live
+## October 13 current execution: hold courier198; correct integration before guest execution
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and gates remain; only the five-human trial is waived. The
+preceding continuation made progress through actual12 collector controls and
+independent audits, documentation commit `d25b79ae` and verified checkpoint35.
+This continuation identified source defects that change the next safe action.
+
+**Hold actual198 dispatch despite its passing22 host controls.** Existing
+GPT-6.1 Sol source review and ROOT inspections `ad3224`, `a4e5b0`, `12976a`,
+`856a96`, `1a2b16` establish integration gaps absent from those controls: copies
+use host60 without re-enforcing guest45 from acquisition; failed observer return
+skips raw identity parsing and remaining disposition; disposition cannot adopt
+the authenticated original fixed5 cutoff; initial preflight failures bypass
+aggregate publication; borrowed15-second preflight timers are not restored;
+the actual174 batch interface returns `groups` rather than a single `group`;
+and the tools phase submits empty groups to a helper that rejects empty input.
+Record E/linux198-dispatch-hold-root01.json4,883B SHA256
+`9d6eb0422656a63874981e82522699f18741e2221392c2f7ece3b37469ab4c8f`
+pins the exact sealed source and inspected helper interfaces. No198 guest phase
+ran. The22 passing cases remain valid structural evidence, not integration proof.
+
+The agent prepares fresh202 with coherent clock/custody/publication fixes and
+meaningful interface controls. Preserve sealed198/200/201 and qualified174
+helper bytes; no modification or broadened timer may repair historical evidence.
+202 remains source preparation, with no controls or guest qualification claimed.
+Native197 remains directly live at `c21579`, exact session69894. Do not run
+competing guest actions or restart; original4400host/4200guest/1800compile/fixed5
+and all profile/resource bounds remain. After its actual terminal,200/201 still
+require genuine current success/failure evidence and fresh public151. Subsequent
+prerequisite guest work must use a reviewed, controlled successor to198. All55
+held files and931 unread labels, capacity shortfall and final release gates remain.
+
+## October 13 previous execution: courier and terminal collectors controlled; native build still live
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and every numerical/platform/distribution/benefit/capacity/

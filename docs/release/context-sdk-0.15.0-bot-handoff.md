@@ -1,4 +1,41 @@
-## October 13 current handoff: native197 live; 198/200/201 host controls independently audited
+## October 13 current handoff: hold198 dispatch; fresh202 correcting actual helper interfaces
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages/gates remain; only five-human trial waived. ROOT owns runtime,
+tests, W/Git/VM/V; existing GPT-6.1 Sol agent prepares source-only202. All55 held
+files unchanged and931 labels unread. The previous continuation qualified12
+host controls and independently verified checkpoint35 after commit `d25b79ae`.
+
+**First poll exactly69894**, last direct live tool `c21579`. Preserve original
+4400host/4200guest/1800compile/fixed5/full profile and resource limits. No other
+owned VM starts or competing guest/namespace/installed work until authoritative
+terminal; no restart on observation timeout. Then actual200 success or201 failure
+collection with fresh public151 and genuine current terminal/source/control pins,
+as detailed below. No native outcome or qualified current artifact is inferred.
+
+**Do not execute198 guest phases.** Its22 controls passed but missed concrete
+integration defects. ROOT-confirmed E/linux198-dispatch-hold-root01.json SHA256
+`9d6eb0422656a63874981e82522699f18741e2221392c2f7ece3b37469ab4c8f`
+pins source/run.py, guest_driver.py, current_disposition.py, qualified174 and P10
+helpers. Transfers can exceed the acquired guest work clock; failed observer
+return skips identity/disposition; disposition cannot use authenticated original
+fixed5; initial preflights bypass aggregate publication; successful borrowed15
+preflight timers stay armed; batch receipts expose a `groups` list rather than
+`group`; tools has no child commands and must not invoke the helper with empty
+groups. These are source findings, not observed guest failures. Sealed198 is
+unchanged. The old22 cases cannot support claims about these uncovered joins.
+
+Fresh202 must correct those paths, retain original45-from-acquisition/single60/
+immutable5/full407/argv bounds/authenticated FD custody, and include meaningful
+actual interface/clock/publication/failure controls. It is still being prepared;
+ROOT must inspect, execute all frozen host controls and independently audit them
+before actual guest phases after197 terminal. Only independent actual successor
+source/tools/capability audits support a fresh resolver; no historical192/193/191
+proof substitution. Keep all original failures and unread Windows private stop
+captures. Capacity/platform/runtime/benefit/backup-restore/freeze/independent
+build and72h/24h remain pending; the goal stays active.
+
+## October 13 previous handoff: native197 live; 198/200/201 host controls independently audited
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages and gates; only five-human usability trial waived.
