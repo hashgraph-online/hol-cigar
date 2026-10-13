@@ -1,4 +1,69 @@
-## October 13 current handoff: qualified R10 staging; native197 session69894 live
+## October 13 current handoff: native197 live; 198/200/201 host controls independently audited
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and gates; only five-human usability trial waived.
+ROOT owns W/Git/tests/VM/V. Existing GPT-6.1 Sol agent sealed source-only201 and
+stopped at its source boundary. All55 held files unchanged and931 labels unread.
+
+**First action: poll exactly69894.** Launch `85cf68`; direct live poll `996ca0`.
+E/linux197-live-host-observation-root35-01.json (`7ef056`) is metadata only:
+command4 capture exists, command5 absent, no aggregate at its boundary. Root
+V/linux015-native26a-isolated-build-root197-probe, guest
+/home/construct.guest/cigar-015-native-26a-10, container
+cigar015-26a-native-qualification-10. No competing guest/installed/namespace
+actions or other owned VM starts until authoritative terminal. Do not restart
+because a poll expires. Preserve original4400host/4200guest/1800compile/fixed5,
+full LTO/features/tests/offline/no-pull/4jobs4CPU8GiB and every resource bound.
+
+**After actual successful terminal:** inspect the authentic aggregate, obtain
+fresh public151 and admit E/linux015-native26a-evidence-collection-root200.
+Descriptor SHA256 `b9c42aad4e316a219e9a321a6333ef7abb3339ab888e7ee391d648c13c5bc548`;
+manifest `b053e29466936e4d2acb6b6d47af20cf5de0ef84e56cbd488b1ccbbd25223535`.
+Nine controls `c9a1a3` passed; independent `2ad893`,
+E/linux200-collection-controls-and-source-root-review01.json SHA256
+`b8908baf580361531ec7c5da8aaddbd9331014325507b87e947de02555accd12`.
+It requires current six-command/21-preflight complete successful aggregate and
+no semantic failure before output. No200 actual collection yet; full raw receipt,
+source407/product/ELF/cold-toolchain/current-custody audit remains required.
+
+**After actual failed terminal:** inspect its real prefix/outcome, obtain fresh
+public proof and admit E/linux015-native26a-failure-collection-proposal-201.
+Descriptor SHA256 `775bc1e5b476a122ce39c2d1d246689c85bf00e258fdd3552ead97a66df6acf4`;
+manifest `dc83bae9dea58747ad47ea17ccde88c0e6dbbccc0fe6dee4625575e88e53f244`.
+All12 host controls `36816d` passed; independent `b92a87`,
+E/linux201-source-controls-root-review01.json SHA256
+`36b590d4b1dff6320b76af573815a7e88420a395490d944d91a446b41955c73f`,
+schema cigar.root.linux201.controls-review.v1. Its pending admission is null;
+bind actual tool69894 terminal chunk/nonzero exit, exact full result pin,
+source197/stage199/196197 controls and this actual201 review. The0..6/0..21
+registered prefix is diagnostic only, with original cutoffs and failed custody
+retained. All60 public failure paths require explicit dispositions. No201 actual
+collection yet. Never reuse172 failure or old native products for this outcome.
+
+**198 courier prerequisite source is sealed and controlled, not guest-qualified.**
+Descriptor SHA256 `8dd6c77139b4335d00b13a24f9ea743049f9317f2d68a94dab9a2d939caa9584`;
+manifest `74682677fea8775fd02e0b6d53548ba5ab80b8a55dd2e7eb31b51955d02e8790`.
+All22 host controls `742610` passed; independent `2ad893`,
+E/linux198-source-controls-root-review01.json SHA256
+`4996f8d6d42396ea331b4882b8e61022f0d021008373e7a2dd6819be3d2279d3`.
+Inherited14 semantic cases are separate from full22; full source407 and actual
+80,000-byte FD fixture verified. Failed ROOT reviewer01 `17e7da` is retained;
+reviewer02 corrected only its76,000-byte expectation. After197 terminal, run
+actual source/tools/capability phases with original45 starting at acquisition,
+single aggregate60 and fixed5, authenticated file custody and bounded argv.
+Only their independent actual audits can support a fresh195 resolver;193 still
+binds192 and cannot be admitted by substituting198 or historical path observations.
+No UV version, prime, installed or OS-hermeticity qualification follows yet.
+
+Actual196 stage/199 audit and176 transfer/178 private-copy/185 loader proofs
+remain as below. Public150 is historical; next151 unused. Preserve failed172,
+189/R09 and194 and all original Windows failures; Windows stop capture bodies
+remain unread/unhashed. Capacity is still short by at least224,372,453,376 bytes
+for the unchanged full256 envelope; no shrink/delete/reservation/pool claim.
+Final supported-platform/distribution/benefit/backup-restore/freeze/independent
+rebuild and separate72h/24h endurance gates remain required. Keep the goal active.
+
+## October 13 previous handoff: qualified R10 staging; native197 session69894 live
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep
 all ten original packages and all gates; only five-human usability trial waived.

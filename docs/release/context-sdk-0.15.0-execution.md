@@ -1,4 +1,64 @@
-## October 13 current execution: corrected R10 staging qualified; full native build running
+## October 13 current execution: courier and terminal collectors controlled; native build still live
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and every numerical/platform/distribution/benefit/capacity/
+endurance gate remain required; only the five-human usability trial is waived.
+The preceding progress-bar turn was a **verified wait**: direct poll `47550b`
+confirmed the exact native session69894 live. This continuation makes progress
+through actual host-only controls, independent audits and a resumable handoff.
+
+**198 sealed courier controls: all22 passed.** ROOT `742610` retained the original
+60-second host aggregate and fixed5 cleanup, with no guest or installed workload.
+Independent audit `2ad893`, E/linux198-source-controls-root-review01.json4,310B
+SHA256 `4996f8d6d42396ea331b4882b8e61022f0d021008373e7a2dd6819be3d2279d3`,
+checks all22 named cases, full source closure, raw captures, current control-group
+absence and the real80,000-byte private-FD fixture. The inherited registration's
+14 semantic cases are distinct from its explicit full22-case suite; all22 ran.
+Full407 source records remain intact. Courier argv is bounded to32,768 encoded
+bytes, and guest45 starts at acquisition rather than being renewed after transfers.
+Descriptor SHA256 `8dd6c77139b4335d00b13a24f9ea743049f9317f2d68a94dab9a2d939caa9584`;
+manifest SHA256 `74682677fea8775fd02e0b6d53548ba5ab80b8a55dd2e7eb31b51955d02e8790`.
+No actual198 source/tools/private-fork-capability observations have run.
+
+**Fresh200 success collector: all nine host-only controls passed**, `c9a1a3`.
+Independent `2ad893`, E/linux200-collection-controls-and-source-root-review01.json
+3,120B SHA256 `b8908baf580361531ec7c5da8aaddbd9331014325507b87e947de02555accd12`,
+verifies routing and current197 terminal guards. Before output acquisition it
+requires an actual successful terminal observation, authentic current result,
+all six commands/21 preflights and a complete aggregate without semantic errors.
+Its descriptor SHA256 is
+`b9c42aad4e316a219e9a321a6333ef7abb3339ab888e7ee391d648c13c5bc548`;
+manifest SHA256 `b053e29466936e4d2acb6b6d47af20cf5de0ef84e56cbd488b1ccbbd25223535`.
+No200 guest collection has run. Retain failed reviewer01 `17e7da` (ROOT's
+76,000-byte fixture expectation); fresh reviewer02 corrected that expectation
+to the actual80,000 bytes without changing or rerunning either control suite.
+
+**Fresh201 failure collector: all12 host-only controls passed**, ROOT `36816d`.
+Independent `b92a87`, E/linux201-source-controls-root-review01.json3,332B SHA256
+`36b590d4b1dff6320b76af573815a7e88420a395490d944d91a446b41955c73f`,
+verifies five selector cases and seven current197 prefix/semantic admission cases,
+all frozen input pins, full captures and recorded control-group absence. All60
+registered failure paths require an explicit present/absent disposition. Failed
+custody is preserved as diagnostic evidence; it cannot become native qualification.
+Descriptor SHA256 `775bc1e5b476a122ce39c2d1d246689c85bf00e258fdd3552ead97a66df6acf4`;
+manifest SHA256 `dc83bae9dea58747ad47ea17ccde88c0e6dbbccc0fe6dee4625575e88e53f244`.
+Actual197 terminal/result and actual201-controls admission fields remain null in
+the sealed pending template. No failed outcome or guest collection is inferred.
+
+**Native197 remains live**, direct poll `996ca0`. Metadata-only host observation
+`7ef056`, E/linux197-live-host-observation-root35-01.json, records command4
+capture present, command5 absent and no aggregate at its observation boundary.
+Poll exact69894; preserve original4400host/4200guest/1800compile/fixed5, full
+features/LTO/offline/no-pull/tests and4jobs/4CPU8GiB. No competing guest probes,
+namespace/installed work or other owned VM starts until authoritative termination.
+Then bind the actual outcome to200 or201, obtain fresh public151 and collect/audit
+genuine current evidence under original45guest/60host/fixed5. Neither source
+controls nor earlier native/artifact results substitute for that qualification.
+Actual198 observations and a fresh resolver follow separately. All55 held files
+remain hash-identical and931 labels unread; the capacity shortfall and final
+runtime/platform/benefit/freeze/independent-build/72h/24h gates remain pending.
+
+## October 13 previous execution: corrected R10 staging qualified; full native build running
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original work packages and all numerical/platform/distribution/benefit/capacity/
