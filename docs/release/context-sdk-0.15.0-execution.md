@@ -1,3 +1,54 @@
+## October 14 current state: cache absence verified; exact supplement implementation started
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root76
+checkpoint/pointer follow this documentation commit:
+E/continuation-after-linux-root76.json and
+E/continuation-after-linux-latest-verified76.json. Verify every critical pin.
+All original ten packages/thirteen remaining categories remain; only the five-human
+trial is waived. Held55 unchanged;931 labels unread. P239 full127 pipeline remains
+failed despite its test passes. No cache compilation, promotion, speedup, SDK/offline
+pass, endurance start or release qualification is claimed.
+
+Exact metadata observer `bacd15/session72765/6c4d22` passed under original
+60HOST/45GUEST/fixed5. It opened no cache leaf, enumerated no directory and wrote
+no guest file. All52 exact adjacent __pycache__ directories were absent, establishing
+logical absence of all655 selected leaves at that native observation. Source-parent
+anchors were checked without following links. Actual private runtime3.14.7/tag
+cpython-314 and unchanged-I/-B/site flags were recorded. Independent `c7589a`:
+E/linux239-runtime-cache-absence-root-review01.json37831B SHA256
+`e7136198d0f8b25241d34ea801da484c787e1fb6e4d17a96c2fb8ef082700b6f`.
+Observer37216/startticks23870286/group-session37212/UID0 is a genuine future cohort
+input; unknown actors are never inferred. The observation is historical now and
+must be freshly rechecked before compilation/promotion effects.
+
+NEW240 architecture/655-source selection is FINAL HOLD at
+E/linux240-stdlib-cache-supplement-proposal-root01. Root independently compared all
+655 source pins against the authenticated715-row Python census, derived all52
+prospective parents and11773407 source bytes, verified exact cpython-314/flags3
+selection and every unexecuted actual field NULL. Proposal review2278B:
+E/linux240-cache-proposal-root-review01.json SHA256
+`3a5f5b03ad858d3af3612532aca1b38a6d96e61ef0a9e43ff0174ae972e957f4`.
+This authorizes source implementation only; it is no runtime/cache admission.
+
+Existing GPT-6.1 Sol recovery agent is SOURCE ONLY implementing separate owned
+CHECKED_HASH generation, native py_compile comparison, exclusive exact-leaf
+promotion, cache-hit audit diagnostics, closed runtime-supplement authority and
+full scope/core/transport integration. Preserve every old127 whole method and add
+meaningful refusal guards; preserve-I/-B/site/argv/production collectors, all715
+old runtime file identities/bytes and original clocks. No old asset overwrite,
+chown, deletion, fake cache hit, source fallback promotion or broad cache exception.
+Partial acquisitions/failures remain evidence. Minimum/current/other-platform
+runtime/cache families remain separate. Large selection is an authenticated courier
+file; argv remains32768. Root alone owns VM/runtime/Git/independent qualification.
+
+Next independently seal FINAL implementation, reverify current pins/held55/HEAD,
+fresh public217 and fresh exact absence/authentication, then qualify generation,
+promotion/native cache use and measured same-import timings. Only then rerun full
+127-plus-new-guards60GUEST/60HOST/fixed5 pipeline and all original scope/resolution/
+SDK/offline/platform/endurance/evaluation/capacity/distribution gates. All ROOT
+runtime handles terminal. Source implementation has not executed. BlackThread_3
+must remain mounted for archived tests; qualification VMs remain on BlackThread_4.
+
 ## October 14 current state: corrected import measurements; runtime-cache proposal pending
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root75
