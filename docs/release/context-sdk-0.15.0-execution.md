@@ -1,4 +1,86 @@
-## October 13 current execution: full117 and real UV passed; dependency installers succeeded
+## October 13 current execution: full125 and fresh UV passed; allocation race preserved
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain; only the five-human trial is waived. The preceding progress-bar
+turn was status-only. This continuation executed fresh qualification and retained
+failure evidence. All55 held benchmark inputs remain unchanged/unstaged;931
+labels remain unread. No publication or final release qualification.
+
+Sealed224 retains117 controls and adds eight real isolated-bootstrap cases.
+Actual full125 fe5995/session60101/1588ba exited0. Independent88f672:
+linux224-source-controls-root-review01.json11,594B SHA256
+b4f2d0a9c959ed1c997b135518afeb54150169aee6bfe3a223359db074a054ee.
+All named cases, exact245 enrolled inputs, child/outer group absence, retained raw
+fixtures, original60/fixed5 and shared failure clocks passed. This is structural
+control evidence; it does not qualify guest bootstrap or installed SDK behavior.
+
+The ten-helper chain was prepared before fresh172. ROOT f600e4 source review02:
+linux224-root-chain-source-root-review02.json5,170B SHA256
+29b52ef95224c4f0f9c27717447de41a0a3a8dd9d587b4a40ddeecaabb34b6b5.
+Both executable11594/b4f2/schema125 guards were evaluated against actual proof;
+all1,114 sealed closure occurrences and distinct version/prime role names passed.
+Frozen18 execution assets imply24 imports/26 courier/30 host commands/
+33 preflights/63 receipts/126 streams. The exact generated manifest and retained
+pending-name hardlink pair require matching identities, owners, modes, hashes,
+full bodies and before/post/final no-follow directory anchors. Their runtime
+metadata is absent. ROOT source-review01's overly literal embedded-pin assumption
+is preserved;02 verifies the version collector's authenticated outer substitution.
+
+Fresh17213c376; scope22ae88/session58287/adbf44 exited0; version
+ba9ce7/session16677/c50f2d exited0; collectionf5c9ca/session39156/477ecc exited0.
+Independent2a1a6a version review:
+linux224-version-root-review01.json25,931B SHA256
+2a40a6f1c32e81dd7d677091b41d767f2c9e8a3070a44016f90fdfb586a49e62.
+All27 host receipts/54 raw streams/eight courier hashes/authentic25 original174
+imports, exact38-byte Linux UV0.12.18 output, derived scanner9bf138/collector4ce1,
+all38 historical cache entries, genuine pre-output full-root samples, causeNone,
+owner birth/current absence and original600/660/30/fixed5 passed. Auditor01
+caf818 failed only its whitespace-sensitive source-string assertion. Exclusive
+auditor02 checks all three actual AST calls with exact stdout/stderr arguments;
+586757 preserves the correction. The version process was not rerun.
+
+Separate fresh173aa48f8; scopefadb4d/session93922/33a615 exited0.
+Actual prime8ba647/session34190/3dea72 exited1; collection
+c9e35b/session73715/f72e6d exited0. Six setup commands completed. Installer7
+has actual adoption26848, privatePython argv and original900 cap clipped to600,
+but actual-exit/capture receipt is missing and both installer streams are empty.
+The outer namespace terminal is also missing. Collector returncode-9 records
+ValueError/UnresolvedGuestAllocationRace after the original three attempts.
+The affected path/stage and installer exit remain UNKNOWN; no timeout or installer
+success is inferred. Node install8 and generator9 were not demonstrated.
+
+Independent792019 failure audit:
+linux224-prime-failure-root-review02.json152,180B SHA256
+39bd8882b7458614f46b2f1abdfb989bc1edaa1551e8a5f8f4e879a020827a50.
+All63 host receipts/126 raw streams/journals,26 courier hashes/24 imports,
+full1,114 source closure/all27 archives, six successes/partial7/partial outer,
+actual three race records, shared failure ledger, owner26830 PID and group26831
+current absence were verified. Owner birth is not invented. The failed first
+failure-auditor's doubled regex remains preserved. Evidence audit PASS does not
+change prime_qualified=False; semantic auditorc839f9 remains failed.
+
+Metadata-only c41add/session25379/c3c6b0 and
+84cb32/session88226/83f2b5 exited0. Independent886f95:
+linux224-cache-target-metadata-root-review01.json295,715B SHA256
+f8d8d04fd843b2bc03c14237148d2aab57c0980d0b4da1a40902e40fc6e27930.
+Actual full work metadata6281 entries=442 directories+5820 regular+19 symlinks.
+All19 exact link metadata rows join the anchored owned target table, retaining
+before/open/after/post identities and original45/60/fixed5. No bodies, symlink
+following, installs or deletions. These19 NEW224,19 NEW222 and19 OLD219 yield57
+distinct historical entries for the next monitor; this is not cache qualification.
+
+Existing GPT-6.1 Sol prepares SOURCE-ONLY225 to retain125 controls, authenticate
+all57 historical entries and record bounded scoped path/stage/errno witnesses
+for actual FileNotFoundError boundaries while preserving three attempts,10000
+race cap, full-root accounting and all deadlines. Installed223 remains unsealed:
+phase owner/bootstrap, four exact Git children, legacy controls/fixtures and
+maintained qualification enrollment still need work. The complete281-file Linux
+candidate remains available; all full installed, minimum/current runtime,
+seven-platform, separate72h/24h, measured benefit, backup/restore, physical
+capacity, freeze and independent final artifact gates remain required.
+
+## October 13 earlier execution: full117 and real UV passed; dependency installers succeeded
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution

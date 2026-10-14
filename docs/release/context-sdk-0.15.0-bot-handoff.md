@@ -1,4 +1,93 @@
-## October 13 current handoff: real117/UV qualified; isolated generator import fix pending
+## October 13 current handoff: real125/UV qualified; instrument actual allocation race next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain; only five-human trial waived. Previous progress-bar turn was
+status-only; this continuation made actual qualification/diagnostic progress.
+ROOT owns W/Git/VM/V/tests. Reuse existing requested GPT-6.1 Sol
+/root/cigar_015_recovery, SOURCE-ONLY E; never restart on observation timeout.
+All55 held inputs unchanged/unstaged;931 labels unread. No publication.
+
+Immutable224:
+descriptor70,642B/3be637e0cdf8701821c4d10b26e609fd7223bda3447b65654aa4d1604121db07;
+manifest67,993B/606e4f769230e26223954ad6dac5add12f7eed073690c4342fa9437f06c0f481;
+scope manifest35,242B/644694d0a380def79846e19c8c33e3258491f106157c63bb8a990b31edec36e0.
+Actual125 fe5995/60101/1588ba passed; independent88f672 authority:
+linux224-source-controls-root-review01.json11,594B SHA256
+b4f2d0a9c959ed1c997b135518afeb54150169aee6bfe3a223359db074a054ee.
+Do not reuse117 proof. Exact fixture protocol controls221 remains deliberate;
+actual224 paths/READY9/causes and original clocks were independently verified.
+
+Ten-helper sourceplan01,9,583B SHA256
+3f29b35054b439e9ff4d5bdc576dca91ebcaef6f017d7be2626d0452ba9a3ae4.
+ROOT f600e4 chain review02,5,170B SHA256
+29b52ef95224c4f0f9c27717447de41a0a3a8dd9d587b4a40ddeecaabb34b6b5.
+Both executable authority guards/full1,114 closure/distinct phases verified.
+18 assets imply24 imports/26 courier/30 commands/33 preflights/63 receipts/
+126 streams. All helper01 sources remain frozen. Actual version auditor01
+caf818 later failed a whitespace-sensitive source-string check; exclusive
+review-linux224-version-root02.py14,253B SHA256
+9b136a27c61f33dcd80e2bb8d98add42bf2de6c7f290db6cfdfd971416ac7087
+checks three exact AST uv_output.matches(stdout,stderr) calls instead.
+linux224-version-auditor-correction-root01.json preserves the one-check change.
+ROOT chain-source-review01's substitution assumption remains preserved failed.
+
+Fresh17213c376; scope22ae88/58287/adbf440; actualba9ce7/16677/c50f2d0;
+collectf5c9ca/39156/477ecc0; independent2a1a6a:
+linux224-version-root-review01.json25,931B SHA256
+2a40a6f1c32e81dd7d677091b41d767f2c9e8a3070a44016f90fdfb586a49e62.
+Exact UV38/GNU,27host54raw,eight transfers,25 original174 files,38 historical
+entries, derived9bf138 scanner/4ce1 collector, genuine full-root samples and
+current owner birth/group absence passed. All original clocks remain.
+
+Separate173aa48f8; scopefadb4d/93922/33a6150; prime8ba647/34190/3dea721;
+collectc9e35b/73715/f72e6d0. Actual first6 commands pass; installer7 adoption
+26848 exists but exit/capture receipt is absent and stdout/stderr empty.
+Outer namespace terminal absent. Collector records ValueError/
+UnresolvedGuestAllocationRace, returncode-9, three original retries with only
+time_ns/attempt. Missing path/stage and installer exit remain UNKNOWN.
+No timeout, installer completion, Node8 or generator9 execution is inferred.
+Owner26830/group26831 currently absent; owner birth was not recorded.
+
+792019 failure audit REVIEW02:
+linux224-prime-failure-root-review02.json152,180B SHA256
+39bd8882b7458614f46b2f1abdfb989bc1edaa1551e8a5f8f4e879a020827a50.
+All63host126raw/26courier24imports/1114closure/27archives/six successes/
+partial7+outer/ledger/races/currentabsence verified. Failure-auditor01's
+doubled-regex failure and negative semantic reviewc839f9 remain preserved.
+prime_qualified=False. Never turn failure-audit PASS into prime success.
+
+Metadata c41add/25379/c3c6b00 and84cb32/88226/83f2b50; independent886f95:
+linux224-cache-target-metadata-root-review01.json295,715B SHA256
+f8d8d04fd843b2bc03c14237148d2aab57c0980d0b4da1a40902e40fc6e27930.
+raw_observation.rows has canonical19 new224 link/target/anchor records. The
+full_work_metadata_join proves matching nineteen links in6281 work entries
+(442 directories/5820 regular/19 symlinks); no bodies/follow/install/delete.
+Combine these19 with NEW2225165b5 and OLD21947f69/e2a078 authorities:
+exact57 distinct historical links, all preserved and full-root accounted.
+Only anchored metadata is qualified; the cache/install still failed.
+
+Next: inspect live SOURCE-ONLY225, retaining125 plus real owned race witnesses.
+Annotate actual anchored traversal FileNotFoundError boundaries with fixed
+stage, errno and bounded root-relative filenames; outside/unbound paths become
+tokens. Preserve first exact diagnostic before the existing ValueError wrapper.
+Keep original three retries/10000 cap/full-root counting/trust and deadlines;
+do not guess failed224's path, omit evidence, widen retries or disable caches.
+Review and seal only genuine source controls; then a fresh full suite and a
+complete new runtime chain before fresh public174. All ROOT runtime handles
+listed above are terminal. Public173 is historical; do not restamp it.
+
+Unsealed installed223 still needs phase owner/driver/bootstrap, actual fixture/
+maintained qualifier enrollment and four exact Git commands (including
+show -s --format=%ct HEAD). Keep full prepare/offline Pythonwheel+sdist/
+PROV/OTEL/legacy/53TS/Rustoracle/three consumers/doctor/demo/referenceapps.
+SDK-only npm argv remains unchanged until actual cache proof. Base/shim
+PYTHONHOME versus declared UV/venv child removal, privateLD and every900/30/
+Git30 child must remain owned within original2160guest2190host/shared5.
+Full installed/minimum-current/seven-platform/72h+24h/benefit/backuprestore/
+fullphysicalcapacity/freeze/independent final artifacts remain pending.
+
+## October 13 earlier handoff: real117/UV qualified; isolated generator import fix pending
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages/gates; only five-human trial waived. Previous goal turn
