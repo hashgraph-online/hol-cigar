@@ -1,4 +1,56 @@
-## October 14 current handoff: complete105 and exclusive guest proof qualified; prepare full234 SDK admission
+## October 14 latest handoff: full14 qualified; preserve failed44 and exact canonical cohort schema in new234 root02
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Actual105/stage62/
+exclusive guest105 proof remain independently qualified. Root01 S234/X234/F234 and
+bridges/vector are now executed immutable. Actual14 passed; actual44 had43 pass and
+one fail. Do not claim scope, installed SDK, offline, endurance or release readiness.
+All original ten packages and numerical/platform/benefit/capacity/distribution gates
+remain; only the five-human trial is waived.
+
+First-held S/X/F snapshot60 byte-copied files (no hardlinks),41,645B /
+`69ea9ac5d0fbd608e482ac4440c1bab7c09d9e3b8748fbfee1c272eb7574f3a6`, is immutable.
+Actor diagnostic62,635B /c8b85689... found63 historical roles mislabelled per phase.
+The corrected held vector5,062B /
+`9484b9188ed6c9dd980a0736bf8d6dd3e5a1d45e6decb9a6da35238ab99debc6`
+restores exact original210 dictionaries and witness labels/pointers while preserving
+39 new rows:249 actors/143 groups. All44/14 test bodies remain unchanged. Source
+admission `2d79b4` exit0 verifies original42 assertions plus two retained-input guards,
+exact stronger negative courier assertion,14 full methods and all original budgets.
+Scope source seal39,182B /fc3f43ad... and dispatch source seal9,072B /ec22f741... are
+immutable. Earlier Root audit failures and all historical packets are preserved.
+
+Actual44 `17b850/session80851/d13654` exit1, result37,967B /
+`3e930fdf5fc863dd195e1ae846e524752dc0af65dd4582ecd9d5c84df74a100f`.
+Only `test_private_python_cohort.PrivatePythonCohortControls.test_actual_observer_join_and_embedded_source_exact`
+failed: embedded `revalidate_private_python_cohort` schema233 was globally cloned234.
+Frozen fragment6,468B /99a44e0d... and all44 assertions must remain unchanged.
+Failure independent review7,663B /
+`f5d3ac0e4d461dc0804c3276b98aec79abdd6ae9f422c808b672fcc788f3fdcc`
+proves all44 fresh outcomes/raw/source pins/60HOSTfixed5/group absence and exactly
+one schema literal delta across six canonical function ASTs. Complete44 is unqualified.
+
+Actual14 `e74927` exit0, result11,894B /a32ab200..., independent10,830B /
+`c5f7757502fc0a6b84feb894ad2608d29d3368e16278587cdca437189c6f5935` passed. Preserve
+initial reviewer `8f9969` bounded-diff spelling failure and corrected reviewer02;
+actual tests were not repeated. All Root process handles are terminal. No VM scope,
+fullraw, SDK or offline execution has occurred for234. Public203 source exists but
+has not been executed; no endurance active. Held55 and931 labels preserved/unread.
+
+Sol `/root/cigar_015_recovery` active SOURCE ONLY E task: NEW
+`linux015-installed234-scope-observer-proposal-root02`,
+`installed234-maintained-dispatch-source-root02`, `linux234-full-scope-review-draft-root02`,
+plus NEW root02 bridges/vector/invocation. Restore exact canonical fragment functions
+and schema233; consumers must accept that frozen canonical producer contract while
+outer234 phases remain234. Extended unrecorded roles require declared fresh private
+Python class coverage; do not fabricate new producer fields. Keep all44/14 assertions,
+210 exact old actor dictionaries,39 new actors and four occupied233 readonly pins.
+Never edit or overwrite executed root01/core/T/O or repeat into occupied control dirs.
+Until FINAL HOLD, root02 drafts are mutable/unadmitted and not critical source pins.
+Root next: complete source review and fresh44/14, original45GUEST60HOST scope and
+separate full14795 raw, exact config admission, full SDK2160GUEST2190HOST/R900/
+ordinary30/fixed5 then distinct offline. Keep the full release goal active.
+
+## October 14 previous handoff: complete105 and exclusive guest proof qualified; prepare full234 SDK admission
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 goal turn was a status report with no new qualification. This continuation admitted

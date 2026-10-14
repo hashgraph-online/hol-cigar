@@ -1,4 +1,58 @@
-## October 14 current continuation: manifest-backed runtime data fixed; all105 Linux controls and proof import qualified
+## October 14 latest continuation: historical attribution repaired; full14 dispatch qualified; complete44 scope failure diagnosed
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. The earlier105,
+62-file stage and exclusive proof copy remain qualified. This continuation froze
+the complete234 scope/raw/resolver/dispatch packet, corrected63 mislabelled historical
+actor roles in each phase, qualified all14 dispatch controls and independently
+diagnosed the full44 scope run's one canonical-helper schema failure. Installed SDK
+and release readiness remain unproven. All original ten packages/gates remain.
+
+First-held scope packet60 files is byte-preserved without hardlinks in
+`linux234-first-held-scope-source-snapshot-root01/snapshot-manifest.json`41,645B /
+`69ea9ac5d0fbd608e482ac4440c1bab7c09d9e3b8748fbfee1c272eb7574f3a6`.
+Independent actor diagnostic62,635B /c8b85689... proves original PID/birth/absence
+constraints and all123 old groups were retained, but63 historical233 labels had
+been globally renamed234. Corrected vector5,062B /
+`9484b9188ed6c9dd980a0736bf8d6dd3e5a1d45e6decb9a6da35238ab99debc6`
+restores every original210 actor dictionary and historical witness attribution.
+The39 new actors are unchanged: total249 actors/143 groups. All44/14 test bodies
+remain unchanged against the first-held snapshot. Four occupied233 files remain
+readonly; current105/source/copy/data-manifest joins are intact.
+
+Root source admission `2d79b4` exit0 qualified original42 whole method assertions,
+two added retained-input controls, exact stronger courier negative guard and all14
+dispatch methods. Scope seal39,182B /fc3f43ad... and dispatch seal9,072B /ec22f741...
+are immutable. Preserve earlier static admission refusals, including the historical
+label refusal and exact-generation/negative-fixture audit corrections. No VM scope,
+SDK or offline run was executed during this source admission.
+
+Actual complete44 `17b850/session80851/d13654` exit1 produced37,967B /
+`3e930fdf5fc863dd195e1ae846e524752dc0af65dd4582ecd9d5c84df74a100f`:
+43 cases passed; `test_actual_observer_join_and_embedded_source_exact` failed. The
+frozen canonical cohort fragment requires schema233; its embedded observer function
+was globally cloned to schema234. Independent `29f14d` exit0, failure review7,663B /
+`f5d3ac0e4d461dc0804c3276b98aec79abdd6ae9f422c808b672fcc788f3fdcc`, verifies all44
+fresh results, raw streams, source pins, original60HOST/fixed5 and group absence.
+All six canonical helper ASTs match after projecting only that one schema literal.
+The complete44 suite is **not qualified**; no passing cases are pooled into a pass.
+
+Actual14 `e74927` exit0 independently qualified in10,830B /
+`c5f7757502fc0a6b84feb894ad2608d29d3368e16278587cdca437189c6f5935`.
+An initial reviewer expected an untruncated unittest diff spelling and refused;
+the new reviewer verified the actual bounded excerpt plus complete unchanged source
+ASTs. No actual tests were replayed. All root01 scope/dispatch/raw sources, vector,
+bridges, source seals,14-pass and44-failure outputs are now immutable.
+
+Sol SOURCE ONLY E is building NEW S234/X234/F234 root02 and new bridges/vector:
+restore the exact canonical cohort function/schema and matching consumer contract,
+retain outer234 phase schemas, all44/14 assertions, exact210 historical rows and
+39 new actors, all413/14795/sixGit and original budgets. Root02 drafts are not admitted
+or critical pins until FINAL HOLD. Next: independent source seal, full fresh44/14,
+fresh public203, complete scope/raw/config resolution, full SDK2160GUEST/2190HOST/
+R900/ordinary30/fixed5 and distinct offline. All Root handles terminal; no endurance.
+Held55 hashes and931 unread labels preserved. Earlier sections are historical.
+
+## October 14 previous continuation: manifest-backed runtime data fixed; all105 Linux controls and proof import qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. The preceding
 goal turn was a progress report with no new development evidence. This continuation
