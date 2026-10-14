@@ -1,4 +1,88 @@
-## October 14 current handoff: focused P232 handshake7 passed; complete103 pending
+## October 14 current handoff: P232 stage passed; full103 failed one stale selector
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All
+original ten packages and platform/endurance/benefit/capacity/artifact gates remain.
+This turn is progress: reviewed transport and actual61 import qualified; complete
+103-case suite ran and failed102/103. No Root live handles, SDK or endurance run.
+
+P232 and all admitted transport sources are immutable. Root source seal remains
+`linux232-final-source-root-review01.json` /
+`2a9ea52e628bf3b60a215ea488a5add1469fb81f5c5e0e97ecf683b3533218db`.
+Actual stage `e8917e/session91199/3a4d3b` exit0; independent stage review
+`linux232-source-stage-root-review01.json`1,759B /
+`3304d117c75d73f3d01670831cc2cbb97b1307b5b9f723613ba83fa8c6403593`.
+All61 new files and three failed231 authority copies now exist in the guest;
+never rerun the exclusive stage or overwrite any existing232 leaf.15 reused
+proofs keep their original names/content. Transport preparation is
+`linux232-root-transport-source01/preparation.json`29,296B /
+`d6ae1adfc902addf70d091712a515d4fe34870c20822799d4393a740599e10b2`.
+
+Full actual controls `4b72b0/session60235/b96cbf` terminal exit1. HOST result
+`V/linux232-controls-root01/result.json`28,279B /
+`d1a5bfdf96df9a515c40c1b2c35706496b46e27ce93c61222a2886ef66e7f380`.
+Independent failure review `linux232-controls-failure-root-review03.json`849,692B /
+`a7ad5427b13ab3d3febebb0123e6ea5eed0c4a280addcf03bccc761199075828`
+authenticates all103 cases,102 passes/one failure, every retained body,9 original
+real cases and4 real handshake proofs, exact lease restore and all14 groups absent.
+Use genuine raw adoption/start ticks for subsequent actor enrollment; never guess
+unrecorded wrapper births. Guest controls fixture is
+`/home/construct.guest/cigar015-installed-controls-root23201`; all bodies remain.
+Original source-stage660/45 and controls60/60/fixed5 were preserved.
+
+Failure is the standalone embedded-helper test's retired numbered-field AST
+selector; it expects `r.get('installed232_child_environment')` instead of the
+typed canonical flag guard. Runtime handshake and all other102 cases passed.
+Sol agent `/root/cigar_015_recovery` is preparing NEW P233 SOURCE ONLY under E.
+Require a correct AST selector with all post-selection assertions unchanged,
+explicit one-method selector exception to prior93 whole-method preservation,
+remaining92 preserved under namespace transforms, same seven handshake/three
+history semantics and coherent D/HM/CM/CR/IP/configs61/15/29/103. Do not satisfy
+the stale selector using dummy guards or legacy acceptance. All existing232 and
+earlier evidence must remain immutable. Read Root03 failure audit; earlier
+independent audit01/02 failed and are retained, with no admission from them.
+
+Next: review complete P233, prepare exclusive successor transport, fresh public195,
+actual stage/full103, proof copy, complete current scope/raw/resolution, full SDK
+prepare and distinct offline. Public194 is used and historical;195 unused.
+Root must create an updated verified checkpoint after this documentation commit.
+Keep55 held benchmark files unchanged/unstaged and931 labels unread. No release
+claims until all original requirements are verified.
+
+## October 14 earlier handoff: complete P232 source sealed;61 staging/103 controls pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+turn was actual metadata/focused7 progress;416 Root59 critical pins and55 held
+hashes revalidated. ROOT now admitted the entire coherent P232 source, preserving
+all93 full methods and eight focused bodies. Do not edit any enrolled source.
+
+External source seal `linux232-final-source-root-review01.json`35,980B /
+`2a9ea52e628bf3b60a215ea488a5add1469fb81f5c5e0e97ecf683b3533218db`
+binds descriptor28,994B /
+`e9f11dfffe4556d8779505f57975e9d9d31c43b59dd6fc9326ad2d87ae993ca8`
+and all86 inputs. ROOT independently verified original93 entire method ASTs,
+all103 registered names,50 Python source syntax,29 runtime roles,58 control/source
+manifest inputs,61 exclusive destinations and15 existing read-only leaves.
+Both config templates join every exact old/new metadata source/copy role. Old
+failed230 copies stay under installed231-failed230 names; never overwrite them.
+The three new failed231 copies are still unimported.
+
+Runtime deltas are only stable environment producer/embedded consumer, two new
+authenticated helper modules,108 historical cache/eight installer accounting,
+103-control registry and associated exact proof/template roles. Current helpers
+preserve native no-type UV rows, reject explicit wrong types and retain all known
+230/231 installer lexical/target/ancestry/root-accounting guards. All SDK/source/
+candidate/budget contracts remain. No tests/runtime pass is asserted by the seal.
+
+Sol SOURCE ONLY E prepares new `linux232-root-transport-proposal-source01` stager,
+control owner and unresolved launchers; ROOT must read/seal their exact bytes and
+create the data-only tar before fresh public194 and actual61 import/full103.
+Exact original clocks: import HOST660/GUEST45; controls HOST60/GUEST60/fixed5.
+Do not stretch these to the outer execution/observation envelope. Current scope,
+SDK prepare/offline and all original platform/endurance/benefit/capacity/artifact
+gates remain pending. No ROOT live handles; no SDK/endurance active;194 unused.
+Keep55 benchmark files unchanged/unstaged and931 held labels unread.
+
+## October 14 earlier handoff: focused P232 handshake7 passed; complete103 pending
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Current
 turn is progress: genuine failed23116 cache/four installer target authorities and

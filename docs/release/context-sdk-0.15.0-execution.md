@@ -1,4 +1,86 @@
-## October 14 current continuation: actual P232 subprocess handoff regressions passed
+## October 14 current continuation: P232 imported; complete controls102/103
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. The
+previous status-only turn made no development progress. This continuation
+revalidated Root59's critical evidence and55 held benchmark hashes, admitted the
+complete transport, imported61 files, and executed the full103 controls. The
+suite is **failed**, with102 passes and one assertion failure; no SDK is admitted.
+
+Transport preparation29,296B /
+`d6ae1adfc902addf70d091712a515d4fe34870c20822799d4393a740599e10b2`
+and independent source review4,185B /
+`590d6c48a792eb1e632ed38029d47a8631a9690e27e06b2f4b14150f0bdd8189`
+bind the sealed P232 closure and exact tar. Conservative encoded commands3,980B
+and26,186B fit the original32,768B cap. Fresh public194 observed Linux running,
+macOS/Windows stopped, unchanged Linux process births and disk identity.
+
+Actual stage `e8917e/session91199/3a4d3b` exit0 imported61 exclusive files,
+authenticating15 existing read-only proofs. Independent stage review1,759B /
+`3304d117c75d73f3d01670831cc2cbb97b1307b5b9f723613ba83fa8c6403593`
+joins all copied bytes, UID0/0600/nlink1 and original HOST660/GUEST45/fixed5.
+
+Full controls `4b72b0/session60235/b96cbf` exit1 completed all103 cases in44.502s.
+HOST result28,279B /
+`d1a5bfdf96df9a515c40c1b2c35706496b46e27ce93c61222a2886ef66e7f380`
+retains698,627B raw stdout with complete guest evidence. Independent failure
+review `linux232-controls-failure-root-review03.json`849,692B /
+`a7ad5427b13ab3d3febebb0123e6ea5eed0c4a280addcf03bccc761199075828`
+verifies the full roster, all57 source pins, every fixture body/hash, all nine
+prior real subprocess cases, four handshake boundaries, the refusal lease and
+restore, and disposition of all14 registered groups. Original HOST/GUEST60 and
+fixed5 are intact. All Root runtime sessions are terminal.
+
+The sole failed case is
+`test_child_environment.ChildEnvironmentControls.test_actual_standalone_shim_embed_executes_exact_helper_without_sibling_import`.
+Its AST selector still searches `r.get('installed232_child_environment')`, so it
+finds no block in the shim's canonical typed `installed_child_environment_flag`
+guard. All seven new handshake controls, three history controls and92 other
+controls passed. Preserve the frozen failed232 sources and full traces. Correct
+the selector in a new P233 proposal; keep the embedded-helper hash/body,
+no-sibling-import and environment assertions. Do not add a dummy legacy guard
+or accept legacy request keys. Record this one selector-only method AST change
+openly; require independent preservation of the remaining92 methods and all
+original release gates. Source-only Sol implementation is preparing P233.
+
+Failed independent audit01 used a stale predecessor directory; audit02 confused
+receipt-copy and fixture directories. Both sources and failure records remain;
+audit03 joins actual raw paths and passed. No successful full-controls, installed
+SDK, endurance, platform or release qualification is inferred. Next public195
+unused; all55 benchmark files remain unchanged and unstaged.
+
+## October 14 earlier continuation: complete P232 source externally sealed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+turn was progress: genuine16/four target metadata and focused seven subprocess
+regressions qualified. Root59's416 critical pins and55 held benchmark hashes
+were revalidated before this continuation. Current progress is complete coherent
+source review and external admission; no full103 result is inferred.
+
+ROOT rehashed all86 descriptor inputs, reviewed every non-namespace runtime delta,
+independently compared the entire AST of all93 preceding test methods and verified
+all103 fresh registered methods. Exact helper/control/import/config closure has
+50 Python sources,29 runtime roles,61 exclusive imports and15 read-only reused
+proofs. All eight focused-held bodies remain unchanged. The shared stable
+environment flag, strict legacy refusal, native metadata shapes and known230/231
+installer maps are preserved. SDK/citation/source407/six-supplement/tree14795/
+candidate282/budget contracts stay intact.
+
+External `linux232-final-source-root-review01.json`35,980B /
+`2a9ea52e628bf3b60a215ea488a5add1469fb81f5c5e0e97ecf683b3533218db`
+seals descriptor28,994B /
+`e9f11dfffe4556d8779505f57975e9d9d31c43b59dd6fc9326ad2d87ae993ca8`
+without editing its bytes or filling any actual admission. All enrolled source
+bodies are now immutable. Original failed230 proof copies remain existing231
+read-only leaves; the three new failed231 copies require genuine exclusive import.
+
+Next is review/admission of the newly prepared transport helpers, exact61 staging
+and fresh full103 execution, then proof copy/full current scope/installed prepare/
+offline. Actual frozen clocks are source-stage HOST660/GUEST45 and controls
+HOST60/GUEST60/fixed5; a longer outer observation envelope never renews those clocks.
+Public194 unused. Source import, complete controls, SDK and all remaining release
+gates remain pending; no SDK/endurance is active.55 held files remain unstaged.
+
+## October 14 earlier continuation: actual P232 subprocess handoff regressions passed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. This turn
 qualified actual failed231 link/target metadata and the focused real subprocess
