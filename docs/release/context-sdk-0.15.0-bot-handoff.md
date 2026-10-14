@@ -1,4 +1,57 @@
-## October 14 current handoff: P232 stage passed; full103 failed one stale selector
+## October 14 current handoff: P233 fresh full103 passed; SDK admission next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Current
+turn is progress:61 stage and a fresh complete103 suite independently qualified.
+All original ten packages and numerical/platform/endurance/capacity/artifact gates
+remain. No Root live handles, SDK or endurance;197 is next unused public counter.
+
+Frozen P233 descriptor29,813B /
+`6fbf00b4639e4f8ff1dea1a7eb69f789e6b6ae10c9bedca2d8668cf672ea98b3`
+and external source seal `linux233-final-source-root-review01.json`46,714B /
+`f1a7c5eac10782c5125e9ead210cc0859cdb693f4dbc46aa1dfa102bd9926ec3`
+are immutable. One standalone-helper test AST selector changed; its post-selector
+body and92 other original methods/102 other current methods are preserved.
+Every runtime AST matches namespace/generation/helper-hash transforms only.
+The canonical environment protocol and legacy refusal remain unchanged.
+
+Actual stage `6d0fc9/session26661/9ea3e8` exit0 and independent stage review
+`linux233-source-stage-root-review01.json`1,759B /
+`3c8211abf67cc0015c551f958321dafd5653073aa89314bf2010220ffbe9f813`
+join all61 new files/15 reuses. Never rerun the exclusive stage. All new233 failed231
+authority copies now exist. First233 controls owner failed after its underlying
+103 tests passed: collector expected schema233 while the immutable producer's
+schema is232. Preserve `V/linux233-controls-root01`, read-only diagnostic fixture
+collection and `linux233-controls-diagnostic-root-review01.json`664,404B /
+`a52b9fd898a45860feb0246dd1cd6624e17663c005e15245627e55bbfffe8298`.
+This diagnostic preserves original clocks and is not full admission.
+
+New helper-only transport `linux233-controls-transport-source02/preparation.json`
+29,623B / `4bc9f4971e63c1d53cb149c9c14f6ddbd844dd6679f2185acfa9289583a0c792`
+binds the genuine schema232 and separate root23302 fixtures/courier. All sources
+and Root review `linux233-controls-transport-source-root-review02.json`2,629B /
+`87cbc6713fe64681c4c384ddba6ea35d1b0070092514781e7cc30a6950b3200c`
+are immutable. Upload `c081fc` exit0 changed only two new helper leaves;61 files
+were reused. Full fresh controls `d103f1/session99408/5f8ea9` exit0. Independent
+`linux233-controls-root-review02.json`843,526B /
+`f7505ae056ee27751d6eaea8cf74f706ecfc243c4839b4065dc54009df96b61d`
+qualifies103/103,57 source pins, every fixture body,9 prior real cases,4 boundary
+proofs, exact refusal lease/restore and14 groups absent under original60/60/fixed5.
+Use this report for SDK admission; no pooling with either prior failed run.
+
+Next Root action is exclusive copy of that complete host proof to
+`ROOT/proofs/installed233-controls-review.json` and genuine copy/disposition
+qualification. Sol `/root/cigar_015_recovery` prepares a new full scope/raw/resolver/
+dispatch source proposal, with missing copy roles unresolved. Enroll actors from
+failed231, focused232, failed232, first233, its diagnostic and successful23302,
+plus upcoming copy. Use actual start ticks only; unknown wrapper births stayNULL
+and require actual absence. Preserve source407+6, full tree14795, candidate282,
+29 runtime roles/57 control sources,108 historical cache/eight installer entries,
+33 scope/14 dispatch guards and original SDK2160/2190/R900/ordinary30 budgets.
+Then full installed prepare and distinct offline, followed by all release gates.
+Root will write a verified checkpoint after this documentation commit. Keep55
+held files unchanged/unstaged and931 labels unread; no SDK/release pass inferred.
+
+## October 14 earlier handoff: P232 stage passed; full103 failed one stale selector
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All
 original ten packages and platform/endurance/benefit/capacity/artifact gates remain.

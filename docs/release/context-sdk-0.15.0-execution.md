@@ -1,4 +1,51 @@
-## October 14 current continuation: P232 imported; complete controls102/103
+## October 14 current continuation: fresh P233 full103 independently qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. This
+continuation qualified the complete fresh103-case Linux control run after fixing
+two harness mismatches. All prior failures and original release gates remain.
+
+Root reviewed and sealed P233 descriptor29,813B /
+`6fbf00b4639e4f8ff1dea1a7eb69f789e6b6ae10c9bedca2d8668cf672ea98b3`
+in `linux233-final-source-root-review01.json`46,714B /
+`f1a7c5eac10782c5125e9ead210cc0859cdb693f4dbc46aa1dfa102bd9926ec3`.
+The one stale standalone-helper AST selector now recognizes the canonical typed
+flag. All post-selection assertions,92 other original methods and102 other
+current methods are independently preserved. Runtime changes only namespace233,
+generation integer and exact embedded helper hash; the stable protocol is intact.
+
+Actual61 stage `6d0fc9/session26661/9ea3e8` exit0; independent review1,759B /
+`3c8211abf67cc0015c551f958321dafd5653073aa89314bf2010220ffbe9f813`
+verifies all61 copies/15 reused proofs and original660/45/fixed5. The first233
+owner `3e865f/session95473/5483a9` exit1: its collector wrongly expected schema233
+although the preserved proof producer emits schema232. Read-only diagnostic
+`61da06/session25817/fd3dab` exit0 retained all fixtures. Independent diagnostic
+review664,404B /
+`a52b9fd898a45860feb0246dd1cd6624e17663c005e15245627e55bbfffe8298`
+authenticates all103 underlying passes and14 groups absent, with the original
+suite clock preserved and a distinct diagnostic clock. That failed owner run
+remains unqualified; its result and complete failure traces are retained.
+
+Corrected transport02 changes only the native schema binding and new fixture/
+courier paths. Two helpers were uploaded in four bounded steps `c081fc` exit0;
+the existing61 source files were not reimported or changed. Fresh full controls
+`d103f1/session99408/5f8ea9` exit0 use a new fixture directory and original
+HOST/GUEST60/fixed5. HOST result28,284B /
+`3feaa9b1014077bd0d651b7e1fee210b0cbb1b040551cf2cf61774f89528081a`.
+Independent `linux233-controls-root-review02.json`843,526B /
+`f7505ae056ee27751d6eaea8cf74f706ecfc243c4839b4065dc54009df96b61d`
+verifies all103 passes, all57 source pins and full fixture bodies, nine original
+real subprocess cases, four handshake proofs, exact refusal lease/restore and
+all14 groups disposed. No cases were pooled or budgets increased.
+
+Next: exclusive control-proof copy, complete current scope/raw evidence and
+configuration/dispatch admission, full installed SDK prepare and distinct offline.
+The Sol agent prepares new scope source only. All Root runtime sessions are
+terminal; public195/196 used and historical,197 unused. No SDK/endurance active.
+All55 held benchmark files stay unchanged/unstaged and931 labels unread. No
+installed SDK, platform, endurance, benefit, capacity or release gate is inferred
+from the successful control suite.
+
+## October 14 earlier continuation: P232 imported; complete controls102/103
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. The
 previous status-only turn made no development progress. This continuation
