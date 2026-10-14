@@ -1,4 +1,86 @@
-## October 13 current handoff: qualified runtime; interpreter and namespace setup fixes
+## October 13 current handoff: qualified219 runtime; scoped cache-monitor correction pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages/gates remain; only five-human trial waived. ROOT owns W/Git/
+runtime/VM/V; the existing requested GPT-6.1 Sol prepares source-only E. All55 held
+benchmark hashes are unchanged/unstaged; 931 labels unread. No publication.
+Docs commit e99885f4 and checkpoint41 independently passed; pointer41 explicitly
+corrects its historical completed-agent flag. The preceding status-only goal turn
+was no progress; this turn executed genuine219 version/prime/diagnostic work.
+
+Frozen219 retains its80 actual passing controls. E/linux219-root-chain-source-plan02.json
+6,715B SHA256 `2dbf3863cbb2b40efbf2c9e1c0da1cde221e73aa53d7ef90a9a27dc1e17e99ad`
+enrolls all10 prepared helpers. ROOT source-chain review3,853B SHA256
+`840eef6a35d1b86e7f1b0785b464c317c67eb3fcacfe9b4bd64eddad5bd2a5cc`.
+Old217 proof/owner suffixes in unexecuted helpers were caught and corrected before
+fresh167. Do not modify these helpers, sealed219 or sourceplan02 after execution.
+
+Actual fresh167 scope `fc317a`/26569/`c03a6f`, combined scope-audit/resolution/version
+`07a425`/58298/`a6a724`, collection `e3317f`/10184/`464314`: all exit0.
+Independent `4d0766` E/linux219-version-root-review01.json24,906B SHA256
+`cb2ebdaba048efe9849302e20b2e3ad636a99f06ea04525a1c28e1969d3afa1a`.
+Full27 host/54 streams/eight hashes/source17425/raw early adoption/distinct guest-
+host pin join/strict38-byte UV/current owner birth and group absence passed.
+Version resolution review is linux219-version-resolution-root-review01.json,
+distinct from linux219-prime-resolution-root-review01.json. No clock restamps.
+
+Separate fresh168 scope `b249cc`/77257/`8a7289` exit0. Actual prime
+`d380b9`/80580/`7a54f7` exit1; synthetic collection `61303b`/2832/`14aeea` exit0.
+Six actual preliminary commands succeeded. Seventh request/adopted child25876,
+birth18040340, group25859 includes exact privatePython `--python`. Its exit/capture
+receipt is absent; stderr is empty. Nested owner.collector ValueError/return-9,
+while outer owner.primary_error is null. Do not invent command7 interpreter success,
+timeout, installed dependency success, outer exit or completed Node/generator.
+Semantic review stays false75,709B SHA256
+`a668b7366faa5e54b7e78aaf7a7ee5291a3decce81759ba35588f7a96f77fc72`.
+ROOT corrected the unexecuted failure-review draft's nested-field guard and added
+exact ledger/held55/tool/output-scope joins before execution. Independent `a0ccc4`
+E/linux219-prime-failure-root-review02.json138,743B SHA256
+`0a06475259c830a5592d5c3c70eab6b257685fb32e8a671670def017b7353a46`
+passes failure-evidence audit only; prime_qualified remains false. All59host118
+streams/journals,24 transfers/22 imports/source17425, six independently derived
+captures, outer+command7 partial births, authentic ledger and current owner PID/
+group absence preserved under original600/660/fixed5. Owner birth not inferred.
+
+Read-only metadata `5e6845`/56426/`7e67df` exit0; ROOT `8902a1` audit
+E/linux219-prime-metadata-root-review01.json33,424B SHA256
+`47f69c4038c51fab061d327d4fdd42e900b08fc0c74930d48380c4d05d545f14`.
+5,125 entries=436dirs+4,670regular+19 UID0/mode0777/nlink1 UV-cache links,
+wheels-v6/index/a462662527f3f926/<lockedpkg>/<wheelstem>, lexical target
+../../../../archive-v0/<16-character-id>. Targets stay lexically inside owned cache.
+No bodies/followlinks/scanner rerun; target-directory metadata still pending and
+historical exception cause unrecorded. Sealed scanner's blanket rejection would
+reject this layout. Source-only220 design permits exact enrolled UV roles and
+anchored nofollow target validation, retaining full-root allocation accounting,
+cutoffs/cadence/race limits/reserve and bounded negative cause. Historical219's19
+links also require immutable enrollment and fresh checks: a new220-only rule would
+still fail full-root scanning. No deletion, skipped subtree or broad link allowance.
+
+Target collector02 was statically inspected and all19 embedded historical rows
+matched authentic metadata before dispatch. Actual `1247d1`/43585/`a13c22` exit0.
+Independent ROOT `73765d` E/linux219-prime-target-metadata-root-review02.json109,253B
+SHA256 `e2a078190eba3b98252b4946fdc8834f7bae82a8828ebd2e720c74f79b02700f`
+verified all19 unchanged links, exact owned target directories and complete anchored
+ancestor paths/modes/identities, body/link non-access,45/60/fixed5 and host-group
+absence. That proof and47f69 authority now bind the authorized source-only220
+implementation. All ROOT handles are terminal; no220 tests/guest work yet. Existing
+implementation agent is preparing220; inspect its live status before continuation.
+
+Next ROOT: finish/review/test the entire successor set (all80 retained plus real filesystem
+refusals/accounting); prepare full chain before fresh169. Then current203/208
+installed candidate assembly: maintained candidate.json requires allfive artifacts,
+full44 worker/build tree, genuine six packaging check/log joins and complete407
+source;208 artifacts alone are insufficient. Compiled TS tests must be separately
+enrolled/transferred. Own prepare+offline phases retain2160guest/2190host/900Runner/
+30oracle/fixed5 with bounded custody for runtime checks and raw oracle as well as
+Runner. Explicit cache bridge required: qualifier.environment resets npm cache to
+new output/npm-cache. Six local tarballs/owned empty configs/UV_FIND_LINKS+OFFLINE
+and private interpreter/loader must reach every actual install. --allow-diagnostic
+permits one-platform development only. Minimum3.14.0/Node24.10.0 remains separate.
+All original platform/endurance/benefit/capacity/freeze/independentbuild/release
+gates remain. Next public169 unused. Preserve all failures and original artifacts.
+
+## October 13 earlier handoff: qualified runtime; interpreter and namespace setup fixes
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Full
 original release scope is unchanged; only five-human trial waived. Previous40

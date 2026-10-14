@@ -1,4 +1,78 @@
-## October 13 current execution: runtime qualified; offline setup failure diagnosed
+## October 13 current execution: private runtime passed; cache monitor incompatibility observed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical, platform, benefit, endurance, capacity and
+distribution gates remain required. Only the five-human usability trial is waived.
+The preceding progress-bar turn was status-only; this continuation made actual
+runtime and diagnostic progress. Documentation commit e99885f4 and checkpoint41
+were independently verified. Pointer41 explicitly corrects its historical
+completed-agent flag: the existing source-only implementation agent had restarted.
+
+The complete219 runtime chain was prepared and reviewed before observation.
+ROOT caught old217 suffixes in prospective audit helpers and corrected them before
+any guest dispatch. Sealed219 and its independently passed80 controls are unchanged.
+Source-chain review3,853B SHA256
+`840eef6a35d1b86e7f1b0785b464c317c67eb3fcacfe9b4bd64eddad5bd2a5cc`.
+
+Fresh167 scope `fc317a`/session26569/`c03a6f` passed. Prepared scope audit,
+resolution audit and actual version `07a425`/session58298/`a6a724` passed without
+renewing the original120-second freshness timestamps. Collection
+`e3317f`/session10184/`464314` passed. Independent version audit `4d0766`:
+E/linux219-version-root-review01.json24,906B SHA256
+`cb2ebdaba048efe9849302e20b2e3ad636a99f06ea04525a1c28e1969d3afa1a`.
+Full27 host receipts/54 streams, eight courier hashes, authentic25 source174 files,
+exact38-byte UV output, unchanged raw adoption and distinct authenticated host-copy
+pins, actual owner birth and current owner/group absence were verified.
+
+Separate fresh168 prime scope `b249cc`/session77257/`8a7289` passed. Actual prime
+`d380b9`/session80580/`7a54f7` exited1; collection
+`61303b`/session2832/`14aeea` exited0. Six preliminary commands succeeded. Command7
+has the exact authenticated privatePython `--python` argument and actual child
+adoption, but its actual-exit/capture receipt is missing and installer stderr is
+empty. Owner's nested collector records ValueError/returncode-9; outer
+owner.primary_error is null. Do not infer a timeout, successful interpreter
+selection, completed installation or cache qualification from this partial record.
+
+Negative semantic review75,709B SHA256
+`a668b7366faa5e54b7e78aaf7a7ee5291a3decce81759ba35588f7a96f77fc72`
+remains failed. Independent failure-evidence audit `a0ccc4` passed:
+E/linux219-prime-failure-root-review02.json138,743B SHA256
+`0a06475259c830a5592d5c3c70eab6b257685fb32e8a671670def017b7353a46`.
+All59 host receipts/118 streams/journals,24 courier hashes,22 imports, original
+600/660/fixed5 clocks, six independently derived successful Adapter commands,
+partial outer/command7 births, shared failure ledger and current owner PID/group
+absence were verified. Missing receipts stay missing; historical cause is unproven.
+
+Read-only diagnostic metadata `5e6845`/session56426/`7e67df` exited0. ROOT audit
+`8902a1`: E/linux219-prime-metadata-root-review01.json33,424B SHA256
+`47f69c4038c51fab061d327d4fdd42e900b08fc0c74930d48380c4d05d545f14`.
+The owned work tree has5,125 entries:436 directories,4,670 regular files and19
+UID0 wheel-cache symlinks. All19 lexical targets remain inside its UV cache.
+The sealed scanner rejects every symlink, demonstrating an incompatibility with
+this observed cache layout. No bodies were read, links followed or scanner rerun;
+the historical exception message was not recorded. A source-only successor is
+preparing exact role/link/target validation, full-root allocation accounting and
+bounded exception-cause retention. Historical219 links and failed outputs must be
+preserved and explicitly authenticated; no blanket symlink allowance or cache skip.
+
+Exact target-directory metadata `1247d1`/session43585/`a13c22` exited0. ROOT
+`73765d` audit E/linux219-prime-target-metadata-root-review02.json109,253B SHA256
+`e2a078190eba3b98252b4946fdc8834f7bae82a8828ebd2e720c74f79b02700f`
+verified all19 unchanged link identities and exact anchored UID0 directory targets,
+ancestor paths/modes/identities, original45guest/60host/fixed5 and current host-group
+absence. Target contents remain unread; historical exception cause remains unknown.
+Source-only220 implementation is authorized and preparing from these exact proofs.
+All ROOT execution handles are terminal; no220 controls or VM work has run.
+
+Next: finish successor controls and
+qualify a fresh complete offline prime. Then assemble the genuine current203/208
+candidate plus compiled TypeScript tests and cache bridge for full maintained
+installed phases. Current/minimum runtimes, all-seven platforms, separate72h/24h
+studies, measured benefits, full physical capacity and exact-artifact release
+verification remain pending. All55 held benchmark hashes are unchanged/unstaged;
+931 held labels unread. Next public169 unused. No publication.
+
+## October 13 earlier execution: runtime qualified; offline setup failure diagnosed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 checkpoint40 is historical. Preserve all ten original packages/gates and every
