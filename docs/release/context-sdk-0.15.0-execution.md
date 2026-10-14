@@ -1,4 +1,86 @@
-## October 13 current execution: actual205 stage/tools qualified; capability held before output on serialization check
+## October 13 current execution: actual207 namespace capability and current208 SDK archives independently qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and every numerical/platform/distribution/benefit/capacity/
+endurance gate remain; only the five-human trial is waived. The previous turn
+made progress through genuine205 staging/tools, current packaging input audit,
+serialization hold, commitdc0993ba and verified checkpoint38. This turn qualified
+the corrected namespace capability and fresh current Linux SDK archives.
+
+**Retain failed206 controls**, `59eb00`, exit1:16 passes and one NameError in
+the AST fixture's missing archives binding. No archive-producing code ran.
+Independent failure audit `89a890`, E/linux206-controls-failure-root-review01.json
+4,390B SHA256 `f43f4ef11420ddd0abd4a24ad2af71a9b5d90d235f56eb1888064af14219fcd1`,
+verifies full raw output, unchanged sealed source, original60/fixed5, real NULL
+launcher custody/group absence and both package outputs absent. Fresh208 corrected
+the fixture binding and used fresh source/control/output scopes; no old passes
+were pooled or relabelled. ROOT's first208 reviewer assumed old fixture names;
+reviewer02 used actual208 names/marker without rerunning controls.
+
+**All ten207 encoding controls passed**, `3c0112`, exit0; independent `59736d`,
+E/linux207-source-controls-root-review01.json3,151B SHA256
+`c52a99d6b80e6e02045e39aa1035ff8c992e84af47b485c5afe05262f730d987`.
+**All 17 package controls in208 passed afresh**, `9e9fb3`, exit0; independent
+`1ddfb0`, E/linux208-source-controls-root-review01.json5,430B SHA256
+`71ec91da34c5c2661229e48719aa61d9da19570b67aea8ed67db97114080962a`.
+Each retained original60/fixed5/full raw captures and complete source closure.
+Encoding uses the same exact compact JSON plus newline before output and after
+fresh clock acquisition before metadata IO. All full antecedent reviews remain;
+65,536 metadata and32,768 encoded argv limits are unchanged. Old205 clock is only
+a size fixture. Historical205 stage/tools raw parser/manifest remains distinct
+from fresh207 observer/adoption/disposition routes and source manifest.
+
+**Actual207 capability passed**, `6d1568`/28300/`12e046`, exit0. Independent
+`b8b972`, E/linux207-namespace-capability-root-review01.json38,396B SHA256
+`6880d472da84f743ff96758c861a8cf4f4be9e9d48a244c7dedf4a133dcd5eac`,
+joins31 host/one guest receipt, all full streams/journals/courier/helper proofs,
+actual finalized64,753B metadata, source202/copy178/loader185/205 tool identities,
+authentic adoption and original-clock disposition. The child had separate net
+and mount namespaces, successful recursive-private propagation call/private sysfs,
+lo-only interfaces and a verified local TCP marker; parent namespaces stayed
+unchanged and no outbound connection was attempted. Original45guest/60host/child30/
+fixed5 remain. This is private namespace capability only, not OS hermeticity,
+UV version, prime, installed SDK, performance or release qualification.
+
+**Actual208 current SDK archive generation passed**, `84d974`/28708/`b4c39f`,
+exit0, under original180/shared5/six commands/full resource limits. Independent
+`5ebdcb`, E/linux208-archives-root-review01.json13,806B SHA256
+`4ef945166d00b290d1ed5d144a0b7a3a5944d43a8c7a1b99de636c87e78f27ed`,
+verifies all eight owner receipts, full raw captures, owned group absence, exact
+source407/SDK191/native5/source-crate joins and source/tool posthashes. Maintained
+verify_packages passed independently for all five artifacts, matching the
+producer's full contract report. Marker/five guides, wheel RECORD, Apache license
+metadata/files, Node entrypoints/dependencies and native payload bytes passed.
+The copied artifact set is E/linux208-distribution-artifacts-root01:
+
+- Python wheel4,923,998B SHA256 `3faf9239290a488f270d71b19d59d7e7ce613ad8a0aa158a65456eb100fc9959`.
+- Node package5,372,534B SHA256 `3e15fd9ba3d7df7b879287c58a92ba91493b28b820fc137f772d15807011f3d6`.
+- Portable Python sdist213,771B SHA256 `bbd76a037ecb651b9a7acce7284a88981616fe839f5a9d5b690c160f5520447e`.
+- Current cigar-context crate195,692B SHA256 `b2f1f17c44f5ca81929ea6ae0a716db67a5411798ae7118568839cce55a9cea3`.
+- Current Windows IPC source crate22,959B SHA256 `f85ec122a7a54c8d3ce624f28e42a7809e5e55a22fe6fe91b35991a85ce6f5c0`.
+
+This is one clean26a Linux GNU archive generation. Linux native code did not
+execute on the macOS packaging host. Allocation samples are not a continuous
+hard-quota proof. Historical144/f0 products are unchanged and not reused as current.
+Installed/runtime/all-seven-target/final-freeze/independent-rebuild/endurance
+qualification remains separate.
+
+The requested existing Sol agent prepares fresh209 resolver/current-scope/UV
+version/prime source. Inspection found original174 prime policy/driver hardcode
+system tools and old173 namespace schema. Preserve original174 bytes; new209
+authenticated overlays must explicitly derive only private-tool references and
+actual207 admission joins, with fresh meaningful controls and complete provenance.
+Use actual205 private tools/current202 source407/current207 capability/178 copy/
+185 loader/176 transfer/208 archive proofs. Never wrap old173/192/193 as passing.
+Current paths must be separately observed for each new version/prime admission;
+actual UV version review is required before prime. Original600guest/660host/UV30/
+fixed5/all27 archives/six Node/full Python groups/bounds remain. No209 guest work
+or installed dispatch has run. All ROOT handles above are terminal; latest public159
+is historical, next160. All55 held files unchanged and931 labels unread. Capacity,
+benefit/migration/backup-restore/task/telemetry/PROV/authority and all final gates,
+including separate72h/24h studies, remain required; keep the full goal active.
+
+## October 13 previous execution: actual205 stage/tools qualified; capability held before output on serialization check
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and gates remain; only the five-human trial is waived. The

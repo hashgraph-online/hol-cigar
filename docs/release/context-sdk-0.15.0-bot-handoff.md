@@ -1,4 +1,73 @@
-## October 13 current handoff: retain successful205 stage/tools; fresh206 packages and207 capability next
+## October 13 current handoff: actual207 capability and208 current archives passed; fresh209 installed prerequisites next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages/gates; only five-human trial waived. ROOT owns W/Git/
+tests/VM/V. Existing requested GPT-6.1 Sol agent prepares source-only209; all55
+held files unchanged and931 labels unread. Previous turn/checkpoint38 made
+progress; its pending206/207 snapshot is now historical. No ROOT handle is live.
+
+**Current207 namespace capability independently passed.** Actual
+`6d1568`/28300/`12e046`, exit0, original45guest/60host/child30/fixed5;
+E/linux207-namespace-capability-root-review01.json38,396B SHA256
+`6880d472da84f743ff96758c861a8cf4f4be9e9d48a244c7dedf4a133dcd5eac`,
+ROOT `b8b972`. Full31 host/one guest/courier/helper/raw/journal/adoption/disposition
+joins; real fresh64,753B metadata within65,536, full actual205 stage/tool proofs
+and historical205 raw/source parser joins retained. Private child net/mount,
+recursive propagation call, sysfs, lo-only/local TCP passed; unchanged parent and
+no outbound attempt. OS hermeticity, UV version, prime and installed tests remain
+unproven. Ten encoding controls `3c0112`/independent `59736d` passed; review SHA256
+`c52a99d6b80e6e02045e39aa1035ff8c992e84af47b485c5afe05262f730d987`.
+
+**Retain failed206 controls**16pass/1fixture NameError (`59eb00`), preserved
+independent failure audit SHA256
+`f43f4ef11420ddd0abd4a24ad2af71a9b5d90d235f56eb1888064af14219fcd1`.
+No206 archive execution. Corrected208 ran all17 afresh (`9e9fb3`), independent
+`1ddfb0`, review SHA256
+`71ec91da34c5c2661229e48719aa61d9da19570b67aea8ed67db97114080962a`.
+Failed ROOT reviewer01's old fixture-name assumption remains;02 used actual208
+prefix/marker without rerunning tests. Original60/fixed5/source closure retained.
+
+**Current208 archive generation independently passed**, actual
+`84d974`/28708/`b4c39f`, exit0, original180/shared5/six-step/full caps.
+E/linux208-archives-root-review01.json13,806B SHA256
+`4ef945166d00b290d1ed5d144a0b7a3a5944d43a8c7a1b99de636c87e78f27ed`,
+ROOT `5ebdcb`. All eight owner receipts/full raw captures/group absence, current
+407 source/191 SDK/native5 and crate/source/tool posthashes verified. Full maintained
+package contracts passed independently, including guides/typing/RECORD/licenses/
+native payloads/Node entrypoints and dependencies. Artifacts in
+E/linux208-distribution-artifacts-root01 are genuine current26a Linux generation:
+wheel SHA3faf9239... (4,923,998B), npm SHA3e15fd9b... (5,372,534B), sdist
+SHAbbd76a03... (213,771B), plus exact current203 two source crates. Full hashes
+and archive pins are in the review; use those exact roles. No Linux worker ran
+on macOS. Sampled allocation is not continuous quota proof. All-seven targets,
+installed tests, final freeze and independent build remain pending. Never use
+historical144/f0 products as current.
+
+**Next: inspect source-only209 resolver/current-scope/UV version/prime.**
+Original source template E/linux015-private-uv-version-prime-proposal-193 has wrong
+historical192 proof schemas and original174 prime helpers still hardcode system
+unshare/ip/mount and old173 namespace. Preserve all original174 bytes/proofs.
+Fresh209 must explicitly authenticate derived overlays changing only private-tool
+references and actual207 admission joins; include meaningful original and new
+controls before any guest use. Actual205 stage51ea/tools7d29/private root205,
+source20299c477/sourceR08/source407, capability2076880, copy178d7a, UVloader18574d5,
+transfer176af5 and new208 archives4ef9 are real antecedents; no mocked pass, renamed
+old schema, or old191 path snapshots admit new work. Fresh209 version/prime paths,
+exact HOST-monotonic scoped observations before each action and genuine UV version
+review before prime are required. Keep original600guest/660host/UV30/fixed5/all27
+archives/six Node/full Python groups/4MiB256MiB200GiB8GiB/max2. Version/prime/
+installed/native/archive qualification are distinct; no209 guest execution yet.
+
+**Public counter160 next.** Last159 LinuxRunning4CPU8GiB, mac/WindowsStopped.
+All native197/collection200/source202/failedtools202/diagnostics/controls203/
+transfer203/failedstage204/controls205/stage205/tools205/actual207/archives208
+handles are terminal. No restarts. Use a fresh proof for guest admission; preserve
+unread/unhashed Windows private stop captures. Full256 capacity still unadmitted,
+all original benefit/migration/backup-restore/task/telemetry/PROV/authority and
+distribution/platform gates, and separate72h uninterrupted/24h recovery studies,
+remain required. Keep the full goal active and every claim scoped to its evidence.
+
+## October 13 previous handoff: retain successful205 stage/tools; fresh206 packages and207 capability next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages/gates remain; only five-human trial waived. ROOT owns W/Git/
