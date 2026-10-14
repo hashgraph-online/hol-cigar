@@ -1,4 +1,50 @@
-## October 13 current execution: correct emitted helper metadata before qualification
+## October 13 current execution: current candidate staged; installed runner under review
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain; only the five-human trial is waived. The previous continuation made
+genuine controls/version/prime/cache progress; this continuation staged the
+current candidate and identified further installed-runner integration defects.
+
+The authentic diagnostic candidate contains281 data files plus candidate.json,
+282 physical files and about39 MB total. ROOT prepared a closed regular-file tar
+bundle, exercised17 behavioral input controls (including actual nofollow and
+multi-link refusals), and independently joined every bundle member to original
+candidate pins. This is candidate-input qualification, not a new build or an
+installed-package pass.
+
+Fresh public178 `6fa76a`; actual stage `c7f63b/session97162/e15440` exited0.
+Known-stage disposition `60253c/session15018/e04ebb` exited0. Independent ROOT
+audit `linux223-candidate-stage-root-review01.json`,105,304B SHA256
+`cbc50aae7c2f91c30cd5b489cdcc18da1cc5af1590c78e1b45719b563b87e9db`,
+qualifies all282 copied hashes at the new owned
+`/home/construct.guest/cigar015-private-installed-stage-root173/installed223-candidate`.
+It also verifies current407 source hashes, actual npm package metadata, original
+45guest/660host/fixed5 limits and current absence of the recorded stager birth/group.
+The metadata file is copied with stricter0600 permissions; ELF execution modes
+remain explicit. No SDK installation, native execution, independent build or
+release qualification follows from this stage.
+
+Unsealed installed223 review found and corrected a missing collector callback,
+callback/journal cleanup ordering, stale current-cache report fields, pre-output
+manifest validation, distinct HOST-source versus guest-copy proof pins, namespace
+parent checks, standalone -I sibling loading, exact private npm executable and
+prepare-work creation. The implementation agent is adding behavioral controls
+and correcting failure-ledger/partial-receipt preservation before source seal.
+The current control draft is35 cases and is not executed or qualified. Actual
+venv prefix/site-packages probes and full27 dependency hash checks are drafted,
+not observed passing results. Preserve UV_LINK_MODE=copy from the genuine prime;
+do not widen hardlink exceptions or alter the full maintained SDK test scope.
+
+Next: complete and independently review the installed runner, seal its closed
+sources and controls, qualify the complete fresh control roster, then execute
+separate maintained prepare and offline installed phases. Original2160guest/
+2190host/shared5 and minimum/current runtime requirements remain. Next fresh
+public179 is unused;178 is historical and cannot be restamped. Both ROOT stage
+tool sessions are terminal. The existing GPT-6.1 Sol agent continues source-only.
+All55 held benchmark hashes remain unchanged/unstaged;931 labels remain unread.
+
+## October 13 earlier execution: correct emitted helper metadata before qualification
 
 Goal remains **active**, approximately **45%**, **0/10** fully release-qualified.
 All ten packages and their original numerical, platform, endurance, benefit,

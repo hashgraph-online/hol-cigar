@@ -1,4 +1,75 @@
-## October 13 current handoff: P227 metadata rejection preserved; P228 correction next
+## October 13 current handoff: staged candidate qualified; installed223 still unsealed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Retain
+all ten original packages and gates; only five-human trial waived. ROOT owns
+W/Git/VM/V/tests; existing `/root/cigar_015_recovery` GPT-6.1 Sol remains SOURCE-ONLY E.
+Previous continuation progressed; this one made genuine candidate-staging progress
+and identified actionable installed runtime defects. All55 held files unchanged/
+unstaged;931 labels unread. No push/merge/publication, live AI or company data.
+
+Checkpoint47 remains immutable historical at head8449d75d. Its genuine full135,
+versionb139, primeefbc and current19 cached5db evidence remain valid for P228.
+Installed223 policy composes those19 with all57 historical rows (76 exact paths),
+never a broad symlink/hardlink allowance or scan skip.
+
+ROOT staging artifacts in E:
+`linux223-candidate-stage-controls-root-review01.json`1379B/0a62e5e707e91250c64485ee35ebc0a34b2b4930386bd4cb7668d7b9723749bb
+contains17 genuine behavioral input cases, no guest main execution.
+`linux223-candidate-stage-inputs-root-review01.json`1851B/33df376a3b0342d0c950839e02ac432574586a9cd55f2ab383fe7374ee69d1d6
+joins all282 tar bodies to authentic281 data+candidate.json pins.
+Packet `linux223-candidate-stage-proposal-root01`: manifest107102B/
+3b151721e09f49f98873441cfbd8dcb1e442247db11f50d610c1e2d2a29085c2,
+bundle38840320B/ec3116f12a30260c48ed52a1590bf26036f1ae538ca64020fe2d1f7b32490dc4,
+stager12358B/965f1ac736fc4b23a9ced5df083e7e860c14fd8be1c7b0eb6379a9ca4f880b0e.
+Preserve packet and every raw receipt; no regenerate/overwrite after actual action.
+
+Fresh1786fa76a actual metadata-only public observation, SHA256
+d4b100f3fdeaf61253c3d718bf763c5484e71f27e221ec6e01d2f24a8066f0db.
+Actual c7f63b/session97162/e15440 exited0; host result9389B/
+7dffeb21e7e049cf111bb53da6c16a10e302dd3c9c41a4c717304b4e31301939.
+Guest stage only copies to ROOT/installed223-candidate, separate from future
+installed223-work;281 data+one metadata=282 full files, source407 rehashed.
+Actual stager PID27600/birth19018553/group27596/session27596/UID0. Fresh bounded
+known-owner disposition60253c/session15018/e04ebb exited0; same-birth and group absent.
+Independent01a753 `linux223-candidate-stage-root-review01.json`105304B SHA256
+cbc50aae7c2f91c30cd5b489cdcc18da1cc5af1590c78e1b45719b563b87e9db.
+Schema cigar.root.installed223.candidate-stage-review.v1, candidate_stage_qualified;
+all282 original hash joins, genuine npm metadata, original45guest660host/fixed5,
+all five host receipts/ten raw streams and disposal clocks pass. No SDK/native
+execution, new build, installed or release pass. Nextpublic179 unused;178 historical.
+
+Agent is binding candidate_guest_stage_source_pin to exact HOST105304/cbc50 and
+guest copy ROOT/proofs/installed223-candidate-stage-review.json, preserving bytes.
+Use analogous explicit SOURCE and COPY pins for genuine prime140883/efbc,
+cache296170/d5db, copy178, loader185, tools205 and historical cache tables. Metadata
+qualified_prime_antecedent joins HOST source; guest reads only transferred copies.
+Never rewrite raw E paths or timestamps inside those authentic reports.
+
+Unsealed runtime corrections: collect accepts adoption callback; acquired streams
+registered BEFORE journal I/O; owner manifest/argv/driver guards precede output;
+namespace-request joins adopted driver and namespaces differ from actual parent;
+strict bounded adopted receipt reader; standalone shim embeds child_environment;
+prepare creates work only after namespace gate; private npm is actual
+ROOT/assets/runtimes/node/lib/node_modules/npm/bin/npm-cli.js, not invented bin/npm.
+All27 dependency body hashes and nineteen roles derive from authentic10461/475505.
+Current draft35 cases includes original19, two real Linux acquisition failures,
+four proof-copy guards, seven child environment cases and three pre-output owner
+guards. NONE executed/qualified; no current control registration or phase scope yet.
+
+ROOT latest review requested: latch namespace shared5 before failure-receipt I/O;
+preserve bounded original collector cause in owner; append partial Adapter capture
+receipt BEFORE parsing actual-exit JSON; preserve genuine UV_LINK_MODE=copy and
+owned temporary path. Agent is applying these. Runtime drafts remain editable;
+revalidate consolidated pins before a semantic review or seal. Next: complete
+bootstrap/phase/namespace/dependency controls and exact config/transport closure,
+then fresh full controls and separate prepare/offline. Keep full SDK pytest PROV/
+OTEL/legacy,53 TS modules, SDK-only npm roots, Rust oracle/consumers/doctor/demo/
+references/sharedviews/negatives/redaction and original2160/2190/shared5. Actual
+venv evidence probes remain unexecuted. Unknown SDK cache links remain refusals.
+All ROOT tool sessions above terminal; existing agent running source-only must be
+revalidated before waiting. Full7 targets/72h+24h/benefits/capacity/freeze remain open.
+
+## October 13 earlier handoff: P227 metadata rejection preserved; P228 correction next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages and numerical/platform/endurance/benefit/capacity/
