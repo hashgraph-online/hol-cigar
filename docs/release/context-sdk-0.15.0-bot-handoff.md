@@ -1,4 +1,98 @@
-## October 13 current handoff: sealed P223 and fresh50 Linux controls qualified
+## October 13 current handoff: genuine failed prepare requires a separate UID0 source replica
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and gates remain; only the five-human trial waived. ROOT owns
+W/Git/runtime/VM/V/tests. Existing `/root/cigar_015_recovery` GPT-6.1 Sol is
+completed/idle and remains SOURCE-ONLY E; revalidate before follow-up. No new
+agents, push, merge, tag, publication, company data or live-model runs. All55
+held benchmark files unchanged/unstaged;931 labels unread. The last status-only
+turn was no progress; this continuation made genuine qualification/failure progress.
+
+Read the newest execution entry and failure review before another runtime action.
+Authoritative failure evidence is E/`linux223-prepare-failure-root-review01.json`,
+24682B SHA256 c977e359cc21a242f5bb1ded7454292a60df13f5d6664b4780e1b9b4e84de9d4
+(c99398). It proves an actual full prepare attempt failed BEFORE installation:
+`EvidenceWorkspaceError`: attachment source is not owned by the effective user,
+R08/source/.cargo/config.toml. Source UID501 was observed in actual source407
+scope; maintained runner uses UID0. Do not chown the donor or relax
+EvidenceWorkspace's effective-UID/noFollow/nlink rule.
+
+Preserve genuine controls-proof import review8269B/2f470cfab12551ecef78efb02e6a32c259091d1fbe4c59198b938ba0d8cb5229
+and existing ROOT173/proofs/installed223-controls-review.json308709B/d08d98b5.
+Scope packet `linux015-installed223-scope-observer-proposal-root01` is frozen:
+descriptor2355B/427e944f, manifest5806B/a2ba03d6, registration2107B/24e255ac;
+resolve.py12809B/84fc70cd; actual12-control review3061B/a36a478e. Dispatch packet
+`installed223-maintained-dispatch-source-root01` is frozen: descriptor6839B/
+8ac90a80ca6bff44fda2b66fcc3c8e83ead737d6abe6b513178881656331f30e;
+manifest4672B/ecdc4309, registration1440B/33335e9c; all11 controls passed a1b60a.
+Independent source review2853B/ea5779852854a25e83f8f5656fc15ca0d619013fb385889124c24b372c10fdcb
+is qualified plumbing only. Failed audit3d7fee emitted no report; corrected9c453f
+accepts the complete registered alphabetical unittest order, without rerunning
+or modifying controls. Sealed sources must remain immutable.
+
+ROOT unexecuted scope bridge was corrected to chmod only owned courier leaves
+0600 after transfer; source HOST0644 modes were incompatible with the guest
+reader. Its actual six-command scope72cf26/session37234/76358e passed; public184
+005743. Independent scope review4801B/287d9a68a35f9ca8f0416f6db21f0604952c1a915c52d1aa193a26b27afa7641
+verifies clean26a/source407/candidate282/runtime35/23 authenticated helpers,
+eight actors/29 groups absent, fresh work absent. HOST terminal is from the actual
+last receipt; GUEST terminal is the registered final observation before publication.
+Both120s freshness checks retain original timestamps and separate clock domains.
+These admissions are HISTORICAL now, not reusable or restampable.
+
+Frozen resolve c479d5 generated E/linux223-resolved-prepare-root01/result.json;
+independent d260c9 review2309B/cf831ce5c40d797de833297949c54871f134750d4a523f8b508b647ef911f7fc
+recomputed exact bytes. Dispatch admission1506B/15470bff49b9747ebb4e0f8d0efb35467658048e6e8008cfbdbed81ecbdf4dd0
+launched actual full prepare610c57/session11464. Terminal ef884c exit1 after36s:
+10 HOST prephase commands passed, failed SDK command retained empty HOST streams;
+guest detailed reports supply the cause. Original2160guest2190host/fixed5 intact.
+Five actual Adapter calls passed: private mount/ip, Node24.19.0, Git status and
+ls-files. Private net/mnt differ, loopback TCP true, outbound errno101. **Zero
+wheel/sdist/npm checks executed.** Namespace receipt, prepare.json, checks.json
+and all14 Runner log pairs absent. Full prepare/offline gates remain pending.
+
+Failure collection fba68a/session54529/7c512c exited0:
+V/linux223-prepare-failure-collection-root01/result.json57001B/
+5cf68645b90d4525b60468a2c27d6c47df7bd69884f3f3ac6f5c8cd9b8c4840b.
+All present metadata-roster bodies were streamed exactly; missing bodies remain
+explicit. Frozen collector E/installed223-prepare-evidence-draft-root01/
+guest_collect.py11901B/9a7cf090ba7553764e52d5408205165406a5a8ca6764b91e6d5f35fe5f70678c
+is read-only; do not treat its unsealed prepare-success reviewer as authority.
+Disposition0ae886/session3073/f9e44b exited0:
+V/linux223-prepare-failure-disposition-root01/result.json3735B/
+f73a224153db3c336a57fae66d5db474228d6f30bfe3d8022b312b3ea77f756e.
+All14 actual PIDs and owned group27990 currently absent. Owner27989 and driver
+27990 births were never recorded and remain null; namespace child27992 has
+actual birth19482831. Five command children have exact recorded births; shim/
+unshare parents have PID absence only. Original collector saw a final zombie
+group member and the namespace receipt is missing, so current absence does NOT
+retroqualify original phase cleanup. Preserve every failed work/config/owner,
+scope/courier/dispatch/source file; exclusive successor paths are mandatory.
+
+NEXT concrete work: E/installed223-root-owned-source-successor-design-root01/
+DESIGN.md4012B/c399120053fcc541b40756e2e25f37fbbef616c0d2f3a54e2f9db4e146e6e3bb;
+prospective-contract.json1930B/623d46a03fd0f144ba4c99ebc389cdfe447dde0545d6d65f85b9e28eb120ddd5.
+Actual replica/admissions/new generation/prepare/offline reviews remain NULL.
+Authentic bundle V/linux015-git-source-26a-staging-root155/evidence/source-26a.bundle
+19287897B/4249e9d3779ac128372852acb903b28572bd75ab28a9dc50d50a692ecb93b997;
+E/linux155-source-bundle-root-review01.json5784B/
+1781140d71750d4e81707d5bf52a78ff896c3de756dd8ea7fda81a31c7470502.
+Proposed replica /home/construct.guest/cigar015-maintained-source-26a-root01/source
+is NOT staged or admitted. Stage a new exclusive UID0 clean26a clone with no
+hardlinks, original donor untouched. Verify tracked14795 metadata/blob IDs/modes
+and selected407 current bytes/binding c042; inspect no unselected source bodies
+or held931 labels. Then create/review/qualify an exclusive full runner/scope/
+dispatch successor bound to the real replica, with all original maintained gates
+and2160guest2190host/fixed5. Candidate282/runtime/dependency inputs are reusable
+only through exact original pin/identity joins; no new cache link exemptions.
+
+All ROOT runtime handles are terminal; Linux VM remains running4CPU8GiB, macOS
+and Windows stopped. No endurance run is active. Public183/184 historical;
+next185 UNUSED. Checkpoint49 is historical; next checkpoint50 must be independently
+verified after this documentation commit. Remaining memory/endurance/platform/
+minimum-current/benefit/migration/task/capacity/final-build/signature gates unchanged.
+
+## October 13 earlier handoff: sealed P223 and fresh50 Linux controls qualified
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Preserve all
 ten packages and original gates; only five-human trial waived. ROOT owns W/Git/

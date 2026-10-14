@@ -1,4 +1,85 @@
-## October 13 current execution: sealed runner imported; complete50 controls qualified
+## October 13 current execution: actual prepare failed on source ownership; evidence qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain required; only the five-human trial is waived. The previous
+status-only turn made no qualification progress. This continuation qualified the
+dispatch controls and actual current scope, executed the full prepare entry,
+and retained an actionable infrastructure failure before SDK installation.
+
+The genuine50-controls proof was imported exclusively with its original bytes;
+independent `linux223-controls-proof-import-root-review01.json`,8269B SHA256
+2f470cfab12551ecef78efb02e6a32c259091d1fbe4c59198b938ba0d8cb5229,
+qualifies the existing guest copy. It is reused, never a duplicate new import.
+The scope observer/resolver is frozen. All12 HOST structural controls passed;
+independent `linux223-scope-source-controls-root-review01.json`,3061B SHA256
+a36a478e333eefb860b6987fd6c355a6515d3cf71dc7d526bd6519d4e0fda199.
+
+The dispatch packet is frozen at `installed223-maintained-dispatch-source-root01`:
+descriptor6839B/8ac90a80, manifest4672B/ecdc4309, registration1440B/33335e9c.
+All11 fresh controls passed actual a1b60a. Independent audit9c453f
+`linux223-dispatch-source-root-review01.json`,2853B SHA256
+ea5779852854a25e83f8f5656fc15ca0d619013fb385889124c24b372c10fdcb,
+verifies the full roster/footer and18 manifest/19 descriptor inputs. An earlier
+ROOT audit3d7fee wrongly compared unittest's alphabetical execution order to
+source-definition order and published no report. Its corrected source compares
+the complete registered alphabetical roster; the original controls were not rerun
+or changed. These controls qualify plumbing, not installed SDK behavior.
+
+Before the first scope execution, ROOT corrected an unexecuted courier-mode
+mismatch: frozen HOST sources are0644 but guest courier readers require0600.
+The bridge now explicitly chmods only the two owned transferred leaves, giving
+six HOST commands without changing sealed sources or original45guest60host/fixed5.
+Fresh public184005743; actual scope72cf26/session37234/76358e exited0. Independent
+7035e4 `linux223-prepare-scope-root-review01.json`,4801B SHA256
+287d9a68a35f9ca8f0416f6db21f0604952c1a915c52d1aa193a26b27afa7641,
+joins clean26a/source407, candidate282, runtime/dependency35,23 authenticated
+execution inputs, eight previous actors,29 exact groups and all new paths absent.
+The original HOST receipt terminal and registered GUEST observation terminal
+remain separate; neither is restamped or compared across clock domains.
+
+Exact frozen resolver c479d5 produced the real prepare configuration.
+Independent recomputation d260c9 `linux223-prepare-resolution-root-review01.json`,
+2309B SHA256 cf831ce5c40d797de833297949c54871f134750d4a523f8b508b647ef911f7fc,
+matches original result bytes and budgets. Full prepare610c57/session11464
+terminated ef884c exit1 after about36 seconds. All ten preceding HOST public/
+courier/import commands passed. The original2160guest2190host/fixed5 were kept;
+no observation timeout caused a restart.
+
+Actual failure: `EvidenceWorkspaceError` refused attachment source
+`/home/construct.guest/cigar-015-native-26a-08/source/.cargo/config.toml`
+because its UID501 differs from the runner's effective UID0. This preserves the
+maintained evidence-workspace ownership rule. Five Adapter commands passed
+(private sysfs mount, loopback setup, Node version, Git status and Git ls-files).
+Distinct net/mount namespaces, loopback TCP and outbound errno101 were observed.
+**No wheel, sdist or npm test suite executed.** Namespace-receipt and SDK prepare/
+checks/log files are absent; these missing receipts remain explicit.
+
+Read-only collection fba68a/session54529/7c512c retained every observed present
+report body under original45guest60host. Separate disposition0ae886/session3073/
+f9e44b observed all14 actual recorded actors and group27990 currently absent;
+unknown births remain unknown. This does not retroactively qualify the original
+phase cleanup. Independent c99398 `linux223-prepare-failure-root-review01.json`,
+24682B SHA256 c977e359cc21a242f5bb1ded7454292a60df13f5d6664b4780e1b9b4e84de9d4,
+qualifies failure evidence only. The failed installed223 work/config/owner and
+all raw evidence must remain intact and cannot be reused as fresh outputs.
+
+Next: use the saved source-only successor design
+`installed223-root-owned-source-successor-design-root01` to stage an exclusive
+UID0-owned clean26a replica from the authentic19,287,897B source bundle. Preserve
+the original UID501 donor; no chown, ownership exceptions or evidence-layer
+weakening. Independently verify tracked14,795 metadata/blob IDs/modes and the
+selected407 bytes/binding, without sweeping unselected bodies or931 held labels.
+Then bind an exclusive successor runner/scope/dispatch generation to that actual
+replica and fresh work paths; execute the same full maintained prepare and offline
+gates with original budgets. Replica and successor admissions are still null.
+
+All ROOT runtime sessions are terminal; no endurance run is active. Public183/184
+are historical; next185 is unused. Existing implementation agent is completed,
+SOURCE-ONLY E; revalidate before follow-up. All55 held benchmark hashes remain
+unchanged/unstaged;931 labels unread. No push, merge, tag or publication occurred.
+
+## October 13 earlier execution: sealed runner imported; complete50 controls qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution
