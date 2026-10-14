@@ -1,4 +1,89 @@
-## October 13 current handoff: qualified219 runtime; scoped cache-monitor correction pending
+## October 13 current handoff: actual109 passed; full current Linux candidate available
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages/gates; only five-human trial waived. ROOT owns W/Git/
+runtime/VM/V; existing requested GPT-6.1 Sol prepares source-only E. All55 held
+benchmark hashes remain unchanged/unstaged; 931 labels unread. No publication.
+Checkpoint42/docs bf9810bc are historical. Previous progress-bar turn was no
+progress; this continuation made actual qualification and candidate assembly.
+
+Preserve sealed220 and actual failed109:101PASS/3FAIL/5ERROR. Failure audit
+linux220-controls-failure-root-review01.json15,295B/518d32b30e7c7f8236f83920ec8ef67cf5d98dcd1e76b91f92cc34d4cc116015
+does not qualify controls. Deleted inner fixture logs remain missing. Fresh separate
+Darwin metadata diagnostic341f45ea40fdf59b4e0f2bface6da54a8bc465014a667b32070d5522075fac1e
+proved022 umask/0755 synthetic link and same-inode no-follow0777 normalization.
+Never reinterpret that as reconstructed historical220 metadata/cause.
+
+P221 sealed E/linux015-private-version-prime-proposal-221:
+D64,871B/2cb9589cbbdfb8afc573a6d56e25ee3f68b4f442b562473947254d41016e8de7;
+M62,864B/aa11f1bcf9b8e64a93041aff42031ebc5e9ca42648c07ca07b1962b2d07d6629;
+C63,326B/620c2673b6448dbb3219bd2abf1ee30a0825c6e23654f16dc524edf8a1786926;
+scopeM33,630B/c2f9328ca91f03bf2de783759f6a9b728c8d343eae96b4071de9189ffb4590e2;
+versionD34,165B/322e18867d6733873fe4c248fae6275d5d2dd066246e4e19cf808203b997f0a2;
+primeD34,153B/dce18eacd4a1d3367bbc354c3160d0214fb6d887d5aa039a7c1041dcd818fb99.
+ROOT predispatch8313e6 verified1,042 full closure occurrences and retained80+29.
+Actual all109 `a9cbeb`/30152/`d02a30` exit0; independent `f414b3`:
+linux221-source-controls-root-review02.json10,221B/14e6703a4a3342e8c899ecc75ec3eafb1cc950efdc6460eba077bea7cea41229.
+Use this genuine review02 pin in all runtime authority. Real child READY221/raw9/0,
+ledgers/marker/journal pins, firstcause/cutoff and child70820/outer70766 groupabsence
+verified. Guest latch is actual extracted function, not Linux process custody.
+Unpassed ROOT reviewer01 erroneously equated nested/outer60 clock origins; review02
+reports distinct starts and verifies actual cases/cutoffs inside outer original60.
+
+Complete candidate E/linux015-current-installed-candidate-root01 is available:
+candidate.json126,985B/8ba6e33ca8f2c829b8088a0428fd3ad48d0ef7fe210ee0ae6a55fcc407cbfe33.
+Actual c09a6d assembly review89,077B/27b3e8c0d9b9d9e7faa581bf54f1a62c41b33dce8ea7ce23aaca0cea3a12f28f;
+independent39a061 review02 1,256B/c6791187ea6a081da0cfbe7fa5c1d4b52627764061fc745ad72416b49d85a315.
+All281 copies=44native+2build/checks+5archives+212TSfiles+18packagingreceipts/rawlogs,
+full407clean source and exact original pins verified. Maintained validate_native
+diagnostic=False and verify_candidate release=False passed. Candidate diagnostic=True
+because only Linux is present, builder truthfully assembledcurrent203208, release_ready
+False. ROOT reviewer01 count279 error preserved;02 uses actual281. Do not rebuild,
+fabricate receipt origins, assert independent build, installed success or final release.
+
+Sourceplan01 and limited ROOT chain review02 are historical: final source sweep
+found prime collector expects derived221 SHA while reading original174/source/
+guest_collector.py17651B. Original root01 remains unchanged; exclusive root02
+6,102B/03d36e166bfe3d8277ec957883e8009a52aae3bc4a88f46ba867e270b8d1e7fb
+fixes only that role. Sourceplan02 7,491B/a23c54a695ed97b237c1921522ac4a9546f55233fdcd6b0df7be5ed7cb1ebc5a
+and all10 helpers froze. Independent ROOT4a5dd8 review03
+4,641B/889a3a5195a3754b36ab75679752ed511eb680af1d1ed97baaa211dbb181bf90
+verifies original174/source f0db740/17651 versus derivedexecution2214ce1ec/18025
+using authentic176 receipts and recursive embedded-source parsing.
+
+Actual fresh169 e2b4f3; scope403501/7672/edd96e exit0. Scope audit/resolution/actual
+UV590eec/17452/1ece03 exit1. Scope review226,754B/4ca720f1a78e54e6103348d12e366a55c16b5d78d6326eb487415319dde7ea37
+passed. Collect1bf48a/93798/5ac757 exit0, then exact five-file failure-ledger
+collection964577/17346/6555ab exit0. No221 prime dispatched or170 consumed.
+Guestowner26102/birth18328399, collectorchild/group26103; rawUV streams bothEMPTY,
+collectorValueError/-9, samples/racesempty. First exception message unrecorded.
+ROOT source read proves standalone version_owner still uses original ROOT/source
+scanner and collector; prime alone uses derived corrected scoped monitor. The
+original blanket scanner conflicts with authentic historical219 cache links; do not
+claim reconstructed historical first cause. Original174 must remain untouched.
+
+Full failure audit ROOTf60b46 E/linux221-version-failure-root-review02.json
+31,749B/9996046a08d9482f965b71f22973bacca1b64fd0e3f886ed9183e6a3583b49e1
+passed evidence only, version_qualified=False. All27host54streams/journals,
+8courier/import25/full1,042 closure, rawfiveguestfiles+journal, exacthost/guest
+ledger/adoption/ownerbirth and currentgroupabsence, original660host600guest30cap/
+fixed5 and45guest60host collection verified. Failure reviewer01 wrong host-ledger
+schema assumption preserved;02 matches actual run.py originalstart/end/firstfailure/
+primary fields. Guest raw copies retained in linux221-version-failure-evidence-root01.
+
+All ROOT handles terminal; next public170 unused. Existing requested GPT-6.1 Sol
+prepares SOURCE-ONLY222 version-path scoped monitor/firstcause fix and additional
+production embedding/accounting/refusal controls while retaining all109. Inspect
+its live status before continuing. Installed adapter work deferred; no adapter
+packet exists. Root must review/execute the full fresh successor suite, prepare
+entire runtime chain before observation, qualify actual UV then separate prime.
+Then use complete candidate above for full maintained prepare/offline with exact27
+dependencies, empty configs/private loader/cache bridge. Keep original2160guest/
+2190host/900Runner/30oracle/fixed5; own every actual subprocess, not only Runner.
+All minimum/current, seven-platform, separate72h/24h, benefit, full256physicalcapacity,
+backup/restore, finalfreeze, independentbytebuild and release gates remain required.
+
+## October 13 earlier handoff: qualified219 runtime; scoped cache-monitor correction pending
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages/gates remain; only five-human trial waived. ROOT owns W/Git/

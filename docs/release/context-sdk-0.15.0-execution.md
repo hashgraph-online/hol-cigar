@@ -1,4 +1,97 @@
-## October 13 current execution: private runtime passed; cache monitor incompatibility observed
+## October 13 current execution: full109 controls passed; complete Linux candidate assembled
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical, platform, benefit, endurance, capacity and
+distribution gates remain required. Only the five-human usability trial is waived.
+The preceding progress-bar turn was no progress; this continuation made actual
+qualification and candidate-assembly progress. Checkpoint42 and docs commit
+bf9810bc are historical. All55 held benchmark hashes remain unchanged/unstaged;
+931 labels remain unread. No publication or final release qualification.
+
+P220 full109 actual controls `18845d`/97145/`562ff5` exited1:101 passed,
+3 failed and5 errored; all80 predecessor cases passed. Independent failure audit
+E/linux220-controls-failure-root-review01.json15,295B SHA256
+`518d32b30e7c7f8236f83920ec8ef67cf5d98dcd1e76b91f92cc34d4cc116015`
+preserves all named outcomes/raw captures/original60/fixed5 and actual outer-group
+absence. Deleted failed-case fixture logs remain unavailable; do not reconstruct
+the historical child cause. A separate fresh metadata-only diagnostic observed
+Darwin umask022 yielding0755 synthetic symlinks; owned no-follow chmod0777 kept
+the same link inode and target identity. Diagnostic932B SHA256
+`341f45ea40fdf59b4e0f2bface6da54a8bc465014a667b32070d5522075fac1e`.
+
+Sealed221 preserves production strict0777 link trust, exact locked package roles,
+anchored no-follow target validation and full-root rounded allocation accounting.
+Synthetic fixtures normalize only their owned links; refusals assert the intended
+guard. A separate nine-byte readiness marker replaces buffered-log readiness.
+Actual raw failed-case evidence is retained before assertions/fixture teardown.
+Full109 actual controls `a9cbeb`/30152/`d02a30` exited0, all80+29 in one fresh
+suite. Independent `f414b3` E/linux221-source-controls-root-review02.json10,221B
+SHA256 `14e6703a4a3342e8c899ecc75ec3eafb1cc950efdc6460eba077bea7cea41229`
+verified all named outcomes, source closure, READY221 raw9/0, exact host/guest
+latch ledgers, actual child/outer group absence, immutable cleanup and held55.
+ROOT reviewer01's incorrect descendant/outer clock equality is retained failed;
+review02 distinguishes their starts and verifies actual case/latch endpoints and
+terminals inside the enforced outer original60. No guest custody claim follows
+from the Darwin guest-latch function control.
+
+Current installed-candidate input audit124,361B SHA256
+`5136a78cc873e9c647b5b122a1392683528f1a3a441dc91e2ccbedd604fa708e`
+authenticates all44 native files/build/checks, five archives, six original packaging
+receipts/raw streams and212 compiled TS files/53 modules with exact source-map
+joins to clean407 source. Actual assembler `c09a6d` passed maintained native
+validation with diagnostic=False and candidate verification with release=False.
+E/linux015-current-installed-candidate-root01/candidate.json126,985B SHA256
+`8ba6e33ca8f2c829b8088a0428fd3ad48d0ef7fe210ee0ae6a55fcc407cbfe33`.
+Independent `39a061` review1,256B SHA256
+`c6791187ea6a081da0cfbe7fa5c1d4b52627764061fc745ad72416b49d85a315`
+joins all281 transferred files to originals/full407/held55. ROOT reviewer01's
+incorrect expected279 count is preserved; review02 checks281=44+2+5+212+18.
+Candidate diagnostic=True reflects the incomplete platform matrix; source is clean,
+builder explicitly records assembly from203/208, release_ready=False. This is no
+new or independent build, installed test, native-on-host execution or release claim.
+
+P221 sourceplan02 froze all10 helpers after a final sweep caught the prime collector
+reading original174/source/guest_collector.py17651B but expecting the derived221
+hash. Original root01/sourceplan01 and limited ROOT review02 remain preserved.
+Exclusive corrected collect-linux221-prime-root02.py6,102B SHA256
+`03d36e166bfe3d8277ec957883e8009a52aae3bc4a88f46ba867e270b8d1e7fb`
+changes only that original-helper hash. ROOT extended review `4a5dd8`,4,641B
+SHA256 `889a3a5195a3754b36ab75679752ed511eb680af1d1ed97baaa211dbb181bf90`
+joins original174/source f0db740/17,651 to authentic176 receipts and distinguishes
+derived221 execution4ce1ec/18,025 before dispatch.
+
+Fresh169 `e2b4f3` admitted actual scope `403501`/7672/`edd96e` exit0. Combined
+scope audit/resolution/version `590eec`/17452/`1ece03` exited1. Scope review
+226,754B SHA256 `4ca720f1a78e54e6103348d12e366a55c16b5d78d6326eb487415319dde7ea37`
+passed; version did not. Initial synthetic collection `1bf48a`/93798/`5ac757`
+and five-file failure-ledger collection `964577`/17346/`6555ab` both exited0.
+All12 host commands and15 preflights ran. Guest version owner26102/birth18328399
+records collector ValueError/returncode-9 and empty UV streams; no actual exception
+message was recorded. Source inspection proves standalone version_owner still loads
+original ROOT/source scanner and collector, while only prime used the corrected
+scoped-cache scanner. The observed19 historical cache links conflict with that
+blanket scanner; do not invent the historical first-cause message.
+
+Independent ROOT `f60b46` E/linux221-version-failure-root-review02.json31,749B
+SHA256 `9996046a08d9482f965b71f22973bacca1b64fd0e3f886ed9183e6a3583b49e1`
+passes failure-evidence audit only: version_qualified=False. Full27 host receipts/
+54 streams/journals, eight courier hashes, all1,042 source closure occurrences,
+authentic25 original174 imports, raw five guest files plus journal, exact host/guest
+failure ledgers, adoption/owner birth and current group26103 absence, unchanged
+660/600/30/fixed5 and collection45/60/fixed5 were verified. ROOT reviewer01's wrong
+host-ledger schema assumption is preserved failed;02 joins exact run.py fields.
+Prime221 was not dispatched. No complete dependency cache or installed test passed.
+
+Existing GPT-6.1 Sol prepares SOURCE-ONLY222 extending exact scoped-cache monitor
+and bounded first-cause retention to standalone version, without changing original
+174/source. All109 controls remain required; new version-path controls must cover
+actual embeddings/monitor/accounting/refusals. All ROOT handles terminal; next
+public170 unused. Next full fresh version and separate prime, then maintained full
+installed prepare/offline with assembled candidate and explicit cache bridge. All
+original minimum/current runtimes, seven platforms, separate72h/24h, measured
+benefits, physical capacity, freeze and independent artifact gates remain.
+
+## October 13 earlier execution: private runtime passed; cache monitor incompatibility observed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical, platform, benefit, endurance, capacity and
