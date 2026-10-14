@@ -1,3 +1,64 @@
+## October 14 current state: corrected import measurements; runtime-cache proposal pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root75
+checkpoint/pointer follow this documentation commit:
+E/continuation-after-linux-root75.json and
+E/continuation-after-linux-latest-verified75.json. Verify all critical pins.
+All ten original packages and thirteen remaining categories remain; only the
+five-human trial is waived. Held55 hashes unchanged;931 labels remain unread.
+The original P239 full127 pipeline remains failed. No full SDK/offline pass,
+endurance start, publication, cache implementation or claimed optimization gain.
+
+Root independently sealed a read-only import/discovery probe and an observation-
+only HOST collector variant. Removing its two native Popen timestamps recovers
+the original collector AST exactly; production collector files are unchanged.
+Separate normal/no-site probes use original30HOST/20GUEST/fixed5 windows,64KiB
+stdout/256KiB stderr and exact66 source/private-Python pre/post hashes. They
+instantiate/discover exactly127 cases but execute no methods, fixtures or leases.
+
+The first pair completed, but its __import__(name,fromlist=['*']) eagerly loaded
+unittest's lazy AsyncIOTestCase. Those results are retained as a deviating probe,
+never original-suite causal evidence. New source02 changes only that import to
+plain __import__(name); Root independently compared the complete ASTs. The
+corrected normal and no-site pair also completed. Independent raw audit792446B:
+E/linux239-import-diagnostics-root-review01.json SHA256
+`b0e4423dbcfa4d94b16b6a9d6030c908bab2c5bfe58334a4e76e3dfb80171f0e`.
+It verifies all four complete raw outputs, CPython importtime rows,27 native
+phase intervals per probe, unchanged127 case order, flags, clocks, source hashes,
+owned HOST groups and retained native GUEST actor identities. HOST and GUEST
+clock epochs are never subtracted. Native initial CPython imports precede the
+GUEST code clock and are bounded by the HOST window, not mislabeled as code work.
+
+Corrected normal/no-site GUEST elapsed7.050531724/6.993005223s; discovery
+3.119692551/3.025744888s; measured stdlib imports1.629804021/1.655376841s.
+Normal site initialization is only0.025291s. Disabling site is not selected as
+the fix. Normal unittest imports1.629756020s, test_proof_copies imports1.553257663s
+and test_controls imports0.765099664s. These identify expensive import paths;
+they do not prove a cache speedup or replace full127 test execution.
+Bounded native disposition and independent review verify all four original
+GUEST births/groups absent: E/linux239-import-actor-disposition-root-review01.json
+3552B SHA256 `e602942234e354cd1f4e5ef4dd731bf1aba6e60fc8aa3c4ff58b0f9d2a3df782`.
+All five diagnostic/disposition ROOT handles are terminal; no guest writes.
+
+Historical174 census/source review1924B:
+E/linux239-runtime-cache-metadata-root-review01.json SHA256
+`9c2b2dfd80bba18049a965c6a834d754749c7525d19f27ef2daa8766fffa7aca`.
+Its authenticated census contains715 Python runtime rows,655 .py files and zero
+.pyc rows; the copy driver stages only admitted rows. This supports investigating
+an exact CHECKED_HASH stdlib-cache supplement. Fresh current-cache absence is
+unproved. Sol is SOURCE ONLY preparing NEW240 authority/compilation/exclusive-
+promotion/scope-enrollment design; Root must first review it and perform a bounded
+exact metadata-only absence check before effects. Preserve all127 whole ASTs,
+-I/-B/site/argv semantics, source/authentication/custody/envelopes and deadlines.
+No existing asset may be overwritten or broad cache exception introduced.
+
+Last public216 is historical; next public217. Linux last observed running with
+unchanged births; macOS/Windows stopped. Current runtime remains on BlackThread_4;
+archived historical tests require BlackThread_3 mounted. The original endurance
+single-volume capacity shortfall remains unresolved. Next: review the cache
+proposal, independently qualify any exact runtime supplement and repeat paired
+imports/full127 pipeline, then full scope/resolution/SDK/offline and every gate.
+
 ## October 14 current state: P239 timing evidence audited; startup optimization under review
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root74
