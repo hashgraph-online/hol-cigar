@@ -1,4 +1,77 @@
-## October 14 latest handoff: fresh40/14 qualified; correct standalone scope data pins next
+## October 14 latest handoff: complete scope/admission qualified; fix production runtime data-role drift inP234
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. This turn
+made concrete progress: freshHOST42/14 plus complete actual Linux scope/raw/config
+admission qualified. SDK startup then exposed an independent production helper
+data-pin mismatch before test commands. All Root handles terminal; public201 unused.
+Every original10/platform/endurance/benefit/capacity/distribution gate remains.
+
+Held source vector root02 5,028B /
+`9645aa0060019da5f6a9e6fba0d09ae6f6628a9a2756828f8f24751479d2237a` is immutable.
+Root source seal02 31,587B /
+`b89952bab3f167dd54ac9dff7d7927fcc705edb837bb7cb57afe0a812ca0e925`.
+Actual42 `3d1621/session3364/0b86f9` exit0; actual14 `2eb336` exit0. Independent
+scope controls review03 30,948B /62fd04ab... and dispatch controls review03
+10,496B /3ced2eff... authenticate all fresh case outputs/sources/clocks/groups.
+All40 predecessor test assertions remain; two new cases cover every embedded JSON
+pin/body, production pre-reader refusal and exact courier UID/path trust semantics.
+Root caught the stale generic `-courier-root01` owner suffix in the unsealed draft;
+it was corrected before any successor runtime execution. Root01 sources untouched.
+
+Actual full scope `dc968a/session71566/86d78a` exit0; fullraw transport
+`177815/session79986/c6953c` exit0. Independent scope review02 10,666B /
+`132535c06b7cc89580548a42dd3802d17b2f00d364a60ab67c0e182cd8a432fa`
+verifies413 source/supplement UID0 files, sixGit, complete14795 tree/index,
+282candidate/35runtime/30execution/108cache/eightinstaller/210actors/123groups,
+fresh native two-sweep private-Python cohort, raw hashes and all original clocks.
+Resolution review02 3,068B /9be55051... and dispatch admission02 1,510B /0de445d9...
+passed while public200 and actual scope were fresh. They are historical now; never
+restamp them for another dispatch. Root successor dispatch source seal02 exposes
+both `source_descriptor` and `descriptor_sha256` required by the resolution reviewer.
+
+Actual SDK start `d44d68/session62557/4cf9e4` exit1. Result
+`V/linux233-maintained-prepare-root02/result.json`26,293B /
+`827fbe691f6adb1bb47910861a24a198acd5a65345adfcaa21a4044664230410`.
+All ten HOST setup/import steps passed; maintained phase failed at
+`phase_support.base_cache_authority` dependency read with `InstalledHelperHashPathIdentity`.
+Its scalar hash475505... contradicts frozenHM10461/a1de131b...; no SDK commands ran.
+Independent full failure review01 46,338B /
+`11c5b04e68ef0fbc64163219dd72ea9fb7ff89d41498a0d0e0fab9b030593339`
+retains all22 streams/elevenHOSTgroups/original2190/fixed5/courier45/import receipts.
+Preserve the first audit's argv-width refusal and initial stale dispatch-hash audit
+invocation; corrected audits replayed the same actual runs, with no tests repeated.
+
+Two newly occupied guest leaves must remain immutable:
+`ROOT/installed233-prepare-config.json`20,289B /3aecd177...,
+identity[64769,2945322,20289,1791979545090770226,1791979545090770226], and
+`ROOT/proofs/installed233-prepare-scope-review-root02.json`10,666B /132535c...,
+identity[64769,2945323,10666,1791979545098770378,1791979545098770378].
+BothUID0/0600/nlink1. Existing controls proof was not written. No guest owner
+PID/birth or cleanup is inferred; startup failed before owner-output acquisition.
+
+Native actor capsule `linux233-forward-native-actor-capsule-root01.json`7,284B /
+`25ebc8e1159e414aa5fff69cb60b805e631d30f551c07a4c7936c5119e1b2909`:
+scopeclock35013/ticks21643960/group35009; observer35028/ticks21644148/group35024;
+rawclock35069/ticks21647003/group35065; observer-recorded parent35024 with birthNULL;
+courierPID35088 with birth/groupNULL. These are genuine native facts. Late raw
+readers and failed SDK owner identities were not recorded; retain unknowns and
+require fresh private-interpreter class absence before future dispatch.
+
+Sol `/root/cigar_015_recovery` active SOURCE ONLY E task: prepare new immutable
+P234 core, controls/stager/transport first. Replace stale dependency pin and stale
+namespace_entry/source_imports source407 pins with one bootstrap manifest-backed
+data-role reader requiring authenticated manifest+exact loader-map joins, no
+fallback and original read/hash/path/UID/anchor checks. Authenticate full407 before
+namespace work-directory effects. Add production callable/closed-data regressions
+while preserving original103 method assertions, budgets and stable child protocol.
+Root then reviews core, actually qualifies complete controls/staging, and prepares
+the full source/raw/resolver/dispatch successor. Keep source replica/candidate/runtime
+assets reusable; never overwrite233 configs/helpers/proofs or any root01/root02
+source/vector/evidence. Do not run obsolete233 followthrough helpers again.
+Only five-human trial waived. FullSDK and distinctoffline, all endurance/platform/
+benefit/final-artifact gates still pending. Held55 unchanged/unstaged; labels931 unread.
+
+## October 14 previous handoff: fresh40/14 qualified; correct standalone scope data pins next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 goal turn was a status-only no-progress report. This turn completed actual HOST40/14

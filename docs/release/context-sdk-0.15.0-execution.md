@@ -1,4 +1,75 @@
-## October 14 latest continuation: all40 scope and14 dispatch controls qualified; actual scope pin mismatch retained
+## October 14 latest continuation: fresh42/14, complete scope and admission qualified; runtime data-pin drift diagnosed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+turn qualified HOST40/14 and diagnosed the stale scope source407 pin. This turn
+corrected that pin, caught/fixed an inherited courier-owner suffix before execution,
+qualified fresh42/14 and the full actual VM scope, and reached installed SDK startup.
+The SDK then correctly refused a stale dependency-manifest hash in a runtime helper.
+All original ten packages and numerical/platform/endurance/evaluation gates remain.
+
+Held successor vector `linux233-coherent-source-vectors-root02.json`5,028B /
+`9645aa0060019da5f6a9e6fba0d09ae6f6628a9a2756828f8f24751479d2237a`
+preserves all40 predecessor test-method ASTs with only fresh scope path bindings.
+Two added cases verify all embedded execution JSON pins against frozen manifest/
+body bytes, production stale/wrong-role refusal before reads, actual courier UID501
+acceptance, private UID0 separation and old courier-path refusal. Root source seal
+31,587B / `b89952bab3f167dd54ac9dff7d7927fcc705edb837bb7cb57afe0a812ca0e925`.
+Actual42 `3d1621/session3364/0b86f9` exit0 and actual14 `2eb336` exit0 preserve
+HOST60/fixed5; independent reviews are30,948B /
+`62fd04ab758c43b9ad7e4b202e088e4f91155bd825e29a7b80aef12c54fd7eb8`
+and10,496B / `3ced2eff367a33c3b4c19a958165e90e56cf2442adad0b9875ae594dab836a5f`.
+An initial audit invocation mistakenly supplied the prior14 result hash and refused
+before publication. Replaying with the current actual hash verified the same runs;
+no tests were repeated or pooled. All predecessor sources/results remain immutable.
+
+Fresh public200 preserved Linux native births/disk identity, macOS/Windows stopped.
+Actual full scope `dc968a/session71566/86d78a` exit0 under originalGUEST45/HOST60;
+full metadata transport `177815/session79986/c6953c` exit0 under its separate shared
+GUEST45/HOST60. Complete independent `linux233-prepare-scope-root-review02.json`
+10,666B / `132535c06b7cc89580548a42dd3802d17b2f00d364a60ab67c0e182cd8a432fa`
+verifies all413 current UID0 source/supplement files, all six Git commands, both
+complete14,795-entry metadata bodies, candidate282/runtime35/execution30,
+historical cache108/installer8, all210 known actors/123 groups and two fresh private
+Python cohort sweeps. Configuration resolution and independent review passed:
+resolution3,068B / `9be55051908f42de9798b4c5b00c4a4b6ce881c6e938220f9f091c8485a26d64`;
+dispatch admission1,510B / `0de445d9f1d0adf969aa28f6298b4af5fd7d12b4bc3290e56a04071f49610ae8`.
+These observations were fresh at dispatch; they are historical for any next run.
+
+Actual full SDK start `d44d68/session62557/4cf9e4` exit1 produced26,293B /
+`827fbe691f6adb1bb47910861a24a198acd5a65345adfcaa21a4044664230410`.
+Ten HOST setup/import steps passed. The maintained phase then failed before SDK
+commands at `phase_support.base_cache_authority`: its dependency read expected
+SHA `475505230e2e6c4369127330530d855c70cf8c94582b746e216e0e2e7e873fc4`,
+while the frozen helper manifest binds10461B /
+`a1de131b617455b20b28484f94ada6df67f0aee71f562e164ec467ba5e1af72a`.
+The bootstrap's `InstalledHelperHashPathIdentity` refusal is retained. Independent
+`linux233-prepare-failure-root-review01.json`46,338B /
+`11c5b04e68ef0fbc64163219dd72ea9fb7ff89d41498a0d0e0fab9b030593339`
+audits all22 raw streams, eleven HOST receipts/group journals/dispositions,
+originalHOST2190/fixed5, shared courierGUEST45 and both exact private imports.
+The diagnostic producer's first fixed8-element argv assumption was corrected to
+the actual sealed argv length in a new producer; failure source/attempt preserved.
+
+Guest `ROOT/installed233-prepare-config.json`20,289B /3aecd177... and
+`ROOT/proofs/installed233-prepare-scope-review-root02.json`10,666B /132535c... now
+exist UID0/0600/nlink1. Never overwrite/reimport them or rerun occupied233 paths.
+No guest owner PID/birth, positive prepare outcome or SDK cleanup is inferred.
+Forward actor capsule7,284B / `25ebc8e1159e414aa5fff69cb60b805e631d30f551c07a4c7936c5119e1b2909`
+records only genuine scope/raw clocks, observer/parent and courier PID facts.
+Late raw readers and failed SDK owner identities remain unrecorded; a fresh cohort
+check must cover their private-interpreter class before next dispatch.
+
+Sol SOURCE ONLY E is preparing new immutable runtimeP234: a shared reader joins
+JSON data roles to the authenticated actual helper manifest/loader map, retaining
+strict hash/path/UID/anchor checks and refusing missing/mutated roles before reads.
+Production scan also found stale source407 constants in namespace_entry/source_imports.
+Fix all these callers, add production-path regressions, preserve original103 controls,
+canonical typed child-environment protocol, source replica, candidate and runtime
+assets. Root will review/qualify new core/stager/controls first, then full scope/raw/
+admission/SDK2160/2190/R900/ordinary30 and distinct offline. Public201 unused.
+All Root handles terminal; no endurance active. Held55 and931 labels unchanged.
+
+## October 14 previous continuation: all40 scope and14 dispatch controls qualified; actual scope pin mismatch retained
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. The previous
 goal turn was a status report with no new qualification evidence. This continuation
