@@ -1,5 +1,17 @@
 ## October 14 current handoff: corrected controls proof copied; scope source pending
 
+Additional native cohort evidence now qualified: actual
+`02c7eb/session74033/139cae` exit0, independent
+`linux233-cohort-focused-root-review01.json`11,035B /
+`85372fa2cf3207fa07ae3f2de06a3d01c0f6349211f7bc62b2544e08c148bf38`.
+Held fragment6,468B / `99a44e0d11cd6304a1abf6156b283155570f4833f0308aa041980bd2845bd369`
+executed actual observer-only positive sweeps, controlled private-Python child
+negative/refusal and positive sweeps after child disposal. Full40/fullscope/SDK
+admission is not inferred. Add actual observer34940/ticks21426198/group34936,
+its recorded parent34936 with unknown birthNULL, and child34941/ticks21426437/
+group34941 to next scope roster:209 actors/122 groups. Do not rerun this focused
+output or edit the held fragment; final coherent scope vector remains pending.
+
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 turn actual103 qualified; this turn actual proof imports/dispositions and corrected
 audit metadata replay independently qualified. All original release gates remain.
@@ -39,11 +51,13 @@ Sol `/root/cigar_015_recovery` SOURCE ONLY E closes three currently unsealed dra
 `linux015-installed233-scope-observer-proposal-root01`,
 `installed233-maintained-dispatch-source-root01`,
 `linux233-full-scope-review-draft-root01`.
-Current proposed roster206 actors/120 groups, native108 cache/eight installer
+Current proposed roster209 actors/122 groups, native108 cache/eight installer
 guards and cohort region reviewed semantically; final resolver/raw-role closure,
 original33/14 fixtures, focused native/cohort refusals and final manifests remain.
 Do not pin these unfinished sources as admitted or execute unresolved launchers.
-The exe/UID pre/post correction is requested; no cohort or new scope test is claimed.
+The exe/UID pre/post correction is now reviewed in the held fragment; four new
+HOST-structural cohort and three native-history guards remain unexecuted. The
+native focused experiment above is qualified separately; full40 remains pending.
 
 Next Root action: finish coherent source review/seal, fresh original33/14 plus
 added meaningful controls, actual full scope/raw/resolver/dispatch, then SDK

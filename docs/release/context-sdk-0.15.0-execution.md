@@ -1,5 +1,17 @@
 ## October 14 current continuation: corrected proof imported; full scope source closing
 
+Focused native cohort follow-through: actual `02c7eb/session74033/139cae` exit0
+ran the held6,468B fragment under originalHOST60/GUEST45. Independent
+`linux233-cohort-focused-root-review01.json`11,035B /
+`85372fa2cf3207fa07ae3f2de06a3d01c0f6349211f7bc62b2544e08c148bf38`
+verifies observer-only positive sweeps, an actual unregistered private-Python child
+refusal, its reaping/original-birth/group absence and fresh post-disposal positive
+sweeps. It is separate from full40 controls, full scope and SDK admission.
+Native observer34940/ticks21426198/group34936 and child34941/ticks21426437/
+group34941 are recorded; observer parent34936's birth is genuinelyNULL. Proposed
+full scope roster becomes209 actors/122 groups. The fragment remains held and
+unchanged; final coherent scope manifests/descriptor/raw/dispatch closure pending.
+
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 turn was progress: actual fresh103 qualified. This continuation revalidated all
 702 Root61 critical pins and55 held hashes, imported the complete proof, corrected
@@ -36,8 +48,8 @@ its original45 clock. Root reviewed the proposed native108-cache/eight-installer
 guards and two-sweep cohort region; requested stable pre/post executable and UID
 checks plus focused refusals. These sources are still unsealed and unexecuted.
 
-Sol SOURCE ONLY E closes the full scope/raw/resolver/dispatch proposal with206
-authenticated actors/120 groups, remaining native/cohort controls and original
+Sol SOURCE ONLY E closes the full scope/raw/resolver/dispatch proposal with209
+authenticated actors/122 groups, remaining native/cohort controls and original
 33 scope/14 dispatch guards. Missing final descriptors/admissions remain pending.
 Root must review and qualify the coherent bundle before actual scope/raw,
 configuration admission and full SDK2160/2190, then distinct offline. No current
