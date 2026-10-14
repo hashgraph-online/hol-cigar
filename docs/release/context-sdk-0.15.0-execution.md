@@ -1,4 +1,98 @@
-## October 14 current handoff: actual231 controls proof imported and independently qualified
+## October 14 current execution: complete231 scope qualified; SDK failure independently diagnosed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. This
+continuation executed the complete actual Linux scope and raw transport, verified
+them independently, recomputed the configuration and launched the full installed
+SDK prepare. The SDK failed; complete raw failure evidence is independently
+qualified and a concrete successor harness correction is in development.
+
+Public193 is now used: Linux4CPU/8GiB running, macOS and Windows stopped, unchanged
+Linux process births and disk device/inode. All three public children were reaped.
+Actual scope `2c70ae/session50068/8f362f` exited0; HOST result20,132B /
+`3d6e339936dc34e99e6859658620cd66a374ddf15dc8151d856d17d217461d62`.
+Full raw collection `e274be/session78979/893d97` exited0; result43,457B /
+`544746bddff1f117da9cd50110d4c6c7b5a52ffb427e3b72e174e581fb4d305d`.
+Independent full scope review `linux231-prepare-scope-root-review01.json`8,763B /
+`120687f65759d4c60c35ef4b51de7686591d848e8fa5d01c06984969dc42b446`
+verifies all413 current UID0 hashes, all six Git captures and both complete14,795
+metadata bodies, all73 actors/66 groups absent under their registered semantics,
+282 candidate files,35 runtime/dependency files,28 execution inputs,92 cache links
+and four historical installer links. Original45/60/fixed5 and original public/
+scope120 freshness were preserved; no observation was restamped.
+
+Actual independent resolution review `linux231-prepare-resolution-root-review01.json`
+3,067B / `f8f2ea6c30a4223d963eab9563f772cb9242867057ff1388bdeda56b78a38764`
+recomputes the canonical resolver bytes and admits the strict dispatch policy.
+The exact dispatch admission is1,510B /
+`246b89b8b5ae02e6fa9b8b7e07c6ddcd2d5f3e241dcc497510a98397a59c965b`.
+
+Full maintained installed prepare `ad6fbd/session45672/868cb6` is terminal, exit1,
+with original GUEST2160/HOST2190/fixed5. All ten import/public HOST steps passed;
+the maintained phase failed after approximately62 seconds. HOST result26,268B /
+`69a181d46cc29cc3d2df451dc1e731db5a1289b80e048f2ad6d31cc758fbb2c2`.
+Read-only full failure collection `070fff/session95791/964a18` exited0. Independent
+`linux231-prepare-failure-root-review01.json`426,877B /
+`227300a49977fd51fbd2270ee0722e4991e90855a4cbd237471ef4868e920c11`
+joins87 complete reports/119,965B, all11 partial command receipts, actual requests,
+exits and raw streams. Genuine primary cause is `InstalledVenvPrefixOrLoaderMismatch`.
+The virtualenv's version, prefix, base prefix and installed SDK origin were correct,
+but `PYTHONHOME` was present. Frozen adapters.py emits `installed223_child_environment`;
+frozen command_shim.py checks `installed231_child_environment`, so the real child
+never receives the computed scrubbed environment. Do not weaken the no-PYTHONHOME
+gate. Preserve frozen231 and its evidence; implement a new232 successor with a
+stable producer/consumer field and actual subprocess-boundary regressions.
+
+Recorded guest owner/parent34384/34383 and group34384 were absent in the diagnostic
+observation; unknown birth ticks were not invented. This does not retroactively
+qualify original cleanup or SDK acceptance. All ROOT sessions above are terminal.
+Do not restart the failed frozen phase. Installed prepare, separate offline, minimum/current
+platforms, endurance, benefit, capacity and release-artifact gates remain pending.
+No endurance run, push, publication, cloud or company-data action is claimed.
+
+## October 14 earlier qualification: scope33 and dispatch14 passed; execution sources sealed
+
+Goal remains **active**, approximately **45%**, **0/10** fully release-qualified.
+The latest status-only turn did not advance qualification. This continuation
+revalidated the genuine evidence and admitted the complete successor sources.
+All ten packages and the original platform, numerical, endurance, capacity and
+exact-distribution gates remain required; only the five-human trial is waived.
+
+The failed scopeRoot01 run is immutable: 31/33 passed, with two stale negative
+fixture substitutions that no longer changed the valid current-generation path.
+Failure review `linux231-scope-controls-failure-root-review01.json` is
+14,949B / `3382b720a2482bcd3194c53826f3aa8133d2fe5e6bbc0b32d241af6ba87626ce`.
+ScopeRoot02 changed those two fixtures and their HOST descriptor reference;
+the production observer stayed byte-identical. Its complete fresh 33-case run
+passed. Independent review `linux231-scope-source-controls-root-review02.json`
+is 18,636B / `f8648583fea4c53f7749cdd3cdfd419cef40a618c0ca9caa75e45dcf325c89af`.
+The fresh dispatch 14-case run also passed, retaining the original 13 cases and
+adding the coherently reframed wrong-manifest refusal. Independent review
+`installed231-dispatch-core-controls-root-review01.json` is 4,072B /
+`d69393b56fb336e78df0ff7abef853c6412536d17d7398c54e2c74109b3f4200`.
+These are source/control qualifications, not installed SDK acceptance.
+
+ROOT admitted the final held dispatch descriptor and full raw-collection bridge.
+Dispatch source seal `installed231-dispatch-source-root-review01.json` is
+7,427B / `5ce00dbcd0da049856e092ea522ef2303bedfda622eb5749a101f4eb180e382c`.
+Full scope source seal `linux231-full-scope-source-root-review01.json` is
+4,989B / `ee22e0541a39e60b521bfb557a954f2b4b209dc606911a85868098a897ede87f`.
+Separate reread verified all 40 seal input rows. Both phases retain 73 genuine
+actors, 66 groups, 413 source/supplement files, 28 execution inputs, 282 candidate
+files, 35 runtime/dependency files, 92 cache links and four historical installer
+links. Unknown actor births remain unknown and require PID absence. Original
+six Git queries, complete 14,795-row tree and index, HOST/public 120-second
+freshness, GUEST45/HOST60/fixed5 scope and GUEST2160/HOST2190 SDK budgets remain.
+
+Execution position: public193 source, the actual scope launcher and raw admission
+helper are prepared. Actual fresh scope, complete raw collection, resolution,
+full maintained SDK prepare and separate offline acceptance remain pending.
+Frozen runtime231 and failed/corrected scope source seals remain immutable.
+Do not overwrite the existing controls or old230 source-replica proof copies.
+All 55 held benchmark files remain unstaged; 931 held labels remain unread.
+No endurance run, publication, push, merge, tag, cloud or company-data action is
+claimed by this milestone. Continue through the original release plan.
+
+## October 14 earlier handoff: actual231 controls proof imported and independently qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 turn qualified actual56 import and complete93 controls; this turn qualified the

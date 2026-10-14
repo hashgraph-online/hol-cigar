@@ -1,4 +1,102 @@
-## October 14 current handoff: actual231 controls proof imported and independently qualified
+## October 14 current handoff: complete231 scope passed; SDK failed on environment handoff
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Actual
+complete scope, full raw collection and independent resolution are qualified.
+Full maintained SDK prepare is **terminal**, `ad6fbd/session45672/868cb6` exit1.
+All ROOT scope/raw/SDK/diagnostic sessions are terminal; there is no live SDK handle.
+Do not edit frozen231/runtime/scopeRoot01/02 or overwrite already imported proofs.
+Preserve all ten original packages and all original release gates.
+
+Actual scope `2c70ae/session50068/8f362f` exit0; HOST result20,132B /
+`3d6e339936dc34e99e6859658620cd66a374ddf15dc8151d856d17d217461d62`.
+Actual full raw collection `e274be/session78979/893d97` exit0; result43,457B /
+`544746bddff1f117da9cd50110d4c6c7b5a52ffb427e3b72e174e581fb4d305d`.
+Full scope review `linux231-prepare-scope-root-review01.json`8,763B /
+`120687f65759d4c60c35ef4b51de7686591d848e8fa5d01c06984969dc42b446`.
+It independently verifies413 current UID0 hashes, six Git captures, both complete
+14,795 tree/index metadata bodies,73 prior actors/66 groups,282 candidate files,
+35 runtime files,28 execution inputs,92 cache links and four old installer links.
+Public193 is used, historical after freshness expires; no restamping. Linux is
+the sole running owned VM; macOS/Windows were stopped in actual public193.
+
+Resolution review `linux231-prepare-resolution-root-review01.json`3,067B /
+`f8f2ea6c30a4223d963eab9563f772cb9242867057ff1388bdeda56b78a38764`.
+Dispatch admission `linux231-prepare-dispatch-admission-root01.json`1,510B /
+`246b89b8b5ae02e6fa9b8b7e07c6ddcd2d5f3e241dcc497510a98397a59c965b`.
+SDK GUEST2160/HOST2190/fixed5 is unchanged. Failed HOST result26,268B /
+`69a181d46cc29cc3d2df451dc1e731db5a1289b80e048f2ad6d31cc758fbb2c2`.
+Diagnostic `070fff/session95791/964a18` exit0; complete87 reports/119,965B.
+Independent failure review `linux231-prepare-failure-root-review01.json`426,877B /
+`227300a49977fd51fbd2270ee0722e4991e90855a4cbd237471ef4868e920c11`
+retains all full bodies, metadata,11 partial receipts, actual requests/exits/streams
+and original HOST/GUEST causes. Primary: `InstalledVenvPrefixOrLoaderMismatch`.
+Command11's actual virtualenv probe had correct3.14.7 version, prefix/base prefix
+and installed SDK origin, but `pythonhome_present:true`. Frozen adapters.py writes
+`installed223_child_environment`; frozen command_shim.py checks
+`installed231_child_environment`. That mismatch skips the real child environment
+scrub while the parent receipt misleadingly records its computed scrubbed mapping.
+
+Next: Sol SOURCE ONLY E task is a coherent NEW P232 successor, shared stable
+producer/shim protocol, actual subprocess-boundary regressions, all original93
+controls retained. Do not relax the virtualenv no-PYTHONHOME gate. Freeze231 and
+all raw failures. Account for new231 cache/install target metadata with genuine
+ROOT observations and all actual prior actors; never copy/invent authority.
+Owned guest parent/owner34383/34384 and group34384 were absent in diagnostic
+metadata; their birth ticks remain unknown. Other recorded command child ticks
+are in the authentic full reports. No cleanup/SDK pass is inferred retroactively.
+
+Installed prepare and separate offline remain unqualified. Minimum/current
+runtime/platform, endurance, benefit, capacity and final artifact gates remain
+pending. No endurance active; all55 held benchmark files unstaged,931 labels
+unread. No publication, cloud, live-model or company-data action.
+
+## October 14 earlier handoff: scope33 and dispatch14 passed; execution sources sealed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. The
+status-only previous goal turn was no progress; this continuation reread genuine
+evidence and admitted the full executable successor. Preserve every original
+release gate and package. Only the five-human trial is waived.
+
+Frozen failed scopeRoot01: 31/33 passed; two stale negative fixture substitutions
+left valid current-generation paths unchanged. Retain failed review
+`linux231-scope-controls-failure-root-review01.json`14,949B /
+`3382b720a2482bcd3194c53826f3aa8133d2fe5e6bbc0b32d241af6ba87626ce`.
+Corrected scopeRoot02: identical production observer, two corrected negative
+fixtures, original cases retained, actual complete33 passed. Review
+`linux231-scope-source-controls-root-review02.json`18,636B /
+`f8648583fea4c53f7749cdd3cdfd419cef40a618c0ca9caa75e45dcf325c89af`.
+Actual complete dispatch14 passed, including coherent wrong-manifest refusal;
+review `installed231-dispatch-core-controls-root-review01.json`4,072B /
+`d69393b56fb336e78df0ff7abef853c6412536d17d7398c54e2c74109b3f4200`.
+All actual control sessions are terminal. These prove source/control behavior;
+they do not prove full installed prepare/offline acceptance.
+
+ROOT source seals are immutable:
+
+- `installed231-dispatch-source-root-review01.json`7,427B /
+  `5ce00dbcd0da049856e092ea522ef2303bedfda622eb5749a101f4eb180e382c`.
+- `linux231-full-scope-source-root-review01.json`4,989B /
+  `ee22e0541a39e60b521bfb557a954f2b4b209dc606911a85868098a897ede87f`.
+
+Separate current reread verified 40 source input rows. Both phase subject rosters
+have73 actors/66 groups; retain unknown births as PID-absence-only. Scope requires
+all413 source/supplement hashes, 282 candidate files,35 runtime/dependency files,
+28 execution inputs,92 cache links, four old installer links, six actual Git
+queries and both full14,795 metadata bodies. Original HOST/public120 freshness,
+scope GUEST45/HOST60/fixed5 and SDK GUEST2160/HOST2190/fixed5 are unchanged.
+
+Public193 source and actual scope/raw launch helpers are ready. Before acquiring
+public193, finish review of the new resolution admission helper and ensure all
+scope->fullraw->resolution->dispatch operations can complete within the original
+freshness window. Do not restamp observations or restart a live SDK handle.
+Full SDK prepare and separate offline remain pending. Existing guest controls
+proof and old230 replica proof must be reused read-only. Freeze runtime231,
+scopeRoot01/02 and sealed launch sources; use a new successor for necessary fixes.
+All55 held benchmark files remain unstaged and931 labels unread. Required current/
+minimum runtimes, platforms, endurance, benefit, capacity and artifact gates remain
+pending; no endurance is active. No publication, cloud or company-data action.
+
+## October 14 earlier handoff: actual231 controls proof imported and independently qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 turn qualified actual56 import and complete93 controls; this turn qualified the
