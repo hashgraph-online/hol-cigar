@@ -1,4 +1,71 @@
-## October 14 current handoff: full proof copy and scope qualified; Root05 resolver correction pending
+## October 14 current handoff: actual full SDK monitor failure diagnosed; NEW237 correction pending
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Preserve
+all ten original packages and every numerical/platform/endurance/evaluation/
+capacity/distribution gate. Only five-human trial waived. Held55 hashes verified;
+931 labels unread. No full SDK/offline pass and no endurance active.
+
+Root71 checkpoint/pointer follow this documentation commit:
+E/continuation-after-linux-root71.json and
+E/continuation-after-linux-latest-verified71.json. Independently verify every
+critical pin. Previous goal turn was a status response; this turn made actual
+source/control/scope/resolution/SDK-execution/diagnosis progress.
+
+Root05 final vector5992B SHA256
+`502a82d5c187e805b259553989de1ba12a2a9401fdf0985b99c556c4796a4c3c`.
+Independent source seal and actual fresh46+14 controls passed. All44 original
+scope and14 dispatch methods, canonical six functions/schema233 and every old315
+actor dictionary remain. New two tests execute the actual production resolver
+copy boundary with genuine report bytes and stale-role refusal before reader.
+Counts319 actors/188 groups, seven readonly historical leaves,108 cache entries,
+eight installer links, source413/full14795 preserved. Full fresh scope and
+independent resolution passed; public210 is historical, never restamp/reuse it.
+
+Actual full SDK handle `38c56d/session18375/63e3a6` is TERMINAL exit1.
+First ten HOST setup/import steps passed; wheel install/dependencies/private-venv
+probe succeeded. Command12 was actual complete wheel pytest, interrupted by
+whole-root monitor `GuestOutputSymlink` after185.002s. No completed pytest result,
+sdist/Node/oracle/reference-app or full installed pass may be inferred.
+Original2160GUEST/2190HOST/900-command/fixed5 preserved. All executed236 core/T/
+Root01..05 sources are immutable. Config/scope/courier/owner/work paths occupied;
+never overwrite, delete, or resume the interrupted run as a passing suite.
+
+Complete read-only91-body collection `7baf03/session37428/4d4626` passed.
+Independent failure review E/linux236-prepare-failure-root-review01.json177187B
+SHA256 `9f8b503a0191fde0a995c7fbfb76661f815316f0442ce0ccaed54cf372a60f48`
+joins all22 HOST raw streams,11 journals, native original clocks/failure ledger,
+11 completed command exits, interrupted pytest and all absent output roles.
+Native actors36174/36178 and group36178 observed absent; unknown birth identities
+stayNULL. E/linux236-pipeline-tool-observation-terminal-root05-02.json is the
+correct terminal tool record; predecessor01 has incomplete SDK array fields and
+is retained without authority. No ROOT runtime handle remains live.
+
+Metadata observer `27b519/session22538/31e492` and independent `4f2fae` passed.
+E/linux236-symlink-metadata-root-review01.json346465B SHA256
+`80bf93bd7337570337bb8e0e8077a1ab09ef10e650182c1bd0feed471548e6a6`
+contains16 current UV links, four wheel-venv links and seven pytest temporary
+aliases under installed236-work/tmp/pytest-of-root. Lexical targets only: no
+target/file bodies read or links followed. Current aliases fall outside the
+frozen UV/installer roles; the historical first rejected path remains unproved.
+
+Sol /root/cigar_015_recovery remains SOURCE ONLY: first prepare an exact anchored
+metadata-only target observer for all current236 links, then propose minimal
+NEW237 pytest-alias admission with exact TMPDIR/UID0/path and canonical numbered
+target joins. Preserve full-root allocation accounting, all108 baseline method
+ASTs, historical actual inputs, original clocks and every release gate. No broad
+TMPDIR exemptions, pytest dependency patching or deleting fixtures. Require
+genuine positive/negative/race/native filesystem tests before new SDK execution.
+
+Next public counter211 unused. Root qualifies metadata/NEW237 source and imports,
+executes the full fresh controls/scope/resolution/SDK path and distinct offline.
+Required full installed evidence includes both wheel/sdist Python directories,
+PROV/OTEL dependencies,53 TS modules, private-venv probes, SDK-only npm, raw
+Rust oracle and three consumers/doctor/demo/reference apps. Use the held
+REVIEW-CONTRACT.md and review-contract.json in
+E/installed236-prepare-evidence-source-root01; legacy checks.json is optional
+because prepare.json embeds checks. No interrupted-run pooling or release pass.
+
+## October 14 preceding handoff: full proof copy and scope qualified; Root05 resolver correction pending
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Previous
 goal turn was a progress-bar response only. Preserve every original work package,

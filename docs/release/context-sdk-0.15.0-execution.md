@@ -1,4 +1,69 @@
-## October 14 current continuation: proof copy and complete scope qualified; SDK blocked before execution
+## October 14 current continuation: full SDK reached installed Python tests; filesystem monitor failure retained
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Previous goal
+turn was a progress-bar response only. This turn saved Root70, independently
+sealed Root05, qualified all46 scope/14 dispatch controls, and passed fresh
+full413 source/14795 Git scope and independently recomputed configuration.
+The complete installed SDK run then started and failed; no SDK pass is claimed.
+All ten original packages and numerical/platform/endurance/evaluation/capacity/
+distribution gates remain. Only the five-human trial is waived.
+
+Root05 source vector5992B SHA256
+`502a82d5c187e805b259553989de1ba12a2a9401fdf0985b99c556c4796a4c3c`.
+Source seal `050044` preserves all44 original scope and14 dispatch method ASTs,
+canonical six functions/schema233,315 prior actor dictionaries and four genuine
+forward actors. Counts46/14,319 actors/188 groups. The two new production-boundary
+regressions join the genuine current proof copy and reject stale pins before read.
+Actual46 `9d9e26/session15574/6825f7` and14 `cfe9cc` passed afresh;
+independent complete audit `6639ae` verified source pins, raw rosters, original
+60-second clocks/fixed5 and process disposition. Root preparation first refused
+an ambiguous two-occurrence filename substitution; corrected immutable producer
+02. Source sealer first refused a stale failed-review filename; corrected distinct
+source02. No runtime suite was narrowed or pooled.
+
+Fresh public210 `5424ac`/review `bf3968`; actual scope
+`b1790a/session18607/e74cad`, raw `39e6e5/session74533/29d277`, full review
+`69e632`, resolver `9a4b1c` and resolution `8a1d50` all passed.
+Scope review10666B SHA256
+`3e5227e8348f0ba4307baaeacb5ef41b846cb0b990c287f2aa9c90d3579c78fc`;
+resolution3068B SHA256
+`15514989da7df622369b4eca9eaa2d8e069f3dea99e5360f7b9f0b906475dcc6`.
+Original freshness was checked before SDK dispatch; it is historical now.
+
+Actual full SDK `38c56d/session18375/63e3a6` exit1 after185.002s. All ten
+HOST setup/import steps passed. Wheel installation, dependency evidence and
+private-venv observation succeeded. While actual wheel pytest ran as command12,
+the whole-root monitor raised `GuestOutputSymlink`; original2160GUEST/2190HOST/
+900-command/fixed5 limits were preserved. The owner killed its group and retained
+the failure. There is no completed pytest result or positive prepare.json.
+
+Read-only collection `7baf03/session37428/4d4626` passed; independent `d173e2`
+joins all91 guest bodies/identities,22 HOST streams,11 HOST journals,11 completed
+command exits, interrupted pytest request and absent result records. Failure review
+177187B SHA256
+`9f8b503a0191fde0a995c7fbfb76661f815316f0442ce0ccaed54cf372a60f48`.
+Native group36178 and recorded actors36174/36178 were absent at collection;
+their unrecorded birth identities remainNULL. Config/scope/courier/owner/work
+paths are occupied and must never be overwritten. All executed236 core/T/S/X/F
+and their failures remain immutable.
+
+Metadata-only observer `27b519/session22538/31e492` and independent `4f2fae`
+verified27 links:16 UV cache, four wheel-venv and seven pytest temporary aliases.
+The seven aliases lie outside the monitor's UV/installer role sets. This later
+snapshot does not prove which link was rejected first. No bodies were read or
+links followed by that observer, and no policy was loosened. Metadata review
+346465B SHA256
+`80bf93bd7337570337bb8e0e8077a1ab09ef10e650182c1bd0feed471548e6a6`.
+
+Next: collect anchored target metadata for immutable236 history, then implement
+NEW237 narrow pytest-alias admission with exact owned paths/targets, full-root
+accounting and meaningful positive/negative/race/native controls. Preserve all108
+original controls and every original release gate. Rerun complete fresh SDK and
+distinct offline only after new source/import/control/scope qualification.
+All ROOT runtime handles terminal; no endurance active. Next unused public211.
+Root71 checkpoint follows this documentation commit.
+
+## October 14 preceding continuation: proof copy and complete scope qualified; SDK blocked before execution
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Previous
 goal turn was a status response with no development progress. This continuation
