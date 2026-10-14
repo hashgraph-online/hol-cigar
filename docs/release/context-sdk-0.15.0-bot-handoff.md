@@ -1,4 +1,126 @@
-## October 13 current handoff: actual207 capability and208 current archives passed; fresh209 installed prerequisites next
+## October 13 current handoff: strict UV target output correction before fresh215 qualification
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+the entire original ten-package release plan and every remaining gate; only the
+five-human trial is waived. ROOT owns W/Git/tests/VM/V; the existing requested
+GPT-6.1 Sol agent owns source-only E preparation/static review. All55 held benchmark
+hashes are unchanged and unstaged; all931 held labels are unread. No publication.
+
+Actual214 all49 controls passed `586923`/session18278/`ace7d8`; independent review
+`linux214-source-controls-root-review01.json`, 6,228B SHA256
+`0b1cba864d25a99f0bd92a11fe164c5e96b72c19e92226fe7aad5d3a7782bd32`.
+Actual scope passed `862b20`/session20312/`bf9fa9`. Full407/current26a clean source,
+private205 tools, root/UV identity, all12 new paths, original45/60 clocks and
+authentic courier/helper/adoption/disposition evidence were independently checked.
+Review `linux214-scope-version-root-review01.json`, 226,723B SHA256
+`db057c84ff076583d816b854cf9186396c17692e77ee15f287780d4aa3a3dbd2`.
+The fully prepared audit->resolver->resolution-audit->runtime sequence consumed
+fresh admission within the original120 seconds. Resolution review1,834B SHA256
+`27916811a4b0cfdb38e90a1f558553e6fe093829b80be6f9763da9509f7f3874`.
+
+Actual UV command exited0 and emitted the exact38B
+`uv 0.12.18 (x86_64-unknown-linux-gnu)` plus LF, SHA256
+`1a15a8a10eff282c6530f939e60809b8b5c40f721fff31556de34e2676a0d1c1`.
+Stderr0. Overall version qualification FAILED because source214 expected11B bare
+version output. Actual host `28f1a2`/session95130/`fef0fa` exit1; preserve source,
+outputs and failed verdict. Do not retry or replace any214 destination or relabel
+its runtime result. Full failure audit `bddafd`,
+`linux214-version-failure-root-review01.json`, 24,913B SHA256
+`34a07dd203ad5657d320fa31073607205837ffe1b56437ee5d4910e6a68d1b4a`.
+It verifies all27 host receipts/54 streams/journals/eight courier hashes/25 original
+source174 imports, exact guest result/receipt/adoption/streams and current owner
+24612/start17708926/group24613 absence. Synthetic collection `6ccb1a`/session56397/
+`025c3a` exit0, separate45guest/60host. Collection01 wrong host collector pin
+refused `32b342` before output or guest execution; preserve that source/refusal.
+Local raw copies: E/linux214-version-evidence-root01. No credential files were read.
+
+Fresh E/linux015-private-version-prime-proposal-215 uses a strict shared pure helper
+embedded byte-identically in owner/policy, so deployment has no missing sibling
+module. Six new output/production-owner/metadata/raw-join/source-equivalence controls
+plus original49 =55. ROOT preseal review caught self.valid versus actual self.check
+fixture mismatch and required explicit stderr_bytes metadata. Wrong version,
+platform, bare string, extra suffix/data, LF and stderr must fail. Original
+120/45/60/600/660/UV30/fixed5/capture/output/free/source407/dependency27 contracts
+stay unchanged. Current review/admission roles remain NULL until ROOT execution.
+
+Historical214 scope antecedents: owner24538/start17707020, acquisition24500/
+start17706591, groups24541/24543; actual214 UV owner24612/start17708926/group24613.
+These are read-only current-absence subjects for215, not replacement cleanup.
+All historical210/211/212 failures,213 pass+expiry and214 failed qualification
+remain preserved. ROOT no live sessions. Latest public163 is historical; next164
+unused. Observe actual current state before any new admission.
+
+All55 sealed215 controls passed afresh `689b20`/session48577/`1ed1a7`, independently
+audited `a32bae`: `linux215-source-controls-root-review01.json`, 6,587B SHA256
+`ecfcb28f23979771e45a99f7a435028dfa62d675495ed9f3aa7aec2837c7269b`.
+No215 guest execution. ROOT identified a prospective prime mapping issue:
+raw value.owner_adoption_pin names a guest path, while the reviewed pin must name
+a ROOT-readable host copy. Current version_join compares complete pin dictionaries;
+identical STRUCTURAL fixture paths fail to test that distinction. Existing agent
+confirmed this source defect and proposed the precise correction; no216 is created.
+Preserve authentic raw bytes; join separate paths by exact allowed guest destination,
+size and hash with independent host-copy authentication. Require distinct-path
+production-path controls before prime admission.
+
+Next ROOT: resolve that contract, retaining all215 source/results; prepare complete scope auditor, resolver,
+independent resolution audit, runtime admission and version collection/auditor
+before fresh observation. Never replace actual host-terminal timestamps with audit
+time. A genuine passed version review with raw result/receipt/adoption/streams and
+owner/group absence is required before fresh scope-prime and all27 offline third-
+party dependencies. Then qualify installed current208 SDK artifacts. All-seven
+platforms/minimum+current runtimes,72h/24h studies, benefits, capacity, freeze and
+independent exact-artifact build/release remain open. Save and independently verify
+checkpoint40 after committing only these two release documents.
+
+## October 13 earlier handoff:39 controls210 passed; actual scope210 failure retained; fresh211 semantic correction next
+
+Goal active, approximately45%,0/10 fully release-qualified. Preserve every original
+gate; only five-human trial waived. Previous turn committed21271c97 and verified
+checkpoint39/latestverified39; all earlier checkpoint/source/artifact records are
+historical immutable evidence. This continuation actually ran the new host suite
+and one scope acquisition, with full independent audits below.
+
+Sealed209 remains held/unexecuted: missing AST fixture tool/ancestor/proof/source
+names and private stage root, E/linux209-pre-dispatch-hold-root01.json2,566B
+SHA256 `78e6218b30dbfbde5eaba6c7387be1dccbef1f55ff91ec24199e93c3e6084cd0`.
+Source210 corrected that fixture and preserved original174 bytes, typed actual
+202/205/207 adapters, authentic sibling JSON, exact private child loader settings,
+closed transfer/import rosters and separate600/660/UV30/fixed5 runtime boundaries.
+Version owner records bounded actual birth before child; no birth is inferred.
+
+All39 frozen210 controls passed29b5da/session58751/7da51e exit0. Independent32e35a:
+E/linux210-source-controls-root-review01.json4,736B SHA256
+`bc865f82697c50f7c92a3237c0a665d532910ebf5bb0fa890745cda48aa83754`.
+Full raw named outcomes/main and scope source hashes/owned group absence verified,
+original60/fixed5/4MiB/256MiB/200GiB retained. These are host structural controls.
+
+Actual210 scope-version d86308/session6933/d33b5c exit1 stopped after acquisition:
+plan['courier'] incorrectly retained207-capability, actual acquired210-scope-version
+UID501/0700/device-inode[64769,3670165], actor24342/start17530060. Host gate refused
+before helper transfer or observer/UV/prime. Do not edit/delete/reuse the original
+new210 courier or pretend current guest-cleanup was qualified. Full failure audit
+2202f8, E/linux210-scope-version-failure-root-review01.json8,576B SHA256
+`d590cbc36b88e2fb045ad53d75a41296c81e07349230d57b4f13c435c2569fd8`,
+joins five complete host receipts/ten streams/journals/current group absence,
+actual45 acquisition clock and first immutable5 cutoff. No scope proof was issued.
+
+Existing requested GPT-6.1 Sol agent prepares fresh211, source-only E writes/static
+inspection; no W/Git/tests/VM/V-body/network. Correct actual plan/acquisition/copy
+and bootstrap/control/output joins before any host mkdir. ROOT requested full
+draft review and single-field/adoption-only mutation controls, preserving historical
+205/207 legitimate proof/parser paths and the exact failed210 actor as a new read-
+only metadata subject. All39 plus new controls must run afresh under original
+bounds. Sealing/controls/guest211 remain pending; never wrap209/210 as passing.
+
+ROOT no live handles. Latest public160 is historical; next161 unused. No genuine
+UV version, dependency prime or installed tests yet. Qualify fresh scope-version,
+separate actual UV version/adoption/receipt/full streams and actual owner/group
+absence, then fresh scope-prime before prime; independent audits at each boundary.
+Use current208 artifacts for subsequent installed qualification. All55 held files
+unchanged and931 labels unread. All remaining original platform/endurance/benefit/
+capacity/freeze/independent-build/release gates remain open, with no publication.
+
+## October 13 previous handoff: actual207 capability and208 current archives passed; fresh209 installed prerequisites next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages/gates; only five-human trial waived. ROOT owns W/Git/
