@@ -68,6 +68,16 @@ fresh config, maintain separate HOST/GUEST120s freshness; actual full maintained
 prepare remains2160guest2190host, Runner900, ordinary30, fixed5. Then separate
 offline suite. No speculative cache policy or skipped fixtures/SDK tests.
 
+OPEN SOURCE REVIEW ISSUE: unsealed scope guest_observer.py41894B/2b23fca8
+adds full tree/index raw streams1804543+1760158B. Their hex alone is7129402B,
+and capture list is serialized twice; original publish4MiB would refuse before
+SDK dispatch. ROOT identified this statically and sent the agent a correction
+task. Preserve all raw bytes/all six Git checks/original limits; require closed
+exact-pin file transport and independent complete raw collection/review plus
+meaningful envelope controls. Do not execute/seal this scope packet until fixed.
+Observer/resolve/courier/test sources remain editable/unsealed; no fresh scope
+or runtime admission is implied by their static joins.
+
 All ROOT runtime handles terminal; Linux running4CPU8GiB, macOS/Windows stopped.
 Public188 historical; next189 unused. No endurance process active. All55 held
 benchmarks unchanged/unstaged;931 labels unread. No remote publication, real

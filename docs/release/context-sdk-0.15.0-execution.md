@@ -75,6 +75,16 @@ Resolve a real fresh phase config with separate HOST/GUEST120s freshness, then
 run the full unchanged maintained prepare and separate offline suites. No
 speculative cache exceptions, source fallback, test omissions or budget renewal.
 
+During ROOT source review of the unsealed scope successor, an output-envelope
+issue was found before execution: full tree/index streams1804543+1760158B become
+7129402B as hex, while publish retains its original4MiB result cap. The capture
+list is also serialized twice. ROOT instructed the agent to preserve both full
+raw files, all six Git checks, all original limits and four existing capture
+behaviors, and provide closed exact-pin file transport plus meaningful envelope
+controls. Do not seal/run this successor until that issue and its independent
+full-body collection/review contract are resolved. Scope/proposed targets remain
+unqualified; no cap increase or evidence omission is authorized.
+
 All ROOT runtime sessions terminal; Linux running, macOS/Windows stopped. Public
 188 historical; next189 unused. No72h/24h endurance run active. All55 held
 benchmark hashes unchanged/unstaged;931 labels unread. No push/merge/tag,
