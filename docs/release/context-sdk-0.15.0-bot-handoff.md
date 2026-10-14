@@ -1,4 +1,53 @@
-## October 14 current handoff: corrected controls proof copied; scope source pending
+## October 14 latest handoff: fresh40/14 qualified; correct standalone scope data pins next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+goal turn was a status-only no-progress report. This turn completed actual HOST40/14
+and diagnosed a real scope refusal. All780 Root62 pins and55 held hashes reverified.
+No Root runtime handle is live; SDK/endurance not started. Next unused public200.
+
+Use actual scope controls review02 `linux233-scope-source-controls-root-review02.json`
+26,475B / `3dbcd60c381024122a2ed8ecafa43ee3c59fc2972fc708ff697bcaec6c5c4a51`;
+all40 pass in fresh `f95e55/session53020/940ff3` exit0. Scope source seal26,507B /
+`8cd4986afa1cfcba521fd6b541f882f7576bffcc98571feb7b76e20e5d0cda89`.
+Actual14 `a0fc9c` exit0 independently qualifies in dispatch review02 10,496B /
+`57e2e12d9e8d6e439f061dce3005075ef6148329131630f43cc0bc89157a113c`.
+OriginalHOST60/fixed5, all33 retained test-method assertions, seven new guards,
+exact raw case rosters/source hashes and original process disposal verified.
+Review01 remains immutable; review02 exposes the genuine consumer-required
+`all_registered_cases_fresh_not_pooled` flag without another test run.
+
+Actual scope `340433/session93777/086479` exit1 is preserved at
+`V/linux233-prepare-scope-root01/result.json`20,168B /
+`2b3818c80a7e7df2c35b11d0d76ce7a3a4f38b4473221841216f78354448cdb6`.
+Independent `linux233-scope-failure-root-review01.json`12,529B /
+`d882e543ba8d680a29f1d09dd441dbfe0a5e48719e91c5f87bbfe0dff1f56766`
+retains all12 streams/six HOST groups/original60/45/fixed5 and authentic clock.
+The observer throws `ScopeFileTrust` at its `SOURCE_DATA_PIN`. Frozen runtime
+HM7131/54ff binds source407.json78,787B /8a8daefc..., but scope standalone constant
+expects64,110B /11a02137.... Source AST and qualified runtime stage independently
+prove the mismatch. No guest file body/metadata was newly read. No positive scope
+or SDK admission is inferred. Genuine clock34964/ticks21520277/group/session34960;
+failed observer identity unrecorded. Never infer its birth/PID. Fresh private-Python
+cohort must cover this unrecorded readonly class before the next SDK dispatch.
+
+Sol `/root/cigar_015_recovery` has a SOURCE ONLY E task to create successor
+scope-root02/dispatch/raw source bundles, correct all standalone runtime-data pins
+by exact frozenHM joins, add a regression, preserve40/14 methods and all original
+bounds, enroll genuine failed clock/group and use fresh exclusive root02 paths.
+Never edit held/executed root01 source folders, vector/sourceplans, runtimeP233,
+61 imported files, either control proof copy, source replica, held55 or labels.
+Root1 scope/courier paths now exist and must not be reused. Public199 historical;
+next scope requires fresh public200 and a new admitted launcher. Root helper
+`run-linux233-scope-followthrough-root01.py` is prepared but unexecuted; it requires
+positive actual scope and genuine successful tool observations, so do not run its
+raw path against this failed result. Prepare the successor fullraw/review/resolver/
+dispatch commands before acquiring fresh public/scope120 freshness.
+
+Continue complete installedSDK prepare2160/2190/R900/ordinary30/fixed5 and distinct
+offline after actual full scope qualification. Every original10/platform/endurance/
+benefit/capacity/distribution gate remains. Only the five-human trial is waived.
+
+## October 14 previous handoff: corrected controls proof copied; scope source pending
 
 Additional native cohort evidence now qualified: actual
 `02c7eb/session74033/139cae` exit0, independent

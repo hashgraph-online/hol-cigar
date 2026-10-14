@@ -1,4 +1,56 @@
-## October 14 current continuation: corrected proof imported; full scope source closing
+## October 14 latest continuation: all40 scope and14 dispatch controls qualified; actual scope pin mismatch retained
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. The previous
+goal turn was a status report with no new qualification evidence. This continuation
+made progress: independently verified all780 Root62 pins and55 held hashes, reviewed
+the held coherent source bundle, executed the complete40 and14 HOST suites, and
+independently diagnosed an actual VM scope refusal. All original release gates remain.
+
+Scope source review `linux233-scope-source-root-review01.json`26,507B /
+`8cd4986afa1cfcba521fd6b541f882f7576bffcc98571feb7b76e20e5d0cda89`
+retains all33 original test method ASTs with only individually reviewed factual
+generation/count bindings. The seven new native-history/cohort tests are included.
+Actual40 `f95e55/session53020/940ff3` exit0 produced25,968B /
+`8bbf2bea4f6f44f2a37a175a06764e90164985bcda759fc0eba46473d0f3fbd8`.
+Actual14 `a0fc9c` exit0 produced11,622B /
+`d90abafdd4e03bd6386613a88810b79867022559af97a018f48b315dc8094671`.
+Both preserve originalHOST60/fixed5 and complete fresh rosters. Independent
+reviews verify every raw case result, source membership/hash, original clock,
+stream byte count, exclusive group journal and disposed HOST group. Latest scope
+review02 is26,475B /
+`3dbcd60c381024122a2ed8ecafa43ee3c59fc2972fc708ff697bcaec6c5c4a51`;
+dispatch review02 is10,496B /
+`57e2e12d9e8d6e439f061dce3005075ef6148329131630f43cc0bc89157a113c`.
+Review02 adds the consumer-required factual fresh/not-pooled flag; original review01
+is preserved. No tests were rerun or pooled. Structural passes do not admit SDK execution.
+
+Fresh public199 confirmed Linux running with unchanged native births/disk identity;
+macOS/Windows stopped. Actual scope `340433/session93777/086479` exit1 produced
+20,168B / `2b3818c80a7e7df2c35b11d0d76ce7a3a4f38b4473221841216f78354448cdb6`.
+Five transport steps passed. The observer then raised `ScopeFileTrust` while reading
+`SOURCE_DATA_PIN`, before any positive guest scope result. Independent full failure
+review `linux233-scope-failure-root-review01.json`12,529B /
+`d882e543ba8d680a29f1d09dd441dbfe0a5e48719e91c5f87bbfe0dff1f56766`
+retains all12 raw streams, six HOST receipts/journals, authentic clock/adoption,
+and verifies all six HOST groups absent with originalHOST60/GUEST45/fixed5.
+
+The standalone observer constant expected `installed233-execution/source407.json`
+to contain64,110B / `11a02137d7059421db557bb7e84d1f85cd53265e57514bfe27c86df14fc43e24`.
+The frozen233 helper manifest and qualified61-copy stage bind78,787B /
+`8a8daefc881bba672d5592acf7613fd18c285cb0bb34b1eabb2e8a9e9e970356`.
+This contradiction is independently proved by source AST and the sealed manifest;
+no guest file or secret was newly read. Preserve all runtime files and original
+scope/dispatch/raw sources. Sol is preparing a successor source bundle with exact
+standalone runtime-data pin joins, a regression guard and fresh root02 scope/courier
+paths. Do not weaken the file-trust check, restage61 files or overwrite root01 paths.
+
+Only genuine failed-run actor facts may be added: clock owner34964/ticks21520277,
+group/session34960, UID0. The failed observer birth was not emitted; fresh cohort
+absence must cover it without inventing a PID. Public199 is historical;200 unused.
+All Root execution handles are terminal. SDK/offline, platform, endurance, benefit,
+capacity and final artifact gates remain pending;55 held files and931 labels preserved.
+
+## October 14 previous continuation: corrected proof imported; full scope source closing
 
 Focused native cohort follow-through: actual `02c7eb/session74033/139cae` exit0
 ran the held6,468B fragment under originalHOST60/GUEST45. Independent
