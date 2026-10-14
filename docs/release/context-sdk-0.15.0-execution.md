@@ -1,4 +1,59 @@
-## October 13 current execution: current candidate staged; installed runner under review
+## October 13 current execution: sealed runner imported; complete50 controls qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain required; only the five-human trial is waived. The preceding
+status-only turn did not advance qualification. This continuation independently
+reviewed the sealed runner, imported its complete closure and qualified a fresh
+full50 control suite on actual Linux UID0 with the private interpreter.
+
+P223 is frozen: descriptor2210B/a38485f6, manifest13956B/459c0aff,
+registration1364B/381e79ac. Independent source audit
+`linux223-sealed-source-root-review01.json`,23650B SHA256
+d7e5fd9e419dd43edc4a7a2516497775047563501253c422fc00f97035165ab4,
+verified55 source inputs,22 runtime helper/data files,35 control source files,
+50 cases across9 modules and retention of the original19 methods.
+
+The data-only source import contained47 files:35 source files, one helper
+manifest and11 exact genuine proof copies. Ten input controls covered authentic
+manifest acceptance and real regular-file/hash/nofollow/multilink behavior.
+Fresh1796ef70c; import8bbbf1/session4968/5e03f5 exited0. Independent import audit
+`linux223-source-stage-root-review01.json`,28157B SHA256
+61adcef0416bb5ef1df9caf2647af4c930780907f3e748ab81140dcd94094672,
+verified every original byte pin, UID0/0600/nlink1 destination, raw stream,
+original45guest660host/fixed5 and subsequent absence of the stager birth/group.
+
+Preserve both failed control runs. Run01 suite self-reported50 passes, but its
+collector retained only49 complete pass lines plus one partial line and no
+unittest footer before FileNotFoundError; the failing path/stage was unrecorded.
+Run02 retained34 complete pass lines plus one partial line, no suite result and
+three explicit metadata-sampling races during synthetic fixture teardown.
+Their independent failure reports are `linux223-controls-failure-root-review01.json`
+207851B/e4c48ff6 and `linux223-controls-failure-root-review02.json`315354B/60ab0bb4.
+Neither is qualified or pooled into the successful run.
+
+ROOT03 retained the same three-attempt full-snapshot limit and original clocks,
+adding bounded250/500ms retry pauses. Five structural injected-outcome controls
+verified recovery/refusal/backoff without claiming actual guest sampling.
+Fresh18203ba55; actualc7a773/session38557/ee3191 exited0. Independent57a06a
+`linux223-controls-root-review03.json`,308709B SHA256
+d08d98b5a97528a87e4eaf914b5e4f2b57b4b4ea224697d90d062fec4c46b6c4,
+qualified all50 fresh methods, complete raw output/footer, both genuine Linux
+acquisition failures, all nine real child cases, exact35 source pins and final
+owned-group observations. Its619 full metadata samples contain one genuine
+race recovered after250ms under the same original60guest60host/fixed5 budget.
+Synthetic evidence remains outside the installed workspace; intentional invalid
+links never weaken the SDK full-root policy. P223 was not edited between runs.
+
+Next: complete and review the current prepare/offline scope observer and resolver,
+import the genuine controls proof exclusively, then execute separate full
+maintained2160guest2190host phases. Source scope work continues in the existing
+GPT-6.1 Sol agent, SOURCE-ONLY E. Current scopes/configs/admissions and full
+prepare/offline reviews remain unresolved. Public179–182 are historical;
+next183 is unused. All ROOT runtime sessions are terminal; no endurance run is
+active. All55 held benchmark hashes remain unchanged/unstaged;931 labels unread.
+
+## October 13 earlier execution: current candidate staged; installed runner under review
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution

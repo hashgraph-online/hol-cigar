@@ -1,4 +1,83 @@
-## October 13 current handoff: staged candidate qualified; installed223 still unsealed
+## October 13 current handoff: sealed P223 and fresh50 Linux controls qualified
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Preserve all
+ten packages and original gates; only five-human trial waived. ROOT owns W/Git/
+VM/V/tests. Existing `/root/cigar_015_recovery` remains SOURCE-ONLY E and is
+preparing `linux015-installed223-scope-observer-proposal-root01`; revalidate its
+live state before waiting or delivering follow-up. No new agent or runtime restart.
+All55 held inputs unchanged/unstaged,931 labels unread; no push/merge/publication.
+
+The status-only prior turn made no progress; this continuation qualified the
+complete sealed source, data import and a fresh50-control suite. P223 is frozen:
+descriptor2210B SHA a38485f6a8b239ade2f32db4da987855513a38be2d1a371dc5ce610734f1464f;
+manifest13956B/459c0affdbddc587df661dfdd767b08dfde03129129359931189158b379b6812;
+registration1364B/381e79ac73cd0f16fc195fc7c2d5db58c88cef338532ad2eea7473a0bea8b708.
+Independent `linux223-sealed-source-root-review01.json`23650B/
+d7e5fd9e419dd43edc4a7a2516497775047563501253c422fc00f97035165ab4
+authenticates55 source inputs,22 helper/data files and50 cases (original19+31).
+Dedicated controls-manifest42751B/a62d4b896cb3b4d975cef4593732ba63bbdbafb7c3f4f4fa151f9e441be2c675;
+controls-registration1422B/294ca33326a536f98e1eb17c0958936ff6b9144b6df794b4a4a31db9b81d0e67.
+
+ROOT source-stage packet `linux223-source-stage-proposal-root01` contains47 entries:
+35 controls/runtime sources +helper-manifest +11 authentic proof copies. All47
+were genuinely imported into ROOT173/installed223-execution and ROOT173/proofs;
+candidate, private runtimes and caches remain their authenticated original inputs.
+Actual8bbbf1/session4968/5e03f5 exited0; independent source-stage audit28157B SHA
+61adcef0416bb5ef1df9caf2647af4c930780907f3e748ab81140dcd94094672.
+Stager27654/birth19196294/group27650/session27650 UID0; subsequent controls
+adoption proves original birth and group absent. Original45guest660host/shared5.
+
+Retain failed control01 and02 files/captures, never overwrite or pool. Independent
+failure01 report207851B/e4c48ff6bad8e3c8b71766847985c26a9fad6572327769abacef298b31f24d08:
+suite self-report50 passes,49 complete raw method pass lines+one partial, no footer;
+outer FileNotFoundError path/stage UNKNOWN. Failure02 report315354B/
+60ab0bb4d5eb1962b4aa3050fe28e6fc26b1fa1557f6239370d48082db822c94:
+34 complete lines+one partial, suite absent, three genuine monitor-scan races
+(preoutput-argv-dlqzqb3c, dependency-stream-p9bu_jd1, dependency-stream-o_uv4w_2).
+Both retain closed streams, zero owners and original clocks; neither qualifies.
+Failed audit5aa4bf emitted no report because it incorrectly required a complete
+raw unittest footer; exclusive audit02 de7291 corrects that accounting. Preserve
+that failed helper and its corrected successor, not a fabricated passing result.
+
+Successful ROOT03 actualc7a773/session38557/ee3191 exited0. Independent57a06a:
+`linux223-controls-root-review03.json`308709B SHA256
+d08d98b5a97528a87e4eaf914b5e4f2b57b4b4ea224697d90d062fec4c46b6c4,
+schema cigar.root.installed223.controls-review.v1, passed/tests50/
+all_registered_cases_fresh_not_pooled. All35 staged source pins, full method
+roster/footer, nine real child cases, two genuine UID0 acquisition failures,
+captured fixture bodies and owned-group disposition pass. Same original60guest/
+60host/fixed5;619 complete metadata samples, one genuine race recovered after
+250ms. ROOT03 retries at most3 complete snapshots, with250/500ms pauses clipped
+to the original end; no trust/quota retries. Its five injected structural monitor
+controls are1419B/bd305a957c52b0bfc1a4a28c79c0c2393ec6d3d771ad07ba3367499b7d717213.
+No P223 source changes between failed and successful runs. Synthetic roots223,
+22302 and22303 are outside ROOT173; retain intentional invalid-link evidence.
+
+Successful actual owner27788/birth19249638/group27784/session27784 UID0.
+Known owned child groups27789,27790,27795,27800,27805,27808,27813,27818,27826,27831;
+final genuine group observation shows no running members. Failed01 owner27662/
+birth19203250/group27658; failed02 owner27726/birth19229790/group27722. Observer
+must inspect only enrolled PID births/groups, never guess missing births or scan
+broad process bodies. Agent has authentic prior P228 actor proof pins as well.
+
+Next: review/seal complete current scope observer/resolver, retaining all407
+source hashes, clean26a and exact four Git argv, private tools and all282 candidate
+pins, original45guest60host/fixed5. Prepare new owner/config/work must be absent;
+offline requires genuine full prepare and owned existing work, with new offline
+paths absent. Current guest observation-terminal timestamp and actual host receipt
+terminal timestamp have separate120s checks; never compare epochs or restamp.
+Import controls proof exclusively at ROOT/proofs/installed223-controls-review.json
+with identical308709/d08d bytes; templates remain frozen and resolved configs
+are separate new files. Full maintained2160guest2190host/shared5 prepare/offline
+remain unexecuted; all mandatory SDK/native/PROV/OTEL/53-module tests still required.
+Unknown SDK-cache links remain refusals until authentic narrow enrollment.
+
+All ROOT runtime sessions terminal; public179–182 historical, next183 UNUSED.
+No72h/24h endurance started. Current/minimum pairing, all7 platforms, Windows
+faults, held-out benefits, physical capacity, final freeze/build/SBOM/release remain
+open. Checkpoint48 remains historical; current successor is49 when verified.
+
+## October 13 earlier handoff: staged candidate qualified; installed223 still unsealed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Retain
 all ten original packages and gates; only five-human trial waived. ROOT owns
