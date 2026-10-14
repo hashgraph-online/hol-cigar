@@ -1,4 +1,70 @@
-## October 14 latest continuation: historical attribution repaired; full14 dispatch qualified; complete44 scope failure diagnosed
+## October 14 current continuation: fresh44/14 and full scope qualified; SDK startup refused obsolete controls count
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. This continuation
+qualified the corrected entire44/14 packet, fresh complete Linux scope/raw/config
+admission, and independently diagnosed a second production runner receipt mismatch.
+All original ten packages and numerical/platform/endurance/evaluation/capacity/
+distribution requirements remain. The full installed-SDK tests have not yet started.
+
+Source seal `3aafbc` exit0 verifies every original44 scope method assertion with only
+root02 courier/path facts, all14 dispatch assertions, exact six canonical cohort
+function ASTs/schema233 within outer234, all249 actor dictionaries/143 groups and
+the four occupied233 readonly file pins. Scope seal41,420B /
+`cca8781550dbb6e7829a1ff39b3672f6b3d7e49153241f65f1a5eda6fa8420ea`;
+dispatch seal9,357B / `67a109b63c1dd7cd162f7935fdb379fe45356ef1cc15a33930ba6bf5943160be`.
+Actual fresh44 `43bec7/session86100/b59b03` exit0 and actual14 `515408` exit0.
+Independent `a190a2` exit0 verifies all raw outcomes/source pins/60HOSTfixed5/groups:
+scope controls40,070B / `aa42a6f445f749359f52cff6af370e041701d6c09572a994e4d4c866c09757ce`;
+dispatch controls10,767B / `14db4e507af9de969f59cd1dfebacf6506043b5a51c9d9331e4237b1afd53758`.
+The original root01 complete44 failure remains unqualified and immutable.
+
+Fresh public203 `815f36` exit0 and review `ddbce0` exit0 preserved the Linux births/
+disk identity and stopped macOS/Windows. Actual full scope
+`942fe4/session96708/6d2dee` exit0 retained original45GUEST/60HOST/fixed5. Separate
+full Git raw `b99398/session41868/354eff` exit0 retained its own shared45GUEST/60HOST.
+Independent `19fbde` exit0 produced10,666B /
+`3a1b9358dc4b85227ec88cd3820a8cd594daab55f602e45a34ed745d5896e2f5` and verifies
+413 UID0 source/supplement files, all six Git commands, both complete14795-entry
+metadata bodies,282 candidate/35 runtime/30 execution/108 cache/eight installer,
+249 known actors/143 groups and two fresh canonical private-Python cohort sweeps.
+Configuration resolve `0e90c1` and independent recomputation `df29a8` passed:
+resolution3,068B / `eb08ec19d2818d856fb73f3fa7732747744e83d472546cb965daf06920f3954e`;
+dispatch admission1,510B /ef40fb56.... Observations were fresh at dispatch and are
+historical now; never restamp them or reuse them for another dispatch.
+
+Actual full SDK start `263568/session35118/9844e7` exit1, result26,293B /
+`129ba0e0dc9b0058e4fb673568fe16b62a409292be5aea54bb212b6dbfef4345`.
+All ten HOST setup/import steps passed. Before SDK commands or phase output
+acquisition, `installed_policy.require_current` refused the current105-control
+receipt because its inherited scalar still requires103 (`Actual223ControlsRequired`).
+The previous manifest-backed dependency-reader failure did not recur. Independent
+`6b8183` exit0, failure review46,811B /
+`f9d39bafb9a0c22e08213114c0467165926ed88ec33cbb08b8c4dc2a7426da55`, verifies all22
+raw streams/eleven HOST groups,2190HOST/fixed5, shared courier45GUEST, exact config/
+scope imports and actual105-versus-source103 predicate. No SDK or guest cleanup pass
+is inferred; the guest phase owner identity was genuinely unrecorded.
+
+New occupied leaves remain immutable UID0/0600/nlink1:
+`ROOT/installed234-prepare-config.json`20,282B /258f0de9...,
+identity`[64769,2945328,20282,1791983137572433056,1791983137572433056]`, and
+`ROOT/proofs/installed234-prepare-scope-review-root02.json`10,666B /3a1b9358...,
+identity`[64769,2945329,10666,1791983137579433021,1791983137579433021]`.
+Native forward capsule7,284B / `00a5055807fb220dd1ee81d3bbb4610d60e00b5ba9204d6afc52235e414401b1`
+records only genuine scope/raw clocks, observer/parent and courier PID facts;
+unrecorded births/groups/SDK owner/late readers remain unknown. A future fresh
+private-Python cohort must cover unrecorded roles before the next dispatch.
+
+Sol SOURCE ONLY E is creating new immutable P235 core/controls/stager/transport.
+Replace hand-maintained current control scalars with an exact source-generated
+registered roster/schema contract within the authenticated existing29-role closure.
+Audit the entire reachable receipt/config/namespace path, preserve all105 whole
+method assertions and strict hash/path/UID/anchor checks, and add production-path
+integration regressions with genuine historical prerequisites and explicitly
+synthetic future receipts before effects. Root will qualify all core sources/imports/
+controls before new full scope/raw/resolution/SDK/offline. Never edit/retry occupied234
+paths. Public204 next unused; Root handles terminal, no endurance. Held55/931 preserved.
+
+## October 14 previous continuation: historical attribution repaired; full14 dispatch qualified; complete44 scope failure diagnosed
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. The earlier105,
 62-file stage and exclusive proof copy remain qualified. This continuation froze

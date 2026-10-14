@@ -1,4 +1,63 @@
-## October 14 latest handoff: full14 qualified; preserve failed44 and exact canonical cohort schema in new234 root02
+## October 14 current handoff: corrected44/14/full scope qualified; fix current-control contract in new P235
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Full105/stage62/
+exclusive105 proof remain qualified. This continuation qualified all corrected44/14
+and complete actual Linux scope/raw/config admission, then diagnosed SDK startup's
+obsolete controls-count guard before test commands. All original release gates
+remain; only five-human trials waived. All234 core/S2/X2/F2/bridges are executed
+immutable. No SDK, offline, platform, endurance or release pass is claimed.
+
+Root source admission `3aafbc` exit0 verifies all44/14 assertions, exact canonical six
+cohort ASTs/schema233 inside phase234, all249 actors/143 groups and four retained233
+readonly leaves. Seals: scope41,420B /cca87815...; dispatch9,357B /67a109b6....
+Actual44 `43bec7/session86100/b59b03` exit0; actual14 `515408` exit0; independent
+`a190a2` exit0, scope40,070B /aa42a6f4..., dispatch10,767B /14db4e50.... Retain all
+previous source/attribution/refusal/failure evidence; no pooling or overwriting.
+
+Fresh public203 `815f36`/review `ddbce0` passed. Actual full scope
+`942fe4/session96708/6d2dee` exit0, fullraw `b99398/session41868/354eff` exit0,
+independent scope `19fbde` exit0, review10,666B /
+`3a1b9358dc4b85227ec88cd3820a8cd594daab55f602e45a34ed745d5896e2f5` verifies all413,
+full14795/sixGit,282candidate/35runtime/30execution/108cache/eightinstaller,
+249actors/143groups and two fresh canonical cohort sweeps. Resolve `0e90c1` and
+recompute `df29a8` passed; resolution3,068B /eb08ec19..., dispatch1,510B /ef40fb56....
+These are historical now. Public204 is next unused; never renew their timestamps.
+
+Actual SDK start `263568/session35118/9844e7` exit1, result26,293B /
+`129ba0e0dc9b0058e4fb673568fe16b62a409292be5aea54bb212b6dbfef4345`.
+Ten HOST setup/import steps passed. `installed_policy.require_current` still checks
+`controls.get('tests') != 103`; actual qualified receipt has105. It raised
+`Actual223ControlsRequired` before SDK commands/phase output acquisition. The prior
+manifest-backed data-reader hash failure did not recur. Complete failure independent
+`6b8183` exit0,46,811B / `f9d39bafb9a0c22e08213114c0467165926ed88ec33cbb08b8c4dc2a7426da55`,
+verifies22 streams/eleven HOST groups/2190HOSTfixed5/shared45GUEST/custody/103-vs105.
+No guest owner PID/birth or cleanup inferred. Preserve exact newly occupied leaves:
+config20,282B /258f0de9..., identity`[64769,2945328,20282,1791983137572433056,1791983137572433056]`;
+scope proof10,666B /3a1b9358..., identity`[64769,2945329,10666,1791983137579433021,1791983137579433021]`.
+Both UID0/0600/nlink1; never overwrite/reimport or retry234.
+
+Forward capsule `linux234-forward-native-actor-capsule-root01.json`7,284B /
+`00a5055807fb220dd1ee81d3bbb4610d60e00b5ba9204d6afc52235e414401b1`:
+scopeclock35335/ticks21999688/group35331; observer35350/ticks21999914/group35346;
+rawclock35387/ticks22003964/group35383; observer parent35346 birth/group unknown;
+courier35410 birth/group unknown. Late readers and SDK owner identities unrecorded;
+fresh private-Python class checks required. All Root handles terminal; no endurance.
+
+Sol `/root/cigar_015_recovery` active SOURCE ONLY E task: NEW immutable P235 core/
+controls/stager/transport. Generate an exact current schema/count/ordered case-roster
+contract from finalized controls-registration JSON order inside the authenticated
+existing29-role policy closure. No >=/passed-only/count relaxation. Audit every
+reachable production receipt/config/namespace predicate against genuine admitted
+234 evidence, fix all stale contracts before effects, preserve105 whole methods and
+canonical protocols/strict body hash/path/UID/anchor/bounds, add meaningful complete
+require_current/config regressions with explicitly synthetic future235 receipts and
+genuine historical prerequisites. All actual235 reports/admissions remain NULL.
+Root: independently seal/stage/full controls, then successor full scope/raw/config/
+SDK2160GUEST2190HOST/R900/ordinary30/fixed5 and distinct offline. Preserve all occupied
+233/234 leaves, source replica, candidate and assets. Held55 and931 labels unchanged/
+unread. Keep all ten-package/full qualification requirements and goal active.
+
+## October 14 previous handoff: full14 qualified; preserve failed44 and exact canonical cohort schema in new234 root02
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Actual105/stage62/
 exclusive guest105 proof remain independently qualified. Root01 S234/X234/F234 and
