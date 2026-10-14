@@ -1,4 +1,31 @@
-## October 14 current continuation: full SDK reached installed Python tests; filesystem monitor failure retained
+## October 14 current continuation: all27 exact link targets qualified; corrective237 implementation started
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Root72 follows
+this documentation commit. All ten original packages and remaining gates remain;
+only five-human trial waived. Full SDK failure below remains a failure, not a pass.
+
+Exact target observer `9f0f5b/session4122/37641f` passed; independent `f8d44f`
+joins all27 current236 link identities to anchored UID0 target metadata and final
+postchecks:16 cache targets, four installer aliases and seven pytest aliases.
+It read no target/file bodies, followed no symlink and swept no directory.
+Original45GUEST/60HOST/fixed5 preserved; actual encoded argv29363B under32768.
+E/linux236-exact-target-metadata-root-review01.json721054B SHA256
+`5f5d826ff060b12e984848a8d633fa6c6f012bd039b6d633fd02e6ab349f24d0`.
+The first Root AST mutation check wrongly classified stdout publication as a file
+write; distinct producer02 permits only that exact publication call. Reader/source
+and every prior failure remain unchanged. Historical first rejected path unproved.
+
+The held237 design is accepted for source implementation. Sol is SOURCE ONLY on
+NEW237 core/transport: absolute pytest aliases in the exact current TMPDIR,
+anchored owned numbered targets, unchanged whole-root accounting and specific
+positive/negative/race/native filesystem tests. Preserve all108 whole methods and
+exact historical23616cache/4installer/7alias rows, every source/manifest/data-role/
+import/child-environment join and original clocks. No broad TMPDIR exclusion,
+dependency patch, interrupted-run pooling or test waiver. Actual237 admissions
+remainNULL until ROOT qualifies fresh source/import/controls/scope/SDK/offline.
+All ROOT runtime handles terminal; next public211; no endurance active.
+
+## October 14 preceding continuation: full SDK reached installed Python tests; filesystem monitor failure retained
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Previous goal
 turn was a progress-bar response only. This turn saved Root70, independently

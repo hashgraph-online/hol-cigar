@@ -1,4 +1,37 @@
-## October 14 current handoff: actual full SDK monitor failure diagnosed; NEW237 correction pending
+## October 14 current handoff: exact27 targets qualified; NEW237 core/transport source underway
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Root72
+checkpoint/pointer follow this documentation commit:
+E/continuation-after-linux-root72.json and
+E/continuation-after-linux-latest-verified72.json. Reverify every critical pin.
+All ten original packages/gates remain; only five-human trial waived. Held55
+unchanged;931 labels unread; full SDK/offline unqualified; no endurance active.
+
+Actual exact-target observer `9f0f5b/session4122/37641f` and independent `f8d44f`
+passed. E/linux236-exact-target-metadata-root-review01.json721054B SHA256
+`5f5d826ff060b12e984848a8d633fa6c6f012bd039b6d633fd02e6ab349f24d0`
+joins all27 current236 links to anchored UID0 targets:16 cache, four installer,
+seven pytest aliases. No target/file body reads, followed links or directory
+sweeps. Original45GUEST/60HOST/fixed5 and actual29363B argv under32768 preserved.
+Historical first rejected path remains unproved. Full SDK failure below persists.
+
+Existing Sol /root/cigar_015_recovery is SOURCE ONLY implementing NEW237
+core/transport, following held PYTEST-ALIASES-DESIGN.md in its237 source folder.
+Admit only absolute current pytest aliases in exact owned TMPDIR with canonical
+numbered same-root targets, anchored no-follow checks and whole-root accounting.
+Historical23616cache/fourinstaller/sevenaliases require exact immutable metadata
+rows from5f5d82, never an old-TMPDIR wildcard. Preserve all108 whole method ASTs;
+add meaningful positive/negative/owner/mode/path/target/race/native filesystem
+controls with specific refusal assertions. Generated registration count/schema
+must join all source/manifest/data-role/import/childenv boundaries.
+
+Root owns execution, VM/Git, independent sealing and genuine actor admissions.
+No actual237 admission until full new imports/control suite/scope/resolution;
+then rerun full SDK2160GUEST/2190HOST/900-command/30ordinary/fixed5 and distinct
+offline. Do not alter executed236 core/T/Root01..05 or old failures/occupied paths.
+All ROOT runtime handles terminal; next public211 unused. No release pass claimed.
+
+## October 14 preceding handoff: actual full SDK monitor failure diagnosed; NEW237 correction pending
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Preserve
 all ten original packages and every numerical/platform/endurance/evaluation/
