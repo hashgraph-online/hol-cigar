@@ -1,4 +1,98 @@
-## October 13 current execution: full125 and fresh UV passed; allocation race preserved
+## October 13 current execution: full135 race diagnostics qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain; only five-human trial waived. Previous goal turn made actual
+qualification/diagnostic progress. This continuation qualified the new diagnostic
+controls, retaining the failed first run separately. All55 held inputs remain
+unchanged/unstaged;931 labels unread. No publication or installed/release verdict.
+
+P225 adds ten cases to the authentic125 predecessor. Bounded metadata annotates
+actual anchored entry/directory/target operations with stage/errno/root-relative
+filenames and no unscoped path bodies. ROOT preseal review corrected a stale
+first-error lifetime: each retry cohort now retains its own first exception.
+Typed optional metadata rejects unknown stages, traversal/absolute/untyped
+filenames, bool/oversized errno and invalid UTF8 without replacing the primary
+cause. The original three attempts/10000 cap/full-root accounting/deadlines remain.
+All57 exact OLD219/NEW222/NEW224 link/target metadata rows remain authenticated.
+
+P225 source review2f4aaa,3,159B SHA256
+b6709d4d22f33eb7383b8c14c43269513e30b906d3da237e53393e0f44b421bb
+verified all1,147 closure occurrences. Actual51d043/session91953/e1ea7f exited1:
+135 ran in2.181s,134 passed/one failed; all ten new diagnostic cases passed.
+The unchanged existing authority-join case still expected four proofs although
+six are enrolled. Independent800432 failure audit:
+linux225-controls-failure-root-review01.json22,165B SHA256
+22f405751234f1ac4e220d3b8bb852f9568c61bc3b4aa22c749af3434019e79e.
+Exact named outcomes/raw streams/input pins/READY225 host and guest latches,
+shared clocks/current group absence and original60/fixed5 passed. This qualifies
+the failure evidence, not the overall135 suite. No P225 guest action ran.
+
+Immutable226 retains the same135 names. Its existing authority case now independently
+checks the exact six names/path/size/SHA/schema plus failed-prime and metadata-only
+19-row verdicts before joining actual cache_authority.authenticate. No case was
+removed or pooled. ROOT850099 source review3,159B SHA256
+e93c9d4aa63ee249775057ae12b7a739d2bb0fbbcb5ef37ed4c2f34103e3dbf3
+verifies all1,162 closure occurrences and exact57 historical rows/embeddings.
+Actual546051/session78521/a2ae48 exited0; full135 passed in one fresh suite.
+Independent502ac4:
+linux226-source-controls-root-review01.json13,498B SHA256
+a00dee72c9223f2d682e01a1dfecab341d273e2c9314d89a248fdadc433029cd.
+All135 named methods/source pins/retained real first-cause fixtures/READY226,
+real child and outer-group absence/original60/shared fixed5 and held55 verified.
+Real deletion and successful-then-failed cohort cases ran; actual Linux224's missing
+race path and installer exit remain UNKNOWN.
+
+The first226 chain review9a25aa caught two resolver guards expecting125 before
+any public query. Exclusive resolverroot02/plan03 fixed only the135 assertions;
+ROOTb8cb09 review02 passed but missed stale scope-descriptor fingerprints.
+Fresh17413ad74; actual scopefe31ed/session3011/b2f307 exited0. Controller1d0f68
+exited1 at the old scope auditor before configuration/resolution or UV dispatch.
+The actual scope descriptor is27b7, while the auditor still expected224's af61.
+
+ROOT preserves those sources/plans. Exclusive scopeauditorroot02 updates exact
+version/prime descriptor hashes; resolverroot03 references those auditors.
+Sourceplan04,13,381B SHA256
+83b113b4ad5708d94b6a70e792316964562f283e492288edc5d830408c1081a6.
+Extended08fc37 review04,3,836B SHA256
+1d74c1a1beae545260d9f256985d79830b8b2227a1b61a6f3d54672820c15ef3
+checks both actual scope descriptor guards plus all1,162 source closure occurrences.
+ROOT prep6553c2 failed before writes on a str/Path mistake;90f48f prepared the
+exclusive corrections. Review03's descriptor-path parser assumption is preserved.
+
+Corrected historical scope audit0f4c1f passed:
+linux226-scope-version-root-review01.json226,754B SHA256
+2db30980241e8789123c5db151012de12281a31363a2373aece59887bf6bf13f.
+Original timestamps remain intact. The120-second public window expired before
+the corrections were ready; no UV dispatch followed. Independent3d182a:
+linux226-preUV-controller-failure-root-review01.json2,944B SHA256
+acad7d75fe531e562825a6704d8dcb21688e80e89b1c2cfa8b661d85d720da2f
+verifies the failed controller, passing original scope, exact correction, expired
+original window and absent configuration/resolved transport/UV output. This is
+a host audit refusal, not a guest workflow failure or qualified current UV run.
+
+Sealed227 retains135/history57/caps under a fresh namespace, enrolling authentic226
+controls/scope/pre-UV refusal as historical. ROOT186543 source review3,159B SHA256
+3be6d58abac01b182e2fb38e0e9090aa47f489c7febfcd701e8f742a8eb29cd2
+joins all1,201 closure occurrences. Actual188331/session87257/e330bd exited0;
+full135 passed separately. Independentc4290d authority:
+linux227-source-controls-root-review01.json13,498B SHA256
+784ef56ed40c52d0a7ec1be0f39c18b59fd2c7f57412063a9ccc08b6a53e23e4.
+The226 and227 suites are separate evidence; do not pool them.
+
+Next: existing SOURCE-ONLY agent binds the entire227 runtime chain to that actual
+authority, joins all six current-role fingerprints and evaluates both preparer
+and resolver guards before ROOT review. Do not renew174. Public175 is unused.
+Keep original174 disposition helpers separate from
+derived scanner/collector. Bounded successful scan retries retain the producer's
+original three-attempt semantics: every accepted cohort requires a genuine later
+in-clock full-root sample, typed bounded diagnostics and actual exits/cleanup.
+Never accept unresolved or race-only observations. Then fresh version and separate
+prime; installed223 remains unsealed and full installed qualification pending.
+All minimum/current runtimes, seven platforms, separate72h/24h studies, measured
+benefits, backup/restore, physical capacity and final independent artifacts remain.
+
+## October 13 earlier execution: full125 and fresh UV passed; allocation race preserved
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution

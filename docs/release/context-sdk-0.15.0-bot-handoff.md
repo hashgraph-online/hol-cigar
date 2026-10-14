@@ -1,4 +1,121 @@
-## October 13 current handoff: real125/UV qualified; instrument actual allocation race next
+## October 13 current handoff: real135 diagnostics passed; fresh226 runtime next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and all numerical/platform/endurance/benefit/capacity/
+distribution gates; only five-human trial waived. Previous turn progressed;
+this one qualified diagnostic controls and retained its failed predecessor.
+ROOT owns W/Git/VM/V/tests. Reuse existing requested GPT-6.1 Sol
+/root/cigar_015_recovery SOURCE-ONLY E; no restart on observation timeout.
+All55 held hashes unchanged/unstaged;931 labels unread. No publication.
+
+Frozen225 is preserved FAILED. It adds ten actual entry/directory/target deletion,
+FD cleanup, original three-retry/first-cause, successful-then-failed cohort and
+bounded hostile-metadata cases to125. ROOT caught/fixed cohort-lifetime stale
+cause and malformed optional errno/Unicode hazards before seal. Actual
+51d043/91953/e1ea7f exited1:135 outcomes134PASS/one FAIL; all ten new cases pass.
+Existing authority test still asserted four rather than authentic six.
+800432 failure audit REVIEW01:
+linux225-controls-failure-root-review01.json22,165B SHA256
+22f405751234f1ac4e220d3b8bb852f9568c61bc3b4aa22c749af3434019e79e.
+Never use this evidence-audit PASS as full controls qualification. No guest225 ran.
+
+Frozen226 changes that existing case to exact independently declared six
+authority names/path/size/SHA/schema and failed-prime/metadata-only19-row joins;
+the same135 names and all numerical/trust constraints remain. Source225 and
+its pending chain remain untouched. Sealed226 vector:
+D74,679B/73822d5e06fdd3e08633557066d5698146b39afb4d8441d4fa1ea7b346761802;
+M71,388B/e8721bb5e0b4ae2e3e861e41aadce6cfb86ae0ecf8b76e429b049347b7cbbc23;
+C71,850B/2d3144fdbad92aba9412f2b85e636b79c281d09976063ad8942170a925818ca3;
+SM36,325B/97160bd129a96c960fd8b688cf8ba7c8d0408f456df30e882a368fce5798f708;
+VD36,860B/27b7d35b526a06b1e3a9b9d5e5c31af8b2d3b205bc0ad03bae40398939f47f45;
+PD36,848B/8ff30bfc65d249e821604aeaf0aa5c99f0eac80b7d5b782377ecaad880cb9e1d.
+ROOT8500993,159B/e93c9d4aa63ee249775057ae12b7a739d2bb0fbbcb5ef37ed4c2f34103e3dbf3
+verifies full1,162 closure/exact57 historical rows/diagnostic and version embeds.
+
+Actual full135546051/78521/a2ae48 exited0. Independent502ac4 authority:
+linux226-source-controls-root-review01.json13,498B SHA256
+a00dee72c9223f2d682e01a1dfecab341d273e2c9314d89a248fdadc433029cd.
+Schema cigar.root.installed226.controls-review.v1; all135_fresh_cases_not_pooled,
+all125_predecessor_and_new_scan_diagnostic_cases_passed and
+new_scan_diagnostic_case_count=10 are genuine. new_bootstrap_case_count=8 is
+retained coverage. Actual child/outer groups absent; READY2269/0 and host/
+guest-latch clocks/ledgers verified. Diagnostic fixture protocol stays controls221.
+Do not rename it based on generation or use135 runtime proof before this authority.
+
+The first226 chain review9a25aa caught resolver tests125 before public work.
+Exclusive resolverroot02 fixes exact135 only; sourceplan03 passedb8cb09 but ROOT
+missed stale scope descriptor guards. Preserve all earlier helpers/plans/reviews.
+Fresh17413ad74; actualscopefe31ed/3011/b2f307 exited0. Controller1d0f68 exited1
+at scope auditor's old224af61 digest before configuration, resolution or UV.
+Its actual226 descriptor is27b7. No guest workflow failure is inferred.
+
+ROOT exclusive corrections:
+review-linux226-scope-{version,prime}-root02.py contain actual VD27b7/PD8ff30;
+linux226-resolve-and-{version,prime}-root03.py reference those auditors.
+Sourceplan04,13,381B SHA256
+83b113b4ad5708d94b6a70e792316964562f283e492288edc5d830408c1081a6.
+ExtendedROOT08fc37 review04,3,836B SHA256
+1d74c1a1beae545260d9f256985d79830b8b2227a1b61a6f3d54672820c15ef3
+joins both actual scope descriptor assertions and full1,162 closure. Source prep
+6553c2 failed before writes;90f48f succeeded. Review03 parserStopIteration
+is preserved;04 checks the actual scope-*/descriptor.json literal.
+
+Corrected scope0f4c1f passes historical evidence only:
+linux226-scope-version-root-review01.json226,754B SHA256
+2db30980241e8789123c5db151012de12281a31363a2373aece59887bf6bf13f.
+The original174120-second public window expired. DO NOT restamp it or dispatch
+UV using oldscope/public metadata. Original controller failure has empty stages,
+and ROOT config/resolved transport/V UV output/result paths remain absent.
+Independent3d182a pre-UV failure review:
+linux226-preUV-controller-failure-root-review01.json2,944B SHA256
+acad7d75fe531e562825a6704d8dcb21688e80e89b1c2cfa8b661d85d720da2f.
+
+Sealed227 retains135/history57/algorithms/caps under a fresh namespace, enrolling
+authentic226 controls/scope/pre-UV refusal as historical. ROOT186543 source review:
+linux227-sealed-source-root-review01.json3,159B SHA256
+3be6d58abac01b182e2fb38e0e9090aa47f489c7febfcd701e8f742a8eb29cd2.
+Full1,201 closure verified. Actual188331/87257/e330bd exited0; full135 pass in one
+fresh suite. Independentc4290d authority:
+linux227-source-controls-root-review01.json13,498B SHA256
+784ef56ed40c52d0a7ec1be0f39c18b59fd2c7f57412063a9ccc08b6a53e23e4.
+Schema cigar.root.installed227.controls-review.v1; coverage/clock/fixture fields
+match genuine226 proof for their own fresh227 source. Do not pool the two suites.
+Sealed227 D76,893B/6f0dc9798f7f5af2751e39aa674173939181778882bd1042194d531bcbcd6180;
+M73,602B/43fad103b24ace06d562f5c8b4c4117ed3dd68d81ca46c0bb6154ab8442f4a1f;
+C74,064B/105589b181683575e27533e6517f7eb0ad3b04684ab0523e7ecfb8547548c0dd;
+SM37,673B/ed1bf07dee90305cafda5b292198e995181bc9436f6323a5805faa542b542f6a;
+VD38,208B/496bfa5a3df0f666a7431d1e57dc355d38615c01c1c22a03eeac9045391c42e8;
+PD38,196B/c812d635839b7b33a7861029d52ce35bddfa227f9fd2d1ceb875ae6f1da09cbc.
+
+Next: existingagent SOURCE-ONLY binds complete227 runtime chain to actual13498/
+784ef56, evaluating both preparer and resolver guards against genuine135.
+Use corrected226 scopeauditor02/resolver03 as chain baselines. Verify ALL six
+current-role fingerprint literals before fresh175. ROOT reviews/freezes the whole
+chain before new runtime observation. Actual scope/version/prime fields remain
+NULL until genuine ROOT execution. Next public175 unused; later prime176
+needs its own fresh scope. Installed223 remains unsealed/deferred.
+
+Preserve original174 f0db/17,651 disposition role; derived226 scanner53,047B/
+445e54475cd64a17d82e43d6e343516eb1a8d466f2775b0042c004de3042c9c5 and
+collector19,306B/191c324055e09f70a9e0ea445e5b46894d89cf5427a4c911e6130a101e91847b
+have different execution roles. UV output guard uses actual AST arguments.
+All18 assets/24 imports/26 courier/30 commands/33 preflights/63 receipts/
+126 streams, isolated command9/full407 and exact manifest hardlink-pair joins remain.
+Original monitor/stage_owner allow bounded recovered scan races; the new auditor
+must require <=10000 typed in-clock diagnostic rows, original1/2 retries and a
+successful later in-clock full-root sample before the next cohort, never accept
+an unresolved third attempt or race-only result. Keep all actual exits/primary
+causeNone/custody/resource limits. No retry widening, deletion or scan skipping.
+
+Full fresh version then separate prime are pending. Prior genuine224 UV remains
+valid only for its own source; prime224 remains failed39bd, path/installer exit
+UNKNOWN despite the new synthetic diagnostic cases. Historical metadata stays57:
+19 OLD219+19 NEW222+19 NEW224, exact authenticated identities and no bodies/follow.
+All ROOT controls handles above are terminal. Installed223 remains unsealed;
+full281 candidate exists but installed/minimum-current/seven-platform/72h+24h/
+benefit/backuprestore/physicalcapacity/freeze/independent final artifacts are pending.
+
+## October 13 earlier handoff: real125/UV qualified; instrument actual allocation race next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution
