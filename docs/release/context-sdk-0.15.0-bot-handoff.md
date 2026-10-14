@@ -1,4 +1,96 @@
-## October 13 current handoff: real135 diagnostics passed; fresh226 runtime next
+## October 13 current handoff: P227 metadata rejection preserved; P228 correction next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and numerical/platform/endurance/benefit/capacity/
+distribution gates; only five-human trial waived. ROOT owns W/Git/VM/V/tests;
+reuse existing requested GPT-6.1 Sol `/root/cigar_015_recovery` SOURCE-ONLY E.
+All55 held benchmark hashes unchanged/unstaged;931 labels unread. No publication.
+
+P227 full135 controls passed, but genuine UV execution is NOT qualified. Actual
+scope ed1a56/84561/9101a5 exited0; corrected controller ff02ed/12129/2f6c06 exited0;
+collection8b23ff/25453/f96797 exited0. Qualification cfecd7 exited1 on the reported
+scanner SHA: both metadata literals still named P224 helpers despite correctly
+executed P227 compile bodies. Actual UV0.12.18 GNU stdout38/stderr0/exit0,
+cleanup successful, races empty. No prime dispatched. Never rewrite raw metadata,
+relax the hash join, or convert command success into version qualification.
+
+Independent failed-run audit3a1167:
+`linux227-version-failure-root-review01.json`26,741B SHA256
+`cb22fdd8eb7afc2c2cb2c02a542e2d41bd1fc79f7745421674ba3cb6456cf6e9`.
+Evidence audit passes; version_qualified=False and prime admission unauthorized.
+Retains27host/54raw/eightcourier/fullsource/fullroot samples/custody/clocks/current
+absence and exact reported-versus-executed mismatch. Raw captures are preserved in
+exclusive `linux227-version-failure-evidence-root01`. Original checkpoint46 stays
+historical and unchanged. No ROOT process session is live at this documentation edit.
+
+P228 derives producer metadata from exact literal compile-body UTF8 bytes;
+existing embedding test checks the emitted AST keyword values independently.
+ROOT8455ab/f74e8c prove current matches and authentic227 fails for both helpers.
+Generation review30b4ed: `linux228-metadata-region-root-review01.json`1,647B SHA256
+`3fd80fb85ca25bae5a1869ccfc23adb380d8cb8d65823b685f05703636c1ae54`.
+Checks preserved embeds, idempotence, Unicode byte offsets and four malformed
+inputs; source-generation evidence only, not full135 or guest qualification.
+ROOT prepared `linux228-controls-owner-root01.py` and
+`review-linux228-controls-root01.py` from227 preserving135/original60/fixed5.
+
+P228 sealed: D79,149/f7a2a053247dbf9195cff831c3f301b56d2693d1221cd0d05eb2d0f85862d536;
+M75,858/7e2f0b7c54dbd8cfef341923631dc7484f7d5c4e20cb8db3eaf518522456efdf;
+C76,320/22b7217634e55f2380336fef09f880c9c59ef0448d4cc9f773ed75335c173dda;
+SM38,479/5ed9be8efaabad7c6ced5808394ab7e980b873f0f82fbdcbcae051e443904c57;
+VD39,014/140a7d35d8532bcd06f95f035bbd4996288c76b5db34a6219fde1bbca10f8a8f;
+PD39,002/50e2fa12604baf63e079d39dcd318b3ebf11f9c1e689dcadedaee8f577440b2d.
+ROOTf07f7d: `linux228-sealed-source-root-review01.json`3,801B/c4d2340a6777c172368acb1711281f7e86fc07fb39b732e5734efb9d104ea987,
+all1,234 occurrences/sixpins/producer metadata/history57/failed227 verified.
+Actual2bf784/session48272/c8853f exited0, all135 fresh. Independent3d82f0:
+`linux228-source-controls-root-review01.json`13,499B SHA256
+`18fa7a84dddbfa04a8296c1383c69bdb0c6078a70daeea53eccd8f6f90f8fce9`.
+Schema cigar.root.installed228.controls-review.v1; all135/realchild/clocks/absence
+verified. Structural controls are not installed or release qualification.
+
+Frozen chain sourceplan01 12,553B/02aac5bc96caecb945c9d9adbf588c7595b7fb191b4dd365d3e343ff9dfa9020.
+ROOT f3598e `linux228-root-chain-source-root-review01.json`5,095B SHA256
+`6c0ff2842feff04648744492a39d2e1dfce1945a78a38bc16d02274c7a35b690`.
+ALL four genuine controls predicates evaluated; each rejects wrong schema/count/
+mainM/scopeM, producer keyword hashes match actual embeds, all1,234 dependencies
+and original18asset roster/caps joined. Scope auditors root02/resolvers root03.
+
+Actual fresh176721b88; scope61d356/session67265/ca3f13 exited0; controller
+06f673/session59016/c22bcd exited0; collection7e4cb2/session56592/705976 exited0.
+Independent f90daa `linux228-version-root-review01.json`26,008B SHA256
+`b1390cab8c669fc3e0ea5fca0cdd97cf173947c725b0e9de6cc8566c4fffd70b`.
+Genuine version qualified with metadata consistent and complete27host/54raw/
+eightcourier/allcaps/realcleanup evidence. Never substitute failed227.
+Separate fresh1771aff9f; scope8e26b3/session24693/10c15d exited0; prime controller
+ff4619/session22369/33df83 exited0; collectionf66497/session90735/43cd63 exited0.
+Independent e6998e `linux228-prime-root-review01.json`140,883B SHA256
+`efbc3c2577e8cab5d8b6b50e5690b6a221646dc672e62570acfdb17dac6d13d6`.
+Prime qualified: full63host/126raw/26courier/24imports/all27archives/all9innercommands/
+source407/privatePython/sixNode/generatedmanifest/exactpending-hardlinkpair/clocks/
+currentabsence. No installed or release qualification is implied.
+
+Current-work metadata21cffd/session55548/14fc12 exited0; exact-target metadata
+a5cf49/session69899/c5495b exited0. Independent fe420e:
+`linux228-cache-target-metadata-root-review01.json`296,170B SHA256
+`d5dbefc38186ccc8d6e468947f4dc424cc7dbcb5bca42db0a39f3f56af55805b`.
+Full9,416 entries659dirs8738regular19symlinks. Canonical current19 table remains
+raw_observation.rows with exact link/target identities and before/open/after/post
+anchors. No bodies/follow/install; original45guest60host/fixed5 and currentgroups
+absent. Report qualified_prime_antecedent points genuine228 efbc3c;
+antecedent_prime_qualified=True. full_prime_qualified=False refers to metadata
+operation's scope, not the separate passed prime. Do not alter either report.
+
+All ROOT runtime handles above are terminal. Existing agent remains source-only
+working on unsealed installed223; revalidate its live status before waiting.
+Use current19 plus unchanged historical57 in actual scanner authority; do not
+guess future SDK cache links. Next: complete phase_owner/phase_driver/namespace
+entry/bootstrap, independent region review/seal/full controls, then actual
+maintained prepare/offline installed qualification. Original2160guest2190host/
+shared5, runtime minima and all complete suites remain. Next observation178 unused.
+Never restamp historical175/176/177 or restart solely after observation timeout.
+All downstream platform/endurance/benefit/
+capacity/freeze/independent-distribution work remains pending.
+
+## October 13 earlier handoff: real135 diagnostics passed; fresh226 runtime next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages and all numerical/platform/endurance/benefit/capacity/

@@ -1,4 +1,78 @@
-## October 13 current execution: full135 race diagnostics qualified
+## October 13 current execution: correct emitted helper metadata before qualification
+
+Goal remains **active**, approximately **45%**, **0/10** fully release-qualified.
+All ten packages and their original numerical, platform, endurance, benefit,
+capacity and distribution gates remain required; only the five-human trial is waived.
+
+The actual P227 UV command and cleanup succeeded, but its qualification audit
+failed because the result reported two P224 helper hashes while executing the
+authenticated P227 helper bodies. The immutable raw result is preserved; it is
+not qualified version evidence and does not authorize priming. Independent failed
+evidence audit `linux227-version-failure-root-review01.json`, 26,741 bytes,
+SHA256 `cb22fdd8eb7afc2c2cb2c02a542e2d41bd1fc79f7745421674ba3cb6456cf6e9`,
+records that distinction. Its evidence-audit pass is not a version-qualification pass.
+
+P228 derives both reported hashes from the exact UTF8 strings compiled into the
+version owner. The existing embedding regression independently checks emitted
+keyword constants against those bytes; the same 135 test names remain required.
+ROOT generation review `linux228-metadata-region-root-review01.json`, 1,647 bytes,
+SHA256 `3fd80fb85ca25bae5a1869ccfc23adb380d8cb8d65823b685f05703636c1ae54`,
+proves the genuine P227 fields fail, P228 fields match, generation preserves
+embedded bodies and is idempotent, Unicode offsets work, and missing/duplicate
+inputs are refused. This is source-generation evidence only.
+
+P228 is sealed. ROOT sealed-source review `linux228-sealed-source-root-review01.json`,
+3,801 bytes, SHA256 `c4d2340a6777c172368acb1711281f7e86fc07fb39b732e5734efb9d104ea987`,
+verified all six source pins and 1,234 dependency occurrences, exact57 historical
+cache rows, reported metadata and preserved authentic failed P227 evidence.
+Actual full135 execution `2bf784/session48272/c8853f` exited0. Independent audit
+`linux228-source-controls-root-review01.json`, 13,499 bytes, SHA256
+`18fa7a84dddbfa04a8296c1383c69bdb0c6078a70daeea53eccd8f6f90f8fce9`,
+qualified the complete fresh suite with original deadlines, real child receipts,
+closed streams, absent owned groups and unchanged held inputs. These controls
+are structural qualification, not installed-package or release qualification.
+
+The complete ten-helper runtime chain passed ROOT review
+`linux228-root-chain-source-root-review01.json`, 5,095 bytes, SHA256
+`6c0ff2842feff04648744492a39d2e1dfce1945a78a38bc16d02274c7a35b690`.
+All four executable control predicates accepted the genuine current proof and
+refused wrong schema/count/main-manifest/scope-manifest inputs. Actual producer
+keyword hashes also match the compiled bodies.
+
+Fresh observation176 led to genuine version qualification. Scope
+`61d356/session67265/ca3f13`, controller `06f673/session59016/c22bcd` and
+collection `7e4cb2/session56592/705976` all exited0. Independent audit
+`linux228-version-root-review01.json`, 26,008 bytes, SHA256
+`b1390cab8c669fc3e0ea5fca0cdd97cf173947c725b0e9de6cc8566c4fffd70b`,
+qualified the genuine command, source/metadata joins, raw streams and cleanup.
+Separate fresh observation177 and scope `8e26b3/session24693/10c15d` exited0.
+Prime controller `ff4619/session22369/33df83` exited0; collection
+`f66497/session90735/43cd63` exited0. Independent audit
+`linux228-prime-root-review01.json`, 140,883 bytes, SHA256
+`efbc3c2577e8cab5d8b6b50e5690b6a221646dc672e62570acfdb17dac6d13d6`,
+qualified the complete offline-prime operation: all 27 dependency archives,
+Python and six Node dependencies, all nine inner commands, source407 and the
+generated manifest's exact hardlink pair. Historical175/176/177 retain their
+original clocks and are not reused or restamped.
+
+Fresh current-cache metadata also passed independent audit
+`linux228-cache-target-metadata-root-review01.json`, 296,170 bytes, SHA256
+`d5dbefc38186ccc8d6e468947f4dc424cc7dbcb5bca42db0a39f3f56af55805b`.
+The full workspace contained 9,416 metadata entries: 659 directories, 8,738
+regular files and 19 cache symlinks. All19 links join exact anchored target
+metadata. These metadata operations read no installed file bodies, followed
+no symlinks, and performed no installation. Their metadata-only qualification
+does not replace the separate full prime audit.
+
+Next: finish and review the unsealed installed223 runner, binding the genuine
+current19 cache rows and preserving all57 historical rows. Its controls and
+actual installed-package runs remain pending. Next fresh observation178 is unused.
+No ROOT runtime tool session remains live after the prime and metadata collections.
+ROOT owns worktree/Git/runtime/VM/external-volume operations; the existing
+GPT-6.1 Sol agent owns source-only preparation. All 55 held benchmark inputs
+remain unchanged and unstaged, and 931 held labels remain unread. Nothing published.
+
+## October 13 earlier execution: full135 race diagnostics qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution
