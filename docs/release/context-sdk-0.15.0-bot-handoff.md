@@ -1,4 +1,69 @@
-## October 14 latest handoff: complete scope/admission qualified; fix production runtime data-role drift inP234
+## October 14 current handoff: complete105 and exclusive guest proof qualified; prepare full234 SDK admission
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+goal turn was a status report with no new qualification. This continuation admitted
+the actual105 Linux result through independent review and qualified its exclusive
+guest proof import. Runtime P234, transport T234/O234 and their executed sources are
+immutable. No installed SDK, platform, endurance, numerical-benefit or release pass
+is inferred. Preserve all ten original packages/gates; only five-human trials are waived.
+
+Use E=`CIGAR/releases/cigar-0.15.0-development`, V=`/Volumes/BlackThread_4/cigar-0.15.0-qualification`,
+ROOT=`/home/construct.guest/cigar015-private-installed-stage-root173`.
+P=`E/linux015-maintained-installed-proposal-234`,
+T=`E/linux234-root-transport-proposal-source01`, O=`E/linux234-root-transport-source01`.
+Manifest-backed JSON reader joins authenticated actual manifest/exact loader map
+before the existing strict reader. Both stale dependency and source407 runtime
+callers are fixed; complete407 authentication precedes namespace effects. All103
+original method ASTs and canonical typed child-environment protocol are preserved.
+Two added production-path tests make105. External core seal40,020B /
+`47a01544c3af2dd9143a233940480d399a51485f4c69e3a0281a972df3ef99f4`.
+
+Do not overwrite the first-held P/T snapshot36,458B /
+`aa281b44067bdc9bd7491c8a5051f11ba6fb891f563c0ccfa80e30d08eb42a11`.
+Initial metadata count refusal `cc3e53` exit1 and auditor-builder ordering refusal
+`cc2ad1` exit1 are retained. Corrections changed metadata/producer only; test bodies
+and actual executed62/105 runs were not repeated.
+
+Actual62 stage `b2f2cd/session81746/799823` exit0, independent `744ea5` exit0,
+stage review6,192B / `ddd3115c4bc57c4f793d94a5b8b4d9fe7becadcfc2a947f987a27f91b585aadb`.
+Actual105 `e302ec/session8938/eafc4f` exit0, independent `687cad` exit0,
+controls review853,251B / `799dd3b403bbc11cfce1d0c18937a4efec32b50738793c01d59a4cd2170c0ce7`.
+Complete roster/raw fixtures/all58pins/nine native subprocess cases/four handshakes/
+lease restoration/14 groups/original60GUEST60HOSTfixed5 are independently verified.
+
+Actual proof import `cb5272/session50495/55f87c` exit0:
+`ROOT/proofs/installed234-controls-review.json`853,251B /799dd3b...,
+identity`[64769,2945327,853251,1791981270395802537,1791981270395802537]`,
+UID0/0600/nlink1. Importer35256/ticks21822419/group=session35252/uid0.
+Disposition `45a07a/session95951/a4f5d3` exit0 verified original birth/group absent.
+Independentcopy `212b60` exit0, review8,269B /
+`76d3f5abd48bd9e8511adb102b927f8eccaa2717a4d4c085aa1bbabceb8ce4e7`.
+Never restage62, rerun105 into occupied paths or reimport this proof. All antecedent
+233 proofs/config/scope source copies also remain immutable.
+
+Native capsule44,968B / `c9bc019dfbe8ee2aa25eec48c0e0af6cb931cd1930e01cf0714a9860f37d1bf1`
+retains30 actual witness rows/17 groups; unknown fields remain null. The read-only
+disposition guest observer/parent identities were unrecorded; HOST PIDs must not be
+treated as guest identities. Fresh private-Python cohort sweeps remain necessary.
+Public202 `5aa7ee` exit0 is historical; Linux running with same births/disk identity,
+macOS/Windows stopped. Public203 is next unused. All Root runtime handles terminal.
+
+Sol `/root/cigar_015_recovery` current task is SOURCE ONLY E in new folders:
+`linux015-installed234-scope-observer-proposal-root01`,
+`installed234-maintained-dispatch-source-root01`,
+`linux234-full-scope-review-draft-root01`.
+Until FINAL HOLD, these drafts are mutable and are not admitted/critical source pins.
+Root must independently verify coherent vectors, original42/14 method assertions,
+current105 source/copy joins and actual manifest data map, all413+full14795/sixGit,
+282candidate/35runtime/30execution/108cache/eightinstaller, all historical/new actors,
+occupied233 exact leaves and fresh private-Python cohort guard. Then run complete
+HOST controls, fresh public203 and scope/raw/config resolution before full SDK
+2160GUEST/2190HOST/R900/ordinary30/fixed5, followed by distinct offline qualification.
+Do not replace full runs with smoke tests or restamp historical observations.
+Held55 hashes and931 unread labels remain preserved. No endurance active. Keep
+goal active until all original gates and final candidate artifacts are qualified.
+
+## October 14 previous handoff: complete scope/admission qualified; fix production runtime data-role drift inP234
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. This turn
 made concrete progress: freshHOST42/14 plus complete actual Linux scope/raw/config

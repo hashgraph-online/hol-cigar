@@ -1,4 +1,74 @@
-## October 14 latest continuation: fresh42/14, complete scope and admission qualified; runtime data-pin drift diagnosed
+## October 14 current continuation: manifest-backed runtime data fixed; all105 Linux controls and proof import qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. The preceding
+goal turn was a progress report with no new development evidence. This continuation
+independently qualified the complete105-case Linux run and its exclusive guest proof
+copy. The previous execution also staged all62 P234 files and fixed the production
+runtime-data pin drift. None of these checks proves installed SDK or release readiness.
+All ten original packages, numerical gates, platforms, endurance, evaluation,
+capacity and final-distribution requirements remain; only the five-human trial is waived.
+
+P234 now reads JSON roles through `installed_bootstrap.validate_data_role/data_pin/data_bytes`.
+It joins the authenticated actual helper manifest to the exact loader map, then uses
+the existing strict body-hash/path/UID/anchor reader. Missing, malformed, unknown or
+mutated roles refuse before reads. `phase_support`, `namespace_entry` and
+`source_imports` use this reader. The full407-source authentication occurs before
+namespace effects. Independent source seal `linux234-final-source-root-review01.json`
+40,020B / `47a01544c3af2dd9143a233940480d399a51485f4c69e3a0281a972df3ef99f4`
+verifies all103 original method ASTs, canonical child-environment protocol, all29
+runtime roles and unchanged original budgets. Two new production-path tests bring
+the complete roster to105. Descriptor, helper/controls manifests and registration
+agree after an initial metadata-only count contradiction was corrected.
+
+The first-held P234/T234 source snapshot remains immutable:
+`linux234-first-held-source-snapshot-root01/snapshot-manifest.json`36,458B /
+`aa281b44067bdc9bd7491c8a5051f11ba6fb891f563c0ccfa80e30d08eb42a11`.
+The initial source-seal refusal `cc3e53` exit1 remains retained. No runtime/test
+bodies were changed by the metadata correction. Later independent seal `3e3e0d`
+and transport preparation `96d212` passed.
+
+Actual62-file stage `b2f2cd/session81746/799823` exit0 retained all seven steps and
+originalHOST660/GUEST45/fixed5. Independent stage review01 is6,192B /
+`ddd3115c4bc57c4f793d94a5b8b4d9fe7becadcfc2a947f987a27f91b585aadb`.
+Actual fresh105 controls `e302ec/session8938/eafc4f` exit0 retained originalHOST60/
+GUEST60/fixed5. Independent review `687cad` exit0 produced
+`linux234-controls-root-review01.json`853,251B /
+`799dd3b403bbc11cfce1d0c18937a4efec32b50738793c01d59a4cd2170c0ce7`.
+It verifies the entire roster, all58 control source pins, complete captured fixture
+bodies, nine real subprocess cases, four native environment handshakes, exact lease
+restoration, all14 recorded groups, original clocks and held55 hashes. An initial
+auditor builder substitution-order assertion `cc2ad1` exit1 was corrected in a new
+producer; the original run was reviewed without repeating or pooling tests.
+
+Fresh public202 `5aa7ee` exit0 confirmed unchanged Linux births/disk identity and
+macOS/Windows stopped. It is historical for the next dispatch. Exclusive proof
+import `cb5272/session50495/55f87c` exit0 copied complete853,251B /799dd3b... to
+`ROOT/proofs/installed234-controls-review.json`, UID0/0600/nlink1, identity
+`[64769,2945327,853251,1791981270395802537,1791981270395802537]`.
+Recorded importer PID35256/startticks21822419/group35252 was checked by the
+read-only disposition run `45a07a/session95951/a4f5d3` exit0. Independent copy audit
+`212b60` exit0 produced8,269B /
+`76d3f5abd48bd9e8511adb102b927f8eccaa2717a4d4c085aa1bbabceb8ce4e7`.
+All five import steps, ten raw streams, source/body joins, exact metadata and
+original45GUEST/60HOST/fixed5 are verified. Never repeat these exclusive imports.
+
+`linux234-native-actor-capsule-root01.json`44,968B /
+`c9bc019dfbe8ee2aa25eec48c0e0af6cb931cd1930e01cf0714a9860f37d1bf1`
+retains30 genuine actor witness rows and17 known groups. Missing native births,
+UIDs, sessions and disposition-observer identities stay null. The next full scope
+must include all historical/current actors and occupied233 leaves, plus a fresh
+private-Python cohort check for unrecorded roles. All P234 core/T234/O234 sources,
+actual stage/control/import outputs and first-held snapshot are immutable.
+
+Sol `/root/cigar_015_recovery` is preparing source-only successor scope, full raw
+Git capture, resolver and dispatch under new234 folders. Root will seal and run
+the complete original42 scope and14 dispatch controls, then fresh public203,
+full413/source14795 scope/raw/config resolution, original SDK2160GUEST/2190HOST/
+R900/ordinary30/fixed5 and a distinct offline run. Full SDK and endurance remain
+pending. Root handles are terminal; no endurance is active. Held55 and931 labels
+remain unchanged/unread. Older sections below are historical.
+
+## October 14 previous continuation: fresh42/14, complete scope and admission qualified; runtime data-pin drift diagnosed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
 turn qualified HOST40/14 and diagnosed the stale scope source407 pin. This turn
