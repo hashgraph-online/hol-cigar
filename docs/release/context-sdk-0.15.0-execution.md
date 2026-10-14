@@ -1,4 +1,86 @@
-## October 13 current execution: separate UID0 source replica independently qualified
+## October 14 current execution: generation230 imported and all58 controls qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain required; only the five-human trial is waived. The preceding goal
+turn made progress through an independent partial source review. This turn
+froze generation230, imported its actual sources and independently qualified
+one complete fresh Linux58-control run. Full prepare/offline SDK qualification
+on the new UID0 source is still pending.
+
+ROOT partial semantic review819142, `linux230-semantic-source-root-review01.json`
+16617B SHA25609cfe8a9330755d52ccc29ac7630ef1089affdeb70489bd0c1091a80b83b036e,
+joins exact407 rows plus six separate supplements, authentic replica24600,
+all50 original case names plus eight new generation/ownership cases, and the
+current23-role runtime manifest. An earlier ROOT attempt af0e9b over-required
+full-observation equality for an intentional structural field projection;
+it failed without publishing a report. The corrected review independently joins
+every projected field to the uniquely pinned real observation. No source/test
+behavior was changed to make that review pass.
+
+Final source review25f13f, `linux230-final-source-root-review01.json`20561B
+SHA256de30a496ce33a6bd6cace8f343cb40b363f59b93a8f7b443e07b8269d1996f9f,
+freezes all52 local inputs, authentic external proofs and complete58 registration.
+Descriptor16406B/6c58705d retains its original unsealed source-declaration bytes;
+the external ROOT seal records immutable exact descriptor/input hashes. All
+actual runtime admission fields in the source declaration remain null. No
+generation230 files may now be edited; any correction needs a successor.
+
+Data-only preparation5633f5 produced `linux230-root-transport-source01/preparation.json`
+14056B/fda5c4fc, exact42-leaf tar and the bounded ROOT stager/control owner.
+Before seal/effects, courier spelling was amended to match the exact reviewed
+import plan, recorded ccea3e in transport derivation. Launcher preparation6fd1fb
+failed on an overstrict placeholder-occurrence assertion after creating the
+stage launcher; its exact partial source was retained, never executed then.
+Corrected preparation495c93 verified and reused those identical bytes; no
+existing output was overwritten. Original45guest660host stage, separate
+60guest60host controls, immutable fixed5, SDK2160guest2190host/900/30 remain.
+The controls-owner body travels as an authenticated file to stay within32KiB argv.
+
+Fresh public1869a52b8 preceded actual import674e92/session41198/360ba2 exit0.
+All seven HOST commands passed: private courier, four copies, exact0600 modes
+and UID0 import. All42 destinations were exclusive; existing11 proof inputs
+were authenticated read-only. Independent932b1a `linux230-source-stage-root-review01.json`
+2100B SHA25687d1fbb417e3eebb63e112f6ac21e553182f1360e1fdc24771b8cac81fd35b18
+joins all42 original sizes/hashes/UID0/0600/nlink1 and genuine clocks/raw receipts.
+The authentic replica review is now present at ROOT173/proofs/
+installed230-source-replica-review.json832365B/24600a16. Stage owner33664,
+startticks19828184, group33660; absence observed at the next controls adoption.
+
+Fresh public187fb114f preceded actual full58 run1d43c6/session93215/1333f7 exit0.
+Independent eec035 `linux230-controls-root-review01.json`314614B SHA256
+c75b9a7206b28e9455b480b9df7bf3d988dcabafc82c91388f898a038c57cb35
+verifies the exact58 raw pass lines/footer, original50 membership, all40 current
+control inputs, every retained fixture body and nine actual child/acquisition
+cases. Complete621 metadata snapshots include two bounded FileNotFound races;
+both recover under the original cutoff. Quota/trust failures are not retried.
+Actual control owner33669/startticks19833500/group33665. All ten enrolled child
+groups were absent at the registered terminal. Fresh suite is not pooled with
+the prior223 runs. Source staging/controls do not qualify installed SDKs.
+
+Actual controls-proof import56b6fe/session82348/7d5c05 exit0 followed fresh188.
+Read-only recorded-owner dispositionc3e617/session15141/386bea exit0. Independent
+5734a7 `linux230-controls-proof-import-root-review01.json`8269B SHA256
+84080f9b0b90bddbef1bf67a5908846e2c000becb48a6c1a9a9c28e77de16cc4
+qualifies exact ROOT173/proofs/installed230-controls-review.json314614B/c75b,
+UID0/0600/nlink1/inode2945305. Import owner33744/startticks19853356/group33740
+is now absent. Reuse the existing authentic copy; never duplicate that import.
+
+NEXT: existing GPT-6.1 Sol agent is SOURCE-ONLY E, preparing the new unsealed
+linux015-installed230-scope-observer-proposal-root01. Review its source, retain
+all original scope controls and meaningful new replica/supplement checks, then
+qualify fresh current413 hashes/UID0, Git metadata, candidate282, runtime/cache
+authorities, imported23 runtime roles plus manifest and prior owned actors.
+Resolve a real fresh phase config with separate HOST/GUEST120s freshness, then
+run the full unchanged maintained prepare and separate offline suites. No
+speculative cache exceptions, source fallback, test omissions or budget renewal.
+
+All ROOT runtime sessions terminal; Linux running, macOS/Windows stopped. Public
+188 historical; next189 unused. No72h/24h endurance run active. All55 held
+benchmark hashes unchanged/unstaged;931 labels unread. No push/merge/tag,
+publication, live models, company data or billable cloud operations occurred.
+
+## October 13 earlier execution: separate UID0 source replica independently qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and all original release gates remain; only the five-human

@@ -1,4 +1,82 @@
-## October 13 current handoff: actual UID0 source proof available for generation230
+## October 14 current handoff: sealed230 sources and actual58 controls qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep ALL
+ten packages and original numerical/platform/endurance/benefit/capacity/
+distribution gates; only the five-human trial is waived. This turn progressed
+through actual imported runner/control qualification. Full SDK prepare/offline
+on the new UID0 source remains pending. ROOT owns W/Git/runtime/VM/V/tests;
+existing GPT-6.1 Sol agent /root/cigar_015_recovery is SOURCE-ONLY E preparing
+new unsealed linux015-installed230-scope-observer-proposal-root01. Inspect its
+live status before follow-up/wait. Do not edit any frozen230 source file.
+
+W=/Users/construct/Documents/projects/cigar-project/CIGAR/hol-cigar-0.15.0;
+E=/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development;
+V=/Volumes/BlackThread_4/cigar-0.15.0-qualification;
+ROOT=/home/construct.guest/cigar015-private-installed-stage-root173;
+SOURCE=/home/construct.guest/cigar015-maintained-source-26a-root01/source.
+SOURCE actual407+six/413 UID0 proof24600 and full14795 metadata remain the input
+authority. OriginalUID501 donor and all failed223 outputs remain immutable.
+
+PRIMARY RUNNER SEAL: E/linux230-final-source-root-review01.json20561B SHA256
+de30a496ce33a6bd6cace8f343cb40b363f59b93a8f7b443e07b8269d1996f9f,
+passed/sealed TRUE. P230 descriptor16406B SHA6c58705d816a199cbbe20e37b4a76d3c3e39e05c8b9d727f7c8ed94e41092e0b;
+all52 local inputs frozen. External ROOT seal preserves source descriptor bytes,
+including its declaration unsealed flag and NULL actual admission fields.
+Final helper4867B/447651e8 has23 runtime leaves; control registration10547B/1fab2e18
+declares58 (original50+eight); import28257B/a0420f42 declares42 exclusive/11 reuse.
+Do not re-run source generators or mutate frozen drafts/manifests/helpers.
+
+ACTUAL IMPORT: 674e92/session41198/360ba2 exit0; V/linux230-source-stage-root01/
+result.json11646B/9b71de2bcd118157f933151951d8bdea5e65d48c7e2b98156118a827f00a46eb.
+Independent E/linux230-source-stage-root-review01.json2100B SHA256
+87d1fbb417e3eebb63e112f6ac21e553182f1360e1fdc24771b8cac81fd35b18.
+All42 bytes/hashes/UID0/0600/nlink1 joined. ROOT/proofs/installed230-source-replica-review.json
+832365B/24600a16 is ALREADY IMPORTED, authentic exact original proof. Stage actor
+33664/startticks19828184/group33660 absent at controls adoption; no duplicate stage.
+HOST transfer seven commands, original660; GUEST original45; immutable fixed5.
+ROOT transport preparation14056B/fda5c4fc at E/linux230-root-transport-source01.
+Preseal courier amendment ccea3e recorded; failed source-only launcher preparation
+6fd1fb retained exact partial output then corrected495c93, no runtime effect then.
+
+ACTUAL CONTROLS: 1d43c6/session93215/1333f7 exit0; V/linux230-controls-root01/
+result.json22747B/5eebd7914fb5435fcdc28b91655831bfe104bdde1a4259301918cb9a56dde0da.
+PRIMARY PROOF E/linux230-controls-root-review01.json314614B SHA256
+c75b9a7206b28e9455b480b9df7bf3d988dcabafc82c91388f898a038c57cb35,
+schema cigar.root.installed230.controls-review.v1; passed/full58/fresh-not-pooled.
+Reviewer eec035 authenticates all raw fixture bytes, exact58 footer, original50,
+40 current inputs, nine real child cases, original60guest/60host/fixed5.
+621 complete metadata samples/two recovered FNF races. Actual owner33669,
+startticks19833500/group33665. Ten child groups33670,33671,33676,33681,33686,
+33689,33694,33699,33707,33712 absent at registered terminal. Per-child births
+unrecorded remain UNKNOWN; future scope must require actual current absence.
+
+ALREADY IMPORTED CONTROLS COPY: ROOT/proofs/installed230-controls-review.json
+314614B/c75b, UID0/0600/nlink1 inode2945305. Primary independent proof
+E/linux230-controls-proof-import-root-review01.json8269B SHA256
+84080f9b0b90bddbef1bf67a5908846e2c000becb48a6c1a9a9c28e77de16cc4.
+Actual import56b6fe/session82348/7d5c05 and dispositionc3e617/session15141/386bea
+exit0; actor33744/startticks19853356/group33740 now absent. Do not duplicate copy.
+Imported report is input authority, NOT a fresh installed phase scope.
+
+NEXT: review agent's unsealed230 scope successor. Authenticate exact413 current
+source hashes/UID0, separate six fixtures, full Git metadata, candidate282,
+existing runtime/private205 tools/deps/prime228/cache76 proofs and23 execution
+roles plus helper manifest. Preserve original12 scope controls and meaningful
+new source/supplement checks. Join all known stage/control/import/replica actors
+without inventing births or scanning unknown process bodies. Resolve genuine
+fresh config, maintain separate HOST/GUEST120s freshness; actual full maintained
+prepare remains2160guest2190host, Runner900, ordinary30, fixed5. Then separate
+offline suite. No speculative cache policy or skipped fixtures/SDK tests.
+
+All ROOT runtime handles terminal; Linux running4CPU8GiB, macOS/Windows stopped.
+Public188 historical; next189 unused. No endurance process active. All55 held
+benchmarks unchanged/unstaged;931 labels unread. No remote publication, real
+models, company data or billable cloud operations. Partial review09cfe8 retains
+failed af0e9b overstrong structural-projection equality audit/no report; corrected
+review joins every projected field exactly. Earlier .gitignore scope deviation
+remains documented below; no further unselected body reads authorized.
+
+## October 13 earlier handoff: actual UID0 source proof available for generation230
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages/numerical/platform/endurance/benefit/capacity/distribution
