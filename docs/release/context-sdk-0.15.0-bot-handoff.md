@@ -1,4 +1,73 @@
-## October 14 current handoff: sealed230 sources and actual58 controls qualified
+## October 14 current handoff: frozen scope25/dispatch13; full raw bridge pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep all
+ten original packages/numerical/platform/endurance/benefit/capacity/distribution
+gates; only five-human trial waived. Previous turn and this turn made actual
+qualification progress. No fresh VM scope/full SDK prepare/offline/endurance
+qualification is inferred. ROOT owns W/Git/runtime/VM/V/tests. Existing GPT-6.1 Sol
+agent /root/cigar_015_recovery is SOURCE-ONLY E implementing unsealed
+linux230-full-scope-review-draft-root01; inspect live status before follow-up/wait.
+
+Primary NEW SOURCE SEAL: E/linux230-scope-source-root-review01.json15052B SHA256
+7b9937e86daee6d1b9bb6b68e07f32c06549e1713359bdca5ad4c89867f19473.
+Frozen packet E/linux015-installed230-scope-observer-proposal-root01:
+descriptor13614B/7dee17a2, manifest8961B/4cf676ee, registration3185B/cb88af53,
+observer54612B/efa30978, resolver16577B/f6c346c9, rawcollector5081B/f74ada2e.
+Do NOT edit/rerun its source generators. Actor45/group52 vectors join authentic
+replica9, failed22314, original8, new3 and actual58-case11 PIDs. Unknown births
+stay null/PID absence only. Fresh source413 UID0/base anchors, candidate282,
+runtime/dependency35, execution24 (23+manifest), exact76 cache targets required.
+
+Primary NEW SOURCE25 PROOF: E/linux230-scope-source-controls-root-review01.json
+15567B SHA256604b878acf206f10536e68c2ba6c4eb4c0e649f173c11beae76af128f931a1c3;
+actual5b0cb0 exit0, independent428ff7. Original12+8replica+5raw/envelope cases
+all passed fresh, original60HOST/fixed5. Full tree/index raw logs stay in GUEST
+scope command4/5 stdout with exact SHA/size/identity/anchors, no large hex report.
+First4 inline captures retained; source report refers to indices only. Raw reader
+accepts only exact4/5 and both phases, UID0/0600/nlink1 stable anchored files,
+one shared acquired45GUEST clock via CIGAR_SCOPE_RAW_ORIGINAL_START_NS/END_NS.
+Collection60HOST aggregate is separate from scope60HOST, no restamp of scope
+observations. Both full original14795 metadata bodies must be independently
+collected/recomputed before scope green/admission. Original4MiB caps unchanged.
+
+Primary DISPATCH CORE13 PROOF: E/installed230-dispatch-core-controls-root-review02.json
+3422B SHA256dcd840299085a4073d49def3c8c0f410d7f6c178a843291adca1530b3903bb3d.
+Actual396c31 exit0, independent6a9b73; original11+two replica/config/source guards.
+First1297a7 failed on ROOT's stale hyphenated maintained-installed-proposal-223
+template reference; exact four failed source bodies retained in
+E/installed230-dispatch-core-failed-source-root01. V/installed230-dispatch-core-controls-root01
+failed source/receipts preserved. Three unsealed references corrected to230;
+no weakened gate or same-path rerun. Core four Python files now immutable.
+
+Primary FINAL DISPATCH SEAL: E/installed230-dispatch-source-root-review01.json
+9056B SHA256fca574406ee45ecc7d657c8e789b9fee92733bea44d4d2748d95c75e21ba9f79;
+packet E/installed230-maintained-dispatch-source-root01 descriptor8163B SHA256
+069b07d19726da1c6af337f8b95e650bf65a0b19fcc287839d25ad72038f6cbc,
+manifest5119B/d36ec284, registration1447B/44f0e5cc,21 descriptor inputs. Scope
+resolverf6c346/source25 controls604b/current58 c75b/copy84080/source sealde30
+joined without changing tested13 core code. Actual dispatch admission still null.
+SDK original2160guest2190host,900Runner/30ordinary/fixed5. No SDK executed yet.
+
+NEXT: finish/review agent's unsealed full-scope reviewer/collection bridge;
+keep current189 public observation unexecuted until all runtime source and
+independent raw collector/reviewer ready. ROOT scripts prepared:
+E/run-linux230-prepare-scope-root01.py10999B/7d742eb3;
+E/review-linux230-current-public-vm-root01.py2844B/e8488a3c;
+E/review-linux230-prepare-resolution-root01.py2957B/1625818b;
+E/mac-dedicated-public-state-root189.py2870B/d2e1cdcf (NO189 JSON yet).
+Source/controls230 existing guest proof copies remain qualified/already imported
+as below; never duplicate imports. New actual scope output/config/work/owners
+remain absent/unadmitted. Preserve separate HOST/GUEST120 freshness. Only after
+fresh full scope/raw joins/resolution admit full maintained prepare and separate
+offline, with full original cases/fixtures and no speculative cache allowances.
+
+All ROOT runtime handles terminal; Linux running, macOS/Windows stopped. Public
+188 historical, next189 UNUSED. No72h/24h endurance active. All55 held benchmark
+files unchanged/unstaged;931 labels unread. No push/merge/publication/live models,
+company data or billable cloud. Earlier scope output-overflow finding is fixed
+in frozen source and25 controls; actual full raw transport remains pending.
+
+## October 14 earlier handoff: sealed230 sources and actual58 controls qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep ALL
 ten packages and original numerical/platform/endurance/benefit/capacity/

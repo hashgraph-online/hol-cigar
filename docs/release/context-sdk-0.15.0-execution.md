@@ -1,4 +1,74 @@
-## October 14 current execution: generation230 imported and all58 controls qualified
+## October 14 current execution: scope25 and dispatch13 controls independently qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and numerical/platform/endurance/benefit/capacity/
+distribution gates; only the five-human trial is waived. Previous turn progressed
+through actual58 Linux controls and imports. This turn corrected the next
+validator's report-envelope issue, froze its source and qualified25 complete
+HOST controls plus13 SDK-launcher controls. Actual fresh VM scope, full prepare
+and separate offline SDK qualification remain pending; no SDK pass is inferred.
+
+The new scope observer retains all six Git commands and authentic full14795
+tree/index streams. The two large stdout bodies stay in their owned raw files;
+the report records exact size/SHA256/inode/time/ancestor pins and capture indices.
+The first four original inline captures remain. Closed guest_raw_collect.py5081B
+SHAf74ada2efb1034264147db5fbf495e3e30d3bd14a6c4aa5e6b0e104e814b0259
+accepts only phase prepare/offline and command4/5 stdout, stable UID0/0600/nlink1
+files, matching pre/post identity and anchors. Both reads share one genuinely
+acquired45s guest clock under a separate original60s HOST collection budget.
+No result/stream cap increase, raw truncation, omitted query or scope restamp.
+
+External ROOT seal89de4e `linux230-scope-source-root-review01.json`15052B SHA256
+7b9937e86daee6d1b9bb6b68e07f32c06549e1713359bdca5ad4c89867f19473
+freezes the new scope packet: descriptor13614B/7dee17a2, manifest8961B/4cf676ee,
+registration3185B/cb88af53, observer54612B/efa30978, resolver16577B/f6c346c9.
+All36 descriptor/34 manifest inputs joined current original authorities. Root
+independently checked all413 source rows, separate6 fixtures, exact45 known
+actor subjects and52 groups against replica, failed223 and actual58 case receipts.
+Unrecorded births remain null and require PID absence; historical absence is
+never accepted as current phase disposition. Runtime23 plus manifest, candidate282,
+runtime/dependency35 and exact76 cache links/targets remain required.
+
+Actual complete25 source controls5b0cb0 exited0 under original60HOST/fixed5.
+Independent428ff7 `linux230-scope-source-controls-root-review01.json`15567B SHA256
+604b878acf206f10536e68c2ba6c4eb4c0e649f173c11beae76af128f931a1c3
+verifies every raw pass/footer and frozen input. Original12 remain plus eight
+replica/current-source cases and five raw/envelope/partial-capture cases. The
+envelope control uses authentic14795 metadata footprint; full raw body hashes
+are preserved without inserting their hex into the bounded report.
+
+ROOT prepared the unsealed SDK-dispatch successor with original11 controls
+and two new exact replica/config/scope joins. First actual13-controls run1297a7
+failed: my generation replacement missed the hyphenated old maintained-source
+template path. Four tested source bodies and raw failed receipts are retained
+at installed230-dispatch-core-failed-source-root01 and V/installed230-dispatch-core-controls-root01.
+ROOT corrected the three unsealed template references to230; no gate weakened.
+Fresh complete13 run396c31 exited0. Independent6a9b73
+`installed230-dispatch-core-controls-root-review02.json`3422B SHA256
+dcd840299085a4073d49def3c8c0f410d7f6c178a843291adca1530b3903bb3d
+verifies all13 raw passes, original11 membership, exact current code and retained
+failure provenance. These four Python core sources are now immutable.
+
+Final dispatch coupling was independently sealedb11c8c:
+`installed230-dispatch-source-root-review01.json`9056B SHA256
+fca574406ee45ecc7d657c8e789b9fee92733bea44d4d2748d95c75e21ba9f79.
+Descriptor8163B/069b07d1, manifest5119B/d36ec284, registration1447B/44f0e5cc.
+All21 descriptor inputs include the unchanged tested core, actual58/25 proofs,
+frozen source/replica authorities and exact current scope resolver. Actual
+admission/resolution remain null; SDK2160guest2190host/900/30/fixed5 unchanged.
+
+NEXT: GPT-6.1 Sol agent is SOURCE-ONLY E preparing unsealed
+linux230-full-scope-review-draft-root01: independent complete raw Git collection
+and current scope review/admission bridge. ROOT prepared but did not execute
+public189, new public-review and fresh-scope/resolution launchers. Complete and
+review the entire raw collection/review contract before burning fresh120s
+HOST/GUEST observations, then execute actual VM scope and the full unchanged SDK
+prepare/offline suites. Do not run a sealed generator or duplicate existing230
+imports. All ROOT runtime handles terminal; Linux running, other VMs stopped.
+No endurance run active; all55 held benchmarks unchanged/unstaged,931 labels
+unread. No push/merge/tag/publication/live models/company data/billable cloud.
+
+## October 14 earlier execution: generation230 imported and all58 controls qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution
