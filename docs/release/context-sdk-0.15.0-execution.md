@@ -1,4 +1,73 @@
-## October 14 current execution: complete231 scope qualified; SDK failure independently diagnosed
+## October 14 current continuation: actual P232 subprocess handoff regressions passed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. This turn
+qualified actual failed231 link/target metadata and the focused real subprocess
+regressions for the environment-handoff fix. All original release gates remain.
+
+The seven-case HOLD uses exactly eight frozen source bodies, including shared
+typed `installed_child_environment` producer/consumer protocol. Root admitted
+the focused source packet and ran it in the owned Linux VM with the qualified
+private Python. Actual `e857a3/session80323/0a2d43` exited0; HOST result27,431B /
+`0ed077ade765a61f8d64d4b79a6bb78af8185da377b34ce3646378610d9ea8c3`.
+Independent `linux232-handshake-focused-controls-root-review01.json`151,021B /
+`f38cc231c57b5f81cecc0abad87cacc34384aa9e11411c4614c7df7bf9afceda`
+authenticates all seven tests with no errors, failures or skips, all four persistent
+real subprocess traces, raw requests/adoptions/exits/streams, complete projected
+shim AST/bytes and process disposal receipts. Actual stdout confirms PYTHONHOME/
+PYTHONPATH absent for venv/UV roles, private base home retained, loader path
+unchanged, and numbered legacy field refused before a child is launched.
+
+These are real environment-forwarding controls with explicitly controlled selector
+role paths and structural bootstrap authorization. They do not prove a real venv
+prefix, installed SDK origin, full103-case suite, or full SDK acceptance. No fixture
+or failure trace was deleted. Root packet01 exceeded original32KiB encoded argv
+at33,126B in a nonexecuting preflight; retained packet02 transports the identical
+eight sources losslessly as UTF8 rather than hex and fits26,167B. No cap was raised.
+Original focused GUEST45/HOST60/fixed5 and each case's original clock were retained.
+
+Broader P232 remains unsealed:29 runtime roles,103 prospective controls (original93
+methods preserved plus seven handshake/three history guards),108 cache/eight
+historical installer entries, and exact future proof copy roles. ROOT has not
+admitted its final manifest or executed full controls. The implementation agent
+continues SOURCE ONLY E completion; all eight held focused bodies stay immutable.
+All ROOT sessions are terminal. Public194 unused; no SDK/endurance is active.
+
+## October 14 earlier continuation: failed231 link and target metadata qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+goal turn was progress: actual complete scope/raw/resolution passed, full SDK
+failed, and all87 reports were authenticated. This turn revalidated Root58's
+367 critical pins and all55 held benchmark hashes before continuing the fix.
+
+ROOT executed three read-only observations of the failed synthetic231 branches.
+Link enumeration `f71ec3/session80201/145eb1` exited0; independent
+`linux231-symlink-metadata-root-review01.json`266,148B /
+`381316c2c168861432242d10a64c59a1837908471727486423b8087fc5926fba`
+records15 index links, one local-wheel URL link, and four installer aliases.
+Exact UV targets `650666/session14393/8e311e` exited0; independent
+`linux231-cache-target-metadata-root-review01.json`242,773B /
+`62b63ec6414c2350b04108c3a409b51ad28ce7e17514e8b6ec1b4c594de2a408`
+joins all16 observed links to their actual stable UID0 archive target metadata.
+Installer targets `96f2a8/session3595/cf40b2` exited0; independent
+`linux231-historical-installer-target-metadata-root-review01.json`64,597B /
+`c7d279db6d3807e8e1030e1d1fac23f9f3ac47e946782af6fbc87d7402254126`
+joins all four aliases to the exact private Python regular file or venv library
+directory. No target bodies were read and no links were dereferenced. Original
+GUEST45/HOST60/fixed5, argv32KiB, stream4MiB and HOST200GiB floor are unchanged.
+All three sessions are terminal; there is no active SDK or endurance run.
+
+The Sol implementation agent is preparing an unsealed NEW P232 successor that
+uses a shared typed `installed_child_environment` field and refuses numbered
+legacy fields before subprocess launch. ROOT reviewed the concrete producer and
+consumer core; actual boundary regressions and full successor controls remain
+pending. Preserve frozen231, all87 raw failure reports and all original93 control
+methods. Successor accounting must retain the old92 cache/four installer links
+and add the new16/four:108 cache links and eight historical installer links.
+New authority copies require exclusive registered guest leaves and genuine import
+evidence; no imports or full SDK pass are inferred from these metadata reviews.
+Public193 is historical;194 remains unused. All original release gates remain.
+
+## October 14 earlier execution: complete231 scope qualified; SDK failure independently diagnosed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. This
 continuation executed the complete actual Linux scope and raw transport, verified

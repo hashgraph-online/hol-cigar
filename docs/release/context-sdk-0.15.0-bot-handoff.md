@@ -1,4 +1,80 @@
-## October 14 current handoff: complete231 scope passed; SDK failed on environment handoff
+## October 14 current handoff: focused P232 handshake7 passed; complete103 pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Current
+turn is progress: genuine failed23116 cache/four installer target authorities and
+actual focused seven subprocess-boundary tests independently qualified. Preserve
+all original packages, numerical/platform/endurance/capacity/distribution gates.
+
+Focused HOLD `P232/environment-handshake-hold01.json`3,567B /
+`2cfe4b8329e05516ad6bc58470927dff88604cc2243492307d9d665752e40518`
+freezes eight source bodies. Actual Root `e857a3/session80323/0a2d43` exit0;
+HOST result27,431B /
+`0ed077ade765a61f8d64d4b79a6bb78af8185da377b34ce3646378610d9ea8c3`.
+Independent review `linux232-handshake-focused-controls-root-review01.json`151,021B /
+`f38cc231c57b5f81cecc0abad87cacc34384aa9e11411c4614c7df7bf9afceda`
+has all seven cases/no skips, four persistent fullbody environment/protocol proofs,
+actual requests/adoptions/exits/stdout/stderr, original case clocks, complete
+projected shim byte recomputation, and genuine producer/source joins. Positive
+venv/UV os.environ is scrubbed; private Python home/loader preserved; malformed
+numbered flag refused before child. These tests project selector roles/bootstrap;
+they do NOT prove venv prefix/SDK origin, full controls or SDK acceptance.
+
+Guest fixture `ROOT/handshake232-root01` and all case artifacts remain retained.
+Use genuine parent/child records in the review for next actor enrollment, never
+invent unknown births. Packet01 preflight33,126 argv bytes exceeded32,768; no VM
+execution occurred. Packet02 carries identical eight sources losslessly with
+26,167 argv bytes, GUEST45/HOST60/fixed5; preserve both source plans and cap.
+All focused/raw/metadata ROOT handles are terminal; no live SDK/endurance.
+
+Sol SOURCE ONLY E continues complete unsealed P232:29 runtime roles, prospective
+103 cases (all original93 full methods preserved plus7 handshake+3 history),
+108 cache/eight historical installer entries with actual old/new authority and
+exclusive registered proof copies. Root has not sealed its full descriptor or
+run full103. Keep the eight HOLD bodies unchanged while final enrollment is
+reviewed. Next: review all coherent source/manifests, genuine new copy admission,
+all full103 controls, new complete current scope/actors, full maintained SDK prepare
+then distinct offline. All remaining original release gates still apply.
+Public194 unused;55 held benchmark files unchanged/unstaged;931 labels unread.
+
+## October 14 earlier handoff: failed231 metadata qualified; P232 handshake fix unsealed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+goal turn was progress; Root58's367 critical pins/all55 held inputs were revalidated.
+This turn has genuine read-only metadata progress. Frozen231 remains immutable,
+including its failed SDK and87 full report bodies. No Root execution is live.
+
+Current new authorities in E:
+
+- `linux231-symlink-metadata-root-review01.json`266,148B /
+  `381316c2c168861432242d10a64c59a1837908471727486423b8087fc5926fba`.
+  Actual link enumeration `f71ec3/session80201/145eb1` exit0.
+- `linux231-cache-target-metadata-root-review01.json`242,773B /
+  `62b63ec6414c2350b04108c3a409b51ad28ce7e17514e8b6ec1b4c594de2a408`.
+  Actual16-target query `650666/session14393/8e311e` exit0.
+- `linux231-historical-installer-target-metadata-root-review01.json`64,597B /
+  `c7d279db6d3807e8e1030e1d1fac23f9f3ac47e946782af6fbc87d7402254126`.
+  Actual four-alias/two-target query `96f2a8/session3595/cf40b2` exit0.
+
+All target/link metadata and original45/60/fixed5 clocks are independently joined
+to authentic raw streams; no bodies read, no symlinks dereferenced. `raw_observation.rows`
+in the two target reviews is the source for future canonical authority. Retain
+old92 cache/four installer entries and add new16/four, yielding108/eight. Do not
+replace the older e695 authority, copy invented identities, or overwrite guest
+proof leaves. The new authorities have not yet been imported to guest UID0 copies.
+
+Sol SOURCE ONLY E task: new `linux015-maintained-installed-proposal-232` with a
+shared typed unversioned `installed_child_environment` flag, exact embedded helper
+bytes and real adapter->shim->subprocess environment regressions. ROOT reviewed
+the draft core but has not admitted or run it. Keep all original93 methods; test
+actual child os.environ, not only the parent's computed receipt. The previous
+failure had correct venv version/prefix/base/sdk-origin but PYTHONHOME present.
+Never relax that gate. New source is unsealed and may still change; do not pin
+unfinished descriptors or fabricate stage/controls/current-scope admissions.
+Future scope must also enroll genuine failed231 actors from227300 full reports.
+Public194 unused; all full SDK, offline, platform, endurance, benefit, capacity
+and final distribution gates remain pending.931 labels remain unread.
+
+## October 14 earlier handoff: complete231 scope passed; SDK failed on environment handoff
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Actual
 complete scope, full raw collection and independent resolution are qualified.
