@@ -60,6 +60,12 @@ device64769/inode3702901/UID0/mode0700; source is its source child.
 
 Next: existing GPT-6.1 Sol agent is SOURCE-ONLY E, implementing the unsealed
 `linux015-maintained-installed-proposal-230` generation around this actual proof.
+During follow-on static review the agent reported reading one unselected
+.gitignore body outside its restricted review scope. It reported no held-label
+or other unselected body reads; ROOT instructed it to stop such reads. This
+does not change the replica operation's exact413 materialization/rehash evidence.
+Potential pytest source-cache effects are still unobserved; preserve maintained
+argv and qualify any actual cache/freshness failure before proposing an allowance.
 Use exclusive new execution/config/work/owner/courier/scope/HOST outputs. Import
 the genuine replica proof at a new ROOT173/proofs/installed230-source-replica-review.json
 only after closed-source review; it is not imported yet. The new407 declaration

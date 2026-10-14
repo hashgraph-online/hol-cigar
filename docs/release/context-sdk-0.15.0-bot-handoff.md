@@ -83,8 +83,15 @@ index1760158B/05a93870cfd8e746e84273c6ce3c4f57ae9a770ae61aca09d29fb0e65774ab46.
 Original clone/capture/replica/donor files are immutable, no same-path reruns.
 
 NEXT: implementation agent has the real832365B/24600a16 proof and is implementing
-the new unsealed230 family using strict shared generation.py. New ROOT173/
-installed230-execution, installed230-{phase}-config.json, installed230-work,
+the new unsealed230 family using strict shared generation.py.
+During this follow-on review it reported one unselected .gitignore body read,
+outside its restricted source-review scope. No held labels or other unselected
+bodies were reported read. ROOT explicitly prohibited further unselected reads.
+This is a static-review scope deviation, not a change to the qualified replica's
+exact413 body roster. Potential pytest source-cache effects are unobserved;
+preserve maintained argv and wait for actual retained failures before any narrow
+cache/freshness policy change. No speculative exceptions or cache suppression.
+New ROOT173/installed230-execution, installed230-{phase}-config.json, installed230-work,
 installed230-{phase}-owner, scope/dispatch couriers and HOST outputs must be
 exclusive, with no source fallback to R08/source. Actual guest proof destination
 ROOT173/proofs/installed230-source-replica-review.json is NOT imported yet.
