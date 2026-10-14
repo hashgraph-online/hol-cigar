@@ -1,3 +1,69 @@
+## October 14 current handoff: actual230 scope passed; installed prepare failed on cache-link policy
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep all
+ten original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates; only the five-human trial is waived. The previous progress-bar turn was
+**no progress**; this continuation made actual qualification and diagnostic progress.
+All older entries below are historical. ROOT owns W/Git/runtime/VM/V/tests.
+
+Fresh actual scope230 passed: launch83bcd3/session55727/terminalaa3be0 exit0;
+V/linux230-prepare-scope-root01/result.json20132B SHA256
+7b69c51bb061d8292524f642ee546b69cac3c1b4377625de51b5b49dc0c4c59e.
+Actual complete tree/index raw collection passed ec7b79/session87014/d40e31 exit0;
+V/linux230-full-git-raw-collection-prepare-root01/result.json43457B SHA256
+81c536e75157a8c8f0117318b5b33c081ef3bb1246813f3bff4bcf21de61719a.
+Independent full scope review E/linux230-prepare-scope-root-review01.json8720B
+SHA25632f9522d8eb7bf551773846e04b47de344787f20ea3c75ec79657d3791981d4f
+verified all413 current UID0 files, six Git captures and both complete14795 metadata
+bodies. Resolution review E/linux230-prepare-resolution-root-review01.json2309B
+SHA256f4af0f3e2b023b0e31e619e7a19efb9c928b81aa5a36e68ed9c6942ca4ee4b8b.
+The original HOST/GUEST timestamps are now historical; no freshness restamping.
+Public189 was executed/reviewed. Next counter190 is unused.
+
+Full maintained prepare actually ran37f98f/session41327/terminalc8a9cd exit1.
+All10 HOST public/courier/copy/import steps passed; the maintained child failed.
+Independent HOST failure observation E/linux230-prepare-host-failure-root-observation01.json
+5962B SHA25604f457d0a95d6a1ee2a83dc2b3735a6b4603b136d7b1d70e0b808b0673bbbeb5.
+Saved guest owner reports primary ValueError GuestOutputSymlink; monitor killed
+group33906 before maintained-result/namespace-receipt publication. Do not fabricate
+those missing reports or claim original guest cleanup qualified. Guest commands1..9
+completed: namespace mount/loopback setup, runtime/Git checks, wheel-venv creation
+and candidate223 wheel plus exact test dependencies installation. Command10 started
+the Python dependency-evidence check; its actual-exit report is absent.
+
+First failure collector root01 retained successful metadata but refused its second
+argv at original32KiB before dispatch. Root02 was an explicitly partial owner-only
+diagnosis. Both failures/partial evidence remain unchanged. Agent-implemented root03
+batches exact declared pins under the SAME acquired45 GUEST/aggregate60 HOST:
+89c8d3/session26827/terminal5416f0 exit0. All76 present report bodies (88483 bytes)
+independently authenticated. E/linux230-prepare-failure-root-review01.json71802B
+SHA256a31e51cb653c1186a4c841aefb8abfc19a5f35daa6ddeba8a99b666adf6b6184.
+This qualifies failure evidence, not prepare/offline or release.
+
+Scoped metadata-only inspection b87f90/session42159/terminale736d1 exit0 examined
+only installed230-work/{uv-cache,consumer}; no regular file bodies or link following.
+Independent E/linux230-symlink-metadata-root-review01.json49555B SHA256
+d9e0f7de8762e5b477c6be87a646cc363161622bc5f75e67574436e1a86bb681
+verified15 index links, four expected venv links, and one candidate wheel URL link:
+installed230-work/uv-cache/wheels-v6/url/69fc1152f4922cbc/hol-cigar/0.15.0-py3-none-manylinux_2_28_x86_64
+lexical target ../../../../archive-v0/n8wVG7YRp57TirR0.
+The frozen policy admits index roles and refuses this observed URL role. This is a
+concrete incompatibility; metadata does not prove which link was first rejected
+historically. Exact target-directory metadata has NOT yet been collected.
+
+NEXT: existing GPT-6.1 Sol agent /root/cigar_015_recovery is SOURCE-ONLY E preparing
+an unsealed231 successor correction with exact observed candidate-wheel URL-role
+enrollment and positive/negative controls. ROOT must collect target-directory metadata,
+review source/controls, and assemble genuinely new scope/import/dispatch outputs.
+Never edit/rerun sealed230 or reuse failed230 paths. Preserve candidate223/proofs,
+all76 historical links and16 newly observed230 links in future whole-root accounting.
+No general URL/cache exceptions, invented UV hash derivation, deadline/cap changes,
+test reductions or speculative suppression of pytest caches. Then rerun ALL original
+maintained prepare cases; separate offline Rust/installed consumers remain mandatory.
+All ROOT runtime sessions terminal. No endurance active. Linux running; macOS/Windows
+stopped. All55 held benchmark files unchanged/unstaged;931 labels unread.
+No push/merge/tag/publication, live models, company data or billable cloud.
+
 ## October 14 current handoff: frozen scope25/dispatch13; full raw bridge pending
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep all
