@@ -1,4 +1,44 @@
-## October 14 current continuation: corrected P236 full108 controls independently qualified
+## October 14 current continuation: proof copy and complete scope qualified; SDK blocked before execution
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Previous
+goal turn was a status response with no development progress. This continuation
+independently revalidated the complete108 proof copy, all44 scope controls,
+all14 dispatch controls and actual full413 source/14795 Git record audit.
+All ten work packages and original release gates remain; only the five-human
+trial is waived. No installed SDK, offline or endurance qualification is claimed.
+
+Proof-copy review: `linux236-controls-proof-import-root-review01.json`,8269B,
+SHA256 `402c44a4cae10b994e35708b23e917ccd65842c93cf0732850e745f688d3cb4c`.
+The original858683B controls proof was copied exclusively, with UID0/0600/nlink1,
+original45GUEST/60HOST/fixed5 clocks and native actor disposition verified.
+
+Complete44/14 controls passed afresh in Root04; prior Root01 path-list failure
+is retained. Root02 retained-count refusal and Root03 output-collision/freshness
+failure are retained. Nothing was pooled or restamped. Root04 actual scope
+`159050/session91573/e66d24` and full raw collection
+`8904f8/session31650/f02b64` passed. Independent review `39f3cb`:
+`linux236-prepare-scope-root-review04.json`,10666B SHA256
+`3f0301afe8fca78eb869fa789f7ee95b9c74aabe01737b0dfa1e9121677c1563`.
+It joins all413 source records,14795 Git records,315 actors/185 groups,
+seven retained historical leaves,108 cache entries, eight installer links and
+canonical private-Python cohort observations under the original clocks.
+
+Resolver `2b84c2` exit1 refused an obsolete nested proof-copy hash before acquiring
+its output directory. Independent diagnostic `101ff1` preserves the exact
+stale/current pin join and confirms no resolved configuration, dispatch admission
+or SDK execution. This is a qualification-harness correction, not a product pass.
+All executed Root01..04/core/transport sources remain immutable.
+
+Next: source-only Root05 corrects the generated proof-copy role and adds two
+production-boundary regression controls, preserving all44 original methods and14
+dispatch methods. Expected46/14 controls,319 actors/188 groups; canonical six
+functions/schema233 unchanged. Root independently seals the final hold, executes
+full controls, then prepares every05 path before fresh public210/full scope/raw/
+resolve/resolution. Dispatch the complete SDK and distinct offline suite only
+after all joins and original freshness pass. All ROOT runtime handles terminal;
+no endurance active. Root70 is the next persisted continuation checkpoint.
+
+## October 14 preceding continuation: corrected P236 full108 controls independently qualified
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Following the
 retained full235 failure, NEWP236 qualified all108 controls afresh; no pooling.

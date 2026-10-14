@@ -1,4 +1,49 @@
-## October 14 current handoff: corrected236 full108 qualified; next exclusive proof import and full SDK path
+## October 14 current handoff: full proof copy and scope qualified; Root05 resolver correction pending
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Previous
+goal turn was a progress-bar response only. Preserve every original work package,
+numerical/platform/endurance/evaluation/capacity/distribution gate, all retained
+failures, held55 benchmark hashes and unread931 labels. Only five-human trial
+waived. No full installed SDK or offline pass; no endurance active.
+
+Root70 checkpoint/pointer follow this documentation commit:
+E/continuation-after-linux-root70.json and
+E/continuation-after-linux-latest-verified70.json. Verify their independent review
+and every critical pin before execution. All ROOT runtime handles are terminal.
+
+Actual108 controls and64 imports remain independently qualified. Full108 proof
+was exclusively copied; review8269B SHA256
+`402c44a4cae10b994e35708b23e917ccd65842c93cf0732850e745f688d3cb4c`.
+Complete Root04 controls44/14 passed once afresh. Actual Root04 scope/raw passed
+and independently joined413 source records,14795 Git records,315 actors/185 groups,
+seven old readonly leaves,108 cache entries, eight installer links and canonical
+six-function private-Python observation. Scope review10666B SHA256
+`3f0301afe8fca78eb869fa789f7ee95b9c74aabe01737b0dfa1e9121677c1563`.
+Its public209/freshness is now historical: do not reuse or restamp for dispatch.
+
+Resolver `2b84c2` refused an obsolete nested copy hash before output acquisition.
+Independent diagnostic E/linux236-resolver-refusal-root-review01.json2020B SHA256
+`5ce3ef2999c3edbfe3f5885c67928333248203564a2ccc9c15170233e465f101`.
+No236 resolved config, dispatch admission, guest scope proof or SDK output exists.
+All prior scope path-list/count/output-filename/freshness failures and native
+actor capsules remain preserved. All executed core/T/Root01..04 are immutable.
+
+Existing Sol agent /root/cigar_015_recovery is SOURCE ONLY on Root05: correct
+production copy guard with generated current CONTROLS_PROOF_IMPORT role and
+two real current-role/stale-pin regressions. Expected46 scope (all44 preserved),
+14 dispatch,319 actors/188 groups, canonical six functions/schema233 unchanged.
+Do not admit mutable drafts. After FINAL HOLD, independently audit full vectors,
+all reachable literal/source-role pins,315 prior actor dictionaries and four new
+genuine actors, seven readonly leaves and every current05/public210 path.
+
+Next: seal/run full46+14; prepare all ROOT wrappers before fresh public210;
+execute full scope/raw/review/resolve/resolution conditionally, stopping at the
+first failure. Only then dispatch full SDK2160GUEST/2190HOST/900Rust/30ordinary/
+fixed5 and distinct offline. Capture real tool launch/session/terminal IDs and
+poll the same live handle; never infer a terminal state from an observation
+timeout. All original ten release packages remain mandatory.
+
+## October 14 preceding handoff: corrected236 full108 qualified; next exclusive proof import and full SDK path
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Preserve all
 235 failure evidence; NEW236 independently qualified108 fresh passes. Full
