@@ -1,4 +1,111 @@
-## October 13 current handoff: genuine failed prepare requires a separate UID0 source replica
+## October 13 current handoff: actual UID0 source proof available for generation230
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages/numerical/platform/endurance/benefit/capacity/distribution
+gates; only five-human trial waived. ROOT owns W/Git/runtime/VM/V/tests. Existing
+GPT-6.1 Sol `/root/cigar_015_recovery` was given a new SOURCE-ONLY E implementation
+task for230 after actual replica qualification; inspect its live status before
+follow-up/wait. No new agents or runtime restarts. All55 held files unchanged/
+unstaged;931 labels unread. No push/merge/tag/publication/live models/company data.
+
+Previous goal turn progressed; this one fixed the actual source-ownership
+condition with an exclusive new UID0 checkout, preserving the UID501 donor and
+unchanged EvidenceWorkspace ownership rule. Full prepare/offline SDK tests have
+NOT run on this new checkout. Original failed223 remains authoritative failure
+evidence c977e359; do not overwrite/reuse its work/config/owner/courier paths.
+
+PRIMARY NEW PROOF: E/root-owned-source-replica-root-review01.json832365B SHA256
+24600a16f48474ae368f98cd9f93864cf89b6fc32bc2aeec0aa2f2e1e47b37e4,
+schema cigar.root.uid0-source-replica-review.v1, passed/replica_qualified TRUE,
+source_input_count407/supplement_count6/materialized_count413/tracked_metadata14795.
+SOURCE=/home/construct.guest/cigar015-maintained-source-26a-root01/source.
+BASE=/home/construct.guest/cigar015-maintained-source-26a-root01,
+device64769/inode3702901/UID0/0700. HEAD26a162f649ed08b629a12eede71f07063cfab86e;
+tree018bae2f36cfe586b9f46b2007ee4045f741291b; original407 binding
+c042b61085c12388c910c642ce00ef159598b64395ce823ba1a4a35e9ff31dcc.
+
+Six separately enrolled authentic synthetic assets are sdk/fixtures/
+{problem-index-unavailable-v1.json,prov-v1-expected.json,prov-v1.json,
+semantic-boundaries-v1.json,semantic-bundle-v1.json,telemetry-v1.json}.
+Maintained prepare copies the complete fixtures directory; original407 alone
+would omit these six. SOURCE materializes exactly413 enrolled bodies, allUID0/
+nlink1/non-writable-to-group-world/SHA256/Gitblob/mode/ancestor/current identity
+verified. Full14795 tree/index raw hashes are independently reconstructed from
+authentic inventory, not accepted from a self-reported count. Unselected bodies
+and931 labels were not swept. Two unselected .gitkeep markers are not runtime
+inputs. No other supplemental source fixture was identified by whole-directory
+prepare/offline closure inspection. Preserve all tests; do not omit fixtures.
+
+Frozen packet E/linux015-root-owned-source-replica-proposal-root01:
+descriptor.json5630B/f9497ee50a63384b8f1df5fb67f7e4e1851c68eac142d97aacf400c637964a0b;
+guest_stage.py21637B/fc4655e16b39e8782ad78dcb3dc26cabe34bd68559463cb3e9c35fa60ea6ca32;
+test_inputs.py10850B/018bfb873bbbc7109bde9fe222f6488b87374f830f9ef0bcc9e1e71748306fbf;
+selection.json103355B/ea2477f35f5ff58fb3d67d9711c05cbb841140e88a0a3c12d8e35bc6eda16e98.
+All14 source pins frozen. Preseal cap amendment f20802 preserves previous
+selection103264B/c4cba6d0, adds explicit8GiB guest output/reserve and20000 entries,
+and records no runtime/sealed changes. Source clone stage originally preregistered
+120guest660host/Git30/fixed5; SDK remains2160guest2190host/Runner900/ordinary30/fixed5.
+Guest collector is the already imported immutable19621B/3fb543ed; authenticated
+ROOT0/0600/nlink1 stable FD before compilation/effects, no path/interpreter fallback.
+
+All15 controls actual1576f2/session76707/1d4119 exited0, including real HOST Git
+clone/no-checkout/sparse/clean-index10-command fixture and two production retry
+controls. Independent008297 E/root-owned-source-replica-controls-root-review01.json
+2908B/1f3a44eb434956754f337863db050687fd0557c851c7f48627b23aee4acb86e4
+qualifies complete fresh roster/footer/source pins/custody. Original60HOST/fixed5.
+Metadata retry is3 complete snapshots max,250/500ms clipped pauses,FNF-only;
+quota/type/trust failures remain immediate refusals. Tiny fixture receipts remain
+V/linux015-root-owned-source-replica-controls-root01/evidence/replica-tiny-git-case.
+
+Public185284698 and revieweec9af1268B/b071d7b6 preceded clone. Failed command
+a95bd9 was a Python executable-path typo; exit127, no VM observation or output.
+Actual clone503790/session90275/186206 exited0:
+V/linux015-root-owned-source-replica-stage-root01/result.json31506B/
+8f23f895b79a541ceaf9b8bc8f86a2b64dd276a09fd498dab593be870f78088e;
+its4/controller-stdout.log577177B/e197d9431eef3a417dee37d0844b345c338e6b4e91451f8630c014798b3a0322.
+Eight Git commands passed,192 complete metadata samples/zero races. Clean clone
+--no-hardlinks --no-checkout --template= then literal sparse413 and detach26a;
+private authenticated bundle at BASE/source-26a.bundle. Unchanged selected
+EvidenceWorkspace.digest_secure_file accepted actual SOURCE/.cargo/config.toml
+SHA2a9e2cac; no ownership exception or donor chown. Guest producer does not record
+a separate final publication timestamp; do not invent one. Source-input proof is
+not a fresh installed-phase admission; future scopes need their own real clocks.
+
+Current rehash/disposition797a31/session59809/e498a7 exited0:
+V/linux015-root-owned-source-current-root01/result.json14239B/
+a9fe841c33c61820e8f5b90ef5e1465bb1842cecd72eef7208355601a6fb784f.
+Separate original45guest60host/fixed5, same413 original source metadata/hash/anchor
+records and16 original Git raw streams all current exact matches. Nine actual
+recorded PIDs and groups absent: owner28113/birth19684759/group28109 UID0;
+Git groups/PIDs28114,28121,28123,28125,28127,28129,28151,28153. Git births were not
+recorded and remain null/PID absence only. Raw tree1804543B SHA89b9bfc5d7a3cc396968b7ede2726b41ebc60d008263c2b8530a3f0b83429ca8;
+index1760158B/05a93870cfd8e746e84273c6ce3c4f57ae9a770ae61aca09d29fb0e65774ab46.
+Original clone/capture/replica/donor files are immutable, no same-path reruns.
+
+NEXT: implementation agent has the real832365B/24600a16 proof and is implementing
+the new unsealed230 family using strict shared generation.py. New ROOT173/
+installed230-execution, installed230-{phase}-config.json, installed230-work,
+installed230-{phase}-owner, scope/dispatch couriers and HOST outputs must be
+exclusive, with no source fallback to R08/source. Actual guest proof destination
+ROOT173/proofs/installed230-source-replica-review.json is NOT imported yet.
+Import as exact UID0/0600/nlink1 reviewed copy only after closed-source review.
+New source407 declaration references actual SOURCE but preserves exact original
+407 rows/binding; six supplements joined separately to actual proof. Preserve
+candidateROOT173/installed223-candidate282 and all original runtime/27dependency/
+private205tool/version228/prime228/76cache authorities through exact original
+identities. Retain all50 original controls plus meaningful generation/source-owner
+joins; changed helpers need a fresh complete suite, never inherit positive223
+controls. Full wheel/sdist/protobuf/PROV/OTEL/legacy/npm/53-module prepares plus
+separate native Rust/three consumers/reference/doctor/demo/shared views/offline
+and all release gates remain required, original limits unchanged.
+
+All ROOT runtime handles terminal; Linux running4CPU8GiB, macOS/Windows stopped.
+No72h/24h endurance run active. Public185 historical; next186 UNUSED. Checkpoint50
+historical; next51 must be independently verified after this documentation commit.
+Remaining memory/endurance/platform/minimum-current/benefit/migration/task/capacity/
+final-build/SBOM/signature gates unchanged. No publication or release claims.
+
+## October 13 earlier handoff: genuine failed prepare requires a separate UID0 source replica
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and gates remain; only the five-human trial waived. ROOT owns

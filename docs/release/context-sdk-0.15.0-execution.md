@@ -1,4 +1,80 @@
-## October 13 current execution: actual prepare failed on source ownership; evidence qualified
+## October 13 current execution: separate UID0 source replica independently qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and all original release gates remain; only the five-human
+trial is waived. Previous continuation made progress by qualifying the genuine
+failed prepare evidence. This continuation resolved its specific source-ownership
+condition with a separate actual UID0 source replica; no SDK installation/test
+qualification is inferred from source staging.
+
+Source-only review found that the full maintained prepare copies sdk/fixtures,
+but six required JSON files lie outside the maintained407 selection. Enrolled
+separately: problem-index-unavailable-v1.json, prov-v1-expected.json, prov-v1.json,
+semantic-boundaries-v1.json, semantic-bundle-v1.json and telemetry-v1.json. Their
+SHA256, Git blob IDs and modes come from the authentic full26a inventory.
+The maintained407 rows/binding c042 are unchanged; no test fixture is omitted.
+The new checkout materializes exactly413 enrolled files and verifies the entire
+14795-file tracked metadata inventory without sweeping unselected bodies.
+
+Packet `linux015-root-owned-source-replica-proposal-root01` is frozen: descriptor
+5630B SHA256 f9497ee50a63384b8f1df5fb67f7e4e1851c68eac142d97aacf400c637964a0b;
+guest_stage.py21637B/fc4655e1, test_inputs.py10850B/018bfb87, selection.json
+103355B/ea2477f3. Its14 source inputs include the exact previously imported Linux
+collector19621B/3fb543ed and ROOT HOST bridge. Before seal/effects, an explicit
+amendment added8GiB guest output/reserve and20000 entries to the unsealed selection;
+the amendment retains the preceding103264B/c4cba6d0 pin. New cloning stage uses
+preregistered120guest660host, Git30 clipped to120 and immutable fixed5. These
+stage limits do not replace or change SDK2160guest2190host/900/30/fixed5 gates.
+
+All15 fresh controls passed1576f2/session76707/1d4119. They retain13 original
+input/lifecycle cases and two actual production retry-function controls. A real
+tiny HOST Git fixture executes10 owned commands proving no-checkout plus sparse
+materialization and a clean complete index. Independent008297
+`root-owned-source-replica-controls-root-review01.json`,2908B SHA256
+1f3a44eb434956754f337863db050687fd0557c851c7f48627b23aee4acb86e4,
+verifies every raw pass/footer, source pin and genuine Git receipt. Metadata
+race recovery permits at most three complete snapshots with250/500ms pauses
+clipped to the original cutoff; trust/type/quota failures are never retried.
+
+Fresh public185284698 and revieweec9af preceded the clone. A preceding command
+a95bd9 had an executable-path typo and exited127 before any VM observation;
+185 was still unused when the corrected command ran. Actual stage503790/
+session90275/186206 exited0. It copied the authenticated local19MB bundle into
+the exclusive UID0 base, used genuine Git clone --no-hardlinks --no-checkout,
+materialized only413 enrolled files, and verified clean HEAD26a/tree018bae.
+All eight actual Git operations passed;192 complete metadata samples, zero races.
+The unchanged selected EvidenceWorkspace digest accepted new .cargo/config.toml.
+The original R08/source UID501 donor, failed223 outputs and all sealed sources
+remain unchanged; no chown or ownership exception was introduced.
+
+Read-only current inspection797a31/session59809/e498a7 exited0 under its separate
+original45guest60host/fixed5 window. It rehashed every413 source and16 original
+Git raw streams with the same inode/metadata/ancestor joins, and observed all
+nine actual recorded actors/groups absent. Missing Git births remain null and
+use PID absence only. Independent9f7eed `root-owned-source-replica-root-review01.json`,
+832365B SHA256 24600a16f48474ae368f98cd9f93864cf89b6fc32bc2aeec0aa2f2e1e47b37e4,
+qualifies this actual source replica. It independently reconstructs original
+14795-entry tree/index raw captures and matches their exact hashes, not counts
+alone. Source base /home/construct.guest/cigar015-maintained-source-26a-root01 has
+device64769/inode3702901/UID0/mode0700; source is its source child.
+
+Next: existing GPT-6.1 Sol agent is SOURCE-ONLY E, implementing the unsealed
+`linux015-maintained-installed-proposal-230` generation around this actual proof.
+Use exclusive new execution/config/work/owner/courier/scope/HOST outputs. Import
+the genuine replica proof at a new ROOT173/proofs/installed230-source-replica-review.json
+only after closed-source review; it is not imported yet. The new407 declaration
+must point to the real replica with identical407 rows/binding, with six fixture
+supplements independently joined. Reuse candidate282 and private runtime/cache/
+namespace authorities only through original exact identities. Qualify all50
+predecessor controls plus meaningful generation/ownership controls, then execute
+the same full maintained prepare and separate offline suites with original limits.
+
+All ROOT runtime sessions are terminal; Linux remains running, macOS/Windows
+stopped. Public185 historical; next186 unused. No endurance run active. All55
+held benchmark hashes unchanged/unstaged;931 labels unread. No push, merge, tag,
+publication, real models, company data or billable cloud operations occurred.
+
+## October 13 earlier execution: actual prepare failed on source ownership; evidence qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/endurance/benefit/capacity/distribution
