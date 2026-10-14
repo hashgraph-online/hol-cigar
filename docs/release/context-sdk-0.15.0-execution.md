@@ -1,3 +1,39 @@
+## October 14 current handoff: actual231 controls proof imported and independently qualified
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+turn qualified actual56 import and complete93 controls; this turn qualified the
+exact actual93 proof copy and current import-owner disposition. All ten original
+packages and release gates remain mandatory; only five-human trial waived.
+
+Exact436202B SHA2565290b1eb38b75e67db53692e80931c02d6e55ec58321a9dfeeccb87d79cb3059
+now exists at ROOT/proofs/installed231-controls-review.json UID0/0600/nlink1.
+Actualcopy37d435/session27713/terminal094606 exit0;
+V/linux231-controls-proof-import-root01/result.json9472B SHA256
+85286fe2342f48c188ace44aae061b9b25cd421449a2545fcf858424800e238b.
+Actualmetadata8bc061/session89075/terminal9f1cd7 exit0;
+V/linux231-controls-proof-import-disposition-root01/result.json2990B SHA256
+2bf146b888eee6b006620ed6cb881a5e400931840a67d73a0e0c9b2bcba65483.
+Independent E/linux231-controls-proof-import-root-review01.json8269B SHA256
+5305e85d38a99165efba8ac31de8f6cf30ee17d5aeae849b0d639e86a65c0966
+(eb064f) verifies exact bytes, all five closed command receipts/journals, guest45/
+HOST60/fixed5, private root identity and current original-birth/group absence.
+No reexecution/pooling/overwrite. Existing proofs remain untouched. CopyownerPID
+34228/ticks20596913/group34223/session34223/UID0; current originalbirth/group absent.
+Guest proof identity64769/2945311/436202/1791969015193505023/1791969015193505023.
+
+Public192 historical;193unused. ROOT runtime handles terminal, no endurance active.
+Held55 hashes unchanged/unstaged,931 labels unread. Frozen231 immutable. Source
+agent SOURCE-ONLY E is now implementing actual executable observer/resolver/fullraw/
+dispatch bridges in the two successor proposal folders listed below. Resolver draft
+binds genuine93/56/seal/copiedproof pairs and old230 replica-copy path. It is unsealed,
+not admitted, not tested or run; remaining source/actor/cache/registration vectors
+must become coherent before ROOT qualification. Do not treat contracts as execution.
+NEXT: complete observer28runtime/cache92+four historical installer/allold+newactor
+rosters and full413/14795/sixGit/raw-verification source; review and execute all25
+retained scope controls, real current scope/raw collection and original full SDK
+maintained prepare, then separate offline. All platform/endurance/benefit/capacity/
+artifact gates remain pending. No push/merge/tag/publication/cloud/company data.
+
 ## October 14 current handoff: actual231 source56 and complete93 controls qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
