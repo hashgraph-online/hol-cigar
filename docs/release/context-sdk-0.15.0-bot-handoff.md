@@ -1,4 +1,70 @@
-## October 14 current handoff: corrected44/14/full scope qualified; fix current-control contract in new P235
+## October 14 current handoff: P23564 imports verified; fix one dependency in full108 before NEWP236 qualification
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Previous105
+suite,62 import/proof,44 scope,14 dispatch and full234 scope/raw/resolution remain
+qualified historical evidence. Current235 source receipt-contract seal and64
+imports are qualified, but full108 controls failed with107 passes/one error. Full
+installed SDK/offline/platform/endurance/evaluation/capacity/distribution gates
+remain required across all ten packages; only five-human trial waived.
+
+Root source seal `bd4f1d` exit0:
+E/linux235-final-source-root-review01.json54,073B SHA256
+`05b30d9c76e767bf6467cbf3cc58c910e1c5e611308dd1383c081bfd542018a5`.
+All105 method ASTs retained, ordered108 receipt schema/roster generated from final
+registration, exact source/copy joins and authentication before effects. Core/T
+final held vector3,957B SHA256
+`b6fabb8cc69d0946a3e8688514f75c4224efed2f793e276a5c57f7b0d1178d11`;
+52 Python/29 runtime/60 controls-source/64 imports/15 reuse.
+Root transport preparation34,451B SHA256
+`9605bb277a1bd62fa52c97162f994b0619c49b887db39c964d194e8f150b3718`.
+
+Stage `f9e5ae/session1235/a5c9c0` exit0;
+V/linux235-source-stage-root01/result.json11,661B SHA256
+`35aabe1ada77d1053e5af790b4cad27ea49c0f6899fba3835ae9289002e53e46`.
+Independent `10a66d` exit0: all64 hashes/UID0/0600/nlink1,14 streams/seven journals,
+660HOST45GUESTfixed5. E/linux235-source-stage-root-review01.json6,191B SHA256
+`94288ed7d116ad8bdd655820ba0eb71ae12358478dbe19084ffbd819569f8872`.
+
+Controls `3b37ee/session17997/4fdcaa` terminal exit1;108 executed in48.554s.
+V/linux235-controls-root01/result.json29,106B SHA256
+`44adc171586180e53fd9ec4939f5ec34d78a40ce2aea843f108d3ff656bc9b5d`.
+Only error is the new current contract method line39 reading HOST-only
+`controls-registration.json` from the guest execution folder. Its actual positive
+require_current returned before that read; the genuine234 refusal remainder was
+not reached, so do not claim it passed. The other107 methods passed.
+Failure audit `0e03ce` exit0 E/linux235-controls-failure-root-review01.json852,092B
+SHA256 `6f7414b602fb96437a2841690c2d18740e19ef7b911db5d4c9c4d2343008c22a`
+verifies all60 sources/full309 fixtures/9 real cases/4 native handshakes/actual501
+lease/roster/groups/original60HOST60GUESTfixed5. Retain first auditor failure
+`912b85` (shadowed byte-string stderr) and corrected immutableauditor02; no replay.
+
+Native capsule E/linux235-native-actor-capsule-root01.json43,852B SHA256
+`e0d687ee2d6d38ec0a9e3a9305859c974817c2d9a74747446c10d481f0aeb049`
+contains29 genuine witness rows/16 groups. UnknownsNULL; no235proof copy,
+no235SDK config or scope output. Preserve existing64 imported235 leaves forever.
+All root runtime handles terminal; source-only Sol agent finalized NEWP236.
+Unexecuted235 S/X/F drafts stopped and are not admitted evidence.
+
+Public204 source/output observed unchangedLinux VM and stoppedothers; independent
+review filename accidentally retained203, but its source pin/timestamp is genuine
+public204. Do not restamp. Next unused public counter205.
+
+NEWP236 FINAL HOLD vector4,391B SHA256
+`d5e86a01c3d79f6cb8c2bb70e9a24417f03e4e1d0d1ed6577597b5a28a4b83bc`;
+descriptor37,772B SHA256
+`949d9d95f1ced8cc58c811de11a07c267b57a663b5b0d414c227dcdb65bf9a15`.
+Counts unchanged108/52Python/29runtime/60control-sources/64imports/15reuses.
+Static133 HOST pins only; actual236 admission and runtime remain pending.
+
+Next: review NEWP236 exact finalized roster projection in already imported,
+authenticated control-data JSON; preserve105 predecessor methods plus2 passing
+new methods and strengthen the failed case's complete positive/oldreceipt refusal.
+Root independently seals/stages/runs full108 to new exclusive paths; no retry235.
+Then exclusive controls proof import, new scope/raw/resolution/SDK/offline and all
+remaining original gates. Future scope must carry genuine235 actors, occupied233/
+234 readonly proof/config/scope leaves and canonical schema233 cohort functions.
+
+## October 14 previous handoff: corrected44/14/full scope qualified; fix current-control contract in new P235
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Full105/stage62/
 exclusive105 proof remain qualified. This continuation qualified all corrected44/14

@@ -1,4 +1,79 @@
-## October 14 current continuation: fresh44/14 and full scope qualified; SDK startup refused obsolete controls count
+## October 14 current continuation: P235 source and64 imports qualified; full108 retained with one fixture dependency error
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Previous goal
+turn was a status update with no implementation progress. This turn sealed the
+replacement receipt contract, qualified its complete transfer, and ran all108
+controls. Result:107 passes and one test error. No control-suite, installed SDK,
+offline, endurance, platform or release qualification is inferred. All ten original
+packages and remaining numerical/capacity/distribution gates remain mandatory;
+only the five-human trial is waived.
+
+Independent source seal `bd4f1d` exit0 verifies all105 predecessor method ASTs,
+exact generated ordered108 roster/schema, source/copy joins before readers,
+unchanged canonical child-environment protocol, full407 source authentication
+before namespace effects and original budgets. Seal:
+`linux235-final-source-root-review01.json`,54,073B SHA256
+`05b30d9c76e767bf6467cbf3cc58c910e1c5e611308dd1383c081bfd542018a5`.
+Final held vector3,957B SHA256
+`b6fabb8cc69d0946a3e8688514f75c4224efed2f793e276a5c57f7b0d1178d11`.
+P235 has52 Python files,29 runtime roles,60 control-source leaves,64 exclusive
+imports and15 readonly reuses. Root transport admission `207c4d` exit0 retains
+32KiB argv cap (actual encoded stage3,980B,controls27,013B); preparation34,451B
+SHA256 `9605bb277a1bd62fa52c97162f994b0619c49b887db39c964d194e8f150b3718`.
+
+Fresh public204 `300306` exit0 and independent `ef9306` exit0 confirmed unchanged
+Linux process births/disk identity and stopped macOS/Windows. Reviewer output is
+named `linux235-current-public-vm-root-review203.json` due to a retained filename
+transplant oversight; its actual source is public204 with its original timestamp,
+never public203. No receipt was restamped. Next unused public counter is205.
+
+Actual stage `f9e5ae/session1235/a5c9c0` exit0 imported all64 files exclusively into
+new235 paths. Result11,661B SHA256
+`35aabe1ada77d1053e5af790b4cad27ea49c0f6899fba3835ae9289002e53e46`.
+Independent stage audit `10a66d` exit0 verifies all14 raw streams, seven group
+journals, copied hashes/UID0/mode0600/nlink1 and original660HOST/45GUEST/fixed5.
+Audit6,191B SHA256 `94288ed7d116ad8bdd655820ba0eb71ae12358478dbe19084ffbd819569f8872`.
+
+Actual controls `3b37ee/session17997/4fdcaa` exit1 executed all108 in48.554s.
+The new `test_actual_require_current_joins_generated_exact_roster_and_refuses_genuine234_as_current`
+errored at its registration-file read: `controls-registration.json` is HOST source
+metadata and was not among64 imported leaves. The other107 methods passed,
+including the other two new production-contract guards. Result29,106B SHA256
+`44adc171586180e53fd9ec4939f5ec34d78a40ce2aea843f108d3ff656bc9b5d`.
+Independent complete failure audit `0e03ce` exit0 retains all60 source pins,
+309 fixture entries/bodies, nine real acquisition cases, four native handshake
+boundaries, the actual501 refusal lease/restore, complete roster and original
+60HOST/60GUEST/fixed5. Failure audit852,092B SHA256
+`6f7414b602fb96437a2841690c2d18740e19ef7b911db5d4c9c4d2343008c22a`.
+First failure auditor `912b85` exit1 reused the handshake byte-string `stderr`
+name at its final text check; corrected distinct suite variable in immutable
+auditor02. No runtime tests were repeated for the auditor correction.
+
+Native capsule `ef6bb0` exit0 records29 genuine witness rows/16 groups from audited
+stage/controls bodies, retaining unknown identity fields asNULL. Capsule43,852B
+SHA256 `e0d687ee2d6d38ec0a9e3a9305859c974817c2d9a74747446c10d481f0aeb049`.
+No235 controls proof was imported and no235 SDK config/scope output exists.
+All executed235 core/transport sources and runtime directories are immutable.
+The unexecuted235 S/X/F drafts were stopped; they are not admitted evidence.
+
+Sol finalized NEWP236 source-only core/transport at FINAL HOLD: vector4,391B SHA256
+`d5e86a01c3d79f6cb8c2bb70e9a24417f03e4e1d0d1ed6577597b5a28a4b83bc`;
+descriptor37,772B SHA256
+`949d9d95f1ced8cc58c811de11a07c267b57a663b5b0d414c227dcdb65bf9a15`.
+Counts unchanged108/52Python/29runtime/60control-sources/64imports/15reuses.
+Static133 HOST pins and original105 plus two passing new methods preserved;
+actual236 source admission/tests/imports still pending. No runtime claim.
+
+Next: review Sol source-only NEWP236 core/transport replacing the missing registration
+read with an exact finalized roster projection in authenticated imported control
+data. Preserve105 original whole methods and both passing new methods; change
+only the failing case's data access. Root seals, transfers to new236 paths and
+runs the entire108 suite afresh, followed by exclusive proof import, full new
+scope/raw/resolution and full installed SDK/offline gates. Future scope enrolls
+genuine235 capsule actors and all occupied233/234 leaves readonly. No overwrite,
+pooled run, scalar relaxation, invented identity or reduced smoke qualification.
+
+## October 14 previous continuation: fresh44/14 and full scope qualified; SDK startup refused obsolete controls count
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. This continuation
 qualified the corrected entire44/14 packet, fresh complete Linux scope/raw/config
