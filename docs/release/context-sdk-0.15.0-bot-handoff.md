@@ -1,3 +1,107 @@
+## October 14 current state: all127 guest controls passed; pipeline qualification failed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root73
+checkpoint and pointer follow this documentation commit:
+E/continuation-after-linux-root73.json and
+E/continuation-after-linux-latest-verified73.json. Verify every critical pin.
+All ten original packages and every numerical/platform/endurance/evaluation/
+capacity/distribution gate remain; only the five-human trial is waived. Held55
+hashes are unchanged;931 labels unread. No full SDK/offline pass or endurance run.
+
+The preceding goal turn was a status-only response, with no development progress.
+This continuation reverified all2568 Root72 pins, independently audited the failed
+237 suite, admitted the corrected238 source, executed fresh imports and full
+controls, then recovered and audited the original guest fixtures without writes.
+
+P237 actual full run executed130 tests against127 intended declarations:124
+distinct passes, three errors and three imported-class duplicate passes. Manifest
+HOST/GUEST root mismatch and duplicate TestCase discovery are verified. A timeout
+occurred in the final history mutation; its exact alarm attribution is unproved.
+E/linux237-controls-failure-root-review01.json911416B SHA256
+`3a6a699235c130dbbad187200bcd81246c71e31fd43407f4804dcf1b09783b31`
+retains and verifies all raw bodies, both501 issue/permit/restore protocols,
+9 real cases and4 handshake boundaries. Its native capsule has29 witnesses/16
+groups, with unrecorded fields NULL. These are failures, never current admissions.
+
+P238 FINAL HOLD vector4824B SHA256
+`746383ad8095027e3273600089e3068d5b7e5a048771432cd23685e4766da59b`.
+Independent source review65719B SHA256
+`c7c367d4d8330bab68a83dd1120c6f518e94132b6f2b749e9aaa9b120f5bad79`
+verifies all127 complete methods,57Python/31runtime/66control sources,67exclusive
+imports/20readonly reuses, actual pure manifest/current-source-copy guards,
+exact guest manifest root, no duplicate class discovery, and unchanged budgets.
+It also checks the controls-only successful-case boundary: restore the unchanged
+absolute suiteEND only after successful assertions/subtests/tearDown/cleanups;
+failure/error/skip conditions do not qualify. Production collectors are unchanged.
+Native per-case timer records are retained under the original suite deadline.
+Root source-review tooling failures01..03 are retained; corrected04 passed.
+
+Actual67 imports `ba51f6/session76827/013bd4` and independent `c7c781` passed.
+E/linux238-source-stage-root-review01.json6192B SHA256
+`1b42c21ea07b5f0a5e870fcdd741b388c3d3dfcb0e5368eef62e585a4ee1cdaa`.
+Actual full controls `57b2b7/session84074/3a60b5` ended exit1. HOST source
+post-verification hit its original cutoff before result.json was retained.
+The HOST failure ledger has work_end1440291199662958 and fixed cleanup
+failure_end1440296199662958. Original full guest result/monitor samples and HOST
+terminal receipt are missing. Do not reconstruct them as a successful admission.
+
+Read-only recovery `449054/session40978/f5ab10` and independent `842b63` passed.
+E/linux238-controls-failure-root-review01.json1067311B SHA256
+`0e412acf39298a9d1ca1593808897876ceec2706228d9639c77d516a28d200b6`
+verifies438 retained fixture bodies, exactly127 unique raw passes in50.057s,
+all127 native timer boundaries with unchanged originalSTART/END,9 real cases,
+4 handshake boundaries, both501 protocols and all16 recorded groups absent.
+Guest suite/outer receipt report pass, with only714203754ns remaining at the
+owner terminal and920458939ns at the last boundary. This does not qualify the
+whole original60GUEST/60HOST/fixed5 pipeline or repair its missing receipts.
+E/linux238-native-actor-capsule-root01.json44135B SHA256
+`4173e647cb0f60cdc559bbbdef1a6f1bb93b96a3be5b5e0002c1697005db22e5`
+retains29 genuine witnesses/17 known groups and NULL unknown fields. No controls
+proof copy, current scope, resolution or SDK run was performed for238.
+
+All ROOT runtime handles are terminal; Linux remains running, macOS/Windows
+stopped. Public212 is historical; next public counter213 is unused. All executed
+237/238 core and transport sources, failures and occupied paths are immutable.
+Unadmitted238 scope/dispatch drafts remain incomplete and must not be promoted.
+Root owns VM/runtime/Git/independent evidence; Sol is SOURCE ONLY outside W.
+
+NEW239 core/transport is FINAL HOLD, source only, not independently admitted:
+vector4632B SHA256
+`e0b471c638d4bcaeb0db27adabc69d960e0a56a6bd186d69ba185f470bb98032`.
+It preserves all127 complete methods and production collectors. Next independently
+review and admit these diagnostics, then run the full fresh controls. They add
+bounded native phase timings around source
+authentication, interpreter hashing, suite acquisition/terminal, fixture capture,
+post-verification and publication, with per-case start/stop stamps. Persist the
+actual HOST owner receipt immediately after collect returns before further
+hashing. Preserve all127 methods, production collectors, full body retention
+and every original deadline. Diagnose measured overhead before optimization;
+no reduced suites, pooled runs or relaxed budgets. Then qualify full controls,
+exact proof copy/current scope/resolution, full SDK and distinct offline paths.
+
+Maintainer-requested storage cleanup removed only untracked, ignored and unopened
+old Honey/shadow Rust debug build caches, freeing176595750912B. Source repositories,
+release builds and signed artifacts were retained. Seven needed evidence directories
+were copied to /Volumes/BlackThread_3/CIGAR-test-storage/2026-10-14, preserving all
+14210 files/4303249780B;14838 tracked and untracked development source files were
+also copied as a snapshot, while tracked source remains in Git. Independent SHA256
+verification passed. All2857 critical pins and55 held hashes then passed through
+original-path links before the local duplicate copies were removed, reclaiming a
+further4337922048B. Main-disk free space is217297457152B at17:11:31UTC. BlackThread_3
+must remain mounted for the seven historical evidence paths. Current qualification
+VM/runtime storage remains on BlackThread_4. No credential paths were copied or
+corpus labels displayed. Detailed receipts are in releases/storage-maintenance-
+2026-10-14; the compact full manifest6595310B SHA256
+`a26a72f664e30dab87b04802879b71bb0b2c42861a9c5ac1d41f556a6927a51f`
+preserves every metadata field of the retained original9755911B manifest. These
+storage actions and source snapshots do not qualify0.15.0 or reduce its gates.
+
+The capacity observation remains false: available1873673449472B versus original
+single-volume requirement2151019446272B (shortfall277345996800B). No pooling,
+deletion or gate reduction is authorized as a substitute. This does not prevent
+the smaller installed-SDK qualification work. All13 remaining categories and
+the separate72h uninterrupted/24h recovery studies remain mandatory.
+
 ## October 14 current handoff: exact27 targets qualified; NEW237 core/transport source underway
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Root72
