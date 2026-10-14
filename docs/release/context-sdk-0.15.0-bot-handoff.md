@@ -1,4 +1,53 @@
-## October 14 current handoff: P23564 imports verified; fix one dependency in full108 before NEWP236 qualification
+## October 14 current handoff: corrected236 full108 qualified; next exclusive proof import and full SDK path
+
+Goal **active**, approximately **45%**, **0/10** release-qualified. Preserve all
+235 failure evidence; NEW236 independently qualified108 fresh passes. Full
+installed SDK/offline/platform/endurance/evaluation/capacity/distribution gates
+remain required across all ten packages; only five-human trial waived.
+
+Root seal `bdfd1a` exit0 E/linux236-final-source-root-review01.json55,897B SHA256
+`df20826d9b50792f62768289dffce2375d125935f0ef410ed29001a86f8e6a1d`.
+All105 baseline ASTs and two passing new methods exact; only failed test's
+registration-read expression repaired to authenticated imported roster projection.
+Root preparation E/linux236-root-transport-source01/preparation.json36,107B SHA256
+`fd9c464a2aa8473142f86e5072bde7c4be691a2eb48369ef355b9b2579f8c375`.
+
+Actual64 stage `207d32/session2356/6c000a` exit0;
+V/linux236-source-stage-root01/result.json11,661B SHA256
+`4925579a3dbb6315c85afa0231601aeea8560c43c4d8a25af34cf7f5aabc8319`.
+Independent `fb5952` exit0 E/linux236-source-stage-root-review01.json6,191B SHA256
+`57a2c5837cfc1a99d5d3c7a9b4894824daf1b9de4a8ea248211c4ebff32c0ef6`.
+All64 files/14streams/seven journals/UID0/0600/nlink1/660HOST45GUESTfixed5 verified.
+
+Actual108 controls `b06b27/session56842/bdfaee` exit0 in48.002s;
+V/linux236-controls-root01/result.json29,085B SHA256
+`1632807db8622c03a2098086a5e8ea54b3cd316e1f00989281a07d8673a019e0`.
+Independent `a74df9` exit0 E/linux236-controls-root-review01.json858,683B SHA256
+`86b4cad9ebed081d5b78085c3f1990b6fc8a01d8a6e7f08a941bdab496540722`.
+Every108 pass/60 sources/308 fixture bodies/9 real cases/4 handshakes/actual501
+lease/restoration/groups/original60HOST60GUESTfixed5/held55 verified.
+
+Native capsule E/linux236-native-actor-capsule-root01.json43,516B SHA256
+`6e4a438de2d75e42d97baf6e813ec7fdf03d435bf5ce6361ee720ce42c6811bc`
+retains29 genuine witness rows/16 groups, unknownsNULL. Stage owner35596/ticks
+22237104/group=session35592UID0; controls outer35601/ticks22238523/group=session
+35597UID0. No236proofcopy/config/scope/SDK output created. Never overwrite64
+imported236 leaves or executed236core/T. Public205 historical; next unused206.
+
+Partial S/X/F hold E/linux236-partial-scope-source-hold-root01.json7,735B SHA256
+`754a7e6b4fd1b848fe966190e22e8cb66f3ac87b2cbeefeec93a5fac9fc3996e`:
+all old249 actors/143groups and canonical6 functions/schema233 retained;
+partial280actors/162groups including genuine234forward+235failed-controls actors.
+Current236 bindings remainNone; drafts mutable/unadmitted, not current critical
+runtime pins. Agent completed partial hold and is idle until genuine proof facts.
+
+Next: import full108 proof exclusively to newROOT/proofs/installed236-controls-review.json,
+audit imported identity/disposition, then sourceagent finishes236 S/X/F with
+genuine capsule+proof metadata and all readonly233/234 history. ROOT seals/runs
+all44/14/full413source/14795raw/scope/resolution, fullSDK2160G2190H900R30ordinary
+fixed5 and distinctoffline. All ROOT runtime handles terminal; goal active.
+
+## October 14 previous handoff: P23564 imports verified; fix one dependency in full108 before NEWP236 qualification
 
 Goal **active**, approximately **45%**, **0/10** release-qualified. Previous105
 suite,62 import/proof,44 scope,14 dispatch and full234 scope/raw/resolution remain
