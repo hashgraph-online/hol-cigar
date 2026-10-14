@@ -1,3 +1,72 @@
+## October 14 current state: P239 timing evidence audited; startup optimization under review
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root74
+checkpoint/pointer follow this documentation commit:
+E/continuation-after-linux-root74.json and
+E/continuation-after-linux-latest-verified74.json. Reverify every critical pin.
+All original ten packages and thirteen remaining qualification categories remain;
+only the five-human trial is waived. Held55 unchanged;931 labels remain unread.
+No full SDK/offline pass, endurance start, publication or release qualification.
+
+P239 source review66542B SHA256
+`dda2f7a4590c11f84777e9415b8ab6f0da4c4f685aaead03aa2a2d3b3e8c21d6`
+passed. All127 whole methods, production collectors,67 imports/20 read-only inputs
+and original60GUEST/60HOST/fixed5 budgets were preserved. Fresh public213 passed;
+it is now historical. Next public counter214. Actual source stage
+`744e61/session99086/163f23` passed; independent stage review6192B SHA256
+`4ee156c79607a04d7ab736648e48aadcef4baab9768be7d010d4e4845684f8fe`.
+The full controls `026e55/session64895/48ca24` failed exit1. Early HOST terminal
+receipt was retained before source reverification; original HOST timeout and
+secondary publication AssertionError remain. No result.json was published.
+
+Recovery01 `ef0d27/session20045/2bdeaf` mistakenly targeted historical BASE238;
+its native timestamps exposed the mismatch. Preserve it, exclude it from239.
+Corrected recovery02 `ef945c/session85477/733256` reads exact BASEroot23901.
+Independent failure audit `4171c1` passed, retaining455 full fixture entries,
+127 distinct raw passes,127 native timer boundaries,9 real subprocess cases,
+4 handshake boundaries, both actual501 issue/permit/restore protocols,805 native
+monitor observations and six bounded ENOENT race retries. All16 recorded guest
+groups were subsequently absent. The original guest owner returned0 but exceeded
+its absolute deadline and recorded owned-group-disposal/kill TimeoutErrors.
+Later absence and test passes do not repair that failure or qualify the pipeline.
+E/linux239-controls-failure-root-review01.json1696752B SHA256
+`5d09ba5d297413a41e8a2beccbc21c53568c6bc8a491185a1a4ebd0158d1918d`.
+Root audit02 incorrectly assumed no legitimate races; corrected03 verifies all
+six native retries and preserves the failed tooling observation.
+
+Native clocks: START235851452046992; END235911452046992. Unittest reports50.683s;
+summed case work50.000243633s;127 boundary-retention writes total0.547794564s.
+Collector-begin to first case is6.041568497s. Source authentication0.242012712s,
+private Python authentication0.521301859s and fixture archive0.989514769s.
+The complete collector-terminal-state body, original cleanup errors, HOST early
+receipt and secondary BrokenPipeError are authenticated in the failure audit.
+Do not attribute the deadline to archive hashing; timings rule it out as dominant.
+Repeated private-Python imports/startup and complete growing-tree monitor walks
+are source-supported hypotheses, not yet isolated causal measurements. No suite,
+monitor, authentication, fsync or deadline may be dropped to obtain a pass.
+
+E/linux239-native-actor-capsule-root01.json44249B SHA256
+`18bd5623dd097a816065b0f93e05837f2cec3f3a948f76bc252184d3dfc3bd31`
+retains29 genuine witnesses/17 known groups; unobserved birth/identity fields NULL.
+All239 executed sources/occupied paths are immutable. No controls proof copy,
+fresh scope, resolution or SDK run was performed for239. The unexecuted239 success
+auditor is preparatory source, not evidence of a successful run.
+
+Root owns VM/runtime/Git/evidence. The existing GPT-6.1 Sol recovery agent is
+SOURCE ONLY on NEW240 investigation. It must preserve127 whole method ASTs,
+full custody/source/monitor/body retention and original budgets. Independently
+qualify the resulting source, fresh imports and full127 pipeline before copying
+any admission proof, then perform fresh scope/resolution/full SDK/distinct offline
+paths and every original release gate. Root runtime handles are terminal; no
+endurance active. Last observed Linux running; macOS/Windows stopped.
+
+Storage cleanup remains verified: approximately181GB reclaimed; fourteen thousand
+retained evidence files independently checked on BlackThread_3. Seven original
+paths resolve to the archive; keep the drive mounted. Main-disk free space observed
+217116389376B during the cleanup follow-up. Current VMs remain on BlackThread_4.
+The original single-volume endurance capacity shortfall remains unresolved;
+do not pool drives, shrink required runs or treat source snapshots as qualification.
+
 ## October 14 current state: all127 guest controls passed; pipeline qualification failed
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root73
