@@ -1,4 +1,74 @@
-## October 13 current execution: fresh scope and resolution passed; UV output contract corrected
+## October 13 current execution: runtime qualified; offline setup failure diagnosed
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+checkpoint40 is historical. Preserve all ten original packages/gates and every
+failure; only the five-human usability trial is waived.
+
+The distinct guest-adoption/host-copy fix passed all61 packet216 controls, and its
+separate real UV version passed independent full raw/adoption/source/clock/owner-
+group audit. Review `linux216-version-root-review01.json`, 24,898B SHA256
+`0ebe8e78a9be9932792a2e69e4a330ea330f083a28a61ba84dfe1e771e2c7605`.
+The genuine raw guest adoption was unchanged; the host copy was authenticated by
+matching bytes/hash with a separate exact guest path. Prime216 was held before
+dispatch because expression-built owner/result paths retained209 and the inner
+UV check still required the shortened11-byte output. Hold2,311B SHA256
+`dbc0080f6d20d2e228746e837aab186b0ec916f11e696a9f8632b55ef0765974`.
+
+Fresh217 corrected those prime paths and shared strict38-byte output validation.
+All69 controls passed afresh and were independently audited. Separate217 scope,
+resolution and real UV version also passed. Version review24,898B SHA256
+`43bc4824bdb2599f944c6b75a3dad6d873f2f308cab54a206026d010583ccc81`.
+The separately fresh prime-scope review226,591B SHA256
+`3f67361e8eead875fa0eb63005001dcfa03086211ac569619c1241383b49cb17`
+checked eight absent prime destinations and four authenticated version destinations,
+full407 clean source, private tools/root/UV, original45/60 clocks and current
+observer/acquisition/known version-owner/group absence. Admission consumed actual
+terminal timestamps within the original120 seconds; no timestamps were renewed.
+
+Actual217 offline prime `717849`/session47700/`d3714c` exited1 after all28 host
+commands were attempted. Namespace setup, loopback, strictUV output and private
+Python3.14.7/Node24.19.0 checks succeeded. Inner command7's UV install selected
+system `/usr/bin/python3` (3.12.3/cp312), then rejected the staged Hypothesiscp314
+wheel. The argv omitted explicit `--python`. Node installation and manifest
+generation never ran; no complete dependency cache or installed SDK is qualified.
+
+Full failure audit `1341e7`: `linux217-prime-failure-root-review01.json`, 83,789B
+SHA256 `254f6475be5bf49f6ef0aaf502939b548e0809758177aae3e2f657568401b983`.
+All59 host receipts/118 streams/journals, owner plus eight actual shim/Adapter
+receipts, raw requests/child births/exits/streams, original660host/600guest/caps/
+fixed5, current PID absence from authenticated driver adoption (birth not inferred)
+and group25505 absence were verified. The first semantic review remains negative,
+73,911B SHA256 `b86d99681189e4603588f1f12a873a5b11e67946356db1c8208ac4b521e8fa59`.
+Collection used only synthetic outputs, original45guest/60host; no secrets or
+installed package bodies were read. Its generator directory/member path was
+corrected before execution to node-test-dependencies.json/manifest.json.
+
+Fresh218 added authenticated privatePython copy provenance and explicit
+`--python` selection. All75 registered controls were actually attempted:
+72 passed, one failed and two errored because expression-built owner/result paths
+still referenced217. This is a production namespace defect, caught before any218
+guest work. Failure audit3,455B SHA256
+`7b39dd5bd6d7e64db44acaf0e7c940317920192e6cca1bda1019da909a11b092`.
+Preserve the failed suite and sealed source; do not pool its72 passes with217.
+
+Sealed219 replaces literal namespace transplantation with a pure validated
+execution-folder/configuration pair, deriving owner/result/work/commands/adoption/
+ledger paths before writes. The explicit privatePython installation fix remains.
+ROOT semantic preseal review passed, then all80 controls passed afresh
+`dac48d`/session38110/`345cac`. Independent audit `4dafe3`,
+`linux219-source-controls-root-review01.json`, 8,200B SHA256
+`790f74b48aa7badc3e7879cbb0675850490d8ad0a89f67992dff4775b99ebc7b`.
+All75 prior test names and five new identity/configuration tests ran; failed218
+results remain separate. No219 guest work has run. Next public167 is unused; all
+ROOT execution handles are terminal. Prepare the full219 version and prime runtime
+sequence, collector and auditor before its fresh observation. Command7 must prove
+actual private3.14 interpreter selection, not merely correct argv in a fixture.
+All55 held benchmark hashes remain unchanged and unstaged; 931 held labels unread.
+Full27 offline dependencies, installed/all-seven-target/minimum+current SDK checks,
+separate72h/24h studies, measured benefits, physical capacity, freeze, independent
+exact-artifact builds and release verification remain required. No publication.
+
+## October 13 earlier execution: fresh scope and resolution passed; UV output contract corrected
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical, platform, benefit, capacity, endurance and

@@ -1,4 +1,74 @@
-## October 13 current handoff: strict UV target output correction before fresh215 qualification
+## October 13 current handoff: qualified runtime; interpreter and namespace setup fixes
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Full
+original release scope is unchanged; only five-human trial waived. Previous40
+checkpoint is historical. ROOT owns W/Git/tests/VM/V; existing requested GPT-6.1
+Sol prepares source-only E and static reviews. All55 held benchmark hashes are
+unchanged and unstaged; 931 held labels unread. No ROOT handle is live; no push,
+merge, tag or publication occurred.
+
+Actual216 all61 controls passed; corrected distinct guest-adoption/host-copy join
+and genuine UV qualification passed. E/linux216-version-root-review01.json24,898B
+SHA256 `0ebe8e78a9be9932792a2e69e4a330ea330f083a28a61ba84dfe1e771e2c7605`.
+Genuine guest raw bytes and exact guest path remain unchanged; only authenticated
+host copy is read locally. Source216 prime held before dispatch (old209 expression
+paths/short UV fixture), hold2,311B SHA256
+`dbc0080f6d20d2e228746e837aab186b0ec916f11e696a9f8632b55ef0765974`.
+Fresh217 fixes passed all69 controls. Actual217 UV independently passed:
+E/linux217-version-root-review01.json24,898B SHA256
+`43bc4824bdb2599f944c6b75a3dad6d873f2f308cab54a206026d010583ccc81`.
+Separate prime-scope passed; review226,591B SHA256
+`3f67361e8eead875fa0eb63005001dcfa03086211ac569619c1241383b49cb17`.
+Both fresh admissions used unchanged120-second host-terminal timestamps.
+
+Actual prime217 failed `717849`/session47700/`d3714c`, exit1. All28 host commands
+attempted; 31 preflights, closed22 imports, original25 source174 files and24 courier
+hashes were available. Guest namespace/lo/strictUV/privatePython3.14.7/Node24.19.0
+checks passed, then inner command7 UV pip selected `/usr/bin/python3` (3.12.3/cp312)
+because no `--python` argument was supplied. Hypothesis6.168.0 staged wheelcp314
+cannot satisfy that interpreter. No Node install/generator/cache success or installed
+test claim. Preserve all217 outputs and source; no rerun into those destinations.
+
+Full failed-prime audit `1341e7`: E/linux217-prime-failure-root-review01.json83,789B
+SHA256 `254f6475be5bf49f6ef0aaf502939b548e0809758177aae3e2f657568401b983`.
+59 host/118 full streams/journals, nine guest receipts (owner+eight shim/Adapters),
+actual requests/child births/exits/captures/caps/clocks and current owner PID absence
+from authentic early driver adoption (no birth inferred)/group25505 absence verified.
+Negative semantic review01 remains73,911B SHA256
+`b86d99681189e4603588f1f12a873a5b11e67946356db1c8208ac4b521e8fa59`.
+Synthetic collection `1e0084`/session56111/`ac6864` exit0, original45guest/60host.
+Root collector member path corrected before dispatch: generator --output is a
+directory; read prime217-work/node-test-dependencies.json/manifest.json.
+Auditor now reads HOST scope/version capabilities from authenticated ROOT config
+and source-resolution, since guest config intentionally omits those host paths.
+
+Source218's explicit authenticated privatePython `--python` fix was tested in the
+entire75-case suite `9221f5`/session7462/`0f3803` exit1:72pass/1fail/2error.
+Expression-built owner/result paths retained217, conflicting with prospective218
+paths. No218 guest action. Full source/control/raw failure audit `869ab2`,
+E/linux218-controls-failure-root-review01.json3,455B SHA256
+`7b39dd5bd6d7e64db44acaf0e7c940317920192e6cca1bda1019da909a11b092`.
+Do not edit sealed218 or pool72 passes. Sealed219 derives namespace from
+exact authenticated execution/config identity and joins owner/result/work/commands/
+ledger/adoption before writes; retains privatePython pin and full27 requirements.
+ROOT review passed and the entire80-case fresh suite passed `dac48d`/session38110/
+`345cac`. Independent `4dafe3`: E/linux219-source-controls-root-review01.json8,200B
+SHA256 `790f74b48aa7badc3e7879cbb0675850490d8ad0a89f67992dff4775b99ebc7b`.
+All75 names retained plus five new identity/config tests. The sealed source retains
+NULL prospective roles; this external ROOT review is the actual control authority.
+Current actual scope/version/prime/admission roles remain pending. No219 guest work.
+
+Next ROOT: prepare full219 scope->audit->resolution->independent transport audit->version path
+plus raw collection/audit before taking fresh167 observation. Actual privatePython
+selection must be verified in command7 request and real installer output. Prime
+requires a separate fresh scope after new qualified version. Preserve full21 Python
+wheels/six Node tarballs/fullPROV+OTEL/minimum+currentprotobuf inputs, original
+120/45/60/600/660/UV30/900clipped/fixed5/resource caps and complete407 source.
+Then current208 installed SDK qualification. All original platform/72h+24h/benefit/
+capacity/freeze/independentbuild/distribution gates remain open. Update and independently
+verify checkpoint41 after committing only these two documents.
+
+## October 13 earlier handoff: strict UV target output correction before fresh215 qualification
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 the entire original ten-package release plan and every remaining gate; only the
