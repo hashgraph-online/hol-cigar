@@ -1,3 +1,78 @@
+## October 14 current handoff: nineteen P231 link controls passed; complete worker pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages and every numerical/platform/endurance/benefit/capacity/
+distribution gate; only five-human trial waived. Previous goal turn and this turn
+made actual progress. Older entries below are historical. ROOT owns W/Git/runtime/
+VM/V/tests; existing GPT-6.1 Sol agent /root/cigar_015_recovery remains SOURCE-ONLY E.
+
+Actual exact16 UV-link/target metadata passed50faf3/session82768/terminal4690e9 exit0.
+Independent E/linux230-cache-target-metadata-root-review01.json12082B SHA256
+92f71fc3793061ddc5859cb41bc05e415b78d78e8ad62ec859832958ee8214f3 (431c3c).
+All16 declared d9e0 links joined to anchored UID0 target-directory metadata with
+before/post/final rechecks. Canonical six-field historical rows are independently
+derived from pinned complete raw captures. No file bodies, link following or sweep.
+
+Actual13 new wheel-URL controls passed199f02/session73014/terminal75f47e exit0.
+Independent E/linux231-local-wheel-controls-root-review01.json3778B SHA256
+e31e4d8dc27adf1526e625868c72f3cdf6108de3aa11cf119028679eb62dd1a6 (e3aea4).
+Four pure role/pin cases and nine genuine Linux UID0 filesystem cases verified:
+exact wheel accounting, unadmitted/wrong URL roles, escaping targets, file targets,
+writable/wrong-owner targets, real replacement and failure/deadline refusal.
+Linux fixture symlink chmod was removed before execution; actual0777 assertion kept.
+No skipped cases, pooled runs, cap changes or production-policy relaxation.
+
+Whole-root accounting also needs four old230 wheel-venv aliases. Exact four-link/
+two-target metadata passed4720a1/session6720/terminal65692f exit0.
+Independent E/linux230-historical-installer-target-metadata-root-review01.json20002B
+SHA256e6952a99d570906710a98f56d6a943235330ea752ec78774e619c22eec3ed010
+(cfb88d) verifies only registered private Python regular-file metadata and old
+wheel-venv/lib directory metadata; no bodies or following aliases.
+
+Six historical-installer controls initially6be4f0/session2636/terminal177fc7 exit1:
+five passed, parent-inode case hit earlier leaf-change guard because rename updates
+link timestamps. All five exact dispatched module/guard bodies and HOST runner
+preserved at E/linux231-historical-controls-failed-source-root01/capture.json before
+the fixture-only correction. Three moved synthetic leaf identities refreshed while
+old parent anchors/all target pins and exact ancestor assertion remained unchanged.
+Fresh COMPLETE six-case run19c388/session2886/terminalfe6d20 exit0; independent
+E/linux231-historical-installer-controls-root-review02.json3638B SHA256
+47b9ad6623868e7f0a0138e1fdf7dc5a2b8fa246130db6a7ccf671afb80360f6 (55a94b).
+No production change, skipped case, reused failed output or pooled subset.
+All nineteen tested core bodies are externally bound and must remain unchanged.
+
+Unsealed full source E/linux015-maintained-installed-proposal-231 current03 prototype
+had coherent62 descriptor inputs/44Python/27runtime/54 new imports/12 read-only
+reuses/84 cases = original58 +13URL +6historical +4proof projection +3candidate stream.
+ROOT checked all hashes/AST/current vector at34d009. This is STATIC SOURCE evidence,
+not a seal/import/control qualification. Never overwrite existing12 guest proof copies.
+Candidate wheel hashing must use the new exact4923998/SHA3faf/path-only streaming
+function; original archive dependency_hash remains restricted to archive directories.
+ROOT found/fixed the wrong candidate call before sealing; actual candidate/proof
+checks and complete original58 successor execution remain pending.
+
+CURRENT NEXT: source03 metadata becomes historical/unadmitted as agent finalizes
+runtime-compatible descriptor/registration/import/control launcher and narrowly
+declared synthetic refusal-fixture lease. Existing full-suite snapshot rejects non-
+UID0 metadata, while the immutable wrong-owner negative case deliberately chowns
+one synthetic directory501. Preserve defaultUID0 snapshot and production SDK monitor.
+Only exact case/target, stabledev/ino/type/mode/nlink, owned parent anchors, trusted
+source and original self.end may authorize that one transient refusal fixture.
+Retain issued lease/closure/restoration evidence; stale/malformed/outside/different
+entries refuse. Cleanup only exact owned synthetic target within existing fixed5.
+Do not pause scanning, exclude a subtree, accept genericUID501 or edit tested bodies.
+Preregister added lease guards; total must retain all84 plus new guards. ROOT reviews
+final coherent source and source-only before-effects contracts, then runs54 imports,
+ALL registered controls fresh, genuine new scope/resolution/dispatch/full maintained
+prepare and separate offline. No public190 observation until runtime source ready.
+
+All ROOT runtime sessions terminal; no endurance active. Public189 historical,
+190 unused. Linux running; macOS/Windows stopped. All55 held benchmark hashes
+unchanged/unstaged;931 labels unread. Full prepare/offline/min-current platforms,
+72h/24h, retrieval/durability/task benefits, physical capacity, final independent
+artifact/SBOM/signature/release qualification remain pending. No push/merge/tag/
+publication, live models, company data or billable cloud.
+
 ## October 14 current handoff: actual230 scope passed; installed prepare failed on cache-link policy
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Keep all
