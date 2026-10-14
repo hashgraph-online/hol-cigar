@@ -1,4 +1,61 @@
-## October 13 current handoff: actual109 passed; full current Linux candidate available
+## October 13 current handoff: real117/UV qualified; isolated generator import fix pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
+all ten original packages/gates; only five-human trial waived. Previous goal turn
+made actual progress. This one qualified117/UV and audited installer/generator
+failure and cache metadata. ROOT owns W/Git/VM/V/tests; existing GPT-6.1 Sol
+SOURCE-ONLY E. All55 held hashes unchanged/unstaged;931 labels unread. No publication.
+
+Sealed222 all117=109+8 passed489a1d/89862/8dedfc; independent67608c authority
+linux222-source-controls-root-review02.json11,045B/f22b3c353f1a28482aab05200a70904887f5f2bf6cca60241960e140143387d8.
+Use exact REVIEW02. Frozen fixture protocol stays controls221; actual222 markers/
+paths/cause/owners prove fresh generation. ROOT reviewer01's schema assumption
+preserved failed. Before seal, new bounded-cause test Constant/keyword mistake fixed.
+Original174/source remains immutable; version embeds derived4ce/18025 +402f/23325.
+
+Original chainplan01 and helperguards kept old221 SHA/10222 byte literal; e98d60
+failed before170 observation. Use EXCLUSIVE admission preparerroot02 versions and
+sourceplan02,10,241B/acfcc79b92b702613e70176a0d6854d8d1ca59043e0ede2c16eb1f8dabbbdaa0.
+Independent41e847 review02,5,234B/30b7986908019026df82e25c581555e54920e10842181b9ac41268d30781200e
+evaluates both executable pin/schema guards, rather than trusting plan JSON alone.
+
+Fresh1705ce60a; scoped7a63b/62716/e7d48a0; actual20ebe3/57965/6106030;
+collecta85de0/58774/e225790. Independent e9be97:
+linux222-version-root-review01.json25,936B/fbe29a83ec489fa52a1e02f9110a4a20aacf5e67e93672dfc79c02dd5b868f34.
+ExactUV38/GNU/full27host54raw/8hashes/source17425/derived helpers/real fullroot
+samples/primary_causeNone/current birth+groupabsence/original60066030fixed5 passed.
+
+Separate171061d57; scope6423fb/42255/a50f840; actualprime26cb04/38371/bc44df1;
+collect8073d8/86357/8514410. Complete nine request/adoption/exit/capture/raw records:
+1-8 exit0;9 exit1/reaped/not timedout. Private3.14.7 installed19 Python packages;
+six authenticated Node tarballs installed. Generator -I script lacks sibling
+context_distribution import; phase/inner/manifest absent. Failure audit1cdac4:
+linux222-prime-failure-root-review01.json140,373B/9124817bf18608253981e90602cba98f69f6487a887f7dc6e3825351274053af.
+Full59host118streams/journals/24courier/22imports/1069closure/all27/eight success/
+negative9+outer/firstcause/sharedledger/owner26426PIDwithoutinventedbirth/group26427
+absence/original clocks+held55 passed. prime_qualifiedFalse; never reuse as success.
+
+Metadata757f22/48148/f4f7f70; independent0a5f38:
+linux222-cache-target-metadata-root-review01.json281,030B/5165b5166a3f31eaea1cd42590fd34b5bffc75cf5583abff1c9bccf7cf4e83b9.
+raw_observation.rows contains19 canonical link/target fields plus before/open/after/
+post anchored metadata. ExactUID0/0777/nlink1/currentroles/index/lexical archive16/
+owned nofollow targets verified45/60/fixed5/groupabsence. No bodies/follow/install/
+delete. Combine exactly these19 with OLD21947f69/e2a078 authorities for history38;
+neither failed cache can be deleted/skipped/broadly allowed or called a full prime.
+
+Existing agent SOURCE-ONLY224 authenticates isolated generator bootstrap and
+history38, preserving117 plus new import/scope/cap cases. Installed223 unsealed/
+deferred; inspect actual live state before continuation. All ROOT handles terminal,
+next public172 unused. Full current candidate8ba6/c679 available with281 copies/
+clean407/incomplete matrix diagnostic; not an independent/final build. Future full
+installed phases need correct base/venv PYTHONHOME and LD boundaries, staged full
+source/candidate, exact27 dependencies, owned configs/cachebridge and EVERY Runner900/
+runtime30/oracle30/Git30 subprocess clipped original2160guest2190host/shared5.
+Preserve fullwheel/sdist/PROV/OTEL/legacy/53TS/oracle/referenceapps/sharedviews.
+All minimum/current, seven-platform, separate72h/24h, benefit/fullcapacity/backuprestore/
+freeze/independentbytebuild/release gates remain; original174 and all failures preserved.
+
+## October 13 earlier handoff: actual109 passed; full current Linux candidate available
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages/gates; only five-human trial waived. ROOT owns W/Git/

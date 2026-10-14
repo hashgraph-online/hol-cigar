@@ -1,4 +1,54 @@
-## October 13 current execution: full109 controls passed; complete Linux candidate assembled
+## October 13 current execution: full117 and real UV passed; dependency installers succeeded
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and numerical/platform/endurance/benefit/capacity/distribution
+gates remain; only five-human trial waived. Previous goal turn made actual progress.
+This turn qualified117/UV, executed both installers and audited their final failure.
+All55 held inputs unchanged/unstaged;931 labels unread. No publication.
+
+Sealed222 adds eight version-path controls to109. All117 actual
+489a1d/89862/8dedfc passed; independent67608c review02,11,045B SHA256
+f22b3c353f1a28482aab05200a70904887f5f2bf6cca60241960e140143387d8.
+Before sealing, ROOT corrected an AST Constant/keyword test defect. Frozen fixture
+protocol still controls221 while actual paths/marker/cause are222; ROOT reviewer01's
+renamed-schema assumption remains failed,02 matches exact frozen producer.
+
+Preparatione98d60 failed before fresh170 because two helper executable guards kept
+old221 hash/incorrect10222 bytes. Original plan01/helpers remain preserved. Exclusive
+root02 preparers fix only exact f22/11045. Sourceplan02,10,241B/acfcc79b92b702613e70176a0d6854d8d1ca59043e0ede2c16eb1f8dabbbdaa0;
+extended41e847 review02,5,234B/30b7986908019026df82e25c581555e54920e10842181b9ac41268d30781200e
+evaluates both actual pin/schema117 guards before dispatch.
+
+Fresh170 scope d7a63b/62716/e7d48a, actual20ebe3/57965/610603 and collection
+a85de0/58774/e22579 all exited0. Independent e9be97 version review:
+25,936B/fbe29a83ec489fa52a1e02f9110a4a20aacf5e67e93672dfc79c02dd5b868f34.
+Exact38-byte UV0.12.18 GNU/full27host54raw/eight courier/source17425/derived
+scanner+collector/real pre-output fullroot samples/primary_causeNone/adoption/current
+birth+groupabsence and original600/660/30/fixed5 passed. Original174 unchanged.
+
+Separate fresh171 scope6423fb/42255/a50f84 passed. Actualprime26cb04/38371/bc44df
+exited1; collect8073d8/86357/851441 exited0. Firsteight commands succeeded:
+actual7 pinned privatePython3.14.7 installed all19 packages; actual8 added six local
+Node packages. Generator9 exited1/reaped/not timedout on context_distribution
+ModuleNotFoundError under -I; three phase/manifest outputs absent. Independent
+1cdac4 failure audit140,373B/9124817bf18608253981e90602cba98f69f6487a887f7dc6e3825351274053af
+verified59host118raw/journals/24courier/22imports/full1,069closure/all27archives/
+eight successes/negative9+outer/firstcause/ledger/owner PID and group26427 absence
+and all original bounds. Owner birth is not inferred; prime_qualified=False.
+
+Metadata-only757f22/48148/f4f7f7 passed; independent0a5f38 cache-table review:
+281,030B/5165b5166a3f31eaea1cd42590fd34b5bffc75cf5583abff1c9bccf7cf4e83b9.
+Exactly19 new222 links/anchored targets verified under45/60/fixed5; no bodies,
+link following, installs or deletions. Future monitors must preserve/authenticate
+these19 and immutable19 historical219 links, all38 counted in the fullroot.
+
+Next SOURCE-ONLY224 authenticated isolated generator bootstrap/history38 controls,
+retaining117 plus new cases; then fresh full runtime qualification. Installed223
+remains unsealed/deferred; complete candidate8ba6/c679 remains available. All ROOT
+handles terminal; next public172 unused. No installed/endurance/benefit/final release
+claim; all original gates remain mandatory.
+
+## October 13 earlier execution: full109 controls passed; complete Linux candidate assembled
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical, platform, benefit, endurance, capacity and
