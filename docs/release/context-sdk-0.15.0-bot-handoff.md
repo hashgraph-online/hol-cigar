@@ -1,3 +1,72 @@
+## Continuation: eight Linux regressions passed; full compiler remains failed
+
+Readiness estimate remains approximately 45%; 0/10 work packages are fully
+qualified. All 13 qualification categories remain required; only the five human
+trial is waived. The app goal reports paused; the user's continue instruction
+authorizes ongoing development. No release is qualified.
+
+C241 source review cb1614 passed. Actual Linux eight-test run
+1a0c4b/session84356 ended7aa474, exit0. Independent raw test/20-entry fixture audit
+06cdbe is linux241-compiler-guards-root-review01.json, SHA256
+1b7ea78e3ba6563d42b6f136f1259443aae45ae766af499172546f4f197bbefa.
+Original six test methods are unchanged. Both full-byte native regressions pass.
+HOST group cleanup, all source/runtime pre/post identities and full fixture
+bodies were verified. Guest later absence was subsequently observed by collection.
+
+New source admission was copied exclusively into a UID0 proof leaf:
+771098/session14908 ended126ba4, exit0. Independent395a8b review joins identity
+64769/2945343/10338 and hash7e589dac20068db8f6d40931c3aeec718c31602da829c6b319f3c59300e5af2f.
+The original715 identity copy240 is reused and authenticated again by bootstrap.
+
+TransportT01 was rejected before execution for stale common/compiler hashes.
+Rejection156717 is retained in linux241-transport-stale-pins-root01.json. Frozen
+T02 corrects all5 bridge pins; independent96f137 verifies all source bodies,
+8 command envelopes (max23016 bytes), original failure function, source FD custody,
+early terminals and module file contexts. Transport review SHA256
+37f637ac1c737a2c0a2826836fc70f698b312f7775ced513f3ecb20a37af5cd1.
+Root's interpreter path adds31 bytes to five put commands; the actual encodings
+were independently reproduced within the original32768-byte limit.
+
+Actual compiler f41ff9/session21511 ended d6b5e3, exit1. All7 courier operations
+pass,715 originals authenticate, and24 native comparisons complete. Source25,
+_pyrepl/_threading_handler.py, fails CacheNativeComparisonFileTrust. Failed-result
+238161B SHA58bb5b5280bb207d8711d7930db6b983c7ce7f3466792db5edb7f4dd77950099.
+Generated6573B SHA c99c92844503058707d932724de3d1d541d5bcee14b0e9f3ae09a9d6abdc0adc;
+native6619B SHA98fb8c58de21f17fdafc6f66e5562f99c6f64ebd3b34303c39e16b61f4e6b5d8.
+Headers and decoded code fields/nested filenames match; complete bytes differ.
+The full655-file check is failed. No cache promotion or SDK qualification occurred.
+
+Collection01 exceeded its2MiB all-body cap and remains retained as failed.
+Collection02 reads all metadata/hashes plus bounded JSON receipts. Collection03
+adds precisely the three failing bodies, authenticated against collection02.
+Actual52e840/session83865 ended cbd4aa, exit0. Independent audit a6936d,
+linux241-failed-build-root-review01.json9073B SHA256
+d0025ae3591112f0f397d589d90e5c5ff37311fa66178b937d9575dc91325f50,
+verifies129 entries/108 file hashes/21 directories,36 retained bodies,715 original
+receipts,75 acquisitions,24 comparisons, all8 HOST terminals/raw streams/cleanup
+and absence of all10 recorded guest births/groups. Collector observer later
+absence is unknown; uncollected artifact bodies remain preserved in the VM.
+
+Exact source and both bytecode bodies are in
+linux241-native-marshal-failure-fixture-root01 with their authority manifest.
+Actual local HOST3.14.7 probe1a622d reproduces both failure hashes when manual
+compiled code is held during py_compile. Releasing it after header/code_contract
+and before reference compilation gives identical6573B/c99c... outputs. This local
+diagnosis does not qualify Linux generation.
+
+The existing GPT-6.1 Sol agent completed a new immutable C242 packet: retain
+the local code reference while encoding, release the caller's code before native
+comparison, preserve all8 test methods, and add the exact failing-source lifetime
+regression. Its final vector is linux242-compiler-coherent-source-vector01.json,
+SHA414e0e134aaa8c10cd16b4d8e44c961fbed953c03bebb882799e73199077b435.
+The source packet remains unadmitted. Root must review final pins/all5 bridge joins,
+run9 native guards, then
+complete all655 comparisons and715 identities under the original45G/660H/fixed5.
+Only then may promotion/cache-use/full127/SDK and original release gates proceed.
+C241/T01/T02 and every guest241 output remain immutable. Next public counter224.
+All Root runtime sessions are terminal; no endurance is active. Held55 benchmark
+inputs and931 blinded labels remain unchanged/unread. Capacity gates are unchanged.
+
 ## October 14 continuation: real compiler failure diagnosed; successor required
 
 Goal active; approximately45%,0/10 fully release-qualified. Root80 checkpoint and
