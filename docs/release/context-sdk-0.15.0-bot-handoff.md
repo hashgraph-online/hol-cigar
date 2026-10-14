@@ -1,4 +1,58 @@
-## October 14 current handoff: P233 fresh full103 passed; SDK admission next
+## October 14 current handoff: corrected controls proof copied; scope source pending
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+turn actual103 qualified; this turn actual proof imports/dispositions and corrected
+audit metadata replay independently qualified. All original release gates remain.
+No Root VM live handles, SDK or endurance. Next unused public counter199.
+
+Use corrected control review `linux233-controls-root-review03.json`843,998B /
+`b477f445e9941d0340ad90e6a636d1a29ab0bfddafd6474751082b5679176e03`.
+It replays the same actual103 run and fixes only the outer adoption metadata alias:
+the prior audit's handshake loop overwrote its local `adoption` variable. All
+original test/source/body/clock/group assertions remain. Keep f750/a7ad historical
+reports immutable; recover actual outer identities from the native capsule.
+
+Corrected host proof is now copied to the new exclusive guest leaf
+`ROOT/proofs/installed233-controls-review-root03.json`, same843,998B/b477,
+UID0/0600/nlink1, identity
+`[64769,2945321,843998,1791976267545944153,1791976267545944153]`.
+Independent `linux233-controls-proof-import-root-review02.json`8,283B /
+`2aa8c43bc54302a6013d49e43bce19019c5ac565cc2925d251c55e6b9b888437`
+joins copy `bc141f/session65799/82faf9` and disposition
+`5c7746/session40271/c9bba2`, both exit0. Copy owner34912/ticks21322141/group34908
+absent. Older original f750 copy and owner34880/ticks21274332/group34876 are also
+qualified in copy review01 / `09bc5b58d1013abb09cad2e8d81535e53122c47a316cfd0eec37838996d982c2`.
+Register both regular proof leaves and both real actor groups; use corrected03
+for the SDK configuration. Never rerun either exclusive import or overwrite leaves.
+
+Native capsule `linux233-native-outer-actor-capsule-root01.json`7,310B /
+`65818bf26b8ef4189e93ef2071521a9d99aa26a2874975c6435ea7155e24eebe`
+authenticates outer failed23234596/ticks21143426/group34592, first23334698/
+ticks21200220/group34694, success23302 outer34788/ticks21238990/group34784, and
+diagnostic ps child34765 (birth/group genuinelyNULL), plus firstcopy owner. Actual
+diagnostic-reader/focused-wrapper self-identities were not recorded. A fresh
+exact-private-interpreter cohort with only actual current observer, conservative
+zombie rejection and stable pre/post exe/UID checks must cover these historical
+read-only classes without guessing identities or restamping original tests.
+
+Sol `/root/cigar_015_recovery` SOURCE ONLY E closes three currently unsealed drafts:
+`linux015-installed233-scope-observer-proposal-root01`,
+`installed233-maintained-dispatch-source-root01`,
+`linux233-full-scope-review-draft-root01`.
+Current proposed roster206 actors/120 groups, native108 cache/eight installer
+guards and cohort region reviewed semantically; final resolver/raw-role closure,
+original33/14 fixtures, focused native/cohort refusals and final manifests remain.
+Do not pin these unfinished sources as admitted or execute unresolved launchers.
+The exe/UID pre/post correction is requested; no cohort or new scope test is claimed.
+
+Next Root action: finish coherent source review/seal, fresh original33/14 plus
+added meaningful controls, actual full scope/raw/resolver/dispatch, then SDK
+prepare2160/2190/R900/ordinary30 and distinct offline. Preserve407+6/tree14795/
+candidate282/29 runtime roles/57 controlsources and all original requirements.
+Root must create a verified checkpoint after this documentation commit. Keep55
+held benchmark files unchanged/unstaged and931 labels unread. Goal remains active.
+
+## October 14 earlier handoff: P233 fresh full103 passed; SDK admission next
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Current
 turn is progress:61 stage and a fresh complete103 suite independently qualified.

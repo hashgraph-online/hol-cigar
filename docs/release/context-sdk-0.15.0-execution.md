@@ -1,4 +1,51 @@
-## October 14 current continuation: fresh P233 full103 independently qualified
+## October 14 current continuation: corrected proof imported; full scope source closing
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. Previous
+turn was progress: actual fresh103 qualified. This continuation revalidated all
+702 Root61 critical pins and55 held hashes, imported the complete proof, corrected
+an audit metadata alias and qualified a new corrected proof copy. SDK is pending.
+
+The full103 audit's handshake loop reused `adoption`, so the output field
+`raw_guest_adoption` pointed to its last child rather than the outer owner. The
+original raw captures were correctly verified before that loop; tests, source
+pins, clocks and group-disposal checks remain valid. New independent replay
+`linux233-controls-root-review03.json`843,998B /
+`b477f445e9941d0340ad90e6a636d1a29ab0bfddafd6474751082b5679176e03`
+fixes that metadata alias using a distinct child variable, with no tests rerun.
+Preserve the old f750 report/copy and a7ad failed232 report; neither is edited.
+
+Original proof import `c01adc/session34986/aac587` exit0 and disposition
+`8fa341/session73755/4772fc` exit0 independently qualified in8,264B /
+`09bc5b58d1013abb09cad2e8d81535e53122c47a316cfd0eec37838996d982c2`.
+Corrected copy `bc141f/session65799/82faf9` exit0 and disposition
+`5c7746/session40271/c9bba2` exit0 independently qualified in
+`linux233-controls-proof-import-root-review02.json`8,283B /
+`2aa8c43bc54302a6013d49e43bce19019c5ac565cc2925d251c55e6b9b888437`.
+New guest leaf `ROOT/proofs/installed233-controls-review-root03.json` contains
+the exact843,998B/b477 body, UID0/0600/nlink1. Original60/45/fixed5 preserved;
+all importer births/groups absent. A stale input-review path was caught in
+preflight and corrected in a new admitted launcher before VM effects.
+
+Native actor capsule7,310B /
+`65818bf26b8ef4189e93ef2071521a9d99aa26a2874975c6435ea7155e24eebe`
+recovers actual outer232/first233/successful23302 identities from original pinned
+raw logs. The diagnostic reader and focused wrapper self-identities were not
+recorded; never infer them. New scope source must prove fresh absence of other
+exact private-interpreter actors, including conservative zombie checks, within
+its original45 clock. Root reviewed the proposed native108-cache/eight-installer
+guards and two-sweep cohort region; requested stable pre/post executable and UID
+checks plus focused refusals. These sources are still unsealed and unexecuted.
+
+Sol SOURCE ONLY E closes the full scope/raw/resolver/dispatch proposal with206
+authenticated actors/120 groups, remaining native/cohort controls and original
+33 scope/14 dispatch guards. Missing final descriptors/admissions remain pending.
+Root must review and qualify the coherent bundle before actual scope/raw,
+configuration admission and full SDK2160/2190, then distinct offline. No current
+scope, SDK, platform, endurance, benefit, capacity or release pass is inferred.
+Public197/198 used and historical;199 unused. All Root VM handles terminal.
+55 held files remain unchanged/unstaged;931 labels unread. All original gates remain.
+
+## October 14 earlier continuation: fresh P233 full103 independently qualified
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. This
 continuation qualified the complete fresh103-case Linux control run after fixing
