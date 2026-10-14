@@ -1,4 +1,74 @@
-## October 13 current handoff: current native203 qualified; hold failed204 and inspect corrected205
+## October 13 current handoff: retain successful205 stage/tools; fresh206 packages and207 capability next
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages/gates remain; only five-human trial waived. ROOT owns W/Git/
+tests/VM/V. The existing requested GPT-6.1 Sol agent prepares source-only206,
+then207. All55 held files unchanged and931 labels unread. Previous checkpoint37
+is historical; this turn made progress through actual62 controls and two genuine
+guest prerequisite qualifications. No ROOT runtime handle remains live.
+
+**205 is sealed; all62 fresh controls independently passed.** Actual
+`4a20b1`/52571/`6cd23b`, exit0; review `99e1b9`,
+E/linux205-source-controls-root-review01.json SHA256
+`d13271ea9000d9d8ca7be800fb335970406940ac4a64e34f832292adb29ed78d`.
+Retain failed ROOT reviewer01's fixture-prefix assumption;02 audited actual
+prefixes in fresh output, without rerunning controls. Modeled ownership fixtures
+remain synthetic; actual guest phases separately proved UID0 staging and custody.
+
+**Retain successful actual205 stage and tools; do not rerun them.** Stage
+`0cfa07`/65410/`eb501a`, exit0; independent `656118`. Full audit SHA256
+`9e4de56936f1b5bf91ec401c261a1976dfdff69b0c110d9cd92acfe7a930212c`;
+E/linux205-private-tool-stage-root-review01.json6,580B SHA256
+`51ea2382a9f37078e0a2ef25cddffbe7053efada47e355566ad2d75d9a752e5b`.
+Tools `424725`/35090/`792181`, exit0; independent `509b6b`. Full audit SHA256
+`0adaf8c4ead08f800607c8c9581f80a7e6b9f8cc9ff8f21912ca8ed62dbfbf8e`;
+E/linux205-namespace-tools-metadata-root-review01.json5,406B SHA256
+`7d291eff64bb73a38cf0f881a29b0a67d0688a0d878c2570bc45564f78270fd2`.
+Each has31 host receipts/full62 streams; tools also three actual guest receipts
+and authenticated ldd raw queries. Real private0755 copies have full SHA/identity
+joins, donor mount04755 unchanged, authentic courier/adoption/disposition passed.
+OS library paths were observed without full-body hashing or hermeticity claims.
+Keep each original45guest/60host/fixed5. Original204 failures stay failed.
+
+**205 capability refused before output or guest action**, `30d2b5`, exit1.
+E/linux205-capability-serialization-hold-root01.json SHA256
+`41a12bd917128b58f976f4b3e7c6e416c0e15d74b7218d0a2a530e38bd3b243c`
+pins the genuine roles and absence of host output. Default JSON size66,763B
+exceeds65,536; actual compact transport before clock64,451B, reconstruction
+with prior real clock/newline64,748B. Prior clock is solely a size fixture.
+Fresh207 must preserve every full review and the existing limit, check exact
+compact bytes including newly acquired actual clock BEFORE file creation/copy,
+and retain32KiB argv/original45/60/fixed5. Use actual205 stage/tools schemas,
+source-manifest/raw protocol/custody joins and tools root205 unchanged; new207
+capability output/courier/control paths. Add genuine-size/boundary/expiry/source
+controls before fresh admission. No namespace capability or UV prime is qualified.
+
+**Fresh206 authentic packaging bridge is available entirely in E.**
+E/linux206-current-package-inputs-root01.json289,313B SHA256
+`323ff9c21a0ef8773e80d59c2e5bf1edf2e1bd248dce575af15d896b45602b8b`;
+independent E/linux206-current-package-inputs-root-review01.json1,866B SHA256
+`21e0d9fbfcf8be1798da9bdf47c9c7d48128a5af159406cc98e900bbcde386a3`.
+Actual44/current5 native artifacts,407 maintained and191 SDK source hashes joined
+to clean26a source154/current203. E/linux206-source-inventory-root01.json is the
+exact4,309,939B original with schema wrapper.rows14,795, SHA256c24dc7d... .
+Retain failed preparer01's schema assumptions;02/audit passed. Historical source
+template is E/linux015-sdk-distribution-proposal-144; no historical archive or f0
+native product may be reused as current. ROOT must inspect/control/audit206 before
+actual fresh host packaging under original180/shared5/six steps/full archive
+contracts. No206 package/control run has occurred. Agent remains source-only.
+
+**Next ROOT public counter159.** Last observed158 LinuxRunning4CPU8GiB,
+mac/WindowsStopped; use a fresh proof when admitting guest work. Native197,
+collection200, source202, failedtools202, diagnostic62182, controls203/transfer203,
+failedstage204/diagnostic22351 and controls20552571/stage65410/tools35090 are all
+terminal; no restarts. Inspect sealed206 and207 when available; preserve actual
+202source407 and all existing176/178/185/current203 proofs. After successful
+207 actual independent capability audit, prepare a fresh resolver/version/prime/
+installed run; never193's192-schema binding or old191 paths. Final platform,
+benefit, capacity, source freeze, independent rebuild, signed exact distribution
+and separate72h/24h endurance remain required. Keep the goal active.
+
+## October 13 previous handoff: current native203 qualified; hold failed204 and inspect corrected205
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Preserve
 all ten original packages and every original gate; only five-human trial waived.

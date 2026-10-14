@@ -1,4 +1,74 @@
-## October 13 current execution: current Linux native artifacts validated; source202 passed; tools202 failure preserved
+## October 13 current execution: actual205 stage/tools qualified; capability held before output on serialization check
+
+Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
+original packages and gates remain; only the five-human trial is waived. The
+previous turn made progress through48 controls, actual204 failure/metadata audit,
+documentation commit320c3ffb and independently verified checkpoint37. This turn
+qualified corrected staging and tools, and prepared current packaging inputs.
+
+**All62 fresh205 controls passed**, `4a20b1`/52571/`6cd23b`, exit0, under original
+60/fixed5. Independent `99e1b9`, E/linux205-source-controls-root-review01.json
+13,716B SHA256 `d13271ea9000d9d8ca7be800fb335970406940ac4a64e34f832292adb29ed78d`,
+verifies complete source closure,62 named raw results, genuine failed-child
+custody/timers and retained walker/stage-disposition fixtures. All48 predecessor
+cases and14 new cases ran afresh; no pooling. UID0/501 metadata models remain
+explicitly synthetic. ROOT reviewer01 failed on assumed fixture prefixes;
+reviewer02 used the actual preserved prefixes inside fresh205 output, without
+rerunning controls. Sealed204 and its original failed disposition remain intact.
+
+**Actual205 stage passed**, `0cfa07`/65410/`eb501a`, exit0. Independent `656118`
+full audit E/linux205-private-tool-stage-root-audit01.json27,120B SHA256
+`9e4de56936f1b5bf91ec401c261a1976dfdff69b0c110d9cd92acfe7a930212c`
+joins31 host receipts/62 full streams, ten courier files/four174 helpers, real
+UID0 donor hashes, three exclusive private0755 new inodes and successful authentic
+owner/acquisition disposition. System mount04755 remains unchanged. The compact
+stage contract E/linux205-private-tool-stage-root-review01.json6,580B SHA256
+`51ea2382a9f37078e0a2ef25cddffbe7053efada47e355566ad2d75d9a752e5b`
+links the full audit and preserves original clock/courier/raw/copy identities.
+
+**Actual205 tools passed**, `424725`/35090/`792181`, exit0. Independent `509b6b`
+full audit E/linux205-namespace-tools-metadata-root-audit01.json29,499B SHA256
+`0adaf8c4ead08f800607c8c9581f80a7e6b9f8cc9ff8f21912ca8ed62dbfbf8e`
+joins31 host/three guest receipts, actual independent private-byte rehashes and
+stable identities, three authenticated ldd queries, complete raw library lines,
+no missing libraries and authentic child/owner/acquisition absence. Tools contract
+E/linux205-namespace-tools-metadata-root-review01.json5,406B SHA256
+`7d291eff64bb73a38cf0f881a29b0a67d0688a0d878c2570bc45564f78270fd2`
+links that full audit. OS libraries are observed, not independently hashed or
+qualified as hermetic. Each phase preserved its own original45guest/60host/fixed5.
+
+**205 capability did not execute.** `30d2b5` returned1 at UVMetadataArgBound
+before output acquisition or guest actions. ROOT `304303`/`82a893`,
+E/linux205-capability-serialization-hold-root01.json2,723B SHA256
+`41a12bd917128b58f976f4b3e7c6e416c0e15d74b7218d0a2a530e38bd3b243c`,
+pins the source, actual admission and genuine stage/tools input identities. The
+check measured default JSON spacing:66,763B. Actual compact serialization is
+64,451B before clock; reconstruction with the prior actual clock and newline is
+64,748B, inside the unchanged65,536B limit. That clock is a size fixture only,
+not a new acquisition proof. Fresh207 must validate the exact compact transport
+and recheck actual finalized clock/bytes before file creation/copy; keep all full
+reviews,32KiB argv and original clocks/bounds. Stage/tools are retained, without
+reruns. No namespace capability or installed qualification is inferred.
+
+**Fresh206 packaging inputs independently passed**, producer02 `c266a3` and
+audit `b4a128`, E/linux206-current-package-inputs-root-review01.json1,866B SHA256
+`21e0d9fbfcf8be1798da9bdf47c9c7d48128a5af159406cc98e900bbcde386a3`.
+The bridge E/linux206-current-package-inputs-root01.json289,313B SHA256
+`323ff9c21a0ef8773e80d59c2e5bf1edf2e1bd248dce575af15d896b45602b8b`
+joins current203 native44/five payloads, actual clean26a source154,407 maintained
+files and191 SDK sources. An exact copy of the original14,795-row source inventory
+allows E-only source preparation. ROOT preparer01's wrapper-schema assertion
+failed before output and is retained;02 corrected the wrapper access. No archive
+was generated. The requested existing Sol agent prepares source-only206, then207.
+Neither historical f0/144 products nor structural fixtures admit new artifacts.
+
+All ROOT handles from this turn are terminal; latest public158 is historical,
+next159. All55 held benchmark hashes remain unchanged and931 labels unread.
+Current203 native qualification remains limited to one generation/target. Final
+installed/runtime/platform/distribution/benefit/migration/backup-restore/capacity/
+freeze/independent-build and separate72h/24h endurance gates remain pending.
+
+## October 13 previous execution: current Linux native artifacts validated; source202 passed; tools202 failure preserved
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. All ten
 original packages and numerical/platform/distribution/benefit/capacity/endurance
