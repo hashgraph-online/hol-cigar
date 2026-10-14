@@ -1,3 +1,44 @@
+## October 14 continuation: compiler draft reviewed; fixed packet pending
+
+Goal active; approximately45%,0/10 fully release-qualified. Root77 checkpoint and
+latest pointer follow this commit. All ten packages/thirteen remaining categories
+are unchanged; only the five-human trial waived. Held55 unchanged;931 labels unread.
+The preceding turn made progress through native import/cache-absence evidence.
+This continuation reverified all3110 Root76 critical pins and HEAD4944f06e.
+
+The existing source implementation agent is running on P240 compiler/common code.
+These files are mutable, not FINAL HOLD, and have not been executed. Root retained
+immutable preliminary snapshots and feedback at
+E/linux240-compiler-preliminary-review-root01/review.json. The review requires:
+
+- Replace repeated complete build-tree scans with preregistered bounded accounting
+  and exact acquired-file registration, retaining full closed-tree phase checks,
+  reserve/output/count caps and unchanged production monitors.
+- Latch/rearm the immutable failure cutoff before ledger IO; retain primary cause
+  before larger evidence, with partial artifacts available for bounded recovery.
+- Bind the original private root and every acquired build directory to exact
+  device/inode/UID/mode; reject parent/base replacements.
+- Validate raw canonical paths before Path normalizes them.
+- Compare all715 original file identities across initial, selected and final reads;
+  matching source hashes alone cannot prove that old identities were preserved.
+- Resolve source admission by explicit authenticated injection, without rewriting
+  frozen sources or introducing a source/report hash cycle.
+
+Verified selection arithmetic:715 runtime files total232467392B;655 source files
+total11773407B; largest source601858B. Two bounded4MiB cache outputs per source plus
+all duplicate-source bodies total at most5506311647B before separately bounded
+reports/journals/temporary files/directories. The original output cap is8589934592B.
+These bounds inform implementation; no measured generation/speedup is claimed.
+
+No tests, cache compilation, promotion or VM mutation occurred this continuation.
+All ROOT runtime handles remain terminal. Next take the first coherent FINAL HOLD
+compiler/guard/transport packet, independently verify the fixes and closed source
+admission, fresh public217/cache absence/source identity, then execute generation
+under original45GUEST/660HOST/fixed5. Promotion/cache-use/core/scope remain required
+afterward, followed by the complete127-plus-new-guards60/60 pipeline and all original
+SDK/offline/endurance/platform/evaluation/capacity/distribution gates. Root owns
+runtime/Git/evidence; Sol remains SOURCE ONLY outside W.
+
 ## October 14 current state: cache absence verified; exact supplement implementation started
 
 Goal **active**, approximately **45%**, **0/10** fully release-qualified. Root76
