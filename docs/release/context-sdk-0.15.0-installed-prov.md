@@ -1,11 +1,54 @@
 # Installed PROV development verification
 
+## Current 0.15.0 development packages
+
+The packages built from native source commit
+`5c5f845857f971e68a440182b0d2a40dc675a61d` now pass the complete installed
+PROV suite: **34 Python tests, 33 Node tests, no skips**, and two independent
+PROV/RDFLib reader checks. Both SDKs produce the same JSON and Turtle strings
+for all three mapping cases, matching the committed golden corpus. Actual native
+authority tests cover revoked grants, forgotten contexts, changed metadata,
+foreign tickets, forged domains and revocation during export.
+
+The bundled worker SHA256 is
+`78dfab1197e245f1cc4b5f049abd51968800ccbddf9249aee183de3117117fd2`.
+The wheel SHA256 is
+`274aa358138aaae702c7724f3735f134f920ffcd96710ba4e594eed4ccfe5f41`;
+the npm archive SHA256 is
+`3b7e3cb166cfa79ac967342cf8f20154787df8eff041faa14c776b5e18105d89`.
+The installed consumers come from the completed Python 3.14.7/Node 24.19.0
+macOS ARM64 compatibility case. The base packages need no PROV/RDF parser
+dependency; the independent readers use the separate pinned test environment.
+
+Actual result:
+`/Volumes/BlackThread_4/cigar-0.15.0-qualification/mac-current-installed-prov-root02/result.json`,
+SHA256 `be73fdfa36c936a4e78e853b7eafef7cc1228a528faece82b5ca80ef876fcb2c`.
+Root's separate review, `mac-current-installed-prov-root-review01.json`,
+SHA256 `8769458d879ba98dd9d7fbc3c394d041ea84e2c7deec55e9b54a3002f9f5826f`,
+freshly joins 2,674 public input/output/log pins and all four terminal owners.
+
+The first launch refused a system Python permission before any tests ran. The
+first actual test run retained 11 passes and 23 fixture setup errors because its
+copied test file lacked the original relative directory layout. Both failures
+remain recorded. The successful successor preserves the complete test bodies and
+restores `sdk/python/tests` beside `sdk/fixtures`; no assertion or test count was
+reduced. The original 180-second aggregate, 30-second command and five-second
+failure cleanup limits remain.
+
+This establishes current unsigned development-package interoperability on macOS
+ARM64. Independent parser acceptance does not authenticate provenance or authorize
+an external action. Final artifacts, other platforms and the remaining release
+gates are still unqualified. Recorded process-group cleanup does not establish a
+census of separate-session descendants.
+
+## Historical installed packages
+
 Work package 08 now has a local check against the current development wheel and
 npm archive, in addition to its earlier source tests. This is a macOS ARM64
 development checkpoint. Final 0.15.0 distributions and other supported platforms
 remain unqualified.
 
-## Current archives
+### Earlier b6c57e development archives
 
 `installed-prov-qualification-04` uses the clean consumers from
 `installed-capability-qualification-01`, built from SDK commit

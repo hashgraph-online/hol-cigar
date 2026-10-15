@@ -1,5 +1,26 @@
 # Client lifecycle race development evidence
 
+## Current installed 0.15.0 verification
+
+The current unsigned Darwin ARM64 packages, with bundled worker SHA256
+`78dfab1197e245f1cc4b5f049abd51968800ccbddf9249aee183de3117117fd2`,
+pass all nine Python and eight Node lifecycle cases, plus 20 Python and 17 Node
+capability-admission cases and the Node package-origin check. Four actual
+bundled-worker known-outcome cases preserve decoded success/refusal across host
+shutdown. The complete maintained test bodies remain unchanged; other declared
+cases use synthetic peers and explicit private instrumentation.
+
+Actual result: `mac-current-installed-lifecycle-root01/result.json` on
+BlackThread_4, SHA256
+`4deef917e7340e88128f66cd73fad26b97a864a420b7b618b49ec3fe6f5f216d`.
+Separate Root review `mac-current-installed-lifecycle-root-review01.json`,
+SHA256 `260bbb9040296777276f9359feec35ea1e3c652f116c2686f8f1a38a488b59c6`,
+joins all 5,356 input/output/log pins and five command terminals. All original
+bounds remain. These tests establish the covered installed behavior on this
+platform; full lifecycle/overload, platform and endurance release gates remain.
+
+## Earlier implementation evidence
+
 This checkpoint fixes SDK shutdown and authentication-boundary races. It is
 source-level correctness evidence on Darwin ARM64 with development 0.14.0
 metadata, Python 3.14 and Node 24. It does not qualify final 0.15 distributions,

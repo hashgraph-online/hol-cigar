@@ -1,3 +1,78 @@
+## Continuation: current installed PROV, lifecycle and capability checks pass
+
+The preceding goal turn was progress: four native macOS runtime cases passed
+248 maintained functional commands, checkpoint98 was committed as
+497d430b96a744012b491b294037b230f968ac7d, and all9,294 pins/55 held benchmark
+files/13 remaining categories were independently reverified this turn.
+
+This turn completes two additional current-package studies against the genuine
+78df worker, wheel274aa358 and npm3b7e3cb artifacts already bound by checkpoint98.
+No SDK, worker or maintained test assertion was changed. Both use the completed
+Python3.14.7/Node24.19.0 installed consumers outside the checkout.
+
+* PROV: actual bf18c1/session63935 ended64cb2c exit0. All34 Python and33 Node
+  tests passed with zero skips, including the native authority refusal cases.
+  Python and Node emit identical JSON/Turtle strings for all3 mapping cases,
+  exactly matching the committed goldens. Both SDK-free readers passed with
+  PROV3.2.2 and RDFLib7.6.0. Result V/mac-current-installed-prov-root02/result.json
+  is833127 bytes, SHA256 be73fdfa36c936a4e78e853b7eafef7cc1228a528faece82b5ca80ef876fcb2c.
+  E/mac-current-installed-prov-root-review01.json811/
+  8769458d879ba98dd9d7fbc3c394d041ea84e2c7deec55e9b54a3002f9f5826f
+  freshly joins2,674 input/output/log pins and all4 terminal owners.
+* Lifecycle/capability: actual64ecd2/session10932 ended924654 exit0. All9/8
+  Python/Node lifecycle cases and20/17 capability cases passed, plus the Node
+  package-origin check. Four actual default-bundled-worker known-outcome cases
+  preserve decoded completion/refusal across host shutdown; synthetic peers and
+  private hooks cover the declared races/admission cases. All5 commands passed.
+  Result V/mac-current-installed-lifecycle-root01/result.json1697057/
+  4deef917e7340e88128f66cd73fad26b97a864a420b7b618b49ec3fe6f5f216d.
+  E/mac-current-installed-lifecycle-root-review01.json888/
+  260bbb9040296777276f9359feec35ea1e3c652f116c2686f8f1a38a488b59c6
+  freshly joins5,356 input/output/log pins and all5 terminal owners. The complete
+  >1MiB plan is independently body-hash joined before JSON parsing.
+
+The existing GPT6.1 Sol agent supplied the complete frozen source packets and
+corrected runners. Root reviewed their full bodies/projections before execution;
+the agent independently rechecked the actual retained results without reruns.
+Both studies retain the original180-second aggregate,30-second commands and
+fixed5-second failure cleanup, bounded logs, stage/temp envelopes and free-space
+floors. All recorded leaders are reaped, streams closed, retained owners zero
+and cleanup errors empty. An empty owned process group is not a census of
+arbitrary separately sessioned descendants. No final-platform, endurance,
+publisher-authentication or performance-benefit claim follows.
+
+Preserve the failures: Root PROV01 fe0f29 refused a normal0775 system framework
+app launcher before output acquisition/SDK dispatch. Root02 corrected only the
+exact system-file exception and flattened installed inventories. Actual b46532/
+session51119 ended8dc1a0 exit1:11 Python passes and23 fixture setup errors because
+the frozen test was flattened outside its original sdk/python/tests layout.
+V/mac-current-installed-prov-root01 remains failed. Source02 and Root03 restored
+the original relative sdk/fixtures layout, preserving all7 test/runner/reader/
+fixture bodies; no test was deleted or weakened. Sources01/02 and runners01/02/03
+remain retained. Root's initial metadata-inspection list/dict TypeError was also
+visible; the corrected inspection did not execute an SDK.
+
+Read [qualification hosts](context-sdk-0.15.0-qualification-hosts.md). Current
+statvfs receipt E/qualification-host-capacity-root01.json1144/
+a96db8a758fabef999019db6e0679f56389b048e84e675aea2f3ce1316295d4e
+confirms each external filesystem totals2,000,189,177,856 bytes, below the full
+durable study's2,151,019,446,272-byte single-volume free-space requirement before
+additional pressure allocation. Cleanup cannot make either external volume
+qualify. No deletion, transfer, disk resizing, VM action or study reduction was
+performed. The Mac endurance reservation is separate:112GiB for both retained
+studies and its floor. Operator questions for dedicated72h/24h host time and a
+qualifying storage mount/host are pending; an unanswered question is not launch
+admission. No endurance is running and all Root runtime handles are terminal.
+
+Overall estimate remains approximately45%, with0/10 packages fully qualified.
+All10 work packages and13 remaining gate categories remain mandatory; only the
+five-human trial is waived. Preserve55 dirty benchmark files,931 unread blinded
+labels, historical failures and original0.14 artifacts. C252/P2 diagnostics stay
+closed. Continue substantive mandatory qualification from these current bytes;
+do not repeat green contract cases solely to erase retained preparation failures.
+Checkpoint99 follows this local documentation commit and checkpoint98. No push,
+tag, merge, live model, company-data access or publication occurred.
+
 ## Continuation: four native macOS installed-SDK runtime cases pass
 
 Overall readiness remains an estimate of about45%; 0/10 work packages are
