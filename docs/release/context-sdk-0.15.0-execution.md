@@ -1,3 +1,87 @@
+## Continuation: fourteen native regressions pass; profiling prerequisites verified
+
+The goal is active. Readiness remains approximately45%;0/10 work packages are
+fully release-qualified. All ten packages and thirteen qualification categories
+remain required. Only the five-human trial is waived. No cache promotion,
+installed distribution, SDK or endurance qualification is claimed.
+
+The prior checkpoint83's3880 critical pins, held55 benchmark files, branch HEAD
+and empty index revalidated8bfefb. C245 is immutable FINAL HOLD: vector SHA256
+24645f6026cd42e24b1b1f84f43f5b10de12993455296a0c498331c207fd86be.
+Root source review0240f1 verified the exact metadata/allocation delta and unchanged
+OS call AST order. All thirteen original guard method ASTs remain unchanged.
+The source reuses representations of each immutable observed stat, returns a
+fresh directory anchor and hoists the immutable HOME path; observations remain
+fresh and distinct. No ancestor cache, FD lease or filesystem check was removed.
+
+Actual fourteen-case regression a531af/session58197 endedae4794, exit0.
+Independent749a4f verifies43 retained entries, all dynamic bodies, six fixture
+donor/copy pairs, source/runtime identities, the exact synthetic retained symlink,
+original60G/60H clocks, authenticated stdin custody and HOST cleanup. Review
+linux245-compiler-guards-root-review01.json SHA256
+3e0db0e1bd7bc5b0dad5f09301435345122f01ccc834d7e05fb5aeafa2cea9cb.
+UID0 source proof copyc5640f/session77140 endedd831d8; Root0da72c review passes.
+Root transport33bc64 verifies all current five source pins, exact proof roles,
+all command envelopes and canonical failure/terminal custody.
+
+Full C245 compiler8ed601/session68877 endedf6a8be, exit1. Original45-second guest
+timeout interrupted write_new on a line containing fsync, fstat and a deadline
+check. The trace does not isolate which operation was active.
+181 native comparisons completed;545 files were acquired. The final duplicate's
+acquisition receipt records size0, while later collection observes10695 bytes
+with the original source hash. It remains incomplete and unadmitted. All715
+initial source identities authenticated; initial preparation took about9.42s.
+This failed run cannot be pooled with earlier131/157/164 partial runs.
+
+Read-only collection4d5beb/session72959 ended315cee, exit0. Root reviewer01
+95ed6d correctly refused its overbroad assumption that an unfinished acquisition
+must retain its initial size. Its source and rejection record remain preserved.
+New reviewer02 preserves that transition, joins the original inode and timestamps,
+verifies544 complete metadata/hash joins plus the unfinished duplicate's final
+source hash, and retains its unadmitted status. Auditc45557 passes695 entries,
+599 hashes,96 directories,54 complete JSON bodies,715 original identity receipts,
+all8 HOST terminals/streams/cleanup and all10 original native birth/group absences.
+linux245-failed-build-root-review02.json8783B SHA256
+469493c1760a0acdfe59687e3ed404fc3dfc28bb6b983901c09ba3a86fd59c80.
+The collection observer's later absence remains unknown.
+
+Actual timing reduction6658fd, linux245-completed-row-timing-root01.json, records
+20.552s output preparation,9.726s native compilation/reference authentication,
+1.534s duplicate authentication,1.808s native completion and1.872s next-source
+authentication for completed rows. Mixed elapsed buckets do not distinguish CPU,
+syscalls, fsync or scheduling. Sufficient speedup is unproven; do not make another
+performance claim from allocation counts or partial-run scaling.
+
+Root approved a separate C246 profiling diagnostic proposal after reading it.
+It retains all715/655/715 scope, original45G/660H/fixed5 and all checks. A narrow
+diagnostic delegate disables profiling before unconditionally calling original
+failure retention, preserves its primary/cutoff and restores the reference.
+Profiler files have a separate exact12MiB/4-entry reservation inside the original
+8GiB/20k cap; combined report bytes remain4MiB. Export uses only remaining original
+work/failure time. Diagnostic overhead and results never qualify the unprofiled
+compiler gate. The existing Sol agent is implementing source only; Root review,
+the diagnostic cleanup control, fresh proof copies and actual profiling are pending.
+
+Native profiler availability preflightf06674/session48446 ended466f5e, exit0.
+Independentf9baa2 verifies exact private Python/libpython plus three profiler
+source hashes/prior UID0 identities before and after import, fresh adjacent-cache
+absence, nine closed module origins, original45G/60H and HOST group cleanup.
+_lsprof is built in. Only_lsprof,cProfile,profile were newly imported; machinery,
+util and io are frozen, while sys/time/marshal are built in. No profiling workload
+or guest file write executed. The guest actor's later absence remains unknown.
+linux246-profiler-runtime-root-review01.json6145B SHA256
+dd02db094c5728c1b8bb76eb8968001753bb62e343d0ba702548918e81ea64bd
+is the exact third proof authority for the forthcoming diagnostic bootstrap.
+Initial preparation01 refused group-writable HOST static-review files before
+any guest effects. Exact-hash0600 review copies were preserved in E; host source
+files are not execution authority. Prepared02 was unexecuted. Actual03 adds cache
+absence/preloaded-module rejection and enforces strict private guest metadata.
+
+All Root runtime handles are terminal; next public counter239. No endurance is
+active. Held55 benchmark files and931 blinded labels remain unchanged/unread.
+All previous failures and frozen sources remain retained. Capacity, platforms,
+endurance, installed distribution and all other original release gates remain.
+
 ## Continuation: thirteen native regressions pass; full compiler remains unqualified
 
 The saved release goal now reports active. Readiness remains approximately 45%;
