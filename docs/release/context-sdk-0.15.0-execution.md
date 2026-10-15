@@ -1,3 +1,66 @@
+## Continuation: current telemetry passes; host tests join the public suites
+
+Overall readiness remains approximately **45%**, with **0/10 packages fully
+qualified**. This continuation made qualification and maintenance progress:
+
+* Current installed telemetry/capture/isolation: all **58 Python and 50 Node**
+  tests passed, plus a separate Node provider-origin/base-dependency check.
+  These use the current unsigned Darwin ARM64 packages and their genuine
+  78df worker, Python 3.14.7 / Node 24.19.0, and the pinned real OpenTelemetry
+  Python 1.44.0 / JavaScript metrics 2.11.0 verification dependencies.
+  V/mac-current-installed-telemetry-root01/result.json is 57587 bytes,
+  SHA256 308f3a86fc42b4cbbaf4b8e5482edd840aeba782c957992199ba4f0427c6d3c6.
+  E/mac-current-installed-telemetry-root-review01.json is 3170944 bytes,
+  SHA256 966e7866d6fa8e99d9bab4fa934b90331d1a764f1086c51b541ae2cd80ff2abf.
+  Its 9,716 pin occurrences include 4,672 original/staged source/provider joins;
+  all three recorded owners terminate successfully. Last terminal is 11.962 s
+  into the original 180-second aggregate window.
+* Public host telemetry tests: six new repository files preserve both original
+  goldens and all **45 Python / 44 Node** host-operational/startup cases from the
+  retained development evidence. They now use ordinary SDK module imports and
+  shared sdk/fixtures lookups. No runtime implementation changes were needed.
+  All 89 cases pass; Ruff check/format and the full existing strict TypeScript
+  7.0.2 configuration also pass. Python loads current installed module origins;
+  Node runs freshly compiled module bodies proven byte-identical to the current
+  installed modules. Compilation writes a fresh external dist, leaving W dist
+  and the installed packages untouched. These are structural Meter contracts,
+  not new real-provider or performance measurements.
+  V/maintained-host-tests-root01/result.json is 121055 bytes,
+  SHA256 66ef7ce48c368b5c66b166e840b6c605048646922cb5ab760681c7cb36dbcdd9.
+  E/maintained-host-tests-root-review01.json is 3510879 bytes,
+  SHA256 3b7b6ee8fe355b5b3a42e10aa6611d3277ea043e43dc9a830f765171cf79cd4d.
+  The Root audit freshly joins 10,917 distinct input/output pins, including all
+  five command terminals. Last terminal is 2.819 s into the original window.
+
+Both studies preserve the original 180-second aggregate, 30-second command
+bounds, fixed five-second first-failure cleanup, stream limits, stage/temp
+envelopes and disk floors. All recorded leaders are reaped, streams closed,
+retained owners zero and cleanup errors empty. This is owned-group evidence,
+not a census of arbitrary separately sessioned descendants. The existing
+GPT-6.1 Sol agent independently audited the actual results without rerunning
+them; no assertion was cut to obtain a pass. Root's later metadata inspection
+used an incorrect terminal-field name and raised KeyError; the corrected
+read-only inspection used actual_terminal_ns and did not rerun any test.
+
+The [telemetry guide](context-sdk-0.15.0-telemetry.md) records the functional
+scope. The new [overhead protocol](../proposals/context-sdk-0.15.0-telemetry-overhead-protocol.md)
+is a proposed measurement contract, not executable preregistration or evidence
+that the less-than-5% gate passed. Next implement the versioned mixed-language
+actor integration, coordinator and SDK-free reducer with parity/refusal tests;
+then baseline feasibility, executable freeze and dedicated-host measurement.
+Do not repeat the now-green functional suites without a changed input or defect.
+
+Checkpoint 100 follows the scoped local commit. Keep all 13 remaining gate
+categories and all ten original packages mandatory; only the five-human trial
+is waived. Preserve the 55 dirty benchmark files, 931 unread blinded labels,
+original 0.14 worktrees/artifacts and every failure. Dedicated 72-hour plus
+separate 24-hour host time and a volume with at least 2,151,019,446,272 bytes
+free remain unresolved operator questions. Neither 2 TB external filesystem can
+meet that full durable requirement by cleanup. No endurance is active, no VM
+action occurred, and all Root runtime handles are terminal. Future VM actions
+need fresh public counter 267. C252/P2 remains closed. No push, tag, merge,
+cloud deployment, live model, company data or publication occurred.
+
 ## Continuation: current installed PROV, lifecycle and capability checks pass
 
 The preceding goal turn was progress: four native macOS runtime cases passed

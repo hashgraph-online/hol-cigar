@@ -1,5 +1,62 @@
 # CIGAR 0.15.0 client telemetry
 
+## Current installed-package verification
+
+The complete telemetry, capture-fault and exporter-isolation suites pass against
+the current unsigned Darwin ARM64 development packages: **58 Python and 50 Node
+tests, with no failures or skips**. A third command independently checks the Node
+provider origins and the absence of the optional provider from the base install.
+The installed worker SHA256 is
+`78dfab1197e245f1cc4b5f049abd51968800ccbddf9249aee183de3117117fd2`;
+the wheel/npm identities are recorded in the execution tracker.
+
+The run uses the actual OpenTelemetry Python SDK 1.44.0 and JavaScript metrics
+SDK 2.11.0 in separately pinned verification environments. All original test
+bodies and fixtures remain; only installed import paths change. Coverage includes
+bounded capture/drop accounting, closed metric attributes, redaction, actual
+in-memory provider interoperability, exporter startup/failure/hang cases, native
+progress during exporter failure, and consumer cleanup. No external exporter or
+company data is used.
+
+Actual result on BlackThread_4:
+`mac-current-installed-telemetry-root01/result.json`, SHA256
+`308f3a86fc42b4cbbaf4b8e5482edd840aeba782c957992199ba4f0427c6d3c6`.
+The retained Root review is `mac-current-installed-telemetry-root-review01.json`,
+SHA256 `966e7866d6fa8e99d9bab4fa934b90331d1a764f1086c51b541ae2cd80ff2abf`.
+It rechecks 9,716 input/output/result pins, including 4,672 original/staged file
+joins, and all three command terminals. Provider-origin observations cover the
+Python parent imports and separate Node provider loader; they are not a universal
+child-process image census. Recorded process groups do not establish an arbitrary
+separate-session descendant census.
+
+This functional result leaves `overhead_acceptance: false`. The proposed
+[overhead protocol](../proposals/context-sdk-0.15.0-telemetry-overhead-protocol.md)
+defines the separate enabled/disabled/outage comparison. Its implementation,
+executable freeze, dedicated-host measurement and independent reduction remain
+required, alongside final-artifact and supported-platform qualification.
+
+## Maintained host metrics and startup tests
+
+The public SDK suites now include `test_host_operational_telemetry.py`,
+`test_host_startup_lifecycle.py`, `host-operational-telemetry.test.ts` and
+`host-startup-lifecycle.test.ts`, backed by two shared JSON fixtures in
+`sdk/fixtures`. All original 89 cases are preserved: 45 Python and 44 Node.
+They check closed schemas, integer bounds, hostile values, missing versus zero,
+stale cumulative-reader points, callback failure/reentry, expiry, weak ownership,
+startup epoch adjacency and redaction. Their structural Meter fixtures do not
+replace the real-provider checks or the overhead measurement above.
+
+All 89 pass against current installed Python modules and freshly compiled Node
+modules whose bodies match the installed package exactly. The full strict
+TypeScript build and Ruff check/format pass too. Result:
+`maintained-host-tests-root01/result.json`, SHA256
+`66ef7ce48c368b5c66b166e840b6c605048646922cb5ab760681c7cb36dbcdd9`.
+Independent Root review: `maintained-host-tests-root-review01.json`, SHA256
+`3b7b6ee8fe355b5b3a42e10aa6611d3277ea043e43dc9a830f765171cf79cd4d`.
+No production SDK/native source or installed distribution changed.
+
+## Implementation and earlier evidence
+
 The development candidate exposes a bounded operation buffer and an optional
 OpenTelemetry Meter bridge in both SDKs. Applications can observe overload,
 deadline, cancellation and native outcome classes without collecting evidence

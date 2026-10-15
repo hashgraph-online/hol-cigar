@@ -1,0 +1,403 @@
+[
+  {
+    "pressure": {
+      "schema": "cigar.pressure-diagnostics.v1",
+      "transport": {
+        "connections": {
+          "limit": 10,
+          "used": 9,
+          "peak": 2,
+          "denied": 7
+        },
+        "inbound_bytes": {
+          "limit": 10,
+          "used": 9,
+          "peak": 2,
+          "denied": 7
+        },
+        "outbound_bytes": {
+          "limit": 10,
+          "used": 9,
+          "peak": 2,
+          "denied": 7
+        }
+      },
+      "queue": {
+        "lanes": 1,
+        "host_jobs": 1,
+        "host_bytes": 1,
+        "agent_jobs": 1,
+        "agent_bytes": 1,
+        "host_job_limit": 1,
+        "host_byte_limit": 1,
+        "agent_job_limit": 1,
+        "agent_byte_limit": 1
+      },
+      "retained": {
+        "grants": 2,
+        "sources": 2,
+        "tickets": 2,
+        "proposals": 2,
+        "staged_sources": 2,
+        "edge_endpoints": 2,
+        "ticket_bytes": 2,
+        "proposal_bytes": 2,
+        "staged_bytes": 2,
+        "source_bytes": 2,
+        "edge_bytes": 2,
+        "retained_limit": 2
+      }
+    },
+    "storage": {
+      "schema": "cigar.storage-diagnostics.v1",
+      "mode": "sqlite-checkpoint.v1",
+      "mutation_and_index_us": 3,
+      "last_commit": {
+        "checkpoint_capture_us": 4,
+        "checkpoint_encode_us": 4,
+        "checkpoint_hash_us": 4,
+        "sqlite_statements_us": 4,
+        "durable_commit_us": 4,
+        "checkpoint_bytes": 4,
+        "receipt_bytes": 4,
+        "total_commit_path_us": 4,
+        "unattributed_us": 4
+      }
+    },
+    "expected": {
+      "schema": "cigar.host-operational-telemetry.v1",
+      "available": {
+        "pressure": true,
+        "storage": true,
+        "commit": true
+      },
+      "measures": [
+        {
+          "name": "pressure.transport.connections.limit",
+          "value": 10,
+          "unit": "{connection}"
+        },
+        {
+          "name": "pressure.transport.connections.used",
+          "value": 9,
+          "unit": "{connection}"
+        },
+        {
+          "name": "pressure.transport.connections.peak",
+          "value": 2,
+          "unit": "{connection}"
+        },
+        {
+          "name": "pressure.transport.connections.denied",
+          "value": 7,
+          "unit": "{event}"
+        },
+        {
+          "name": "pressure.transport.inbound_bytes.limit",
+          "value": 10,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.transport.inbound_bytes.used",
+          "value": 9,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.transport.inbound_bytes.peak",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.transport.inbound_bytes.denied",
+          "value": 7,
+          "unit": "{event}"
+        },
+        {
+          "name": "pressure.transport.outbound_bytes.limit",
+          "value": 10,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.transport.outbound_bytes.used",
+          "value": 9,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.transport.outbound_bytes.peak",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.transport.outbound_bytes.denied",
+          "value": 7,
+          "unit": "{event}"
+        },
+        {
+          "name": "pressure.queue.lanes",
+          "value": 1,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.queue.host_jobs",
+          "value": 1,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.queue.host_bytes",
+          "value": 1,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.queue.agent_jobs",
+          "value": 1,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.queue.agent_bytes",
+          "value": 1,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.queue.host_job_limit",
+          "value": 1,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.queue.host_byte_limit",
+          "value": 1,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.queue.agent_job_limit",
+          "value": 1,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.queue.agent_byte_limit",
+          "value": 1,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.retained.grants",
+          "value": 2,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.retained.sources",
+          "value": 2,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.retained.tickets",
+          "value": 2,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.retained.proposals",
+          "value": 2,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.retained.staged_sources",
+          "value": 2,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.retained.edge_endpoints",
+          "value": 2,
+          "unit": "{item}"
+        },
+        {
+          "name": "pressure.retained.ticket_bytes",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.retained.proposal_bytes",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.retained.staged_bytes",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.retained.source_bytes",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.retained.edge_bytes",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "pressure.retained.retained_limit",
+          "value": 2,
+          "unit": "By"
+        },
+        {
+          "name": "storage.mutation_and_index_us",
+          "value": 3,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.checkpoint_capture_us",
+          "value": 4,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.checkpoint_encode_us",
+          "value": 4,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.checkpoint_hash_us",
+          "value": 4,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.sqlite_statements_us",
+          "value": 4,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.durable_commit_us",
+          "value": 4,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.checkpoint_bytes",
+          "value": 4,
+          "unit": "By"
+        },
+        {
+          "name": "storage.last_commit.receipt_bytes",
+          "value": 4,
+          "unit": "By"
+        },
+        {
+          "name": "storage.last_commit.total_commit_path_us",
+          "value": 4,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.unattributed_us",
+          "value": 4,
+          "unit": "us"
+        }
+      ]
+    }
+  },
+  {
+    "pressure": null,
+    "storage": {
+      "schema": "cigar.storage-diagnostics.v1",
+      "mode": "sqlite-rows.v1",
+      "mutation_and_index_us": 5,
+      "last_commit": {
+        "row_encode_and_hash_us": 6,
+        "sqlite_statements_us": 6,
+        "durable_commit_us": 6,
+        "application_bytes": 6,
+        "source_rows_updated": 6,
+        "document_rows_updated": 6,
+        "receipt_bytes": 6,
+        "total_commit_path_us": 6
+      }
+    },
+    "expected": {
+      "schema": "cigar.host-operational-telemetry.v1",
+      "available": {
+        "pressure": false,
+        "storage": true,
+        "commit": true
+      },
+      "measures": [
+        {
+          "name": "storage.mutation_and_index_us",
+          "value": 5,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.row_encode_and_hash_us",
+          "value": 6,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.sqlite_statements_us",
+          "value": 6,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.durable_commit_us",
+          "value": 6,
+          "unit": "us"
+        },
+        {
+          "name": "storage.last_commit.application_bytes",
+          "value": 6,
+          "unit": "By"
+        },
+        {
+          "name": "storage.last_commit.source_rows_updated",
+          "value": 6,
+          "unit": "{item}"
+        },
+        {
+          "name": "storage.last_commit.document_rows_updated",
+          "value": 6,
+          "unit": "{item}"
+        },
+        {
+          "name": "storage.last_commit.receipt_bytes",
+          "value": 6,
+          "unit": "By"
+        },
+        {
+          "name": "storage.last_commit.total_commit_path_us",
+          "value": 6,
+          "unit": "us"
+        }
+      ]
+    }
+  },
+  {
+    "pressure": null,
+    "storage": {
+      "schema": "cigar.storage-diagnostics.v1",
+      "mode": "memory",
+      "mutation_and_index_us": 0,
+      "last_commit": null
+    },
+    "expected": {
+      "schema": "cigar.host-operational-telemetry.v1",
+      "available": {
+        "pressure": false,
+        "storage": true,
+        "commit": false
+      },
+      "measures": [
+        {
+          "name": "storage.mutation_and_index_us",
+          "value": 0,
+          "unit": "us"
+        }
+      ]
+    }
+  },
+  {
+    "pressure": null,
+    "storage": null,
+    "expected": {
+      "schema": "cigar.host-operational-telemetry.v1",
+      "available": {
+        "pressure": false,
+        "storage": false,
+        "commit": false
+      },
+      "measures": []
+    }
+  }
+]
