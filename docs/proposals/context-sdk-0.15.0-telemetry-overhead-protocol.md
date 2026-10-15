@@ -1,6 +1,7 @@
 # CIGAR 0.15.0 telemetry overhead protocol
 
-Status: proposed measurement contract. No overhead study has run under this
+Status: measurement contract with implemented integration tools and a passing
+disabled baseline. No enabled-versus-disabled overhead study has run under this
 protocol. Executable source, exact artifact/runtime/provider identities, hardware
 admission, output reservations and treatment execution order must be frozen
 before the enabled-versus-disabled comparison. Functional telemetry tests do not
@@ -163,8 +164,17 @@ is implemented with 17 passing synthetic contract tests, including full
 10,000-draw API and manifest/CLI replays. It never admits actual provider,
 lifecycle, overhead or release qualification from numerical inputs alone.
 
-Still required: versioned mixed-language actor integration, real-provider
-factories and coordinator, their meaningful parity/refusal tests, baseline
-feasibility, executable preregistration and actual dedicated-host comparison
-with independent provenance/semantic/lifecycle replay. No enabled/disabled
-study has run and nothing here marks the overhead gate passed.
+The [integration tools](../../benchmarks/telemetry-overhead-integration.md)
+now include versioned actors, real-provider factories and a supervised
+coordinator. All16 Python/8 Node structural contracts pass. The original disabled
+twelve-actor baseline completed9643 cycles with exact independently authored
+rendered digests, original numerical gates, complete observed RSS samples and
+clean owned-group disposal. These are baseline feasibility observations only.
+
+Still required: actual new-factory healthy/outage receipt qualification, a fresh
+executable freeze after subsequent input/documentation edits, authenticated
+dedicated-host and baseline review admissions, the complete eight-block paired
+comparison, and independent provider/privacy, semantic, resource, lifecycle and
+numerical replay. The retained baseline descriptor is historical and must not
+run against modified live input paths. No enabled/disabled comparison has run;
+the overhead gate remains unqualified. RSS observation is currently Darwin-only.

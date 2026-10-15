@@ -1,3 +1,98 @@
+## Continuation: supervised telemetry fixture and original disabled baseline pass
+
+The preceding user progress-bar turn was a status update, not implementation
+progress. This turn freshly verified checkpoint101, its 27,235 pins, all55 held
+benchmark files and all13 remaining categories, then completed the versioned
+Python/Node telemetry-overhead fixture. The goal remains active: approximately
+45% development readiness, 0/10 fully release-qualified packages.
+
+Ten maintained files provide the coordinator, two actors, two real-provider
+factories, bounded receipts/observations, the preserved canonical owner, Python
+and Node contracts and a usage guide. Compile validation/hash and original
+fixture functions match their predecessors through independently checked full
+function projections. Root independently replayed the Node projections using
+TypeScript5.4.5 without importing either actor. No SDK/native implementation or
+original load actor changed. Both disabled and enabled source paths preserve the
+original twelve alternating slots, two warmups, one lane, 3000ms and10000cycles,
+5000ms native timeout and scope/budget/fairness checks.
+
+The new harness uses explicit real OpenTelemetry resources and bounded latest
+aggregates. Outage gates arm after warmup flush/no-flight/provider barriers.
+Actor-local receipts establish causal blocked/native overlap; exact watchdog
+arm time remains unknown, with conservative bounds. All nanosecond receipt
+values use canonical decimal strings. Original cohort/study work windows are
+60/1800 seconds, with a separate immutable five-second first-failure cleanup
+cutoff,8GiB output/4GiB temporary caps and64/200GiB main/external floors. Provider
+failures latch. Original Popen acquisitions are registered before later setup
+can fail. The RSS observer currently admits Darwin only; Linux and Windows are
+not qualified by this source or baseline.
+
+Actual validation retained two failures. Root01 stopped at Ruff because the
+standalone staging folder classified a sibling import differently from W.
+Source02 corrected only import grouping. Root02 passed Ruff and15/16 Python
+methods, exposing immutable SnapshotRace being incorrectly translated to a
+generic ValueError. Source03 changes only that propagation condition; the test
+assertion remains unchanged. Root03 passes all16 Python and8 Node contracts,
+Ruff check and format, with four clean original30-second owners inside the
+180-second aggregate. Python ran16 in0.071s; Node reports8pass/0fail/cancel/skip.
+These are structural contracts, not provider/native performance evidence.
+The final staged whitespace check removed one extra EOF newline from the owner;
+Root proved the complete module AST unchanged and retained the tested preimage.
+No runtime assertion or behavior changed, so tests were not rerun for that byte.
+V/telemetry-overhead-integration-tests-root03/result.json is7455 bytes, SHA256
+a6c9a3cb26ef31a44015c1951e13de5a599a31ed212ee7e2ae6bf297472e96c9.
+POSIX CI now runs the Node contracts alongside existing Python discovery.
+
+The original disabled native baseline then passed on the current installed
+Darwin ARM64 development packages, Python3.14.7 and Node24.19.0, using the default
+78df worker. All12 actors completed9643 compile/forget cycles with no unexpected
+failure or rendered-digest mismatch. Independent preauthored digests match all
+12 slots. Counts are Python837/833/839/835/836/835 and
+Node773/768/768/773/770/776. Worst compilep95 is3.184ms,p99 is3.597625ms;
+start skew is about2.768ms. Both runtime fairness gates pass. All24 operation
+interval streams join their raw sequences. All12 actor PID/birth acquisitions
+join clean rc0/readers-joined/streams-closed terminals. Twenty complete owned
+PGID RSS snapshots include the coordinator, default worker and actors. The
+declared timed phase includes synchronized-start waiting;16 phase-tagged samples
+are not a claim of16 snapshots strictly inside the three-second call window.
+
+V/telemetry-overhead-baseline-cell-root01/result.json is10866 bytes, SHA256
+3a069c928cddfae3e9fc4b60a4783b0d2d602daf0f158b05bb9f4598895c7c89.
+Its canonical owner ended cleanly7.609s into the original60-second window.
+Preparation and cell owners have no retained owners or cleanup errors and
+observed empty own groups. The pinned SDK graceful-close call returned normally;
+there is no separate native-returncode receipt or independent grandchild wait
+authority claim. An empty owned group is not a universal descendant census.
+
+Root's independent replay imports no SDK, provider or candidate reducer. It
+recomputes the raw medians/percentiles, original correctness/progress/fairness
+gates and digest parity, and joins9791 distinct pins. Its report
+E/telemetry-overhead-integration-root-review01.json is3196124 bytes, SHA256
+7d71b769366dc0ee91538bb143c14dbe63d4bfaaf3d3dd37ecec6d400d700827.
+The existing GPT6.1Sol agent independently audited both actual validations read-only,
+including all named contracts and9600 baseline source/input pins. No reruns by
+the agent or assertion reductions were used.
+
+This establishes **disabled baseline feasibility only**. No enabled healthy or
+outage measurement, reserved-host comparison or less-than5% overhead acceptance
+exists. The retained baseline descriptor is not complete study admission.
+Before comparison, qualify the new provider factories' actual healthy/outage
+receipts, freeze a fresh catalog/descriptor, obtain authenticated dedicated-host
+and baseline review receipts, then run all8 fresh blocks×3treatments and replay
+numerical, provider/privacy, semantic, resource and lifecycle evidence. The
+documentation updates below intentionally invalidate old live-path doc pins;
+retained exact preimages preserve the completed baseline and test provenance.
+Do not execute its historical descriptor against changed inputs.
+
+All ten work packages and thirteen remaining categories stay mandatory; only the
+five-human trial is waived. Dedicated72h plus separate24h host reservations and
+one volume with at least2151019446272 bytes free remain unresolved. No endurance
+is active. Preserve55 dirty benchmark files byte-for-byte,931 unread labels,
+original014 artifacts/worktrees and every failure. C252/P2 stays closed; future
+VM actions need fresh public counter267. No push,tag,merge,publication,VM,cloud,
+live model or company-data action occurred. Checkpoint102 follows the local
+scoped commit; all Root runtime sessions are terminal.
+
 ## Continuation: independent telemetry-overhead reducer implemented and tested
 
 The preceding goal turn made progress: checkpoint100 committed the current
