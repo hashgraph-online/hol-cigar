@@ -1,3 +1,87 @@
+## Continuation: C252 core/transport reviewed; actual SSH transfer failed
+
+The previous goal turn was a status-only response and made no development
+progress. This turn verified checkpoint95's 5,203 evidence pins, release/0.15.0
+HEAD 6b0f3ca462d808297f2b382d5df379e13dd653d2, all55 held benchmark inputs and
+all13 remaining gate categories. The release goal remains active: development
+estimate45%, fully qualified packages0/10. Only the five-human trial is waived.
+
+Root independently admitted frozen Core02 in
+linux252-owned-directory-cpu-source-root-review01.json18560/
+b9fd2eeff065b02832b0bd010220a057ef8fec9dc75cf7a573fcbc790d29c738.
+All63 current/prior source references, complete four-variant projections,
+16 custody functions, runtime binding and codec/report models were checked.
+Core01 accidentally omitted the original loader-libs LD path; it was refused
+before preparation or native effects. Core02 restores that exact path and
+otherwise preserves the whole worker after declared namespace substitutions.
+The lossless compact runtime binding retains all76 typed modules plus explicit
+__main__,32 files and every declared limitation. Core01/02 remain immutable.
+
+Frozen transport vector01 is8030/
+98724db7cecae70318701a5fa013f944532383e35ffda1c3e6df86eb736563ce.
+Root review27e0f3 produced transport review7991/
+9b952022140f49ae07962ff7e82d8a30193c417a46969df9ca1f4a22038cc49e.
+Actual preparation a423b1 and independent30b088 agree: prepared-plan59585/
+c06746d24e3690e9dcc34bf0a80c513d55b8ab76a6469e2582867767f67daca9,
+full outer argv27917/32768, remote15682/32768, decoded table61799/65536,
+decoded native13250/65536, stdin13656/65536. Genuine source admission is
+bound to both inputs. Stable-FD bridge bytes and canonical collector are
+unchanged and share R/steps/0/first-failure.json. HOST60 starts before all
+runtime authentication; GUEST45/fixed5 and all caps remain unchanged.
+
+Fresh public263 dbbbe1 confirmed the original Linux VM births and stopped
+Mac/Windows VMs. Actual run71fbf6 exited1: SSH returned255 with
+`mm_send_fd: sendmsg(0): Message too long` and
+`mux_client_request_session: send fds failed`. Stdout is empty; no guest
+measurements or successful workload execution are established. Raw logs and
+failed-result remain in V/linux252-owned-directory-cpu-root01; no retry,
+overwrite, cleanup deletion or late success reinterpretation occurred.
+Independent failure review26fcfe:
+linux252-failed-transport-root-review01.json2280/
+1c8e719155b6152202e98be11b77829634b587cc87289e9a618a3b0d96cde447.
+It verifies actual bridge child255, stable source-FD pre/post identities and
+anchors, one shared original failure cutoff, closed streams, zero retained
+HOST owners, no cleanup errors and later absence of both HOST PIDs6946/6948.
+The first verifier expected LF where actual SSH emitted CRLF; it refused
+before publication, then was corrected to check exact retained bytes. One
+mistyped interpreter path also failed before executing code. Neither event
+changed the workload or discarded evidence.
+
+Separate read-only collection304c66/session41386 ended c3b06c exit0 after
+fresh public264. Independent e6f73b verifies the full actual result:
+linux252-postfailure-artifacts-root-review01.json1886/
+3203dc54c4260acfd5abc353ecbe884d00b5427947ad164c7b13e6649a9d7988.
+The guest fixture is absent, artifact count/bytes are zero, original import
+actor40283 is absent, and binary/libPython fresh pre/post hashes, identities
+and anchors match the prior authority. Its raw5510-byte result is retained
+in E/linux252-postfailure-artifact-evidence-root01.json. The observer's own
+later guest absence was not observed. All Root runtime handles are terminal.
+
+Root checked installed Lima2.2.0 help and upstream alias construction, and
+ran local SSH -G with -F /dev/null and no remote connection. Receipt
+linux252-local-ssh-options-root01.json1202/
+6635cdd854b2f91cbe1df3888a47f4ab73b83f32e7a893cda0cc5caa8d43daf3
+confirms the proposed explicit no-mux options take precedence over later
+conflicting options in this SSH binary. This is not a diagnosis of the
+actual failure or proof of a remedy. The existing GPT6.1Sol agent is preparing
+NEW E-only successor source: bridge env adds one fixed SSH alias, Core changes
+only the exclusive HOST result role to root02, same absent guestfixture01,
+and corresponding namespace/pin/model bindings. Old sources remain untouched.
+No new source, preparation or runtime admission follows from that task.
+
+Next: inspect the existing agent's FINAL HOLD, independently project the
+bridge env and core role changes to the prior whole ASTs, bind a genuine Root
+review, review actual preparation, then fresh public265 and one bounded new
+attempt. Preserve all failures. Full384 cells/98304 calls, fresh32-file
+pre/post checks and independent retained-artifact/paired analysis are still
+pending. Independent analysis/collection scripts are prepared, not evidence
+that their complete-data gates have passed. Full compiler655/715/52/1965,
+full127 controls/SDK, all ten packages and thirteen release categories remain
+required; no cache promotion, SDK/platform/endurance or release qualification
+is established. No endurance is active. All55 held files and931 blinded labels
+remain untouched. Native x86-64 runner and endurance storage capacity remain
+unresolved; QEMU timings cannot establish native x86-64 performance.
+
 ## Continuation: C252 preliminary source regions verified; worker remains unadmitted
 
 Previous turn made progress: actual architecture/import inventory, compact runtime
