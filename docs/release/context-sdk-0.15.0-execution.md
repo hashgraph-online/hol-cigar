@@ -1,3 +1,80 @@
+## Continuation: C250 profiler implementation authorized; fresh runtime and proof verified
+
+The goal remains active at an estimated 45% development progress and 0/10
+fully release-qualified packages. All ten packages and thirteen gate categories
+remain required; only the five-human trial is waived. The previous goal turn
+made progress with actual C249 native23 qualification and audited full-workload
+failure. This turn revalidated checkpoint90 in b2049e: all 4,748 pins, held55,
+HEAD4cebacbae0182c09d91620c5e4220488ff0bca37 and empty index were unchanged.
+
+New independent interval analysis 1efae5 uses retained actual C249 timestamps:
+last initial715 source observation is 7.947712668 seconds after original START;
+the 286 disjoint native-reference intervals sum to 13.566079577 seconds. These
+intervals exclude canonical compilation/generated and duplicate writes before
+their start, and do not account for all45 seconds or measure function CPU.
+Report linux249-actual-work-intervals-root01.json1725/
+b20f5e6d216c46623033f165814aabad9249bc93c4ce7a9b050e5c2321a51db4.
+
+Root read the full C250 design/plan/budget in 0b8b3a/851fd9/eed69e and verified
+all27 source pins in d55eaa. Frozen design vector:
+9a5bd42913d44095e29fa7d062f87d99172e4cc1e4d37c793329e816cbbd39cf.
+NEW E-only implementation is authorized with explicit constraints in
+linux250-profile-proposal-root-review01.json4923/
+55f243bd211672ff00b74edc60f40d5dd5ab923816435f7d1faa1a165ccfedc9.
+Preserve all23 whole methods and complete current compiler algorithm; add one
+meaningful real-native-engine control, keep four native/five courier code roles,
+and original655/715/52/1965,45G/660H/fixed5 and all release gates. Both retention
+aliases must stop profiling before exact original delegation. First confirmed
+stop/clock uncertainty is immutable; no new failure allowance or BUILD authority
+reacquisition after its cleanup. Diagnostic root plus three files reserve4 entries/
+12MiB inside the original aggregate envelope. All new fields/codec/argv/full24
+report bounds need separate review; baseline127880 is not a universal max-width
+bound. No profiling result, speed or source/runtime admission follows from design.
+
+Root prepared and independently reviewed a read-only profiler availability check
+136603/06afb2. Actual Linux preflight6d0391/session46456 completed2eed11 exit0.
+Independent db5d05 verifies five source/runtime/library pre/post identity/hash/
+anchor joins, exact nine-module native import roster, builtin_lsprof, newly loaded
+exactly_lsprof/cProfile/profile, empty profile hook and cache absence before AND
+after import. pstats source was authenticated but not imported. No profile object
+was enabled, and no guest files were written by this preflight. Runtime review:
+linux250-profiler-runtime-root-review01.json6275/
+7d3799a1ab82b3b7efc20cbfe5a869f73ac2f5d5f847f46bc52db27bad99467f.
+
+Actual exclusive runtime-proof copy e72caa/session22816 completed4dc66d exit0;
+independent71d4d7 verifies full stdin-FD/source bytes, guest four-observation
+identity/anchors and host group cleanup. Guest proof is ROOT/proofs/
+stdlib-cache250-profiler-runtime-review.json, UID0/mode600/nlink1, identity
+[64769,2945353,6275,1792081334397485650,1792081334397485650], same SHA as review.
+Copy review linux250-profiler-proof-copy-root-review01.json3491/
+8733cd45c604ee9aeda08a3f5760832b44332be59603261b88319a0ecf75ea58.
+Source-proof copy remains pending the future frozen core. New runtime/copy actors'
+later native absence is unverified. Last public observer252; next is253.
+
+Root copied the exact authenticated C249127880-byte native JSON into E for the
+agent's static full24 model: linux250-native-report-baseline-root01/native-guards249.json,
+b1fd74c7b122422d4d4c861e153b12ca1ce6c24b5fc1c496a7f37eeceda4098f.
+Manifest b6dddce42a3b704aa5ef5518f7512923409f930383df360111bd2895ae41c68d;
+Root3f6085 verified source/copy bytes. No V read is authorized to the source agent.
+
+Preliminary mutable-source review77e759 preserves all23 whole methods and entire
+compiler under namespace projection; resources is the only changed old common
+function. This is NOT source admission or a frozen code pin. Root delivered these
+pre-HOLD findings: establish restoration finally before either retention alias
+patch; explicitly retain profile export unavailability/reason rather than RAM-only
+trace status after summary serialization; protect full cleanup/status bookkeeping
+so secondary errors do not replace the first primary; document resource insertion
+and protect early/unregistered aggregate paths while preserving old observations.
+Report linux250-preliminary-helper-review-root01.json2098/
+0b92e4da2c551fae1b432a6039e71338174c4de146431d0f384a845695c3a211.
+
+Next: existing Sol completes the NEW C250 source, resolves these findings and
+derives all bounds before CORE FINAL HOLD. Root then reviews core, source proof,
+fresh24 native controls, separate transport and the full original45 diagnostic.
+No C250 code/native24/profile workload is admitted or executed yet. All Root
+runtime sessions are terminal; no endurance is active. C249 still fails full655
+at286 comparisons; no promotion/fullSDK/distribution/endurance/release qualified.
+
 ## Continuation: C249 native recovery controls qualified; complete workload still times out
 
 The goal remains active at an estimated 45% development progress, with 0/10
