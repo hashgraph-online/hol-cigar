@@ -158,7 +158,13 @@ mode/slot/order completeness and all threshold decisions. Independently join
 runtime/installed-file provenance, actual provider use, redaction and lifecycle
 receipts. Publish original failures and scope limitations with any result.
 
-Current implementation work still required: the versioned actor integration,
-coordinator/reducer, meaningful parity/refusal tests, baseline feasibility,
-executable preregistration and actual dedicated-host comparison. Nothing in this
-document marks the telemetry overhead gate passed.
+The [independent numerical reducer](../../benchmarks/telemetry-overhead-reduction.md)
+is implemented with 17 passing synthetic contract tests, including full
+10,000-draw API and manifest/CLI replays. It never admits actual provider,
+lifecycle, overhead or release qualification from numerical inputs alone.
+
+Still required: versioned mixed-language actor integration, real-provider
+factories and coordinator, their meaningful parity/refusal tests, baseline
+feasibility, executable preregistration and actual dedicated-host comparison
+with independent provenance/semantic/lifecycle replay. No enabled/disabled
+study has run and nothing here marks the overhead gate passed.

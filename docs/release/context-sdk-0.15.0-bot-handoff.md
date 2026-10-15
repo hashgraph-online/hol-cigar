@@ -1,3 +1,75 @@
+## Continuation: independent telemetry-overhead reducer implemented and tested
+
+The preceding goal turn made progress: checkpoint100 committed the current
+telemetry verification and six public host-test/fixture files as
+1b368f79139c60ceb89bedfaaf88775505718478. Its 27,198 pins, 55 held benchmark
+files and 13 remaining categories were freshly verified before this work.
+
+This turn lands the standard-library-only independent numerical reducer,
+17 meaningful tests and its [schema/usage guide](../../benchmarks/telemetry-overhead-reduction.md).
+It imports neither CIGAR/OpenTelemetry nor the existing broker reducer. The raw
+contract fixes eight complete blocks, all three treatments, twelve alternating
+Python/Node slots and both operations. It recomputes original progress, latency,
+fairness, sequence and digest-parity gates; evaluates all 48 comparisons with an
+exact strict five-percent boundary; and uses the same 10,000 complete-block
+bootstrap draws across comparisons. No slow slot/operation/outage is pooled away.
+
+The CLI reads a <=1 MiB manifest and one of 288 pinned <=16 MiB actor bodies at
+a time, supporting the original 4.5 GiB aggregate raw ceiling. Closed fields,
+exact filenames, stable descriptor/leaf checks, duplicate-key/depth/number bounds
+and bounded error representatives preserve complete raw references without
+echoing raw errors. Decimal limits precede rational allocation. New <=4 MiB
+reports are exclusive/no-follow 0600 files. This filesystem CLI is POSIX; no
+Windows qualification or independently measured heap bound follows.
+
+Actual e746f0/session31983 ended b78b37 exit0: all **17 tests passed** in
+1.762 seconds, including full 10,000-draw API and manifest/CLI replays. Ruff
+check/format also passed. V/telemetry-overhead-reducer-tests-root01/result.json
+is 5663 bytes, SHA256
+ee3af73b868b8851e263ff04e14e45b0cc1dbe2f853b7335ca20022a0dbdf8db.
+E/telemetry-overhead-reducer-tests-root-review01.json is 9143 bytes, SHA256
+0568708d8e9a40cecf12c4feefeb46e8614bab20868e29bcd1f037b505f72980.
+Root independently joined 33 distinct source/input/output pins and every named
+test/raw log/terminal. GPT-6.1 Sol supplied the source packet and independently
+audited the actual result without reruns. All three recorded owners ended rc0,
+streams closed, retained owners zero, cleanup errors empty, own groups empty.
+Last terminal was 2.105 seconds into the original 180-second aggregate; each
+command retained 30 seconds and fixed five-second first-failure cleanup.
+Owned-group evidence does not census arbitrary separately sessioned descendants.
+
+These are **synthetic numerical contracts**. The reducer always leaves provider,
+lifecycle, overhead and release qualification false. No actual enabled/disabled
+comparison, native workload, SDK rebuild, real exporter or benchmark measurement
+ran. No runtime SDK/native source changed. The 55 existing dirty benchmark files
+remain byte-identical. Ordinary POSIX benchmark unittest discovery already
+includes the new file; no CI workflow change was needed.
+
+Next implement versioned Python/Node actors, trusted real-provider factories and
+the finite coordinator. Keep original compile validation/hash timing boundaries;
+arm outage only after all warmups flush and no batch is in flight. Record actual
+provider/emitted-resource attributes, blocked-consumer/native-call overlap,
+unchanged semantic oracle, queue/drop accounting, Python exporter-process RSS,
+identities and terminal ownership. Reserve watchdog settlement within original
+work time; no fresh cleanup allowance at measurement end. Then perform baseline
+feasibility, exact executable preregistration, dedicated-host comparison and
+independent full replay. See the unchanged acceptance requirements in the
+[overhead protocol](../proposals/context-sdk-0.15.0-telemetry-overhead-protocol.md).
+
+Root documentation updates follow the test run. The original protocol preimage
+is retained as E/telemetry-overhead-protocol-before-root101.md; the original
+schema guide remains in the frozen source packet. Historical pin statements
+refer to those exact preimages; only documentation changed afterward. Checkpoint
+101 records that continuity and the scoped local commit.
+
+Readiness stays approximately **45%, 0/10 fully qualified**. All ten packages and
+13 remaining categories remain required; only the five-human trial is waived.
+Dedicated 72-hour plus separate 24-hour host time and >=2,151,019,446,272-byte
+free storage remain unanswered operator questions. No endurance is active and
+all Root runtime handles are terminal. Preserve 931 unread blinded labels,
+original 0.14 artifacts/worktrees and all failures. C252/P2 stays closed; future
+VM actions need fresh public counter267. No push/tag/merge/publication, VM,
+cloud, model or company-data action occurred. The goal remains active.
+
 ## Continuation: current telemetry passes; host tests join the public suites
 
 Overall readiness remains approximately **45%**, with **0/10 packages fully

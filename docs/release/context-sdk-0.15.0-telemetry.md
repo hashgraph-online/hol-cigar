@@ -31,9 +31,11 @@ separate-session descendant census.
 
 This functional result leaves `overhead_acceptance: false`. The proposed
 [overhead protocol](../proposals/context-sdk-0.15.0-telemetry-overhead-protocol.md)
-defines the separate enabled/disabled/outage comparison. Its implementation,
-executable freeze, dedicated-host measurement and independent reduction remain
-required, alongside final-artifact and supported-platform qualification.
+defines the separate enabled/disabled/outage comparison. Its
+[independent numerical reducer](../../benchmarks/telemetry-overhead-reduction.md)
+now passes 17 synthetic tests. Versioned actors/provider factories/coordinator,
+executable freeze, dedicated-host measurement and independent qualification
+replay remain required, alongside final-artifact and supported-platform checks.
 
 ## Maintained host metrics and startup tests
 
