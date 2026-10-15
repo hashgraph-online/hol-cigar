@@ -1,3 +1,89 @@
+## Continuation: eleven Linux regressions pass; full build still exceeds deadline
+
+Readiness estimate remains approximately45%;0/10 work packages are fully qualified.
+All ten packages and thirteen qualification categories remain required. Only the
+five-human trial is waived. The app goal still reports paused; the user's continue
+instruction authorizes this work. No release, installed distribution, cache
+promotion, SDK or endurance qualification is claimed.
+
+C242 source01 was rejected before execution for descriptor guards8 versus
+contract guards9 (125bbd/e13b93). Both frozen packets remain preserved. Corrected
+source02 passed independent review8294c8; original eight test methods are unchanged.
+Two inline guard launches937d31/4c980f failed in SSH descriptor transfer. Their HOST
+groups were reaped; a short read-only checkf975f9 verified the fixture was absent.
+Diagnostic01's JSON serialization failed on bytes; its partial file is retained.
+The VM accepted short commands. A reviewed stable-FD stdin transfer reduced the
+remote command to1200 bytes while preserving the original guest clock BEFORE
+the first stdin read, all source pins and60G/60H/fixed5. No VM restart was used.
+
+C242 nine native regressions8223e0/session75726 ended96ee9f, exit0. Independent
+d2d49f verifies all28 fixture entries, six authenticated donor/copy pre/post pairs,
+runtime/source identities, test results, stable source-FD custody and cleanup.
+Source file bodies are referenced by exact retained host pins to avoid duplicate
+encoding; dynamic fixture bodies remain in the raw report. All stream limits stay
+unchanged. Review SHA8b41fc3b36f95aeb3071469c54e4e76bf0e68ed82aacbf2ad457cdee72fb4e82.
+New UID0 source proof copy56b942/session76944 ended70d134; review383664 passed.
+Transport reviewf53f29 passed all current source joins and command envelopes.
+
+Full C242 compiler51a609/session53428 ended19acf5, exit1: original45-second guest
+timeout in native_complete's growing-registry parent comprehension. All715 original
+identities authenticate;131 comparisons complete. The132nd native reference has
+the generated hash but completion remains in-flight and is NOT admitted.
+Read-only collectionff1db8/session53640 ended11b496. Independent auditc2f856,
+linux242-failed-build-root-review01.json8861B SHA256
+caabff71157f6ab7c9ad9bd4fe17c7c7da98d2944065bd65b47348b712630631,
+verifies515 entries/444 hashes/71 directories,48 JSON bodies,396 acquisitions,
+all715 prior receipts, all8 HOST terminals/streams/cleanup and all10 native
+birth/group absences. Original45/fixed5 are verified; full655 remains failed.
+
+C243 replaces repeated full-registry parent lookup with exact incremental child
+membership. Native anchored scandir/name equality remains. Both full-tree phases
+independently reconstruct and check the entire index before and after traversal.
+Original nine test methods are unchanged; two new native tests refuse an unknown
+temporary and missing/extra index entries. No ancestor, fsync or resource checks
+are removed. Source reviewc8e09a passed. Eleven native testsdd6b91/session81554
+endedc6e190, exit0; full33-entry fixture/custody audit2f85d9 passed, review SHA256
+97370674055e93ef8c10f309de6ba2e3e3bd774d920524d92ac120712ea7e207.
+UID0 proof copy2b661d/session38359 endeddaa58c; reviewc19fd0 passed.
+Transport review6ecd57 passed all current five source pins and original envelopes.
+
+Full C243 compiler5fc1ea/session16959 ended1c6f3a, exit1: original45-second timeout
+during compilation of the next source.157 comparisons and471 acquisitions complete;
+no native comparison is left in-flight. No byte mismatch was observed before the
+timeout. This run is failed; do not pool its157 with C242's131.
+Read-only collection8bf572/session31047 ended9b0c3f. Independent audit02c42f,
+linux243-failed-build-root-review01.json8649B SHA256
+20e22f2ed3881c8849890a1b327bfc7783736a751538b871504480ef57f86b01,
+verifies612 entries/521 hashes/91 directories,50 JSON bodies,471 acquisitions,
+all715 prior receipts, all8 HOST terminals/streams/cleanup and all10 native
+birth/group absences. Collector observer later absence remains unknown.
+
+Actual receipt-clock reductions are linux242-completed-row-timing-root01.json and
+linux243-completed-row-timing-root01.json. C243's completed157 rows spend22.143s
+in compilation/output preparation,7.817s in native compilation/reference checking,
+1.470s in duplicate checking,1.676s in native completion and1.734s before subsequent
+source receipts. Original715 authentication takes about10.02s. These are partial
+run observations, not a controlled throughput benchmark or passing qualification.
+
+The existing GPT-6.1 Sol agent completed NEW C244 source only: avoid repeated
+cumulative ancestor walks when every output parent directory is already registered,
+using a fresh whole-chain observation and exact registered-anchor joins. Preserve
+the creation path, every component check, acquisition/resource/fsync/source/native
+byte check, original11 test methods, all45G/660H/60G/60H/fixed5 and all original
+715/655/52/1965 scope. Add real registered-ancestor replacement/symlink refusal
+tests. Require coherent final pins, Root review and native tests before execution.
+No ancestor cache or FD lease is authorized for this correction. Do not claim the
+next optimization solves the full deadline until a complete run passes.
+The final held vector is linux244-compiler-coherent-source-vector01.json, SHA256
+2434cd4efba609ecd161fe94991b844e6131cda365c5995560d7042e2badb7a7.
+It declares13 guards (original11 plus replacement/symlink refusal). Root source
+review, native tests and complete generation remain pending for C244.
+
+All C242/C243 source and guest outputs remain immutable, including all failures.
+Next public counter232. All Root runtime sessions are terminal; no endurance is
+active. Held55 benchmark inputs and931 blinded labels remain unchanged/unread.
+Capacity and all thirteen release requirements remain outstanding as before.
+
 ## Continuation: eight Linux regressions passed; full compiler remains failed
 
 Readiness estimate remains approximately 45%; 0/10 work packages are fully
