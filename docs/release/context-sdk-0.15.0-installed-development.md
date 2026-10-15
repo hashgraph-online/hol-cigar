@@ -1,5 +1,32 @@
 # CIGAR 0.15.0 installed development checkpoint
 
+Current development packages use native source commit
+`5c5f845857f971e68a440182b0d2a40dc675a61d` and worker SHA256
+`78dfab1197e245f1cc4b5f049abd51968800ccbddf9249aee183de3117117fd2`
+(8,915,184 bytes). Wheel SHA256 is
+`274aa358138aaae702c7724f3735f134f920ffcd96710ba4e594eed4ccfe5f41`
+(4,432,623 bytes); npm SHA256 is
+`3b7e3cb166cfa79ac967342cf8f20154787df8eff041faa14c776b5e18105d89`
+(4,929,200 bytes). Both archives are retained on BlackThread_4 under
+`new-worker-python-wheel-execution-root01/archives` and
+`new-worker-installed-node-execution-root02/retained-archives`.
+
+All four Darwin ARM64 combinations of Python 3.14.0/3.14.7 and Node
+24.10.0/24.19.0 passed the complete 62-command installed functional suite,
+including six public workflow oracles and four maintenance cases per combination.
+Combined retained audit: `mac-installed-matrix-root-review01.json`, SHA256
+`822c6be4071984246c997b2fe5bfe07c118278fda4306f94103a8a1dc3071776`.
+The first minimum-Python outer integrity check remains failed because three
+standard-library cache files changed. Separate audit retains their original
+and regenerated hashes and verifies code equality except source filenames;
+the second case passed against those explicitly admitted current bytes.
+These are unsigned development packages. The full release is still unqualified.
+See the execution tracker and bot handoff for exact evidence and limitations.
+
+## Historical installed checkpoint
+
+The following retained results concern the older a970/955006 artifacts.
+
 The Darwin ARM64 development packages now run with a freshly built 0.15.0 worker.
 This is one-platform correctness evidence. The packages are unsigned development
 artifacts and remain unqualified for publication, performance or endurance claims.

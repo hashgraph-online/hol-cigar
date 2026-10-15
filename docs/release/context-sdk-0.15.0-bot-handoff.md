@@ -1,3 +1,96 @@
+## Continuation: four native macOS installed-SDK runtime cases pass
+
+Overall readiness remains an estimate of about45%; 0/10 work packages are
+fully qualified and all13 original remaining release categories remain open.
+This continuation made mandatory qualification progress: Python3.14.7 and
+3.14.0 crossed with Node24.19.0 and24.10.0 each completed all62 maintained
+installed-SDK commands, for248 functional command passes. All raw failures
+remain retained; this is unsigned Darwin ARM64 development evidence.
+
+The current worker is8915184 bytes, SHA256
+78dfab1197e245f1cc4b5f049abd51968800ccbddf9249aee183de3117117fd2,
+from native source commit5c5f845857f971e68a440182b0d2a40dc675a61d.
+Wheel4432623/274aa358138aaae702c7724f3735f134f920ffcd96710ba4e594eed4ccfe5f41
+and npm4929200/3b7e3cb166cfa79ac967342cf8f20154787df8eff041faa14c776b5e18105d89
+are the genuine latest development archives. Historical955006 worker and
+a970/SDK015-artifacts02 results below do not describe these current packages.
+All341 selected current SDK/native source rows match the authenticated source
+continuity record; no SDK, worker, maintained qualifier or test was changed.
+
+Evidence root E is CIGAR/releases/cigar-0.15.0-development. Volume V is
+/Volumes/BlackThread_4/cigar-0.15.0-qualification. Original current cases:
+E/mac-installed-matrix-current-root02/result.json1831/
+b8ed64493cd111b8ec41f25ea4aedd0de7c555297c19770b70f8f5136e687442
+and E/mac-installed-matrix-minimum-node-root02/result.json1836/
+f5da324c3a2f8b5a80818aebe50a4c7361c8634684011bc8b41709be65fe5e83.
+Both outer collectors and full maintained62 passed. Inner raw results live in
+V/mac-current-installed-python3147-node24.19.0-root01 and corresponding24.10.0.
+
+Python3.14.0 was acquired and privately extracted on V. The official PSF
+installer was downloaded and its signed/notarized identity verified outside
+the sandbox, but was NOT installed. A separately published portable build
+with SHA256057476264b07222a2baeff68a733647f91a9d61c94f79beba46a44eb42101749
+was selected to avoid an absolute system framework dependency. Extraction
+authority d74502052850de2ca542c12c34e73b88eceebf04abb31ffbe5260a09b1dd486e
+binds1878 original files and8 internal symlinks. E/mac-python3140-native-probe-root02/
+result.json6659/b29c89b2f892511dcf70f9d3eb9be045782632b3383d67d70622d1805a5c6276
+actually confirms3.14.0 ARM64, isolated/no-bytecode flags, exact private loaded
+libpython3.14.dylib, standard-library module origins and venv/base-prefix.
+No system installation, DYLD override or PYTHONHOME override occurred.
+Probe01's syntax error remains retained. Earlier system launcher permission
+refusal and sandbox process-inspection failure are also retained as failures.
+
+Minimum Python/Node24.19 actual00e965/session48466 ended08693a exit1.
+Its unchanged maintained inner result343715/
+96b7df45402bad2f2c1e4119d798809a044a01ab97fc527a2f234799a84eefb8
+passed all62 in17.095728791s. The outer post-authentication FAILED because
+three existing encoding pycs were regenerated. Do not change that failure
+to a pass or claim all1878 original runtime files stayed unchanged.
+E/mac-python3140-cache-root-review01.json4502/
+8812b1642a9f752ae93888641d432e71d626d98f942a6023b1af6902aec334c6
+independently binds all1875 unchanged originals and8 symlinks, and retains
+the exact old/new three pyc hashes and headers. The three code objects are
+equal after recursively normalizing only source filenames; their .py sources
+are unchanged. The bytecode objects were inspected without executing them.
+
+Minimum Python/Node24.10 actual442890/session3132 ended a6c5f1 exit0.
+Outer E/mac-installed-matrix-minimum-python-node24.10.0-root02/result.json2580/
+cf43bec11555a199f682d2857825f4cb08a7edf3d6bc469faedb7ad2a45f2421
+passed with all1878 admitted current pins (1875original plus3 audited caches)
+and8 symlinks pre/post stable. Inner result343571/
+8899dfcf99ec4ffe07baec97cc2a394feacb40bf62b34449a8ad6e92fcb202c2
+passed62 in16.090731833s. No rerun of the already-green first case was made.
+
+Combined Root review E/mac-installed-matrix-root-review01.json531436/
+822c6be4071984246c997b2fe5bfe07c118278fda4306f94103a8a1dc3071776
+freshly joins1783 public evidence pins across all four cases. Each case has
+62 raw command logs,17 maintained inputs plus plan/lock, installed inventories,
+62 Python and210 Node archive/member byte matches,6 canonical oracle/body
+joins,4 maintenance cases,14 CLI reports,10 actor reports and20 original
+decoder-stage reports. The existing GPT6.1 Sol agent separately rechecked
+both current cases and both minimum-Python cases without runtime reruns or
+source writes. Store expectations remain authored and unauthenticated.
+This joins original decoder JSON; it does not replay historical DB snapshots.
+Outer group absence is not a census of separately sessioned descendants.
+
+All Root runtime handles are terminal. Original1800s per-cell aggregate,
+120s inner commands, fixed5s cleanup, bounded logs, stage/temp envelopes and
+free-space floors were retained. No endurance is running. No platform-wide,
+held-out retrieval, durable performance, power-loss, signing or final-release
+claim follows from these functional passes. Preserve55 dirty benchmark inputs,
+931 unread blinded labels, historical failures and original0.14 artifacts.
+
+Resume mandatory release work from these current archives and the unchanged
+13-category tracker. Do not repeat the four green functional cases solely
+to erase an outer diagnostic failure. Remaining work includes native supported
+platform qualification, Node memory, separate72h uninterrupted and24h recovery
+studies, lifecycle/overload gates, held-out retrieval, durable2x/80% benefit,
+delta/freshness, telemetry, PROV, final clean-install/reference qualification,
+capacity and final reproducible artifact/SBOM/signature release qualification.
+C252/P2 diagnostics are closed; do not restart them. Checkpoint98 follows
+checkpoint97, whose local documentation commit is eb7e3303b8b39a8782d4b641e8440a631b66b3d2.
+Only the five-human trial is waived. No push, tag, merge or publication occurred.
+
 ## Continuation: no-mux reaches guest; C252 times out after251/384 cells
 
 This goal turn made progress through actual execution and independent failure
