@@ -1,3 +1,43 @@
+## Continuation: C249 preliminary review; genuine collector fixture authorized
+
+The goal remains active, approximately45% development progress and0/10 packages
+fully release-qualified. All ten packages and thirteen remaining categories are
+still required; only the five-human trial is waived. The prior turn made progress.
+Current verification e057eb revalidated checkpoint88, all4,592 retained pins,
+55 held benchmark inputs, HEAD and empty index. No Root VM test is active.
+
+The existing Sol implementation agent remains live. Its mutable C249 helpers
+now include named raising alarms, first-winner/checkpoint state, bounded context
+selection and one-attempt ledger handling. Compact recovery, bootstrap/main
+integration, four native methods and final preservation/pin checks are still
+being assembled. This is a progress report, not a held source or native admission.
+
+Root approved the genuine unchanged guest_collector.py as a fourth exact native
+control source so the new tests exercise the real canonical ledger. Full compiler
+transport stays five leaves. All four native code sources require pre/post
+authentication and existing source-body reference deduplication. The64KiB table
+and decoded-native caps,32KiB argv,128KiB stdout,64KiB stderr and60G/60H/fixed5
+remain unchanged. Approval: linux249-native-collector-fixture-approval-root01.json.
+
+Preliminary read-only review4f6358/83130c examined an unheld36,902-byte helper
+snapshot; it is not pinned as execution authority. Root sent concrete integration
+checks to the agent: replace the earliest bootstrap generator alarm, share phase
+state without resetting it, validate exact first-slot mapping/key before reads,
+preserve honest cause-only/suppression evidence, refuse interrupted missing ledger
+winners without another temporary, and account actual native failure stderr within
+the original report bounds. The old transport's early alarm was independently
+confirmed in25badb. No preliminary observation qualifies implementation or tests.
+Findings: linux249-preliminary-helper-review-root01.json.
+
+Next: review the complete frozen C249 core when delivered, then its five-leaf
+compiler transport and four-code-leaf native23 packet. Authenticate proof copies
+and execute native Linux controls before the complete original45G/660H/fixed5
+workload over715/655/52/1965. Preserve all nineteen existing method ASTs and all
+release gates. Current C248 first cause, completed count and failure cutoff remain
+unknown;284 matching artifact triples do not prove284 completed comparisons.
+No new Linux qualification, cache promotion, SDK or endurance result is claimed.
+All Root runtime sessions are terminal. Next public observation counter is248.
+
 ## Continuation: HOST signal-context finding measured; C249 implementation authorized
 
 The goal is active. Readiness remains an estimated 45% of development, with
