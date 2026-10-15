@@ -1,3 +1,109 @@
+## Continuation: C252 actual import inventory passed; diagnostic implementation pending
+
+Root completed the bounded read-only private-runtime import preflight requested
+by the existing implementation agent. Source-plan review6adf09 admitted only
+the inventory, after checking exact imports, no guest write operations, original
+45G/60H/fixed5, two exact runtime pins and unchanged canonical HOST collector.
+The JSON line terminator was independently checked through the actual guest AST.
+An attempted unnecessary source transformation refused before any new file or
+runtime operation; the correctly encoded original plan remained the executed one.
+
+Fresh public262 (360206, exit0) retained the same Linux VM process births and
+stopped Mac/Windows status. Actual preflight9cc25e/session78187 ended82a38f,
+exit0. Independent2ae26c verified original HOST clocks, terminal, empty stderr,
+stream closure, group cleanup and the complete native result. Review:
+linux252-import-origins-root-review01.json2542/
+95cf9120e684c30a9300795930bc0475871fca734ab6056f9293df51b753a947.
+
+The actual private3.14.7/-I/-B/site environment loaded77 module entries,
+including the explicit __main__ entry and30 distinct file origins. Bootstrap
+base64/zlib and the worker's hashlib/json/os/signal/stat/sys/time/pathlib are
+included. Both runtime binary and libPython received fresh pre/post anchored
+hash and prior-identity checks; all30 module file metadata observations joined
+the original715/census authority. Adjacent cache absence and empty profile/trace
+hooks were observed. Module source bodies were NOT freshly hashed by this
+inventory, and all715 runtime files were NOT freshly authenticated.
+
+Exact raw output is copied into E/linux252-import-origin-evidence-root01.json.
+Full manifest linux252-runtime-import-manifest-root01.json89201/
+78b2930d734040324575219c6ec119425fa5d3058dfbb1c388ee31db432dd88a
+retains the full observed roster and authority joins. Compact source binding
+linux252-runtime-binding-root01.json29968/
+03389198afb7722e32f5ff5a0a7164e57a051b8471a5cd6035cf72189021e388
+contains76 typed module rows plus explicit __main__, and32 deduplicated file
+pins/prior identities: binary, library and30 module sources. Its passed field
+applies to this limited inventory review; selected-source-body checks remain
+explicitly pending. The C252 worker must freshly authenticate all32 selected
+files pre/post, verify its actual closed module set and preserve its original
+clock across bootstrap/imports/setup/workload. No runtime authorization or timing
+claim follows merely from this binding.
+
+Guest inventory actor40283/startticks32351114/group-session40279 is recorded;
+its later absence has not been observed. HOST cleanup is verified. Every Root
+runtime handle is terminal, next public observer263. The existing Sol agent is
+running NEW E-only implementation; unheld mutable implementation is excluded
+from checkpoint94. Next review its FINAL HOLD source, full384-row/body model,
+AST projections, narrow retention IO/failure protocol and exact role bindings
+before any diagnostic execution. All original gates remain required; estimated
+development45%, fully qualified packages0/10, no endurance active.
+
+## Continuation: C252 design admitted; qualification environment architecture observed
+
+The previous goal turn was a status-only response and made no development
+progress. This turn revalidated checkpoint93's 5,151 evidence pins, all55 held
+benchmark files, all13 remaining gate categories, the release/0.15.0 branch,
+HEAD ec50a8addcca4e57683894bbdf16c11ded48288b and empty index.
+
+Root read the complete held C252 design and plan. Review dea77b verifies all12
+source inputs, both authentic function-region hashes, the fixed98,304 calls and
+384 raw cells, and each variant's balanced four-position counts. Review
+linux252-owned-directory-cpu-design-root-review01.json8568/
+83d61acb30bb7a79457309f6e0db666e7e674d7aeb3d70320624d03ec1f871c0
+authorizes NEW source-only implementation by the existing GPT6.1Sol agent.
+It does not authorize native execution. Root's first review script refused its
+own4MiB input-reading limit before writing any review; successor02 uses the
+existing8MiB evidence-input limit and stable file identities. This did not
+change any guest deadline, workload or artifact cap.
+
+The agent identified that wholesale C251 retention would reserve8MiB and emit
+chunk files, conflicting with the standalone diagnostic's16-entry/4MiB total
+cap. Root authorized only a source proposal for narrow standalone retention,
+with exact original first-winner/hard-alarm/check functions and explicit IO,
+partial-write, fsync and failure-boundary review before effects. The total cap
+remains unchanged; no runtime retention admission or diagnostic run follows.
+
+Actual read-only observer261 (7f020d, exit0) found Linux lin01 running with the
+same hostAgent82787 and driver82835 birth identities,4vCPUs/8GiB, and the same
+external disk inode401. Mac and Windows qualification VMs remain stopped.
+Architecture observation88bd14, exit0, recorded HOST uname arm64,
+hw.optional.arm64=1, processor Apple M3 Ultra, actual guest uname x86_64, and
+the running driver's executable qemu-system-x86_64. Both original process
+births match before and after. Four architecture commands and three public
+status commands exited0 and were reaped; no VM state or disk bodies changed.
+Independent review9bcaff:
+linux252-architecture-root-review01.json1308/
+6fe60e3b6d85fde4ab7d0f120f4ecf535d17392e3a499c238eab4d9a655292ad.
+
+These observations establish different physical-host and guest ISAs under QEMU.
+Current timings characterize that cross-architecture environment. The exact
+accelerator was not observed, and these facts do not prove the cause of the
+45-second failures or predict performance on a native x86-64 host. Historical
+C252 DESIGN's architecture-unknown statement remains intact as the evidence
+available when it was written; the new actual observation supersedes that
+limited statement. Any CPU diagnostic must disclose this environment and cannot
+qualify native x86-64 performance. The full compiler, SDK and release gates are
+unchanged. Runner availability and endurance storage capacity remain unresolved.
+
+Next: review the existing agent's C252 implementation when FINAL HOLD arrives.
+Before effects, authenticate all four bodies/AST projections, the closed runtime
+import set, exact custody boundaries and complete transport/report size models.
+Return material conflicts instead of relaxing caps. No speed claim, full655
+compiler pass, installed SDK qualification or endurance result follows from
+design admission. The goal stays active at an estimated45% development and0/10
+fully qualified packages; all ten packages and13 gate categories remain required.
+Only the five-human trial is waived. All55 dirty files and931 blinded labels
+remain untouched. All Root observation handles are terminal; next public262.
+
 ## Continuation: C251 source/native controls qualified; full unprofiled run still fails
 
 The release goal stays active, estimated45% development and0/10 fully qualified
