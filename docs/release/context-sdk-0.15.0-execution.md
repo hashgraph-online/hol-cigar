@@ -1,3 +1,56 @@
+## Continuation: C252 preliminary source regions verified; worker remains unadmitted
+
+Previous turn made progress: actual architecture/import inventory, compact runtime
+binding, documentation commit3e805938 and checkpoint94. Current be3751 reverified
+all5,187 evidence pins,55 held files and13 remaining gate categories at that HEAD.
+The existing implementation agent is confirmed running; it was not restarted.
+
+Root independently inspected the new mutable source without executing it.
+Immutable preliminary snapshots retain variants.json, custody-regions.py and
+region-provenance.json in linux252-variant-regions-preliminary-root01 and02.
+Review ef40ea verified authentic baseline/current function ASTs, the two isolated
+anchor expression changes, exact shared anchor, all16 whole C251 custody-function
+ASTs and the complete384-row/98,304-call schedule. Its sentinel-only projection
+was explicitly still pending. Successor review3f1b52 closes that source check:
+linux252-variant-regions-preliminary-root-review02.json3184/
+b61cd6a2c41b2f6e156850ac324668933fa6f68380050a51783400ad898da4d4.
+
+Successor02 independently joins authentic B/AS exact source-region bytes and
+globals, projects A back to B and AS back to S through exactly two anchor
+expressions, and projects S/AS back to the entire baseline AST through exactly
+one sentinel-default lookup, expected-anchor branch and kind branch, plus the
+explicit corrupt-present-sentinel refusal. All16 reused custody function bodies
+match C251 as whole ASTs. None of these checks executes a candidate function or
+qualifies the mutable worker. Final admission must rejoin the eventual held
+source to these observations; a preliminary snapshot is not a FINAL HOLD.
+
+Root's preliminary worker review (410d9c/4c8549) identified work before freeze:
+parent-directory fsync for published entries; retained actual correctness-error
+witnesses; separately observed final fixture metadata; explicit partial setup
+and identity-not-yet-acquired failure boundaries; exact __main__/origin closure;
+and a final cleanup verdict joined to actual execution. Root also requested fresh
+selected-cache absence, trace-hook and exact runtime-pin checks, and explicit
+provenance for synthetic compiled filenames. These findings concern mutable code;
+no final-source rejection or automatic approval rejection occurred. The existing
+agent is correcting the worker and deriving full body/transport size models.
+
+The actual preflight had no zero-length selected source files (878506). Its old
+cache-absence observation is limited to that cohort; -B alone does not establish
+that a later interpreter did not read an existing cache. The diagnostic must
+record fresh cache observations with its own original clock and declared source
+authority. Source/runtime proofs, hard alarm, immutable first failure, bounded
+partial journal and all384 timing rows must survive the final protocol review.
+
+Next: wait for the currently running existing Sol agent's actual FINAL HOLD,
+then independently review the complete worker, retention protocol, exact source
+joins, runtime closure and full report/codec/argv models before any effects.
+Do not restart the agent because a mailbox observation times out. No new Root
+runtime was launched this turn. The CPU diagnostic remains unexecuted; the full
+compiler655, installed SDK, platform/endurance and all ten package gates remain
+required. Goal active; development estimate45%, fully qualified packages0/10.
+Only the five-human trial is waived. Held55 and blinded931 remain untouched;
+no endurance is active; next public observer263.
+
 ## Continuation: C252 actual import inventory passed; diagnostic implementation pending
 
 Root completed the bounded read-only private-runtime import preflight requested
