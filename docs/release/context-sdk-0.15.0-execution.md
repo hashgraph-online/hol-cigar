@@ -1,3 +1,88 @@
+## Continuation: HOST signal-context finding measured; C249 implementation authorized
+
+The goal is active. Readiness remains an estimated 45% of development, with
+0/10 fully release-qualified packages. All ten packages and thirteen remaining
+qualification categories remain required; only the five-human trial is waived.
+The previous goal turn made progress. Current checkpoint87 verification fde117
+revalidated all 4,457 pins, 55 held benchmark inputs, HEAD and empty index.
+All prior failed runs, C248 unknowns and original 0.14 artifacts are preserved.
+
+Root checked the official Python signal documentation, which distinguishes
+kernel delivery from the later Python callback and warns that exceptions from
+handlers can appear between Python instructions. OS masking alone is not proof
+that an already queued Python callback is absent. Reference:
+https://docs.python.org/3.14/library/signal.html#note-on-signal-handlers-and-exceptions
+This documentation is supporting design information, not native Linux evidence.
+
+Root executed a new HOST-only diagnostic 9a9ddc under HOST Python3.14.7 with
+-I/-B and a declared five-second diagnostic window. Genuine native self-SIGALRM
+was delivered while a known ValueError was being handled. The existing
+generator.throw handler yielded only the new TimeoutError in its context chain;
+a direct named raising handler preserved the same original ValueError object
+as context. The prior signal handler was restored and no timer was left active.
+No VM, cache or distribution was executed by this diagnostic. It neither proves
+Linux behavior nor recovers the missing primary from C248. Result
+linux249-host-signal-context-diagnostic-root-result01.json SHA256:
+841b56d34f66f7ea2ac2c82500aa4972a93d0360bf178aabfd627f71f9a0d5ad.
+
+A separate scoped source inspection ce3546 pins 123 Python files in sdk,
+adapters, examples and apps. It finds no signal registration/setitimer match
+there. The only generator.throw match is a synchronous JSON validation callback
+in an adapter test. This is a scoped text inspection, not a repository-wide
+security, runtime or Node/Rust qualification claim. Report SHA256:
+23ab5be2602ea8df65d543fce79fa200c8b65971fe78f10f0e92d212f13dff71.
+
+Root read the complete C249 design in 54d768 and independently verified its
+vector, design, plan and all twelve source pins in ec3f2c. Implementation is
+authorized in NEW E-only source, with Root review still required before tests.
+Design vector b3bd97b76b3bae2fae1cd5cd514997f87f2849ede2b1fc13b761283dea3ae69f.
+Root design approval linux249-failure-proposal-root-review01.json SHA256:
+26c951ae59e87b0546222b4fb7b9d66a2a96cac2a419d42a016e662de4740dca.
+
+The selected approach is a direct named always-raising handler, an immutable
+first-winner tuple in an exact builtin dictionary and bounded outer recovery
+before the existing unconditional base-FD cleanup. Context selection must use
+authenticated exact code objects/AST regions and bounded links, never simply
+choose the deepest exception or promote a locally caught expected absence.
+No general frame locals, globals, environment or source-body inspection is
+authorized. All nineteen original method ASTs and every success algorithm,
+filesystem check, authority boundary, resource cap and original clock remain.
+Only explicitly reviewed RAM checkpoint/failure setup changes are permitted.
+
+An interrupted pre-latch observation cannot earn a new now+five allowance.
+Use a proved earlier work-check checkpoint as a conservative inexact bound or
+refuse late IO when its ordering/availability is unknown. The checkpoint must
+not advance during retention or recovery. All subsequent attempts share the
+same or earlier original cutoff, with no deadline extension or signal masking,
+ignoring or nonraising handler.
+
+Additional Root condition: the unchanged canonical shared_failure helper creates
+a temporary before reading a pre-existing ledger. Therefore validate/adopt any
+existing earlier winner before compact acquisition, permit at most ONE canonical
+ledger publication attempt per phase, and after interruption only stably adopt
+or refuse. Do not create a second unreserved transient or replace an unreadable,
+foreign, wrong-work-end or earlier winner with a later RAM allowance. At most
+two distinct exclusive compact attempts, each <=4 KiB, are allowed with original
+accounting before acquisition and preserved partial artifacts. Complete chunks
+remain required for a complete retained-failure audit.
+
+The existing GPT-6.1 Sol agent is implementing this source-only successor and
+four new meaningful native cases: known-primary preservation, real pending and
+nested alarms including blocking owned-pipe interruption, expected absence
+context exclusion and expired/unavailable/unreadable cutoff refusal. Native
+Linux evidence is required before qualification. Exact reports/fixtures must
+fit original 128 KiB guard stdout/64 KiB stderr and original entry/output limits.
+No C249 source, control, compiler, promotion, cache-hit or SDK admission exists.
+
+Next: independently review C249 held core, all nineteen unchanged tests plus
+four new cases, first-winner/cutoff ordering, original canonical collector and
+bounded source/transport contracts; then authenticate fresh proof copies and
+qualify native controls before a complete original45G/660H/fixed5 run over all
+715/655/52/1965. All thirteen release categories stay pending. Root runtime
+handles are terminal, no endurance run is active and next public counter is248.
+C248 remains failed with 284 matching artifact triples, UNKNOWN completed count,
+UNKNOWN primary/cutoff and missing all715 initial receipts. No speedup is claimed.
+
 ## Continuation: nineteen controls pass; asynchronous failure-entry gap discovered
 
 The goal remains active, estimated 45% development progress and 0/10 work
