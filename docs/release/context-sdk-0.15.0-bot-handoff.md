@@ -1,3 +1,96 @@
+## Continuation: nineteen controls pass; asynchronous failure-entry gap discovered
+
+The goal remains active, estimated 45% development progress and 0/10 work
+packages fully release-qualified. All ten packages and thirteen remaining
+qualification categories remain required; only the five-human trial is waived.
+No cache promotion, installed SDK, endurance or release qualification is claimed.
+The prior goal turn made progress. Checkpoint86 revalidated in 8a592d: all 4,306
+pins, 55 held benchmark inputs, HEAD and empty index matched.
+
+Additional C247 audit f6b617 independently verifies every completed row's exact
+selection prefix, source-versus-initial identity/anchor join, native/duplicate
+compact four-observation metadata and ancestor references for all 201 completed
+comparisons. Public proof join a3abc5 confirms launch 2.364 seconds after the
+authentic observation, exact original Linux births and all query children reaped.
+These audits add evidence; they do not turn C247's partial failure into a pass.
+
+Root read the complete C248 bounded lexical design, verified its held sources
+and approved implementation in 482d2d. The existing GPT-6.1 Sol agent implemented
+it in new held files. The cache retains only exact lexical Path objects, with
+fixed limits of 1,024 entries, 256 KiB key bytes, 8,192 components and an 8 MiB
+conservative allocation reservation. Full capacity uses uncached construction.
+Ownership, metadata, FDs, anchors and authorization are never cached. Actual heap
+size and sufficient performance remain unmeasured.
+
+Core review 8bb221 passes all original sixteen whole-method ASTs, namespace-only
+compiler/bootstrap, exact canonical/owned_directory and all other common
+functions. Projecting only the root/child lexical expressions reproduces the
+complete prior open_directory AST, including ordered fresh OS calls, expected
+anchor checks before descent, errors and cleanup. Static sizing was independently
+reproduced: 218 requested directory paths, 336 prefixes, 34,691 UTF8 bytes,
+2,939 components and 4,348,864 charged bytes. This is declared-input sizing,
+not a complete runtime census or measured heap. A Root reviewer variable-name
+collision was corrected in reviewer02 before any admission; held source was
+unchanged. Source review linux248-compiler-source-root-review01.json SHA256:
+0322d0dab4940b5a52a1efce6c85e1ad263bbe3e780d8f91f91202e1fe5b62ec.
+
+Source proof copy cedb70/session23168 -> 050db4 passes. Independent 003016
+verifies full native four observations, source FD custody, original clocks and
+HOST cleanup. Guard transport ce472d verifies all three executable sources,
+historical six donor/copy identities, exact retained-symlink lease, native body
+and unchanged bounded codec. Root native execution 0f12c5/session2778 -> 11a902
+passes all nineteen controls. A preceding wrong public-hash argument was refused
+before VM invocation or result-directory acquisition; the corrected invocation
+used the authentic fresh hash and retained the same source and limits.
+
+Independent control audit 4567ae verifies all 54 retained entries and complete
+bodies/raw case outcomes, three source pre/post joins, private Python hash and
+identity, six historical fixtures, stable-FD custody and group cleanup. New
+controls prove fresh registered-parent replacement refusal after cache warmup,
+native descriptor/anchor success when the cache is full, and explicit structural
+refusal of wrong-key values, strings, None and Path subclasses. The original
+sixteen methods remain unchanged. Guard review SHA256:
+088553ebfb7eb25c1b885ad5d3fc66307ccdb425559ca459fe0b805ec0c5a1a3.
+Compiler transport review e08a3e verifies all five current source pins, proof
+roles, nineteen-control admission, all eight command envelopes and original
+first-winner/early-terminal/stream/group custody.
+
+The complete unprofiled run a5f169/session52532 -> fd1596 failed. Its final native
+trace is TimeoutError OriginalStdlibCache45 at common line389 inside
+retain_failure, before the failure timer is rearmed at line391. Native stdout
+contains only proof adoption. There is no primary-cause frame, failure ledger,
+accounting, acquisition ledger or comparison/source receipt chunks. The cause
+that first entered failure handling and its native failure cutoff are UNKNOWN.
+The observed boundary is consistent with a pending asynchronous alarm arriving
+after an explicit deadline check; the trace alone does not prove that sequence.
+
+Read-only collection f75faf/session32875 -> 9b564d passes. Independent audit
+1435c9 verifies all 953 entries, 852 regular-file hashes/metadata, 101 directories,
+all eight HOST terminal/raw-stream/cleanup records and all ten recorded native
+actor births/groups absent. The complete tree has zero JSON receipts. It contains
+284 generated/native/duplicate artifact triples: native/generated hashes match
+and duplicates match selected source hashes. THIS DOES NOT PROVE 284 completed
+comparisons, all715 initial identity checks, a complete five-second failure
+receipt or a full655 pass. Those observations are missing and remain unqualified.
+The collection observer's later absence remains unknown. Failure audit
+linux248-failed-build-root-review01.json SHA256:
+748341262b47f5d4116e81bb9277ba649227d40f1caf6a6d0b6a16841d302f73.
+
+Root exported exact native stdout/stderr copies into
+releases/cigar-0.15.0-development/linux248-native-failure-traces-root01 with stable
+source FD/identity/hash checks. These permit the source-only agent to inspect
+the failure without VM or external-volume access. No missing primary is invented
+from artifact counts or from earlier C247/C246 failures, and runs are not pooled.
+
+Next: review the existing Sol agent's C249 DESIGN-ONLY proposal for first-cause
+and fixed-cutoff capture across pending asynchronous alarms at failure entry.
+Implementation requires Root design review first. Preserve the original fixed
+five-second/end+five limit, first-winner collector, all nineteen prior test ASTs,
+fresh filesystem checks, complete715/655/52/1965 scope and all release gates.
+Resolve this evidence gap before further speculative performance changes. All
+C248/core/T5/native19 bytes are immutable. Root runtime sessions are terminal;
+no endurance study is active. Next public observation counter is248.
+
 ## Continuation: sixteen native controls pass; full workload still exceeds deadline
 
 The release goal is active. Estimated development progress remains 45%, with
