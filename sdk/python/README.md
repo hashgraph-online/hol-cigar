@@ -231,6 +231,13 @@ worker bytes report `WorkerIntegrity`. These errors do not mean HOL services are
 An explicitly supplied matching worker can be checked with
 `python -m cigar_sdk.local_cli doctor --worker /absolute/path`.
 
+The 0.15 development branch also provides a file-only operational mode:
+`doctor --operational --read-only --json`, with explicit worker, manifest and
+platform arguments. Add `--store-size` with a private store and its storage mode
+to report bounded logical file lengths. It opens no database and does not verify
+live readiness or allocated disk usage. See the
+[store-size diagnostic guide](../../docs/operational-doctor-storage-size.md).
+
 The installed `cigar_sdk` package includes `AGENT_GUIDE.md`, `BROKER_GUIDE.md`,
 `SELECTION_EXPLANATIONS.md`, `SYNTAX_INGESTION.md` and `llms.txt`. The
 [agent integration guide](AGENT_GUIDE.md)

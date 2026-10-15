@@ -213,9 +213,11 @@ or inference from a later source revision.
 The source-level paired positive/negative journeys and fixture evaluator checks
 do not qualify the final wheel/tarball. Run all six journeys from clean installs
 outside the checkout in CI for the required platforms, with immutable native
-artifact receipts. Retain every attempt. Conduct five unfamiliar-developer trials
-and require at least four developers to reach a cited, authorized result within
-15 minutes after prerequisites. No human trial has been supplied by these tests.
+artifact receipts. Retain every attempt. The maintainer waived the five-person unfamiliar-developer
+trial and its four-of-five/15-minute gate for 0.15.0 only; see the
+[release-plan exception](../proposals/context-sdk-0.15.0-release-plan.md#maintainer-exception-for-0150--october-7-2026).
+This is a waiver, not an observed usability pass. Automated clean-install
+positive/negative journeys and independent task-evaluation gates remain required.
 
 The preregistered held-out package comparison remains separate: exact published
 0.14.0 versus final 0.15.0, strong retrieval controls, frozen budgets/tools and

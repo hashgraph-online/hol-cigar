@@ -133,6 +133,46 @@ function directoryCore(value:string,ownershipProfile='posix-static-no-alias-v1')
       trusted_ancestry:true,database_inspected:false};
   } finally{fs.closeSync(fd);}
 }
+/** Fixed-name metadata only. Static POSIX profile: not a malicious same-UID race defense. */
+function storeSizeCore(value:string,ownershipProfile='posix-static-no-alias-v1'):Record<string,unknown> {
+  value=checkedPath(value);
+  const directory=directoryCore(value,ownershipProfile);
+  const base={schema:'cigar.store-file-size.v1',ownership_profile:directory.profile,unit:'By',measurement:'logical-file-length',
+    allocated_bytes:null,atomic_snapshot:false,database_opened:false,health_verified:false,native_layout_compatible:null};
+  if(directory.profile==='unsupported')return {...base,status:'unsupported',total_bytes:null,files:null};
+  const fd=fs.openSync(value,fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);
+  try {
+    const before=fs.fstatSync(fd,{bigint:true});
+    if(before.uid!==BigInt(process.geteuid!())||(before.mode&0o7777n)!==0o700n)fail('DoctorDirectoryPrivate');
+    const names=['broker.sqlite3','broker.sqlite3-journal','broker.sqlite3-wal','broker.sqlite3-shm'];
+    function sweep() {
+      return names.map(name=>{
+        let m:fs.BigIntStats;
+        try {m=fs.lstatSync(path.join(value,name),{bigint:true});}
+        catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return null;throw error;}
+        if(!m.isFile()||m.nlink!==1n||m.uid!==BigInt(process.geteuid!())||(m.mode&0o7777n)!==0o600n||
+           m.size<0n||m.size>9007199254740991n)fail('DoctorStoreFileMetadata');
+        return {identity:[m.dev,m.ino,m.size,m.mtimeNs,m.ctimeNs,m.uid,m.mode,m.nlink].join(':'),bytes:m.size};
+      });
+    }
+    const first=sweep(),second=sweep();
+    const after=fs.fstatSync(fd,{bigint:true});noAliases(value);
+    const lexical=fs.lstatSync(value,{bigint:true});
+    const identity=(m:fs.BigIntStats)=>[m.dev,m.ino,m.uid,m.mode,m.mtimeNs,m.ctimeNs].join(':');
+    if(first.some((row,index)=>row?.identity!==second[index]?.identity)||identity(before)!==identity(after)||identity(after)!==identity(lexical))
+      fail('DoctorStoreChanged');
+    const total=first.reduce((sum,row)=>sum+(row?.bytes??0n),0n);
+    if(total>9007199254740991n)fail('DoctorStoreFileMetadata');
+    const roles=['database','rollback_journal','wal','shared_memory'];
+    return {...base,status:first[0]===null?'unavailable':'observed',total_bytes:first[0]===null?null:Number(total),
+      files:Object.fromEntries(roles.map((role,index)=>[role,{present:first[index]!==null,bytes:first[index]===null?null:Number(first[index]!.bytes)}])),
+      native_layout_compatible:first[0]===null?null:first[2]===null&&first[3]===null};
+  } finally {fs.closeSync(fd);}
+}
+export function inspectStoreSize(value:string,ownershipProfile='posix-static-no-alias-v1') {
+  return publicResult(()=>storeSizeCore(value,ownershipProfile));
+}
+
 function adapterCore(value:string|undefined):Record<string,unknown> {
   if(value===undefined)return {metadata_checked:false,provider_importability:'unverified',version:null};
   const m=metadata(value),version=m.version;
@@ -142,14 +182,15 @@ function adapterCore(value:string|undefined):Record<string,unknown> {
 }
 export interface OperationalOptions {
   worker:string;manifest:string;platformKey:string;store?:string;storageMode?:string;
-  settings?:unknown;adapterMetadata?:string;ownershipProfile?:string;
+  settings?:unknown;adapterMetadata?:string;ownershipProfile?:string;includeStoreSize?:boolean;
 }
 function operationalCore(input:OperationalOptions):Record<string,unknown> {
-  const o=data(input,8),platformKey=o.platformKey,storageMode=o.storageMode??'memory';
-  if(Object.keys(o).some(k=>!['worker','manifest','platformKey','store','storageMode','settings','adapterMetadata','ownershipProfile'].includes(k)))fail('DoctorArguments');
+  const o=data(input,9),platformKey=o.platformKey,storageMode=o.storageMode??'memory';
+  if(Object.keys(o).some(k=>!['worker','manifest','platformKey','store','storageMode','settings','adapterMetadata','ownershipProfile','includeStoreSize'].includes(k)))fail('DoctorArguments');
   if(typeof platformKey!=='string'||!Object.hasOwn(TARGETS,platformKey))fail('DoctorPlatform');
   if(typeof storageMode!=='string'||!['memory','checkpoint','rows'].includes(storageMode)||
     (storageMode==='memory')!==(o.store===undefined))fail('DoctorStorageProfile');
+  if(o.includeStoreSize!==undefined&&(typeof o.includeStoreSize!=='boolean'||(o.includeStoreSize&&o.store===undefined)))fail('DoctorStorageProfile');
   const m=metadata(checkedPath(o.manifest));
   const required=['protocol','core_version','sdk_release','target','sha256'];
   const allowed=[...required,'source_archive_sha256','source_archives_sha256','source_commit','development_native_build_commit','development_only'];
@@ -170,7 +211,8 @@ function operationalCore(input:OperationalOptions):Record<string,unknown> {
     runtime:{kind:'node',version:process.versions.node},worker:{bytes_match_manifest:true,declared_core_version:m.core_version,
       declared_sdk_release:m.sdk_release,declared_protocol:m.protocol,target_matches_declared_platform:true,
       platform_source:'caller-declared',release_compatible:compatible,expected_release:'0.15.0',live_version_verified:false},
-    storage:{requested_mode:storageMode,native_support_verified:false,directory,settings:inspectSettings(o.settings),physical_size:null},
+    storage:{requested_mode:storageMode,native_support_verified:false,directory,settings:inspectSettings(o.settings),physical_size:null,
+      ...(o.includeStoreSize?{file_size:inspectStoreSize(checkedPath(o.store),o.ownershipProfile as string|undefined)}:{})},
     adapter:inspectAdapter(o.adapterMetadata as string|undefined),live_capabilities:null,worker_handshake_verified:false,
     compile_verified:false,storage_opened:false,live_readiness:'unverified',native_recovery:'unverified'};
 }
@@ -187,7 +229,7 @@ export function operationalMain(argv:string[]):number {
       const descriptor=Object.getOwnPropertyDescriptor(argv,String(i));
       if(!descriptor||!Object.hasOwn(descriptor,'value')||typeof descriptor.value!=='string'||Buffer.byteLength(descriptor.value)>4096)fail('DoctorArguments');
       args.push(descriptor.value);}
-    const values:Record<string,string|boolean>={},flags=['--operational','--read-only','--json'];
+    const values:Record<string,string|boolean>={},flags=['--operational','--read-only','--json','--store-size'];
     const resourceKeys:Record<string,string>={'--max-checkpoint-bytes':'max_checkpoint_bytes',
       '--max-database-bytes':'max_database_bytes','--max-journal-records':'max_journal_records'};
     const names=['--worker','--manifest','--platform','--store','--storage-mode','--adapter-metadata',...Object.keys(resourceKeys)];
@@ -200,7 +242,7 @@ export function operationalMain(argv:string[]):number {
       if(Object.keys(resourceKeys).some(k=>typeof values[k]!=='string'||! /^[0-9]{1,10}$/.test(values[k] as string)))fail('DoctorArguments');
       settings=Object.fromEntries(Object.entries(resourceKeys).map(([key,field])=>[field,Number(values[key])]));}
     report=inspectOperational({worker:values['--worker'] as string,manifest:values['--manifest'] as string,
-      platformKey:values['--platform'] as string,...(values['--store']===undefined?{}:{store:values['--store'] as string}),
+      platformKey:values['--platform'] as string,includeStoreSize:values['--store-size']===true,...(values['--store']===undefined?{}:{store:values['--store'] as string}),
       ...(values['--storage-mode']===undefined?{}:{storageMode:values['--storage-mode'] as string}),settings,...(values['--adapter-metadata']===undefined?{}:{adapterMetadata:values['--adapter-metadata'] as string})});result=report.status==='inspected'?0:1;
   } catch(error){report={schema:'cigar.local-operational-diagnostics.v1',status:'unavailable',
     error_code:error instanceof InspectionError?error.message:'DoctorInspection'};result=1;}

@@ -168,6 +168,13 @@ bytes. These errors do not indicate missing HOL services. For a deliberately sup
 matching worker, use `LocalContextGraph.create("project", {workerPath: "/absolute/path"})`
 or `cigar-context doctor --worker /absolute/path`.
 
+The 0.15 development branch also provides a file-only operational mode:
+`doctor --operational --read-only --json`, with explicit worker, manifest and
+platform arguments. Add `--store-size` with a private store and its storage mode
+to report bounded logical file lengths. It opens no database and does not verify
+live readiness or allocated disk usage. See the
+[store-size diagnostic guide](../../docs/operational-doctor-storage-size.md).
+
 The installed package includes `AGENT_GUIDE.md`, `BROKER_GUIDE.md`,
 `SELECTION_EXPLANATIONS.md`, `SYNTAX_INGESTION.md` and `llms.txt`. The
 [agent integration guide](AGENT_GUIDE.md)

@@ -1,3 +1,29 @@
+## Current installed diagnostic across original maintenance
+
+The current Darwin ARM64 development packages complete660 seconds with one
+SQLite broker and12 persistent Python/Node actors:7920 cycles,10 source mutations,
+5 grant renewals,2 proposal phases,1 revocation and748 additional checks. Independent
+replay verifies638 pins,678 process snapshots and378 Node frames. All14 recorded
+PID/birth identities stay stable and both original supervisor owners close cleanly.
+This diagnostic uses the original one-second cadence and maintenance periods,
+without forced GC, profiling, scheduled replacement or a dedicated-host claim.
+
+The six Node processes' first/last sampled RSS is374.578/420.719MiB; live heap
+44.760/53.775MiB, heap capacity72.938/64.188MiB and external15.527/14.897MiB.
+ArrayBuffer1.741/1.111MiB overlaps external. All sampled current-client registered
+transport active counts are zero with complete unsaturated coverage. Replaced-
+client ownership and OS-wide resources are not covered. Neither these snapshots
+nor11minutes establish a sustained plateau or the original day-long root cause.
+
+The original renewal workflow deliberately retains one named ticket/context slot
+per actor, overwriting it at the next renewal. Replay verifies that transition,
+with sampled Node retained rendering at most940bytes. An initial checker wrongly
+required zero and failed; it is retained. The original run was not changed or
+repeated. E/mixed-memory-maintenance-root02-independent-review.json retains the
+raw-input pins and summaries. See the execution tracker for exact result hashes.
+Original-runtime/published/current controls, fault paths, sustained diagnosis and
+all original memory/endurance/platform gates remain required.
+
 ## Original-runtime published0.14 mixed-client sampler integration passes
 
 The sampler/code documentation checkpoint is committed as

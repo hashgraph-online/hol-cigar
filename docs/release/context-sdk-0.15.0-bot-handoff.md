@@ -1,3 +1,99 @@
+## Continuation: maintenance memory diagnosis and opt-in store-size doctor
+
+The preceding goal turn made progress through committed enabled healthy/outage
+native telemetry feasibility. This turn runs the original mixed SQLite cadence
+through maintenance, completes an optional user-facing store-size diagnostic in
+both SDKs, and corrects reference-app waiver documentation. Readiness remains
+approximately 45%, 0/10 fully qualified work packages, all thirteen categories
+open. Only the five-human trial is waived; the complete release goal is active.
+
+The current installed Darwin ARM64 Python3.14.7/Node24.19.0 development packages
+and default78df worker pass a 660-second diagnostic: 660 cycles per each of twelve
+persistent actors (7920 total), ten mutations, five renewals, two proposal phases,
+one revocation and 748 additional checks. The original one-second cadence,
+60/300/120/600 maintenance periods, quotas and authority checks are unchanged.
+It records 678 process snapshots and 378 Node resource frames in 63 samples.
+All fourteen recorded PID/birth identities are stable. Two original owners return
+0, close streams, retain zero owners and observe empty groups without cleanup
+errors. No forced GC, profiler, scheduled process replacement or host reservation
+is claimed. The current-client transport profile is explicitly diagnostic only.
+
+Across the six Node clients, first/last sampled RSS is 374.578/420.719MiB,
+live heap44.760/53.775MiB, heap capacity72.938/64.188MiB and
+external15.527/14.897MiB. ArrayBuffer1.741/1.111MiB is included in external.
+Aggregate sampled fourteen-process RSS peaks at758366208 bytes. These different
+measurements cannot be subtracted into a native-allocation explanation. Every
+observed current-client active socket/timer/abort-listener/event-handler/write-
+callback count is zero with complete, unsaturated registered-resource coverage.
+This samples current individual clients only; replaced-client resources and an
+OS-wide census remain unproved. RSS still grows; no day-long cause or sustained
+plateau is established by eleven minutes.
+
+Root's first independent review wrongly required empty harness ticket/context
+maps. The original renew() deliberately retains the named renewal slot, replacing
+it on subsequent renewals without forgetting it. Corrected replay verifies zero
+slots before first renewal and exactly one afterward, with observed retained
+rendered bytes at most940 per sampled Node actor. This is disclosed application
+ownership, not evidence of SDK accumulation. The failed checker and original run
+are preserved; the workload was not changed or rerun. Independent stdlib replay
+verifies638 pins and every primary/resource/process record. Its report is
+mixed-memory-maintenance-root02-independent-review.json, 186587 bytes, SHA256
+17a1e7d7e1e18344f74366d56ecb63413eab0da61df6e9d6225ec91ca7122303 under E.
+
+The existing GPT-6.1 Sol agent prepared and Root reviewed/applied an opt-in
+operational doctor --store-size feature. Default reports stay unchanged; only
+explicit include_store_size/includeStoreSize adds versioned storage.file_size.
+Two metadata sweeps inspect four fixed native SQLite filenames and report logical
+lengths with fixed component roles. No SQLite open, database-body read, directory
+enumeration, write or worker launch is added. Missing database and unsupported
+profiles retain null totals. WAL/SHM presence marks incompatible native layout.
+Unsafe aliases, types, permissions, links, changed identity and unsafe-integer
+lengths/totals refuse. Physical allocation, health, recovery and atomic-snapshot
+claims remain unavailable; physical_size stays null. See
+[the usage guide](../operational-doctor-storage-size.md) and both SDK READMEs.
+
+Actual Ruff check/format and seven Python tests pass; full strict TypeScript7.0.2
+compilation and seven Node cases pass after a test-only property-descriptor
+correction. Root parser/AST checks preserve eleven unrelated Python definitions,
+fifteen Node functions, all seven corrected Node case names and28 assertions.
+The previous three-case pressure suites do not cover the operational module and
+are not counted as its regressions. TypeScript5.4.5 was parser-only.
+
+Retain every attempt: doctor-root01/02 supervisors report AssertionError during
+filesystem monitoring; retained pytest current-directory symlinks are incompatible
+with their respective monitor role checks, but no original monitor source-point
+witness was captured. Root02 separately completed all seven Python cases before
+the second command failed. Root03's compiler exits2 with four TS2540 errors for
+readonly fs.lstatSync assignments in the new test. Source02 replaces only that
+instrumentation with descriptor installation/restoration and ESM synchronization.
+Root04/05 refuse before command execution due historical-pin join/derivation
+errors. Root06 restores the original duplicate-pin authenticator, admits only the
+exact reviewed Node-test transition, then passes strict compile and all seven
+Node cases. Ruff/Python passes were reused with unchanged relevant input bytes,
+not rerun or falsely relabeled as one successful earlier attempt. Independent
+SDK-free review verifies2505 pins and all these original outcomes; its report
+doctor-store-size-root01-independent-review.json is 708684 bytes, SHA256
+20f83957e6ca95f0435a5ed8d674fce144619cdb07b878fa469a4240caaed3d8 under E.
+
+The reference-app guide now correctly states the approved five-person trial
+waiver while retaining automated clean-install journeys and independent task
+evaluation. No usability pass is inferred. New doctor source still requires
+fresh exact distributions and platform qualification; existing installed archives
+remain unchanged. The source feature and short diagnostic complete no release
+work package and do not satisfy telemetry overhead, held-out retrieval, storage
+benefit/capacity, final artifacts, separate72h/24h or platform gates.
+
+Next: extend original-runtime/published-versus-current memory controls and
+fault/reconnect diagnosis; retain intentional harness ownership separately from
+SDK/runtime retention. Obtain genuine dedicated-host/baseline admission for the
+original telemetry8x3 comparison and final endurance; finish all other original
+package gates. A dedicated72h plus separate24h reservation and one volume with
+>=2151019446272 bytes free remain unresolved. No endurance or Root runtime remains
+active. Preserve55 protected files, unread931 labels, original0.14 artifacts and
+all failures. C252/P2 stays closed; future VM work needs fresh public counter267.
+No push, tag, merge, publication, VM, cloud, live-model or company-data action
+occurred. Checkpoint106 follows a scoped local commit.
+
 ## Continuation: enabled native healthy and outage feasibility verified
 
 The preceding progress-bar turn made no implementation progress. This turn
