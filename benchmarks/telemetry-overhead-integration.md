@@ -20,11 +20,11 @@ RSS observation currently supports Darwin only. It retains birth joins, missing 
 
 Run `python -m unittest -v test_telemetry_overhead` and `node --test test_telemetry_overhead.mjs`. These use structural fakes and synthetic files, not real SDK/provider/native performance. POSIX benchmark discovery and the Node structural-contract invocation are included in the repository CI workflow. Ruff uses sdk/python/pyproject.toml. The canonical owner is excluded from formatting to preserve its reviewed authority bodies.
 
-Source preparation, structural tests, numerical results, provider/lifecycle verification, host admission, measured overhead acceptance and release qualification are separate. This packet records no actual integration or study observation and never qualifies a release. Full independent receipts and the registered paired whole-block numerical decision remain required.
+Source preparation, structural tests, numerical results, provider/lifecycle verification, host admission, measured overhead acceptance and release qualification are separate. Preparation and structural results alone never qualify a study or release; retain actual provider, context, resource and lifecycle receipts separately. Full independent receipts and the registered paired whole-block numerical decision remain required.
 
 ## Development validation
 
-The maintained source passed16 Python and8 Node structural contracts plus Ruff.
+The initial integration source passed16 Python and8 Node structural contracts plus Ruff.
 The first standalone-import Ruff failure and subsequent immutable-snapshot
 propagation failure remain retained; neither was removed or relabeled.
 
@@ -41,3 +41,36 @@ Documentation changed after that run. Its retained exact preimages preserve
 provenance; generate and authenticate a fresh catalog/plan before further
 execution. Healthy/outage new-factory verification, dedicated-host admission,
 complete paired comparison and independent full replay remain required.
+
+## Native terminal receipts and current development limit
+
+The coordinator retains the original SDK-owned worker Popen, pipe and I/O-thread
+references before observation can fail. A successful cell now also requires
+native_terminal.validated: graceful close returned normally, actual integer
+returncode 0, original stdin/stdout closed, optional stderr closed, original I/O
+thread no longer alive, and public cleanup_complete. Clean preclose PID/birth,
+group and executable identity must match acquisition. The fixture does not add
+a competing wait/poll/join or infer a native code from an empty parent group.
+Failure preserves actual available observations and the original cutoff/error.
+
+Python contracts now pass 28 methods, including four native-terminal and three
+bounded failure-witness methods; all 21 original method bodies remain unchanged.
+The cell witness retains fixed phase/slot and at most sixteen file-role/line
+frames, without exception messages or context data. The original cutoff is
+latched and armed before witness IO, and witness publication precedes canonical
+failure notification. Earlier unreadable or expired ledgers permit no late IO.
+
+Enabled healthy native feasibility currently fails at the first Node warmup
+barrier. The parent receives actor-failed; the underlying Node exception is still
+unknown. The retained Node aggregate contains valid native warmup metrics, but
+there are no completed timed samples or successful cell/native terminal receipt.
+Two actual native cleanup receipts retain disposal/kill errors. Later read-only
+empty-group observations do not turn those receipts into successful cleanup.
+Outage has not run. Separate prior synthetic real-provider checks passed all six
+cases; see [their scoped result](telemetry-overhead-provider-check.md).
+
+The pending Node snapshot/inline-diagnostic correction must be reviewed and
+tested before another native attempt. Documentation changed after the retained
+attempts, so freeze a fresh exact catalog/plan rather than reuse historical
+descriptors. Dedicated-host admission, all eight paired blocks and independent
+complete replay remain required for the less-than-five-percent overhead gate.

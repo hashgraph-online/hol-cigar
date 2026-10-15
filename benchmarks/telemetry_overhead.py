@@ -462,9 +462,181 @@ def cohort_numerical(raws, expected, start_at):
     }
 
 
+def close_native_worker(broker, lease, acquisition, budget, receipt):
+    """Read-only original SDK Popen evidence; never poll, wait or close twice."""
+    process = lease["process"]
+    receipt.update(
+        schema="cigar.telemetry-overhead.native-terminal.v1",
+        pid=lease["pid"],
+        acquired_ns=lease["acquired_ns"],
+        close_started=False,
+        close_returned=False,
+        validated=False,
+        preclose=None,
+        scope="Original SDK-owned Popen/streams/thread only; not a global descendant census",
+    )
+    primary = None
+    try:
+        budget.check()
+        if budget.first is None:
+            require(acquisition is not None and acquisition["pid"] == lease["pid"], "OverheadNativeAcquisitionMissing")
+            receipt["preclose"] = own_identity(lease["pid"], end_ns=budget.end_ns)
+            require(
+                all(receipt["preclose"][key] == acquisition[key] for key in ("pid", "birth", "group"))
+                and receipt["preclose"]["executable"]["sha256"] == acquisition["executable"]["sha256"],
+                "OverheadNativeBirthChanged",
+            )
+        receipt["close_started"] = True
+        broker.close_gracefully(timeout_seconds=budget.seconds(5))
+        receipt["close_returned"] = True
+    except BaseException as error:
+        primary = error
+        receipt["close_error_type"] = type(error).__name__
+        budget.fail(error)
+    # Preserve actual available observations even after a close exception. These
+    # are reads of retained objects, not competing process poll/wait operations.
+    observations = (
+        ("returncode", lambda: process.returncode),
+        (
+            "stdio_closed",
+            lambda: {name: None if stream is None else stream.closed for name, stream in lease["streams"].items()},
+        ),
+        ("io_thread_alive", lambda: lease["thread"].is_alive()),
+        ("sdk_cleanup_complete", lambda: broker.cleanup_complete),
+    )
+    receipt["observation_errors"] = []
+    for name, observe in observations:
+        try:
+            receipt[name] = observe()
+        except BaseException as error:
+            receipt[name] = None
+            receipt["observation_errors"].append({"field": name, "kind": type(error).__name__})
+            budget.fail(error)
+            if primary is None:
+                primary = error
+    receipt["terminal_observed_ns"] = time.monotonic_ns()
+    if primary is None:
+        try:
+            require(
+                receipt["close_returned"] is True
+                and type(receipt["returncode"]) is int
+                and receipt["returncode"] == 0
+                and receipt["stdio_closed"]["stdin"] is True
+                and receipt["stdio_closed"]["stdout"] is True
+                and (lease["streams"]["stderr"] is None or receipt["stdio_closed"]["stderr"] is True)
+                and receipt["io_thread_alive"] is False
+                and receipt["sdk_cleanup_complete"] is True,
+                "OverheadNativeTerminalIncomplete",
+            )
+            receipt["validated"] = True
+        except BaseException as error:
+            primary = error
+            receipt["validation_error_type"] = type(error).__name__
+            budget.fail(error)
+    receipt["first_failure"] = None if budget.first is None else dict(budget.first)
+    if primary is not None:
+        raise primary
+
+
+def cell_failure_witness(ledger, work_end, proposed, budget, position):
+    """Publish bounded source point before notifying Root through its ledger."""
+    ledger = Path(ledger)
+    existing = None
+    try:
+        ledger.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        existing = read_json(ledger, limit=256)
+        require(type(existing) is dict and set(existing) == {"work_end_ns", "failure_end_ns"})
+        require(type(existing["work_end_ns"]) is int and existing["work_end_ns"] == work_end)
+        require(type(existing["failure_end_ns"]) is int and existing["failure_end_ns"] <= proposed)
+        require(existing["failure_end_ns"] <= work_end + 5_000_000_000)
+        proposed = existing["failure_end_ns"]
+        budget.first["failure_end_ns"] = proposed
+        signal.setitimer(signal.ITIMER_REAL, max(0.000001, (proposed - time.monotonic_ns()) / 1e9))
+    budget.check()  # Earlier expired/unreadable winners permit no diagnostic IO.
+    phases = {
+        "setup",
+        "actor-setup",
+        "warmup",
+        "barrier-send",
+        "barrier-receive",
+        "arm",
+        "measure-send",
+        "measure-receive",
+        "validate",
+        "settle-send",
+        "settle-receive",
+        "actor-close",
+        "native-close",
+        "post-auth",
+        "publish",
+    }
+    require(type(position) is dict and set(position) == {"phase", "slot"})
+    require(type(position["phase"]) is str and position["phase"] in phases)
+    require(position["slot"] is None or (type(position["slot"]) is int and 0 <= position["slot"] < 12))
+    error = sys.exception()
+    frames = []
+    traceback = None if error is None else error.__traceback__
+    roles = {
+        "telemetry_overhead.py": "coordinator",
+        "telemetry_overhead_support.py": "support",
+        "telemetry_overhead_owner.py": "canonical-owner",
+        "telemetry_overhead_actor.py": "python-actor",
+        "telemetry_overhead_meter.py": "python-factory",
+        "broker.py": "sdk-broker",
+        "context.py": "sdk-channel",
+        "native_process.py": "sdk-process-observer",
+    }
+    while traceback is not None and len(frames) < 16:
+        frames.append(
+            {
+                "file_role": roles.get(Path(traceback.tb_frame.f_code.co_filename).name, "other"),
+                "line": traceback.tb_lineno,
+            }
+        )
+        traceback = traceback.tb_next
+    kind = None if error is None else type(error).__name__
+    publish(
+        ledger.parent / "cell-source-failure.json",
+        {
+            "schema": "cigar.telemetry-overhead.cell-source-failure.v1",
+            **position,
+            "slot_scope": "coordinator current boundary; concurrent reader may belong to another actor",
+            "source_point": "unknown" if error is None else "currently-handled-exception",
+            "exception_type": kind
+            if kind
+            in {
+                "ValueError",
+                "TimeoutError",
+                "RuntimeError",
+                "AssertionError",
+                "OSError",
+                "FileNotFoundError",
+                "KeyError",
+                "TypeError",
+            }
+            else "unknown"
+            if kind is None
+            else "OtherException",
+            "frames": frames,
+            "frames_capped": traceback is not None,
+            "original_end_ns": work_end,
+            "failure_end_ns": proposed,
+            "earlier_winner_adopted": existing is not None,
+            "exception_text_retained": False,
+        },
+        limit=4096,
+    )
+    budget.check()
+    return proposed if existing is not None else owner.shared_failure(ledger, work_end, proposed)
+
+
 def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
     # Parent canonical owner established these exact bounds before all reads.
-    budget = Budget(start_ns, end_ns, lambda proposed: owner.shared_failure(ledger, end_ns, proposed))
+    position = {"phase": "setup", "slot": None}
+    budget = Budget(start_ns, end_ns, lambda proposed: cell_failure_witness(ledger, end_ns, proposed, budget, position))
     signal.signal(signal.SIGALRM, budget.alarm)
     signal.setitimer(signal.ITIMER_REAL, max(0.000001, (end_ns - time.monotonic_ns()) / 1e9))
     authenticate({"path": str(plan_path), "bytes": Path(plan_path).stat().st_size, "sha256": plan_sha}, budget)
@@ -484,6 +656,7 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
     sdk = importlib.import_module("cigar_sdk")
     require(Path(sdk.__file__).resolve().parent == Path(plan["python"]["sdk_root"]).resolve())
     actors, broker, terminals, cleanup_errors = [], None, [], []
+    native_lease = None
     result = {
         "schema": "cigar.telemetry-overhead.cell.v1",
         "block": block,
@@ -532,11 +705,25 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
         broker = sdk.LocalContextBroker(
             "telemetry-overhead", storage={"directory": str(directory / "store"), "create_directory": True}
         )
-        native = own_identity(broker._process.pid, end_ns=budget.end_ns)
+        # Retain the original SDK handle immediately, before any observation can fail.
+        native_process = broker._process
+        native_lease = {
+            "process": native_process,
+            "pid": native_process.pid,
+            "acquired_ns": time.monotonic_ns(),
+            "streams": {name: getattr(native_process, name) for name in ("stdin", "stdout", "stderr")},
+            "thread": broker._thread,
+        }
+        result["native_terminal"] = {
+            "pid": native_lease["pid"],
+            "acquired_ns": native_lease["acquired_ns"],
+            "validated": False,
+        }
+        native = own_identity(native_lease["pid"], end_ns=budget.end_ns)
         require(native["executable"]["sha256"] == plan["worker_sha256"])
         require(native["group"] == os.getpgrp())
         result["native"] = native
-        known_pids.append(broker._process.pid)
+        known_pids.append(native_lease["pid"])
         provenance = {
             "authority": "load-fixture-host",
             "upstream_revision": "one",
@@ -550,6 +737,7 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
             if documents:
                 broker.replace_source(source, broker.source_revision(source), documents, provenance)
         for slot, oracle in enumerate(workload["agents"]):
+            position.update(phase="actor-setup", slot=slot)
             budget.check()
             runtime = reduction.SLOTS[slot]
             actor_dir = directory / f"slot-{slot:02d}"
@@ -573,11 +761,14 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
             result["acquired"].append(
                 {"slot": slot, "actor": actor.acquisition, "factory": meter_pin, "hello": actor.hello}
             )
+            position.update(phase="warmup", slot=slot)
             require(actor.request({"op": "warmup"}, monitor)["status"] == "ok")
         # All original warmups first; then complete actual flush/no-flight/provider barrier.
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="barrier-send", slot=phase_slot)
             actor.send({"op": "barrier"})
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="barrier-receive", slot=phase_slot)
             barrier = actor.receive(monitor)
             require(barrier["status"] == "barrier")
             receipt = barrier["receipt"]
@@ -586,23 +777,27 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
                 if pid not in known_pids:
                     known_pids.append(pid)
                 result["acquired"].append({"provider_actor": own_identity(pid, end_ns=budget.end_ns)})
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="arm", slot=phase_slot)
             require(actor.request({"op": "arm"}, monitor)["status"] == "armed")
         monitor()
         start_at = math.ceil(time.time() * 1000) + 1000
         rss_end_ns = time.monotonic_ns() + max(0, int(start_at - time.time() * 1000)) * 1_000_000 + 3_000_000_000
         sample_phase = "timed-window"
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="measure-send", slot=phase_slot)
             actor.send(
                 {"op": "measure", "start_at_ms": start_at, "duration_ms": 3000, "parallelism": 1, "max_cycles": 10000}
             )
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="measure-receive", slot=phase_slot)
             measured = actor.receive(monitor)
             require(measured["status"] == "measured")
             authenticate(measured["raw_pin"])
             authenticate(measured["measurement_pin"])
             result["raw"].append(measured["raw_pin"])
             result["receipts"].append(measured["measurement_pin"])
+        position.update(phase="validate", slot=None)
         timed_samples = [row for row in result["process_samples"] if row["phase"] == "timed-window"]
         result["timed_resource_samples_complete"] = bool(timed_samples) and all(
             row["resource_sample_complete"] for row in timed_samples
@@ -615,9 +810,11 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
         )
         require(result["cohort_numerical"]["passed"], "OverheadCohortFairnessOrSkew")
         sampling = False  # RSS measurement ends before expected watchdog disposal.
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="settle-send", slot=phase_slot)
             actor.send({"op": "settle"})
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="settle-receive", slot=phase_slot)
             settled = actor.receive(monitor)
             require(settled["status"] == "settled")
             authenticate(settled["receipt_pin"])
@@ -626,16 +823,18 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
     except BaseException as error:
         budget.fail(error)
     finally:
-        for actor in actors:
+        for phase_slot, actor in enumerate(actors):
+            position.update(phase="actor-close", slot=phase_slot)
             try:
                 terminals.append(actor.close())
             except BaseException as error:
                 budget.fail(error)
                 cleanup_errors.append({"pid": actor.acquired_pid, "kind": type(error).__name__})
         if broker is not None:
+            position.update(phase="native-close", slot=None)
             try:
-                budget.check()
-                broker.close_gracefully(timeout_seconds=budget.seconds(5))
+                require(native_lease is not None, "OverheadNativeHandleMissing")
+                close_native_worker(broker, native_lease, result.get("native"), budget, result["native_terminal"])
             except BaseException as error:
                 budget.fail(error)
                 cleanup_errors.append({"native": True, "kind": type(error).__name__})
@@ -646,9 +845,16 @@ def cell(plan_path, plan_sha, block, mode, root, start_ns, end_ns, ledger):
         try:
             if time.monotonic_ns() < budget.limit():
                 if budget.first is None:
+                    position.update(phase="post-auth", slot=None)
                     launcher_check(plan)
                     same_prepost(input_pins, pre, budget)
-                result["passed"] = budget.first is None and not cleanup_errors and len(terminals) == 12
+                result["passed"] = (
+                    budget.first is None
+                    and not cleanup_errors
+                    and len(terminals) == 12
+                    and result.get("native_terminal", {}).get("validated") is True
+                )
+                position.update(phase="publish", slot=None)
                 publish(directory / "cell-result.json", result)
         except BaseException as error:
             budget.fail(error)

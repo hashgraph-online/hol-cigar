@@ -189,3 +189,21 @@ comparison, and independent provider/privacy, semantic, resource, lifecycle and
 numerical replay. The retained baseline descriptor is historical and must not
 run against modified live input paths. No enabled/disabled comparison has run;
 the overhead gate remains unqualified. RSS observation is currently Darwin-only.
+
+## Native terminal implementation and current feasibility limit
+
+The coordinator now retains original SDK-owned worker handles and requires
+actual graceful exit 0, closed pipes, a joined I/O thread and public cleanup,
+with a live preclose birth/executable join. Twenty-eight Python structural
+contracts pass, including seven added native-terminal/failure-witness methods;
+all prior method bodies remain unchanged. This is structural evidence only.
+
+The original enabled healthy cell still fails during the first Node warmup
+barrier, before timed samples. A bounded source witness identifies the parent
+actor-failed rejection; the underlying Node error remains unknown. Retained
+native warmup metrics are valid, which does not qualify the complete barrier.
+Original native cleanup errors remain failures despite later empty-group reads.
+Outage/native-overlap feasibility and all dedicated-host paired comparisons
+remain pending. The original numerical/privacy/resource/lifecycle gates and
+workload are unchanged. Freeze new exact inputs after source/documentation edits;
+historical descriptors are not current execution admission.

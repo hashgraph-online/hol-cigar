@@ -1,3 +1,100 @@
+## Continuation: native terminal evidence and Node barrier investigation
+
+The previous goal turn made progress: it implemented native-worker terminal
+instrumentation, passed its first 25 structural contracts and retained a native
+setup failure. This continuation adds tested bounded failure witnesses, passes
+all 28 Python contracts, and locates the current failure at the first Node
+actor's warmup barrier. Native integration remains unqualified. The goal stays
+active at approximately 45% development readiness and 0/10 fully qualified work
+packages. All ten work packages and thirteen remaining categories are required;
+only the five-human usability trial is waived.
+
+The coordinator retains the original SDK-owned Popen, streams and I/O thread
+immediately after broker acquisition. A clean native close now requires the same
+live PID/birth/group/executable before close, a normally returned graceful call,
+actual builtin-int exit code 0, closed original pipes, a stopped original I/O
+thread, and public cleanup_complete. It never polls, waits, kills or joins the
+worker independently. Failure retains available actual observations and the
+original error/cutoff. This native contract differs from the SDK-owned Python
+telemetry exporter, which normally reports termination during cleanup.
+
+Four new contracts exercise actual-status retention, incomplete/nonzero/bool
+exit refusals, open pipes, live threads, false cleanup, replacement handles,
+birth drift and prior-error/cutoff preservation. All original 21 method ASTs
+remain unchanged. Source01 passed Ruff and all 25 methods in 0.088 s under four
+clean canonical owners. Source02 adds three contracts for a failure witness:
+the original Budget cutoff latches and arms first; an earlier ledger is adopted
+or refused before diagnostic IO; at most 4096 bytes of fixed phase/slot and
+sixteen file-role/line frames are written before canonical ledger notification.
+No exception messages, arguments, locals or arbitrary paths are retained.
+Concurrent-reader slot attribution is explicitly unknown. All original 25
+methods and the native-close helper are unchanged. Source02 passes Ruff and
+28 methods in 0.141 s under four clean original 30-second owners. Neither SDK,
+actor, provider, native worker, workload, timeout nor numerical gate changed.
+
+Three failed attempts remain retained. Prepare01 passed Ruff but its supervisor
+aborted during unittest discovery with an unlocated AssertionError; the partial
+log does not establish a failing test. The monitor's incompatibility with an
+intentional temporary symlink fixture is a hypothesis for that original event,
+not a proved cause. Prepare02 then passed all 25; no symlink was sampled during
+that run. Later controllers restrict the negative fixture role and retain a
+bounded monitor witness, while native data paths still refuse all symlinks.
+
+Healthy03 failed during setup with no retained cell source point. Healthy04's
+new witness proves coordinator line342 rejected an actor-failed control frame
+while receiving slot1's Node warmup barrier. It does not identify the underlying
+Node exception. Slot1's real aggregate retains the correct explicit resource,
+two compile and two forget_ticket operations, successful attributes and matching
+histogram counts, including queue/service timing. No metric/privacy failure is
+inferred. Neither attempt produced timed raw samples, a cell result or a native
+graceful-terminal success receipt. Outage has not been attempted.
+
+Both native failures preserve the canonical owner's original cleanup errors:
+ValueError during owned-group disposal and PermissionError during its kill
+attempt. Original leaders returned -9 with streams closed and no retained owner
+objects; these are failed cleanup receipts. Later read-only exact-group checks
+found the respective groups empty. Those observations did not send signals,
+renew cleanup time, establish universal descendant reaping or relabel failure.
+
+E/telemetry-native-terminal-root104-independent-review.json is 3221547 bytes,
+SHA256 9a6af7de11ed6da4a6139ab6bfc7d6dab2dfe5a26fc7b40e5cc0a72b53535972.
+Its independent stdlib replay imports no SDK/provider and verifies 9898 pins,
+both complete named contract runs, unchanged source projections, all three
+failed attempts, the actual parent source witness, native warmup aggregates,
+original shared cutoff receipts and the separate read-only group observation.
+The prior failure-only review and all exact source versions remain retained.
+
+The existing GPT-6.1 Sol implementation agent delivered a held source-only Node
+snapshot/inline-diagnostic packet at E/telemetry-overhead-node-snapshot-source01.
+Its final-source-vector.json is 1886 bytes, SHA256
+16f72e5cfd533de6af716d50eb3f52a34df2130fd551992c1e6ed1ec9467ddbe.
+The vector uses the plan field for its source-plan pin. Expected suites are
+30 Python and 13 Node; neither has run. Independent Node parser projections
+remain pending. The packet is held and unapplied, with no runtime admission.
+The Node actor still has strict lexical/open-FD and post-read identity checks
+on aggregates that the factory replaces atomically. Deterministic regressions
+must establish that source defect separately from the still-unlocated actual
+Node exception. The pending packet must preserve all 28 Python and eight Node
+contracts, native call/validation boundaries, workload and original limits.
+It has no runtime admission and has not been applied to W.
+
+Next: inspect the pending packet and its final vector, apply only reviewed exact
+preimages, freeze a fresh catalog/config/descriptor after these documentation
+changes, run meaningful structural checks, then retry the original healthy cell.
+Only after it passes should the original outage/native-overlap cell run. Full
+performance comparison still requires dedicated-host/baseline admission and all
+eight blocks by three treatments, with independent full replay. Preserve the
+registered seed17/order/digests; do not tune thresholds from feasibility failures.
+All existing descriptors are historical after this documentation update.
+
+No endurance is running; all Root execution sessions are terminal. Dedicated
+72-hour plus separate 24-hour reservations and a volume with at least
+2151019446272 bytes free remain unresolved. All 55 protected dirty files are
+byte-identical, 931 labels remain unread, original 0.14 artifacts/worktrees and
+every failure are preserved. C252/P2 stays closed. Future VM action needs fresh
+public counter267. No push, tag, merge, publication, VM, cloud, live model or
+company-data action occurred. Checkpoint104 follows the scoped local commit.
+
 ## Continuation: actual real-provider functionality verified
 
 The preceding user progress-bar turn made no implementation progress. This turn

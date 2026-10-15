@@ -351,6 +351,276 @@ class Contracts(unittest.TestCase):
                         support.read_json(target, mutable_snapshot=True)
                     self.assertEqual(opening.call_count, 1)
 
+    def test_cell_failure_witness_is_durable_before_canonical_ledger_notification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger, witness = root / "first-failure.json", root / "cell-source-failure.json"
+            events = []
+            real_publish, real_shared = coordinator.publish, coordinator.owner.shared_failure
+            position = {"phase": "barrier-receive", "slot": 0}
+
+            def observed_publish(path, body, **kwargs):
+                self.assertIsNotNone(budget.first)
+                self.assertEqual(budget.limit(), 5_000_000_100)
+                self.assertFalse(ledger.exists())
+                self.assertEqual(Path(path), witness)
+                self.assertEqual(kwargs["limit"], 4096)
+                events.append("witness")
+                return real_publish(path, body, **kwargs)
+
+            def observed_shared(path, work_end, proposed):
+                self.assertTrue(witness.exists())
+                self.assertEqual(events, ["witness"])
+                events.append("ledger")
+                return real_shared(path, work_end, proposed)
+
+            with (
+                patch.object(support.time, "monotonic_ns", return_value=100),
+                patch.object(support.signal, "setitimer"),
+                patch.object(coordinator, "publish", side_effect=observed_publish),
+                patch.object(coordinator.owner, "shared_failure", side_effect=observed_shared),
+            ):
+                budget = support.Budget(
+                    1, 1000, lambda proposed: coordinator.cell_failure_witness(ledger, 1000, proposed, budget, position)
+                )
+                try:
+                    raise ValueError("private-message-never-retained")
+                except ValueError as error:
+                    budget.fail(error)
+            body = json.loads(witness.read_bytes())
+            self.assertEqual(events, ["witness", "ledger"])
+            self.assertEqual(body["source_point"], "currently-handled-exception")
+            self.assertEqual(body["exception_type"], "ValueError")
+            self.assertEqual((body["phase"], body["slot"]), ("barrier-receive", 0))
+            self.assertTrue(body["frames"] and len(body["frames"]) <= 16)
+            self.assertTrue(all(type(frame["line"]) is int and frame["line"] > 0 for frame in body["frames"]))
+            self.assertNotIn("private-message-never-retained", witness.read_text())
+            self.assertEqual(json.loads(ledger.read_bytes())["failure_end_ns"], budget.limit())
+            self.assertLessEqual(witness.stat().st_size, 4096)
+
+    def test_cell_failure_witness_adopts_earlier_or_refuses_unreadable_expired_winner(self):
+        for kind in ("earlier", "expired", "unreadable", "wrong-end"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                ledger, witness = root / "first-failure.json", root / "cell-source-failure.json"
+                cutoff = 500_000_000 if kind == "earlier" else 50
+                ledger.write_text(
+                    "not-json"
+                    if kind == "unreadable"
+                    else json.dumps({"work_end_ns": 1001 if kind == "wrong-end" else 1000, "failure_end_ns": cutoff})
+                )
+                prior = ledger.read_bytes()
+                real_publish = coordinator.publish
+                current = {}
+
+                def observed_publish(
+                    path, body, *, current=current, cutoff=cutoff, real_publish=real_publish, **kwargs
+                ):
+                    self.assertEqual(current["budget"].limit(), cutoff)
+                    return real_publish(path, body, **kwargs)
+
+                with (
+                    patch.object(support.time, "monotonic_ns", return_value=100),
+                    patch.object(support.signal, "setitimer"),
+                    patch.object(coordinator, "publish", side_effect=observed_publish) as publishing,
+                    patch.object(
+                        coordinator.owner, "shared_failure", side_effect=AssertionError("second ledger")
+                    ) as shared,
+                ):
+                    budget = support.Budget(
+                        1,
+                        1000,
+                        lambda proposed, ledger=ledger, current=current: coordinator.cell_failure_witness(
+                            ledger, 1000, proposed, current["budget"], {"phase": "setup", "slot": None}
+                        ),
+                    )
+                    current["budget"] = budget
+                    budget.fail(ValueError())
+                    if kind == "earlier":
+                        self.assertEqual(budget.limit(), cutoff)
+                        self.assertTrue(json.loads(witness.read_bytes())["earlier_winner_adopted"])
+                        publishing.assert_called_once()
+                    else:
+                        self.assertLessEqual(budget.limit(), 100)
+                        publishing.assert_not_called()
+                        self.assertFalse(witness.exists())
+                    shared.assert_not_called()
+                self.assertEqual(ledger.read_bytes(), prior)
+
+    def test_cell_failure_without_handled_exception_is_unknown_and_never_republishes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger, witness = root / "first-failure.json", root / "cell-source-failure.json"
+            now = [100]
+            with (
+                patch.object(support.time, "monotonic_ns", side_effect=lambda: now[0]),
+                patch.object(support.signal, "setitimer"),
+                patch.object(coordinator, "publish", wraps=coordinator.publish) as publishing,
+            ):
+                budget = support.Budget(
+                    1,
+                    1000,
+                    lambda proposed: coordinator.cell_failure_witness(
+                        ledger, 1000, proposed, budget, {"phase": "setup", "slot": None}
+                    ),
+                )
+                first = budget.fail(ValueError("not-raised-no-source-proof"))
+                before, cutoff = witness.read_bytes(), budget.limit()
+                now[0] = 200
+                self.assertIs(budget.fail(RuntimeError()), first)
+                self.assertEqual(budget.limit(), cutoff)
+                publishing.assert_called_once()
+                self.assertEqual(witness.read_bytes(), before)
+            body = json.loads(before)
+            self.assertEqual(body["source_point"], "unknown")
+            self.assertEqual(body["frames"], [])
+            self.assertIsNone(body["slot"])
+
+    def _native_terminal_fixture(self):
+        streams = {
+            "stdin": types.SimpleNamespace(closed=False),
+            "stdout": types.SimpleNamespace(closed=False),
+            "stderr": None,
+        }
+        process = types.SimpleNamespace(
+            pid=4321,
+            returncode=None,
+            **streams,
+            poll=Mock(side_effect=AssertionError("competing poll")),
+            wait=Mock(side_effect=AssertionError("competing wait")),
+        )
+        thread = types.SimpleNamespace(is_alive=Mock(return_value=False))
+        broker = types.SimpleNamespace(_process=process, cleanup_complete=True)
+
+        def close(**_kwargs):
+            process.returncode = 0
+            streams["stdin"].closed = streams["stdout"].closed = True
+
+        broker.close_gracefully = Mock(side_effect=close)
+        lease = {"process": process, "pid": process.pid, "streams": streams, "thread": thread, "acquired_ns": 10}
+        acquisition = {"pid": process.pid, "birth": "owned-original", "group": 777, "executable": {"sha256": "a" * 64}}
+        return broker, lease, acquisition
+
+    def test_native_terminal_reads_original_owned_handle_and_requires_complete_graceful_exit(self):
+        broker, lease, acquisition = self._native_terminal_fixture()
+        receipt = {}
+        with (
+            patch.object(coordinator, "own_identity", return_value=acquisition) as observer,
+            patch.object(support.time, "monotonic_ns", return_value=100),
+            patch.object(support.signal, "setitimer"),
+        ):
+            budget = support.Budget(1, 1000)
+            coordinator.close_native_worker(broker, lease, acquisition, budget, receipt)
+        self.assertTrue(receipt["validated"])
+        self.assertEqual(receipt["returncode"], 0)
+        self.assertEqual(receipt["stdio_closed"], {"stdin": True, "stdout": True, "stderr": None})
+        self.assertIs(receipt["io_thread_alive"], False)
+        self.assertIsNone(receipt["first_failure"])
+        observer.assert_called_once_with(lease["pid"], end_ns=1000)
+        broker.close_gracefully.assert_called_once()
+        self.assertGreater(broker.close_gracefully.call_args.kwargs["timeout_seconds"], 0)
+        self.assertLessEqual(broker.close_gracefully.call_args.kwargs["timeout_seconds"], 5)
+        lease["process"].poll.assert_not_called()
+        lease["process"].wait.assert_not_called()
+
+    def test_native_terminal_refuses_unjoined_nonzero_bool_open_stream_or_thread(self):
+        cases = [
+            (None, None),
+            (-15, None),
+            (False, None),
+            (0, "stdin"),
+            (0, "stdout"),
+            (0, "stderr"),
+            (0, "thread"),
+            (0, "cleanup"),
+            (None, "replacement"),
+        ]
+        for code, defect in cases:
+            with self.subTest(code=code, defect=defect):
+                broker, lease, acquisition = self._native_terminal_fixture()
+                if defect == "stderr":
+                    lease["streams"]["stderr"] = types.SimpleNamespace(closed=False)
+                receipt = {}
+
+                def incomplete_close(*, code=code, defect=defect, broker=broker, lease=lease, **_kwargs):
+                    lease["process"].returncode = code
+                    for name, stream in lease["streams"].items():
+                        if stream is not None:
+                            stream.closed = name != defect
+                    lease["thread"].is_alive.return_value = defect == "thread"
+                    broker.cleanup_complete = defect != "cleanup"
+                    if defect == "replacement":
+                        broker._process = types.SimpleNamespace(pid=9999, returncode=0)
+
+                broker.close_gracefully.side_effect = incomplete_close
+                with (
+                    patch.object(coordinator, "own_identity", return_value=acquisition),
+                    patch.object(support.time, "monotonic_ns", return_value=100),
+                    patch.object(support.signal, "setitimer"),
+                ):
+                    budget = support.Budget(1, 1000)
+                    with self.assertRaisesRegex(ValueError, "OverheadNativeTerminalIncomplete"):
+                        coordinator.close_native_worker(broker, lease, acquisition, budget, receipt)
+                    self.assertIs(receipt["returncode"], code)
+                    self.assertFalse(receipt["validated"])
+                    self.assertEqual(budget.limit(), 5_000_000_100)
+                    self.assertEqual(receipt["first_failure"], budget.first)
+                broker.close_gracefully.assert_called_once()
+                lease["process"].poll.assert_not_called()
+                lease["process"].wait.assert_not_called()
+
+    def test_native_terminal_birth_drift_refuses_before_graceful_close(self):
+        broker, lease, acquisition = self._native_terminal_fixture()
+        receipt = {}
+        with (
+            patch.object(coordinator, "own_identity", return_value={**acquisition, "birth": "replacement"}),
+            patch.object(support.time, "monotonic_ns", return_value=100),
+            patch.object(support.signal, "setitimer"),
+        ):
+            budget = support.Budget(1, 1000)
+            with self.assertRaisesRegex(ValueError, "OverheadNativeBirthChanged"):
+                coordinator.close_native_worker(broker, lease, acquisition, budget, receipt)
+        broker.close_gracefully.assert_not_called()
+        self.assertIsNone(receipt["returncode"])
+        self.assertFalse(receipt["validated"])
+        self.assertFalse(receipt["close_started"])
+        self.assertEqual(receipt["preclose"]["birth"], "replacement")
+
+    def test_native_terminal_preserves_original_close_error_and_prior_failure_cutoff(self):
+        broker, lease, acquisition = self._native_terminal_fixture()
+        original = RuntimeError("synthetic-not-retained-in-receipt")
+
+        def failed_close(**_kwargs):
+            lease["process"].returncode = -9
+            lease["streams"]["stdin"].closed = lease["streams"]["stdout"].closed = True
+            raise original
+
+        broker.close_gracefully.side_effect = failed_close
+        receipt, now = {}, [100]
+        with (
+            patch.object(coordinator, "own_identity") as observer,
+            patch.object(support.time, "monotonic_ns", side_effect=lambda: now[0]),
+            patch.object(support.signal, "setitimer"),
+        ):
+            budget = support.Budget(1, 1000)
+            first = budget.fail(ValueError())
+            cutoff = budget.limit()
+            now[0] = 200
+            with self.assertRaises(RuntimeError) as raised:
+                coordinator.close_native_worker(broker, lease, acquisition, budget, receipt)
+            self.assertIs(raised.exception, original)
+            self.assertIs(budget.first, first)
+            self.assertEqual(budget.limit(), cutoff)
+            observer.assert_not_called()
+        self.assertEqual(receipt["returncode"], -9)
+        self.assertEqual(receipt["close_error_type"], "RuntimeError")
+        self.assertTrue(receipt["stdio_closed"]["stdin"])
+        self.assertFalse(receipt["validated"])
+        self.assertNotIn(str(original), json.dumps(receipt))
+        broker.close_gracefully.assert_called_once()
+        lease["process"].poll.assert_not_called()
+        lease["process"].wait.assert_not_called()
+
     def test_popen_acquisition_registered_before_identity_failure(self):
         process = types.SimpleNamespace(pid=12345)
         budget = support.Budget(1, 2**63)
