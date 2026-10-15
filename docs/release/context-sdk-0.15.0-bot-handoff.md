@@ -1,3 +1,88 @@
+## Continuation: C249 native recovery controls qualified; complete workload still times out
+
+The goal remains active at an estimated 45% development progress, with 0/10
+packages fully release-qualified. All ten packages and thirteen remaining gate
+categories remain required; only the five-human trial is waived. The preceding
+status-only goal turn made no implementation progress; this turn revalidated the
+saved state and completed concrete review, implementation corrections and tests.
+
+Checkpoint89 was committed as 7f450f947e0813aa420fb7f414831c5aab5f9caf,
+persisted as 034827259f30cc02b8ecdf17dea9207432297c2e620fabd9f34a6cdf0859ed8f,
+and independently verified in 6a2ea0: all 4,599 pins, 55 held benchmark inputs,
+HEAD, empty index and all thirteen original remaining categories were preserved.
+
+C249 core is FINAL HOLD: vector d0ee7b8d629d7e330ecb030b5561b44dc1469b7813e0bcae58db28b3c5640760.
+Root structural review 30add0 and full source review c4e3a4 verified all 52 input
+pins, all nineteen original whole test methods, all thirty compiler success-work
+statements and existing filesystem checks. Static report bound 4,113,850 bytes
+and lexical charge 4,348,864 bytes were reproduced; these are not measured heap
+or performance claims. Source admission: linux249-compiler-source-root-review01.json
+22,487 bytes / 5fd863059a1c36e641a1936498f4d200c407d2b22245e7e41ec5c78c3588c2b2.
+Actual exclusive proof copy 956510/session35211 completed eab98c exit0; independent
+18ca74 verified source/guest bytes, four observations, stdin-FD custody and host
+cleanup. Guest source proof identity: [64769,2945352,22487,1792079877515552842,1792079877515552842].
+
+Root rejected held T01 before compiler execution: injecting BOOTSTRAP_PHASE before
+exec was overwritten by bootstrap's top-level None assignment. T01 is preserved.
+The new held T02 binds the original PHASE after exec and before proof reads/run.
+Its vector is c33e9553e988087f82bd5a2cbabb0a7e188114f32644d952edc336006a3e4b6a;
+Root admission 661768 verified its post-exec binding and all original transport
+algorithms. Actual HOST interpreter makes put argv encodings 31 bytes longer than
+the declared alternative path: maximum 23,016 bytes remains below 32KiB. Earlier
+Root reviewers 928efa/e87472 refused filename/argv assumptions; corrected reviewer03
+passed without any held source change. Admission linux249-compiler-transport-root-review02.json:
+10,784 bytes / 91ae79472453cdb7dc8657bd5dbf5c758727ca3e5558ebd541b4720fd1f37871.
+
+Native four-leaf vector02 848d50a1c72fa96e499505faa95335aab71306903aa535600cc7600518922eef
+was independently reviewed before preparation e3402b and admission e6e2cf.
+Actual native run 37546d/session80053 completed f6d47c exit0: all 23 tests pass,
+zero skips/errors/failures. Root audit 802d4b verifies all 71 retained entries and
+bodies, four source pre/post joins, six historical native fixtures, original
+60G/60H/fixed5 limits, stdout 127,880 <131,072 and complete host group cleanup.
+New controls use genuine self/nested SIGALRM and blocking pipe interruption,
+bounded authenticated context/refusals and ledger/compact recovery. The pipe is
+acquired before the short helper and owned by outer suite cleanup under the same
+absolute suite END; no claim places its entire lifetime inside the helper.
+Partial JSON/publication-window/stale-ledger fixtures are explicitly controlled,
+not claims of real interrupted writes/canonical calls/historical failure times.
+Root audit 9a839d initially compared two metadata representations incorrectly;
+corrected reviewer02 passed. Review linux249-compiler-guards-root-review01.json:
+2,563 bytes / bd00682ffa16e756d707ca3d7e492aa1d3fb49363786bb36285f51a2f1fc8f52.
+
+Actual complete workload 09ce0c/session62965 completed 3f00c5 exit1 at original45.
+Full failure result: BlackThread_4/linux249-stdlib-cache-compiler-root01/failed-result.json,
+291,579 bytes / a7a3151656cd21c0797387fe93e73f8ea34f099215264cc35b6f874dce5948d7.
+Read-only collection d1d78b/session80949 completed e4a0c3 exit0. Root audit 392721
+verifies 1,027 entries /926 files /101 directories, all 67 JSON bodies totaling
+1,677,237 bytes, all 715 prior identity receipts, 286 complete native comparisons
+and all 859 completed artifact acquisitions. The next punycode source has only
+its generated artifact; it is not a completed comparison. No native temporary
+was inflight. Ten recorded native actor births and groups are later absent.
+
+This run preserves the actual first TimeoutError OriginalStdlibCachePhaseEnd:
+START317311994524000, END317356994524000, first observation317356994710320,
+fixed cutoff317361994524000. A genuine native alarm interrupted enter_failure
+after winner capture; the first cause was correctly re-raised and all original
+failure chunks were retained, with retention_complete=true in later stderr.
+The timeout arose in duplicate-source parent rechecking after 286 comparisons.
+Compact/accounting snapshots truthfully retain retention_complete=false before
+the later completion receipt. The native failure audit is
+linux249-failed-build-root-review01.json 9,034 bytes /
+ec1c4a3647024e0fcc22c33320d856027c176a2b1f3de4f5c5283e5bd57f1d20.
+C248's missing first cause/count/cutoff remain unknown; no reconstruction or
+speedup claim is made. Exact C249 raw trace copies are retained in E.
+
+Next: existing Sol agent has a NEW E-only C250 design task for bounded profiling
+of current C249 before further performance changes. Earlier C246 profiling is
+not representative after lexical changes. No new implementation/execution is
+authorized to that agent pending Root design review. Preserve all held C249/T01/
+T02/native bytes, all23 methods, complete655/715/52/1965 work, original45G/660H/
+fixed5 clocks and every remaining release gate. Current Root runtime sessions
+are terminal; no endurance run is active. Last actual public counter250 was
+6.089816625 seconds before full launch; next observation counter251. The separate
+collection observer's later absence is still unverified. No cache promotion,
+full SDK, full distribution, endurance or release qualification is claimed.
+
 ## Continuation: C249 preliminary review; genuine collector fixture authorized
 
 The goal remains active, approximately45% development progress and0/10 packages
