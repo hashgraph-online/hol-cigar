@@ -1,3 +1,52 @@
+## Continuation: offline package preparation and generated guide correction
+
+Root locally committed the tested doctor portability changes as
+adb0d442460c5fef9f39a63db37805bd6565269e and independently verified checkpoint107
+(30283 pins). A real clean detached checkout passes the unchanged maintained
+source capture and diagnostic native validation: all68 current core inputs match
+the genuine tested5c5f/78df worker receipt. No native receipt was rewritten.
+
+Offline preparation actually completed: six derived Python backend wheels preserve
+178 enrolled source members except regenerated complete RECORDs. Independent
+archive replay verifies203 pins, member bytes, metadata and RECORDs; these derived
+containers do not claim original upstream wheel identity. Node preparation stages
+5305 authenticated dependency/tool files plus four faithful exec shims. Independent
+review verifies10631 pins and the exact5309-file closure; the source binding remains
+clean and unchanged. No dependency download or package-code execution occurred
+during either preparation. The initial backend review's metadata-shape assertion
+failure is retained; its corrected checker passes without rerunning preparation.
+
+The first actual maintained distribution build passes the pinned uv0.12.3 version
+and offline-control help checks, then fails its first generated-local-assets child:
+sdk/typescript/BROKER_GUIDE.md differs. All three canonical owners are terminal,
+with closed streams, no retained owner objects or cleanup errors and empty final
+group observations. No TypeScript build, npm pack, uv package build or candidate
+archive was produced. Independent failure replay checks89 pins and all24 generator
+outputs; only that guide differs. Preserve build-root01 and every original log.
+
+The TypeScript guide contains an implemented33-line Node transport diagnostics
+section missing from the canonical source. Root reviewed/applied the existing
+GPT6.1Sol five-file promotion packet: preserve that exact section in the shared
+source guide and synchronize its four dependent copies. The TypeScript guide stays
+byte-identical; no production code, tests or generator changed. The unchanged
+maintained generator --check now passes, and all24 outputs match. Exact preimages
+and the applied receipt are retained. This is a packaging defect correction,
+not fresh installed-package or release qualification.
+
+Next: a new real clean checkout of this committed correction, fresh diagnostic
+native admission, separately staged verified dependencies and build-root02 with
+all maintained checks enabled. Reuse only authenticated backend/tool inputs;
+never overwrite the first checkout, partial build, receipts or failures. Root's
+first build admission corrected the plan's relative TMPDIR to the exact absolute
+private controller temporary directory, as confirmed by the implementation agent.
+
+The complete goal remains active at approximately45%,0/10 qualified packages;
+all ten packages/thirteen categories remain required. Only the five-person trial
+is waived. The72h uninterrupted plus separate24h recovery reservation and single-
+volume2151019446272B-free requirement remain unresolved. Preserve55 protected files,
+931 unread labels, original0.14 evidence and all failures. No endurance is active;
+future VM work needs fresh public counter267. No push/tag/merge/publication occurred.
+
 ## Continuation: store-size test profile portability verified on Darwin
 
 The preceding turn made progress through the store-size feature and original

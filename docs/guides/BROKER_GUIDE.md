@@ -342,6 +342,39 @@ The host must close the broker; Python context managers and Node `await using`
 do so. Clients own no persistent worker or socket. Explicit ticket/proposal
 forget operations release retained records, subject to their ownership checks.
 
+### Node transport diagnostics (0.15 development candidate)
+
+Enable per-client transport accounting when investigating client resource growth:
+
+```ts
+const client = new LocalContextClient(connection, {transportDiagnostics: true});
+await client.sourceRevision("docs");
+const resources = client.transportDiagnostics();
+```
+
+`transportDiagnostics()` returns the separate `cigar.client-transport-ownership.v1`
+schema. Existing `diagnostics()` retains its shape. Accounting is disabled by
+default; a disabled snapshot contains only the schema and `enabled: false`.
+Enabled snapshots contain counts for registered sockets, timers, abort listeners,
+event handlers and write callbacks, with current and peak counts. They contain
+no query text, source IDs, credentials or socket addresses.
+
+Socket counts fall when the actual `close` event is observed. A resolved call or
+`destroy()` alone does not prove socket closure, so a snapshot taken immediately
+after a call may still contain registrations awaiting close. The observer retains
+scalar counts without a collection of historical socket objects.
+
+At most 128 concurrently observed sockets are covered. If a socket is omitted,
+`coverage_complete` stays false for that client, `active` and `peak` become null,
+and `tracked_active` and `tracked_peak` remain explicit lower bounds. Counter
+saturation also marks coverage incomplete. Create a fresh client for a fresh
+observation period; replacing a client does not establish that the old client or
+its resources have been collected.
+
+These counts cover resources registered by this individual client. Assess process
+memory and OS resources separately. Passing transport controls does not establish
+a memory plateau, a leak cause, or the required endurance qualification.
+
 For an orderly offline-maintenance boundary, the broker now offers Python
 `broker.close_gracefully(timeout_seconds=5.0)` and Node
 `await broker.closeGracefully({timeoutMs: 5000})`. The finite bound covers draining
