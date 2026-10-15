@@ -1,3 +1,87 @@
+## Continuation: actual real-provider functionality verified
+
+The preceding user progress-bar turn made no implementation progress. This turn
+implemented opt-in Python/Node real-provider checks, retained two failed attempts,
+corrected a demonstrated mutable snapshot identity race, and passed the corrected
+validation. The goal remains active at approximately45% development readiness,
+0/10 fully release-qualified packages; all ten work packages and13 remaining
+categories are unchanged. Only the five-human usability trial is waived.
+
+Checkpoint102's27,490 critical pins and held55 inputs verified before its final
+strict dirty-path assertion rejected the three expected new opt-in files. This
+was an evolving-worktree status mismatch, not evidence of corrupted inputs.
+The scoped source admissions and checkpoint103 separately account for the new
+files. All55 original dirty benchmark files remain byte-identical.
+
+The first functional attempt failed in Python warmup without a source location;
+its cause remains unknown. Independent review found that the pinned SDK
+deliberately terminates a live exporter during healthy close, so the checker's
+additional zero-exit requirement was incorrect. Source02 preserves the actual
+SDK-owned normal/terminate/kill disposition plus healthy live birth/publicready
+and final aggregate checks. Its bounded source witness publishes only fixed
+step/file-role/line fields before canonical failure notification, after the
+existing first-failure cutoff has already latched and armed.
+
+The second actual attempt's witness located a ValueError in the aggregate
+reader's initial lexical lstat/opened-FD identity join, on an explicitly mutable
+snapshot. The real factory publishes through atomic replace. This proves the
+failed comparison, not a captured inode timeline or the cause of attempt01.
+Source03 retries identity drift at all three read boundaries only for the
+mutable role, with the original finite three complete attempts. Every accepted
+read must be stable, regular and size-bounded; immutable, symlink/type/oversize,
+duplicate-key and nonfinite inputs still refuse. O_NONBLOCK avoids a substituted
+FIFO blocking before the opened-FD type refusal. All original16 test method
+ASTs and unrelated support functions/classes are unchanged. Five deterministic
+filesystem regression methods exercise each boundary, exhaustion, FD closure
+and invalid input refusal. No SDK/native/provider/watchdog code was patched.
+
+ActualRoot03 passes Ruffcheck/format on three files,21 Python methods in0.095s,
+and all six real-provider cases on installed DarwinARM64 development packages:
+Python3.14.7/OpenTelemetry1.44.0 and Node24.19.0/OpenTelemetry2.11.0. These use
+synthetic content-free buffer events, with no context-worker/native invocation.
+Healthy counters/histogram counts and sums advance1to2 with exact three-field
+SDK resources and finite compile/success/completed attributes. Outage cases
+retain actual blocked callbacks and public timeout/unknown1 under the unchanged
+5000ms watchdog. Publication-failure cases retain the exact injected inode via
+hardlink, clear only the injected source name, then retain the same irreversible
+failure and aggregate after another event: recorded1,partial1,unknown0,meter.
+The fault protocol assumes the closed private sole-writer role.
+
+All five canonical owners return0, close streams, retain zero owners and report
+no cleanup errors; final observations show empty own groups. Python functional
+duration is8.399s and Node8.004s within separate original30-second command
+windows and the original180-second aggregate; these are execution receipts,
+not performance acceptance. Python shares Root's original deadline/first-winner
+ledger; Node's supplementary20-second guard is not equivalent and no cross-clock
+conversion is claimed. All three Python exporters have actual SDK-owned-15
+dispositions with public cleanup complete. Node retains actual Worker thread
+IDs and public cleanup_complete, without an invented Worker exit code. Empty
+own groups do not prove a universal separate-session descendant census.
+
+V/telemetry-provider-contracts-root03/result.json is21282bytes,SHA256
+95fa376ee39757d9a8485c573c4a78130f5b90704093cf0f597c864f4487ea58.
+Root's independent stdlib-only replay imports no SDK/provider and joins9690
+distinct pins, including all9620 actual source/runtime/provider/archive inputs,
+all original16 method ASTs, raw metrics/origins/resources/faults and owner
+receipts. E/telemetry-provider-contracts-root03-independent-review.json is
+3163168bytes,SHA256
+c0ee795bbef4fd7ba26873aab0127367ae09669385caa68bfb95117b7c78a100.
+Both failed attempts, their first-failure budgets, original sources and separate
+independent failure reviews remain retained. No failed check was discarded.
+
+Next: qualify enabled native healthy/outage semantic and lifecycle feasibility,
+freeze a fresh full-study descriptor after documentation/source changes, obtain
+authenticated dedicated-host/baseline admissions, then execute all8blocks by
+3treatments and independently replay the original numerical/resource/privacy
+and lifecycle gates. These six functional cases prove no native-call overlap,
+performance improvement, less-than5% overhead, broad platform or release gate.
+Dedicated72h plus separate24h host reservation and a volume with at least
+2151019446272bytes free remain unresolved. No endurance is running; all Root
+runtime handles are terminal. Preserve931 unread labels, original014 artifacts,
+all failures and held55 files. C252/P2 stays closed; future VM action needs fresh
+public counter267. No push/tag/merge/publication/cloud/VM/live-model/company-data
+action occurred. Checkpoint103 follows the scoped local commit.
+
 ## Continuation: supervised telemetry fixture and original disabled baseline pass
 
 The preceding user progress-bar turn was a status update, not implementation

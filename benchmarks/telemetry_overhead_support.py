@@ -85,13 +85,24 @@ class SnapshotRace(ValueError):
     pass
 
 
+def _snapshot_join(left, right, mutable_snapshot):
+    if identity(left) != identity(right):
+        if mutable_snapshot:
+            raise SnapshotRace("OverheadSnapshotReplaced")
+        raise ValueError("OverheadInputChanged")
+
+
 def _read_json(path, limit, mutable_snapshot):
     path = Path(path)
     before = path.lstat()
-    require(stat.S_ISREG(before.st_mode) and before.st_size <= limit)
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    require(stat.S_ISREG(before.st_mode) and 0 <= before.st_size <= limit)
+    # NONBLOCK prevents an intervening FIFO replacement from blocking before
+    # the opened-FD type check. It does not change regular-file read semantics.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
-        require(identity(before) == identity(os.fstat(fd)))
+        opened = os.fstat(fd)
+        require(stat.S_ISREG(opened.st_mode) and 0 <= opened.st_size <= limit)
+        _snapshot_join(before, opened, mutable_snapshot)
         chunks, count = [], 0
         while True:
             body = os.read(fd, min(65536, limit + 1 - count))
@@ -100,11 +111,12 @@ def _read_json(path, limit, mutable_snapshot):
             chunks.append(body)
             count += len(body)
             require(count <= limit)
-        require(identity(before) == identity(os.fstat(fd)))
-        if identity(before) != identity(path.lstat()):
-            if mutable_snapshot:
-                raise SnapshotRace("OverheadSnapshotReplaced")
-            raise ValueError("OverheadInputChanged")
+        after = os.fstat(fd)
+        require(stat.S_ISREG(after.st_mode) and 0 <= after.st_size <= limit)
+        _snapshot_join(opened, after, mutable_snapshot)
+        lexical = path.lstat()
+        require(stat.S_ISREG(lexical.st_mode) and 0 <= lexical.st_size <= limit)
+        _snapshot_join(opened, lexical, mutable_snapshot)
     finally:
         os.close(fd)
     value = json.loads(b"".join(chunks), object_pairs_hook=strict_pairs, parse_constant=strict_constant)

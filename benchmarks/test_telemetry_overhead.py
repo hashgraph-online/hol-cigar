@@ -3,6 +3,7 @@
 import ast
 import hashlib
 import json
+import os
 import tempfile
 import types
 import unittest
@@ -190,6 +191,165 @@ class Contracts(unittest.TestCase):
             with self.assertRaises(support.SnapshotRace):
                 support.read_json("immutable-source.json")
             self.assertEqual(reader.call_count, 1)
+
+    def test_mutable_snapshot_retries_atomic_replace_before_open_and_immutable_refuses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target, replacement = root / "aggregate.json", root / "replacement.json"
+            real_open = os.open
+            for mutable in (True, False):
+                with self.subTest(mutable=mutable):
+                    target.write_text('{"version":"old"}')
+                    replacement.write_text('{"version":"new"}')
+                    acquired = []
+
+                    def replacing_open(path, flags, *args, acquired=acquired, **kwargs):
+                        if not acquired:
+                            os.replace(replacement, target)
+                        fd = real_open(path, flags, *args, **kwargs)
+                        acquired.append(fd)
+                        return fd
+
+                    with patch.object(support.os, "open", side_effect=replacing_open) as opening:
+                        if mutable:
+                            self.assertEqual(support.read_json(target, mutable_snapshot=True), {"version": "new"})
+                            self.assertEqual(opening.call_count, 2)
+                        else:
+                            with self.assertRaisesRegex(ValueError, "OverheadInputChanged"):
+                                support.read_json(target)
+                            self.assertEqual(opening.call_count, 1)
+                    for fd in acquired:
+                        with self.assertRaises(OSError):
+                            os.fstat(fd)
+
+    def test_mutable_snapshot_retries_unlinked_fd_during_read_with_real_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target, replacement = root / "aggregate.json", root / "replacement.json"
+            target.write_text('{"version":"old"}')
+            replacement.write_text('{"version":"new"}')
+            real_read, real_open = os.read, os.open
+            observed, acquired = [], []
+
+            def tracking_open(path, flags, *args, **kwargs):
+                fd = real_open(path, flags, *args, **kwargs)
+                acquired.append(fd)
+                return fd
+
+            def replacing_read(fd, size):
+                body = real_read(fd, size)
+                if body and not observed:
+                    before = os.fstat(fd)
+                    os.replace(replacement, target)
+                    after = os.fstat(fd)
+                    observed.append((before, after))
+                return body
+
+            with (
+                patch.object(support.os, "open", side_effect=tracking_open),
+                patch.object(support.os, "read", side_effect=replacing_read),
+            ):
+                self.assertEqual(support.read_json(target, mutable_snapshot=True), {"version": "new"})
+            self.assertEqual(len(acquired), 2)
+            before, after = observed[0]
+            self.assertEqual(before.st_ino, after.st_ino)
+            self.assertEqual((before.st_nlink, after.st_nlink), (1, 0))
+            self.assertNotEqual(support.identity(before), support.identity(after))
+            for fd in acquired:
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+
+    def test_mutable_snapshot_retries_replace_after_final_fstat_before_lexical_join(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target, replacement = root / "aggregate.json", root / "replacement.json"
+            target.write_text('{"version":"old"}')
+            replacement.write_text('{"version":"new"}')
+            real_fstat, observations = os.fstat, []
+
+            def replacing_fstat(fd):
+                observed = real_fstat(fd)
+                observations.append(observed)
+                if len(observations) == 2:
+                    # Return the genuine observation taken BEFORE this actual
+                    # atomic replacement; the subsequent lexical join must fail.
+                    os.replace(replacement, target)
+                return observed
+
+            with patch.object(support.os, "fstat", side_effect=replacing_fstat):
+                self.assertEqual(support.read_json(target, mutable_snapshot=True), {"version": "new"})
+            self.assertEqual(len(observations), 4)
+            self.assertEqual(observations[0].st_ino, observations[1].st_ino)
+            self.assertNotEqual(observations[1].st_ino, observations[2].st_ino)
+
+    def test_mutable_snapshot_exhaustion_is_three_whole_reads_and_closes_every_fd(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "aggregate.json"
+            target.write_text('{"version":0}')
+            replacements = [root / str(index) for index in range(3)]
+            for index, replacement in enumerate(replacements):
+                replacement.write_text(json.dumps({"version": index + 1}))
+            real_open, acquired = os.open, []
+
+            def replacing_open(path, flags, *args, **kwargs):
+                os.replace(replacements[len(acquired)], target)
+                fd = real_open(path, flags, *args, **kwargs)
+                acquired.append(fd)
+                return fd
+
+            with patch.object(support.os, "open", side_effect=replacing_open) as opening:
+                with self.assertRaises(support.SnapshotRace):
+                    support.read_json(target, mutable_snapshot=True)
+                self.assertEqual(opening.call_count, 3)
+            for fd in acquired:
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+
+    def test_mutable_snapshot_invalid_opened_leaf_and_json_are_not_retried(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real_open, real_read = os.open, os.read
+            for kind in ("oversize", "symlink", "fifo"):
+                with self.subTest(kind=kind):
+                    target, replacement = root / (kind + ".json"), root / (kind + ".replacement")
+                    target.write_text('{"safe":true}')
+                    if kind == "oversize":
+                        replacement.write_text("x" * 65)
+                    elif kind == "symlink":
+                        replacement.symlink_to(target.name)
+                    else:
+                        os.mkfifo(replacement, 0o600)
+                    acquired = []
+
+                    def invalid_open(
+                        path, flags, *args, replacement=replacement, target=target, acquired=acquired, **kwargs
+                    ):
+                        self.assertTrue(flags & os.O_NOFOLLOW)
+                        self.assertTrue(flags & os.O_NONBLOCK)
+                        os.replace(replacement, target)
+                        fd = real_open(path, flags, *args, **kwargs)
+                        acquired.append(fd)
+                        return fd
+
+                    with (
+                        patch.object(support.os, "open", side_effect=invalid_open) as opening,
+                        patch.object(support.os, "read", wraps=real_read) as reading,
+                    ):
+                        with self.assertRaises((ValueError, OSError)):
+                            support.read_json(target, limit=64, mutable_snapshot=True)
+                        self.assertEqual(opening.call_count, 1)
+                        reading.assert_not_called()
+                    for fd in acquired:
+                        with self.assertRaises(OSError):
+                            os.fstat(fd)
+            for body in ('{"x":1,"x":2}', '{"x":NaN}'):
+                target = root / "invalid-json.json"
+                target.write_text(body)
+                with patch.object(support.os, "open", wraps=real_open) as opening:
+                    with self.assertRaises(ValueError):
+                        support.read_json(target, mutable_snapshot=True)
+                    self.assertEqual(opening.call_count, 1)
 
     def test_popen_acquisition_registered_before_identity_failure(self):
         process = types.SimpleNamespace(pid=12345)

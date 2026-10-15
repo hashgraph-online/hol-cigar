@@ -171,8 +171,19 @@ twelve-actor baseline completed9643 cycles with exact independently authored
 rendered digests, original numerical gates, complete observed RSS samples and
 clean owned-group disposal. These are baseline feasibility observations only.
 
-Still required: actual new-factory healthy/outage receipt qualification, a fresh
-executable freeze after subsequent input/documentation edits, authenticated
+The [opt-in real-provider functional checks](../../benchmarks/telemetry-overhead-provider-check.md)
+now pass all three cases in each runtime: healthy emitted counter/histogram
+values and explicit resources, blocked-export watchdog timeout, and irreversible
+publication failure after the owned injected fault is cleared. Twenty-one Python
+contracts pass, including five deterministic snapshot-race regressions; the
+original sixteen methods remain unchanged. Both actual failed attempts and
+their independent reviews are retained. Root independently replays all six
+cases and9620 actual input pins without importing SDKs or providers. This is
+synthetic content-free functionality on DarwinARM64 development packages only,
+with no native invocation, native-overlap proof or overhead comparison.
+
+Still required: enabled native healthy/outage semantic and lifecycle feasibility,
+a fresh executable freeze after source/documentation edits, authenticated
 dedicated-host and baseline review admissions, the complete eight-block paired
 comparison, and independent provider/privacy, semantic, resource, lifecycle and
 numerical replay. The retained baseline descriptor is historical and must not
