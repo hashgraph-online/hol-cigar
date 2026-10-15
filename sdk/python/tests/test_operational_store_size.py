@@ -23,6 +23,7 @@ def owned_file(directory, name, body=b"private-not-database"):
     return result
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX doctor ownership profile")
 def test_absent_store_is_unavailable_not_zero(tmp_path):
     report = doctor.inspect_store_size(str(store(tmp_path)))
     assert report["status"] == "unavailable" and report["total_bytes"] is None
@@ -30,6 +31,7 @@ def test_absent_store_is_unavailable_not_zero(tmp_path):
     assert report["database_opened"] is report["atomic_snapshot"] is report["health_verified"] is False
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX doctor ownership profile")
 def test_active_fixed_files_content_free_and_no_body_reads(tmp_path):
     directory = store(tmp_path)
     database = owned_file(directory, "broker.sqlite3", b"private" * 3)
@@ -53,8 +55,14 @@ def test_unsupported_profile_never_opens_store(tmp_path):
     with patch.object(doctor.os, "open", side_effect=AssertionError("open")):
         report = doctor.inspect_store_size(str(store(tmp_path)), ownership_profile="unsupported")
     assert report["status"] == "unsupported" and report["files"] is None
+    if os.name != "posix":
+        with patch.object(doctor.os, "open", side_effect=AssertionError("open")):
+            default = doctor.inspect_store_size(str(tmp_path.resolve()))
+        assert default["status"] == "unsupported"
+        assert default["total_bytes"] is None and default["files"] is None
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX doctor ownership profile")
 def test_alias_type_hardlink_and_file_permissions_refuse(tmp_path):
     directory = store(tmp_path)
     target = directory / "broker.sqlite3"
@@ -75,6 +83,7 @@ def test_alias_type_hardlink_and_file_permissions_refuse(tmp_path):
         doctor.inspect_store_size(str(directory))
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX doctor ownership profile")
 def test_real_same_bytes_replacement_between_sweeps_refuses(tmp_path):
     directory = store(tmp_path)
     target = owned_file(directory, "broker.sqlite3")
@@ -99,6 +108,7 @@ def test_real_same_bytes_replacement_between_sweeps_refuses(tmp_path):
     assert calls == 2
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX doctor ownership profile")
 def test_structural_safe_integer_and_total_overflow_refuse(tmp_path):
     directory = store(tmp_path)
     owned_file(directory, "broker.sqlite3")
@@ -125,6 +135,7 @@ def test_structural_safe_integer_and_total_overflow_refuse(tmp_path):
             doctor.inspect_store_size(str(directory))
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX doctor ownership profile")
 def test_opt_in_cli_preserves_defaults_and_rejects_memory(tmp_path, capsys):
     directory = store(tmp_path)
     worker = owned_file(directory, "worker", b"worker")

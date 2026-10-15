@@ -1,3 +1,48 @@
+## Continuation: store-size test profile portability verified on Darwin
+
+The preceding turn made progress through the store-size feature and original
+maintenance memory diagnostic. Root now reviewed/applied the existing GPT-6.1 Sol
+source03 test-only correction: six cases per SDK explicitly require the supported
+POSIX metadata profile, while the unsupported-profile case runs everywhere and
+also checks default unsupported/null behavior on non-POSIX/Windows. Production
+files are byte-identical. All seven names and six original POSIX bodies/callbacks
+per language are independently AST-preserved. This fixes a predicted test-portability
+failure; no Windows execution or platform waiver is inferred.
+
+One complete fresh bounded run passes Ruff check/format, all seven Python cases,
+full strict TypeScript7.0.2 compilation and all seven Node cases on Darwin ARM64,
+with zero skips/errors/cancellations. Five original30-second canonical owners
+return0, close streams and retain no owner objects or cleanup errors; final own
+group observations are empty. Ordinary pytest current-directory fixture aliases
+are restricted to exact named children of the private basetemp, including after
+the Python command ends. Database-negative aliases remain role-limited. No CIGAR
+worker, database contents, provider, VM, cloud or model is invoked.
+
+Independent SDK-free review authenticates2051 pins and all actual command/test
+receipts. E/doctor-store-size-platform-root01-independent-review.json is592979B,
+SHA256735a57a5dbe650edba5cc4c22ae7a8d16dcea5847f089c582343f36f776106ee.
+All earlier source versions, failures, reviews and checkpoint106 stay immutable.
+The new source03 vector is1241B/SHA256
+e6cebecd05f74d4172b832df1d7db4b84c143e8b597dd0bbdff7d22a84f580ab.
+
+Next is fresh development package creation and installed verification of the new
+doctor feature using the maintained context_distribution.py diagnostic path.
+That path may reuse native5c5f/78df only after current Cargo/native core pins match
+the genuine tested build receipt; it cannot qualify a final release. Use a real
+clean detached checkout of this committed source, retain native provenance,
+locked offline dependencies and all package checks. No old closed-whitelist or
+incompatible legacy builder is a substitute. The existing agent is preparing
+source-only orchestration; no new package build has been executed in this entry.
+
+The complete goal remains active at approximately45%,0/10 qualified packages;
+all original ten packages/thirteen categories remain required. Only the five-person
+usability trial is waived. Dedicated72h plus separate24h reservation, the single-
+volume2151019446272B free-space requirement, all platform/held-out/benefit/final
+artifact gates remain open. Preserve55 protected files and unread931 labels,
+original0.14 artifacts and every failure. No endurance is active. Future VM work
+needs fresh public counter267; C252/P2 remains closed. No push/tag/merge/publication
+or company-data action occurred. Actual package progress must be recorded separately.
+
 ## Continuation: maintenance memory diagnosis and opt-in store-size doctor
 
 The preceding goal turn made progress through committed enabled healthy/outage

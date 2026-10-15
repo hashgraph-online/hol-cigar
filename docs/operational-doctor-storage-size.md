@@ -25,3 +25,7 @@ Root should run Ruff on the two changed Python files, the new Python pytest modu
 ## Development validation
 
 Root passed Ruff check/format, all seven maintained Python cases, full strict TypeScript7.0.2 compilation and all seven maintained Node cases. The new Node tests use descriptor-based filesystem instrumentation after an earlier readonly-property typecheck failure. All failures and exact preimages remain retained. Independent review `doctor-store-size-root01-independent-review.json` verifies2505 pins and the completed source checks; see [the execution tracker](release/context-sdk-0.15.0-execution.md) for exact artifacts. The old pressure tests are separate and are not operational-module regression coverage. Fresh installed distributions and supported-platform checks remain pending; no release qualification is claimed.
+
+## Platform-specific test coverage
+
+The six filesystem/CLI cases require the declared POSIX ownership profile. The seventh unsupported-profile case runs everywhere and checks the default unsupported/null result on non-POSIX/Windows. Current Darwin ARM64 validation runs all seven cases per SDK with zero skips and passes the full strict TypeScript7.0.2 build; independent replay is `doctor-store-size-platform-root01-independent-review.json` (2051 pins). The original POSIX bodies/callbacks are unchanged. Windows execution remains pending: the intended one-pass/six-POSIX-skips result there is prospective, not a platform qualification or waiver. Production behavior and the existing supported-profile limits are unchanged.
