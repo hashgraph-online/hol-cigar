@@ -1,3 +1,74 @@
+## Continuation: thirteen native regressions pass; full compiler remains unqualified
+
+The saved release goal now reports active. Readiness remains approximately 45%;
+0/10 work packages are fully release-qualified. All ten work packages and thirteen
+qualification categories remain required. Only the five-human trial is waived.
+No installed distribution, full SDK, cache promotion or endurance pass is claimed.
+
+Root rejected C244 source01 before execution because the ancestor traversal could
+reach a missing child before reporting replacement of its registered parent.
+The static rejection is linux244-source01-ancestor-order-review-root01.json.
+The existing Sol agent produced immutable source02/transport02. Root source
+review b665c8 passed, binding vector02 SHA256
+24d5f7e452e55c28322379080a1e20b4877120d719960a9aa882c386da55a661.
+The corrected traversal joins expected anchors before descent and after open;
+the original creation path and all original eleven guard method ASTs remain.
+
+Actual thirteen-case Linux regression b16bd0/session94698 ended36606a, exit0.
+Independent review f5e48b verifies all41 retained entries and file bodies, the
+six authenticated donor/copy pairs, exact source/runtime pre/post identities,
+original60G/60H clocks, stable-FD stdin custody and HOST group cleanup.
+Only the exact synthetic retained symlink is inventoried by stable lstat/readlink
+without following it. Its target, owner, mode and link count are preregistered.
+This controls-only exception does not change production symlink rejection.
+Review linux244-compiler-guards-root-review01.json SHA256
+9befaab6daefe1a63362949769a7cb7502a37b585837cf37f1f5a3c9bb87496c.
+An initial sandboxed public-status query failed before writing a proof; the
+subsequent authorized read-only query verified the unchanged VM birth identities.
+
+Exclusive UID0 source proof copy fe0f6c/session13525 endedf32baa, exit0;
+independent review ec72ea verifies all four native observations and source-FD
+custody. Original715 proof copy240 is reused and freshly authenticated by the
+compiler bootstrap. Root transport review c252a7 passes all five current source
+pin joins, exact two proof roles, canonical first-winner failure handling and
+all eight actual command envelopes. No executed source was rewritten.
+
+Full C244 compiler cdadb7/session87849 ended58c507, exit1. The original45-second
+guest deadline interrupted native-reference identity comparison.164 comparisons
+completed;495 files were acquired. The165th native reference is7661 bytes and
+matches the generated hash, but remains in-flight and is not admitted. This is
+a failed run; its counts must not be pooled with earlier131 or157 partial runs.
+Original45G/660H/fixed5 and all715/655/52/1965 scope remain unchanged.
+
+Read-only collection77b7c9/session38876 ended0a4c04, exit0. Independent full audit
+2a75b1, linux244-failed-build-root-review01.json8794 bytes SHA256
+18fc27445833be34ee38cea64de764a7c259cd2587a632f83f2b385802fc615d,
+verifies638 entries,547 file hashes,91 directories,52 complete JSON bodies,
+all715 original identity receipts, all495 acquired identity/hash joins, all8
+HOST terminals/raw streams/cleanup and all10 recorded native birth/group
+absences. Collection observer later absence remains unknown.
+
+Actual receipt-clock reduction d7fd26 is
+linux244-completed-row-timing-root01.json. For164 completed rows, output
+preparation consumed18.893s, native compilation/reference authentication8.738s,
+duplicate authentication1.530s, native completion1.790s and subsequent source
+authentication1.828s. Initial715 authentication took about12.03s. These are
+partial observations, not a controlled benchmark or passing qualification.
+
+The existing GPT-6.1 Sol agent is preparing NEW C245 source only to reduce
+repeated pure-Python metadata/path allocations while preserving every fresh
+filesystem observation, syscall order, source/ancestor/body/native-byte check,
+resource reservation, fsync, error ordering and original deadline. No ancestor
+cache or FD lease is authorized. All thirteen original guard method ASTs and
+the original slow creation path remain required. The packet needs independent
+Root review and actual native tests before full execution. No success is assumed.
+
+All Root runtime sessions are terminal. No endurance is active. Next public
+counter235. Held55 benchmark inputs and931 blinded labels remain unchanged/unread.
+Storage cleanup and verified external archives remain as recorded previously;
+no additional files were deleted in this continuation. Capacity and all thirteen
+release qualification categories remain outstanding.
+
 ## Continuation: eleven Linux regressions pass; full build still exceeds deadline
 
 Readiness estimate remains approximately45%;0/10 work packages are fully qualified.
