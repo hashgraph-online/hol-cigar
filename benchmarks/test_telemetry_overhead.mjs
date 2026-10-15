@@ -1,10 +1,11 @@
 /** Structural actor contracts; no SDK/provider/native worker or study launched. */
 import test from 'node:test';
+import * as fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Actor, encodedFrame, causalOverlap } from './telemetry_overhead_actor.mjs';
+import { Actor, encodedFrame, causalOverlap, readActorJson, ActorSnapshotRace, actorFailureFrame } from './telemetry_overhead_actor.mjs';
 import { latchProviderFailure } from './telemetry_overhead_meter.mjs';
 test('deadline binds once to original ready anchor without Number roundtrip', () => {
     const actor = new Actor();
@@ -93,4 +94,62 @@ test('provider failure latches once even when retaining its evidence throws', ()
     assert.equal(state.failed, true);
     latchProviderFailure(state, () => { attempts++; });
     assert.equal(attempts, 1);
+});
+
+function raceFixture(run) {
+    const directory=mkdtempSync(join(tmpdir(),'cigar-overhead-snapshot-'));
+    try { run(directory); } finally { rmSync(directory,{recursive:true}); }
+}
+function realIO() {
+    const fds=[];
+    return {fds, lstatSync:fs.lstatSync, fstatSync:fs.fstatSync, readSync:fs.readSync,
+        closeSync:fs.closeSync, openSync(...args){const fd=fs.openSync(...args);fds.push(fd);return fd;}};
+}
+function closed(io) {for(const fd of io.fds)assert.throws(()=>fs.fstatSync(fd));}
+test('mutable aggregate retries real replacement between lstat and open; immutable refuses',()=>{
+    for(const mutable of [true,false])raceFixture(directory=>{
+        const path=join(directory,'aggregate.json'),next=join(directory,'next.json');
+        fs.writeFileSync(path,'{"value":1}');fs.writeFileSync(next,'{"value":2}');
+        const io=realIO(),open=io.openSync;let calls=0;
+        io.openSync=(...args)=>{if(calls++===0)fs.renameSync(next,path);return open(...args);};
+        if(mutable)assert.deepEqual(readActorJson(path,true,io),{value:2});
+        else assert.throws(()=>readActorJson(path,false,io),/OverheadActorInputChanged/);
+        assert.equal(calls,mutable?2:1);closed(io);
+    });
+});
+test('mutable aggregate retries real unlinked FD and final lexical replacement',()=>{
+    for(const boundary of ['read','lexical'])raceFixture(directory=>{
+        const path=join(directory,'aggregate.json'),next=join(directory,'next.json');
+        fs.writeFileSync(path,'{"value":1}');fs.writeFileSync(next,'{"value":2}');
+        const io=realIO(),read=io.readSync,stat=io.fstatSync;let swapped=false,stats=0;
+        io.readSync=(...args)=>{const n=read(...args);if(boundary==='read'&&!swapped){fs.renameSync(next,path);swapped=true;assert.equal(fs.fstatSync(args[0]).nlink,0);}return n;};
+        io.fstatSync=(...args)=>{const value=stat(...args);if(boundary==='lexical'&&++stats===2){fs.renameSync(next,path);swapped=true;}return value;};
+        assert.deepEqual(readActorJson(path,true,io),{value:2});assert.equal(io.fds.length,2);closed(io);
+    });
+});
+test('mutable snapshot exhausts exactly three whole attempts and closes every FD',()=>raceFixture(directory=>{
+    const path=join(directory,'aggregate.json');fs.writeFileSync(path,'{}');
+    const io=realIO(),open=io.openSync;let attempts=0;
+    io.openSync=(...args)=>{const next=join(directory,'next'+attempts++);fs.writeFileSync(next,'{}');fs.renameSync(next,path);return open(...args);};
+    assert.throws(()=>readActorJson(path,true,io),ActorSnapshotRace);assert.equal(attempts,3);closed(io);
+}));
+test('invalid opened type size symlink and nonfinite JSON never become snapshot retries',()=>{
+    for(const kind of ['directory','oversize','symlink','nonfinite'])raceFixture(directory=>{
+        const path=join(directory,'aggregate.json');fs.writeFileSync(path,kind==='nonfinite'?'1e1000000':'{}');
+        const io=realIO(),open=io.openSync;let attempts=0,reads=0;
+        io.openSync=(...args)=>{attempts++;assert.ok(args[1]&fs.constants.O_NOFOLLOW);assert.ok(args[1]&fs.constants.O_NONBLOCK);
+            if(kind==='directory'){fs.unlinkSync(path);fs.mkdirSync(path);}
+            if(kind==='oversize')fs.writeFileSync(path,Buffer.alloc(4194305));
+            if(kind==='symlink'){fs.unlinkSync(path);fs.symlinkSync('target',path);}
+            return open(...args);};
+        io.readSync=(...args)=>{reads++;return fs.readSync(...args);};
+        assert.throws(()=>readActorJson(path,true,io));assert.equal(attempts,1);if(kind!=='nonfinite')assert.equal(reads,0);closed(io);
+    });
+});
+test('actor failure frame retains only bounded enum and rendered source claims',()=>{
+    const error=Error('private-message');error.stack='private-message\n'+Array(12).fill(' at f (file:///private/telemetry_overhead_actor.mjs:123:4)').join('\n');
+    const frame=actorFailureFrame(error,'barrier');assert.equal(frame.status,'actor-failed');assert.equal(frame.witness.frames.length,8);assert.equal(frame.witness.frames_capped,true);
+    assert.equal(frame.witness.source_scope,'sanitized-rendered-stack-claim');assert.ok(!encodedFrame(frame).includes('private'));
+    error.stack='x'.repeat(16385);assert.equal(actorFailureFrame(error,'bogus').witness.phase,'unknown');assert.deepEqual(actorFailureFrame(error,'barrier').witness.frames,[]);
+    assert.equal(actorFailureFrame('private-message','startup').witness.type,'Other');
 });

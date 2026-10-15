@@ -14,7 +14,7 @@ Study output is limited to 8 GiB, temporary storage to 4 GiB and 20000 entries, 
 
 Python provider dependencies resolve from an explicitly pinned provider root only inside the exporter process; disabled base consumers do not import OTEL. Node uses a real provider with explicit resourceFromAttributes and a bounded custom exporter, not an accumulating InMemoryMetricExporter. Generated factory and control paths contain synthetic study controls only.
 
-RSS observation currently supports Darwin only. It retains birth joins, missing and changed processes, sampler identity and sampling completeness; missing PID is never zero RSS. Python exporter processes and discovered resource trackers are disclosed. An empty owned group is not a universal descendant census or proof that arbitrary separate-session grandchildren were reaped. Node's stable-FD JSON read validates the opened file; it can observe an older complete atomic aggregate snapshot and does not claim a fresh lexical post-read inode join. Python mutable snapshot reads allow only three whole-read retries.
+RSS observation currently supports Darwin only. It retains birth joins, missing and changed processes, sampler identity and sampling completeness; missing PID is never zero RSS. Python exporter processes and discovered resource trackers are disclosed. An empty owned group is not a universal descendant census or proof that arbitrary separate-session grandchildren were reaped. Node and Python aggregate reads permit at most three whole-read retries only for explicitly mutable snapshot identity drift. Node joins initial lexical/opened FD/post-read FD/final lexical identities, validates opened type and size, and closes every FD. Immutable inputs refuse identity drift immediately.
 
 ## Maintained structural contracts
 
@@ -34,12 +34,12 @@ authored rendering digests, original latency/progress/fairness/skew gates and
 twenty complete owned-group RSS snapshots. All twelve actor acquisition births
 join their successful terminals. Native graceful close returned normally and
 the outer owner observed its group empty; no separate native-returncode receipt
-or global descendant census is claimed. This is feasibility, with no reserved
-host or enabled treatment measurement. See the execution tracker for raw pins.
+or global descendant census is claimed. This historical disabled run is feasibility, with no reserved
+host or enabled treatment measurement at that point. See the execution tracker for raw pins.
 
 Documentation changed after that run. Its retained exact preimages preserve
 provenance; generate and authenticate a fresh catalog/plan before further
-execution. Healthy/outage new-factory verification, dedicated-host admission,
+execution. Later healthy/outage functionality is documented below. Dedicated-host admission,
 complete paired comparison and independent full replay remain required.
 
 ## Native terminal receipts and current development limit
@@ -53,24 +53,43 @@ group and executable identity must match acquisition. The fixture does not add
 a competing wait/poll/join or infer a native code from an empty parent group.
 Failure preserves actual available observations and the original cutoff/error.
 
-Python contracts now pass 28 methods, including four native-terminal and three
-bounded failure-witness methods; all 21 original method bodies remain unchanged.
+Python contracts now pass 30 methods, including four native-terminal, three
+bounded failure-witness and two closed actor-failure contracts; all original
+28 method bodies are preserved. Node passes 13 cases, preserving all original
+eight callback bodies and adding five snapshot/diagnostic regressions.
 The cell witness retains fixed phase/slot and at most sixteen file-role/line
 frames, without exception messages or context data. The original cutoff is
 latched and armed before witness IO, and witness publication precedes canonical
 failure notification. Earlier unreadable or expired ledgers permit no late IO.
 
-Enabled healthy native feasibility currently fails at the first Node warmup
-barrier. The parent receives actor-failed; the underlying Node exception is still
-unknown. The retained Node aggregate contains valid native warmup metrics, but
-there are no completed timed samples or successful cell/native terminal receipt.
-Two actual native cleanup receipts retain disposal/kill errors. Later read-only
-empty-group observations do not turn those receipts into successful cleanup.
-Outage has not run. Separate prior synthetic real-provider checks passed all six
-cases; see [their scoped result](telemetry-overhead-provider-check.md).
+Enabled healthy and outage native feasibility now pass on the installed Darwin
+ARM64 development packages. Independent replay verifies all twelve actor
+terminals, actual native graceful exit 0, closed pipes/stopped SDK I/O thread,
+raw numerical/context-digest parity and timed-phase resource completeness.
+Healthy completed 9812 compile/forget cycles; outage completed 9870 and proves
+all twelve actors completed native operations during an actual blocked callback,
+then retained timeout/unknown under the original 5000ms watchdog. Metric replay
+verifies exact resources, histogram counts and complete observed-event accounting,
+including dropped/queued/unknown outage events. Setup retains incomplete discovery
+samples; declared timed-phase sampling includes synchronized-start waiting.
 
-The pending Node snapshot/inline-diagnostic correction must be reviewed and
-tested before another native attempt. Documentation changed after the retained
-attempts, so freeze a fresh exact catalog/plan rather than reuse historical
-descriptors. Dedicated-host admission, all eight paired blocks and independent
-complete replay remain required for the less-than-five-percent overhead gate.
+Earlier native setup failures and their cleanup errors remain retained; the
+underlying historical Node exception remains unknown. The deterministic snapshot
+race regressions establish a separate defect. Prepare-root05 passed all five
+commands but its wrapper failed a TAP-only post-command parser against Node's
+spec output; independent review admits those completed command receipts without
+relabeling the wrapper or rerunning passing tests. See the execution tracker
+for exact raw/result/review pins and the scoped prior synthetic-provider checks
+in [their result](telemetry-overhead-provider-check.md).
+
+Node failure diagnostics carry at most eight enum file-role/line claims inside
+the existing actor-failed frame. JavaScript rendered stack claims are not
+authenticated code-object evidence. Parent validation rejects arbitrary fields
+and forwards the bounded claim before the same canonical failure notification;
+the existing fixed cutoff is already latched and armed.
+
+Documentation changed after the runs, with exact preimages retained. Freeze
+fresh descriptors before new execution. Dedicated-host admission, a fresh matching
+disabled baseline, all eight paired blocks and independent complete replay remain
+required for the less-than-five-percent overhead gate. These functional cells
+do not qualify a release or satisfy the separate endurance/platform gates.

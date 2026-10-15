@@ -1,3 +1,96 @@
+## Continuation: enabled native healthy and outage feasibility verified
+
+The preceding progress-bar turn made no implementation progress. This turn
+reviewed and applied the existing GPT-6.1 Sol Node snapshot/inline-witness
+packet, passed 30 Python and 13 Node contracts, and independently verified both
+original enabled native functional treatments. Development readiness remains
+approximately 45%, with 0/10 fully qualified work packages and all thirteen
+remaining categories required. Only the five-human usability trial is waived.
+
+Root's pinned TypeScript 5.4.5 parser independently preserves all eight original
+Node callback bodies and every Actor member except the four explicit snapshot
+read call substitutions. Root also verifies all 28 original Python method ASTs,
+unrelated coordinator definitions and the complete native-close helper. The
+Node reader now retries at most three whole attempts only for mutable aggregate
+identity drift; immutable inputs, malformed/oversized/nonfinite JSON, symlinks
+and invalid opened types still refuse. Each accepted read joins lexical/opened
+FD/post-read/final lexical identities and closes its FD. Five deterministic
+Node regressions exercise actual atomic replacements, exhaustion, refusal,
+descriptor closure and bounded diagnostic claims. This proves the source
+defect independently; it does not establish the cause of historical healthy04.
+
+One existing actor-failed control frame can now carry at most eight fixed
+file-role/line claims with enum phase/type fields. Rendered JavaScript stack
+claims are not authenticated code-object traceback evidence. The parent
+validates the closed bounded schema and includes it in the existing <=4096B
+failure witness before the same canonical failure notification. No extra
+cleanup allowance, workload, timing boundary or watchdog is introduced.
+
+Actual prepare-root05 passed Ruff check/format, all 30 Python and all 13 Node
+tests, and manifest preparation under five clean original 30-second owners.
+Its wrapper then failed a post-command TAP-only parser: Node emitted its spec
+reporter instead. That failed wrapper remains failed and retained. Independent
+review authenticates all five completed commands, exact Python names, thirteen
+Node successes, zero skipped/failed/cancelled tests and the prepared manifest;
+no passing tests were rerun. E/telemetry-native-prepare-root05-independent-review.json
+is 3155049 bytes, SHA256
+6a43193198ff8c0b70a3a856351c2fc54ded54df2932b1541660837f8ac78e13.
+
+The native-only Root06 runner consumed those independently verified receipts.
+Healthy and outage each used the original twelve mixed actors, same installed
+Darwin ARM64 SDKs/default 78df worker, two warmups, three-second timed window,
+single lane, unchanged native call limits, sixty-second owner window and one
+fixed five-second failure allowance. Healthy completed 9812 compile/forget
+cycles; outage completed 9870. Both retain raw/context-digest parity, original
+latency/progress/fairness/skew gates, all twelve successful actor terminals,
+complete declared timed-phase resource samples and actual native returncode 0,
+closed original pipes, stopped SDK I/O thread and public cleanup_complete.
+Both outer owners returned 0 with empty final owned-group observations, closed
+streams, zero retained owner objects and no cleanup errors. This scope is not
+a universal descendant census. Setup includes incomplete discovery samples;
+the declared timed phase includes the synchronized-start wait.
+
+Independent stdlib-only replay verifies 9787 pins per treatment and imports no
+SDK, provider or numerical reducer. Healthy review is 3200175 bytes, SHA256
+9a15c09a11cc0be9cc478b3482d6104104172b1f6801fe327cf28dec21c31d21;
+outage review is 3199802 bytes, SHA256
+9893a46adc3144770c195795e4c14fbc61f6cc4acef8fa8ed63f4301d1131a3e.
+Both are E/telemetry-native-feasibility-{healthy,outage}-root06-independent-review.json.
+The outage replay proves every actor performed a whole successful native
+operation after its actual blocked-exporter receipt while still in flight,
+then retained timeout/unknown under the original 5000ms watchdog. Actual
+unknown, queued and dropped counts remain disclosed; exporter failure did not
+become a successful telemetry-delivery claim.
+
+A supplementary independent metric replay verifies all 24 actor receipts:
+exact ten metric names/units/attributes and bounded resources, finite histogram
+statistics and Node bucket totals, warmup count two and healthy final count
+cycles-plus-two per operation. Every observed event is accounted as submitted,
+queued or dropped; submitted events account as recorded/partial/discarded/unknown.
+Its first script failed because a local count shadowed the observed helper;
+that source and failure are retained. Corrected source02 passed without native
+reruns. E/telemetry-native-metrics-root02-independent-review.json is 19898 bytes,
+SHA256 dbdbc9c61c54d801a8678b24c16a3bd1e47305ecb352acc6a61cd0c5208cab61.
+
+These are enabled functional feasibility cells, not a paired overhead study.
+No less-than-five-percent claim, platform qualification or endurance completion
+is admitted. Seed17, eight-block order, independent digests and all numerical
+gates remain unchanged. Catalog04/config02/plan03 are historical after these
+document edits, with exact preimages retained; freeze fresh descriptors before
+new execution. Preserve every earlier failure, including failed native cleanup.
+
+Next: obtain genuine dedicated-host admission and a fresh matching disabled
+baseline before all eight-by-three paired treatments and independent full
+replay. Continue the other original package gates in the release plan; do not
+replace them with these two successful functional cells. Dedicated 72-hour
+plus separate 24-hour reservations and one volume with >=2151019446272 bytes
+free remain unresolved. No endurance is active, no Root runtime remains live,
+55 protected dirty files remain byte-identical and 931 labels remain unread.
+Original 0.14 worktrees/artifacts and all failures remain retained. C252/P2 is
+closed; future VM work needs fresh public counter267. No push, tag, merge,
+publication, VM, cloud, live-model or company-data action occurred. Checkpoint105
+follows the scoped local commit; the complete release goal remains active.
+
 ## Continuation: native terminal evidence and Node barrier investigation
 
 The previous goal turn made progress: it implemented native-worker terminal

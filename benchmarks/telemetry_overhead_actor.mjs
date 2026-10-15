@@ -8,18 +8,56 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function requireCondition(value) { if (!value)
     throw Error('OverheadActorContract'); }
 function fileIdentity(info) { return [info.dev, info.ino, info.size, info.mtimeNs, info.ctimeNs, info.uid, info.mode, info.nlink].map(String).join(':'); }
-function read(path) { const before = lstatSync(path, { bigint: true }); requireCondition(before.isFile() && before.size <= 4194304n); const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW); try {
-    requireCondition(fileIdentity(before) === fileIdentity(fstatSync(fd, { bigint: true })));
-    const body = Buffer.alloc(Number(before.size) + 1);
-    let count = 0, n;
-    while (count < body.length && (n = readSync(fd, body, count, body.length - count)) > 0)
-        count += n;
-    requireCondition(count === Number(before.size) && fileIdentity(before) === fileIdentity(fstatSync(fd, { bigint: true })));
-    return JSON.parse(body.subarray(0, count));
+const ACTOR_FILE_IO = Object.freeze({lstatSync, openSync, fstatSync, readSync, closeSync});
+export class ActorSnapshotRace extends Error {}
+function snapshotJoin(left, right, mutableSnapshot) {
+    if (fileIdentity(left) !== fileIdentity(right)) {
+        if (mutableSnapshot) throw new ActorSnapshotRace('OverheadActorSnapshotReplaced');
+        throw Error('OverheadActorInputChanged');
+    }
 }
-finally {
-    closeSync(fd);
-} }
+function finiteJson(value, depth = 0) {
+    requireCondition(depth <= 16);
+    if (typeof value === 'number') requireCondition(Number.isFinite(value));
+    else if (Array.isArray(value)) { requireCondition(value.length <= 20000); for (const child of value) finiteJson(child, depth + 1); }
+    else if (value !== null && typeof value === 'object') { const keys = Object.keys(value); requireCondition(keys.length <= 20000); for (const key of keys) finiteJson(value[key], depth + 1); }
+}
+export function readActorJson(path, mutableSnapshot = false, io = ACTOR_FILE_IO) {
+    // io substitution is for deterministic structural contracts only. Actor
+    // configuration never supplies it: production always uses frozen real FS.
+    requireCondition(typeof mutableSnapshot === 'boolean');
+    for (let attempt = 0; attempt < (mutableSnapshot ? 3 : 1); attempt++) {
+        try {
+            const before = io.lstatSync(path, {bigint: true});
+            requireCondition(before.isFile() && before.size >= 0n && before.size <= 4194304n);
+            const fd = io.openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+            let value;
+            try {
+                const opened = io.fstatSync(fd, {bigint: true});
+                requireCondition(opened.isFile() && opened.size >= 0n && opened.size <= 4194304n);
+                snapshotJoin(before, opened, mutableSnapshot);
+                const body = Buffer.alloc(Number(opened.size) + 1);
+                let count = 0, n;
+                while (count < body.length && (n = io.readSync(fd, body, count, body.length - count)) > 0) count += n;
+                requireCondition(count <= 4194304);
+                const after = io.fstatSync(fd, {bigint: true});
+                requireCondition(after.isFile() && after.size >= 0n && after.size <= 4194304n);
+                snapshotJoin(opened, after, mutableSnapshot);
+                requireCondition(count === Number(opened.size));
+                const lexical = io.lstatSync(path, {bigint: true});
+                requireCondition(lexical.isFile() && lexical.size >= 0n && lexical.size <= 4194304n);
+                snapshotJoin(opened, lexical, mutableSnapshot);
+                value = JSON.parse(body.subarray(0, count));
+                finiteJson(value);
+            } finally { io.closeSync(fd); }
+            return value;
+        } catch (error) {
+            if (!(mutableSnapshot && error instanceof ActorSnapshotRace && attempt < 2)) throw error;
+        }
+    }
+    throw Error('OverheadActorSnapshotUnavailable');
+}
+
 function publish(path, value, limit = 4 * 1024 * 1024) { const body = Buffer.from(JSON.stringify(value) + '\n'); requireCondition(body.length <= limit); const fd = openSync(path, 'wx', 0o600); try {
     let offset = 0;
     while (offset < body.length)
@@ -119,7 +157,7 @@ export class Actor {
         while (true) {
             this.check();
             if (existsSync(this.directory + '/aggregate.json')) {
-                aggregate = read(this.directory + '/aggregate.json');
+                aggregate = readActorJson(this.directory + '/aggregate.json', true);
                 if (aggregate.request_ack === 'warmup')
                     break;
             }
@@ -127,7 +165,7 @@ export class Actor {
         }
         requireCondition(aggregate.metrics.length > 0);
         this.trace.warmup_aggregate = aggregate;
-        this.trace.provider = read(this.directory + '/provider-ready.json');
+        this.trace.provider = readActorJson(this.directory + '/provider-ready.json');
         const diagnosticBegin = ns(), d = this.diagnostics();
         requireCondition(d.state === 'ready' && d.in_flight === 0 && d.buffer.queued === 0);
         this.trace.last_no_flight_ns = String(diagnosticBegin);
@@ -156,7 +194,7 @@ export class Actor {
             if (!d.in_flight && !this.trace.blocked)
                 this.trace.last_no_flight_ns = String(diagnosticBegin);
             if (existsSync(this.directory + '/blocked.json') && !this.trace.blocked) {
-                this.trace.blocked = read(this.directory + '/blocked.json');
+                this.trace.blocked = readActorJson(this.directory + '/blocked.json');
                 this.trace.observed_block_receipt_ns = String(ns());
             }
             if (this.trace.blocked && d.state === 'ready' && d.in_flight)
@@ -206,7 +244,7 @@ export class Actor {
                 publish(this.directory + '/snapshot-final.request', { requested_ns: String(ns()) });
                 while (true) {
                     this.check();
-                    const aggregate = read(this.directory + '/aggregate.json');
+                    const aggregate = readActorJson(this.directory + '/aggregate.json', true);
                     if (aggregate.request_ack === 'final') {
                         this.trace.final_aggregate = aggregate;
                         break;
@@ -236,7 +274,25 @@ export class Actor {
         return { status: 'settled', receipt_pin };
     }
 }
+const FAILURE_PHASES = new Set(['startup','bind-deadline','warmup','barrier','arm','measure','settle','close','unknown']);
+const FAILURE_ROLES = Object.freeze({'telemetry_overhead_actor.mjs':'node-actor','telemetry_overhead_meter.mjs':'node-factory','telemetry-isolation.js':'sdk-isolation','telemetry.js':'sdk-telemetry','context-api.js':'sdk-context','broker-client.js':'sdk-broker'});
+export function actorFailureFrame(error, phase) {
+    const kind = error instanceof ActorSnapshotRace ? 'SnapshotRace' : error instanceof TypeError ? 'TypeError' : error instanceof RangeError ? 'RangeError' : error instanceof SyntaxError ? 'SyntaxError' : error instanceof Error ? 'Error' : 'Other';
+    const frames = [];
+    let capped = false;
+    const stack = error instanceof Error ? error.stack : null;
+    if (typeof stack === 'string' && stack.length <= 16384 && Buffer.byteLength(stack) <= 16384) {
+        for (const line of stack.split('\n',65).slice(1)) {
+            const match = /\/(telemetry_overhead_actor\.mjs|telemetry_overhead_meter\.mjs|telemetry-isolation\.js|telemetry\.js|context-api\.js|broker-client\.js):([0-9]{1,8}):[0-9]{1,8}\)?$/.exec(line);
+            if (!match || Number(match[2]) === 0) continue;
+            if (frames.length === 8) { capped = true; break; }
+            frames.push({role: FAILURE_ROLES[match[1]], line: Number(match[2])});
+        }
+    } else if (typeof stack === 'string') capped = true;
+    return {status:'actor-failed',witness:{schema:'cigar.telemetry-overhead.actor-failure.v1',phase:FAILURE_PHASES.has(phase)?phase:'unknown',type:kind,frames,frames_capped:capped,source_scope:'sanitized-rendered-stack-claim'}};
+}
 export async function main() {
+    let phase = 'startup';
     try {
         const source = process.argv[2];
         const commands = input(), first = await commands.next();
@@ -245,6 +301,7 @@ export async function main() {
         await actor.initialize(first.value, source);
         await emit({ status: 'ready', pid: process.pid, receipt: actor.trace });
         for await (const command of commands) {
+            phase = FAILURE_PHASES.has(command.op) ? command.op : 'unknown';
             if (command.op === 'close') {
                 await emit({ status: 'closed', actor: { pid: process.pid, birth: null } });
                 break;
@@ -274,8 +331,8 @@ export async function main() {
             await emit(value);
         }
     }
-    catch {
-        await emit({ status: 'actor-failed' });
+    catch (error) {
+        await emit(actorFailureFrame(error, phase));
         process.exitCode = 1;
     }
 }

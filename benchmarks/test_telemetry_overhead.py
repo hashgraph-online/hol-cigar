@@ -17,6 +17,49 @@ import telemetry_overhead_support as support
 
 
 class Contracts(unittest.TestCase):
+    def test_actor_failure_closed_parser_refuses_unbounded_or_private_fields(self):
+        witness = {
+            "schema": "cigar.telemetry-overhead.actor-failure.v1",
+            "phase": "barrier",
+            "type": "Error",
+            "frames": [{"role": "node-actor", "line": 123}],
+            "frames_capped": False,
+            "source_scope": "sanitized-rendered-stack-claim",
+        }
+        frame = {"status": "actor-failed", "witness": witness}
+        self.assertEqual(coordinator.parse_actor_failure_frame(frame), witness)
+        self.assertIsNone(coordinator.parse_actor_failure_frame({"status": "actor-failed"}))
+        for update in (
+            {"message": "private"},
+            {"phase": "private"},
+            {"frames": [{"role": "node-actor", "line": True}]},
+            {"frames": witness["frames"] * 9},
+            {"source_scope": "authenticated-traceback"},
+        ):
+            with self.subTest(keys=list(update)), self.assertRaises(ValueError):
+                coordinator.parse_actor_failure_frame({"status": "actor-failed", "witness": {**witness, **update}})
+
+    def test_actor_failure_receive_preserves_reason_and_sanitized_claim(self):
+        witness = {
+            "schema": "cigar.telemetry-overhead.actor-failure.v1",
+            "phase": "barrier",
+            "type": "SnapshotRace",
+            "frames": [{"role": "node-actor", "line": 123}],
+            "frames_capped": False,
+            "source_scope": "sanitized-rendered-stack-claim",
+        }
+        consumer = coordinator.Consumer.__new__(coordinator.Consumer)
+        consumer.budget = Mock()
+        consumer.budget.seconds.return_value = 1
+        consumer.failure = None
+        consumer.replies = Mock()
+        consumer.replies.get.return_value = {"status": "actor-failed", "witness": witness}
+        with self.assertRaises(ValueError) as caught:
+            consumer.receive()
+        self.assertEqual(str(caught.exception), "OverheadActorFailed")
+        self.assertEqual(caught.exception.actor_failure_witness, witness)
+        consumer.budget.check.assert_called_once()
+
     def test_ns_strings_roundtrip_without_js_safe_integer_assumption(self):
         value = 18_000_000_000_000_001
         self.assertEqual(support.tick(str(value)), value)

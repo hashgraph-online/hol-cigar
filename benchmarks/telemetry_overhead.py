@@ -221,6 +221,40 @@ def resource_check(root, temporary, budget, main_capacity_path):
     return {"observed_ns": time.monotonic_ns(), "study_bytes": total, "temporary_bytes": temp, "entries": entries}
 
 
+def parse_actor_failure_frame(frame):
+    """Closed diagnostic claims only; never qualification or raw exception text."""
+    require(type(frame) is dict and frame.get("status") == "actor-failed", "OverheadActorFailureFrame")
+    if set(frame) == {"status"}:
+        return None  # Historical/Python actor has no source-point claim.
+    require(set(frame) == {"status", "witness"}, "OverheadActorFailureFrame")
+    witness = frame["witness"]
+    require(
+        type(witness) is dict
+        and set(witness) == {"schema", "phase", "type", "frames", "frames_capped", "source_scope"},
+        "OverheadActorFailureFrame",
+    )
+    require(witness["schema"] == "cigar.telemetry-overhead.actor-failure.v1")
+    require(
+        witness["phase"]
+        in {"startup", "bind-deadline", "warmup", "barrier", "arm", "measure", "settle", "close", "unknown"}
+    )
+    require(witness["type"] in {"SnapshotRace", "TypeError", "RangeError", "SyntaxError", "Error", "Other"})
+    require(witness["source_scope"] == "sanitized-rendered-stack-claim")
+    require(type(witness["frames_capped"]) is bool)
+    require(type(witness["frames"]) is list and len(witness["frames"]) <= 8)
+    frames = []
+    for row in witness["frames"]:
+        require(type(row) is dict and set(row) == {"role", "line"})
+        require(
+            row["role"] in {"node-actor", "node-factory", "sdk-isolation", "sdk-telemetry", "sdk-context", "sdk-broker"}
+        )
+        require(type(row["line"]) is int and 0 < row["line"] < 100_000_000)
+        frames.append({"role": row["role"], "line": row["line"]})
+    result = {**witness, "frames": frames}
+    require(len(encoded(result)) <= 2048, "OverheadActorFailureBound")
+    return result
+
+
 class Consumer:
     """Bounded private framing, no new sessions; cohort owner bounds all cleanup."""
 
@@ -339,6 +373,12 @@ class Consumer:
                 monitor()
             try:
                 result = self.replies.get(timeout=min(0.02, self.budget.seconds()))
+                if result.get("status") == "actor-failed":
+                    witness = parse_actor_failure_frame(result)
+                    error = ValueError("OverheadActorFailed")
+                    if witness is not None:
+                        error.actor_failure_witness = witness
+                    raise error
                 require(result.get("status") != "actor-failed", "OverheadActorFailed")
                 return result
             except queue.Empty:
@@ -598,6 +638,9 @@ def cell_failure_witness(ledger, work_end, proposed, budget, position):
         )
         traceback = traceback.tb_next
     kind = None if error is None else type(error).__name__
+    actor_failure = None if error is None else getattr(error, "actor_failure_witness", None)
+    if actor_failure is not None:
+        actor_failure = parse_actor_failure_frame({"status": "actor-failed", "witness": actor_failure})
     publish(
         ledger.parent / "cell-source-failure.json",
         {
@@ -621,6 +664,7 @@ def cell_failure_witness(ledger, work_end, proposed, budget, position):
             if kind is None
             else "OtherException",
             "frames": frames,
+            "actor_failure": actor_failure,
             "frames_capped": traceback is not None,
             "original_end_ns": work_end,
             "failure_end_ns": proposed,

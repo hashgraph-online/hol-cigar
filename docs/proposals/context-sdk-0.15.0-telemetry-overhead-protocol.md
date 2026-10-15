@@ -1,8 +1,10 @@
 # CIGAR 0.15.0 telemetry overhead protocol
 
-Status: measurement contract with implemented integration tools and a passing
-disabled baseline. No enabled-versus-disabled overhead study has run under this
-protocol. Executable source, exact artifact/runtime/provider identities, hardware
+Status: measurement contract with implemented integration tools, a passing
+disabled baseline and independently replayed healthy/outage enabled native
+functional cells (Root06). All twelve actors demonstrated blocked-exporter/native
+overlap in the outage cell. No enabled-versus-disabled overhead study has run
+under this protocol. Executable source, exact artifact/runtime/provider identities, hardware
 admission, output reservations and treatment execution order must be frozen
 before the enabled-versus-disabled comparison. Functional telemetry tests do not
 satisfy this performance gate.
