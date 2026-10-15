@@ -1,3 +1,104 @@
+## Continuation: C251 source/native controls qualified; full unprofiled run still fails
+
+The release goal stays active, estimated45% development and0/10 fully qualified
+packages. All ten packages and thirteen gate categories remain required; only
+the five-human trial is waived. Prior turn made progress with actualC250 native24
+and complete197/493 profiling. Current9a73e7 revalidated checkpoint92:4,962 pins,
+held55, HEAD3fa78e71c139e1b21d8d5538f8c4a5eb0c374ba9 and empty index unchanged.
+
+Root read C251 DESIGN/source-plan in225d69/acd6d7 and verified all11 inputs plus
+profile attribution in706435. Review linux251-owned-directory-design-root-review01.json
+7027/be9e32c4e33ac146039cabe739956cc4ad9882b5b56624ff8128352c134dc206
+authorized NEW E-only implementation with explicit present-sentinel corruption
+refusal. Factory closure7f902a/f32d69 confirms builtin expected dictionaries/entries.
+
+Frozen core vectorbc1c9a63a657651dacf5af330f6471958520e8dc65e63d699b73a152efe81aff
+was independently admitted14156c. Review linux251-compiler-source-root-review01.json
+145178/33f16f9fa53df22b60daeaeda6263c9b2fa20cca46712772772c08e23b575287.
+All74 source inputs and299 recursive typed E references verified. Original23 whole
+methods, whole compiler/bootstrap and46 other common functions remain namespace-only.
+The entire owned_directory AST equals its predecessor after projecting the sentinel
+lookup/branches and two same-stat local anchor expressions, and removing exactly
+the explicit corrupt-present-sentinel refusal. No OS observations/order, scopes,
+failure/checkpoint/ledger/recovery or original655/715/52/1965/45G660H/fixed5 changed.
+Three stale nested metadata references are corrected in the new successor; held
+C250 artifacts and its erratum remain unchanged. The exact authenticated C249
+function region is embedded in the new real-stat comparison/refusal control.
+Static full24 model130498bytes fits131072 with574headroom; this is an observed
+baseline plus bounded increment, not a universal maximum for all old metadata.
+
+Actual source-proof copy bbb78c/session3724 ended91d020 exit0. Independent bc1a8f
+and canonical-role d49a1d review the SAME transfer, without any duplicate guestcopy:
+linux251-compiler-proof-copy-root-review01.json4671/
+bf943b527d224e32a8bfdfffd6c49b340e3f949b4c7893c3a52d0e1994894702.
+The earlier source-proof-copy-named local review is retained with identical bytes.
+Guest ROOT/proofs/stdlib-cache251-source-review.json145178/same33f16SHA, UID0/mode600/
+nlink1, identity[64769,2945355,145178,1792084761074978719,1792084761074978719].
+Actor40190/startticks32171539/group-session40186 is later absent in collection.
+
+Native N01 source review0fe009 refused six local fixture paths that disagreed with
+seed/plan; donor identities/body hashes were unchanged. Rejection c6febe:
+linux251-native01-root-rejection01.json4866/
+3078d4e87abfd00669079e4cbd8c86756c117da5b814bba485e47cb4da390ec2.
+N01 was never prepared/executed. N02 passed source/codec checks and was HOST-prepared
+93e7fc, then concrete-command review3e870e refused an oldC250 HOST output directory.
+Read-only inspection found the analogous oldC249 HOST R in T01. Neither consumer
+executed; original directories remain untouched. Source-only role refusal cd3909:
+linux251-consumer-HOST-role-rejections-root01.json2272/
+baf99607bc45db91a6ee904ddf78d23c7ed38272e224aa92b3831fc07434a7df.
+
+Existing Sol produced separate held N03 and T02, retaining all predecessors.
+N03 vector587b0786d302969ca7073b3dbfa0aaace016efcf7767bb7458f6f3b9609f85d6
+passed semantic HOST/guest/core/spec role and codec review fac2cb, preparation
+a98578, and concrete command review2585ca. Actual0e744e/session8589 ended856381
+exit0:24pass, no errors/failures/skips. Independent53dbaf verifies all75 retained
+entries/bodies, six old native fixtures, all new real-stat/refusal scenarios,
+source/runtime pre/post identities and original60G60Hfixed5/group cleanup. Review:
+linux251-compiler-guards-root-review01.json2636/
+5f77ab925cef06b8474c0b01abbe4dc2c6c0a46d06edcae4b825d05e241db575.
+Actual stdout129785bytes; native test window0.379154866seconds. Decoded table39180,
+native57825, stdin49209 and HOST argv13423 fit the original caps.
+
+T02 vector10c96885c0e10000c6199eb63ff229665db76294a37254d3f66d4585a89ddb5b
+passed Root f25491 with both HOST R declarations exact currentC251, all five bridge
+pins current, eight command bounds, original canonical collectors/shared phase
+and all other non-guest launcher algorithms preserved. Review:
+linux251-compiler-transport-root-review01.json10592/
+9d59e155ca94dc982648c598efcf4eb1b89cf9f10f27b429835c2c6f6bc4839d.
+
+Actual unprofiled fullrun f168ee/session88832 endedb7fe8c exit1, index7 of eight
+HOST operations: OriginalStdlibCache45. Read-only failed-build collection
+7b1429/session38793 ended5e1ed5 exit0. Complete independent audit66170c:
+linux251-failed-build-root-review01.json9116/
+102e385922f61a6150b02cb8937474aa47025938a6d9ff76c22c29704b1ecaef.
+All958 entries/857files/101dirs,65JSON bodies,715 initial identities and263 complete
+native comparisons verified.791 acquisitions are complete; acquisition792 is the
+pending native reference for source264, encodings/iso8859_7.py. Its current late
+body hash equals generated output, but interrupted original native readback means
+no264th comparison admission. Its exact identity/reservation/native partial metadata
+remain retained. First failure is observed-native-alarm with inexact conservative
+cutoff322280410394952, earlier than originalEND+5. Full failure chunks, compact/
+ledger custody, eight HOST raw terminals/cleanup and ten native actor/group absences
+pass. The collection observer's later absence remains unverified.
+
+No speedup or regression versus C249's286 completions is inferred from these single
+nonisolated censored runs. C251 did not meet the full655 gate. No cache promotion,
+fresh cache-hit audit/full127SDK, platform/endurance or release qualification follows.
+Root c005ac retained exact traces in E/linux251-failure-traces-root01, manifest705/
+1275fa925cc4df0affb6ed20c961929b10893de183fbf622471f17859467d8bd.
+
+Next: existing GPT6.1Sol NEW C252 DESIGN ONLY preregisters a bounded native CPU
+comparison of authenticC249, authenticC251 and each of the two changes separately.
+Use balanced interleaving, full per-block wall/processCPU/raw equality and one/two
+accounting-base cases. Same real stat inputs may be reused ONLY for explicitly CPU
+function diagnostics, never as fresh filesystem authority or full qualification.
+No profiler/forcedGC/restarts, clocks/caps/workload reduction or success claim.
+Root reviews design before any implementation. All C251/core/N01/N02/N03/T01/T02
+bytes remain held. All Root runtime handles are terminal; next public observer261.
+No endurance is active; held55 and931 blinded labels remain untouched. Checkpoint93
+follows this documentation commit. All original ten packages/thirteen categories
+and numerical gates remain mandatory, with the existing single human-trial waiver.
+
 ## Continuation: C250 diagnostic source admitted and private source proof copied
 
 The release goal remains active, with an estimated 45% development progress and
