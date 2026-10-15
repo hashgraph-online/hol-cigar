@@ -1,3 +1,118 @@
+## Continuation: C250 diagnostic source admitted and private source proof copied
+
+The release goal remains active, with an estimated 45% development progress and
+0/10 fully qualified packages. All ten packages and thirteen gate categories
+remain required; only the five-human trial is waived. The preceding status-only
+reply made no development progress. This continuation made concrete progress:
+59876a revalidated all4,789 checkpoint91 pins, held55 inputs, unchanged HEAD
+36ebffdd04e9991dbc769f83832c7121548e3fdf and empty index; the frozen diagnostic
+source was independently admitted and its root-owned VM proof copied and audited.
+
+C250 CORE FINAL HOLD vector79ae6c20e638bf7670a6fa8dd3ee33ebc282b549133b46fcd2c4ae5ebadf2766
+binds67 exact source inputs. Structural review dabada preserves all23 old whole
+test methods, entire compiler AST, and original common functions except one
+explicit aggregate-reservation insertion. Full review fb4a1b is
+E/linux250-compiler-source-root-review02.json26259/
+715453737b6e430f32b13cc1a3a24c0cd7e05ad542ace19bc1178e540d8cfa7f.
+All new profiler helpers, bootstrap binding, contracts and native guard were read.
+Both retention aliases delegate original arguments unconditionally from finally;
+the first confirmed stop tuple remains immutable. Diagnostic exports use retained
+authenticated original failure cutoff facts, without reopening BUILD or renewing
+five seconds. Own four-entry/12MiB reservation remains inside original aggregate.
+Full native stats are retained or refused; missing exports must remain unavailable
+with unknown guest reason if no bounded raw failure frame exists.
+
+Independent static reproduction gives full24 report model129934bytes, leaving
+1138bytes under128KiB. This uses the actual old report plus a bounded new increment,
+not universal max-width bounds for all old fields. Actual native24 still required.
+Lexical projection219directories/337prefixes/4357888charged bytes is static, not
+measured heap. Python3.14 SyntaxWarning for the deliberate return in finally was
+retained. Root structural01/02 and source01 reviewer failures were incorrect Root
+projection assumptions; preserved scripts/outputs were corrected in successors,
+without changing candidate source. No native/profile execution follows from this.
+
+Actual source-proof copy f4fd72/session93490 ended76b43e exit0. Independent b48624
+verifies complete raw transfer/source-FD identity/anchors, guest four observations,
+original45guest/60host and host group cleanup. Review:
+E/linux250-source-proof-copy-root-review01.json4661/
+fe09f38d9bc4ffb567e59ee4cb66e7926e59c60ade82caa3dde07c70362e907e.
+Guest ROOT/proofs/stdlib-cache250-source-review.json is26259bytes/same715453SHA,
+UID0/mode600/nlink1, identity[64769,2945354,26259,1792082897224222896,1792082897224222896].
+Actor40096/startticks31985132/group-session40092; later absence was subsequently
+verified by both C250 diagnostic/failure collectors.
+The prior715 and actual profiler-runtime proof already exist; do not recopy or
+overwrite any of these three proof leaves. Last public observer256; next257.
+
+Nested metadata audit41a319 found three stale references to the failure-boundary
+contract in source-contract/correction-draft. The flat67-input roster and actual
+files correctly pin5991bytes/ddadbbb052321e81a90d7a91752110a1d51a75d8fd336738dd5d0a710060f8dd;
+the three non-executed nested references instead declare ea982bc. All held bytes
+remain unchanged. Explicit source-admission erratum a61114:
+E/linux250-source-admission-erratum-root01.json3629/
+2707e9b0d1bc9b2068d3e4460d8d3dd4981510738b7113a853cb82916357bcdd.
+It supersedes the review's empty-findings claim, permits diagnostics with exact
+verified code pins, and requires a corrected successor before final artifact freeze.
+
+Native24 vector1280d673d59fe0055310d6e17c42ad93f5022b11903b1d87b1bbd22567b96eea
+passed Root preflight dfb752 and concrete prepared-command review eb33a5. Actual
+bcc6d3/session50407 ended202fd2 exit0:24pass, zero errors/failures/skips. Independent
+c07541 verifies all73 retained entries/bodies, four source pre/post identities,
+six historical native fixtures, two real-profiler stop cases, original60G/60H/fixed5,
+raw warning and host cleanup. Report E/linux250-compiler-guards-root-review01.json2823/
+7724f4553feae79548a3b6657ac6189c041ab6652c01103da4fc001bf7dee491.
+Actual stdout129427bytes fits131072; test window0.379451065seconds. Codec table45248,
+native63929, stdin55569 and actual argv13423 fit unchanged caps.
+
+T01 review found HOST failure reporting ignored valid summary frames. Existing Sol
+created held T02, vector8e6b57e4507a0c1090719cc688e7372605facf5ec0105aab142092e78b1e83ad.
+Root45622f verifies exact source/proof joins, eight argv (actualmax23007), unchanged
+transfer/bridge, post-exec shared phase, and isolated parser regressions for valid
+failed-workload summary, missing/duplicate/conflicting/invalid frames. Review:
+E/linux250-compiler-transport-root-review02.json12912/
+3b1b4350237d3e3c9a676e9a53d6bdf246c2ef8b558c2465e499a1caa688d4c2.
+Root transport01/02/03 review script errors (output path normalization, a mutated
+AST and pin-versus-body typo) were corrected in04; original failures are retained.
+
+Actual full diagnostic bd125b/session76358 ended48ecb8 exit1, eight HOST operations.
+Guest OriginalStdlibCache45 remains a real failure. T02 correctly retains a valid
+summary claim with file-existence/independent-byte-review still unknown. Read-only
+profile collection2b2a0a/session73225 ended1f93fe exit0; separate failed-build
+collection eaa1fc/session72087 ended0d94b9 exit0. Independent failure audit b91a28:
+E/linux250-failed-build-root-review01.json9125/
+3ea741d55a4343e31f8ba3a4baeccc13810fbed87d71d4a89a69751d63f7b0e7.
+All399entries/360files/39directories,43JSON bodies,715initial identity receipts,
+105complete native comparisons and316complete acquisitions verified. Acquisition317
+is a partial duplicate source for compression/_common/__init__.py; same original
+inode/current body hash verified, but no106th comparison is admitted. The first
+failure is observed-native-alarm with inexact conservative-checkpoint cutoff
+320614370558139, earlier than originalEND+5. All original failure chunks, ledger,
+compact custody, eight HOST terminals and eleven native actor/group absences pass.
+
+Independent full profile audit07d4f3:
+E/linux250-native-profile-root-review01.json17118/
+d0120e4ce6f3be775ac39d055c0782663c19f30343e64f30c71501b48e7366ef.
+All197 native functions/493 caller edges, own root/three complete bodies (81627bytes),
+five runtime pre/post identity joins, cache absences, immutable first stop and later
+stop verified. Native profile elapsed interval40.232143272..40.233324192seconds.
+Whole-process CPU from pre-enable observation to stop39.325264356..39.326094266seconds
+includes instrumentation overhead; it is not per-function CPU. Profiler disabled
+before original retention; summary and full56792byte stats survived under the
+original earlier cutoff. Profiling overhead is unknown; no unprofiled speedup or
+regression is claimed, and cumulative times overlap and must not be summed.
+
+Root6a7c6a copied all three exact diagnostic bodies, full collection and raw stderr
+into E/linux250-profile-evidence-root01 for source-only agent access. Manifest2128/
+5262f9e7d2a7393187edcd391cd072e327a6dab700ac725dfa779951b272fdf5.
+Next: existing GPT6.1Sol C251 DESIGN ONLY based on full current evidence. Inspect
+CPU/allocation overhead in directory/lexical/clock checks while preserving every
+fresh OS operation, ancestor/authority observation, original failure semantics and
+all655/715/52/1965/45G660Hfixed5. Account for profiling's second diagnostic accounting
+base, absent from C249 unprofiled baseline. No new implementation is authorized
+before Root design review; all C250/core/N/T01/T02 bytes remain held. Include future
+metadata correction. No cache promotion/fullSDK/distribution/endurance qualified.
+All Root runtime handles are terminal; no endurance is active; held55 and931
+blinded labels remain untouched. Checkpoint92 follows this documentation commit.
+
 ## Continuation: C250 profiler implementation authorized; fresh runtime and proof verified
 
 The goal remains active at an estimated 45% development progress and 0/10
