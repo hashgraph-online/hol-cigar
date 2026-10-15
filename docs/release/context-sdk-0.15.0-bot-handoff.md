@@ -1,3 +1,94 @@
+## Continuation: sixteen native controls pass; full workload still exceeds deadline
+
+The release goal is active. Estimated development progress remains 45%, with
+0/10 fully release-qualified work packages. All ten packages and thirteen
+remaining qualification categories remain required; only the five-human trial
+is waived. No installed SDK, promoted cache or endurance pass is claimed.
+
+Checkpoint85 was committed locally as 2f2bbd1fe2ba44e4ccc9b7d8d9195c583fa7d0a5
+and independently verified in bdd485: all 4,175 retained pins, all 55 held
+benchmark inputs, branch HEAD and empty index matched. No held source or
+historical evidence was overwritten. The existing Sol agent prepared C247's
+control transport; Root reviewed and executed it separately.
+
+Independent source review 097aab passes the complete C247 core, with the exact
+compiler/bootstrap algorithm, all fourteen existing test-method ASTs and every
+other common function preserved. Only owned_directory's lexical comparisons
+and lookup reuse change. All OS call ASTs and original deadlines are unchanged.
+Source review linux247-compiler-source-root-review01.json SHA256:
+f8a7d704fadfdffe44283c326bb665807320a3b1dc5e72b926903187177a1304.
+
+The source-admission proof was copied exclusively into the owned Linux VM in
+71cdf0/session50393 -> 499abf, exit0. Independent 37bd1c verifies full raw stdin
+custody, source pre/post identities and parent anchors, four native destination
+observations, original shared 45G/60H clocks and HOST cleanup. The prior715
+identity proof remains unchanged and was freshly reauthenticated by bootstrap.
+An initial copy attempt stopped before VM invocation because the reviewed public
+proof had an incorrect output filename; the corrected join retains the original
+timestamp and the failed attempt is preserved.
+
+Root guard-transport review 54a5de independently decodes and joins all three
+exact executable sources, six historical donor fixtures, the native wrapper and
+the bounded per-leaf codec. The native C245 algorithm differs only in namespace,
+sixteen-case roster and bounded codec. The source table is 20,589 bytes; decoded
+native transport is 38,341 bytes; actual HOST argv is 13,423 bytes. The original
+64 KiB source-table, 128 KiB report, stream, resource and 60G/60H/fixed5 limits
+are preserved. No direct oversized command template was authorized.
+
+Actual native controls 2ded70/session42123 -> 994e17 pass all sixteen tests.
+Independent audit 88f416 verifies all 46 retained entries and complete dynamic
+bodies, exact raw case outcomes, three source pre/post joins, private Python
+identity/hash, all six donor/copy joins, the sole controls-only retained symlink,
+original clocks, full stable-FD custody and HOST group cleanup. New native tests
+cover exact HOME/courier scope and registered root/child anchor-path drift.
+Review linux247-compiler-guards-root-review01.json SHA256:
+7d9844fde75d2f18a293146bb19c07b4909e7eec7ef916efb284b224a74a1814.
+
+Root transport review bce2b1 passes all five current bridge source pins, embedded
+core descriptor, source/guard/proof authority joins, all eight command envelopes,
+canonical first-winner failure function, early terminal custody and actual
+HOST interpreter encoding. The framework interpreter adds 35 bytes to each put
+command relative to the source derivation, within the unchanged 32 KiB cap.
+
+The full unprofiled run ae2ae8/session64470 -> 9c3863 fails at the original
+45-second guest deadline while reading the next native reference. It completed
+201 of 655 comparisons and acquired 606 files, of which 605 are complete.
+The pending 202nd reference is encodings/cp1253.cpython-314.pyc, 3,479 bytes;
+its collected hash equals the generated artifact but the interrupted read and
+directory completion remain unadmitted. Its reservation stays in flight.
+This run is separate from C245's 181 and instrumented C246's 54. No pooled
+qualification, statistically established speedup or sufficient performance
+claim follows from these partial counts.
+
+Read-only collection b2374c/session30335 -> 38293d, exit0, retained the complete
+failed build. Independent audit 37f915 verifies all 764 entries, 663 regular-file
+hashes/metadata, 101 directories, 57 full JSON bodies (1,281,678 bytes), 715 prior
+source identity receipts, all 606 acquisition identities, all 605 complete
+metadata/hash joins, pending reference metadata/generated hash, all eight HOST
+terminal receipts/raw streams/cleanup, and all ten recorded native actor births
+and groups absent. The original 45-second work and fixed five-second failure
+cutoffs are preserved. Collection-observer later absence remains unknown.
+Review linux247-failed-build-root-review01.json SHA256:
+7ec81cc80edb5ede7e36ede89205f4e06db7ef3c9e37aa5202d19920f8705f75.
+
+Public observation244 is authentic and its query children are reaped. A draft
+reviewer incorrectly altered an expected birth hash during a broad text
+substitution and was rejected; reviewer02 preserves the original exact births.
+The compiler launcher independently authenticated the raw fresh observation,
+rechecked live birth IDs and joined the original disk inode before operations.
+The rejected reviewer does not establish a VM change or invalidate that raw
+observation. Preserve both reviewer versions; change only exact filename fields
+when deriving later public reviewers.
+
+Next: the existing GPT-6.1 Sol agent is preparing a source-only C248 design
+proposal for bounded immutable lexical ancestor paths or equivalent string
+traversal. Root must review it before authorizing implementation. Every fresh
+filesystem observation and check, registered-anchor comparison before descent,
+dynamic BUILD projection, raw canonical refusal, source/byte scope and resource
+budget must remain. No metadata cache, FD lease, deadline extension or reduced
+qualification scope is authorized. All C247 bytes are immutable. Root runtime
+handles are terminal; no endurance study is active. Next public counter is245.
+
 ## Continuation: native profiling audited; unprofiled optimization awaits qualification
 
 The goal remains active at an estimated 45% development progress, with 0/10
