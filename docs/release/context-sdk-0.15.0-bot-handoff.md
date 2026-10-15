@@ -1,3 +1,81 @@
+## Continuation: native profiling audited; unprofiled optimization awaits qualification
+
+The goal remains active at an estimated 45% development progress, with 0/10
+work packages fully release-qualified. All ten packages and thirteen remaining
+qualification categories remain required; only the five-human trial is waived.
+The previous status-only goal turn made no development progress. Current work
+revalidated checkpoint84's retained pins, the 55 held benchmark inputs, branch
+HEAD and empty index before continuing. No historical failure is discarded.
+
+C246 source review 22bc2d and transport review c608cf pass. The original fourteen
+regression methods and complete compiler algorithm are preserved. Root rejected
+draft stop-boundary and profiler-import handling before admission; those findings
+were corrected in the immutable final source. All fifteen native controls passed
+in f5d2cc/session13534 -> e4d83d. Independent review 90c50f verifies all 47 retained
+entries, source and private runtime identities, full case bodies, the exact test
+symlink exception, first profiling stop before original failure retention, and
+the original 60-second control clocks and fixed five-second cleanup. Two fresh
+UID0 proof copies were independently joined in 4ea98b. The oversized direct
+command template was never executed; the admitted bounded stdin transport used
+13,397 argv bytes. Per-leaf compression retained the original 64 KiB source-table
+bound and exact decoded source hashes; no cap was raised.
+
+The full instrumented C246 run 24323c/session49534 -> afe306 failed at the original
+45-second guest deadline. It completed 54 comparisons and acquired 165 files.
+The pending argparse native output has matching bytes but interrupted directory
+completion and remains unadmitted. There is no cache promotion or SDK pass.
+Read-only collection f776c1/session66861 -> 8150e3 and independent audit 514bde
+verify all 223 retained entries, 202 files, 21 directories, 37 JSON bodies,
+715 original source receipts, complete acquisition metadata/hash joins, all nine
+HOST operation terminals and cleanup, and all thirteen recorded native actor
+birth/group absences. The collection observer's later absence is unknown.
+
+All three native profile files were recovered without truncation in
+f5e7a4/session79118 -> dcfe26. Root audit 93caff verifies their combined 66,942
+bytes, all 188 function rows and 460 caller edges, exact source/runtime proof
+joins, and independently rederived timing summaries. The primary timeout remains
+OriginalStdlibCachePhaseEnd. A secondary deadline during the attempted pre-stop
+observation leaves lower stop bounds unknown; the confirmed upper stop and CPU
+end precede original failure retention and are not overwritten afterward.
+An explicit diagnostic directory-FD close receipt was not serialized and remains
+unknown; process absence does not substitute for that individual receipt.
+
+The observed instrumented window used 39.899 process CPU seconds over 40.386 wall
+seconds. Native elapsed cumulative timings include owned_directory 18.465s,
+Path equality 11.458s, native compile 4.420s and fsync 0.578s. Cumulative times
+overlap and must not be summed. Profiling overhead is unknown; the 54 completed
+rows cannot be compared with C245's 181 as a speed measurement or pooled with
+other failures. The evidence supports targeting repeated lexical Path work while
+retaining fresh filesystem checks, not claiming sufficient performance.
+
+C247 is now an immutable source-only FINAL HOLD, prepared by the existing
+GPT-6.1 Sol implementation agent. Coherent vector SHA256:
+cbff750198607608aeeb9495b4003c4557ac8c41bea01e6bf32163c97700b651.
+It derives from unprofiled C245, converts the canonical observed path once to a
+POSIX string, uses exact ROOT/HOME/courier scope and dynamic base strings, and
+reuses one expected-entry lookup. The stored root-anchor path is not used as an
+authority selector. The original fourteen guard methods remain exact, with two
+additional native metadata regressions for scope and anchor-path drift. These
+are source claims awaiting Root review and actual sixteen-case execution.
+
+Next: independently review C247's complete core and five-leaf transport, run its
+sixteen native controls, authenticate fresh proof copies and run the complete
+unprofiled 655-comparison workload within the unchanged 45G/660H/fixed5 limits.
+All 715 initial/post source checks, 52 cache absences, 1,965 outputs, byte
+comparisons and closed-tree audits remain required. Only complete success can
+advance promotion, cache-hit, full installed controls and SDK qualification.
+Root runtime handles are terminal; no endurance study is active. Next public
+VM observation counter is 242. No publish, merge, tag or registry action occurred.
+
+Primary evidence under releases/cigar-0.15.0-development:
+
+- linux246-compiler-guards-root-review01.json (4583f42562c05f7b37c0e032c9c37f2172d4af0e93d12b13edb5341538d3afe9)
+- linux246-compiler-proof-copy-root-review01.json (e0d6634de652cf99de4d9267ad9362502af431216eff4fd92dd32527df23a17e)
+- linux246-compiler-transport-root-review01.json (49a633b3c64db101e7e14bfbc152731eedb973b04260e2347547345569063b0e)
+- linux246-failed-build-root-review01.json (0a0de8c11d593cd94795f11a3f5dfa1ae3da59797bd3f5d993ec9aa06bb5f03f)
+- linux246-native-profile-root-review01.json (a681e2144d86fd07e263e420ec9149a371a17ee0d4b8262334a48afb7640efdc)
+- linux246-native-profile-analysis-root01.json (182b8c93ac280bb5fd53b226cc08d3a6f051281fcbe9377fbfa568b528e05fdc)
+
 ## Continuation: fourteen native regressions pass; profiling prerequisites verified
 
 The goal is active. Readiness remains approximately45%;0/10 work packages are
