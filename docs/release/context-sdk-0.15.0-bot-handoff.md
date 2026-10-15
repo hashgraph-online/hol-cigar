@@ -1,3 +1,97 @@
+## Continuation: no-mux reaches guest; C252 times out after251/384 cells
+
+This goal turn made progress through actual execution and independent failure
+recovery, rather than a status restatement. Checkpoint96 was locally committed
+as b439d2152f5073f95d4d37002763a10ac2d72995 and verified with5,295 pins,
+all55 held benchmark files and all13 original remaining gate categories.
+The goal remains active, estimate45% development and0/10 fully qualified
+packages. Only the five-human trial is waived. No endurance is running.
+
+Core03 FINAL HOLD vector14598/
+cd85116e8d382daa9a6819964f2a082a08a9e967e2cc92efad81f52005c12754
+received independent Root admission aa0682:
+linux252-owned-directory-cpu-source-root-review02.json20034/
+d64d1ac4a32f1361873380dbcbdf6308fb20ff2af8f9994ceca85365e9db0f30.
+Whole worker AST equals Core02 after exactly one exclusive HOST output role
+and input-source namespace projection; every worker function AST is unchanged.
+Custody, earliest prefix, four variants and provenance are byte exact.
+Both models reproduced without worker execution. Original workload/runtime,
+environment, clocks and caps remain unchanged. The initial reviewer omitted
+the declared new review-path projection and refused before publication; its
+successor comparison accounts for that metadata role explicitly.
+
+Transport02 vector10009/
+03546b0f63fa9e5531a71964f15e33af65d79e9663e127300f4658258ccfc9db
+passed independent review f8497e, producing review9032/
+082cd6fbaf71e9943f7eea28f7dccf73ceeed7846754401fce81091b0827765d.
+The entire bridge AST matches the original after removing exactly one fixed
+SSH env addition disabling connection sharing. Runner, preparer and protocol
+whole ASTs match after the declared namespace/output/public/review roles and
+three diagnostic error labels. The first comparison omitted those labels and
+refused before publication; no consumer source was changed by Root. No VM
+restart, control-socket deletion or persistent SSH/VM configuration change was
+made. Prepared-plan60811/
+52e8f65d165447a9f931769b9f13b4e675689feaf58cceff95b3d64852e60c03
+and stdin13656/601da36e25469dc7f0e535e7682e96635b9708194820b0ce1eb81ba152d4a7e1
+were independently checked. Full argv28026 and remote15674 fit32768.
+
+Fresh public26577320d retained the same Linux births and stopped Mac/Windows.
+Actual d67e27/session66587 ended3db007 exit1. The no-mux invocation reached
+the guest; the prior SSH mux errors are absent. This establishes a working
+transport for this attempt, not the cause of the earlier transport failure.
+Guest primary is observed-native-alarm TimeoutError/OriginalStdlibCache45.
+It expired in measure_cells->append after251/384 complete rows. GUEST45 and
+HOST60/fixed5 are unchanged. HOST stdout is empty, stderr16564 bytes, child
+return1; canonical streams closed, retained owners0, cleanup errors empty.
+Failed-result135051/0bcc06ac65f18addba7c4a08970ba9063ea05bcbfa0f87035c9c93a5f6fe0f26
+and all raw records remain in V/linux252-owned-directory-cpu-root02.
+
+Separate read-only collection a63e66/session14871 ended0066f3 exit0 after
+fresh public266. It preserved all5 guest directories and3 files: cells.jsonl,
+first-failure.json and failure-primary.json. Total23560 file bytes/44040 owned
+bytes fit the original envelope. Result.json is absent. The guestfixture01
+is NOW OCCUPIED and must be retained. Independent review8a737f:
+linux252-timeout-root-review01.json61294/
+895001f8a99567f69039986b84fa7ecb9389620cf9da6f7cb56e9f46de2c4c7b.
+Exact collected raw40719 bytes are copied to
+linux252-timeout-artifact-evidence-root01.json40719/
+efe5ee3a02a5a553d729239f98592f80315858d8c75208967ead872048410625.
+
+The full512 journal rows are251 starts,251 completions and10 blocks, matching
+the exact preregistered schedule prefix and256 calls per complete row:64256
+observed calls of98304 planned. The last row is also the interrupted
+publication context's completed_row; it is the SAME row, not a252nd cell.
+All retained lines parse and the final newline is present; that observation
+does not prove durability of the interrupted append. Native/compact/first-
+winner times, directory identities, file hashes, bridge source-FD pre/post
+identities/anchors and both canonical HOST cleanups independently join.
+The guest primary retains inexact first-time/conservative cutoff semantics.
+
+Complete-cell wall intervals sum1.987564205s and CPU intervals1.972701654s,
+while first-to-last-cell wall span is41.037026337s. The39.049462132s remainder
+includes surrounding work and is NOT an isolated IO/syscall cost or causal
+estimate. This is a censored251-cell prefix, without the full16-block order
+balance. No complete paired-benefit inference follows. Full32 POST metadata,
+complete correctness/report and SDK/compiler qualification remain missing.
+The separate observer freshly rechecked binary/libPython pre/post authority;
+that does not replace the failed workload's missing32-file POST evidence.
+Workload guest PID was not recorded and later guest absence is unknown.
+Both HOST PIDs25597/25601 are later absent. All Root runtime handles terminal.
+
+Root read the agent's short source analysis and independently checked worker
+scope/append/measure_cells: every cell makes two appends, each with two full
+scope checks outside its timed interval. Line131 contains both fsync and a
+deadline check; the traceback cannot isolate an interrupted syscall. Close
+this diagnostic branch without a third run or broader P2 implementation.
+Next: the existing Sol agent is identifying an immediately executable
+independent mandatory check on native Mac ARM while native Linux resource
+availability remains pending. Root owns review and actual execution. Preserve all
+Core01/02/03, T01/02, guestfixture01 and failed/evidence directories. Original
+full655/715/52/1965 compiler, full127 controls/SDK, all ten packages and thirteen
+release categories remain required. No promotion, installed SDK, platform,
+endurance or release pass is claimed. Native runner/storage capacity remain
+unresolved. Next fresh public counter267. Held55 and blinded931 unchanged.
+
 ## Continuation: C252 core/transport reviewed; actual SSH transfer failed
 
 The previous goal turn was a status-only response and made no development
