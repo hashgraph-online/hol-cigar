@@ -156,14 +156,49 @@ its output root or dispatching a Guest process. The main disk had approximately
 50.3 GB free, below its unchanged 68.7 GB / 64 GiB floor. The external drives had
 ample space. No Guest cache build or SDK test ran; all four startup failures stay
 open. Refusal: `E/linux-python-checked-prefix-host-preflight-storage-refusal-root01.json`.
-The read-only generated-cache plan `E/storage-generated-candidate-plan-root01.json`
-identifies 153 unpinned test/build roots totaling 15.93 GB allocated. This is about
-2.45 GB short of the observed deficit before any APFS sharing; allocation is not
-guaranteed reclaim. No candidate has been copied or deleted. Next: verified
-archive/cleanup under the user's earlier BlackThread_3 authorization, preserving
-all pinned inputs, sources, failures, 0.14 worktrees and signed artifacts; then a
-fresh public VM observation and the first Guest build. The four-report reader
-is still a mutable source draft awaiting that build's actual terminal receipt.
+The original 153-root metadata plan remains preserved. Its refined frozen
+`E/generated-test-storage-transfer-source02` selects 1812 disjoint safe subtrees,
+with sensitive/unsafe paths and pinned inputs excluded. Twenty canonical transfer
+contracts passed. Root independently admitted its source, original-plan mapping,
+reference exclusions, exact BlackThread_3 mount and private destination identities.
+The separate phase controller `E/generated-test-storage-phase-controller-source02`
+passed 13 canonical contracts and independent review. It retains one original
+1800-second copy/verify or 300-second delete owner, fixed five-second failure
+cleanup, permanent absent bytecode prefix, and separate explicit receipt-based
+delete admission. Its two exact public Python files and three parent directories
+require pinned metadata/GID/body checks; ordinary permission guards remain.
+Controller Source01 and both Root pre-admission wrapper failures are preserved.
+
+Two real copy, separate verification and approved deletion batches completed:
+25 generated-cache subtrees, 10,260,688,579 logical source bytes, retained as
+10,311,813,120 archive bytes under
+`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16`. All 25 local source roots
+were confirmed absent after deletion; archives/manifests/receipts remain retained.
+Body hashes were checked during copy readback, separate verification and mandatory
+delete preflight. Root post-deletion replay joins receipts, manifest hashes,
+archive metadata and source absence; it does not claim another archive body replay.
+Completion reviews: `E/storage-transfer-batch1-completion-review-root02.json`
+(12811 bytes / SHA256
+`f8b9b72015edc3702b404571a1769e7d27a1a9335943f715320ea349686a1e47`)
+and `E/storage-transfer-batch2-completion-review-root02.json` (43753 bytes / SHA256
+`80c80f41bac009170e5b1576ed84204f31907d8cfe41945822ab29fa14594cf8`).
+All transfer/verification/deletion and receipt-review handles are TERMINAL;
+no Root operation remains live. Exact sessions/pins are in `E/root136-runtime-facts.json`.
+
+The latest observation has 62,192,418,816 main-disk bytes available, still
+6,527,057,920 bytes below the unchanged 64 GiB build floor. The remaining E plan
+estimates 4,211,298,304 allocated bytes. A bounded metadata-only W cache review
+found another 840,323,072 unique allocated bytes in five safe whole-cache roots;
+the pinned Python venv/TypeScript dependencies were excluded. Allocation is not
+guaranteed physical reclaim, and even these combined estimates cannot cover the
+observed deficit. No W cache has been transferred or removed. Keep storage
+recovery scoped to verified eligible data and preserve all pinned active inputs,
+raw failures, sources, 0.14 worktrees, signed artifacts and other projects.
+Next: recover sufficient verified storage, then require a fresh public VM
+observation 326 and the original admitted Guest cache build. No Guest cache build
+or SDK rerun occurred; all four startup failures and all 13 qualification categories
+remain open. The four-report reader remains a mutable draft awaiting the actual
+build terminal receipt. Readiness remains 45%, with 0/10 fully qualified packages.
 
 The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
 no endurance study is running.
