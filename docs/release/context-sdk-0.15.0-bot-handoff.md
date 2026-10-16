@@ -25,6 +25,81 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
+<!-- BEGIN CURRENT DARWIN NATIVE -->
+**Fresh Darwin ARM64 native build completed successfully**, Source03.
+Host session26577 is TERMINAL (`195d39`, exit0), with all11 maintained commands,
+worker probes and full actor input/copy post-custody checks successful. Its owner
+completed in1881.901733542 seconds with closed streams, zero retained processes
+and no cleanup errors. Independent raw verification also passed; do not rerun
+this successful build. External root is
+`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c6-root03`;
+its sibling `-owner` directory holds launch, streams, process-group receipts and
+terminal results. TMP is `V/darwin-native-c6-tmp-root03`.
+
+The source is clean commit `126069bb13052c51158bfeb2db281c72d1be7140`, matching
+the C6 SDK packages, with unchanged416-file binding and epoch1792143175.
+Source03 passed35 canonical controls and independent fresh body checks of all
+31,045 declared inputs (1,633,643,853 bytes) plus55 protected benchmark bodies.
+Vector: `E/darwin-native-c6-source03/final-source-vector.json`, SHA256
+`a7e20ee744a8ecaf74f951e53e9b3d1692a77a34840e045aa21c9e904bf49ae4`.
+Admission: `E/darwin-native-c6-source-review-root03.json`, SHA256
+`0645d2b818de5a4ea5a078f5f6923a6247ef9bacd9d0599be0efb9584d43d7ae`.
+All native commands, unfiltered tests and3600/600/1800/fixed5 bounds remain.
+Original vendor input is authenticated before/after and used without a redundant
+copy; only69 Rust toolchain files are copied and read back. Build,
+cache and temporary output remain external. Read-only describes controller policy
+and post-mutation refusal, not an OS-enforced read-only mount.
+
+Source01 stopped on a controller authentication bug before root acquisition;
+Source02 then reached its original600-second setup deadline during vendor-copy
+verification, before any maintained build/test command. Its owner terminated at
+600.2943885 seconds with no cleanup errors or retained processes. Preserve both
+failed packets and all partial output. Failure review:
+`E/darwin-native-c6-build-root02-failure-review.json`, SHA256
+`640b074232c5aa85dc6fbc9472fa37f52c76cbeb25bdfe580d68fae836a7fb9a`.
+Source02 original-input post-custody remains unknown; its successful parent
+pre/post check covers frozen controller/source inputs only.
+
+Host result: sibling `-owner/result.json`,1743 bytes / SHA256
+`5b881cd6d19a0dc87fed6678a9fb89a3c2b53e22bbb8ae5dce20314000342749`.
+Independent Root04 raw audit passed: 180 top-level Rust test passes, three
+source-defined standalone helper ignores and 41 successful nested ownership
+probes (18 + 23), counted separately. Both parent protocols and the crash-helper
+reasons are joined to the exact C6 source archive. All 11 maintained commands,
+worker version/compile probes, native artifact hashes and input/copy custody
+receipts passed verification. Review:
+`E/darwin-native-c6-build-root03-independent-review-completion04.json`, SHA256
+`0c10191c5fbf4682633511d466c37ec3203b3a0de385974261649103fb3d99a0`.
+Thirteen actual-raw parser/source-binding regression controls passed under the
+finite canonical owner, including rejection of missing probes, extra ignores,
+wrong source hashes and failed outcomes. Controls:
+`E/darwin-native-c6-auditor-controls-root04/result.json`, SHA256
+`c2e6b19c70c0ec51a0252487c7f31c4f89917b90619fb9cfad40d431e95b9fbb`.
+
+The first auditor remains failed and preserved: it incorrectly required zero
+filtered/ignored cases in every Rust footer, including intentional child probes.
+Preserved refusal: `E/darwin-native-c6-build-root03-audit-first-refusal-root137.json`.
+No SDK result, second independent build or complete OS/SDK closure is established
+by this native run. All 13 release categories remain open.
+<!-- END CURRENT DARWIN NATIVE -->
+
+**Next: fresh macOS SDK packaging and installed tests.** Use the verified
+Root03 worker and a fresh private C6 source copy; preserve prior immutable build
+outputs. Prepare an offline, source-bound build using maintained release tools,
+with explicit finite deadlines and per-volume resource admission. Do not reuse
+an old candidate or describe a prepared build plan as an executed SDK result.
+
+Exact macOS-compatible Hypothesis 6.168.0, protobuf 7.36.2 and uv 0.12.18 wheels
+were acquired from official PyPI metadata/files and independently rehashed with
+ZIP metadata/tag checks. Root review:
+`E/darwin-native-c6-mac-wheel-root-review137.json`, SHA256
+`7c6e8d4af013d92ba7320ff5a7ead5300e7270287bd60638d0b1294d170ba976`.
+The wheels are retained externally under `V/mac-python-current-wheels-root137-completion01`.
+This acquired no installed SDK evidence. Fresh runtime/tool closure, minimum
+macOS Python authority and actual installed suites remain pending. The first
+acquisition's directory-link-count refusal and its separate completion remain
+preserved; no product guard was relaxed.
+
 **Current Node functional diagnostic: 47 files / 466 tests passed**, with zero
 failures, cancellations, skips or todos. Source07 explicitly selects TAP; all
 original tests/assertions and the 600-second Node phase remain unchanged.
@@ -169,36 +244,42 @@ delete admission. Its two exact public Python files and three parent directories
 require pinned metadata/GID/body checks; ordinary permission guards remain.
 Controller Source01 and both Root pre-admission wrapper failures are preserved.
 
-Two real copy, separate verification and approved deletion batches completed:
-25 generated-cache subtrees, 10,260,688,579 logical source bytes, retained as
-10,311,813,120 archive bytes under
-`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16`. All 25 local source roots
+Three copy, separate verification and approved deletion batches completed:
+50 generated-cache subtrees, 11,004,065,256 logical source bytes, retained as
+11,066,798,080 archive bytes under
+`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16`. All 50 local source roots
 were confirmed absent after deletion; archives/manifests/receipts remain retained.
 Body hashes were checked during copy readback, separate verification and mandatory
 delete preflight. Root post-deletion replay joins receipts, manifest hashes,
 archive metadata and source absence; it does not claim another archive body replay.
 Completion reviews: `E/storage-transfer-batch1-completion-review-root02.json`
-(12811 bytes / SHA256
-`f8b9b72015edc3702b404571a1769e7d27a1a9335943f715320ea349686a1e47`)
-and `E/storage-transfer-batch2-completion-review-root02.json` (43753 bytes / SHA256
-`80c80f41bac009170e5b1576ed84204f31907d8cfe41945822ab29fa14594cf8`).
-All transfer/verification/deletion and receipt-review handles are TERMINAL;
-no Root operation remains live. Exact sessions/pins are in `E/root136-runtime-facts.json`.
+(SHA256 `f8b9b72015edc3702b404571a1769e7d27a1a9335943f715320ea349686a1e47`),
+`E/storage-transfer-batch2-completion-review-root02.json`
+(SHA256 `80c80f41bac009170e5b1576ed84204f31907d8cfe41945822ab29fa14594cf8`),
+and `E/storage-transfer-batch3-completion-review-root02.json` (54182 bytes / SHA256
+`5add5d7bbdfdab8df97b4fe4d2ecc39f12a47928a74dc9d3dc82e1f4bd5eb4c7`).
+All three batches' transfer/verification/deletion and receipt-review handles are
+TERMINAL. Batch3 copy62834/verify42928/review95445/delete10572 terminated with
+exit0; do not repeat these phases or reuse their roots.
 
-The latest observation has 62,192,418,816 main-disk bytes available, still
-6,527,057,920 bytes below the unchanged 64 GiB build floor. The remaining E plan
-estimates 4,211,298,304 allocated bytes. A bounded metadata-only W cache review
-found another 840,323,072 unique allocated bytes in five safe whole-cache roots;
-the pinned Python venv/TypeScript dependencies were excluded. Allocation is not
-guaranteed physical reclaim, and even these combined estimates cannot cover the
-observed deficit. No W cache has been transferred or removed. Keep storage
-recovery scoped to verified eligible data and preserve all pinned active inputs,
-raw failures, sources, 0.14 worktrees, signed artifacts and other projects.
-Next: recover sufficient verified storage, then require a fresh public VM
-observation 326 and the original admitted Guest cache build. No Guest cache build
-or SDK rerun occurred; all four startup failures and all 13 qualification categories
-remain open. The four-report reader remains a mutable draft awaiting the actual
-build terminal receipt. Readiness remains 45%, with 0/10 fully qualified packages.
+At batch3 completion, the main disk had 62,909,726,720 bytes available, below the
+unchanged 68,719,476,736-byte/64 GiB Python-prefix experiment floor. Available
+space fluctuates; require a new observation before that experiment. Remaining
+eligible generated caches alone cannot close the deficit. A metadata-only W cache
+review found 840,323,072 unique allocated bytes in five safe whole-cache roots;
+the pinned Python venv/TypeScript dependencies were excluded. No W cache has been
+transferred or removed. A separate review found no generated caches in the old
+native-Darwin qualification worktree. Preserve all pinned active inputs, raw
+failures, sources, 0.14 worktrees, signed artifacts and other projects.
+
+The fresh native Darwin build described above uses external build/cache/TMP
+storage and its own preregistered external-volume reserves. It does not waive the
+frozen Python experiment's main-disk floor or the separate full-capacity release
+gate. The Guest cache build still needs sufficient main-disk capacity, a fresh
+public VM observation326, and its original admitted dispatch. No Guest cache build
+or original SDK rerun occurred; all four startup failures and all13 qualification
+categories remain open. The four-report reader remains a mutable draft awaiting
+that actual build terminal receipt. Readiness remains45%, with0/10 qualified.
 
 The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
 no endurance study is running.
@@ -580,12 +661,14 @@ Latest full historical checkpoint130:
 `f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`,
 39315 critical / 43688 supplemental leaves; docs commit
 `3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
-`E/root131-all-preimages.json`. The completed packaging milestone is saved at
-`E/continuation-after-linux-latest-incremental133.json`:4627 frozen/new leaves and
-all55 protected benchmark bodies were verified. Historical checkpoint130 leaves
-were not reaudited by that increment. Current documentation changes have preimages
-at `E/root134-documentation-preimages.json`; use the next incremental pointer only
-after its writer actually completes.
+`E/root131-all-preimages.json`. The current incremental checkpoint is saved at
+`E/continuation-after-linux-latest-incremental137.json` after its writer completes.
+It joins the three storage batches, native preparation/terminal verification,
+macOS wheel acquisition and all 55 protected benchmark bodies. Historical
+checkpoint130 leaves and archive payloads are not replayed by this increment.
+Documentation preimages are retained in `E/root137-documentation-preimages.json`
+and `E/root139-native-audit-documentation-preimages.json`. If publication is
+incomplete, the previous verified pointer is incremental136.
 Do not run a historical document verifier against changed current paths without
 applying the recorded preimage mapping. No owned qualification handle is live.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
