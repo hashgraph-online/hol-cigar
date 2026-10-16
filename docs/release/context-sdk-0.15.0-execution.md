@@ -1,3 +1,76 @@
+## Continuation: current Linux runtime admitted; minimum runtimes acquired
+
+The fresh read-only Linux runtime observation passed under its original 45-second
+guest / 60-second host / fixed 5-second failure profile. All 2,651 exact files were
+hashed with fresh pre/post metadata and anchored parent checks; the 715 original
+Python identities remained equal. All 52 declared cache directories were absent.
+Private Python 3.14.7 origins, executable, prefixes and sys.path were verified.
+Python executed Node 24.19.0 through the authenticated Node file descriptor with
+the same PID, birth, process group, session and original guest deadline. Both
+complete result frames passed the strict parser. This verifies prerequisites;
+the fresh Linux SDK's 62 installed checks and 14 doctor tests have NOT run yet.
+
+The first runtime attempt remains refused and retained. It completed all 2,648
+original file checks and the Python/Node observation, but Python also mapped
+three undeclared system locale DATA files. A separate bounded read-only observer
+and independent review established their exact hashes, root ownership, modes,
+identities and parent anchors. The fresh 2,651-file plan preserves every original
+2,648 row and adds only those three exact data roles; no generic system-path
+exception was introduced. The first locale wrapper stopped before guest dispatch
+because its helper lacked a module filename; that source and failure are retained.
+The corrected separate wrapper passed. Structural, framing and genuine timeout
+controls passed before runtime dispatch. Raw failures contribute no pass credit.
+
+Exact minimum Linux runtimes were acquired and independently matched to retained
+publisher hashes: Python 3.14.0 from the 20251014 standalone release, 34,580,370 bytes / SHA256
+493c477b4a88bb1ea2f6c6f57fa0e88ffbe55d9e7b1405c4699f2d41c04eb154;
+Node 24.10.0, 58,957,192 bytes / SHA256
+2b03c5417ce0b1076780df00e01da373bead3b4b80d1c78c1ad10ee7b918d90c.
+Earlier failed urllib acquisitions remain retained. The complete archive inventory
+found 3,710 Python regular files / 1,047 internal links and 4,902 Node regular files / 3
+internal links. Python has 25 case-distinct filename pairs, while BlackThread_4 is
+case-insensitive. Do not extract that archive on the Mac or drop those members;
+preserve the complete archive for exclusive extraction on case-sensitive Linux.
+Neither minimum runtime has been executed or release-qualified.
+
+Linux remains running under the original 82787/82835 process births; macOS and
+Windows VMs are stopped. No VM lifecycle/configuration change or endurance run
+occurred. Public observations are historical after 120 seconds; obtain the next
+fresh public counter before another guest action. C252/P2 remains closed.
+
+All ten packages / thirteen categories remain required: estimated 45% development,
+zero fully release-qualified packages. Only the five-human trial is waived.
+Dedicated 72-hour uninterrupted plus separate 24-hour recovery reservation,
+single-volume 2,151,019,446,272-byte free capacity, and remaining platform,
+benefit, memory and final-artifact gates remain open. Preserve 55 protected
+benchmark files, 931 unread labels, original 0.14 evidence and all failures.
+No push, tag, merge, publication or cloud action occurred.
+
+The intermediate source03 packet failed source admission and its model verifier
+before guest dispatch because remote-command.json used the wrong JSON shape.
+Source04 corrects that metadata; all source02/source03 files and failures remain
+retained. Source04 final-source-vector.json is 4,949 bytes / SHA256
+aca36a3caeac8ca7e91dce2911796d7add9c340b11b6455329fcecb707f5d312.
+
+Next work is the complete current Linux installed-package and doctor run, using
+E/linux-current-installed-qualification-source01, which is a mutable source draft
+and has no execution admission. The unchanged qualifier and per-command adapter
+retain all assertions. The approved Linux transport profile adds explicit -B
+only for declared Python executables, records original and actual argv, supplies
+only the exact private loader path, removes PYTHONHOME for venvs, and checks real
+base/venv prefixes. Admit only the exact /bin alias and pinned /usr/bin/ps role
+needed by the unchanged Linux process observer. Obtain fresh public272 or later
+before dispatch. Full installed tests, minimum-runtime execution and final
+release qualification remain pending.
+
+New independent evidence in E:
+
+- linux-current-runtime-observation-root02-independent-review.json: 10508B/SHA256 97df6082111edfd85ca75c6a03a0c7168a4027957758dcbc4130581cb385b2ca.
+
+- linux-current-locale-root02-independent-review.json: 15510B/SHA256 95db802eb40cde6ce775ce5ccd366e27c8f855752a10c4c36dd43aa4182c8e36.
+
+- linux-minimum-runtime-acquisition-root02-independent-review.json: 2813B/SHA256 6d616d8994abca695ba43628f5761349722ae6fdacb4bc93a689560cbc177bf4.
+
 ## Continuation: fresh current Linux SDK distributions built and verified
 
 The complete maintained diagnostic Linux SDK build passed from a new clean
