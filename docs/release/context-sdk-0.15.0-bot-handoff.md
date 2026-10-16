@@ -90,6 +90,35 @@ Run it only after actual terminal success, with the actual host-result hash;
 inspect terminal failures instead of applying a success auditor to them.
 Running output logs/target trees are not immutable checkpoint authority.
 
+Source-only successors are frozen and independently checked. Current/minimum
+SDK finalizer boundary controls passed14/19 under separate canonical30s owners;
+offline preparation controls passed13. Their source markers are
+`E/darwin-c9-full-sdk-finalizer-source01/source-vector.json` (38a1acff...),
+`E/darwin-c9-minimum-sdk-finalizer-source01/source-vector.json` (04c06c99...),
+and `E/darwin-c9-offline-operational-source01/draft-source-vector.json` (cd884a5b...).
+All actual candidate/host/SDK-success/installed-body authority remains pending.
+Prepared C9 distribution and SDK46-control runners/reviewers preserve the original
+protocols; none is a substitute for actual finalization or installed tests.
+
+The independent SDK success auditors now require exact Node466/466/zero counts,
+all47 original argv/files and source-bound emissions, the actual installed native
+worker environment/hash/complete manifest, copied Node executable/PATH, and both
+positive native backup cases. The previous generic positive-count check is gone.
+Root separately ran11 Node guard controls and11 minimum policy/reviewer controls:
+`E/c9-sdk-node-review-controls-root01/result.json` (cb37be8e...) and
+`E/c9-sdk-minimum-review-controls-root01/result.json` (1718264d...).
+Actual retained C9 Node-only diagnostics are positive guard fixtures; failed C8
+missing-worker/two-skip logs are negative fixtures. Neither is a C9 SDK pass.
+Reviewer source marker: `E/c9-sdk-reviewer-source-preparation-root01.json`,
+SHA256`e8abae3b7a73781e796bfbcbaf0c5595e295b8343e5b19b2caf0aca2d1dc2a15`.
+All four actual SDK source/success reviewers remain unexecuted. The minimum
+module-load-only first attempt (exit0/tests_run null) is preserved and explicitly
+not a test pass; later11-test controls passed. Historical source preimages remain
+retained, including the pre-freeze stale output-role correction.
+Frozen-draft checkpoint: `E/continuation-after-c9-sdk-drafts-root04.json`, SHA256
+`179050dc24def14b4c2d6e5ee73d2e4d909e4d46adf5de1775a19d312dddbe2f`.
+Later independent control results are separate records; all13 gates remain open.
+
 Next: finish this native run and independent artifact/raw-command audit. In
 parallel the implementation agent prepares the C9 distribution successor from
 passed C8 distribution Source03, preserving17 controls/full live-graph guard;
