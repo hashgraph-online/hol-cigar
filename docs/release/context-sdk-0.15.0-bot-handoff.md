@@ -29,31 +29,66 @@ All four Linux diagnostic runtime cells have passed and been independently
 verified. Original session19743 is TERMINAL: tool412348 exit0. Its bounded raw
 retrieval session15248 ended d14ce8 exit0 and independent review101f41 passed.
 Do not poll those completed handles again or rerun any passing cell. No Root
-qualification job is live; the existing implementation agent continues source
-preparation only. No endurance study is running.
+matrix qualification handle remains live. The source03 broader suite handle
+is live as recorded below. No endurance study is running.
 
-Finish and independently admit the complete unchanged60-file Python/47-file Node
-functional suite in `E/linux-full-sdk-qualification-source01`. It remains a
-mutable draft until a concrete FINAL HOLD; do not execute that draft. Bind every
-test/support/fixture body, exact offline dependencies and genuine retained Linux
-fixtures. Required CIGAR_TEST_WORKER/CIGAR_TEST_STALLED_WORKER gates must be
-provided during tests so native/stalled tests are not silently skipped; ordinary
-parent/child origin probes retain their default real-installed consumer scope.
-Retained genuine stalled-worker fixture is
-`V/linux-current-distribution-build-root01/workers/linux-x64-gnu/oracle/stalled-worker`,
-with maintained build receipts under its sibling logs/. Verify source/ELF and
-build provenance against `C3/sdk/fixtures/stalled-worker.rs` before admission.
-Here C3 is `V/linux-current-clean-7ed81c11-root01`.
+Full-suite source01 is FINAL HOLD and was admitted/executed. Its original
+session71357 is TERMINAL (tool6d79a9 exit1), with no Python60/Node47 suite run.
+The failure was the installed Python worker mode guard after real offlinepip
+and pipcheck succeeded. Exact readonly observation proved0755 was an incorrect
+installer expectation: actual0711, authentic expected10564536-byte worker SHA
+`0f70f06763669fade1a10b0183eeaf054efba5460c43a7d7525049638aceb0b1`.
+Do not chmod the installed artifact or mutate/retry source01. Prepare and admit
+source02 in fresh roots with unchanged SDK bodies/assertions and600s phases.
 
-After concrete source review and meaningful controls pass, obtain fresh public284
-or later immediately before the next serial VM flow. Public283.py is retained;
-prepare an exclusive284script changing only its output filename. Do not obtain
-a snapshot early and reuse stale age. Keep original600s Python/600s Node phases,
-2160s Guest/2190s Host global work and fixed5s failure disposal. Preserve exact
-whole test/subtest counts, every original assertion, strict temp/alias roles and
-independent installed/runtime origin evidence. Retain and diagnose any actual
-failure before proposing a new attempt. Raw retrieval and independent review
-are required before making a full-suite claim.
+Ten reader contracts passed (tool988d10); four closed partial reads retained43
+files. Independent partial audit tool96506c passed; it is transport/source/control
+evidence, not a whole-suite pass. See `E/linux-full-sdk-partial-evidence-independent-review-root01.json`
+(165886bytes/SHA256421e8a169ee2e0a7242519e132167552f230a68caa8e5e57e20b974227c3cc0c).
+Worker mode observation: `V/linux-full-sdk-worker-observation-root01/result.json`
+(8510bytes/SHA256b6a727e0bb91610c736f3882ced7f3b920cc7d961119cff98004e286212319e9).
+All source01/reader source packets and failed raw outputs are immutable.
+Source02 passed30 contracts (4fee37) and independent admission (09a0e3).
+Vector SHA2563f391ddd60d1f927e7ca4b56897a41dc0e5e93a774ed7659f270cd477bd33a76;
+review `E/linux-full-sdk-source-review-root02.json` SHA256
+9e716f63ee8bac40880f206b0bcc0fca8c92dbd818c525224ebb16821b670564.
+Original session24877 launched7dd93e and is TERMINAL4f8b34 exit1. Do not poll or
+restart it. Python whole-suite command reached the original600s phase deadline
+while verbose pytest was rendering an oversized whitespace parameter ID.
+Rawstdout1966272bytes/SHA2566d2da2059aed723020ee3eacc6b0b3d522d5506f9c27ddc2d9690494febf239b
+ends with1884163spaces. It contains535primary PASSED status lines across35files;
+there is no complete summary and Node did not start. All owned groups closed
+cleanly; no timer extension or claim of full qualification follows.
+
+All49raw files retained; independent partial review1e939b passed:
+`E/linux-full-sdk-partial-evidence-independent-review-root02.json`, SHA256
+7a4b124fa8f15d6eeac4e8f9b2684e02ec887d7fe1239380fc2dde912237b028.
+Diagnosisb63e21: `E/linux-full-sdk-failure-diagnosis-root02.json`, SHA256
+2d9ef815f1b63dbda98f2e9fda6d1bd7e060e638a51db5312511172452f58a42.
+Frozen S02 auditor retained stale constructed root01 evidence/output suffixes;
+first replayd8feb3 refused. Separate completion auditor in
+`E/linux-full-sdk-evidence-source02-audit-completion01/audit_evidence.py` fixed
+only exact path roles; original/refusal remain retained. The12 source02
+reader contracts passedf2d6f6; reader vector
+cbc633eccceac45f559430f10767e4fc87c62fedc2eef1e13708fa39e6181999.
+Public285 SHA25664ca875333ea0a82ce4edad2ffa37160d48c4fce4669cabfe605abe8fdbd6f0e
+was fresh at that launch. Source03/readers03 are now FINAL HOLD: bounded item.path
+collection receipt, default pytest verbosity, unchanged nodeids/parameters,
+assertions and all60/47files. All35 source contracts passed35c57c; independent
+admissiona81b7f passed. F03 vector
+fec6e762d69f2aac9cb9c92d507f62cf5d4b7dba740ae13cac04aa8f73bd943e;
+review `E/linux-full-sdk-source-review-root03.json`145630bytes/SHA256
+7f427f793239f45454c7f0b57ef3c0d9b332892fb6d460f8447eaa8438b9e9bc.
+Original session36807 launched7cec81 and was confirmed LIVE ecc399 at78.2s;
+stage/negative controls passed, SDK phase has no complete result yet.
+POLL THE SAME HANDLE, do not restart on observation timeout. S03 vector
+aab21660092049cc0b1844574a9df7d5cbe130580584593af4ec3905a20675db;
+all13 reader contracts passed e95ef6, including both constructed evidence paths.
+Fresh public286 SHA256dd94992e235977e76a64e0fc0df1103d23fc93f23b02da0ebe3ca4d9bdd82b53
+was used at launch; next public counter287. Do not execute any stale draft.
+Preserve2160s Guest/2190s Host,600s phases and
+fixed5s first-failure disposal. Fetch raw evidence and independently audit before
+claiming a pass. Keep native packaging gates separate. No endurance runs.
 
 ## Verified results to preserve
 
@@ -90,15 +125,19 @@ Linux lin01 uses LIMA_HOME `V/lin`, SSH57884, PIDs82787/82835 with birth hashes
 `67a7b4d92b28967aa8ee283182aa463c244d1d810ea7e91eeeefccd2daa27b22` and
 `31d443835f65d7140fdcf24d720cbe4243a0743983243462c8565c5ae9d78f78`.
 Disk `V/lin/lin01/disk` has device16777257/inode401/uid501/mode0600; size may
-grow. macOS/Windows were stopped in public283; treat those as snapshots, not
+grow. macOS/Windows were stopped in public284; treat those as snapshots, not
 ongoing absence claims. No endurance study is running.
 
 ## Broader SDK suite and packaging
 
-The existing GPT-6.1 Sol implementation agent `/root/cigar_015_recovery` is
-finishing `E/linux-full-sdk-qualification-source01`. This is a mutable draft,
-not admitted or executed. Do not spawn replacement agents. Continue the existing
-agent/source workflow and review a concrete FINAL HOLD before execution.
+The existing GPT-6.1 Sol implementation agent `/root/cigar_015_recovery` finalized
+source02/readers02; both attempts are terminal as recorded above. Source01/02
+and readers01/02 are immutable. Source03/readers03 are held and Root is executing
+as above. The agent resumed Linux-native TS7/minimumNode packaging source-only
+preparation: unchanged plain npm install requires genuine offline registry metadata,
+not only six local archives. Preserve original commands and acquire an authentic
+cache closure; do not fabricate metadata or append a dependency argument.
+Do not spawn replacements.
 
 The entire current checkout contains60Python/47Node test files. Historical
 full-suite numbers are not current Linux evidence. Keep every original assertion,
@@ -133,27 +172,25 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint117:
-`E/continuation-after-linux-root117.json`, SHA256
-`5e2c00a163be4cd7130d49eba8ea697db23c0231b911edd3c4bd75334bf114ae`,
-39302critical/38027supplemental leaves. Latest:
-`E/continuation-after-linux-latest-verified117.json`.
-Successful verifier:
-`E/write-review-continuation-root117-pointer-completion01.py`.
-The original117 writer left the old `verified116` pointer filename: its full
-leaf checks passed, then pointer comparison refused. It is immutable and must
-not be rerun. The corrector and
-`E/root117-checkpoint-first-pointer-refusal.json` are pinned explicitly in the
-successful latest pointer; include both in the next checkpoint's catalog.
-When deriving any next writer, change exact checkpoint, independent-review AND
-latest-pointer filenames explicitly. Do not use a blind root-number replacement.
+Fully verified checkpoint118:
+`E/continuation-after-linux-root118.json`, SHA256
+`fa0fa023e181641969b1f03defc5afb2b488cd14bb55cfd82f16b8f7b4e851fc`,
+39303critical/38588supplemental leaves. Latest:
+`E/continuation-after-linux-latest-verified118.json`.
+Successful verifier: `E/write-review-continuation-root118.py`.
+The117 stale-pointer refusal and separate successful corrector remain retained.
+When deriving any next writer, change checkpoint, independent-review AND
+latest-pointer filenames explicitly; do not use blind root-number replacement.
+This documentation change preserves exact118doc preimages in
+`E/root119-documentation-before-{0,1}.md` and `E/root119-documentation-preimages.json`.
 
 Next checkpoint must retain every old critical/catalog leaf, normalize these
-two documentation paths through the exact118preimages, and fully verify the
+two documentation paths through the exact119preimages, and fully verify the
 new evidence before marking its pointer verified. A live-handle snapshot is
 historical: list the original handle and require re-poll. Never hash mutable
-active output as if it were a final evidence tree. The full-suite draft remains
-excluded until held. Metadata-only checkpoint parsing permits16MiB; this is not
+active output as if it were a final evidence tree. Source03 packets are held;
+its live Host output remains excluded until terminal. Unreviewed packaging
+preparation remains excluded. Metadata-only checkpoint parsing permits16MiB; this is not
 a waiver of any runtime/study/output limit. Preserve every failed attempt.
 
 ## Invariants, authorizations and unresolved gates

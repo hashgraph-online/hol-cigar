@@ -38,7 +38,7 @@ files total9,803,900bytes; all minimum Python/Node regulars, aliases and directo
 were checked pre/post/final. Its review SHA256 is
 `05422adb45543edf55643986985a34a952bf121e55d784dc8bd481625266fab9`.
 Original session19743 ended successfully (tool412348); raw retrieval15248 and
-independent review101f41 are terminal. No Root qualification handle remains live.
+independent review101f41 are terminal. Those matrix handles remain terminal.
 The prior macOS four-cell matrix also passed diagnostically. Final seven-target
 and exact frozen-artifact qualification remain pending; no endurance study runs.
 
@@ -49,12 +49,55 @@ preflights completed. Source02 corrected only that input shape in fresh roots;
 original assertions and deadlines remain. Failed raw evidence and independent
 replay remain under E/V. Do not rerun the failed source01 or any passing cell.
 
-The existing GPT-6.1 Sol implementation agent is preparing the broader unchanged
-60-file Python and 47-file Node Linux functional suites. That controller/courier
-is still a draft, not execution admission. Strict Host TS7 compilation passed:
-5,956 authenticated inputs, all 416 emissions (224 test/support files), and 96
-production JavaScript/declaration bodies equal to the B3 archive. This is Darwin
-compiler preparation for later Linux execution; no full-suite pass follows.
+The complete unchanged 60-file Python/47-file Node functional-suite packet
+source01 was finalized, passed 24 source contracts and independent admission,
+then FAILED before either whole suite ran. Original session71357 is terminal
+(tool6d79a9 exit1); do not poll or restart it. Stage and three negative controls
+passed. Fresh venv creation, real offline installation and pip check passed.
+The installed-worker inventory guard required mode0755; a separate readonly
+observation proved the exact expected worker bytes were installed as0711.
+No SDK test body was changed. This is a harness permission expectation to
+correct in a fresh source02 and exclusive roots, not a full-suite SDK result.
+
+All43 partial raw files were retained on V. Independent partial review:
+`E/linux-full-sdk-partial-evidence-independent-review-root01.json`, SHA256
+`421e8a169ee2e0a7242519e132167552f230a68caa8e5e57e20b974227c3cc0c`.
+Exact worker observation: `V/linux-full-sdk-worker-observation-root01/result.json`,
+SHA256 `b6a727e0bb91610c736f3882ced7f3b920cc7d961119cff98004e286212319e9`.
+The ten closed-reader contracts passed; all read owners completed cleanly.
+Source02 passed30 contracts and independent source admission, retaining every
+original SDK test body and numerical bound. Vector SHA256
+`3f391ddd60d1f927e7ca4b56897a41dc0e5e93a774ed7659f270cd477bd33a76`.
+The fresh offline Linux attempt launched as original session24877 (tool7dd93e)
+and is now TERMINAL: tool4f8b34 exit1. Stage, negative controls, install and pip
+check passed. The whole Python command reached its original phase deadline while
+verbose pytest output was printing an oversized whitespace parameter ID. Its
+1,966,272-byte stdout ends with1,884,163 literal spaces. Before interruption,
+535 primary PASSED status lines across35 files were reported; no complete Python
+summary exists and Node did not start. These are partial observations only.
+All Host and final guest command owners closed cleanly; no deadline was renewed.
+
+All49 raw files were retained and independently replayed. Review:
+`E/linux-full-sdk-partial-evidence-independent-review-root02.json`, SHA256
+`7a4b124fa8f15d6eeac4e8f9b2684e02ec887d7fe1239380fc2dde912237b028`.
+Diagnosis: `E/linux-full-sdk-failure-diagnosis-root02.json`, SHA256
+`2d9ef815f1b63dbda98f2e9fda6d1bd7e060e638a51db5312511172452f58a42`.
+The original source02 auditor's stale constructed root01 output roles refused;
+a separate retained completion auditor corrected only exact evidence/output
+paths. Both source packets remain immutable. The12 reader contracts passed.
+Source03 uses bounded collection reporting and default pytest verbosity. All
+test parameters, nodeids, assertions,60/47 file counts and original600s phases
+remain unchanged. Its35 source contracts and independent admission passed.
+Original session36807 launched7cec81 and was confirmed LIVE ecc399 at78.2s;
+stage and negative controls passed, SDK phase pending. Poll that same handle;
+do not poll or restart terminal24877. The13 reader contracts passed, including
+full/partial constructed path roles. Both source03 packets are immutable.
+Full suites remain pending raw retrieval and independent review.
+
+Strict Host TS7 compilation passed: 5,956 authenticated inputs, all416 emissions
+(224 test/support files), and96 production JavaScript/declaration bodies equal
+to the B3 archive. This is Darwin compiler preparation for Linux execution;
+it does not establish a full-suite pass.
 
 The exact lockfile-pinned Linux x64 TypeScript 7.0.2 archive is acquired and
 independently inventoried, but unextracted/unexecuted. It supports subsequent
@@ -123,13 +166,13 @@ do not silently waive these gates or repeatedly ask the same questions.
 `V` = `/Volumes/BlackThread_4/cigar-0.15.0-qualification`.
 
 Latest fully verified checkpoint before this documentation update:
-`E/continuation-after-linux-root117.json`, 11,922,247 bytes, SHA256
-`5e2c00a163be4cd7130d49eba8ea697db23c0231b911edd3c4bd75334bf114ae`.
-Its independent verification covers 39,302 critical and 38,027 supplemental
-leaves, all 55 protected benchmark files and all thirteen categories.
-`E/continuation-after-linux-latest-verified117.json` pins the correct verifier and
-the retained stale-pointer refusal. The original117 writer must not be rerun;
-its separate pointer-completion verifier is the successful implementation.
+`E/continuation-after-linux-root118.json`, 11,927,099 bytes, SHA256
+`fa0fa023e181641969b1f03defc5afb2b488cd14bb55cfd82f16b8f7b4e851fc`.
+Its independent verification covers39,303 critical and38,588 supplemental
+leaves, all55 protected benchmark files and all thirteen categories.
+`E/continuation-after-linux-latest-verified118.json` pins the successful verifier.
+New failed-attempt, reader and worker-mode evidence remains separately pinned
+until the next complete checkpoint; no full-suite qualification is inferred.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
 all 55 dirty benchmark inputs and 931 held-out labels protected. Labels are unread.
