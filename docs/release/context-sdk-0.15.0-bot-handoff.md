@@ -25,6 +25,37 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
+**Current Node functional diagnostic: 47 files / 466 tests passed**, with zero
+failures, cancellations, skips or todos. Source07 explicitly selects TAP; all
+original tests/assertions and the 600-second Node phase remain unchanged.
+Host session 52116 is TERMINAL (`6274b4`, exit 0); readback 30917 is TERMINAL
+(`ded3fe`, exit 0). No Root SDK/VM qualification handle or endurance study is live.
+Twenty-one source contracts and 11 evidence contracts passed before acceptance.
+
+Independent replay verified all 20 raw files and the actual Host terminal pin.
+Fresh custody matched 377 staged inputs, 210 SDK members, 2249 dependency members,
+and 2651 runtime files / 52 cache roles before install, after install and after the
+suite. Entry reauthentication proves complete staged-body hashes after execution;
+it is not a separate postmetadata roster or a whole-descendant census.
+Review: `E/linux-node-whole47-root07-independent-review.json`, 6535 bytes / SHA256
+`a1b7ddeaef709bf0b0978d824e0fc2aa917128ed6f19b27fffd475fc425e580a`.
+Exact facts: `E/root131-runtime-facts.json`.
+
+The earlier source06 run also reported 466 passes in Node's human-readable reporter,
+but its controller stopped at the required TAP assertion before final custody.
+That study remains FAILED. Separate 17-contract failure audit/replay retained
+all 19 raw files and exact 466 checkmark/summary agreement, while keeping post
+custody unknown and qualified count 0. Review:
+`E/linux-node-whole47-root06-failure-independent-review-completion03.json`.
+Both original auditor refusals and all source/contract/dispatch failures remain
+preserved. No test assertion, product deadline or release gate was waived.
+
+This acceptance is a current-runtime installed functional diagnostic. Minimum
+Node whole-suite coverage, Linux-native compilation, maintained plain-npm
+installation/public exports and exact final native/full-source builds remain
+pending. All 10 packages / 13 release categories remain required; estimated readiness
+stays 45%, with 0/10 packages fully release-qualified.
+
 The latest original installed SDK diagnostic remains **46 passed / 4 failed**
 out of 50 cases in 63.37 seconds. All 35 encoding cases and the new cold-import
 regression passed. The four telemetry startup failures remain failed; no SDK
@@ -68,7 +99,8 @@ Review: `E/linux-telemetry-startup-probe-root01-independent-review.json`,
 14677 bytes / SHA256
 `51bb178444b85eadff12721da40f3dc4bad5cf7dd56e60f5d57e5616bb0bf796`.
 Facts and exact integer timestamps: `E/root130-runtime-facts.json`.
-No Root SDK/VM qualification handle is live; no endurance study is running.
+The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
+no endurance study is running.
 
 Seventeen probe, five transport and four audit controls passed. The first
 11-control attempt retained one false-positive check: it inspected an unchanged
@@ -84,15 +116,25 @@ from clean product commit`126069bb13052c51158bfeb2db281c72d1be7140`.
 Five maintained build steps and five-archive verification passed earlier;
 exact final native-source qualification is still pending.
 
-Next review `E/linux-node-whole47-qualification-source01` once its final marker
-is supplied. It is a mutable, unadmitted Node-only proposal for the unchanged
-47-file installed suite. Preserve the actual F05 Node **600-second** phase and
-whole-suite command, original tests, global clocks and fixed failure disposal.
-Use the genuine unchanged npm archive and strict 416-emission / 224-test-support
-joins; Host compiler preparation is not Linux-native compiler qualification.
-Do not rerun unchanged Python50 cases blindly or patch product deadlines merely
-to accommodate this VM. All ten work packages and thirteen categories remain
-required, including original deadline tests and final supported-platform runs.
+Next prepare the Linux-native TypeScript/maintained packaging packet from
+`E/linux-native-ts-packaging-prerequisites-source02/report.json` (source-only
+findings, not runtime qualification). Exact C6 `pnpm run pack:check` expands to
+strict build, 10 native-install guards, `install.mjs` and `native-install.mjs`.
+Use the declared minimum Node 24.10.0 and genuine Linux TypeScript 7.0.2 archive;
+keep plain `npm install archive`, maintained assertions and public export tests.
+Register packaging phase bounds before execution; the 900-second compilation
+bound is not automatically an aggregate packaging allowance. Preserve fixed 5-second
+failure disposal and existing transport envelopes. The 24,101,026-byte compiler
+needs an explicit exact tool-file role after safe extraction of its 9,669,334-byte
+archive; split independently authenticated streams below 64 MiB. Do not raise a
+generic leaf cap or invent a loader prerequisite. Review report/source pins and
+program headers before implementation.
+
+Current core-source equivalence supports diagnostics only. Maintained final
+native validation requires full recorded source binding, commit/epoch equality
+and independent-build comparison. Do not rewrite a genuine receipt to close it.
+Existing source01 through source07 and all failures remain preserved; source07 changes
+only the reporter argument relative to the actually executed source06 controller.
 
 The narrow request encoder fix is implemented and passed all35 source encoding
 tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
@@ -124,8 +166,8 @@ Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
 SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
 Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
 All Root test/read handles are terminal; no endurance study is running.
-Public303 confirmed lin01 Running with unchanged PID/birth identities; macOS and
-Windows are Stopped. This observation is historical; next public counter304.
+Public312 confirmed lin01 Running with unchanged PID/birth identities; macOS and
+Windows are Stopped. This observation is historical; next public counter313.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -182,8 +224,8 @@ commands. Its source assembly is pending while the actual focused SDK evidence
 is investigated. Native packaging and full SDK qualification remain pending.
 
 All four Linux diagnostic runtime cells have passed and been independently
-verified. Original session19743 is TERMINAL: tool412348 exit0. Its bounded raw
-retrieval session15248 ended d14ce8 exit0 and independent review101f41 passed.
+verified. Original session19743 is TERMINAL: tool412348 exit 0. Its bounded raw
+retrieval session15248 ended d14ce8 exit 0 and independent review101f41 passed.
 Do not poll those completed handles again or rerun any passing cell. Those
 matrix and source03 handles remain terminal. The source05 attempt is also terminal as
 recorded above. No endurance study is running.
@@ -352,15 +394,17 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint129: `E/continuation-after-linux-root129.json`,
-11984613bytes/SHA256`311a38210eccb6b860c2e840c779b973878ed90e7d7f999c3b7fc8cfcfe4c8c4`,
-39314critical/43557supplemental leaves; commit`1e783c3f97bd64ea9abf628811dac6eed8912aeb`.
-Use its verify-only completion `E/write-review-continuation-root129-review02.py`;
-the original driver completed all leaf checks but refused its incorrect latest
-pointer destination. Original128 pointer and all129data stayed unchanged.
-Both129documents are retained in `E/root130-all-preimages.json`.
-After persist+verify use `E/continuation-after-linux-latest-verified130.json`.
-No owned qualification handle is live. Never pin mutable drafts/live outputs.
+Latest full historical checkpoint130:
+`E/continuation-after-linux-root130.json`, 11989106 bytes / SHA256
+`f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`,
+39315 critical / 43688 supplemental leaves; docs commit
+`3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
+`E/root131-all-preimages.json`. Use the new incremental131 pointer after commit:
+`E/continuation-after-linux-latest-incremental131.json`. Its scope is every new
+terminal evidence leaf, current docs/preimages, branch/dirty roster and 55 protected
+benchmark bodies; historical checkpoint130 leaves were not reaudited by this increment.
+Do not run a historical document verifier against changed current paths without
+applying the recorded preimage mapping. No owned qualification handle is live.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
 
 ## Invariants, authorizations and unresolved gates
