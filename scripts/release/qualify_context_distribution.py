@@ -95,6 +95,35 @@ def python_test_worker(kind: str, venv: Path, platform_id: str, worker: Path) ->
     return selected
 
 
+def node_test_worker(test_copy: Path, platform_id: str, worker: Path) -> Path:
+    """Authenticate the native payload copied from the installed npm package."""
+    metadata = context_platforms.platforms()[platform_id]
+    require(
+        worker.is_absolute() and worker.name == metadata["executable"]
+        and worker.is_file() and worker.resolve() == worker
+        and not (worker.parent / "manifest.json").is_symlink(),
+        "source-bound candidate worker is required",
+    )
+    expected = load_json(worker.parent / "manifest.json")
+    selected = test_copy / "native" / platform_id / metadata["executable"]
+    manifest = selected.parent / "manifest.json"
+    require(
+        test_copy.is_absolute() and test_copy.resolve() == test_copy
+        and selected.is_file() and not selected.is_symlink()
+        and selected.resolve() == selected.absolute()
+        and selected.resolve().is_relative_to(test_copy)
+        and not manifest.is_symlink() and manifest.resolve().is_relative_to(test_copy),
+        "installed npm test worker is missing or escapes its package",
+    )
+    require(
+        load_json(manifest) == expected
+        and distribution.file_record(worker)["sha256"] == expected["sha256"]
+        and distribution.file_record(selected)["sha256"] == expected["sha256"],
+        "installed npm test worker differs from the source-bound native manifest",
+    )
+    return selected
+
+
 def runtime_versions() -> dict:
     return {
         "python": platform.python_version(),
@@ -458,6 +487,9 @@ def prepare(args) -> None:
     shutil.copytree(ROOT / "sdk/fixtures", output / "fixtures")
     for name in ("workflow-context-session.v1.json", "capabilities-v1.json"):
         shutil.copyfile(ROOT / "sdk" / name, output / name)
+    runner.environment["CIGAR_TEST_WORKER"] = str(
+        node_test_worker(test_copy, args.platform, worker)
+    )
     result = runner.run(
         "npm-installed-tests",
         [

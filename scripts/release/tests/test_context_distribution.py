@@ -896,5 +896,99 @@ class InstalledNodeRuntimeDependencyTests(unittest.TestCase):
         self.assertEqual(observed[0][1], {"cwd":root / "consumer"})
 
 
+class InstalledNodeWorkerSelectionTests(unittest.TestCase):
+    def fixture(self, root, platform_id="darwin-arm64"):
+        q, worker, _, _ = InstalledPythonWorkerSelectionTests().fixture(root, platform_id)
+        test_copy = root / "npm-installed-tests"
+        selected = test_copy / "native" / platform_id / worker.name
+        selected.parent.mkdir(parents=True)
+        selected.write_bytes(worker.read_bytes())
+        (selected.parent / "manifest.json").write_bytes((worker.parent / "manifest.json").read_bytes())
+        return q, worker, test_copy, selected
+
+    def test_node_uses_exact_installed_package_worker_on_each_platform(self):
+        for platform_id in ("darwin-arm64", "linux-x64-gnu", "win32-x64"):
+            with self.subTest(platform=platform_id), tempfile.TemporaryDirectory() as tmp:
+                q, worker, test_copy, selected = self.fixture(Path(tmp).resolve(), platform_id)
+                self.assertEqual(q.node_test_worker(test_copy, platform_id, worker), selected)
+                self.assertNotEqual(selected, worker)
+
+    def test_missing_changed_or_aliased_node_payload_never_falls_back(self):
+        for fault in ("missing", "bytes", "manifest", "leaf-alias", "parent-alias"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                q, worker, test_copy, selected = self.fixture(Path(tmp).resolve())
+                if fault == "missing": selected.unlink()
+                elif fault == "bytes": selected.write_bytes(b"foreign")
+                elif fault == "manifest": (selected.parent / "manifest.json").write_text('{"sha256":"foreign"}')
+                elif fault == "leaf-alias": selected.unlink(); selected.symlink_to(worker)
+                else:
+                    selected.unlink(); (selected.parent / "manifest.json").unlink(); selected.parent.rmdir()
+                    selected.parent.symlink_to(worker.parent, target_is_directory=True)
+                with self.assertRaises(ReleaseError): q.node_test_worker(test_copy, "darwin-arm64", worker)
+                self.assertTrue(worker.is_file())
+
+    def prepare_fixture(self, root, *, skipped=False):
+        import shutil
+        from contextlib import ExitStack
+        q, worker, venv, bundled = InstalledPythonWorkerSelectionTests().fixture(root)
+        output = root / "output"; observed = []; calls = []
+        fixture = root / "stalled-worker"; fixture.write_bytes(b"fixture")
+        oracle = root / "candidate/workers/darwin-arm64/oracle/cigar-context"
+        oracle.parent.mkdir(parents=True); oracle.write_bytes(b"fixture")
+        (root / "candidate/candidate.json").write_text("{}")
+        tests = root / "candidate/typescript-tests"; tests.mkdir(); (tests / "store-cli.test.js").write_text("fixture")
+        (root / "scripts/release").mkdir(parents=True)
+        (root / "scripts/release/context-sdk-consumer.mjs").write_text("fixture")
+        (root / "sdk/fixtures").mkdir(parents=True)
+        for name in ("workflow-context-session.v1.json", "capabilities-v1.json"):
+            (root / "sdk" / name).write_text("{}")
+        class Runner:
+            def __init__(self, directory, environment):
+                self.environment=environment; self.checks=[]; self.logs=directory/"logs"; self.logs.mkdir()
+            def run(self, name, command, **kwargs):
+                calls.append(name)
+                if name in ("wheel-venv", "sdist-venv"): Path(command[-1]).mkdir()
+                elif name == "wheel-install":
+                    destination=output/"wheel-venv"/bundled.relative_to(venv)
+                    destination.parent.mkdir(parents=True); destination.write_bytes(worker.read_bytes())
+                    (destination.parent/"manifest.json").write_bytes((worker.parent/"manifest.json").read_bytes())
+                elif name in ("wheel-tests", "sdist-tests"):
+                    Path(command[-1]).write_text('<testsuites><testsuite><testcase name="real" classname="test_store_cli"/></testsuite></testsuites>')
+                    return b"1 passed"
+                elif name == "npm-install":
+                    installed=output/"npm-consumer/node_modules/@hol-org/cigar"
+                    shutil.copytree(worker.parent, installed/"native/darwin-arm64")
+                    (installed/"dist").mkdir(); (installed/"package.json").write_text('{"name":"@hol-org/cigar"}')
+                    dependency=output/"npm-consumer/node_modules/@bufbuild/protobuf"; dependency.mkdir(parents=True)
+                    (dependency/"package.json").write_text("{}")
+                elif name == "npm-installed-tests":
+                    observed.append((Path(self.environment["CIGAR_TEST_WORKER"]), list(command), kwargs))
+                    return b"# tests 2\n# pass 2\n# fail 0\n# skipped " + (b"2" if skipped else b"0") + b"\n"
+                return b"{}"
+        args=SimpleNamespace(platform="darwin-arm64",candidate=root/"candidate",output=output,runtime="current",allow_diagnostic=True,node_test_dependency_manifest=None,stalled_worker=fixture,uv="unused",npm="unused")
+        patches=(mock.patch.object(q,"ROOT",root),mock.patch.object(q,"host_matches",return_value=True),mock.patch.object(q,"runtime_versions",return_value=q.RUNTIMES["current"]),mock.patch.object(q.context_sdk_inputs,"require_unchanged"),mock.patch.object(q.distribution,"verify_candidate",return_value={"platforms":["darwin-arm64"],"source_binding":{},"diagnostic":True,"artifacts":{}}),mock.patch.object(q,"installed_test_dependencies",return_value=[]),mock.patch.object(q,"installed_node_test_dependencies",return_value=[]),mock.patch.object(q,"installed_node_runtime_dependencies",return_value=[]),mock.patch.object(q,"environment",return_value={"CIGAR_TEST_WORKER":"/never-use-published-fallback"}),mock.patch.object(q.distribution,"Runner",Runner),mock.patch.object(q.distribution,"npm_command",return_value=["npm"]),mock.patch.object(q.shutil,"which",return_value="/declared/node"),mock.patch.object(q,"build_cases",return_value=[]))
+        with ExitStack() as stack:
+            for patch in patches: stack.enter_context(patch)
+            if skipped:
+                with self.assertRaisesRegex(ReleaseError,"failed or were skipped"): q.prepare(args)
+            else: q.prepare(args)
+        return observed,calls,output,worker
+
+    def test_actual_prepare_node_environment_selects_verified_test_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            observed,calls,output,worker=self.prepare_fixture(Path(tmp).resolve())
+            selected=output/"npm-installed-tests/native/darwin-arm64"/worker.name
+            self.assertEqual(observed[0][0],selected); self.assertNotEqual(selected,worker)
+            self.assertEqual(distribution.file_record(selected),distribution.file_record(worker))
+            self.assertEqual(observed[0][1],["node","--test","--test-reporter=tap",output/"npm-installed-tests/dist/tests/store-cli.test.js"])
+            self.assertEqual(len(calls),14)
+
+    def test_actual_prepare_node_zero_skip_gate_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            observed,calls,output,worker=self.prepare_fixture(Path(tmp).resolve(),skipped=True)
+            self.assertEqual(observed[0][0],output/"npm-installed-tests/native/darwin-arm64"/worker.name)
+            self.assertFalse((output/"prepare.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
