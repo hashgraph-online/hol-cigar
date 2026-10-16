@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from json.encoder import encode_basestring
 from typing import Any
 
 
@@ -27,11 +28,11 @@ def encode_frame(value: Any, limit: int, poll: Callable[[], None], *, omit_polic
         if len(text) > limit - len(output):
             raise FrameEncodingError("LimitExceeded")
         emit(b'"')
-        escapes = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t"}
         for offset in range(0, len(text), 1024):
             chunk = text[offset : offset + 1024]
-            escaped = "".join(escapes.get(char, f"\\u{ord(char):04x}" if ord(char) < 32 else char) for char in chunk)
-            emit(escaped.encode("utf-8"))
+            # Native escaping stays bounded to one chunk and preserves the
+            # legacy ensure_ascii=False wire, including strict UTF-8 rejection.
+            emit(encode_basestring(chunk)[1:-1].encode("utf-8"))
         emit(b'"')
 
     def visit(item: Any, depth: int) -> None:

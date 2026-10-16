@@ -25,23 +25,44 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
-Focused source03 is TERMINAL: original session20268. It failed its process attempt.
-Ten pure reporting/cache/root-coherence controls and independent source admission
-passed. Readback retained 9 guest files and 6 immediate SDK failure reports.
-Collection receipts: 1. Actual summary:34passed,5failed,1teardownerror in111.62s.
-Independent nine-file replay passed;2651 runtime,480 source,69 installed SDK and
-2730 dependency inputs matched preflight. All six failure receipts truncated
-innermost SDK/test frames behind pytest wrappers. A new bounded reporter packet
-is required before assigning SDK causes; the five failures remain unresolved.
-Review: `E/linux-focused-python-root03-independent-review.json`,
-SHA256`c991afb3b69a289897aec8d7e1567f9a4ad89a77cf2e77c00eb8d0c01a984298`.
-Host: `V/linux-focused-python-diagnostic-root03/result.json`,
-SHA256`6a2ce23e11acd5daa94c47a2a8f80b10b6529fb53003d56058023d4509659e25`. Readback:
-`V/linux-focused-python-diagnostic-evidence-root03/result.json`,
-SHA256`135218b1885946fa8dcf31d675a39538d97567e6c6954e0142627e93b15ea23c`. Terminal facts and bounded source frames:
-`E/linux-focused-python-terminal-observation-root03.json`.
-All owners closed; no Root qualification handle or endurance study is live.
-Public293 is a historical identity snapshot; next public VM counter294.
+The narrow request encoder fix is implemented and passed all35 source encoding
+tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
+Unicode/wire-budget/chunk/cancellation/hook cases. All original test bodies,
+assertions and timeouts remain unchanged. The encoder uses native JSON string
+escaping within the existing1024char chunks, retaining exact input-type checks,
+strictUTF8, limits, poll cadence, cancellation and selection-policy handling.
+No telemetry product code was changed. Source-unit evidence:
+`V/host-encoding-source-unit-root02/result.json`,
+SHA256`e3f1b1ac63c2830d6d4b7e70b16ef10eaa2a4087c928b04aa5a1bd166456e178`.
+Its five offline purepytest dependency wheels and all source files matched pre/post.
+This source check is not Linux distribution or complete release qualification.
+
+Focused source04 is TERMINAL: original session44282, tool d50bbe. Fourteen pure
+reporting controls and independent admission passed. The unchanged old installed
+SDK still produced34passed,5failed,1teardownerror in111.03s. Closed readback and
+independent nine-file replay passed; all2651runtime/480source/69SDK/2730dependency
+preflight inputs matched. New reporting captured inner SDK/test frames without
+traversal truncation. Boundary request test145 reached broker._call846 with
+Timeout/dispatchedFalse; telemetry cases failed startup/flush before submitting
+any batch, with observed timeout states. Some private fields were captured after
+close and are explicitly unsynchronized. Internal timing cause is not fully proved.
+
+Independent replay: `E/linux-focused-python-root04-independent-review.json`,
+SHA256`76ab2f3a137b5d8132e9bfef1c8c7efe2d53e5be17ea5670a3f30c7b140a20bf`.
+Host: `V/linux-focused-python-diagnostic-root04/result.json`,
+SHA256`bf1bbd4057b631d046f6a2c0f82076aeb68e9ced0c0282d95029a400c826a189`.
+Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
+SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
+Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
+All Root test/read handles are terminal; no endurance study is running.
+Public294 is historical; next public VM counter295.
+
+Next rebuild the changed wheel from a fresh clean commit snapshot, retaining the
+old distributions and attempts. Retest the changed installed artifact in Linux:
+35encoding+14telemetry=49focused items, including every original39case. Preserve
+all fixture timeouts and numerical gates. A separate lean telemetry startup import
+is a hypothesis only; diagnose before changing deadlines or process semantics.
+Do not repeat the diagnostic against the oldwheel as validation of this fix.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -268,19 +289,19 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint122: `E/continuation-after-linux-root122.json`,
-11952863bytes/SHA256`ffd13959ca3c5a44cc07874a324fe116ce8586419de02d504a5d53c14037c590`,
-39307critical/39867supplemental leaves; commit`1bc3bc27556b31ce5577798a6a8d84b37f9a0880`.
-This update retains exact122docs in `E/root123-documentation-before-{0,1}.md`
-and `E/root123-documentation-preimages.json`. Driver
-`E/write-review-continuation-root123.py` preserves the entire prior catalog,
-all failed/cache-observation/semantic/focused packets and actual terminal outputs.
-After persist+verify use `E/continuation-after-linux-latest-verified123.json`.
-Change exact output/review/pointer roles explicitly for subsequent checkpoints.
-Never pin live output trees or mutable drafts as final. Only checkpoint metadata
-parsing allows16MiB; no study/runtime cap is waived. Inspect original handles
-before relying on any historical run-state claim. No full-suite or release pass
-follows from source admission, control tests or cache provenance.
+Fully verified checkpoint123: `E/continuation-after-linux-root123.json`,
+11959610bytes/SHA256`75f71b313ccf5227ef32049184d6f0a680060e60834a4b4e8748a29783a5a9fd`,
+39308critical/40051supplemental leaves; commit`2133f85a0714b2649925ce65fc9e1a4a20229f0b`.
+This update preserves both changed code/test preimages and both123documents in
+`E/root124-preimages.json` with exact retained bytes `E/root124-before-{0,1,2,3}.txt`.
+Driver `E/write-review-continuation-root124.py` carries all prior evidence forward,
+plus focused04 and the35case native source check. It expects a single local commit
+with exactly the two SDK files and two release documents. After persist+verify use
+`E/continuation-after-linux-latest-verified124.json`. No owned test handle is live.
+Never pin mutable drafts or live outputs as final. Checkpoint metadata parsing
+allows16MiB; no runtime, study, numerical, original fixture or release cap is waived.
+Preserve all failed runs and preparatory review failures. Source-unit passes do not
+establish Linux distribution, telemetry, platform, endurance or final release gates.
 
 ## Invariants, authorizations and unresolved gates
 
