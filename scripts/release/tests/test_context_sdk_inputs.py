@@ -369,6 +369,39 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
         second = inputs.capture(self.root)
         self.assertNotEqual(first["files"][path.relative_to(self.root).as_posix()], second["files"][path.relative_to(self.root).as_posix()])
 
+    def test_generator_authority_changes_invalidate_unchanged_generated_copies(self):
+        pairs = (
+            ("sdk/LOCAL_BROKER_GUIDE.md", "sdk/typescript/BROKER_GUIDE.md"),
+            ("sdk/SELECTION_EXPLANATIONS.md", "sdk/typescript/SELECTION_EXPLANATIONS.md"),
+            ("sdk/SYNTAX_INGESTION.md", "sdk/typescript/SYNTAX_INGESTION.md"),
+        )
+        self.assertTrue({name for name, _ in pairs} <= set(inputs.EXACT_INPUTS))
+        for authority, generated in pairs:
+            copy = self.root / generated
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes((self.root / authority).read_bytes())
+        self.git("add", "--", "sdk/typescript")
+        self.git("commit", "-m", "Synthetic generated guide copies")
+        for authority, generated in pairs:
+            with self.subTest(authority=authority):
+                first = inputs.capture(self.root)
+                self.assertTrue(first["clean"])
+                copy_bytes = (self.root / generated).read_bytes()
+                path = self.root / authority
+                self.assertEqual(first["files"][authority], hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertEqual(first["files"][generated], hashlib.sha256(copy_bytes).hexdigest())
+                path.write_text("Changed canonical guide with old generated copy retained\n")
+                second = inputs.capture(self.root, allow_dirty=True)
+                self.assertNotEqual(first["files"][authority], second["files"][authority])
+                self.assertNotEqual(first["sha256"], second["sha256"])
+                self.assertEqual(second["files"][authority], hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertEqual(first["files"][generated], second["files"][generated])
+                self.assertEqual((self.root / generated).read_bytes(), copy_bytes)
+                with self.assertRaisesRegex(ReleaseError, "source changed"):
+                    inputs.require_unchanged(self.root, first, allow_dirty=True)
+                self.git("add", "--", authority)
+                self.git("commit", "-m", "Synthetic canonical guide mutation")
+
     def test_actual_capture_contains_exact_required_config_bytes(self):
         result = inputs.capture(self.root)
         self.assertTrue(result["clean"])

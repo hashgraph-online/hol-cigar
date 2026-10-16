@@ -1,3 +1,78 @@
+## Continuation: fresh diagnostic distributions verified; canonical sources bound
+
+The complete maintained diagnostic build now passes from real clean detached
+badf14d55b18b7cf2babd24ad842995fd6d90789. It produces a new Python wheel, sdist
+and npm tarball, retaining the two genuine native source crates. All five original
+children pass: generated assets, full strict TypeScript build, npm pack, Python
+sdist and Python wheel. All four original canonical owners return0, close streams,
+retain no owner objects or cleanup errors and observe empty final groups. The
+diagnostic candidate verifier passes; the final-release verifier correctly refuses
+this candidate. No installed qualification, seven-target support or release pass
+is inferred. Native provenance remains genuine5c5f/78df, not a rewritten receipt.
+
+Artifacts live in V/doctor-distribution-build-root04/artifacts. Wheel is4456867B,
+SHA25609a1e641738d677bc7ce42862351674abd45b5bc46a2e1d36c292b809d9bf4c6;
+npm is4933429B/SHA256
+0ee8b2807ea363956a6ee2e32b2c5d088bde58217b2ebd950bb35d3727856822.
+Candidate is105041B/SHA256
+27e1b2d0a61591491b4e63096a48b5de2abe3af39a95d426888ee731105ed211.
+Independent review doctor-distribution-build-root04-independent-review.json
+verifies13286 pins, all five artifacts/checks, raw packaged doctor/guide/test
+bytes, source/native bindings and the maintained verifier. Its3924976B SHA256 is
+580235687f82c1425e4d134b1ae248f66445dbbf4fee511b071778e2aa7637f9.
+
+Every attempt remains: build01 failed on a stale generated guide; its exact Node
+section was preserved by the committed shared-guide promotion. Build02 passes
+that check but its wrapper cannot find TypeScript: the declared5309-file staging
+subset omitted compiler inputs. The reviewed addition copies complete529-file
+compiler packages while preserving all5309 old identities/modes/hashes. Independent
+review verifies the full5838 closure, wrapper7.0.2 and actual native path/hash.
+Build03 passes guide/full TypeScript/npm checks, then Root's monitor aborts during
+Python sdist startup. The exact original assertion sourcepoint was not captured.
+Retained metadata shows an empty regular UIDself/nlink1 UVcache/.lock with0666
+mode under0700 parents, incompatible with the blanket mode rule; no retained
+symlink was observed. A fresh scoped observation sees the owned group empty.
+The first retrospective observer incorrectly asserted expected retained links;
+its source/failure remain, and the descriptive successor records actual metadata.
+Build04 admits only that exact private generated empty lock, retains all other
+regular-file/link checks, fixes symlink mode-check ordering and captures future
+monitor sourcepoints in memory before canonical failure latching. No monitor
+failure occurs. Do not turn inferred historical cause into a proved sourcepoint.
+
+Root separately reviewed/applied the existing GPT6.1Sol capture correction in W:
+three canonical guide authorities are added to EXACT_INPUTS. All production
+function ASTs and19 old test methods remain unchanged; a new real-Git regression
+mutates each of three canonical templates while generated copies stay unchanged,
+then verifies source hashes change and require_unchanged refuses. All20 maintained
+methods pass within the original30-second owner,0skips. Independent87-pin replay
+is generator-authority-capture-root01-independent-review.json,22590B/SHA256
+0eae360ceeaa170efe452d40f03c49cc793e436f93f95a056ce76497a9ce2556.
+The diagnostic artifacts still bind detached badf14; that checkout is unchanged.
+Its three missing canonical inputs were externally pinned before/after build.
+The W correction must enter future final source/native/artifact qualification.
+
+Next: complete installed qualification on the fresh archives. Source-only
+doctor-installed-current-source01 retains all62 maintained commands, six journeys,
+four maintenance cases,14maintenance CLI commands and20 independent decodes, then
+seven Python/seven Node doctor cases against the same new installed modules.
+Nothing in this installed packet has run. Root found the maintained run() starts
+each child in a new session, escaping an outer group if its driver is killed.
+The existing agent is preparing an explicit ownership adapter/profile retaining
+all62 semantic bodies and gates, original1800aggregate/120child and one fixed5
+failure allowance, with timeout/overflow/orphan controls. Do not run the unchanged
+nested-session CLI under an outer collector or silently weaken cleanup claims.
+No source or old installed SDK fallback, partial build credit or doctor-only
+substitution is authorized. Freeze actual admission and new output roles first.
+
+Checkpoint109 uses a pinned supplemental evidence catalog rather than repeatedly
+embedding new leaf pins in the already large legacy snapshot. Verification must
+check every legacy pin AND every catalog leaf; this changes storage layout only.
+Keep all original ten packages/thirteen categories,55 protected files,931 unread
+labels, original0.14 artifacts and every failure. The goal remains active around
+45%,0/10 qualified packages. Only the five-human trial is waived. Dedicated72h plus
+separate24h reservation and single-volume2151019446272Bfree remain unresolved.
+No endurance is active; future VM counter267. No push/tag/merge/publication occurred.
+
 ## Continuation: offline package preparation and generated guide correction
 
 Root locally committed the tested doctor portability changes as
