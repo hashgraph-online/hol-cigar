@@ -20,14 +20,22 @@ Complete earlier histories remain in Git commit
 ## Current execution
 
 <!-- BEGIN CURRENT C7 EXECUTION -->
-**C7 native build is active: poll existing host session85210; do not restart.**
-It was launched as `d15552` and confirmed live again as `64276e` on October16.
-The original3600-second aggregate,600-second setup,1800-second command and
-fixed5-second cleanup bounds remain. Output/owner roots are respectively
+**C7 native build and independent raw verification passed. Do not rerun it.**
+Host session85210 is TERMINAL (`529420`,exit0), completed in2093.892521958s
+within original3600/600/1800/fixed5 bounds. All11 maintained commands passed,
+with180 top-level Rust test passes, three exact helper ignores and41 nested
+ownership probes counted separately. Output/owner roots are respectively
 `/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c7-root01`
 and its `-owner` sibling; temporary data is `V/darwin-native-c7-tmp-root01`.
-There is no C7 native success claim until terminal result and raw audit pass.
-No endurance study or full SDK qualification is currently running.
+Host result SHA256`6875afe3a8757caf4a3d807ab625bcf9950f17a301ca87acda73763d308c8e62`.
+Independent review: `E/darwin-native-c7-build-root01-independent-review.json`,
+SHA256`d109f3a31b7afeef4a15f55fb04c26dbb3f19731b0bd0f7d6ba9256dfc0581b8`.
+It joins raw commands, tests/probes, artifacts and complete pre/post custody
+reports. The actor performed live31045body reads; this audit freshly joins report
+bodies/pins/metadata/anchors, not another original-input body census. No full OS
+closure, independent second build or release qualification is established.
+No endurance study is running. Full SDK diagnostic session84433 was confirmed
+live by poll05d6b5; observe that same handle without restarting on timeout.
 
 C7 is frozen from clean commit `3648ca50b1884139f58571dfb6013bad8a46f813`,
 epoch1792181408, at `V/mac-native-c7-clean-root01`. This contains the committed
@@ -51,18 +59,33 @@ Vector: `E/darwin-native-c7-source01/final-source-vector.json`, SHA256
 `560900d9f60f36dcd30c5681bbc0581058903d18c56f3680eea351574ef71856`.
 Admission: `E/darwin-native-c7-source-review-root01.json`, SHA256
 `1f298b55b986144d256afa13632d07f73d2ba44bbd0b83354a78af2d2f14aea8`.
-Prepared success auditor `E/review-darwin-native-c7-build-root01.py` is
-UNEXECUTED; invoke only after actual terminal success, passing host-result SHA.
-Its13 parser/source controls passed using retained C6 raw fixtures, which is
-not a new C7 test outcome. On failure retain original owners/raws and audit it.
+Success auditor `E/review-darwin-native-c7-build-root01.py` completed as
+`1fc0af`,exit0, against the actual host result above. Its13 parser/source controls
+used retained C6 raw fixtures; the separate actual C7 test results are above.
 
-Distribution draft `E/darwin-native-c7-distribution-source01` is nonexecutable:
-descriptor/vector intentionally absent until actual C7 native artifact pins and
-independent audit exist. Its11 local controls include checking the preparation
-worker's actual Git source is the reviewed C7 clone. Then perform fresh external
-preparation/build and independent distribution review. Follow with the complete
-maintained SDK prepare using read-only PythonRuntimeRoot02, unchanged zero-skip
-gate, wheel/sdist suites and all47 Node files. Do not execute old RuntimeRoot01.
+**C7 distribution preparation/build and independent reviews passed.**
+Finalized packet: `E/darwin-native-c7-distribution-source01/final-source-vector.json`,
+SHA256`509350b597749b9585ceb3e743ef81e144de99382fedd27c3d173c1ef26db01f`.
+Eight finalizer controls and11 canonical distribution controls passed. Source
+admission rehashed6589 declared inputs. The first Root admission refusal used an
+outdated verifier missing the established exact UV/Cellar role; its preimage and
+failure77d409 are retained. Only the verifier was corrected from actual C6Root04;
+the frozen C7 packet and permission checks stayed unchanged.
+Staging48348 and build4718 are TERMINAL,exit0, with original600/1200/900/fixed5
+bounds, all9 staging owners,4 build owners and5 maintained build steps passing.
+Candidate: `V/mac-c7-distribution-build-root01/candidate.json`, SHA256
+`77dcc814f99f13cb5fcc67b8b1420c09efc15861945b8928e775eba8e401b5d6`.
+Prep review: `E/mac-c7-distribution-source-preparation-root01-independent-review.json`,
+SHA256`b6a06e1e2cfdc380434dd19f9084e7ea32580b6cc5c7f7720ad72c0e89d45c35`.
+Build review: `E/mac-c7-distribution-build-root01-independent-review.json`, SHA256
+`3d454e672e2e18793658cdf475006a1397cdd5a9cf7e40af6676f9e464df7c25`.
+It replayed the whole maintained verifier, authenticated5838 tool bodies, all5
+archives and exact C7 source/native joins. Diagnostictrue/release-readyfalse are
+retained; the final-release verifier correctly refused this diagnostic candidate.
+The maintained full SDK diagnostic is now running from these fresh archives
+under read-only PythonRuntimeRoot02, unchanged zero-skip gate, wheel/sdist suites
+and all47 Node files. Session84433 was dispatched as dc61af; poll that same handle.
+Do not execute old RuntimeRoot01 or rerun completed builds.
 
 Offline supportSource02 preserves original application exits/stdin/separate
 streams and joins application timestamps within the original canonical owner.
@@ -88,14 +111,31 @@ resource bindings are pending. The complete offline packet still requires188 lau
 and both real socket denials under OS-enforced network denial. Preserve original
 19290/600/30/900/fixed5 limits; no test substitution or timer renewal.
 
-The nonexecutable full-SDK C7 draft is `E/darwin-c7-full-sdk-source01`.
-All73 public release modules were freshly joined to C7 Git blobs; the262 actual
-candidate roles remain pending. The inherited41 candidate-dependent controls
-have not run; four added C7 source/worker-selection controls passed. No final
-vector or descriptor exists. A new unexecuted success auditor corrects the older
-auditor's empty-first-failure and JUnit-subtest counting assumptions. Its separate
-11 parser controls passed, including refusal of the actual historical two-skip
-report; those controls do not establish an SDK pass.
+**Full SDK Source02 is finalized, admitted and dispatched; no outcome yet.**
+Source01 remains retained after two pre-publication finalizer refusals: its262-leaf
+roster omitted24 nested telemetry fixture emissions. Source02 closes all286
+candidate leaves, including those24 files and ten build logs. All73 public
+release modules were freshly joined to C7 Git blobs. Six finalizer boundary
+controls and all46 canonical contract controls passed, with original41 bodies
+preserved plus four worker-selection and one complete-fixture-roster control.
+Vector: `E/darwin-c7-full-sdk-source02/final-source-vector.json`, SHA256
+`93c9638642e5a8f79099a2fb9c191164ee16dd4bf2a3faa520b5ceaab7f50e4e`.
+Controls: `E/darwin-c7-full-sdk-profile-controls-root02/result.json`, SHA256
+`8268c77d645479f1944ede880effd94e2c7207e8f9a0e7592478faf79c6d80f7`.
+Root admission a53a58 passed after2862 input observations and preserved55 bodies:
+`E/darwin-c7-full-sdk-source-root02-independent-review.json`, SHA256
+`bd6fa0bb972af55cfea560c7e35c781ec2ec52bd8f5ddf6e3601408eb682058c`.
+The first admission refused historical/current proof pin identity. Both bodies
+are independently authenticated and parsed-object equal; sorted JSON encoding
+makes their bytes/SHA distinct. Only Root's reviewer was corrected; old reviewer
+preimage `E/c7-full-sdk-admission-before-proof-identity-root02.py` is retained.
+Actual session84433 uses original13200 aggregate/600 setup/14x900/fixed5 bounds,
+with five preflights and14 maintained commands, no outer collector. Roots:
+`V/darwin-c7-full-sdk-root01` and `V/darwin-c7-full-sdk-controller-root01`.
+Poll the same handle to terminal, then independently audit its actual result via
+`E/review-darwin-c7-full-sdk-success-root02.py VECTOR_SHA ACTUAL_RESULT_SHA`.
+That auditor remains unexecuted. Its separate11 parser controls passed, including
+refusal of historical two-skip JUnit output. No SDK/offline/release pass is claimed.
 
 **Minimum macOS Python3.14.0 runtime is prepared and independently verified.**
 Frozen Source02 vector: `E/darwin-minimum-python3140-readonly-runtime-source02/final-source-vector.json`,
