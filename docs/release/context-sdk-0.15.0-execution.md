@@ -1,3 +1,81 @@
+## Continuation: complete minimum runtimes deployed and independently verified
+
+The exact published Python 3.14.0 and Node 24.10.0 archives were transferred
+separately and safely extracted on case-sensitive Linux. All five canonical Host
+owners passed: inventory transfer, Python transfer, Node transfer, Python
+extraction and Node extraction. Streams closed, no retained owners or cleanup
+errors remained, and final observed groups were not running. This is runtime
+deployment evidence; neither minimum runtime nor its SDK cell has executed yet.
+
+Root independently joined all 8,612 regular-file hashes, sizes and modes; all
+1,050 literal internal links; and all 1,363 directories, including both runtime
+roots, to the complete published inventories. All 25 Python case-fold collision
+groups have distinct lexical lstat identities. No files were dropped or extracted
+on the case-insensitive Mac volume. All three published Python bytecode files
+and its published cache directory remain immutable declared input data.
+
+The immutable source packet is E/linux-minimum-runtime-deployment-source01:
+descriptor 12,412 bytes / SHA256
+f98e2c654824c43b6a770d715cf583d98532700460226eb2dff1094d8f414a1e;
+final vector 3,338 bytes / SHA256
+edbe0136586ed87050abc92d6b79adc2ad55ef3b46630a0e50e432c7fe519e93.
+Seven local source contracts passed under the canonical 30-second Host owner.
+Independent source review also replayed the complete original archive roster and
+member hashes. This extraction profile preregistered 540 seconds Guest / 570
+seconds Host globally, 45/60 per transfer, 180/210 per extraction, a shared
+360/390 extraction aggregate and fixed five-second first-failure disposal. No
+deadline was renewed. The old inventory generator's 180 seconds was a separate
+Host read-only planning bound, not prior combined extraction execution evidence.
+
+Guest runtimes are /home/cigar015-minimum-runtimes-root01/python and /node,
+under actual caller-owned 0700 output beneath root-owned /home. All regulars use
+0644 or 0755 according to published executable bits; aliases were deferred and
+confined to declared internal targets. No extracted program was invoked.
+Published archives remain unchanged in V/linux-minimum-runtime-acquisition-root02.
+
+Actual Host outcome: V/linux-minimum-runtime-deployment-root01/result.json,
+96,464 bytes / SHA256
+9f5727a0622b59138d33f95358e15403997683334376fd901b96f76b71979d15.
+Post-terminal five-report retrieval:
+V/linux-minimum-deployment-full-evidence-root01/result.json,
+6,720 bytes / SHA256
+858da3e7938850d0ab4d4558523796a3fd027de8388e526c4b8df82c971b8a5d.
+Root independent review:
+E/linux-minimum-runtime-deployment-root01-independent-review.json,
+11,773 bytes / SHA256
+d41089f2dd9d799363c78de3f326bb35886d749d5c5253f6ac36f58ccd6cdd33.
+The full extraction reports, retained bodies and parent-anchor tables are under
+that retrieval directory's guest/ subdirectory. Execution receipts are in
+E/linux-minimum-runtime-deployment-execution-receipts-root115.json.
+
+The existing GPT-6.1 Sol implementation agent is preparing the three remaining
+Linux minimum/current SDK profiles in
+E/linux-minimum-installed-qualification-source01. That directory is a DRAFT,
+not execution admission. Each cell must retain all 62 maintained checks and
+14 doctors, fresh complete runtime and alias checks, exact loader selection,
+and explicit minimum-venv library and alias provenance. Minimum Python must
+not inherit a newer Python's library selection. Published minimum cache data
+must be preserved; the current runtime's 52 absence rules are not a generic
+minimum-runtime rule. The unchanged passing current/current cell must not rerun.
+
+All Root runtime sessions are terminal. Linux birth/disk anchors matched before
+every deployment role and after post-terminal collection. The macOS/Windows
+statuses in public279 are historical snapshot observations; no VM lifecycle or
+endurance run occurred. Obtain fresh public280 or later before the next flow.
+
+All 55 protected benchmark inputs were rehashed unchanged; 931 held-out labels
+remain unread. The full ten packages and thirteen release categories remain
+required: estimated 45% development, zero fully qualified packages. Only the
+five-human trial is waived. Dedicated 72-hour uninterrupted and separate 24-hour
+recovery reservation, sufficient single-volume capacity, remaining platform,
+memory, benefit and final-artifact gates remain open. C252/P2 stays closed.
+No push, tag, merge, publication, company-data, model or cloud action occurred.
+
+E is /Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development;
+V is /Volumes/BlackThread_4/cigar-0.15.0-qualification.
+Historical continuations follow; their pending statements describe their own
+earlier checkpoints and are superseded by the verified outcomes above.
+
 ## Continuation: Linux installed qualification and storage ancestry
 
 The current Python 3.14.7 / Node 24.19.0 Linux installed-package cell passed all 62 maintained checks, two runtime preflights, the explicit installed-venv origin check and all seven Python / seven Node doctor tests. All 65 matrix and three doctor command owners completed with closed streams, no retained owners, no cleanup errors and non-running final observed groups. The full raw evidence was retrieved after termination and independently reviewed; the six application journals were also replayed by the independent host oracle. These are emulated-Linux diagnostic-distribution results, not final release qualification.
