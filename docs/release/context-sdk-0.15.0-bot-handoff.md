@@ -1,3 +1,86 @@
+## Continuation: first minimum Linux SDK cell verified; broader suite prepared
+
+The corrected Python 3.14.0 / Node 24.19.0 installed-package cell passed all
+62 maintained SDK checks, both real runtime preflights, the installed-venv origin
+check, and all seven Python / seven Node doctor tests. Root retrieved all 517
+declared raw files (7,380,590 bytes) after terminal success and independently
+replayed archive membership, all six application oracles, four maintenance cases,
+14 maintenance CLI commands and 20 decoded states. Every command owner finished
+with closed streams, no retained owners or cleanup errors and a non-running final
+observed group. This is emulated Linux diagnostic-distribution evidence, not
+final release qualification or an endurance/performance result.
+
+Minimum Python's complete 3,710 regular files, 1,047 literal aliases and 211
+directories were freshly checked before/after the matrix and after doctor. The
+current runtime's complete 2,651-file scope and 52 source-cache absences were
+also checked. Minimum Python uses its own library path at final exec, a genuine
+minimum-Python venv and published immutable cache inputs. Full metadata matching
+is enforced by the fresh producer; compact reports index the pinned extraction
+rows and carry actual hashes and parent-anchor references. The ELF interpreter
+is embedded; no claim of a mapped libpython is made.
+
+The first source01 attempt is retained as FAILED. Its stage and three negative
+owner controls passed and both real runtimes started, but the maintained
+qualifier rejected an extra `bytes` key in a plan binding before any of its
+62 SDK checks executed. Input bindings require exactly `path` and `sha256`;
+three-key observation/dispatch pins remain unchanged. Source02 uses new exclusive
+roots, unchanged maintained assertions and original bounds. All three corrected
+profiles passed 21 local contracts and independent source admission. Source01
+preimages, refusal attempts, raw failures and the independent failure replay are
+preserved; no failed evidence was replaced.
+
+Exact first corrected result:
+- Host V/linux-installed-python3140-node2419-root02/result.json:
+  3,053,984 bytes / SHA256 72d63266a010876c2f558bcf2a7b090d5e4752405357588d56d4d1f1c6e4e5d3.
+- Retrieval V/linux-installed-python3140-node2419-full-evidence-root02/result.json:
+  659,495 bytes / SHA256 45a306a3c43d8cb44a5cc429a4041c91e918a16a1a580016c1ae5f2bcae981ab.
+- Independent E/linux-installed-python3140-node2419-root02-independent-review.json:
+  158,897 bytes / SHA256 10992065a4189037400d84c39f4d2af87b3937dcf16e0b7730dcfafd35221a2b.
+
+The next corrected cell, Python 3.14.7 / Node 24.10.0, is LIVE on the original
+Host session40484 (dispatch dbe48e; public282). Re-poll that handle until actual
+terminal; an observation timeout is not terminal and must never trigger a
+restart. Its raw independent audit remains pending. The both-minimum cell has
+not executed. Fresh public283 is required before that subsequent cell. Guest
+profiles retain 900-second matrix / 180-second doctor, 2,160-second Guest /
+2,190-second Host global work and fixed five-second failure disposal. Public282
+records the original Linux process births and disk identity; other VM statuses
+are snapshot-only. No VM lifecycle or endurance action occurred.
+
+The broader full Linux SDK suite has a real remaining coverage requirement:
+all 60 Python test files and all 47 Node test files. Host strict TS7 compilation
+of all 104 TypeScript source files passed under its original 900-second owned
+window. Root independently rehashed all 5,956 inputs, all 416 emitted files
+(224 test/support outputs), and byte-joined all 96 production JavaScript and
+declaration bodies to the genuine B3 npm archive. Source maps are retained and
+authenticated; their layout-relative source paths are not claimed archive-equal.
+This is Darwin ARM64 compiler preparation for Linux execution, not native Linux
+compilation or a full-suite pass. The separate whole-test controller/courier is
+still preparation-only. Runtime-version-specific packaging scripts remain
+separate gates; they are not covered by the 47 functional files.
+
+Strict-emission result V/linux-full-sdk-host-emission-root01/result.json:
+1,434 bytes / SHA256 3259e6d98d8c8ca3ebd11262f55d56b0a37d06802badfe39b72ceca1404e24be.
+Independent E/linux-full-sdk-host-emission-root01-independent-review.json:
+35,805 bytes / SHA256 0c49e6763517f57d5959047d8fc4de411d58d23d78a62a0350ae1d63913b799d.
+All source packets, contracts, source admissions and Root execution receipts are
+retained under E and the completed outputs under V. Do not repeat the unchanged
+passing current/current or first corrected minimum cell. C252/P2 stays closed.
+
+All ten packages and thirteen release categories remain mandatory: estimated
+45% readiness, zero fully release-qualified packages. Only the five-human trial
+is waived. Dedicated 72-hour uninterrupted plus separate 24-hour recovery,
+remaining targets, memory and held-out/durable benefits, sufficient physical
+capacity, final freeze and exact independent artifacts/signing remain pending.
+All 55 protected benchmark files remain byte-identical; 931 held-out labels
+remain unread. No push, tag, merge, publication, live model, company-data or
+cloud deployment occurred. Goal remains active.
+
+E = /Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development.
+V = /Volumes/BlackThread_4/cigar-0.15.0-qualification.
+Historical pending statements below describe their own earlier checkpoints and
+are superseded by the actual results and explicit live handle above.
+
 ## Continuation: complete minimum runtimes deployed and independently verified
 
 The exact published Python 3.14.0 and Node 24.10.0 archives were transferred
