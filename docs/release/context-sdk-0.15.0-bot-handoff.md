@@ -96,6 +96,40 @@ These are support controls only. A C8 successor must bind actual passed C8 prepa
 and independent audit, retaining all188 launches/172 oracles/15 Runner calls/
 516 comparisons and both real denied socket attempts under whole-master sandbox,
 original19290/600/30/900/fixed5. No offline/network-policy pass is claimed.
+The minimum protobuf6.33.5 macOS universal2 ABI3 wheel is now acquired from
+exact official PyPI metadata and independently verified, without install/import:
+`V/mac-python-minimum-protobuf6335-root02/protobuf-6.33.5-cp39-abi3-macosx_10_9_universal2.whl`,
+427766 bytes/SHA256`a5cb85982d95d906df1e2210e58f8e4f1e3cdc088e52c921a041f9c9a0386de5`.
+Review: `E/macos-minimum-protobuf6335-root01-independent-review.json`, SHA256
+`932c3955a87a18a08d4d5671e65686a23fba75e31c11c4179edcd26d060f53a7`.
+All59 archive members/RECORD digests and native x86_64/ARM64 structure passed;
+Requires-Python is>=3.9 and no runtime dependency is declared. The first fetch
+failed framework CA verification (63e6bb), leaving empty acquisitionRoot01.
+Successor d53953 used the existing pinned public OS CA bundle with certificate
+and hostname verification enabled; it did not disable TLS checks. Both attempts
+and sources remain preserved. No minimum SDK/ABI functionality is claimed.
+
+C8 distribution and current SDK drafts remain nonexecutable pending actual
+native success/review. Distribution has11 pure draft controls; SDK has four
+candidate-independent controls, with all46 complete contract methods retained.
+Root distribution finalizer `E/finalize-darwin-c8-distribution-root01.py` and
+baseline `E/darwin-c8-distribution-draft-baseline-root01.json` are prepared;
+ten boundary controls passed cbef98. Actual finalization has not run.
+Baseline SHA256`054038fc764036b53e12ab6d1b0c6c2655122f8b6b20023a2bece7a5fbcbbff8`.
+Separate minimum SDK draft `E/darwin-c8-minimum-sdk-source01` is prepared for
+exactly Python3.14.0,Node24.10.0 and protobuf6.33.5. Its41 candidate-independent
+controls passed; five still require actual candidate files. The earlier44-test
+selection attempted candidate-dependent checks prematurely and remains a
+retained refusal. Draft receipt SHA256
+`b916b8ae2915651d43e4727bfc21bc28803d84472726d0c968cda158d91888fc`.
+The four guard modules are unchanged; the exact minimum runtime/probe authority,
+1878 baseline files/8aliases/168directories, and private loaded-libpython guard
+are explicitly bound. No SDK/runtime execution or FINAL marker exists. A future
+successor must bind fresh actual C8 distributions, retaining all840 Python tests/
+all47 Node files and original19owner/600/13200/900/fixed5 bounds. Master loaded-
+library observation must not be described as an independent observation of each
+child interpreter. Never reuse or relabel a current-runtime result.
+
 Read-only current/minimum runtime preparation remains available; the full minimum
 runtime SDK matrix and all13 qualification categories remain open. The single-
 volume2,151,019,446,272-byte endurance capacity gate remains unresolved.
@@ -1235,28 +1269,30 @@ Its success is separate from final native/full-source release qualification.
 
 ## Evidence checkpoint and next checkpoint
 
-Latest full historical checkpoint130:
-`E/continuation-after-linux-root130.json`, 11989106 bytes / SHA256
-`f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`,
-39315 critical / 43688 supplemental leaves; docs commit
-`3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
-`E/root131-all-preimages.json`. The current incremental checkpoint is saved at
-`E/continuation-after-macos-full-sdk-latest03.json` after its writer completes.
-It links the prior checkpoint (Source03/04/05/06, read-only runtime preparation/probe,
-ownership/audits and retained drift copies) and adds frozen Source07, canonical
-controls/admission, actual failure07/raw review, qualifier-fix source/tests and
-all 55 protected bodies. Earlier passes/failures remain linked.
-Full staged-output bodies, historical archive payloads and complete OS/toolchain
-closure are not replayed by this increment; scoped failure/runtime audits describe
-their own fresh checks. Do not replay changed RuntimeRoot01 as a baseline.
-Documentation preimages:
-`E/mac-full-sdk-followup2-documentation-preimages-root01.json`; prior mappings/checkpoints remain
-retained. If publication is incomplete, use
-`E/continuation-after-macos-full-sdk-latest02.json`. The previous checkpoint excludes the later C7 capture/native/offline work;
-current C7 handles and frozen evidence are recorded at the top of this document.
-Do not run a historical document verifier against changed current paths without
-applying the recorded preimage mapping. Poll current native session85210 above.
-Keep held-out labels sealed; historical931count/path provenance remains unknown.
+Verified C8 continuation checkpoint:
+`E/continuation-after-c8-latest01.json` links
+`E/continuation-after-c8-root01.json`,31149 bytes/SHA256
+`3868a7dc02a178d6ee00867b9c84a3d0b217a5b535004dee321b99fe0994b9cf`.
+It was verified at documentation HEAD4306e1e5 and records native session26501
+confirmed live by poll d48c5f. It includes92 fresh pinned leaves/35,854,143 bytes,
+frozen C8 native catalog/36 controls/admission/success-review source, all55
+protected inputs, and links the prior366-leaf C7/C8 increment. Active native
+outputs and later distribution/SDK/minimum drafts are deliberately excluded.
+Current execution and session observations at the top supersede all historical
+next-action text. Poll session26501 to terminal; never restart it because a poll
+expires. Sessions85210 and84433 are terminal historical C7 attempts.
+
+Previous verified increment: `E/continuation-after-c7-latest03.json`, with
+checkpoint SHA256`21e62f0542c64a3caa36653f5975d2f2a7d442604063f03331a472a66a64498c`.
+It retains completed C7 native/distribution results, C7 failed SDK raw evidence,
+committed npm fix and actual regression, C8 complete417-source Git capture,
+and links earlier runtime preparation/support and all failures. The full
+historical Linux checkpoint130 remains `E/continuation-after-linux-root130.json`,
+SHA256`f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`.
+Do not run an old document verifier against changed paths without its recorded
+preimage mapping. Do not restore or rebaseline old changed RuntimeRoot01. All55
+protected bodies, held-out label sealing, unknown inherited931 provenance and
+all original release gates remain required.
 
 ## Invariants, authorizations and unresolved gates
 
