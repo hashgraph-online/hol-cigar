@@ -19,6 +19,24 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
+The focused two-file diagnostic is also TERMINAL: original session27256,
+tool e5334f. Six reporting contracts and independent source admission passed,
+but the runtime preflight refused before any of its39 SDK items started.
+The original observe_runtime cache/count predicate failed after its runtime
+file-read loop. The exact offending cache directories/files and their origin
+are not yet proved. Do not rerun source01 or delete/chmod prior runtime files.
+The implementation agent is preparing a bounded read-only observer of the
+52 declared runtime cache roles before any correction or new diagnostic.
+
+Host result: `V/linux-focused-python-diagnostic-root01/result.json`,7523bytes,
+SHA256`875ac0bad4d81308ea6c8a6c6785c1dedf1f105d92a823223ad81635e7934540`.
+Closed readback7a2a2c retained the single failed-result receipt, with zero guest
+command owners. `V/linux-focused-python-diagnostic-evidence-root01/result.json`
+has SHA256`e8533435f12c282f0c5bb0acbcf0d6db081564069c5ad6951212a60e45c3a4e3`.
+Root evidence: `E/linux-focused-python-terminal-observation-root01.json`.
+All owned processes closed; no Root qualification handle is live.
+Next public VM counter289; public288 is a historical identity snapshot.
+
 Source05 original session75242 is TERMINAL: tool31c988 exit1. Do not restart
 or poll it. Stage, negative controls and offline installation passed. Python
 reached93% with visible failures in request-encoding and telemetry-isolation
@@ -43,9 +61,9 @@ passed: all1889 input pins, seven cache files, four index records, both registry
 metadata variants and the archive/lockfile integrity match. Review:
 `E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
 `35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
-The implementation agent is preparing offline Linux native TypeScript packaging
-with the maintained plain install commands. Native packaging and full SDK
-qualification remain pending. Next public counter288.
+Offline Linux native TypeScript packaging retains the maintained plain install
+commands. Its source assembly is pending while the runtime preflight refusal is
+investigated. Native packaging and full SDK qualification remain pending.
 
 The current diagnostic distributions use clean source
 `7ed81c11f97a97edb5971aec63f85ccd673fe1f0` and the separately built genuine Linux

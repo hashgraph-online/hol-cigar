@@ -25,6 +25,24 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
+The focused two-file diagnostic is also TERMINAL: original session27256,
+tool e5334f. Six reporting contracts and independent source admission passed,
+but the runtime preflight refused before any of its39 SDK items started.
+The original observe_runtime cache/count predicate failed after its runtime
+file-read loop. The exact offending cache directories/files and their origin
+are not yet proved. Do not rerun source01 or delete/chmod prior runtime files.
+The implementation agent is preparing a bounded read-only observer of the
+52 declared runtime cache roles before any correction or new diagnostic.
+
+Host result: `V/linux-focused-python-diagnostic-root01/result.json`,7523bytes,
+SHA256`875ac0bad4d81308ea6c8a6c6785c1dedf1f105d92a823223ad81635e7934540`.
+Closed readback7a2a2c retained the single failed-result receipt, with zero guest
+command owners. `V/linux-focused-python-diagnostic-evidence-root01/result.json`
+has SHA256`e8533435f12c282f0c5bb0acbcf0d6db081564069c5ad6951212a60e45c3a4e3`.
+Root evidence: `E/linux-focused-python-terminal-observation-root01.json`.
+All owned processes closed; no Root qualification handle is live.
+Next public VM counter289; public288 is a historical identity snapshot.
+
 Source05 original session75242 is TERMINAL: tool31c988 exit1. Do not restart
 or poll it. Stage, negative controls and offline installation passed. Python
 reached93% with visible failures in request-encoding and telemetry-isolation
@@ -49,9 +67,9 @@ passed: all1889 input pins, seven cache files, four index records, both registry
 metadata variants and the archive/lockfile integrity match. Review:
 `E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
 `35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
-The implementation agent is preparing offline Linux native TypeScript packaging
-with the maintained plain install commands. Native packaging and full SDK
-qualification remain pending. Next public counter288.
+Offline Linux native TypeScript packaging retains the maintained plain install
+commands. Its source assembly is pending while the runtime preflight refusal is
+investigated. Native packaging and full SDK qualification remain pending.
 
 All four Linux diagnostic runtime cells have passed and been independently
 verified. Original session19743 is TERMINAL: tool412348 exit0. Its bounded raw
@@ -132,7 +150,7 @@ the original monitor AST and bound manifest before execution. Historical cause
 is unproved. Source04/05 provide precise bounded first-live-
 refusal diagnostics under the same fixed failure cutoff; no guard/permission
 waiver, no changed tests or clocks. Review FINAL HOLD/meaningful controls and
-independent admission before execution; source05 admission and current handle are above.
+independent admission before execution; the source05 terminal result is above.
 Preserve2160s Guest/2190s Host,600s phases and
 fixed5s first-failure disposal. Fetch raw evidence and independently audit before
 claiming a pass. Keep native packaging gates separate. No endurance runs.
@@ -224,24 +242,21 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint119: `E/continuation-after-linux-root119.json`,
-11934940bytes/SHA2569781aa9f5aac511120606fecd1eb2742d544cbcfc87870ec456a21f0287dc7a5,
-39304critical/39035supplemental leaves; commit68d6c078876720721693acba1edf87d3a82011f5.
-Latest `E/continuation-after-linux-latest-verified119.json`; driver
-`E/write-review-continuation-root119.py`. Its launch snapshot is historical:
-the current terminal and metadata replay above supersede its live handle.
-This update preserves exact119doc preimages as `E/root120-documentation-before-{0,1}.md`
-and `E/root120-documentation-preimages.json`. Change exact output/review/pointer
-roles explicitly when deriving a next verifier; no blind number replacement.
-
-Next checkpoint must retain every old critical/catalog leaf, normalize these
-two documentation paths through the exact120preimages, and fully verify the
-new evidence before marking its pointer verified. A live-handle snapshot is
-historical: list the original handle and require re-poll. Never hash mutable
-active output as if it were a final evidence tree. Source03 packets/Host/raw
-outputs are now terminal and may be pinned. Unreviewed mutable drafts remain excluded; stopped source05 output is retained.
-The held cache plan is distinct from an admitted executable acquisition. Metadata-only checkpoint parsing permits16MiB; this is not
-a waiver of any runtime/study/output limit. Preserve every failed attempt.
+Fully verified checkpoint121: `E/continuation-after-linux-root121.json`,
+11950727bytes/SHA256`b4f7ab548e1ae59b968b2be39f86c1eb07f296b3dd729c168fbc1bfb2ad0ccd4`,
+39306critical/39821supplemental leaves; commit`a193dca69369a72317a599aa4e60d3bfc0a5dc1b`.
+Its latest verified pointer is `E/continuation-after-linux-latest-verified121.json`.
+This update retains exact121docs in `E/root122-documentation-before-{0,1}.md` and
+`E/root122-documentation-preimages.json`. Driver `E/write-review-continuation-root122.py`
+adds the focused source/controls/admission/actual failure/readback and public288.
+After its persist+verify succeed, use `E/continuation-after-linux-latest-verified122.json`.
+Change exact output/review/pointer roles explicitly for subsequent checkpoints.
+Preserve every old critical/catalog leaf using explicit documentation preimages.
+Never pin live output trees or mutable drafts as final. All Root attempts in
+this checkpoint are terminal; the runtime cache observer is still source work.
+Only checkpoint metadata parsing allows16MiB; no study/runtime cap is waived.
+Preserve every failed attempt. No full-suite or release pass follows from a
+transport, reporting-contract, source-admission or cache-acquisition pass.
 
 ## Invariants, authorizations and unresolved gates
 
