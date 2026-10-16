@@ -29,8 +29,8 @@ All four Linux diagnostic runtime cells have passed and been independently
 verified. Original session19743 is TERMINAL: tool412348 exit0. Its bounded raw
 retrieval session15248 ended d14ce8 exit0 and independent review101f41 passed.
 Do not poll those completed handles again or rerun any passing cell. No Root
-matrix qualification handle remains live. The source03 broader suite handle
-is live as recorded below. No endurance study is running.
+matrix qualification handle remains live. Source03 is also TERMINAL; no Root
+qualification handle remains live. No endurance study is running.
 
 Full-suite source01 is FINAL HOLD and was admitted/executed. Its original
 session71357 is TERMINAL (tool6d79a9 exit1), with no Python60/Node47 suite run.
@@ -79,13 +79,32 @@ admissiona81b7f passed. F03 vector
 fec6e762d69f2aac9cb9c92d507f62cf5d4b7dba740ae13cac04aa8f73bd943e;
 review `E/linux-full-sdk-source-review-root03.json`145630bytes/SHA256
 7f427f793239f45454c7f0b57ef3c0d9b332892fb6d460f8447eaa8438b9e9bc.
-Original session36807 launched7cec81 and was confirmed LIVE ecc399 at78.2s;
-stage/negative controls passed, SDK phase has no complete result yet.
-POLL THE SAME HANDLE, do not restart on observation timeout. S03 vector
+Original session36807 launched7cec81 and is TERMINAL7fce3d exit1; do not poll
+or restart it. Live monitor ValueError/InstalledDirectRefused interrupted
+python-venv about34.75s into its120s budget, before either SDK suite started.
+Stage/negative controls passed; all owned groups closed cleanly. Source03's
+reporting change therefore has source controls but no whole-suite runtime pass.
+All34raw files were independently replayed5eeecd:
+`E/linux-full-sdk-partial-evidence-independent-review-root03.json`165680bytes,
+SHA256e57fb34417418b39d2ee52f81fc749d4467e9604dacda96ea2d6dfcf324e7205.
+Terminal proof: `E/linux-full-sdk-terminal-observation-root03.json`1718bytes,
+SHA256af40b247cb2a6d96ed51d8cdd96a9b4aec1deec64bcd1a127ddb533f3a0acb3d.
+S03 vector
 aab21660092049cc0b1844574a9df7d5cbe130580584593af4ec3905a20675db;
 all13 reader contracts passed e95ef6, including both constructed evidence paths.
 Fresh public286 SHA256dd94992e235977e76a64e0fc0df1103d23fc93f23b02da0ebe3ca4d9bdd82b53
 was used at launch; next public counter287. Do not execute any stale draft.
+
+Readonly stopped-monitor replay35cc43 passed current metadata (1376entries,
+15991771136bytesfree;5declaredaliases), with no SDK execution/guest mutation.
+Result `V/linux-full-sdk-monitor-observation-root01/result.json`7913bytes/SHA256
+63a5d850bdf2ac72e11d482559da67fadd1428acc1f0e4c325fc6612fe57b0fd.
+Source `E/linux-full-sdk-monitor-observation-source01` is immutable; Root checked
+the original monitor AST and bound manifest before execution. Historical cause
+is unproved. Agent is preparing mutable F04/S04 with precise bounded first-live-
+refusal diagnostics under the same fixed failure cutoff; no guard/permission
+waiver, no changed tests or clocks. Review FINAL HOLD/meaningful controls and
+independent admission before any instrumented reproduction. No Root job is live.
 Preserve2160s Guest/2190s Host,600s phases and
 fixed5s first-failure disposal. Fetch raw evidence and independently audit before
 claiming a pass. Keep native packaging gates separate. No endurance runs.
@@ -132,9 +151,13 @@ ongoing absence claims. No endurance study is running.
 
 The existing GPT-6.1 Sol implementation agent `/root/cigar_015_recovery` finalized
 source02/readers02; both attempts are terminal as recorded above. Source01/02
-and readers01/02 are immutable. Source03/readers03 are held and Root is executing
-as above. The agent resumed Linux-native TS7/minimumNode packaging source-only
-preparation: unchanged plain npm install requires genuine offline registry metadata,
+and readers01/02 are immutable. Source03/readers03 are held and terminal.
+The agent is preparing F04/S04 diagnostics as above. The separate cache plan
+`E/linux-native-typescript-packaging-source01` is FINAL HOLD and unexecuted,
+vector SHA256f43f4af9c93f9328e51fdc6ac7ca5c826f98ad529fe7e4b1ccf64652bf688da9.
+It pins npm11.13.0's1873files and a public-registry acquisition with empty
+configs/clean environment. This is a prerequisite plan, not packaging admission.
+Unchanged plain npm install requires genuine offline registry metadata,
 not only six local archives. Preserve original commands and acquire an authentic
 cache closure; do not fabricate metadata or append a dependency argument.
 Do not spawn replacements.
@@ -172,25 +195,23 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint118:
-`E/continuation-after-linux-root118.json`, SHA256
-`fa0fa023e181641969b1f03defc5afb2b488cd14bb55cfd82f16b8f7b4e851fc`,
-39303critical/38588supplemental leaves. Latest:
-`E/continuation-after-linux-latest-verified118.json`.
-Successful verifier: `E/write-review-continuation-root118.py`.
-The117 stale-pointer refusal and separate successful corrector remain retained.
-When deriving any next writer, change checkpoint, independent-review AND
-latest-pointer filenames explicitly; do not use blind root-number replacement.
-This documentation change preserves exact118doc preimages in
-`E/root119-documentation-before-{0,1}.md` and `E/root119-documentation-preimages.json`.
+Fully verified checkpoint119: `E/continuation-after-linux-root119.json`,
+11934940bytes/SHA2569781aa9f5aac511120606fecd1eb2742d544cbcfc87870ec456a21f0287dc7a5,
+39304critical/39035supplemental leaves; commit68d6c078876720721693acba1edf87d3a82011f5.
+Latest `E/continuation-after-linux-latest-verified119.json`; driver
+`E/write-review-continuation-root119.py`. Its launch snapshot is historical:
+the current terminal and metadata replay above supersede its live handle.
+This update preserves exact119doc preimages as `E/root120-documentation-before-{0,1}.md`
+and `E/root120-documentation-preimages.json`. Change exact output/review/pointer
+roles explicitly when deriving a next verifier; no blind number replacement.
 
 Next checkpoint must retain every old critical/catalog leaf, normalize these
-two documentation paths through the exact119preimages, and fully verify the
+two documentation paths through the exact120preimages, and fully verify the
 new evidence before marking its pointer verified. A live-handle snapshot is
 historical: list the original handle and require re-poll. Never hash mutable
-active output as if it were a final evidence tree. Source03 packets are held;
-its live Host output remains excluded until terminal. Unreviewed packaging
-preparation remains excluded. Metadata-only checkpoint parsing permits16MiB; this is not
+active output as if it were a final evidence tree. Source03 packets/Host/raw
+outputs are now terminal and may be pinned. Unheld F04/S04 drafts remain excluded.
+The held cache plan is distinct from an admitted executable acquisition. Metadata-only checkpoint parsing permits16MiB; this is not
 a waiver of any runtime/study/output limit. Preserve every failed attempt.
 
 ## Invariants, authorizations and unresolved gates

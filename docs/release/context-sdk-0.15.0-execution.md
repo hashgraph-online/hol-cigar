@@ -88,11 +88,28 @@ paths. Both source packets remain immutable. The12 reader contracts passed.
 Source03 uses bounded collection reporting and default pytest verbosity. All
 test parameters, nodeids, assertions,60/47 file counts and original600s phases
 remain unchanged. Its35 source contracts and independent admission passed.
-Original session36807 launched7cec81 and was confirmed LIVE ecc399 at78.2s;
-stage and negative controls passed, SDK phase pending. Poll that same handle;
-do not poll or restart terminal24877. The13 reader contracts passed, including
-full/partial constructed path roles. Both source03 packets are immutable.
-Full suites remain pending raw retrieval and independent review.
+Original session36807 launched7cec81 and is TERMINAL7fce3d exit1. Stage and
+negative controls passed; the live filesystem monitor refused during python-venv
+about34.75s into its120s budget. This was ValueError, not a deadline expiry.
+Neither whole SDK suite started. All owned processes closed without retained
+owners/cleanup errors. Do not poll or restart terminal36807 or24877.
+
+All34 raw files were retained and independently replayed. Partial review:
+`E/linux-full-sdk-partial-evidence-independent-review-root03.json`, SHA256
+`e57fb34417418b39d2ee52f81fc749d4467e9604dacda96ea2d6dfcf324e7205`.
+The13 reader contracts passed, including both constructed path roles. Both
+source03 packets remain immutable. A separate45s Guest/60s Host metadata-only
+replay of the exact stopped monitor PASSED current metadata:1376entries,
+15,991,771,136bytes free, and only five declared venv aliases. It did not execute
+SDKs or mutate the guest; current replay does not prove the earlier cause.
+Result: `V/linux-full-sdk-monitor-observation-root01/result.json`, SHA256
+`63a5d850bdf2ac72e11d482559da67fadd1428acc1f0e4c325fc6612fe57b0fd`.
+
+No Root qualification handle is live. The implementation agent is preparing
+source04 with bounded first-monitor-refusal diagnostics and unchanged guards,
+tests, original clocks and fixed5s failure disposal. An exact legacy ensurepip
+temporary-wheel role is a candidate to inspect; no permission exception has
+been added and the historical refusal remains unproved. Full suites pending.
 
 Strict Host TS7 compilation passed: 5,956 authenticated inputs, all416 emissions
 (224 test/support files), and96 production JavaScript/declaration bodies equal
@@ -165,14 +182,14 @@ do not silently waive these gates or repeatedly ask the same questions.
 `E` = `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`.
 `V` = `/Volumes/BlackThread_4/cigar-0.15.0-qualification`.
 
-Latest fully verified checkpoint before this documentation update:
-`E/continuation-after-linux-root118.json`, 11,927,099 bytes, SHA256
-`fa0fa023e181641969b1f03defc5afb2b488cd14bb55cfd82f16b8f7b4e851fc`.
-Its independent verification covers39,303 critical and38,588 supplemental
-leaves, all55 protected benchmark files and all thirteen categories.
-`E/continuation-after-linux-latest-verified118.json` pins the successful verifier.
-New failed-attempt, reader and worker-mode evidence remains separately pinned
-until the next complete checkpoint; no full-suite qualification is inferred.
+Latest fully verified checkpoint before this terminal update:
+`E/continuation-after-linux-root119.json`,11,934,940bytes/SHA256
+`9781aa9f5aac511120606fecd1eb2742d544cbcfc87870ec456a21f0287dc7a5`.
+Its independent verification covers39,304 critical and39,035 supplemental
+leaves, all55 protected benchmarks and all13 categories. It preserves the
+historical source03 launch snapshot; the later terminal/replay facts above
+supersede its recorded live handle. Latest pointer:
+`E/continuation-after-linux-latest-verified119.json`.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
 all 55 dirty benchmark inputs and 931 held-out labels protected. Labels are unread.
