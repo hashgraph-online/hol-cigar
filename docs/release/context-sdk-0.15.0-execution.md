@@ -119,7 +119,7 @@ closure or an installed SDK pass. All13 release categories remain open.
 <!-- END CURRENT MAC DISTRIBUTION -->
 
 <!-- BEGIN CURRENT MAC INSTALLED -->
-**Current-runtime clean-install diagnostic passed; minimum-Node attempt failed.**
+**Current and minimum-Node clean-install diagnostics passed; release qualification remains pending.**
 The current cell used Python3.14.7 and Node24.19.0 against the fresh C6 Mac
 wheel/npm archives above. Host23833 is TERMINAL (`262ab2`, exit0): all62 maintained
 commands, six paired reference-app journeys and four installed maintenance cases
@@ -165,7 +165,7 @@ It verified all1689 files/eight aliases before/after and private executable,
 prefix, import and stdlib origins; it does not establish complete OS/library
 closure. The original system-framework cache-write concern was not waived.
 
-Both minimum-Node attempts are FAILED. Their plans bind Python3.14.7/Node24.10.0;
+Both earlier minimum-Node attempts remain FAILED. Their plans bind Python3.14.7/Node24.10.0;
 Source02 stopped before any Node command.
 Preserve Source01/root01: four commands completed; npm install stopped on
 `FileNotFoundError`, with disposal/kill errors and unknown runtime post-custody.
@@ -217,13 +217,61 @@ SHA256`524e9011fbef254e7dd8078b4acc72d0ef4119bbdd6ec4a5b5fe5131d96a48ac`,
 and `E/darwin-c6-installed-prefix-cache-mechanism-root01.json`, SHA256
 `cb01a374f68e3a4ca4d0d0744a8c14c4071b38b7bfff8bc52e2a21294a468489`.
 
-Next: complete/review a narrowly mapped cache-temporary role and bounded,
-root-anchored mutable-absence fix, with deletion/replacement/symlink/unknown-path
-negative controls. Use fresh roots for a prospective attempt; neither prior
-failure is a pass. No further unchanged diagnostic retries are planned.
-Minimum macOS Python3.14.0, complete SDK suites, other platforms and all13 release
-categories remain pending. Original four Linux Python startup failures stay
-failed. No Root SDK process or endurance study is currently live.
+**Minimum-Node fixed-profile diagnostic passed**, Source03/root03.
+Python3.14.7/Node24.10.0 completed all62 maintained commands, six paired
+reference-app journeys and four maintenance cases. Host96695 is TERMINAL
+(`d80e05`, exit0). All62 owners report success, closed streams, retained0,
+cleanup errors[] and final scoped groups not running. Controller310242 bytes:
+`V/darwin-c6-installed-sdk-minimum-node-controller-root03/result.json`, SHA256
+`82eb4b441189e2905cd094da483b1a20829fd9f302308a4840f575bf8a7a7a65`.
+Independent raw-result replay passed, including all62 canonical records,
+complete archive/file checks, raw application/maintenance joins, immutable input
+and runtime custody, and exact1570 source-role reconstruction. Review:
+`E/darwin-c6-installed-sdk-minimum-node-root03-independent-review.json`,1097834 bytes /
+SHA256`67bf30b551ae476e1935f9c2ec0ba8af270fe214f70bd5af8304c16b52000423`.
+This is a clean-install diagnostic, not a full SDK-suite, minimum-Python or
+all-platform release qualification.
+
+Frozen vector `E/darwin-c6-installed-sdk-source03/final-source-vector.json`,16662 bytes /
+SHA256`1a994349841c6c6cf86daf034495726db36b28faf795012209233f2f6e7ab398`.
+Twenty-nine canonical controls passed. They retain the original11 controls and
+add real directory deletion/content-churn/replacement tests, mapped-source
+hash/type/alias/mode/phase/cutoff negatives, bounded exception contexts and whole
+runner/module restoration checks. Source admission independently joined2005 pins,
+all1689 immutable runtime bodies/eight aliases, all1570 cache source roles
+(1059 runtime +404 bundled pip +49 SDK +58 protobuf) to exact wheel members,
+and all55 protected benchmark bodies:
+`E/darwin-c6-installed-source-root03-independent-review.json`, SHA256
+`3ec3765364e2330ba9931cdacbfe26154313a5d73afe4bfffd12d128e3f0022c`.
+
+The fix accepts a disappeared existing tmp/npm-cache path only after two matching
+fresh observations from the original private root, with bounded16 observations
+under the same deadline. Mutable directories retain dev/inode/UID/GID/mode/type
+identity; normal content timestamp/nlink changes are allowed. Replacement,
+symlink, wrong role/mode or unstable absence still refuses. Separately, only
+source-mapped atomic `.pyc.<uint64>` names may disappear in phase0 projected
+prefix caches or phase1 SDK/protobuf local caches. Source files are authenticated
+before/after each such acceptance. Input copies, external runtime baseline,
+collector/profile/adapter, SDK assertions and all original resource/deadline
+bounds remain unchanged. No blanket mutable-output exemption was added.
+
+The actual run reports one existing-role mutable-absence acceptance and zero
+mapped-bytecode acceptances. Its empty diagnostic state and successful final
+custody do not prove every possible filesystem race. The29 regressions exercise
+mapped-cache behavior; no live mapped-cache coverage or independent bytecode
+semantics is claimed. Earlier Source01/root01 and Source02/root02 failures remain
+failed, with their original cleanup/post-custody limits intact.
+
+Next: execute maintained `qualify_context_distribution.py prepare` for the
+same-C6 current3.14.7/24.19 full Python wheel/sdist and47-file Node suites, after
+reviewing its prospective external-only profile and complete offline closure.
+Use fresh candidate/worker/stalled-fixture copies: prepare changes their modes.
+Preserve each maintained900-second command limit; preregister the separate
+aggregate/resources before dispatch. The mixed3.14.7/24.10 diagnostic does not
+establish maintained minimum-runtime qualification. Minimum macOS Python3.14.0
+and remaining platform/endurance/benefit/exact-artifact gates stay required. All13 categories remain
+required. Do not repeat these successful diagnostic cells without a material
+change requiring new evidence. No Root SDK process or endurance study is live.
 <!-- END CURRENT MAC INSTALLED -->
 
 
@@ -787,16 +835,16 @@ Latest full historical checkpoint130:
 `E/continuation-after-linux-root130.json`, 11989106 bytes / SHA256
 `f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`.
 Its audit covered39315 critical/43688 supplemental leaves. Current incremental
-checkpoint: `E/continuation-after-macos-monitor-latest01.json`, after its writer
-completes. It links the verified installed checkpoint and adds the
-instrumented Source02 packet/controls/admission, its actual failure and witness
-audit, deterministic disappearance regression and mapped-prefix cache mechanism,
-with all55 protected benchmark bodies. Historical leaves/test archive payloads
+checkpoint: `E/continuation-after-macos-fixed-latest01.json`, after its writer
+completes. It links the verified monitor checkpoint and adds the frozen Source03
+fix, canonical controls/admission, actual minimum-Node62-command pass and its
+independent raw audit, with all55 protected benchmark bodies. Earlier current
+passes, failures and mechanism evidence remain linked. Historical archive payloads
 and complete OS/toolchain closure are not replayed by this increment.
-Current documentation preimages: `E/mac-installed-monitor-documentation-preimages.json`.
+Current documentation preimages: `E/mac-installed-fixed-documentation-preimages.json`.
 Earlier mappings/checkpoints remain retained. If publication is incomplete, use
-`E/continuation-after-macos-installed-latest01.json`. The active implementation
-agent is preparing the separate mapped-cache/mutable-absence fix; mutable work is
+`E/continuation-after-macos-monitor-latest01.json`. The active implementation
+agent is preparing the maintained full-current SDK profile; mutable work is
 excluded until frozen/reviewed. No SDK process is live.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
