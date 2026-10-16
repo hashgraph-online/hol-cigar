@@ -44,10 +44,10 @@ custody unknown and qualified count 0. Review:
 Both original auditor refusals and all source/contract/dispatch failures remain
 preserved. No test assertion, product deadline or release gate was waived.
 
-This acceptance is a current-runtime installed functional diagnostic. Minimum
-Node whole-suite coverage, Linux-native compilation, maintained plain-npm
-installation/public exports and exact final native/full-source builds remain
-pending. All 10 packages / 13 release categories remain required; estimated readiness
+This acceptance is a current-runtime installed functional diagnostic. The later
+failed packaging diagnostic includes passing Linux compilation and public-install
+command owners; complete packaging, minimum Node whole-suite coverage and exact
+final native/full-source qualification remain pending. All 10 packages / 13 release categories remain required; estimated readiness
 stays 45%, with 0/10 packages fully release-qualified.
 
 The latest original installed SDK diagnostic remains **46 passed / 4 failed**
@@ -110,46 +110,85 @@ from clean product commit`126069bb13052c51158bfeb2db281c72d1be7140`.
 Five maintained build steps and five-archive verification passed earlier;
 exact final native-source qualification is still pending.
 
-The Linux-native TypeScript/packaging attempt has now run and **failed a version
-preflight before compilation**. Host session50540 is TERMINAL (`2b79df`, exit1).
-All three authenticated transfers passed; the fourth Host owner returned1 with
-closed streams, zero retained owners and no cleanup errors. Its scoped group
-observation was empty; this is not a whole-descendant or later-absence claim.
-Guest traceback identifies the exact npm version-output equality check. Readback
-session49735 is TERMINAL (`376c4e`, exit0):20raw files retained. Actual output was
-`v24.10.0\n` for Node and `11.17.0\n` for npm; both command owners passed with
-exit0. The failed assertion expected npm11.13.0. Separate full raw-evidence audit
-preparation continues with `/root/cigar_015_recovery`; no Root SDK/VM handle is live.
+The latest Linux-native TypeScript/packaging diagnostic reached all nine command
+roles. The first eight command owners passed, including the strict Linux TS7
+build, native-install guards and maintained public-package installation. The last
+native-install process returned0, but its canonical owner FAILED when the monitor
+observed a file disappearing during the fixture cleanup. Only two of three native
+reference checkmarks and no complete footer were captured. This study remains
+FAILED; post-custody is unknown and final native-source binding is unqualified.
 
-Frozen source: `E/linux-native-ts-packaging-source02/final-source-vector.json`,
-1212089bytes/SHA256`46cbb1ca288f5d75cd1649dfe945da45255c7b1a0a9aa52cd8271fd2353f718d`.
-Independent admission: `E/linux-native-ts-packaging-source-review-root05.json`,
-1111287bytes/SHA256`adfa465365e63b01b408074f1b87b1eb8fafff0a3868c03c132fdaaf30a9fa79`.
-Twenty-nine controls passed under the canonical owner, and six actual-function
-Host controls passed. Original failed fixture import, two reviewer schema
-refusals, the sandbox-limited owner attempt and the Host04 disk-mode preflight
-refusal are retained. Host04 acquired no output directory and sent no VM data;
-Host05 corrected only the helper's string-mode representation with a regression.
+Actual Host session41488 is TERMINAL (`395812`, exit1). Reader session23596 is
+TERMINAL (`344e75`, exit0), retaining57raw files. Host evidence:
+`V/linux-native-ts-packaging-controller-root02/failed-result.json`,1738821bytes /
+SHA256`06110408935419bf4ea648fb0406bb2684f3bdd5cd8303e50c7f61bd12090b5a`.
+Transport receipt: `V/linux-native-ts-packaging-evidence-root02/result.json`,
+1287697bytes / SHA256
+`33bbafde188599a0314315425e8e5736b65340a34a8a6e5c4ca7de29704a724e`.
+Readback success proves retention, not study qualification. No Root SDK/VM
+qualification handle or endurance study is live. Latest public observation317;
+next counter318. The reader packet with suffix launch-completion01 was frozen
+but UNUSED; the actual readback used evidence-source02.
 
-Payloads: `V/linux-native-ts-packaging-payload-root01`,4006files/68170778bodybytes
-in three streams, each below24MiB body/64MiB wire. Actual failed Host evidence:
-`V/linux-native-ts-packaging-controller-root01`; Guest:
-`/home/cigar015-native-ts-packaging-root01`. Do not overwrite either namespace.
-Latest public VM observation is315; next counter316. Preserve all source02 data.
+Actor source03 authenticates actual deployed npm11.17.0 with a bounded retained-FD
+package-body parse, hash, metadata, version/bin/engines checks and fresh replay.
+Its6597-byte package hash is
+`a4f04ad50219f82e0e8f262d3e1acbdbd678040198ea36fca10fe7bbb38da726`;
+the shared54-byte CLI wrapper alone establishes no npm version. Forty actor
+controls passed under the canonical owner. A separate Host descriptor completion
+moves the historical auditor vector to its proper historical-source role,
+retaining every actor/payload pin and all nine actually passed prerequisite
+reviews. Four completion controls and seven actual-function Host controls passed.
 
-Preflight source investigation found an unjoined npm assumption: the reused
-Guest runtime's npm package pin is6597bytes/SHA256
-`a4f04ad50219f82e0e8f262d3e1acbdbd678040198ea36fca10fe7bbb38da726`,
-whereas the prerequisite Host npm11.13.0 package is6594bytes/SHA256
-`2a8a2d366104fb340eb20fdec310e5fdc6ecd51efa192aad9184577f7d5567a6`.
-Their54-byte CLI wrappers share a hash, which proves no package version. Exact
-npm output is8bytes/SHA256`a38e383f1e9080b0dd9001481f6e56b341000de90a05061b66734350ad3adc41`.
-Transport receipt: `V/linux-native-ts-packaging-evidence-root01/result.json`,
-1257823bytes/SHA256`e3e943a89c630172e89934907d4f21d6b7362a1197abdb8e6c6de2fd8da204d0`.
-The reader's10 controls passed under the canonical owner. A new immutable
-successor must preregister actual npm11.17.0 and explicitly bind its package pin
-alongside the CLI and full runtime closure; do not overwrite or relabel source02.
-Readback success is transport evidence, not a passing study or completed audit.
+Frozen actor: `E/linux-native-ts-packaging-source03/final-source-vector.json`,
+1213823bytes / SHA256
+`78d8dcdf18da54f70c5c78bd3bb91506400b2a14f1f44942d5a902c0cb6c4c8f`.
+Operational completion:
+`E/linux-native-ts-packaging-descriptor-completion01/final-source-vector.json`,
+1216232bytes / SHA256
+`a70bb2c8877436e30b36f976dbf324ec7e676357c68ce7277a79d27edfa5ae5e`.
+Independent operational admission:
+`E/linux-native-ts-packaging-source-review-root07.json`,2193168bytes / SHA256
+`9ae3c62b83de3f17288e3d2c1b8ecb2cda9892b3cde02fb9ebac4c4d9e813446`.
+Payload namespace `V/linux-native-ts-packaging-payload-root02` contains4006files /
+68173774bodybytes across three streams, each below24MiBbody/64MiBwire. Guest root:
+`/home/cigar015-native-ts-packaging-root02`. Preserve all original namespaces.
+
+Independent full replay verified all57 retained leaves, all nine command roles,
+three stage receipts, nine group journals and fresh pre-custody for4005staged
+inputs,2651current runtime files/52cache roles,4902minimum Node files and114
+compiler members. Actual npm11.17.0 package/CLI/identity joins passed, and the
+offline cache acquired with npm11.13.0 was exercised by public installation.
+The ten install-guard tests passed strict SPEC parsing; the incomplete native
+reference output refused it. Post-custody remains unknown and study_passed=false.
+Review: `E/linux-native-ts-packaging-root02-independent-review.json`,6933bytes /
+SHA256`ad681a6b3308048c5a8e2cbe66493ebe2dbe3b8bb39d14c20b9a316c2d7cac6b`.
+
+Auditor source03 passed20 canonical controls and the actual replay. Its original
+source02 predecessor passed18 controls but refused replay by equating distinct
+latched/outer errors; source review also found a local npm-helper shadowing bug.
+Both are corrected in the immutable successor with typed owner/cutoff/monitor
+joins and an entrypoint binding regression. Original auditor/refusal remain in
+`E/linux-native-ts-packaging-audit-root02-refusal.json`; no failed study changed
+classification and no release qualification was granted.
+
+The monitor witness names only the first refusal:
+`temporary/cigar-native-install-wjTBse/node_modules/@bufbuild/protobuf/dist/commonjs/reflect/index.js`.
+The implementation agent is preparing actor source04 in fresh root03 namespaces.
+It must recognize only matching-phase, exact source-owned fixture roots with
+fresh anchored original identities and double absence proof. Unknown roots,
+changed parents/identity, symlinks, wrong roles, resource/cutoff failures and other
+temporary paths must still refuse. Existing scripts, assertions, runtimes, fixed
+five-second failure latch and resource envelopes remain unchanged. Review and
+canonical controls are required before any successor launch.
+
+The earlier root01/npm-version failure is now independently audited, with all20
+raw leaves verified and study_passed=false. Its controller expected11.13.0 while
+the deployed npm was11.17.0; no compilation/install occurred in that attempt.
+Review: `E/linux-native-ts-packaging-root01-independent-review.json`,3852bytes /
+SHA256`06e0f5934f4341be70118afc590bdd3c2920c966c76f3778c300f102f6d122ca`.
+Twelve audit controls passed. All failed fixtures, reviewer refusals, sandbox
+owner failure and Host04 preflight failure remain preserved; no gate was waived.
 
 The preregistered maintained four-clause chain retains every original assertion
 and plain `npm install archive`. It uses minimumNode24.10.0 and genuine Linux
