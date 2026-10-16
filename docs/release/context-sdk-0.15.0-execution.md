@@ -19,6 +19,34 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
+Source05 original session75242 is TERMINAL: tool31c988 exit1. Do not restart
+or poll it. Stage, negative controls and offline installation passed. Python
+reached93% with visible failures in request-encoding and telemetry-isolation
+tests before the original600s phase cutoff. No complete Python summary exists;
+Node did not start. All owned processes closed cleanly. The bounded monitor
+receipt identifies EXCEPTION/TimeoutError at the unchanged phase cutoff;
+it does not prove the historical source03 setup refusal's cause.
+
+All50 raw files were retained and independently replayed877650. Partial review:
+`E/linux-full-sdk-partial-evidence-independent-review-root05.json`,175257bytes,
+SHA256`6ec698c0c5bce85e705334449115ce2d8c948dc1457ce18f178ff3d9e00b4a74`.
+Terminal facts: `E/linux-full-sdk-terminal-observation-root05.json`.
+Source05 passed47 source controls and independent admission; its readers passed
+19 controls. Source04 never ran in a VM: six fixture-projection tests failed,
+then source05 corrected fixture support. All original SDK test bodies and
+600s/2160s/2190s clocks remain unchanged. Focused diagnostics must retain early
+failure reports before another whole-suite attempt. No qualification handle or
+endurance study is running at this checkpoint.
+
+Genuine public npm cache acquisition completed490f3d. Independent audit ef3790
+passed: all1889 input pins, seven cache files, four index records, both registry
+metadata variants and the archive/lockfile integrity match. Review:
+`E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
+`35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
+The implementation agent is preparing offline Linux native TypeScript packaging
+with the maintained plain install commands. Native packaging and full SDK
+qualification remain pending. Next public counter288.
+
 The current diagnostic distributions use clean source
 `7ed81c11f97a97edb5971aec63f85ccd673fe1f0` and the separately built genuine Linux
 worker SHA256 `0f70f06763669fade1a10b0183eeaf054efba5460c43a7d7525049638aceb0b1`.
@@ -105,9 +133,9 @@ SDKs or mutate the guest; current replay does not prove the earlier cause.
 Result: `V/linux-full-sdk-monitor-observation-root01/result.json`, SHA256
 `63a5d850bdf2ac72e11d482559da67fadd1428acc1f0e4c325fc6612fe57b0fd`.
 
-No Root qualification handle is live. The implementation agent is preparing
-source04 with bounded first-monitor-refusal diagnostics and unchanged guards,
-tests, original clocks and fixed5s failure disposal. An exact legacy ensurepip
+That source03 attempt and its readonly replay are terminal. Source04/05 add
+bounded first-monitor-refusal diagnostics with unchanged guards, tests, original
+clocks and fixed5s failure disposal; source05 terminal status is above. An exact legacy ensurepip
 temporary-wheel role is a candidate to inspect; no permission exception has
 been added and the historical refusal remains unproved. Full suites pending.
 

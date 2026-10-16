@@ -25,12 +25,40 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
+Source05 original session75242 is TERMINAL: tool31c988 exit1. Do not restart
+or poll it. Stage, negative controls and offline installation passed. Python
+reached93% with visible failures in request-encoding and telemetry-isolation
+tests before the original600s phase cutoff. No complete Python summary exists;
+Node did not start. All owned processes closed cleanly. The bounded monitor
+receipt identifies EXCEPTION/TimeoutError at the unchanged phase cutoff;
+it does not prove the historical source03 setup refusal's cause.
+
+All50 raw files were retained and independently replayed877650. Partial review:
+`E/linux-full-sdk-partial-evidence-independent-review-root05.json`,175257bytes,
+SHA256`6ec698c0c5bce85e705334449115ce2d8c948dc1457ce18f178ff3d9e00b4a74`.
+Terminal facts: `E/linux-full-sdk-terminal-observation-root05.json`.
+Source05 passed47 source controls and independent admission; its readers passed
+19 controls. Source04 never ran in a VM: six fixture-projection tests failed,
+then source05 corrected fixture support. All original SDK test bodies and
+600s/2160s/2190s clocks remain unchanged. Focused diagnostics must retain early
+failure reports before another whole-suite attempt. No qualification handle or
+endurance study is running at this checkpoint.
+
+Genuine public npm cache acquisition completed490f3d. Independent audit ef3790
+passed: all1889 input pins, seven cache files, four index records, both registry
+metadata variants and the archive/lockfile integrity match. Review:
+`E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
+`35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
+The implementation agent is preparing offline Linux native TypeScript packaging
+with the maintained plain install commands. Native packaging and full SDK
+qualification remain pending. Next public counter288.
+
 All four Linux diagnostic runtime cells have passed and been independently
 verified. Original session19743 is TERMINAL: tool412348 exit0. Its bounded raw
 retrieval session15248 ended d14ce8 exit0 and independent review101f41 passed.
-Do not poll those completed handles again or rerun any passing cell. No Root
-matrix qualification handle remains live. Source03 is also TERMINAL; no Root
-qualification handle remains live. No endurance study is running.
+Do not poll those completed handles again or rerun any passing cell. Those
+matrix and source03 handles remain terminal. The source05 attempt is also terminal as
+recorded above. No endurance study is running.
 
 Full-suite source01 is FINAL HOLD and was admitted/executed. Its original
 session71357 is TERMINAL (tool6d79a9 exit1), with no Python60/Node47 suite run.
@@ -38,8 +66,8 @@ The failure was the installed Python worker mode guard after real offlinepip
 and pipcheck succeeded. Exact readonly observation proved0755 was an incorrect
 installer expectation: actual0711, authentic expected10564536-byte worker SHA
 `0f70f06763669fade1a10b0183eeaf054efba5460c43a7d7525049638aceb0b1`.
-Do not chmod the installed artifact or mutate/retry source01. Prepare and admit
-source02 in fresh roots with unchanged SDK bodies/assertions and600s phases.
+Do not chmod the installed artifact or mutate/retry source01. Source02 corrected
+that guard in fresh roots with unchanged SDK bodies/assertions and600s phases.
 
 Ten reader contracts passed (tool988d10); four closed partial reads retained43
 files. Independent partial audit tool96506c passed; it is transport/source/control
@@ -101,10 +129,10 @@ Result `V/linux-full-sdk-monitor-observation-root01/result.json`7913bytes/SHA256
 63a5d850bdf2ac72e11d482559da67fadd1428acc1f0e4c325fc6612fe57b0fd.
 Source `E/linux-full-sdk-monitor-observation-source01` is immutable; Root checked
 the original monitor AST and bound manifest before execution. Historical cause
-is unproved. Agent is preparing mutable F04/S04 with precise bounded first-live-
+is unproved. Source04/05 provide precise bounded first-live-
 refusal diagnostics under the same fixed failure cutoff; no guard/permission
 waiver, no changed tests or clocks. Review FINAL HOLD/meaningful controls and
-independent admission before any instrumented reproduction. No Root job is live.
+independent admission before execution; source05 admission and current handle are above.
 Preserve2160s Guest/2190s Host,600s phases and
 fixed5s first-failure disposal. Fetch raw evidence and independently audit before
 claiming a pass. Keep native packaging gates separate. No endurance runs.
@@ -152,8 +180,9 @@ ongoing absence claims. No endurance study is running.
 The existing GPT-6.1 Sol implementation agent `/root/cigar_015_recovery` finalized
 source02/readers02; both attempts are terminal as recorded above. Source01/02
 and readers01/02 are immutable. Source03/readers03 are held and terminal.
-The agent is preparing F04/S04 diagnostics as above. The separate cache plan
-`E/linux-native-typescript-packaging-source01` is FINAL HOLD and unexecuted,
+Source05 failed after independent admission as above. The separate cache plan
+`E/linux-native-typescript-packaging-source01` is FINAL HOLD; acquisition and
+independent cache audit completed as above,
 vector SHA256f43f4af9c93f9328e51fdc6ac7ca5c826f98ad529fe7e4b1ccf64652bf688da9.
 It pins npm11.13.0's1873files and a public-registry acquisition with empty
 configs/clean environment. This is a prerequisite plan, not packaging admission.
@@ -210,7 +239,7 @@ two documentation paths through the exact120preimages, and fully verify the
 new evidence before marking its pointer verified. A live-handle snapshot is
 historical: list the original handle and require re-poll. Never hash mutable
 active output as if it were a final evidence tree. Source03 packets/Host/raw
-outputs are now terminal and may be pinned. Unheld F04/S04 drafts remain excluded.
+outputs are now terminal and may be pinned. Unreviewed mutable drafts remain excluded; stopped source05 output is retained.
 The held cache plan is distinct from an admitted executable acquisition. Metadata-only checkpoint parsing permits16MiB; this is not
 a waiver of any runtime/study/output limit. Preserve every failed attempt.
 
