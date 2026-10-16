@@ -116,19 +116,56 @@ from clean product commit`126069bb13052c51158bfeb2db281c72d1be7140`.
 Five maintained build steps and five-archive verification passed earlier;
 exact final native-source qualification is still pending.
 
-Next prepare the Linux-native TypeScript/maintained packaging packet from
-`E/linux-native-ts-packaging-prerequisites-source02/report.json` (source-only
-findings, not runtime qualification). Exact C6 `pnpm run pack:check` expands to
-strict build, 10 native-install guards, `install.mjs` and `native-install.mjs`.
-Use the declared minimum Node 24.10.0 and genuine Linux TypeScript 7.0.2 archive;
-keep plain `npm install archive`, maintained assertions and public export tests.
-Register packaging phase bounds before execution; the 900-second compilation
-bound is not automatically an aggregate packaging allowance. Preserve fixed 5-second
-failure disposal and existing transport envelopes. The 24,101,026-byte compiler
-needs an explicit exact tool-file role after safe extraction of its 9,669,334-byte
-archive; split independently authenticated streams below 64 MiB. Do not raise a
-generic leaf cap or invent a loader prerequisite. Review report/source pins and
-program headers before implementation.
+The Linux-native TypeScript/packaging attempt has now run and **failed a version
+preflight before compilation**. Host session50540 is TERMINAL (`2b79df`, exit1).
+All three authenticated transfers passed; the fourth Host owner returned1 with
+closed streams, zero retained owners and no cleanup errors. Its scoped group
+observation was empty; this is not a whole-descendant or later-absence claim.
+Guest traceback identifies the exact npm version-output equality check. Readback
+session49735 is TERMINAL (`376c4e`, exit0):20raw files retained. Actual output was
+`v24.10.0\n` for Node and `11.17.0\n` for npm; both command owners passed with
+exit0. The failed assertion expected npm11.13.0. Separate full raw-evidence audit
+preparation continues with `/root/cigar_015_recovery`; no Root SDK/VM handle is live.
+
+Frozen source: `E/linux-native-ts-packaging-source02/final-source-vector.json`,
+1212089bytes/SHA256`46cbb1ca288f5d75cd1649dfe945da45255c7b1a0a9aa52cd8271fd2353f718d`.
+Independent admission: `E/linux-native-ts-packaging-source-review-root05.json`,
+1111287bytes/SHA256`adfa465365e63b01b408074f1b87b1eb8fafff0a3868c03c132fdaaf30a9fa79`.
+Twenty-nine controls passed under the canonical owner, and six actual-function
+Host controls passed. Original failed fixture import, two reviewer schema
+refusals, the sandbox-limited owner attempt and the Host04 disk-mode preflight
+refusal are retained. Host04 acquired no output directory and sent no VM data;
+Host05 corrected only the helper's string-mode representation with a regression.
+
+Payloads: `V/linux-native-ts-packaging-payload-root01`,4006files/68170778bodybytes
+in three streams, each below24MiB body/64MiB wire. Actual failed Host evidence:
+`V/linux-native-ts-packaging-controller-root01`; Guest:
+`/home/cigar015-native-ts-packaging-root01`. Do not overwrite either namespace.
+Latest public VM observation is315; next counter316. Preserve all source02 data.
+
+Preflight source investigation found an unjoined npm assumption: the reused
+Guest runtime's npm package pin is6597bytes/SHA256
+`a4f04ad50219f82e0e8f262d3e1acbdbd678040198ea36fca10fe7bbb38da726`,
+whereas the prerequisite Host npm11.13.0 package is6594bytes/SHA256
+`2a8a2d366104fb340eb20fdec310e5fdc6ecd51efa192aad9184577f7d5567a6`.
+Their54-byte CLI wrappers share a hash, which proves no package version. Exact
+npm output is8bytes/SHA256`a38e383f1e9080b0dd9001481f6e56b341000de90a05061b66734350ad3adc41`.
+Transport receipt: `V/linux-native-ts-packaging-evidence-root01/result.json`,
+1257823bytes/SHA256`e3e943a89c630172e89934907d4f21d6b7362a1197abdb8e6c6de2fd8da204d0`.
+The reader's10 controls passed under the canonical owner. A new immutable
+successor must preregister actual npm11.17.0 and explicitly bind its package pin
+alongside the CLI and full runtime closure; do not overwrite or relabel source02.
+Readback success is transport evidence, not a passing study or completed audit.
+
+The preregistered maintained four-clause chain retains every original assertion
+and plain `npm install archive`. It uses minimumNode24.10.0 and genuine Linux
+TypeScript7.0.2, with an exact24101026byte/32MiB tool role and ordinary16MiB leaf
+limits. Clocks: setup360seconds shared from first staging; initial build900;
+shared packaging900 split guards30/public install435/native install435, including
+nested prepack builds; Guest2160/Host2190 global and fixed5failure disposal.
+Literal `pnpm run pack:check` is decomposed into its unchanged four command bodies
+for separate ownership. No release gate, assertion or deadline was waived.
+Final native-source binding remains unqualified.
 
 Current core-source equivalence supports diagnostics only. Maintained final
 native validation requires full recorded source binding, commit/epoch equality
