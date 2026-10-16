@@ -25,57 +25,74 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
-The latest installed Linux diagnostic reached all50cases:46passed and
-4failed in63.37s. All35encoding cases and the new cold-import regression passed.
-The same four telemetry startup-timeout cases remain; the lean-import fix alone
-is insufficient. The actual cause has not been established. Independent replay:
-`E/linux-telemetry50-root02-independent-review.json`,13494bytes/SHA256
+The latest original installed SDK diagnostic remains **46 passed / 4 failed**
+out of 50 cases in 63.37 seconds. All 35 encoding cases and the new cold-import
+regression passed. The four telemetry startup failures remain failed; no SDK
+assertion or deadline has been relaxed. Independent replay:
+`E/linux-telemetry50-root02-independent-review.json`, SHA256
 `af8d2447c675ec3114ffbffdc8e061092bd5f68c76c94c86fb5f110b68e4614f`.
 
-Test session22003 is TERMINAL (75000f exit1). Readback75550 is TERMINAL
-(3878af exit0), retaining all25raw files. Setup, offline installation and
-pipcheck passed;233staged inputs,2651runtime files/52cache roles,69installed SDK
-members and2730dependency members matched before tests. Post-custody remains
-unknown after the failed SDK command. Both observed Host groups closed, with
-streams closed, zero retained owners and no cleanup errors. No whole-descendant
-census or later guest-absence claim is made. No Root runtime handle is live.
-Facts: `E/root129-runtime-facts.json`. The reader's SDK_executed=False means that
-the reader itself did not execute SDK code; the independent raw replay confirms
-that the preceding diagnostic did execute all50SDK cases.
+A separate five-case startup probe now supplies measured observations. It used
+the exact installed `_run_worker` target for three cases, with no instrumentation
+of that function and no exported batches. Parent receipts measured:
 
-The fresh source02 integrated the exact pip atomic-cache disappearance role.
-Twelve source controls and nine integration controls passed. Independent ZIP
-verification matched all404source rows to the pinned pip archive; negative
-controls refused parent replacement, source mutation, invalid identities,
-existing leaves and expired original deadlines. The role applies only during
-python-venv and freshly verifies source bytes/metadata, private parents and leaf
-absence. Existing-file guards and all original limits/assertions are unchanged.
-Removing seven helper definitions, one constant and only the added M02 operand
-restores the complete predecessor controller AST. Reviews:
-`E/linux-pip-atomic-profile-root01-independent-review.json`, SHA256
-`08ae8b5fda391b69d458702275434c027a92c5950874a9d9340a13d5ae243cd1`,
-`E/linux-telemetry50-source-review-root02.json`, SHA256
-`c747bf5e1fbfb6a6c4f0c630b54394970efc4a585a4a834c4ba85814b399741d`.
-This actual attempt completed setup; it does not turn earlier refusals into passes.
-The source01pre-SDK failure and its ten raw files remain preserved. Source02
-also corrected the inherited descriptive telemetry function count.
+| Direct target and factory | First ready/failure receipt after before-start |
+| --- | ---: |
+| Minimal synthetic Meter | 2.474 seconds, ready |
+| Real OpenTelemetry Meter | 5.242 seconds, ready |
+| Startup-failing factory | 2.734 seconds, failed/startup |
 
-The tested wheel is4926333bytes/SHA256
+These observed delays can exceed the original 1/2/5-second startup budgets in
+this VM and are consistent with the earlier timeouts. They do not establish the
+underlying OS/interpreter/emulation mechanism, historical exact timings or a
+performance bound. One case per role is not a statistical comparison. Two
+additional staged wrappers changed import ordering to localize the work: real
+wrapper target entry was about 2.343 seconds after before-start; SDK import took
+another 0.394 seconds and the real Meter module import another 2.931 seconds.
+Those wrapper timings are diagnostic, not production-path latency proof.
+
+The probe completed all five cases with unchanged 30-second case limits and a
+180-second Guest phase. Host dispatch retained the 30-second transport gap
+(210 seconds), inside the original Host 2190 / Guest 2160 global bounds and
+fixed five-second failure disposal. Its startup observations do not qualify the
+original SDK deadlines. Both transports enforced the inherited output and disk
+envelopes; no old installation, prior output, test or product source was changed.
+
+Test handle 65578 is TERMINAL (acf68a exit 0); readback 23799 is TERMINAL
+(c0ae71 exit 0). All 28 retained raw files were independently decoded and joined
+to their bytes, metadata and parent anchors; the Host terminal pin matched the
+Guest result. Fresh pre/post custody matched 233 staged inputs, 69 SDK members,
+2730 dependency members and 2651 runtime files / 52 cache roles. All observed
+owners closed. No whole-descendant census or later Guest-absence claim is made.
+Review: `E/linux-telemetry-startup-probe-root01-independent-review.json`,
+14677 bytes / SHA256
+`51bb178444b85eadff12721da40f3dc4bad5cf7dd56e60f5d57e5616bb0bf796`.
+Facts and exact integer timestamps: `E/root130-runtime-facts.json`.
+No Root SDK/VM qualification handle is live; no endurance study is running.
+
+Seventeen probe, five transport and four audit controls passed. The first
+11-control attempt retained one false-positive check: it inspected an unchanged
+reporter's flush call. A separate completion scopes that check to added probe
+functions, proves inherited definitions unchanged and tests actual malformed
+decoder input. All original failed controls/packets remain preserved. Four
+public stdlib bodies also matched the declared Guest manifest; Host mode0664
+files were read only as exact public source data, never as a Guest mode waiver.
+
+The tested wheel remains4926333bytes/SHA256
 `c9930271e6a9219df3b22bc63ea8b05cdbd1e9634012a72aa891d1416803f98c`,
-built from clean product commit`126069bb13052c51158bfeb2db281c72d1be7140`.
-All five maintained build steps and independent five-archive checks passed;
-review`E/linux-telemetry-distribution-build-root01-independent-review.json`,
-SHA256`a2389b98d5ecada42876120fbd58f93926b828c422343684c4440006e840edbb`.
-The native receipt is older; exact final native-source qualification is pending.
+from clean product commit`126069bb13052c51158bfeb2db281c72d1be7140`.
+Five maintained build steps and five-archive verification passed earlier;
+exact final native-source qualification is still pending.
 
-Next diagnose the remaining cold/warm spawn startup behavior. Review the
-implementation agent's separate bounded startup-probe proposal against the
-retained raw results, exact spawn stdlib, SDK origins and existing deadlines.
-Do not rerun unchanged50cases blindly, relax SDK timeouts or treat emulator
-latency as a proved product cause. No further VM probe has been admitted.
-Whole suites, supported platforms, numerical benefits, endurance, physical
-capacity and final frozen artifacts remain unqualified. All ten work packages
-and all thirteen categories below remain required.
+Next review `E/linux-node-whole47-qualification-source01` once its final marker
+is supplied. It is a mutable, unadmitted Node-only proposal for the unchanged
+47-file installed suite. Preserve the actual F05 Node **600-second** phase and
+whole-suite command, original tests, global clocks and fixed failure disposal.
+Use the genuine unchanged npm archive and strict 416-emission / 224-test-support
+joins; Host compiler preparation is not Linux-native compiler qualification.
+Do not rerun unchanged Python50 cases blindly or patch product deadlines merely
+to accommodate this VM. All ten work packages and thirteen categories remain
+required, including original deadline tests and final supported-platform runs.
 
 The narrow request encoder fix is implemented and passed all35 source encoding
 tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
@@ -107,8 +124,8 @@ Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
 SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
 Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
 All Root test/read handles are terminal; no endurance study is running.
-Public301 confirmed lin01 Running with unchanged PID/birth identities; macOS and
-Windows are Stopped. This observation is historical; next public counter302.
+Public303 confirmed lin01 Running with unchanged PID/birth identities; macOS and
+Windows are Stopped. This observation is historical; next public counter304.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -335,16 +352,15 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint128: `E/continuation-after-linux-root128.json`,
-11983089bytes/SHA256`ae1f40db584144bef68b90ee92b337937826576573b7cf317931f134118190c1`,
-39313critical/43429supplemental leaves; commit`059baf908791b3bd15821d52bfca6d7570a5886c`.
-Both128documents are retained in `E/root129-all-preimages.json`.
-Driver `E/write-review-continuation-root129.py` expects exactly the two documents
-in the next local commit. After persist+verify use
-`E/continuation-after-linux-latest-verified129.json`. It preserves all prior
-failures, the admitted setup profile and the complete50case46/4outcome.
+Fully verified checkpoint129: `E/continuation-after-linux-root129.json`,
+11984613bytes/SHA256`311a38210eccb6b860c2e840c779b973878ed90e7d7f999c3b7fc8cfcfe4c8c4`,
+39314critical/43557supplemental leaves; commit`1e783c3f97bd64ea9abf628811dac6eed8912aeb`.
+Use its verify-only completion `E/write-review-continuation-root129-review02.py`;
+the original driver completed all leaf checks but refused its incorrect latest
+pointer destination. Original128 pointer and all129data stayed unchanged.
+Both129documents are retained in `E/root130-all-preimages.json`.
+After persist+verify use `E/continuation-after-linux-latest-verified130.json`.
 No owned qualification handle is live. Never pin mutable drafts/live outputs.
-Metadata parsing allows16MiB; runtime/study/numerical caps are unchanged.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
 
 ## Invariants, authorizations and unresolved gates
