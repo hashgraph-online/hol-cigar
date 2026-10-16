@@ -19,41 +19,41 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
-The five generated broker-guide copies have been repaired using the maintained
-generator. The other19declared output bodies stayed identical. Root's maintained
-`generate_local_assets.py --check` passed (tool f7399c). Each repaired guide now
-matches the canonical guide byte-for-byte, SHA256
-`c8e2488ea40fb844030ee9f5fa37673c9d40806825c1dbc0f3e35b35932498e6`.
-Exact oldGitpreimages, generator result and diff remain in
-`E/generated-assets-encoding-refresh-root01`. No tests, monitors or canonical
-text were changed to obtain the passing generated-assets check.
+The repaired diagnostic distribution build passed from clean commit
+`a112b5b0c9b3f7cf64314f81a1451009f901fc81`. Build03 is TERMINAL:
+session50850/tool f7f437 exit0. All five maintained package steps and four owned
+process groups passed. No monitor refused; all inputs were reauthenticated.
+Independent archive review passed (tool dc88f4), covering7870pins and five archives:
+`E/linux-encoding-distribution-build-root03-independent-review.json`, SHA256
+`1c28d0a20cf650001372ac0edca42f4bf524d671ba879603e70029861bb39989`.
+It verified the encoder fix, repaired guides, genuine worker and focused test
+sources in the archives. The candidate remains diagnostic, not release-qualified.
 
-Clean preparation of57dfaefb passed and independent review verified416public
-source files,2884staged+2954shared tool files,44native artifacts/68core inputs,
-all9closed owners and all55protected benchmarks. Review:
-`E/linux-encoding-clean-staging-root02-independent-review.json`,
-SHA256`64e7ec2f8309350f0e6169e0e109c2265e0e9ef8554a1119dd0242efb76e6690`.
-The following maintained build02 is TERMINAL: session40435/tool057ab3 exit1.
-Its UVpreflights passed, then the first generated-assets child correctly refused
-stale `sdk/typescript/BROKER_GUIDE.md`. The other four build children did not run,
-no candidate exists, no monitor refused, and all3owners closed. Retained facts:
-`E/linux-encoding-distribution-build-root02-terminal-observation.json`,
-SHA256`ac4687ec366fceffedbf35c1ee569938d34945078184e54755a6b9bd531cac5b`.
-C4root02 and failedB2/R2/U2 must remain untouched. No Root runtime handle is live.
+New wheel: `V/linux-encoding-distribution-build-root03/artifacts/hol_cigar-0.15.0-py3-none-manylinux_2_28_x86_64.whl`,
+4926331bytes/SHA256`568312e3af33d00653cfed2fa6d819e024d3deb5928e6d61446c233880002651`.
+Clean preparation03 was independently verified:416public source files,
+2884staged+2954shared tool files,44native artifacts/68core inputs, nine closed
+owners and all55protected benchmarks. Review:
+`E/linux-encoding-clean-staging-root03-independent-review.json`, SHA256
+`1ac2397af85dd42e36a1d964c58289a4bb836e630d4257061d9544563a13ffcf`.
+Native core bytes match the older worker receipt; a final exact-commit native
+build is still required. These build checks do not establish installed tests.
 
-Preparation source01's pre-authentication refusal identified macOS's exact
-root-owned Git launcher with78links. Final source02 admits only its pinned
-stable identity/hash/profile; ordinary files retain the one-link guard. The
-interim source02 packet was exposed before finalization: its staleplan dispatch
-refused before any checkout. All9interim files were recovered byte-identically
-and independently verified. Future final markers must be published last and
-execution must follow a separately successful admission call.
+Next complete/review `E/linux-encoding49-install-diagnostic-source01` (currently
+DRAFT, no execution): fresh offline venv installation of the new wheel and the
+same15dependencies, pip check, installed origin checks, then all35encoding+
+14telemetry cases. Preserve all original39test bodies/assertions/timeouts and
+original600s/2160s/2190s/fixed5s bounds. Use fresh coherent guest/host/readback
+roots; do not execute a draft or reuse the failed old installed wheel.
 
-Next freeze the repaired commit, create a fresh source03 checkout/stage and
-maintained distribution build in exclusive new roots, then independently verify
-new archives before installing the newwheel in Linux for49focused tests.
-The 35encoding+14telemetry cases retain all original39bodies/timeouts. The old
-installed wheel remains failed evidence; it cannot validate the encoder fix.
+All prior failures remain preserved. Build02 refused stale generated guides;
+the maintained generator repaired five copies and its --check passed before
+build03. The first build03 independent reader refused the exact macOS Git
+launcher with78links. A new reader admitted only that pinned identity and full
+metadata; ordinary inputs retain the one-link guard. Both attempts and the
+correction are retained. No product/build change or runtime retry followed that
+reader refusal. Publish final markers last and execute only after a separately
+successful Root admission. No Root runtime handle is live.
 
 The narrow request encoder fix is implemented and passed all35 source encoding
 tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
@@ -85,7 +85,8 @@ Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
 SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
 Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
 All Root test/read handles are terminal; no endurance study is running.
-Public294 is historical; next public VM counter295.
+Public295 confirmed lin01 Running with unchanged PID/birth identities; macOS and
+Windows are Stopped. This observation is historical; next public counter296.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -305,14 +306,16 @@ do not silently waive these gates or repeatedly ask the same questions.
 `V` = `/Volumes/BlackThread_4/cigar-0.15.0-qualification`.
 
 Latest fully verified checkpoint before this update:
-`E/continuation-after-linux-root124.json`,11,961,024bytes/SHA256
-`f60f7803111f9ec1d25f416856fdf3a7debd71211369b6082b4babccbfa40659`.
-Verification covers39,309critical/40,126supplemental leaves, all55protected
+`E/continuation-after-linux-root125.json`,11971410bytes/SHA256
+`664fa75db2e9a19b95811cff863be1c9647b4e06a7143734f74e809716649482`.
+Verification covers39310critical/40333supplemental leaves, all55protected
 benchmarks and all13categories. After persist+verify use
-`E/continuation-after-linux-latest-verified125.json` for this update.
+`E/continuation-after-linux-latest-verified126.json` for this update.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
-all 55 dirty benchmark inputs and 931 held-out labels protected. Labels are unread.
+all 55 dirty benchmark inputs protected and held-out labels sealed. The inherited
+931-held-input count/path has not been independently established; no unscoped
+corpus contents were opened. Do not inspect labels for tuning.
 C252/P2 stays closed. Default selector behavior, scope, budgets/citations, atomic
 updates, fresh recovery epochs, uncertainty, optional Honey and Apache-2.0 remain
 invariants. Authorized work is local implementation, tests and branch-local
