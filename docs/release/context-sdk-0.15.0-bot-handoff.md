@@ -1,3 +1,68 @@
+## Continuation: second minimum Linux SDK cell verified; final cell live
+
+Python 3.14.7 / Node 24.10.0 passed all 62 maintained SDK checks, both real
+runtime preflights, installed-venv origin and all seven Python / seven Node doctor
+tests. Root retrieved 517 raw files (8,369,810 bytes) and independently verified
+every owner, both archive inventories, six application oracles, four maintenance
+cases, 14 maintenance CLI commands and 20 decoded states. All 4,902 minimum-Node
+regulars, three aliases and 1,152 directories were freshly checked pre/post/final,
+alongside the complete current-runtime scope and its 52 cache absences. This is
+emulated Linux diagnostic-distribution evidence, not final release qualification.
+
+Exact completed second-cell evidence:
+- V/linux-installed-python3147-node2410-root02/result.json: 3,053,984 bytes /
+  SHA256 650555aacbb3d0cd0f1659878636cc268ebdfded7aeafc98f163478bc299377d.
+- V/linux-installed-python3147-node2410-full-evidence-root02/result.json:
+  659,495 bytes / SHA256 6a3b869e9f42bdf1b7ea44fcab4ca2eb9e8d938b66c67344efe07a3da060de81.
+- E/linux-installed-python3147-node2410-root02-independent-review.json:
+  158,877 bytes / SHA256 79c227406d8dbf756617ac7eb2c4a42c1403f0e6acf7944e75a7313083029171.
+
+Together with earlier current/current and minimum-Python/current-Node results,
+three Linux runtime cells are independently verified. The final Python 3.14.0 /
+Node 24.10.0 cell is LIVE on original session19743, dispatch f99b67, using fresh
+public283 (SHA256 59af99e9acf2b9084179c70ee3d177fa45b403d5eff7039dc655ae7ca3786cdc).
+Re-poll that same handle until actual terminal. Do not restart on an observation
+timeout or rerun any passing cell. Both-minimum full raw audit is still pending.
+Original 900/180 phase, 2160/2190 Guest/Host global and fixed-five failure bounds
+remain unchanged. No VM lifecycle or endurance action occurred.
+
+The exact Linux x64 TypeScript 7.0.2 compiler archive is acquired for later
+maintained packaging checks: V/linux-typescript702-acquisition-root02/
+typescript-linux-x64-7.0.2.tgz, 9,669,334 bytes / SHA256
+7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3.
+It matches the existing pnpm lockfile's SHA-512. Independent review inventories
+all 114 safe archive members / 27,945,990 uncompressed bytes and one ELF64 x86-64
+body, with exact package identity, version, OS and architecture. It has NOT been
+extracted or executed. Review E/linux-typescript702-acquisition-root02-independent-review.json:
+26,345 bytes / SHA256 63328469692485f284c5cdaf9b69bce5fc548cfa0db5187c19b9f88c1a82f006.
+The first Python TLS issuer failure is retained; the corrected download uses the
+root-owned public OS CA bundle with full certificate/hostname validation.
+The first source-only archive audit's 100-row metadata refusal is retained; its
+separate 2000-row inventory revision preserves 30 seconds, 64 MiB per member,
+128 MiB total and every identity/path/mode assertion. No compiler ran.
+
+Host strict emission and its full independent review remain passed. The existing
+GPT-6.1 Sol implementation agent is finishing the whole Linux 60-file Python /
+47-file Node functional controller/courier. That source draft is not admitted or
+executed. Deliberate synthetic resolver-package fixtures must retain their
+original tests and explicit scope; fresh real-package parent/child origins and
+actual test-count/roster evidence are required. Native packaging remains separate.
+
+Checkpoint116 and its fully verified 39,301 critical / 37,458 supplemental
+leaves remain retained. Its late supplement separately verifies 17 new compiler
+and third-payload preparation leaves; it does not claim to rerun the old full
+verification. Historical live40484 is now superseded by its verified terminal
+success and the new live19743 above. All 55 protected benchmarks remain unchanged,
+931 held-out labels unread, C252/P2 closed. All ten packages / thirteen release
+categories remain mandatory: estimated45%, zero fully release-qualified packages.
+Only the five-human trial is waived. No push, tag, merge, publication, company
+data, live model or cloud action occurred; the complete release goal stays active.
+
+E = /Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development;
+V = /Volumes/BlackThread_4/cigar-0.15.0-qualification.
+Earlier continuations below remain historical; use the current live handle and
+actual verified results above for resumption.
+
 ## Continuation: first minimum Linux SDK cell verified; broader suite prepared
 
 The corrected Python 3.14.0 / Node 24.19.0 installed-package cell passed all
