@@ -116,19 +116,82 @@ The final-release verifier correctly refused this diagnostic candidate. It does
 not establish a second independent build, all-platform support, full OS/stdlib
 closure or an installed SDK pass. All13 release categories remain open.
 
-**Next: execute clean installed SDK checks with bounded process ownership.**
-The exact plan `E/darwin-c6-installed-sdk-source01/current-plan.json` passed the
-unchanged maintained schema and package/dependency archive validators, with
-new Mac archives, protobuf7.36.2 and bufbuild2.12.1. Its plan SHA256 is
-`157b780f7bc854a2296e98c57646dcacecee6b2a193b13b77f395751231770dc`;
-review: `E/darwin-c6-installed-sdk-plan-root01-review.json`.
-The maintained qualifier creates separate child process groups, which are not
-covered by an outer single-group collector's cleanup contract. Prepare/review a
-source-bound per-command owner adapter before dispatch; retain all validator,
-journey, maintenance and SDK assertions and original120s command/1800s aggregate,
-8MiB combined-log/fixed5 limits. No installed SDK attempt has run for these new
-Mac packages. Original four Linux Python startup failures remain failed.
 <!-- END CURRENT MAC DISTRIBUTION -->
+
+<!-- BEGIN CURRENT MAC INSTALLED -->
+**Current-runtime clean-install diagnostic passed; minimum-Node attempt failed.**
+The current cell used Python3.14.7 and Node24.19.0 against the fresh C6 Mac
+wheel/npm archives above. Host23833 is TERMINAL (`262ab2`, exit0): all62 maintained
+commands, six paired reference-app journeys and four installed maintenance cases
+passed. All62 canonical command owners report closed streams, zero retained
+handles, no cleanup errors and a final scoped group-not-running observation.
+Controller: `V/darwin-c6-installed-sdk-current-controller-root01/result.json`,
+301881 bytes / SHA256
+`a0d3b5c3c63ea7004c35d3f17d92aa7a343bdae0b37f0c22df080a98d3adb571`.
+Independent raw-result replay passed, including complete installed archive
+verification, immutable-input/runtime custody, actual raw probe/oracle/journal/
+maintenance joins and original/backup database pins. Review:
+`E/darwin-c6-installed-sdk-current-root01-independent-review.json`,1080031 bytes /
+SHA256`0dcb143392c39308d1f0ff899a4f68d298e64ba695704ee7c7c630d2769612c8`.
+This diagnostic does not establish release qualification or the complete
+50-Python/466-Node SDK suites.
+
+Frozen execution packet:
+`E/darwin-c6-installed-sdk-source01/final-source-vector.json`, SHA256
+`31b67065e8a76d0231f3a2600db16ddd79bd65c77c916042f2e8b6a1e42ff82e`.
+Eleven pure controls passed under the canonical30-second owner; four separate
+real process controls had already passed (same-group descendants, held-open
+pipes, timeout and8MiB overflow). Root admission freshly authenticated1972 input
+pins, all1689 external-runtime bodies/eight aliases,1873 npm bodies, helper Git
+blob identities, both plans and all55 protected benchmark bodies. Admission:
+`E/darwin-c6-installed-source-root01-independent-review.json`, SHA256
+`d9cc1bcd7c090caea6afc6d2bb58095c6866f86850102909e3acf634d046c084`.
+
+Each maintained command has its own canonical process owner; the controller is
+not wrapped in an outer single-group collector. Original120s command/1800s
+aggregate/8MiB combined-log/fixed5 failure limits remain unchanged. The256MiB
+stage/log and4GiB temporary bounds and200GiB external reserve remain enforced.
+The original framework-Python plan remains byte-identical and unexecuted; the
+standalone plan changes only its Python binding. Every baseline input remains
+immutable. Python's descendant bytecode is confined to the private external
+runtime and separately observed/bounded; generated caches are not independently
+qualified code. Top-level `-B` is not a transitive no-bytecode guarantee.
+
+External CPython3.14.7 came from the public, exact-SHA Astral standalone asset.
+Independent origin/custody probe:
+`V/mac-python3147-runtime-probe-root01/result.json`, SHA256
+`38a1f32e84913b479cee128d96b6a0d97781ac3628728dcae526ed8f10b25280`.
+It verified all1689 files/eight aliases before/after and private executable,
+prefix, import and stdlib origins; it does not establish complete OS/library
+closure. The original system-framework cache-write concern was not waived.
+
+The separate minimum-Node24.10.0 cell, using the same Python3.14.7, is FAILED.
+Host14233 is TERMINAL (`e2c0d3`, exit1), after four commands. The fourth (offline
+npm install) stopped on `FileNotFoundError` in the monitored execution; its exact
+path/stack was not retained, so the causal race is not established. Cleanup
+recorded `owned-group-disposal: ValueError` and `owned-group-kill: PermissionError`.
+Leader returncode was-9, streams closed and retained handle count0, but the last
+in-window group observation was still running. A later scoped `/bin/ps` query of
+only group21941 returned1 with empty stdout/stderr (`08e8c4`), establishing
+absence then, not successful original five-second cleanup. Full runtime post
+custody remains unknown. Preserve the failure, partial output and raw receipts:
+`V/darwin-c6-installed-sdk-minimum-node-controller-root01/failed-result.json`,
+19798 bytes / SHA256
+`3e8708558a649dc0bf0f0a1c8a8434daa20edb95ed89e471b3732204d6f6743b`.
+Terminal facts: `E/darwin-c6-installed-minimum-node-root01-terminal-facts.json`.
+Independent failure replay passed, with `study_passed:false` and original group
+disposal explicitly unverified:
+`E/darwin-c6-installed-sdk-minimum-node-root01-independent-review.json`,26509 bytes /
+SHA256`01ee3ff7726cacdc2b6547142f214ca05cf1202545c41d8647e78182a54fbde6`.
+
+Next: establish the monitor failure using retained evidence or a separately
+source-bound diagnostic successor before another minimum-Node attempt; do not
+retry into either acquired root, renew a failed clock, or relabel this failure.
+Minimum macOS Python3.14.0, complete SDK suites, other platforms and all13 release
+categories remain pending. Original four Linux Python startup failures stay
+failed. No Root SDK process or endurance study is currently live.
+<!-- END CURRENT MAC INSTALLED -->
+
 
 Exact macOS-compatible Hypothesis 6.168.0, protobuf 7.36.2 and uv 0.12.18 wheels
 were acquired from official PyPI metadata/files and independently rehashed with
@@ -136,8 +199,9 @@ ZIP metadata/tag checks. Root review:
 `E/darwin-native-c6-mac-wheel-root-review137.json`, SHA256
 `7c6e8d4af013d92ba7320ff5a7ead5300e7270287bd60638d0b1294d170ba976`.
 The wheels are retained externally under `V/mac-python-current-wheels-root137-completion01`.
-This acquired no installed SDK evidence. Fresh runtime/tool closure, minimum
-macOS Python authority and actual installed suites remain pending. The first
+The wheel acquisition alone established no installed SDK evidence. The current
+standalone-runtime diagnostic is above; minimum macOS Python authority and
+complete installed suites remain pending. The first
 acquisition's directory-link-count refusal and its separate completion remain
 preserved; no product guard was relaxed.
 
@@ -688,15 +752,18 @@ do not silently waive these gates or repeatedly ask the same questions.
 Latest full historical checkpoint130:
 `E/continuation-after-linux-root130.json`, 11989106 bytes / SHA256
 `f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`.
-Its audit covered 39315 critical / 43688 supplemental leaves. This update retains
-both checkpoint130 documents in `E/root131-all-preimages.json`. The current incremental checkpoint is saved in
-`E/continuation-after-macos-distribution-latest01.json` after its writer completes.
-It links incremental137 and adds frozen distribution preparation, actual build,
-independent archive verification, the installed-plan review and all 55 protected
-benchmark bodies, retaining historical checkpoints by hash. It does not replay historical leaves
-or earlier test archive payloads, or establish release qualification. Current documentation preimages are in
-`E/mac-distribution-documentation-preimages.json`; earlier mappings remain retained. If publication is incomplete,
-the previous verified pointer is `E/continuation-after-linux-latest-incremental137.json`.
+Its audit covered39315 critical/43688 supplemental leaves. Current incremental
+checkpoint: `E/continuation-after-macos-installed-latest01.json`, after its writer
+completes. It links the verified Mac distribution checkpoint and adds the
+external runtime acquisition/probe, frozen installed packet, canonical controls,
+source admission, actual current pass, minimum failure and independent raw audits,
+with all55 protected benchmark bodies. Historical leaves/test archive payloads
+and complete OS/toolchain closure are not replayed by this increment.
+Current documentation preimages: `E/mac-installed-documentation-preimages.json`.
+Earlier mappings/checkpoints remain retained. If publication is incomplete, use
+`E/continuation-after-macos-distribution-latest01.json`. The active implementation
+agent is preparing a separate monitor-diagnostic successor; mutable work is
+excluded until frozen/reviewed. No SDK process is live.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
 all 55 dirty benchmark inputs protected and held-out labels sealed. The inherited
