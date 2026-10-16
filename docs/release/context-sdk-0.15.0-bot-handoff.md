@@ -1,3 +1,71 @@
+## Continuation: Linux installed qualification and storage ancestry
+
+The current Python 3.14.7 / Node 24.19.0 Linux installed-package cell passed all 62 maintained checks, two runtime preflights, the explicit installed-venv origin check and all seven Python / seven Node doctor tests. All 65 matrix and three doctor command owners completed with closed streams, no retained owners, no cleanup errors and non-running final observed groups. The full raw evidence was retrieved after termination and independently reviewed; the six application journals were also replayed by the independent host oracle. These are emulated-Linux diagnostic-distribution results, not final release qualification.
+
+The source03 packet is FINAL HOLD at
+`E/linux-current-installed-qualification-source03`. Its descriptor SHA256 is
+`e81093692a0e37a83d4457c328964e34cb06c26b79d918bf8137518676bdc16d`;
+vector SHA256 is `3c8a6b6662aa908f0f58c9500195b6495a3ce16f63bb2dbe5cba48d4f806821c`.
+The output root is `/home/cigar015-current-sdk-root03`, directly beneath root-owned
+`/home`. The stage receipt records and setup checks the actual caller/ancestor
+ownership proof. Existing root173 runtime inputs remain separately pinned read-only
+roles; they are not writable storage authority.
+
+Earlier failed attempts remain immutable. Source01 staged all 528 inputs, but its
+one-second overflow control expired with zero output; the preceding timeout
+control also captured no fixture marker. No SDK ran in that attempt. The separate
+source02 emulation profile preregistered five seconds per case, within the same
+30-second aggregate / 45-second phase / fixed 5-second cleanup bounds, and required the
+actual timeout marker. All three revised negative controls passed. This does not
+qualify the original failed one-second profile or renew its clock.
+
+Source02 then passed 18 of 62 maintained checks and both runtime preflights before
+the first checkpoint preparation returned native `Unavailable`; 43 checks and all
+doctor tests were unexecuted. All six application journals independently replayed.
+Captured ancestry showed UID0 output beneath UID501-owned `/home/construct.guest`.
+The exact native source rejects that ancestry before creating the store. This
+explains the observed refusal without a captured native branch trace. AF_UNIX
+path length was an unsupported hypothesis: this broker uses loopback TCP. No
+storage ownership check was weakened. Source03 fixes the execution location and
+checks the ownership proof before SDK work; all SDK assertions and original
+900-second matrix / 180-second doctor / 2160-second guest / 2190-second host bounds
+remain intact.
+
+The canonical `sdk/LOCAL_BROKER_GUIDE.md` now explains caller/root ownership for
+every lexical and canonical ancestor and the existing read-only operational
+doctor command. These guide edits postdate the diagnostic 7ed81c11 artifacts;
+final freeze/rebuild and exact-artifact qualification remain required. The genuine
+worker remains the retained 26a162f native build with current Rust/Cargo body
+equivalence, not a new exact-final-commit native build.
+
+Independent evidence in E: `linux-current-installed-root01-independent-review.json`
+(audit passed, study failed), `linux-current-installed-root02-partial-independent-review.json`
+(18 passes / 1 failure / 43 unexecuted), and `linux-current-installed-root03-independent-review.json`.
+The ten local source contracts also passed under their canonical 30-second owner;
+the earlier sandbox disposal refusal remains retained. All raw payloads and command captures remain in the distinct
+V/linux-current-installed-payload-rootNN and
+V/linux-current-installed-controller-rootNN directories; the named retrieval
+directories retain the guest output bodies and proofs.
+No failures are pooled into another attempt or scored as passes.
+
+All 55 protected benchmark inputs were rehashed unchanged; 931 held-out labels
+remain unread. All ten packages and thirteen release categories remain required:
+estimated 45% development, zero fully qualified packages. Only the five-human
+usability trial is waived. The dedicated 72-hour uninterrupted plus separate 24-hour
+recovery reservation, single-volume 2,151,019,446,272-byte free capacity, remaining
+runtime/platform/memory/benefit studies, final artifacts and signing remain open.
+C252/P2 stays closed. No push, merge, tag, registry publication, company-data,
+live-model or cloud action occurred.
+
+All recorded Root sessions are terminal. Linux retains its original 82787/82835
+process births; macOS and Windows VMs were last observed stopped. Public observation
+278 is historical after 120 seconds; obtain fresh
+public279 or later before another guest action.
+Next: Qualify the remaining current/minimum Linux runtime combinations using the complete acquired archives on case-sensitive Linux, with caller-owned writable ancestry and fresh public279 or later. Then complete the broader SDK/PROV/telemetry/core, remaining platform, endurance, memory and independently preregistered retrieval/durable benefit gates, followed by final freeze, exact native and independent builds, signing and accurate release qualification. Do not repeat the unchanged passing source03 cell or reopen C252/P2.
+
+E is `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`;
+V is `/Volumes/BlackThread_4/cigar-0.15.0-qualification`. Historical continuations follow.
+
 ## Continuation: current Linux runtime admitted; minimum runtimes acquired
 
 The fresh read-only Linux runtime observation passed under its original 45-second
