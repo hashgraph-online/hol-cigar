@@ -113,8 +113,16 @@ Baseline SHA256`054038fc764036b53e12ab6d1b0c6c2655122f8b6b20023a2bece7a5fbcbbff8
 Separate minimum SDK draft `E/darwin-c8-minimum-sdk-source01` is prepared for
 exactly Python3.14.0,Node24.10.0 and protobuf6.33.5. Its41 candidate-independent
 controls passed; five still require actual candidate files. The earlier44-test
-selection attempted candidate-dependent checks prematurely and remains a
-retained refusal. Draft receipt SHA256
+selection attempted candidate-dependent checks prematurely. Its failure summary
+and tool IDs remain, but original raw logs were overwritten by the41-pass run;
+there is no exact raw recovery or source preimage. This is an unresolved,
+unwaived retention gap, not retained raw evidence or a qualification pass:
+`E/darwin-c8-minimum-sdk-draft-premature-controls-retention-gap-root01.json`,
+SHA256`993588c2e9984b7168aa3f2499bc447a008945525b94d637193d31aed8ef7cdf`.
+Do not reconstruct the trace or describe current logs as the earlier attempt.
+The original tool was c62dfb,session5320,terminal9600a8 (44selected/1failure/
+2errors). No actual SDK/native/workload executed in that attempt. Existing C7/C8
+native/SDK experiment raw records remain separate. Draft receipt SHA256
 `b916b8ae2915651d43e4727bfc21bc28803d84472726d0c968cda158d91888fc`.
 The four guard modules are unchanged; the exact minimum runtime/probe authority,
 1878 baseline files/8aliases/168directories, and private loaded-libpython guard
