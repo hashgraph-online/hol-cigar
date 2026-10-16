@@ -44,11 +44,37 @@ custody unknown and qualified count 0. Review:
 Both original auditor refusals and all source/contract/dispatch failures remain
 preserved. No test assertion, product deadline or release gate was waived.
 
-This acceptance is a current-runtime installed functional diagnostic. The later
-Linux packaging diagnostic also passed with independent raw-evidence replay.
-Minimum Node whole-suite coverage and exact final native/full-source qualification
-remain pending. All 10 packages / 13 release categories remain required; estimated readiness
-stays 45%, with 0/10 packages fully release-qualified.
+**Minimum Node 24.10.0 functional diagnostic: 47 files / 466 tests passed**,
+with zero failures, cancellations, skips or todos. The original assertions and
+600-second Node phase were retained. Host 14233 is TERMINAL (`4f0009`, exit 0).
+Pre/final readers 77289/62843 and corrected commands reader 78794 are TERMINAL
+(`7473f6`/`9169e2`/`9b2e1d`, exit 0). Independent audit 73250 is TERMINAL
+(`fd7d72`, exit 0).
+
+Independent replay joined all 20 raw files from three disjoint read segments,
+the exact Host result and commands, TAP counts and parent/child Node origins.
+Fresh observations verified 379 staged inputs, 210 SDK and 2249 dependency members,
+2651 current runtime files / 52 cache roles and the complete minimum Node roster
+of 4902 files / 3 aliases / 1152 directories at all three runtime observation phases.
+Lossless encoded snapshots retain timestamps; only identity comparison omits
+observation times. Successful entry flow reauthenticates staged-source body
+hashes; this is not an independent live-filesystem or whole-descendant census.
+Review: `E/linux-minimum-node-whole47-root01-independent-review.json`, 8822 bytes /
+SHA256 `60e6284b9b7223d31c3b7ff23e69f875a3a85ab6ecf1120d7240544e973cbd63`.
+
+The first commands reader failed because a module-level stat variable shadowed
+the selection function. Its outputs and Source01 remain intact. Source02 changes
+only the two variable references and restricts output to fresh commands retention;
+15 canonical contracts include execution that reproduces and fixes the generator
+failure. The first actual auditor refused its documented CLI due to an arity
+check defect; Source03 corrects that one check. All 24 canonical auditor contracts,
+including real CLI regressions, passed before the successful raw audit. Original
+refusals, failed controls and sources remain retained; the SDK was not rerun.
+
+Current/minimum Node and Linux packaging passes are installed functional
+diagnostics. Exact final native/full-source qualification remains pending.
+All 10 packages / 13 release categories remain required; estimated readiness stays
+45%, with 0/10 packages fully release-qualified.
 
 The latest original installed SDK diagnostic remains **46 passed / 4 failed**
 out of 50 cases in 63.37 seconds. All 35 encoding cases and the new cold-import
@@ -99,6 +125,13 @@ startup imports, including typing and multiprocessing, lack declared caches.
 Whether this contributes to the measured delay is unproved. A separately named,
 fully authenticated checked-hash cache variant is a candidate experiment; no
 runtime, test, deadline or historical cache catalog has been changed for it.
+Static source review `E/python-cache-prefix-static-source-review-root01.json`
+matched four public stdlib bodies to the declared Guest runtime. The source shows
+spawn forwards `-B`, `-I` and `-X` options, and uses the cache prefix for bytecode
+paths. This supports a separately named prefix experiment without cloning or
+mutating the original runtime. Actual Guest flags/cache origins, prospective
+checked-hash source/code equivalence and startup benefit still require evidence.
+No cache variant has been created or measured by that static review.
 The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
 no endurance study is running.
 
@@ -124,8 +157,8 @@ applications. Strict SPEC parsing found zero failures, cancellations, skips or
 todos. Complete pre/post custody passed; this remains a diagnostic, with final
 native/full-source release qualification explicitly false.
 
-Host session30497 is TERMINAL (`67aa7a`, exit0); reader47287 is TERMINAL
-(`4e053a`, exit0); independent audit22043 is TERMINAL (`739b04`, exit0).
+Host session30497 is TERMINAL (`67aa7a`, exit 0); reader47287 is TERMINAL
+(`4e053a`, exit 0); independent audit22043 is TERMINAL (`739b04`, exit 0).
 Host result: `V/linux-native-ts-packaging-controller-root03/result.json`,
 2302640 bytes / SHA256
 `5c7be423719ad1595768629dd672cd455f9e482b8067bef4491e67cf7dfe13ac`.
@@ -155,7 +188,7 @@ Payloads: `V/linux-native-ts-packaging-payload-root03`. Guest:
 `/home/cigar015-native-ts-packaging-root03`. Preserve all older namespaces.
 
 Fresh pre/post checks joined4005 immutable staged inputs,2651 current runtime
-files/52 cache roles,4902 minimum Node files/3 aliases/1152 directories and114
+files / 52 cache roles,4902 minimum Node files/3 aliases/1152 directories and114
 compiler members. The run used minimum Node24.10.0, npm11.17.0, pnpm10.34.5 and
 genuine Linux TypeScript7.0.2. Authenticated npm package/CLI/version/bin/engines
 checks passed; offline installation exercised the cache acquired with npm11.13.0.
@@ -184,9 +217,11 @@ had a nonexistent Python-path typo and executed no assembler; the corrected
 invocation completed once in the fresh namespace. No study or gate was relabeled.
 
 No Root SDK/VM qualification handle or endurance study is live. Latest public VM
-observation319; next counter320. The implementation agent is preparing the full
-47-file installed suite on minimum Node24.10.0 with original tests, assertions and
-600-second Node phase. Current Node24.19.0's466-test pass is separate evidence.
+observation 324; next counter 325. Minimum Node 24.10.0 and current Node 24.19.0 each
+have a separately replayed 466-test functional pass. The next local work is a
+separately authenticated Python cache-prefix experiment for the four startup
+failures, followed by the unchanged installed Python suites. Source preparation
+is not execution or a startup-fix claim.
 The whole47 harness retains its original test-only `CIGAR_TEST_WORKER` projection
 to the same authenticated installed genuine worker. Default-origin checks run
 before that fixture; do not describe all47 files as default-environment coverage
