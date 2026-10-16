@@ -138,6 +138,33 @@ paths. This supports a separately named prefix experiment without cloning or
 mutating the original runtime. Actual Guest flags/cache origins, prospective
 checked-hash source/code equivalence and startup benefit still require evidence.
 No cache variant has been created or measured by that static review.
+
+The separate checked-hash prefix preparation is now frozen as
+`E/linux-python-checked-prefix-source01`. All 22 canonical source contracts and
+seven canonical Host-launcher contracts passed. Independent source/command review
+`E/linux-python-checked-prefix-source-review-root01.json` passed (24942 bytes /
+SHA256 `4ca96b16a073864b20fc3b5ee5d29cbef4c7197fca0002bd3a97fa2a22781689`).
+The admitted preparation has a separate 300-second Guest / 330-second Host build
+budget and fixed five-second failure disposal; original SDK deadlines remain
+unchanged. It compiles only the 655 authenticated stdlib sources into a new
+private prefix, verifies checked-hash headers and source/code equivalence, and
+checks the complete original runtime and cache roles before/after. No generated
+cache is executed by preparation.
+
+Actual launcher attempt `a5c372` stopped at `BuildHostFreeFloor` before creating
+its output root or dispatching a Guest process. The main disk had approximately
+50.3 GB free, below its unchanged 68.7 GB / 64 GiB floor. The external drives had
+ample space. No Guest cache build or SDK test ran; all four startup failures stay
+open. Refusal: `E/linux-python-checked-prefix-host-preflight-storage-refusal-root01.json`.
+The read-only generated-cache plan `E/storage-generated-candidate-plan-root01.json`
+identifies 153 unpinned test/build roots totaling 15.93 GB allocated. This is about
+2.45 GB short of the observed deficit before any APFS sharing; allocation is not
+guaranteed reclaim. No candidate has been copied or deleted. Next: verified
+archive/cleanup under the user's earlier BlackThread_3 authorization, preserving
+all pinned inputs, sources, failures, 0.14 worktrees and signed artifacts; then a
+fresh public VM observation and the first Guest build. The four-report reader
+is still a mutable source draft awaiting that build's actual terminal receipt.
+
 The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
 no endurance study is running.
 
@@ -223,11 +250,11 @@ had a nonexistent Python-path typo and executed no assembler; the corrected
 invocation completed once in the fresh namespace. No study or gate was relabeled.
 
 No Root SDK/VM qualification handle or endurance study is live. Latest public VM
-observation 324; next counter 325. Minimum Node 24.10.0 and current Node 24.19.0 each
-have a separately replayed 466-test functional pass. The next local work is a
-separately authenticated Python cache-prefix experiment for the four startup
-failures, followed by the unchanged installed Python suites. Source preparation
-is not execution or a startup-fix claim.
+observation 325; next counter 326. Minimum Node 24.10.0 and current Node 24.19.0 each
+have a separately replayed 466-test functional pass. The next local work is
+verified old-test storage recovery, then the admitted Python cache-prefix
+preparation and unchanged installed Python suites. Preserve the pre-dispatch
+storage refusal; source preparation is not a startup-fix claim.
 The whole47 harness retains its original test-only `CIGAR_TEST_WORKER` projection
 to the same authenticated installed genuine worker. Default-origin checks run
 before that fixture; do not describe all47 files as default-environment coverage
