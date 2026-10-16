@@ -19,55 +19,64 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
-The new installed-wheel diagnostic collected all49cases:45passed and4failed
-in59.50s. All35encoding cases passed, including the former boundary-request
-failure. The four failures are telemetry startup timeouts (indices35,36,38,39):
-two flush checks, the startup-failure reason check, and the in-flight wait.
-The original test assertions and deadlines were unchanged.
+The telemetry-fix packages built successfully from clean commit
+`126069bb13052c51158bfeb2db281c72d1be7140`. All five maintained build steps,
+four owned process groups and independent archive checks passed. Review:
+`E/linux-telemetry-distribution-build-root01-independent-review.json`, SHA256
+`a2389b98d5ecada42876120fbd58f93926b828c422343684c4440006e840edbb`.
+It verified7870pins and five archives, including the lean-import change and its
+new regression. The new wheel is4926333bytes/SHA256
+`c9930271e6a9219df3b22bc63ea8b05cdbd1e9634012a72aa891d1416803f98c`.
+Preparation independently verified416public files,5838Node/tool files,
+44native artifacts/68core inputs, nine closed owners and all55benchmarks.
+Unchanged preparation/helper contracts were not rerun; complete ASTs matched.
 
-Actual test session84314 is TERMINAL (tool5af4b7 exit1); readback session39088 is
-TERMINAL (a22153 exit0). Fresh venv creation, offline installation of the new
-wheel+15dependencies and pip check passed. Independent replay verified the
-complete collection/summary,25retained raw files, all69SDK/2730dependency members,
-2651runtime files and52cache roles before tests. Post-custody remains unknown
-after the failed command; all observed owners closed cleanly. Review:
-`E/linux-encoding49-root01-independent-review.json`, SHA256
-`073d9d577b0a28b0d08135e4ad381e86ba4e7049fd8eede4ee98f5ed0db1fe91`.
-Runtime facts: `E/root127-runtime-facts.json`. No Root runtime handle is live.
+The following fresh50 attempt stopped during python-venv, before installation
+or any SDK test. Test session10075 is TERMINAL (43a2be exit1); readback21556 is
+TERMINAL (b56fad exit0). Eight source contracts passed. The233input payload
+staged successfully. The setup monitor then refused conditionM02 at line79:
+`python/lib/python3.14/site-packages/pip/_internal/utils/__pycache__/direct_url_helpers.cpython-314.pyc.130252332553712`
+disappeared between directory enumeration and lstat. Its metadata is unknown;
+the witness establishes that observation/source point, not the file's identity.
 
-A narrow telemetry fix now moves the version-only local_runtime import from
-module scope into the parent constructor. Root verified that the complete
-production AST differs only by that move and that the entire original test AST
-is preserved. One new cold-process regression rejects any local_runtime import
-while importing the actual worker target; telemetry now has15cases.
-Seven source checks passed on native Python3.14.7 in0.14s (new regression plus
-six existing validation/schema/fork cases). Source/wheel hashes matched pre/post;
-all owned processes closed. Review:
-`E/telemetry-lean-spawn-root01-independent-review.json`, SHA256
-`408bc169080f1cd654f8678b94ec6347d9c15cf0b6799c005fe2c5cdaa9bcd91`.
-This source check does not establish a Linux startup-time fix.
+All ten retained raw files were independently replayed. Zero SDK cases were
+collected; installation/custody checks after setup were not reached, and no
+post-custody pass is claimed. All observed owners closed cleanly. Review:
+`E/linux-telemetry50-root01-independent-review.json`, SHA256
+`0d8132b171a6a0ec99d80047c123d4bcaccf12d8eefcaac93e7383180fe33170`.
+Facts: `E/root128-runtime-facts.json`. No Root runtime handle is live.
+The first auditor assumed every setup command passed; a separate completion
+admits a failed last setup command only when host and guest both failed, while
+requiring all preceding commands to pass. It truthfully records zero SDK tests.
+Both original auditors and the unexecuted first reader assembly are preserved.
 
-Next build fresh packages from the committed telemetry change, independently
-verify the archives, and install them into a new Linux root for35encoding+
-15telemetry=50cases. Reuse the proven preparation/build helper bodies and bounds;
-review exact namespace/commit substitutions. Do not rerun an old wheel or mutate
-failed roots. Preserve all original39test bodies/timeouts and the original
-600s/2160s/2190s/fixed5s bounds. Whole suites, platform, performance, endurance,
-capacity and exact final native-source qualification remain open.
+Pinned CPython and pip sources now explain this publication pattern. Root
+verified five stdlib bodies against the guest manifest and the exact bundled
+pip wheel/installer member. Pip explicitly calls compileall, which reaches
+_write_atomic and renames a cache.pyc.<id> temporary file into place. The actual
+writer PID remains inferred. -B does not suppress that explicit compilation;
+an environment-loss explanation was not established. Proof/review:
+`E/linux-venv-pip-atomic-provenance-root01/source-proof.json`, SHA256
+`8c32a1ef8dc57893aca05a25a306a098d823b467f21c67e22fa08c59f523e25b`,
+`E/linux-venv-pip-atomic-provenance-root01-independent-review.json`, SHA256
+`a81355465f6ea2d99702953425fa7b63ac24aa73c8ae7caf8de19a59f46fba8a`.
 
-The repaired build03 (clean commit a112b5b0) and five archives passed all five
-maintained package steps and independent review before the49case install.
-Its archive review is `E/linux-encoding-distribution-build-root03-independent-review.json`,
-SHA256`1c28d0a20cf650001372ac0edca42f4bf524d671ba879603e70029861bb39989`.
-All earlier failures remain. Source-only controls first hit sandbox process
-inspection PermissionError after seven passing tests; the old group was verified
-absent and an unchanged fresh owned run passed with required inspection access.
-The frozen decoder's incomplete selector was fixed in a separate completion;
-two correspondence checks and the actual readback/replay passed. Root admission
-initially used an8MiB default for the12MiB checkpoint; a retained successor used
-the established16MiB allowance only for checkpoint metadata. No SDK test, study
-limit or runtime guard was relaxed. Publish final markers last and execute only
-after separately successful admission.
+Next review the separate `E/linux-pip-atomic-monitor-profile-source01` proposal:
+only python-venv, exact404pip-source-derived cache temporary names, fresh
+private parent/absence and matching installed source hash/metadata joins, with
+negative controls. It is not admitted or executed. Do not add a blanket FileNotFound exemption,
+relax deadlines or alter SDK assertions. Preserve the failed50root. A fresh
+successor must test the same35encoding+15telemetry cases and independently retain
+its raw evidence. One inherited descriptive function-count field in source50
+is stale; Root used actual whole ASTs and verified the added regression instead.
+Correct that descriptive field in a successor; never mutate the frozen packet.
+
+The latest completed SDK diagnostic remains the earlier49case run:
+45passed/4telemetry startup failures in59.50s, all35encoding cases passed.
+The lean-import change and its new cold-process regression passed seven native
+source checks in0.14s. Its Linux timing effect is still unproved because the
+new50attempt never reached tests. Whole suites, platform, memory/performance,
+endurance, capacity and exact final native-source qualification remain open.
 
 The narrow request encoder fix is implemented and passed all35 source encoding
 tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
@@ -99,8 +108,8 @@ Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
 SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
 Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
 All Root test/read handles are terminal; no endurance study is running.
-Public297 confirmed lin01 Running with unchanged PID/birth identities; macOS and
-Windows are Stopped. This observation is historical; next public counter298.
+Public299 confirmed lin01 Running with unchanged PID/birth identities; macOS and
+Windows are Stopped. This observation is historical; next public counter300.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -320,11 +329,11 @@ do not silently waive these gates or repeatedly ask the same questions.
 `V` = `/Volumes/BlackThread_4/cigar-0.15.0-qualification`.
 
 Latest fully verified checkpoint before this update:
-`E/continuation-after-linux-root126.json`,11974040bytes/SHA256
-`102392d47ac8dbd0dc92de2e7659c68a185400f1a12e42abafb7313fc79cdf0c`.
-Verification covers39311critical/41763supplemental leaves, all55protected
+`E/continuation-after-linux-root127.json`,11978805bytes/SHA256
+`9fad333fe38bf548865879e5348e4daea8381c1745dc840c56a34995f99e29fc`.
+Verification covers39312critical/41913supplemental leaves, all55protected
 benchmarks and all13categories. After persist+verify use
-`E/continuation-after-linux-latest-verified127.json` for this update.
+`E/continuation-after-linux-latest-verified128.json` for this update.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
 all 55 dirty benchmark inputs protected and held-out labels sealed. The inherited
