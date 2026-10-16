@@ -274,6 +274,53 @@ required. Do not repeat these successful diagnostic cells without a material
 change requiring new evidence. No Root SDK process or endurance study is live.
 <!-- END CURRENT MAC INSTALLED -->
 
+<!-- BEGIN CURRENT MAC FULL SDK -->
+**Full macOS SDK qualification remains pending. Two diagnostic attempts failed.**
+The next workload is maintained `qualify_context_distribution.py prepare`,
+including complete installed wheel/sdist Python suites and all 47 emitted Node
+test files. Five 30-second preflight commands and fourteen 900-second commands
+each have a canonical owner; a prospective 13,200-second aggregate includes
+600 seconds for setup. Private external stage/log/cache and temporary outputs
+are separately bounded at 8 GiB each, 100,000 entries, 8 MiB per log stream and a
+200 GiB external free floor. This is a separate declared workload, not a change
+to earlier subset or failed Linux profiles. Current Python 3.14.7/Node 24.19.0,
+19 Python wheels, a separate uv tool wheel and six Node dependency archives
+are pinned. A later OS-enforced offline phase remains required.
+
+Frozen Source01 vector SHA256
+`02475b691aada9a9bb135c4a0d8f0f4860b1ee363739e6fb9c361ab743ab46ca`
+passed 11 canonical controls and independent source admission, but actual
+host 40268 terminated (`a32488`, exit1) before acquiring any SDK command owner.
+Its candidate copy omitted ten top-level distribution build logs required by
+the unchanged verifier. Failure review independently matched all 278 copied
+files to their originals and joined the ten omitted logs to candidate checks:
+`E/darwin-c6-full-sdk-root01-failure-independent-review.json`, SHA256
+`4d8f63e4c58c7851e333937614be901f79a6e34140d3366ad78bbffbc72c8147`.
+An earlier canonical-control attempt passed its 11 tests but failed scoped
+process inspection under the sandbox; its original failure is retained. A
+separate scoped check found that group absent; the authorized fresh control
+run then passed. No original failure was relabeled.
+
+Source02 adds those exact ten logs and bounded outer-failure diagnostics.
+Its 16 canonical controls and independent admission passed. Frozen vector SHA256
+`1e3ccee853924b878403f6d78c179c076a624af475bfdf9b9bdc8b9a3ea42ce4`.
+Actual host 7934 terminated (`b6fdd6`, exit1): all five preflights passed, then
+the resource monitor refused a type/mode during `wheel-venv`. All six canonical
+owners closed streams, retained 0, reported no cleanup errors and ended with
+their scoped groups not running within their original boundaries. Original
+runtime post-custody is unknown. The bounded raw witness records
+`FullSDKTypeMode` but no refused pathname. Later metadata separately observes
+a zero-byte mode-0666 uv `.lock` under private mode-0700 temporary ancestors; it does not
+prove the historical refused leaf. Independent raw failure review:
+`E/darwin-c6-full-sdk-root02-failure-independent-review.json`, SHA256
+`795cc1519a021349d7dad00678a4136da896a3aa59f0dbf7b9546c36ade8982d`.
+
+Next: finish/review Source03's narrowly authenticated uv temporary-lock role
+and negative controls before a fresh attempt. Preserve both failed roots,
+source packets, raw logs, original workload/assertions and all 13 release gates.
+No full SDK suite has completed, and no Root qualification process is live.
+<!-- END CURRENT MAC FULL SDK -->
+
 
 Exact macOS-compatible Hypothesis 6.168.0, protobuf 7.36.2 and uv 0.12.18 wheels
 were acquired from official PyPI metadata/files and independently rehashed with
@@ -835,16 +882,17 @@ Latest full historical checkpoint130:
 `E/continuation-after-linux-root130.json`, 11989106 bytes / SHA256
 `f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`.
 Its audit covered39315 critical/43688 supplemental leaves. Current incremental
-checkpoint: `E/continuation-after-macos-fixed-latest01.json`, after its writer
-completes. It links the verified monitor checkpoint and adds the frozen Source03
-fix, canonical controls/admission, actual minimum-Node62-command pass and its
-independent raw audit, with all55 protected benchmark bodies. Earlier current
-passes, failures and mechanism evidence remain linked. Historical archive payloads
-and complete OS/toolchain closure are not replayed by this increment.
-Current documentation preimages: `E/mac-installed-fixed-documentation-preimages.json`.
+checkpoint: `E/continuation-after-macos-full-sdk-latest01.json`, after its writer
+completes. It links the verified installed-fix checkpoint and adds the frozen
+full-SDK Source01/02 packets, canonical controls/admissions, both actual failures,
+raw failure audits and all 55 protected benchmark bodies. Earlier runtime passes
+and failures remain linked. Full staged-output bodies, historical archive payloads
+and complete OS/toolchain closure are not replayed by this increment; the scoped
+failure audits describe their own fresh body checks.
+Current documentation preimages: `E/mac-full-sdk-documentation-preimages-root01.json`.
 Earlier mappings/checkpoints remain retained. If publication is incomplete, use
-`E/continuation-after-macos-monitor-latest01.json`. The active implementation
-agent is preparing the maintained full-current SDK profile; mutable work is
+`E/continuation-after-macos-fixed-latest01.json`. The active implementation
+agent is preparing full-SDK Source03's narrow uv lock rule; mutable work is
 excluded until frozen/reviewed. No SDK process is live.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
