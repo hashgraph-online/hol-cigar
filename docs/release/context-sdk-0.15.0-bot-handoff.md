@@ -159,9 +159,9 @@ aggregate/8MiB combined-log/fixed5 failure limits remain unchanged. The256MiB
 stage/log and4GiB temporary bounds and200GiB external reserve remain enforced.
 The original framework-Python plan remains byte-identical and unexecuted; the
 standalone plan changes only its Python binding. Every baseline input remains
-immutable. Python's descendant bytecode is confined to the private external
-runtime and separately observed/bounded; generated caches are not independently
-qualified code. Top-level `-B` is not a transitive no-bytecode guarantee.
+immutable. Mutable caches remain external: projected prefix caches count
+against the256MiB stage/log budget; generated runtime-local caches additionally
+have a128MiB cap. Generated caches are not independently qualified code. Top-level `-B` is not a transitive no-bytecode guarantee.
 
 External CPython3.14.7 came from the public, exact-SHA Astral standalone asset.
 Independent origin/custody probe:
@@ -171,28 +171,62 @@ It verified all1689 files/eight aliases before/after and private executable,
 prefix, import and stdlib origins; it does not establish complete OS/library
 closure. The original system-framework cache-write concern was not waived.
 
-The separate minimum-Node24.10.0 cell, using the same Python3.14.7, is FAILED.
-Host14233 is TERMINAL (`e2c0d3`, exit1), after four commands. The fourth (offline
-npm install) stopped on `FileNotFoundError` in the monitored execution; its exact
-path/stack was not retained, so the causal race is not established. Cleanup
-recorded `owned-group-disposal: ValueError` and `owned-group-kill: PermissionError`.
-Leader returncode was-9, streams closed and retained handle count0, but the last
-in-window group observation was still running. A later scoped `/bin/ps` query of
-only group21941 returned1 with empty stdout/stderr (`08e8c4`), establishing
-absence then, not successful original five-second cleanup. Full runtime post
-custody remains unknown. Preserve the failure, partial output and raw receipts:
-`V/darwin-c6-installed-sdk-minimum-node-controller-root01/failed-result.json`,
-19798 bytes / SHA256
-`3e8708558a649dc0bf0f0a1c8a8434daa20edb95ed89e471b3732204d6f6743b`.
-Terminal facts: `E/darwin-c6-installed-minimum-node-root01-terminal-facts.json`.
-Independent failure replay passed, with `study_passed:false` and original group
-disposal explicitly unverified:
-`E/darwin-c6-installed-sdk-minimum-node-root01-independent-review.json`,26509 bytes /
-SHA256`01ee3ff7726cacdc2b6547142f214ca05cf1202545c41d8647e78182a54fbde6`.
+Both minimum-Node attempts are FAILED. Their plans bind Python3.14.7/Node24.10.0;
+Source02 stopped before any Node command.
+Preserve Source01/root01: four commands completed; npm install stopped on
+`FileNotFoundError`, with disposal/kill errors and unknown runtime post-custody.
+Its later empty scoped process observation does not grant original cleanup
+credit. Independent failure review remains
+`E/darwin-c6-installed-sdk-minimum-node-root01-independent-review.json`, SHA256
+`01ee3ff7726cacdc2b6547142f214ca05cf1202545c41d8647e78182a54fbde6`.
+Exact original missing path/cause remains unknown.
 
-Next: establish the monitor failure using retained evidence or a separately
-source-bound diagnostic successor before another minimum-Node attempt; do not
-retry into either acquired root, renew a failed clock, or relabel this failure.
+**Source02 captured a concrete monitor refusal, before any SDK probe.**
+Frozen vector `E/darwin-c6-installed-sdk-source02/final-source-vector.json`,
+12129 bytes / SHA256
+`25e11a2e9d9dfd0b976ffae23c3a5335f984df87761d420946f0785d853cb422`.
+It preserves the entire original monitor body, helpers, input catalogs and all
+limits; only bounded exception capture and a transparent owner proxy were added.
+Seventeen canonical controls passed, including whole-module restoration,
+identical exception/owner-row preservation and refusal to publish after expiry
+or with a mismatched ledger. Root admission verified1993 pins plus all1689
+runtime files/eight aliases and55 protected benchmark bodies:
+`E/darwin-c6-installed-source-root02-independent-review.json`, SHA256
+`8b97824ab3a600b347e56efcf918920ac0312321cb4a3b7175fbb3219fad585d`.
+
+Host10855 is TERMINAL (`8d088c`, exit1). The first command, virtual-environment
+creation, stopped when a disappearing output path reached `MutableAbsenceRole`:
+`monitor` → `monitor_impl` → `MutableAbsence.absent` → `require`. This establishes
+a disappearance outside the two enrolled tmp/npm-cache roles, not its exact
+filename: the top-level ValueError witness did not retain the preceding
+FileNotFoundError context. The1306-byte witness is under
+`V/darwin-c6-installed-sdk-minimum-node-controller-root02/commands/0/monitor-first-refusal.json`,
+SHA256`2f24e0b9748521be54d0b36659645ebbea474b876f7b3cf55748824fa5d93198`.
+The failed command's cleanup passed within its original fixed5 allowance:
+streams closed, retained0, cleanup errors[] and final scoped group not running.
+Runtime post-custody remains unknown. Failed controller7528 bytes / SHA256
+`693cf5d7563155f8f40198f57a2e76f5f2c502af01bfc109444568b6677102ec`.
+Independent failure/witness replay passed with `study_passed:false`:
+`E/darwin-c6-installed-sdk-minimum-node-root02-independent-review.json`,27870 bytes /
+SHA256`9fcfaa992b32f1edf7879981e255d8069747bd41ae60e0086a0666213dc0c655`.
+
+Two source-backed findings guide the fix. A deterministic fixture reproduced
+the original mutable-absence implementation raising FileNotFoundError when an
+enrolled temporary directory disappears between stat/open while its private root
+stays unchanged. Separately, all277 retained root02 cache paths map to1463 pinned
+runtime/bundled-pip source roles. The pinned venv helper preserves the projected
+`PYTHONPYCACHEPREFIX`; bundled pip explicitly calls forced compileall, creating
+legitimate temporary bytecode files under the installed-output root's `home/pycache` directory. Source/path mapping
+does not prove bytecode semantics or the exact historical missing filename.
+Evidence: `E/darwin-c6-installed-mutable-absence-open-race-root01/result.json`,
+SHA256`524e9011fbef254e7dd8078b4acc72d0ef4119bbdd6ec4a5b5fe5131d96a48ac`,
+and `E/darwin-c6-installed-prefix-cache-mechanism-root01.json`, SHA256
+`cb01a374f68e3a4ca4d0d0744a8c14c4071b38b7bfff8bc52e2a21294a468489`.
+
+Next: complete/review a narrowly mapped cache-temporary role and bounded,
+root-anchored mutable-absence fix, with deletion/replacement/symlink/unknown-path
+negative controls. Use fresh roots for a prospective attempt; neither prior
+failure is a pass. No further unchanged diagnostic retries are planned.
 Minimum macOS Python3.14.0, complete SDK suites, other platforms and all13 release
 categories remain pending. Original four Linux Python startup failures stay
 failed. No Root SDK process or endurance study is currently live.
@@ -773,16 +807,16 @@ Latest full historical checkpoint130:
 39315 critical / 43688 supplemental leaves; docs commit
 `3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
 `E/root131-all-preimages.json`. The current incremental checkpoint is saved at
-`E/continuation-after-macos-installed-latest01.json` after its writer completes.
-It links the verified Mac distribution checkpoint and adds the external runtime
-acquisition/probe, frozen installed packet/controls/admission, actual current
-pass, minimum failure and independent raw audits, plus all55 protected benchmark
+`E/continuation-after-macos-monitor-latest01.json` after its writer completes.
+It links the verified installed checkpoint and adds the instrumented
+Source02 packet/controls/admission, actual failure/witness audit, deterministic
+disappearance regression and mapped-prefix cache mechanism, plus all55 protected
 bodies. Historical leaves/test archive payloads and complete OS/toolchain closure
 are not replayed by this increment. Documentation preimages:
-`E/mac-installed-documentation-preimages.json`; prior mappings/checkpoints remain
+`E/mac-installed-monitor-documentation-preimages.json`; prior mappings/checkpoints remain
 retained. If publication is incomplete, use
-`E/continuation-after-macos-distribution-latest01.json`. The active implementation
-agent is preparing a separate monitor-diagnostic successor; mutable work is
+`E/continuation-after-macos-installed-latest01.json`. The active implementation
+agent is preparing the separate mapped-cache/mutable-absence fix; mutable work is
 excluded until frozen/reviewed.
 Do not run a historical document verifier against changed current paths without
 applying the recorded preimage mapping. No owned qualification handle is live.
