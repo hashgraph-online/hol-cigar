@@ -18,6 +18,32 @@ from cigar_sdk.telemetry_isolation import IsolatedTelemetryExporter, _decode, _r
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+def test_worker_target_import_does_not_load_local_runtime():
+    import subprocess
+    import sys
+
+    module_path = Path(sys.modules[IsolatedTelemetryExporter.__module__].__file__).resolve()
+    code = """import importlib,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+assert 'cigar_sdk.local_runtime' not in sys.modules
+class RefuseLocalRuntime:
+    def find_spec(self,fullname,path=None,target=None):
+        if fullname=='cigar_sdk.local_runtime' or fullname.startswith('cigar_sdk.local_runtime.'):
+            raise AssertionError('TelemetryWorkerImportedLocalRuntime')
+sys.meta_path.insert(0,RefuseLocalRuntime())
+module=importlib.import_module('cigar_sdk.telemetry_isolation')
+assert Path(module.__file__).resolve()==Path(sys.argv[2]).resolve()
+assert module._run_worker.__module__==module.__name__ and callable(module._run_worker)
+assert 'cigar_sdk.local_runtime' not in sys.modules
+"""
+    subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code, str(module_path.parents[1]), str(module_path)],
+        check=True,
+        timeout=10,
+    )
+
+
 def record(buffer):
     buffer.record(
         operation="compile", outcome="ok", dispatch="completed", total_ms=1, queue_us=1, service_us=1, pending=0

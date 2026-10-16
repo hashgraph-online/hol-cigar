@@ -19,7 +19,6 @@ from multiprocessing.connection import Connection
 from pathlib import Path
 from typing import Any
 
-from cigar_sdk.local_runtime import LOCAL_CONTEXT_CORE_VERSION
 from cigar_sdk.telemetry import LocalTelemetryBuffer, OpenTelemetryBridge, validate_batch
 
 _PROTOCOL = "cigar.telemetry-transport.v1"
@@ -158,6 +157,8 @@ class IsolatedTelemetryExporter:
         self._batch_size = batch_size
         self._interval = interval_ms / 1000
         self._timeout = timeout_ms / 1000
+        from cigar_sdk.local_runtime import LOCAL_CONTEXT_CORE_VERSION
+
         version = LOCAL_CONTEXT_CORE_VERSION
         self._resource = {
             "sdk_language": "python",

@@ -25,41 +25,55 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
-The repaired diagnostic distribution build passed from clean commit
-`a112b5b0c9b3f7cf64314f81a1451009f901fc81`. Build03 is TERMINAL:
-session50850/tool f7f437 exit0. All five maintained package steps and four owned
-process groups passed. No monitor refused; all inputs were reauthenticated.
-Independent archive review passed (tool dc88f4), covering7870pins and five archives:
-`E/linux-encoding-distribution-build-root03-independent-review.json`, SHA256
-`1c28d0a20cf650001372ac0edca42f4bf524d671ba879603e70029861bb39989`.
-It verified the encoder fix, repaired guides, genuine worker and focused test
-sources in the archives. The candidate remains diagnostic, not release-qualified.
+The new installed-wheel diagnostic collected all49cases:45passed and4failed
+in59.50s. All35encoding cases passed, including the former boundary-request
+failure. The four failures are telemetry startup timeouts (indices35,36,38,39):
+two flush checks, the startup-failure reason check, and the in-flight wait.
+The original test assertions and deadlines were unchanged.
 
-New wheel: `V/linux-encoding-distribution-build-root03/artifacts/hol_cigar-0.15.0-py3-none-manylinux_2_28_x86_64.whl`,
-4926331bytes/SHA256`568312e3af33d00653cfed2fa6d819e024d3deb5928e6d61446c233880002651`.
-Clean preparation03 was independently verified:416public source files,
-2884staged+2954shared tool files,44native artifacts/68core inputs, nine closed
-owners and all55protected benchmarks. Review:
-`E/linux-encoding-clean-staging-root03-independent-review.json`, SHA256
-`1ac2397af85dd42e36a1d964c58289a4bb836e630d4257061d9544563a13ffcf`.
-Native core bytes match the older worker receipt; a final exact-commit native
-build is still required. These build checks do not establish installed tests.
+Actual test session84314 is TERMINAL (tool5af4b7 exit1); readback session39088 is
+TERMINAL (a22153 exit0). Fresh venv creation, offline installation of the new
+wheel+15dependencies and pip check passed. Independent replay verified the
+complete collection/summary,25retained raw files, all69SDK/2730dependency members,
+2651runtime files and52cache roles before tests. Post-custody remains unknown
+after the failed command; all observed owners closed cleanly. Review:
+`E/linux-encoding49-root01-independent-review.json`, SHA256
+`073d9d577b0a28b0d08135e4ad381e86ba4e7049fd8eede4ee98f5ed0db1fe91`.
+Runtime facts: `E/root127-runtime-facts.json`. No Root runtime handle is live.
 
-Next complete/review `E/linux-encoding49-install-diagnostic-source01` (currently
-DRAFT, no execution): fresh offline venv installation of the new wheel and the
-same15dependencies, pip check, installed origin checks, then all35encoding+
-14telemetry cases. Preserve all original39test bodies/assertions/timeouts and
-original600s/2160s/2190s/fixed5s bounds. Use fresh coherent guest/host/readback
-roots; do not execute a draft or reuse the failed old installed wheel.
+A narrow telemetry fix now moves the version-only local_runtime import from
+module scope into the parent constructor. Root verified that the complete
+production AST differs only by that move and that the entire original test AST
+is preserved. One new cold-process regression rejects any local_runtime import
+while importing the actual worker target; telemetry now has15cases.
+Seven source checks passed on native Python3.14.7 in0.14s (new regression plus
+six existing validation/schema/fork cases). Source/wheel hashes matched pre/post;
+all owned processes closed. Review:
+`E/telemetry-lean-spawn-root01-independent-review.json`, SHA256
+`408bc169080f1cd654f8678b94ec6347d9c15cf0b6799c005fe2c5cdaa9bcd91`.
+This source check does not establish a Linux startup-time fix.
 
-All prior failures remain preserved. Build02 refused stale generated guides;
-the maintained generator repaired five copies and its --check passed before
-build03. The first build03 independent reader refused the exact macOS Git
-launcher with78links. A new reader admitted only that pinned identity and full
-metadata; ordinary inputs retain the one-link guard. Both attempts and the
-correction are retained. No product/build change or runtime retry followed that
-reader refusal. Publish final markers last and execute only after a separately
-successful Root admission. No Root runtime handle is live.
+Next build fresh packages from the committed telemetry change, independently
+verify the archives, and install them into a new Linux root for35encoding+
+15telemetry=50cases. Reuse the proven preparation/build helper bodies and bounds;
+review exact namespace/commit substitutions. Do not rerun an old wheel or mutate
+failed roots. Preserve all original39test bodies/timeouts and the original
+600s/2160s/2190s/fixed5s bounds. Whole suites, platform, performance, endurance,
+capacity and exact final native-source qualification remain open.
+
+The repaired build03 (clean commit a112b5b0) and five archives passed all five
+maintained package steps and independent review before the49case install.
+Its archive review is `E/linux-encoding-distribution-build-root03-independent-review.json`,
+SHA256`1c28d0a20cf650001372ac0edca42f4bf524d671ba879603e70029861bb39989`.
+All earlier failures remain. Source-only controls first hit sandbox process
+inspection PermissionError after seven passing tests; the old group was verified
+absent and an unchanged fresh owned run passed with required inspection access.
+The frozen decoder's incomplete selector was fixed in a separate completion;
+two correspondence checks and the actual readback/replay passed. Root admission
+initially used an8MiB default for the12MiB checkpoint; a retained successor used
+the established16MiB allowance only for checkpoint metadata. No SDK test, study
+limit or runtime guard was relaxed. Publish final markers last and execute only
+after separately successful admission.
 
 The narrow request encoder fix is implemented and passed all35 source encoding
 tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
@@ -91,8 +105,8 @@ Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
 SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
 Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
 All Root test/read handles are terminal; no endurance study is running.
-Public295 confirmed lin01 Running with unchanged PID/birth identities; macOS and
-Windows are Stopped. This observation is historical; next public counter296.
+Public297 confirmed lin01 Running with unchanged PID/birth identities; macOS and
+Windows are Stopped. This observation is historical; next public counter298.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -319,14 +333,14 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint125: `E/continuation-after-linux-root125.json`,
-11971410bytes/SHA256`664fa75db2e9a19b95811cff863be1c9647b4e06a7143734f74e809716649482`,
-39310critical/40333supplemental leaves; commit`a112b5b0c9b3f7cf64314f81a1451009f901fc81`.
-Both125documents are retained in `E/root126-all-preimages.json`.
-Driver `E/write-review-continuation-root126.py` expects exactly those two documents
+Fully verified checkpoint126: `E/continuation-after-linux-root126.json`,
+11974040bytes/SHA256`102392d47ac8dbd0dc92de2e7659c68a185400f1a12e42abafb7313fc79cdf0c`,
+39311critical/41763supplemental leaves; commit`76dc0236560b7934de1df25d476c552b53ba8484`.
+Both126documents are retained in `E/root127-all-preimages.json`.
+Driver `E/write-review-continuation-root127.py` expects exactly the two documents and two telemetry files
 in the next local commit. After persist+verify use
-`E/continuation-after-linux-latest-verified126.json`. It preserves all prior
-failures plus actual preparation03, build03 and independent archive evidence.
+`E/continuation-after-linux-latest-verified127.json`. It preserves all prior
+failures plus the complete installed49raw replay and telemetry lean-import change.
 No owned qualification handle is live. Never pin mutable drafts/live outputs.
 Metadata parsing allows16MiB; runtime/study/numerical caps are unchanged.
 Historical931held-input provenance remains unknown; preparation read only declared
