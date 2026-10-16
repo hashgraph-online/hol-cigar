@@ -19,7 +19,74 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
-<!-- BEGIN CURRENT C7 EXECUTION -->
+<!-- BEGIN CURRENT C8 EXECUTION -->
+**C8 source is captured and independently verified; native/build/SDK remain pending.**
+Frozen candidate commit: `a21a85c527a29a58cb45251cd418ee3f1776ceda`,
+epoch1792186410, at `V/mac-native-c8-clean-root01`. Use this clean clone, not
+later documentation-only W HEAD. No endurance or SDK run is active.
+
+The committed release-tool fix supplies the exact authenticated runtime archive
+closure directly to the offline npm consumer install. Runtime dependencies stay
+separate from the six-archive OpenTelemetry/test project. Missing, corrupt,
+duplicate, wrong-version, ranged, conflicting or unregistered dependency inputs
+are refused; no registry resolution is invented. All46 previous release tests
+and seven new methods passed (53 total). A fresh-cache real npm regression
+retains the original failing application rc1 and corrected rc0, both with clean
+canonical supervisors and actual process-group disposal. The unchanged installed
+dependency receipt confirms protobuf2.12.1 only, with no OpenTelemetry packages.
+This is synthetic package-metadata evidence, not a C8 SDK qualification.
+Validation: `E/darwin-c8-offline-npm-fix-validation-root01.json`, SHA256
+`feeae64a3a31ae468651919ca56f7c9a5ef7bbc39b5acacd6b7c4a4b8b3b9c3e`.
+Root independent review c3871c freshly joins source/Git blobs, unit raw logs,
+both application receipts/streams/groups, original90/30/fixed5 clocks, dependency
+receipt, all1874 tool bodies and55 protected inputs:
+`E/darwin-c8-offline-npm-fix-root01-independent-review.json`, SHA256
+`4d6d5272b6bc7835f941179fcd2e39e99d35ff4bc7835a9ec80e9ede4fa91218`.
+
+C8 capture Source01 vector: `E/darwin-native-c8-capture-source01/final-source-vector.json`,
+SHA256`850d272bd2c9beb775915339261bf2c90836417b3749642f2f28a92a57cfba84`.
+All eight canonical controls passed in Root02 (413d13), original30/fixed5.
+Root01's eight methods passed but its canonical owner failed sandbox permission
+checks when observing its process group. That failure remains retained. A later
+scoped /bin/ps observation found no rows in group92743; it does not change the
+original failed receipt. Root02 used the same source/workload under authorized
+process supervision; no guard/bounds change. Admission73b07d passed:
+`E/darwin-native-c8-capture-source-root01-independent-review.json`, SHA256
+`9421a38c74882500341db226c1207ae888b7e1418676b7bb670fe415120714e8`.
+
+Actual capture session15792 is TERMINAL (7e5eae,exit0), with seven original
+Git-only owners under600/fixed5 and all roles/disposals successful. Capture:
+`V/mac-native-c8-source-capture-root01/source-capture.json`, SHA256
+`9653b0dc99fb730dbcbbf19189527a7dc41a88d61fc2bbf778ea916bd1003500`.
+Root independent review ba4172 freshly joins all416 public bodies plus Rust
+configuration to Git blobs/modes, raw commands/clocks/journals and protected55:
+`E/darwin-native-c8-capture-root01-independent-review.json`, SHA256
+`ef2d847a0859f846fbc5bdbdecc58425e16fd21febb0da1becbb289cccf328f9`.
+The416-file source binding changes only the qualifier relative to C7; added
+release tests are outside that public roster and remain bound by full Git tree
+metadata. No inherited C7 build or Python pass qualifies C8.
+
+Next: finalize/admit C8 native packet `E/darwin-native-c8-source01`, preserving
+all36 canonical controls and eleven maintained commands, original3600/600/1800/
+fixed5,31,045 inputs and read-only vendor policy. Proposed outputs are
+`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c8-root01`
+and its `-owner` sibling, with TMP `V/darwin-native-c8-tmp-root01`. No native build
+has been dispatched yet. Then build fresh distributions and run both full Python
+suites plus all47 Node files. Preserve failed C7 archives/logs/results unchanged.
+
+The C7 offline operational draft stays unexecuted and nonbindable after failed
+C7 prepare. Ten pure draft controls passed; archive derivation is wheel69/sdist64/
+npm210 members, with exact namespace refusal for unbound pyc/cache/source files.
+These are support controls only. A C8 successor must bind actual passed C8 prepare
+and independent audit, retaining all188 launches/172 oracles/15 Runner calls/
+516 comparisons and both real denied socket attempts under whole-master sandbox,
+original19290/600/30/900/fixed5. No offline/network-policy pass is claimed.
+Read-only current/minimum runtime preparation remains available; the full minimum
+runtime SDK matrix and all13 qualification categories remain open. The single-
+volume2,151,019,446,272-byte endurance capacity gate remains unresolved.
+<!-- END CURRENT C8 EXECUTION -->
+
+<!-- BEGIN HISTORICAL C7 DIAGNOSTIC -->
 **C7 native build and independent raw verification passed. Do not rerun it.**
 Host session85210 is TERMINAL (`529420`,exit0), completed in2093.892521958s
 within original3600/600/1800/fixed5 bounds. All11 maintained commands passed,
@@ -34,8 +101,8 @@ It joins raw commands, tests/probes, artifacts and complete pre/post custody
 reports. The actor performed live31045body reads; this audit freshly joins report
 bodies/pins/metadata/anchors, not another original-input body census. No full OS
 closure, independent second build or release qualification is established.
-No endurance study is running. Full SDK diagnostic session84433 was confirmed
-live by poll05d6b5; observe that same handle without restarting on timeout.
+No endurance study or full SDK run is active. Session84433 is TERMINAL
+(cc15d8,exit1); preserve its complete failure and do not restart that packet.
 
 C7 is frozen from clean commit `3648ca50b1884139f58571dfb6013bad8a46f813`,
 epoch1792181408, at `V/mac-native-c7-clean-root01`. This contains the committed
@@ -82,10 +149,10 @@ Build review: `E/mac-c7-distribution-build-root01-independent-review.json`, SHA2
 It replayed the whole maintained verifier, authenticated5838 tool bodies, all5
 archives and exact C7 source/native joins. Diagnostictrue/release-readyfalse are
 retained; the final-release verifier correctly refused this diagnostic candidate.
-The maintained full SDK diagnostic is now running from these fresh archives
-under read-only PythonRuntimeRoot02, unchanged zero-skip gate, wheel/sdist suites
-and all47 Node files. Session84433 was dispatched as dc61af; poll that same handle.
-Do not execute old RuntimeRoot01 or rerun completed builds.
+The maintained SDK diagnostic ran from these fresh archives under read-only
+PythonRuntimeRoot02. Both full Python suites passed840 tests and209 subtests
+with zero skips, but npm consumer installation failed before the47 Node files
+could run. Do not execute old RuntimeRoot01 or rerun completed C7 builds.
 
 Offline supportSource02 preserves original application exits/stdin/separate
 streams and joins application timestamps within the original canonical owner.
@@ -111,7 +178,7 @@ resource bindings are pending. The complete offline packet still requires188 lau
 and both real socket denials under OS-enforced network denial. Preserve original
 19290/600/30/900/fixed5 limits; no test substitution or timer renewal.
 
-**Full SDK Source02 is finalized, admitted and dispatched; no outcome yet.**
+**Full SDK Source02 is finalized and admitted; actual attempt failed at npm install.**
 Source01 remains retained after two pre-publication finalizer refusals: its262-leaf
 roster omitted24 nested telemetry fixture emissions. Source02 closes all286
 candidate leaves, including those24 files and ten build logs. All73 public
@@ -129,13 +196,26 @@ The first admission refused historical/current proof pin identity. Both bodies
 are independently authenticated and parsed-object equal; sorted JSON encoding
 makes their bytes/SHA distinct. Only Root's reviewer was corrected; old reviewer
 preimage `E/c7-full-sdk-admission-before-proof-identity-root02.py` is retained.
-Actual session84433 uses original13200 aggregate/600 setup/14x900/fixed5 bounds,
-with five preflights and14 maintained commands, no outer collector. Roots:
+Actual session84433 ended cc15d8,exit1, under original13200 aggregate/600 setup/
+14x900/fixed5 bounds, with17 owners launched and cleanly disposed. Roots remain
 `V/darwin-c7-full-sdk-root01` and `V/darwin-c7-full-sdk-controller-root01`.
-Poll the same handle to terminal, then independently audit its actual result via
-`E/review-darwin-c7-full-sdk-success-root02.py VECTOR_SHA ACTUAL_RESULT_SHA`.
-That auditor remains unexecuted. Its separate11 parser controls passed, including
-refusal of historical two-skip JUnit output. No SDK/offline/release pass is claimed.
+Failure result:13184 bytes, SHA256
+`4e4afa343411907742c98b37c13f75bb201d2b63e41e7ceafaae9846c73cf0e3`.
+Both complete Python suites passed840 tests and209 subtests with no skips;
+wheel/sdist rosters and explicit worker selections match. Six-archive npm test
+installation passed, then main consumer npm-install failed ENOTCACHED seeking
+protobuf registry metadata, despite the exact protobuf archive being present.
+Final npm dependency receipt/tests and offline phase were not reached; original
+actor post-custody remains unknown. Root independent failure review5ac6f9 passed:
+`E/darwin-c7-full-sdk-root01-failure-independent-review.json`, SHA256
+`ac94af6b13dea05f39b1dc311d2422200c6f95028ad798872c540f3c76bbf25a`.
+It freshly replays all17 owners/raw streams/journals/original clocks, both JUnit/
+stdout joins and worker manifests, original inputs/current1689-file runtime and
+all55 protected bodies. Later independent input equality is separate from the
+missing actor post-custody. The success auditor remains unexecuted; its11 parser
+controls passed separately. No full SDK/offline/release pass is claimed.
+The C8 successor above contains the committed runtime-resolution fix. Retain
+this completed C7 diagnostic separately; it cannot qualify the changed C8 source.
 
 **Minimum macOS Python3.14.0 runtime is prepared and independently verified.**
 Frozen Source02 vector: `E/darwin-minimum-python3140-readonly-runtime-source02/final-source-vector.json`,
@@ -160,7 +240,7 @@ reclaimable bytes, still requiring newer-reference checks. No new copy/archive/
 deletion occurred. Main disk remains below the old64GiB profile; external native
 and SDK floors pass, while the separate single-volume2,151,019,446,272-byte
 full-endurance capacity gate remains unresolved. Keep all13 categories open.
-<!-- END CURRENT C7 EXECUTION -->
+<!-- END HISTORICAL C7 DIAGNOSTIC -->
 
 <!-- BEGIN HISTORICAL C6 DARWIN NATIVE -->
 **Fresh Darwin ARM64 native build completed successfully**, Source03.
