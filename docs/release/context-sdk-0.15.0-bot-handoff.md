@@ -25,7 +25,78 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
-<!-- BEGIN CURRENT DARWIN NATIVE -->
+<!-- BEGIN CURRENT C7 EXECUTION -->
+**C7 native build is active: poll existing host session85210; do not restart.**
+It was launched as `d15552` and confirmed live again as `7980e7` on October16.
+The original3600-second aggregate,600-second setup,1800-second command and
+fixed5-second cleanup bounds remain. Output/owner roots are respectively
+`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c7-root01`
+and its `-owner` sibling; temporary data is `V/darwin-native-c7-tmp-root01`.
+There is no C7 native success claim until terminal result and raw audit pass.
+No endurance study or full SDK qualification is currently running.
+
+C7 is frozen from clean commit `3648ca50b1884139f58571dfb6013bad8a46f813`,
+epoch1792181408, at `V/mac-native-c7-clean-root01`. This contains the committed
+wheel-worker selection fix6233da0e. Subsequent documentation commits do not
+change this captured candidate. Use that clone for later packaging, not mutable
+W HEAD. C6 passes below are historical and cannot qualify C7.
+
+The seven-command Git-only capture passed. Root independently read/joined all
+416 maintained public source bodies plus `rust-toolchain.toml`, Git blobs/modes,
+original command clocks, raw streams and clean process-group disposal.
+Capture: `V/mac-native-c7-source-capture-root01/source-capture.json`, SHA256
+`0ac1be1aa7481bffc79ef50b5821042f98540cdd04a2f17e724ff75ce7241739`.
+Review: `E/darwin-native-c7-capture-root01-independent-review.json`, SHA256
+`e79adb33ae431318910efccd6bedfb311fe329d322fdcac9f109ecc58825a3cb`.
+
+Native Source01 passed36 canonical controls. Independent admission freshly
+hashed all31,045 source/vendor/tool inputs,1,633,645,445 bytes, and all55
+protected benchmark bodies. Original vendor remains the authenticated read-only
+input;69 Rust toolchain files are copied. Output/cache/temp remain external.
+Vector: `E/darwin-native-c7-source01/final-source-vector.json`, SHA256
+`560900d9f60f36dcd30c5681bbc0581058903d18c56f3680eea351574ef71856`.
+Admission: `E/darwin-native-c7-source-review-root01.json`, SHA256
+`1f298b55b986144d256afa13632d07f73d2ba44bbd0b83354a78af2d2f14aea8`.
+Prepared success auditor `E/review-darwin-native-c7-build-root01.py` is
+UNEXECUTED; invoke only after actual terminal success, passing host-result SHA.
+Its13 parser/source controls passed using retained C6 raw fixtures, which is
+not a new C7 test outcome. On failure retain original owners/raws and audit it.
+
+Distribution draft `E/darwin-native-c7-distribution-source01` is nonexecutable:
+descriptor/vector intentionally absent until actual C7 native artifact pins and
+independent audit exist. Its11 local controls include checking the preparation
+worker's actual Git source is the reviewed C7 clone. Then perform fresh external
+preparation/build and independent distribution review. Follow with the complete
+maintained SDK prepare using read-only PythonRuntimeRoot02, unchanged zero-skip
+gate, wheel/sdist suites and all47 Node files. Do not execute old RuntimeRoot01.
+
+Offline supportSource02 preserves original application exits/stdin/separate
+streams and joins application timestamps within the original canonical owner.
+Vector: `E/darwin-c7-offline-owner-support-source02/support-source-vector.json`,
+SHA256`593d2c2b8447e47982eb2dc011f9835fde0925f557bb7621df27317cdd7a290f`.
+Root independently repeated22 pure controls and joined all nine fixture
+outcomes/raw streams/groups and application receipts. Three canonical owners
+(broken-pipe, spawn-failure, hang) failed as expected with clean disposal; the
+wrong-exit fixture's real exit2 was correctly refused when1 was expected.
+Review: `E/darwin-c7-offline-support-root01-independent-review.json`, SHA256
+`fff3e1e0d06370daff0847438939b6b38634c0cb71e29a7a96d2b51a98ebf23f`.
+This is support evidence only. GPT-6.1 Sol agent `/root/cigar_015_recovery` is
+implementing the remaining aggregate first-failure adoption/latching in a new
+support successor. The actual complete offline packet still requires188 launches,
+172 stdin Rust oracles,15 Runner calls (three expected exit1),516 comparisons,
+and both real socket denials under OS-enforced network denial. Preserve original
+19290/600/30/900/fixed5 limits; no test substitution or timer renewal.
+
+Storage assessment `E/cold-sdk-generated-storage-assessment-root138.json`
+(SHA256`a7b6fcd79492bcb24953d06a9a06add747dd8f7521319670ffceb2fb320f1666`)
+excluded1812 previously planned roots and found only379,248,640 preliminary
+reclaimable bytes, still requiring newer-reference checks. No new copy/archive/
+deletion occurred. Main disk remains below the old64GiB profile; external native
+and SDK floors pass, while the separate single-volume2,151,019,446,272-byte
+full-endurance capacity gate remains unresolved. Keep all13 categories open.
+<!-- END CURRENT C7 EXECUTION -->
+
+<!-- BEGIN HISTORICAL C6 DARWIN NATIVE -->
 **Fresh Darwin ARM64 native build completed successfully**, Source03.
 Host session26577 is TERMINAL (`195d39`, exit0), with all11 maintained commands,
 worker probes and full actor input/copy post-custody checks successful. Its owner
@@ -81,7 +152,7 @@ filtered/ignored cases in every Rust footer, including intentional child probes.
 Preserved refusal: `E/darwin-native-c6-build-root03-audit-first-refusal-root137.json`.
 No SDK result, second independent build or complete OS/SDK closure is established
 by this native run. All 13 release categories remain open.
-<!-- END CURRENT DARWIN NATIVE -->
+<!-- END HISTORICAL C6 DARWIN NATIVE -->
 
 <!-- BEGIN CURRENT MAC DISTRIBUTION -->
 **Fresh macOS C6 SDK distribution built and independently verified.**
@@ -424,14 +495,14 @@ payloads also passed, without executing a worker or rerunning SDK tests:
 `E/installed-wheel-worker-selection-root01-independent-review.json`, SHA256
 `c933599511bc30a27c32c62d5b62c409ff39aadc3efa8deb99b96cc1f3a19901`.
 
-Next: capture/build fresh source-bound artifacts including the committed
-qualifier fix, then rerun the complete maintained distribution suites.
+C6 follow-up required fresh source-bound artifacts including the committed
+qualifier fix. The active C7 build and next complete suites are recorded above.
 C6 evidence remains historical; do not relabel it for the changed commit.
 The separate offline phase still needs owned stdin/original-exit-code support
 for all 188 launches, real socket-denial probes and unchanged 516 comparisons.
 Full Python wheel/sdist and all 47 Node suites, the OS-enforced offline phase,
 all numerical/platform/endurance requirements and all 13 release gates remain
-required. No Root qualification process is currently live.
+required. Current active handles are recorded in the C7 section above.
 <!-- END CURRENT MAC FULL SDK -->
 
 
@@ -1020,11 +1091,10 @@ their own fresh checks. Do not replay changed RuntimeRoot01 as a baseline.
 Documentation preimages:
 `E/mac-full-sdk-followup2-documentation-preimages-root01.json`; prior mappings/checkpoints remain
 retained. If publication is incomplete, use
-`E/continuation-after-macos-full-sdk-latest02.json`. The active implementation
-agent is inspecting the fresh source/native/distribution capture path;
-mutable work is excluded until frozen/reviewed.
+`E/continuation-after-macos-full-sdk-latest02.json`. The previous checkpoint excludes the later C7 capture/native/offline work;
+current C7 handles and frozen evidence are recorded at the top of this document.
 Do not run a historical document verifier against changed current paths without
-applying the recorded preimage mapping. No owned qualification handle is live.
+applying the recorded preimage mapping. Poll current native session85210 above.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
 
 ## Invariants, authorizations and unresolved gates
