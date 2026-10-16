@@ -27,7 +27,7 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 <!-- BEGIN CURRENT C7 EXECUTION -->
 **C7 native build is active: poll existing host session85210; do not restart.**
-It was launched as `d15552` and confirmed live again as `7980e7` on October16.
+It was launched as `d15552` and confirmed live again as `64276e` on October16.
 The original3600-second aggregate,600-second setup,1800-second command and
 fixed5-second cleanup bounds remain. Output/owner roots are respectively
 `/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c7-root01`
@@ -80,12 +80,44 @@ outcomes/raw streams/groups and application receipts. Three canonical owners
 wrong-exit fixture's real exit2 was correctly refused when1 was expected.
 Review: `E/darwin-c7-offline-support-root01-independent-review.json`, SHA256
 `fff3e1e0d06370daff0847438939b6b38634c0cb71e29a7a96d2b51a98ebf23f`.
-This is support evidence only. GPT-6.1 Sol agent `/root/cigar_015_recovery` is
-implementing the remaining aggregate first-failure adoption/latching in a new
-support successor. The actual complete offline packet still requires188 launches,
+SupportSource03 now implements aggregate first-failure adoption/latching,
+retaining the original child cleanup deadline and refusing further work after
+failure. Root independently repeated36 pure controls and checked all nine fresh
+fixture outcomes, including exact child/aggregate failure-ledger joins.
+Source vector: `E/darwin-c7-offline-owner-support-source03/support-source-vector.json`,
+SHA256`5ba3004222e424486b0407fa384805bec0b6ddad1d679129d0b701615e4b9b69`.
+Review: `E/darwin-c7-offline-support-root02-independent-review.json`, SHA256
+`25a435f70b49ff3f43d58d9a3c43412f638cb181942e80b9cf205a12e0854384`.
+This remains support evidence only. The operational entrypoint, preparation and
+resource bindings are pending. The complete offline packet still requires188 launches,
 172 stdin Rust oracles,15 Runner calls (three expected exit1),516 comparisons,
 and both real socket denials under OS-enforced network denial. Preserve original
 19290/600/30/900/fixed5 limits; no test substitution or timer renewal.
+
+The nonexecutable full-SDK C7 draft is `E/darwin-c7-full-sdk-source01`.
+All73 public release modules were freshly joined to C7 Git blobs; the262 actual
+candidate roles remain pending. The inherited41 candidate-dependent controls
+have not run; four added C7 source/worker-selection controls passed. No final
+vector or descriptor exists. A new unexecuted success auditor corrects the older
+auditor's empty-first-failure and JUnit-subtest counting assumptions. Its separate
+11 parser controls passed, including refusal of the actual historical two-skip
+report; those controls do not establish an SDK pass.
+
+**Minimum macOS Python3.14.0 runtime is prepared and independently verified.**
+Frozen Source02 vector: `E/darwin-minimum-python3140-readonly-runtime-source02/final-source-vector.json`,
+SHA256`43720b5e919074397db2b89cdbdff19daaa7cbe24d1551a480df0f1fbf6a9243`.
+Fifteen canonical controls,180-second-bounded preparation and60-second-bounded
+probes all passed with original fixed5 disposal. Fresh root is
+`V/mac-python3140-readonly-runtime-root01`; probe output is
+`V/mac-python3140-readonly-probe-root01`. Independent review freshly verified
+all1878 runtime bodies/8aliases/168directories, exact official-archive member
+pins, actual denied write/replace and isolated/shebang/spawn origins, including
+exactly one private loaded libpython3.14.dylib. Review:
+`E/darwin-minimum-python3140-readonly-runtime-root01-independent-review.json`,
+SHA256`861a13b9edfeaa237b2c4e1320bb74129183e82ccd179b5563318e0a90ee6719`.
+Normal importer write protection is established; hostile-owner immutability,
+whole OS closure and minimum-runtime SDK qualification are not. The old mutable
+runtime was neither executed nor restored. Do not repeat these passed probes.
 
 Storage assessment `E/cold-sdk-generated-storage-assessment-root138.json`
 (SHA256`a7b6fcd79492bcb24953d06a9a06add747dd8f7521319670ffceb2fb320f1666`)
