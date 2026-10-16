@@ -1,3 +1,60 @@
+## Continuation: complete macOS minimum/current runtime matrix verified
+
+Fresh build04 diagnostic wheel/npm installations now pass the complete two-by-two
+runtime matrix on Darwin ARM64: Python3.14.0 and3.14.7, each with Node24.10.0
+and24.19.0. The two new Python3.14.0 cells each pass all62 maintained commands
+plus two runtime preflights, six reference journeys, four maintenance cases,
+fourteen installed CLI operations and twenty independently decoded store states.
+Every69 Python and210 Node SDK archive file matches its installed counterpart;
+installed inventories and all8395 source inputs remain stable. All128 new command
+owners return0, close streams, retain no owners or cleanup errors, and observe
+empty final groups. These are scoped process-group observations.
+
+Both new installations also pass all seven Python and seven Node doctor tests,
+zero skips, plus installed public-module origin checks. Each retains495 bounded
+pytest support files and the original three commands. Original SDK bounds remain
+1800-second global/120-second child/fixed5-second failure; doctor remains180/30/5
+with1MiB streams. No test/assertion subset or source-SDK fallback is used.
+Across all four runtime combinations, that is248 maintained package checks and
+56 doctor tests, plus eight runtime preflights. This establishes this diagnostic
+candidate's functional macOS runtime coverage, not final-release qualification.
+
+The first minimum-Python controller refused before dispatch because its declared
+runtime roster omitted184 historical stdlib bytecode caches. Its owners list is
+empty and no SDK tests started. The failure, original source packet and reviewer
+correction failures remain retained. Root verified every extra cache's source
+hash, timestamp/length and recursive code fields (including bytecode/constants,
+line and exception metadata, ignoring only filenames) without executing those
+caches. The original1878 runtime files and8 links remain unchanged. Fresh source02
+retains an identical controller, adds the exact reviewed184 cache pins, and checks
+the complete2070-leaf roster before and after each successful cell. No caches
+were deleted, reset or generically exempted; failed runs contribute no pass credit.
+
+The earlier Python3.14.7 evidence and all55 protected benchmark files remain
+byte-identical. The archives still bind clean detached badf14 and genuine5c5f/78df
+native provenance. The newer1b8c2ec canonical capture fix must enter a future final
+source/native/artifact freeze. The final-release verifier rejects these diagnostic
+artifacts. No push, tag, merge, registry publication or cloud deployment ran.
+
+All ten packages and thirteen release categories remain mandatory: estimated45%
+development progress, zero fully release-qualified packages. Linux/seven-target
+coverage, sustained Windows/fault work, Node memory bounds, separate72h and24h
+studies, independent retrieval/storage benefits, paired OTEL overhead, full
+physical capacity and final SBOM/signature/artifact qualification remain open.
+Only the five-human trial is waived. Preserve931 unread labels and original0.14
+evidence. Dedicated endurance reservation and a single volume with2151019446272B
+free are unresolved. No VM or endurance study is running; next VM counter267.
+
+New independent reviews (all raw logs and failures remain on BlackThread_4 or E):
+
+- doctor-installed-minimum-python-node24.19.0-root02-independent-review.json: 3280217B / SHA256 274817044a9725619eb17a954b48a883726f71443cfdac1285820c41eac8aa94.
+
+- doctor-installed-minimum-python-node24.10.0-root02-independent-review.json: 3280107B / SHA256 f5f41439e19e5491f23392d9570b895af9fb9b5345f65ce98158bbdf00e563ce.
+
+- doctor-installed-minimum-python-node24.19.0-doctor-root01-independent-review.json: 3449491B / SHA256 db6c7fb461af4b1405c21c567a0de5d12c9e434e1612e8c5ca728f5dcfc0fa71.
+
+- doctor-installed-minimum-python-node24.10.0-doctor-root01-independent-review.json: 3449381B / SHA256 8fa56148f461a303959d2cfc4cdef91f7adb191851d5dc916943c69a8c6deeef.
+
 ## Continuation: current and minimum Node installed packages verified
 
 The canonical generator-input correction and its twenty passing maintained tests
