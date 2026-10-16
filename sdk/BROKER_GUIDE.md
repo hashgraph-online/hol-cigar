@@ -415,6 +415,26 @@ Existing directories are validated without rewriting permissions. Unix requires
 mode 0700. Windows requires a protected owner-only DACL with inheritance for
 SQLite sidecars; ordinary temporary directories do not meet that contract.
 
+On Unix, **every directory ancestor in both the lexical and canonical path** must
+belong to the calling OS user or root. Non-sticky group- or world-writable
+ancestors are refused, and the final store directory must belong to the caller
+with mode 0700. Running as root beneath another user's home does not satisfy this
+contract. Choose an application-data location owned by the same OS user as the
+broker, with trusted ancestors; do not loosen permissions to bypass a refusal.
+
+For an existing store directory, the installed `cigar-context` operational doctor
+can inspect this metadata without starting a worker or reading database contents.
+Set `WORKER`, `MANIFEST`, `PLATFORM` and `STORE` to the trusted installed worker,
+its matching manifest, the supported platform key and the existing absolute store
+path, then run:
+
+```sh
+cigar-context doctor --operational --read-only --json --worker "$WORKER" --manifest "$MANIFEST" --platform "$PLATFORM" --store "$STORE" --storage-mode sqlite-checkpoint.v1
+```
+
+An unavailable result with `DoctorAncestry` means the ancestor ownership or
+writability checks failed; it is not an integrity diagnosis of the database.
+
 ```python
 with LocalContextBroker(
     "project", storage={"directory": "/absolute/private/cigar", "create_directory": True}
