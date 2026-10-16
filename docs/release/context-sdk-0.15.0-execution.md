@@ -1,3 +1,63 @@
+## Continuation: current and minimum Node installed packages verified
+
+The canonical generator-input correction and its twenty passing maintained tests
+are committed locally as 1b8c2ecdc7f8b908ce8d2bff3d2a6ab8ff62fd49.
+Checkpoint109 was persisted and independently verified before this continuation.
+
+The fresh build04 diagnostic wheel and npm archive now pass the complete offline
+installed qualification on Darwin ARM64 with Python3.14.7, separately with
+Node24.19.0 and the minimum supported Node24.10.0. Each cell runs all62 original
+maintained commands plus two runtime probes. Each verifies six reference journeys,
+four maintenance cases, fourteen installed CLI operations, twenty independent
+store decodes, fresh recovery epochs, and unknown discarded migration receipts.
+All69 Python and210 Node SDK archive files and installed inventories match.
+All128 canonical owners close streams, retain no owners or cleanup errors, and
+observe empty final groups. These remain scoped group claims. Each cell keeps
+its original1800-second global/120-second command/fixed5-second failure profile.
+
+Each same fresh installation also passes all seven Python and seven Node doctor
+tests, zero skips, plus explicit installed-module origin checks. Each doctor run
+uses495 authenticated pytest-only support files, three original commands,
+180-second global/30-second command/fixed5-second failure windows and1MiB streams.
+Every doctor owner ends cleanly with an empty observed group. Python and Node
+tests import their public installed SDK modules; no SDK source fallback is used.
+Logical store-size contracts do not establish physical allocation or store health.
+
+All failed attempts and raw logs remain. Exact profile corrections account for
+Python3.14's standard Unicode interpreter alias, pinned root-owned0664 stdlib
+files, the exact copied bundled-pip wheel under private0700 temporary ancestors,
+and both archive-declared npm CLI aliases with stable hashes. Real timeout,
+overflow and inherited-pipe orphan controls pass independently. Doctor setup
+retains the missing-pytest-shim failure and authenticated same-RECORD correction,
+then the persistent pytest-alias failure and strict source-origin display parser
+correction. No failed run is pooled into the final all14 passes.
+
+The SDK artifacts still bind clean detached badf14 and the genuine5c5f/78df native
+receipt, with all68 current native inputs matched and three canonical guide
+authorities externally pinned. The newer W capture correction must enter final
+source/native/artifact qualification. The maintained final-release verifier
+continues to reject these diagnostic candidates. No tag, push or publication ran.
+
+Both runtime cells use Python3.14.7; minimum Python3.14.0 is not qualified here.
+Linux, all seven targets, sustained Windows, the separate72h uninterrupted and24h
+recovery studies, held-out retrieval benefit, storage benefit/physical capacity,
+paired observability overhead and final release verification remain required.
+The original ten packages/thirteen categories stay open: approximately45%,
+zero fully qualified packages. Only the five-human trial is waived. Preserve55
+protected benchmark files,931 unread labels and original0.14 evidence. Dedicated
+endurance reservation and single-volume2151019446272B-free remain unresolved.
+No endurance or VM is running; future VM work needs public counter267.
+
+Independent review pins for the four completed cells:
+
+- doctor-installed-direct-root05-independent-review.json: 2684141B / SHA256 208acb663143e076bfa7be9df556f0c5ac5d051f7a9d2b3b79ee7dc6bee8e273.
+
+- doctor-installed-doctor-root03-independent-review.json: 2835262B / SHA256 88bf531f0ebd1f83ba6c64cfd6e67fd372264ac3bbc1c8279a13149af1d0b3ad.
+
+- doctor-installed-minimum-node-root01-independent-review.json: 2691523B / SHA256 c2c40f2c7c322a263eb03017210c0c4948bc8dac64a77bd03fc980f8b891708e.
+
+- doctor-installed-minimum-node-doctor-root01-independent-review.json: 2852616B / SHA256 ba16593fa8e9589d07242a63b7854cba5599782ed8e066dc6c9fa93670d3ab96.
+
 ## Continuation: fresh diagnostic distributions verified; canonical sources bound
 
 The complete maintained diagnostic build now passes from real clean detached
