@@ -281,7 +281,7 @@ change requiring new evidence. No Root SDK process or endurance study is live.
 <!-- END CURRENT MAC INSTALLED -->
 
 <!-- BEGIN CURRENT MAC FULL SDK -->
-**Full macOS SDK qualification remains pending. Five diagnostic attempts failed.**
+**Full macOS SDK qualification remains pending. Six diagnostic attempts failed.**
 The next workload is maintained `qualify_context_distribution.py prepare`,
 including complete installed wheel/sdist Python suites and all 47 emitted Node
 test files. Five 30-second preflight commands and fourteen 900-second commands
@@ -384,9 +384,51 @@ That later review freshly matched all runtime baseline bodies, metadata,
 directories and aliases to the original before-snapshot. Original post-custody
 remains unknown; the later check is a separate observation.
 
-Next: finish Source07's narrow, source-backed UV installation-temporary absence
-handling, retaining original baseline custody, phases, bounds and negative
-controls; freeze before Root controls/admission and a fresh full SDK attempt.
+Source07 added source-backed UV atomic-install `.tmpXXXXXX` absence handling
+only under anchored private wheel/sdist site-packages parents in the exact UV
+phases. Ordinary missing files, missing ancestors, aliases, changed inputs and
+runtime baseline drift stay refused. All 41 canonical controls passed and fresh
+admission verified 2,830 inputs. Vector SHA256
+`297bcd3eb7e8cc11e036c1397268b0c8e8d01f89f2a720c3dfd6ba470484b846`.
+Actual host2648 terminated (`adff44`, exit1). All nine command owners passed,
+including full wheel pytest; all original process-group disposal checks passed.
+Pytest reported **838 passed, 209 subtests passed, two skipped**. JUnit contains
+840 testcase elements and a testsuite count of 1,049 including subtests.
+The maintained zero-skip gate correctly refused the two real store CLI
+backup/restore cases. They require explicit `CIGAR_TEST_WORKER`, while the wheel
+prepare step removes that setting. This is a release qualification defect;
+neither test nor skip rule is waived. Source-package and Node suites were not
+reached. Independent failure review:
+`E/darwin-c6-full-sdk-root07-failure-independent-review.json`, SHA256
+`70270dbca84c10d320c35fdf1108e89664c6302129e5c7aa2308cc85102a2a38`.
+A separate later full runtime check again matched baseline bodies, metadata,
+directories and aliases; original post-custody remains unknown.
+Two review-script refusals (outer-witness clock direction and pytest-subtest
+count interpretation) are retained with preimages. They did not rerun SDK tests.
+
+The maintained qualifier fix is committed as
+`6233da0e0b5017cb184f0235a24b7e798c88800d`: wheel tests explicitly select the
+installed bundled worker, match its full manifest to the verified candidate,
+and verify its binary hash. Sdist tests retain the explicit source-bound external
+worker. All 46 release-module tests passed, including six new regression tests
+covering actual prepare control flow, platform paths, missing/tampered payloads,
+manifest/alias refusal, no fallback and the unchanged zero-skip gate.
+Test receipt:
+`E/installed-wheel-worker-selection-repair-source01/whole-test-root02-result.json`,
+SHA256 `c808df99a615e22af126da8e0cdff1b44c90e4a3d3ee93be3c64b76fae266808`.
+The initial synthetic basename error and an unchanged-test failure caused by
+macOS default `/var` temporary ancestry remain retained. The successful rerun
+used a physical private temporary directory; old test bodies were preserved.
+Independent direct selection against real retained C6 installed/candidate
+payloads also passed, without executing a worker or rerunning SDK tests:
+`E/installed-wheel-worker-selection-root01-independent-review.json`, SHA256
+`c933599511bc30a27c32c62d5b62c409ff39aadc3efa8deb99b96cc1f3a19901`.
+
+Next: capture/build fresh source-bound artifacts including the committed
+qualifier fix, then rerun the complete maintained distribution suites.
+C6 evidence remains historical; do not relabel it for the changed commit.
+The separate offline phase still needs owned stdin/original-exit-code support
+for all 188 launches, real socket-denial probes and unchanged 516 comparisons.
 Full Python wheel/sdist and all 47 Node suites, the OS-enforced offline phase,
 all numerical/platform/endurance requirements and all 13 release gates remain
 required. No Root qualification process is currently live.
@@ -967,19 +1009,19 @@ Latest full historical checkpoint130:
 39315 critical / 43688 supplemental leaves; docs commit
 `3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
 `E/root131-all-preimages.json`. The current incremental checkpoint is saved at
-`E/continuation-after-macos-full-sdk-latest02.json` after its writer completes.
-It links the prior full-SDK checkpoint and adds frozen Source03/04/05/06 packets,
-canonical controls/admissions, actual failures04/05/06 and raw reviews, read-only
-runtime preparation/probe and actual ownership/audit receipts, retained runtime-drift
-copies and all 55 protected bodies. Earlier passes/failures remain linked.
+`E/continuation-after-macos-full-sdk-latest03.json` after its writer completes.
+It links the prior checkpoint (Source03/04/05/06, read-only runtime preparation/probe,
+ownership/audits and retained drift copies) and adds frozen Source07, canonical
+controls/admission, actual failure07/raw review, qualifier-fix source/tests and
+all 55 protected bodies. Earlier passes/failures remain linked.
 Full staged-output bodies, historical archive payloads and complete OS/toolchain
 closure are not replayed by this increment; scoped failure/runtime audits describe
 their own fresh checks. Do not replay changed RuntimeRoot01 as a baseline.
 Documentation preimages:
-`E/mac-full-sdk-followup-documentation-preimages-root01.json`; prior mappings/checkpoints remain
+`E/mac-full-sdk-followup2-documentation-preimages-root01.json`; prior mappings/checkpoints remain
 retained. If publication is incomplete, use
-`E/continuation-after-macos-full-sdk-latest01.json`. The active implementation
-agent is preparing Source07's bounded UV installation-temporary absence handling;
+`E/continuation-after-macos-full-sdk-latest02.json`. The active implementation
+agent is inspecting the fresh source/native/distribution capture path;
 mutable work is excluded until frozen/reviewed.
 Do not run a historical document verifier against changed current paths without
 applying the recorded preimage mapping. No owned qualification handle is live.
