@@ -25,64 +25,57 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
-The telemetry-fix packages built successfully from clean commit
-`126069bb13052c51158bfeb2db281c72d1be7140`. All five maintained build steps,
-four owned process groups and independent archive checks passed. Review:
-`E/linux-telemetry-distribution-build-root01-independent-review.json`, SHA256
-`a2389b98d5ecada42876120fbd58f93926b828c422343684c4440006e840edbb`.
-It verified7870pins and five archives, including the lean-import change and its
-new regression. The new wheel is4926333bytes/SHA256
-`c9930271e6a9219df3b22bc63ea8b05cdbd1e9634012a72aa891d1416803f98c`.
-Preparation independently verified416public files,5838Node/tool files,
-44native artifacts/68core inputs, nine closed owners and all55benchmarks.
-Unchanged preparation/helper contracts were not rerun; complete ASTs matched.
+The latest installed Linux diagnostic reached all50cases:46passed and
+4failed in63.37s. All35encoding cases and the new cold-import regression passed.
+The same four telemetry startup-timeout cases remain; the lean-import fix alone
+is insufficient. The actual cause has not been established. Independent replay:
+`E/linux-telemetry50-root02-independent-review.json`,13494bytes/SHA256
+`af8d2447c675ec3114ffbffdc8e061092bd5f68c76c94c86fb5f110b68e4614f`.
 
-The following fresh50 attempt stopped during python-venv, before installation
-or any SDK test. Test session10075 is TERMINAL (43a2be exit1); readback21556 is
-TERMINAL (b56fad exit0). Eight source contracts passed. The233input payload
-staged successfully. The setup monitor then refused conditionM02 at line79:
-`python/lib/python3.14/site-packages/pip/_internal/utils/__pycache__/direct_url_helpers.cpython-314.pyc.130252332553712`
-disappeared between directory enumeration and lstat. Its metadata is unknown;
-the witness establishes that observation/source point, not the file's identity.
+Test session22003 is TERMINAL (75000f exit1). Readback75550 is TERMINAL
+(3878af exit0), retaining all25raw files. Setup, offline installation and
+pipcheck passed;233staged inputs,2651runtime files/52cache roles,69installed SDK
+members and2730dependency members matched before tests. Post-custody remains
+unknown after the failed SDK command. Both observed Host groups closed, with
+streams closed, zero retained owners and no cleanup errors. No whole-descendant
+census or later guest-absence claim is made. No Root runtime handle is live.
+Facts: `E/root129-runtime-facts.json`. The reader's SDK_executed=False means that
+the reader itself did not execute SDK code; the independent raw replay confirms
+that the preceding diagnostic did execute all50SDK cases.
 
-All ten retained raw files were independently replayed. Zero SDK cases were
-collected; installation/custody checks after setup were not reached, and no
-post-custody pass is claimed. All observed owners closed cleanly. Review:
-`E/linux-telemetry50-root01-independent-review.json`, SHA256
-`0d8132b171a6a0ec99d80047c123d4bcaccf12d8eefcaac93e7383180fe33170`.
-Facts: `E/root128-runtime-facts.json`. No Root runtime handle is live.
-The first auditor assumed every setup command passed; a separate completion
-admits a failed last setup command only when host and guest both failed, while
-requiring all preceding commands to pass. It truthfully records zero SDK tests.
-Both original auditors and the unexecuted first reader assembly are preserved.
+The fresh source02 integrated the exact pip atomic-cache disappearance role.
+Twelve source controls and nine integration controls passed. Independent ZIP
+verification matched all404source rows to the pinned pip archive; negative
+controls refused parent replacement, source mutation, invalid identities,
+existing leaves and expired original deadlines. The role applies only during
+python-venv and freshly verifies source bytes/metadata, private parents and leaf
+absence. Existing-file guards and all original limits/assertions are unchanged.
+Removing seven helper definitions, one constant and only the added M02 operand
+restores the complete predecessor controller AST. Reviews:
+`E/linux-pip-atomic-profile-root01-independent-review.json`, SHA256
+`08ae8b5fda391b69d458702275434c027a92c5950874a9d9340a13d5ae243cd1`,
+`E/linux-telemetry50-source-review-root02.json`, SHA256
+`c747bf5e1fbfb6a6c4f0c630b54394970efc4a585a4a834c4ba85814b399741d`.
+This actual attempt completed setup; it does not turn earlier refusals into passes.
+The source01pre-SDK failure and its ten raw files remain preserved. Source02
+also corrected the inherited descriptive telemetry function count.
 
-Pinned CPython and pip sources now explain this publication pattern. Root
-verified five stdlib bodies against the guest manifest and the exact bundled
-pip wheel/installer member. Pip explicitly calls compileall, which reaches
-_write_atomic and renames a cache.pyc.<id> temporary file into place. The actual
-writer PID remains inferred. -B does not suppress that explicit compilation;
-an environment-loss explanation was not established. Proof/review:
-`E/linux-venv-pip-atomic-provenance-root01/source-proof.json`, SHA256
-`8c32a1ef8dc57893aca05a25a306a098d823b467f21c67e22fa08c59f523e25b`,
-`E/linux-venv-pip-atomic-provenance-root01-independent-review.json`, SHA256
-`a81355465f6ea2d99702953425fa7b63ac24aa73c8ae7caf8de19a59f46fba8a`.
+The tested wheel is4926333bytes/SHA256
+`c9930271e6a9219df3b22bc63ea8b05cdbd1e9634012a72aa891d1416803f98c`,
+built from clean product commit`126069bb13052c51158bfeb2db281c72d1be7140`.
+All five maintained build steps and independent five-archive checks passed;
+review`E/linux-telemetry-distribution-build-root01-independent-review.json`,
+SHA256`a2389b98d5ecada42876120fbd58f93926b828c422343684c4440006e840edbb`.
+The native receipt is older; exact final native-source qualification is pending.
 
-Next review the separate `E/linux-pip-atomic-monitor-profile-source01` proposal:
-only python-venv, exact404pip-source-derived cache temporary names, fresh
-private parent/absence and matching installed source hash/metadata joins, with
-negative controls. It is not admitted or executed. Do not add a blanket FileNotFound exemption,
-relax deadlines or alter SDK assertions. Preserve the failed50root. A fresh
-successor must test the same35encoding+15telemetry cases and independently retain
-its raw evidence. One inherited descriptive function-count field in source50
-is stale; Root used actual whole ASTs and verified the added regression instead.
-Correct that descriptive field in a successor; never mutate the frozen packet.
-
-The latest completed SDK diagnostic remains the earlier49case run:
-45passed/4telemetry startup failures in59.50s, all35encoding cases passed.
-The lean-import change and its new cold-process regression passed seven native
-source checks in0.14s. Its Linux timing effect is still unproved because the
-new50attempt never reached tests. Whole suites, platform, memory/performance,
-endurance, capacity and exact final native-source qualification remain open.
+Next diagnose the remaining cold/warm spawn startup behavior. Review the
+implementation agent's separate bounded startup-probe proposal against the
+retained raw results, exact spawn stdlib, SDK origins and existing deadlines.
+Do not rerun unchanged50cases blindly, relax SDK timeouts or treat emulator
+latency as a proved product cause. No further VM probe has been admitted.
+Whole suites, supported platforms, numerical benefits, endurance, physical
+capacity and final frozen artifacts remain unqualified. All ten work packages
+and all thirteen categories below remain required.
 
 The narrow request encoder fix is implemented and passed all35 source encoding
 tests on native Host Python3.14.7/pytest9.1.1 in1.42s: original25cases plus10new
@@ -90,7 +83,7 @@ Unicode/wire-budget/chunk/cancellation/hook cases. All original test bodies,
 assertions and timeouts remain unchanged. The encoder uses native JSON string
 escaping within the existing1024char chunks, retaining exact input-type checks,
 strictUTF8, limits, poll cadence, cancellation and selection-policy handling.
-No telemetry product code was changed. Source-unit evidence:
+That encoder patch changed no telemetry product code. Source-unit evidence:
 `V/host-encoding-source-unit-root02/result.json`,
 SHA256`e3f1b1ac63c2830d6d4b7e70b16ef10eaa2a4087c928b04aa5a1bd166456e178`.
 Its five offline purepytest dependency wheels and all source files matched pre/post.
@@ -114,8 +107,8 @@ Readback: `V/linux-focused-python-diagnostic-evidence-root04/result.json`,
 SHA256`6140c526255578384293fd3019a58ebe89d4594b2f377548092e31fab70ee1e3`.
 Terminal facts: `E/linux-focused-python-terminal-observation-root04.json`.
 All Root test/read handles are terminal; no endurance study is running.
-Public299 confirmed lin01 Running with unchanged PID/birth identities; macOS and
-Windows are Stopped. This observation is historical; next public counter300.
+Public301 confirmed lin01 Running with unchanged PID/birth identities; macOS and
+Windows are Stopped. This observation is historical; next public counter302.
 
 The runtime-cache investigation is complete for the precise observed inputs:
 52 roles,47 absent directories,5 present directories and20 exact cache files.
@@ -342,14 +335,14 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint127: `E/continuation-after-linux-root127.json`,
-11978805bytes/SHA256`9fad333fe38bf548865879e5348e4daea8381c1745dc840c56a34995f99e29fc`,
-39312critical/41913supplemental leaves; commit`126069bb13052c51158bfeb2db281c72d1be7140`.
-Both127documents are retained in `E/root128-all-preimages.json`.
-Driver `E/write-review-continuation-root128.py` expects exactly the two documents
+Fully verified checkpoint128: `E/continuation-after-linux-root128.json`,
+11983089bytes/SHA256`ae1f40db584144bef68b90ee92b337937826576573b7cf317931f134118190c1`,
+39313critical/43429supplemental leaves; commit`059baf908791b3bd15821d52bfca6d7570a5886c`.
+Both128documents are retained in `E/root129-all-preimages.json`.
+Driver `E/write-review-continuation-root129.py` expects exactly the two documents
 in the next local commit. After persist+verify use
-`E/continuation-after-linux-latest-verified128.json`. It preserves all prior
-failures, the telemetry-fix archives and the complete pre-SDK50setup refusal.
+`E/continuation-after-linux-latest-verified129.json`. It preserves all prior
+failures, the admitted setup profile and the complete50case46/4outcome.
 No owned qualification handle is live. Never pin mutable drafts/live outputs.
 Metadata parsing allows16MiB; runtime/study/numerical caps are unchanged.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
