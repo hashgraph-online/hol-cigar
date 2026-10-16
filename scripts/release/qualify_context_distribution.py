@@ -198,6 +198,57 @@ def installed_node_test_dependencies(root: Path, manifest_path: Path | None) -> 
     return archives
 
 
+def installed_node_runtime_dependencies(
+    root: Path, manifest_path: Path | None, candidate_archive: Path
+) -> list[Path]:
+    """Select exact runtime archives from the authenticated local input closure.
+
+    Supplying the archives as direct install inputs avoids relying on npm cache
+    packuments. Test-only dependencies remain in their separate project.
+    """
+    archives = installed_node_test_dependencies(root, manifest_path)
+    candidate_archive = candidate_archive.absolute()
+    require(all(not path.is_symlink() for path in (candidate_archive, *candidate_archive.parents)),
+            "npm candidate archive path contains symlink")
+    package = json.loads(distribution.archive_files(candidate_archive)["package/package.json"])
+    source = load_json(root / "sdk/typescript/package.json")
+    require(package["name"] == source["name"] == "@hol-org/cigar"
+            and package["version"] == source["version"] == distribution.VERSION,
+            "npm runtime archive identity differs from source")
+    require(isinstance(package.get("dependencies", {}), dict)
+            and package.get("dependencies", {}) == source.get("dependencies", {}),
+            "npm runtime requirements differ from source")
+    catalog = {}
+    for archive in archives:
+        info = json.loads(distribution.archive_files(archive)["package/package.json"])
+        require(info["name"] not in catalog, "duplicate npm runtime archive identity")
+        catalog[info["name"]] = (archive, info)
+    selected, requirements = {}, {}
+    pending = list(package.get("dependencies", {}).items())
+    require(not package.get("optionalDependencies") and not package.get("peerDependencies"),
+            "unregistered optional or peer npm runtime dependency")
+    while pending:
+        name, version = pending.pop()
+        require(isinstance(name, str) and isinstance(version, str)
+                and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?", version) is not None,
+                "npm runtime dependency requires an exact version")
+        require(name not in requirements or requirements[name] == version,
+                "conflicting npm runtime dependency versions")
+        requirements[name] = version
+        if name in selected:
+            continue
+        require(name in catalog, "npm runtime dependency archive is missing")
+        archive, info = catalog[name]
+        require(info["version"] == version, "npm runtime archive version differs")
+        require(not info.get("optionalDependencies") and not info.get("peerDependencies"),
+                "unregistered optional or peer npm runtime dependency")
+        selected[name] = archive
+        dependencies = info.get("dependencies", {})
+        require(isinstance(dependencies, dict), "invalid npm runtime dependency map")
+        pending.extend(dependencies.items())
+    return [selected[name] for name in sorted(selected)]
+
+
 def prepare(args) -> None:
     require(
         host_matches(args.platform),
@@ -364,9 +415,14 @@ def prepare(args) -> None:
         [
             *command,
             "install",
+            "--offline",
             "--ignore-scripts",
             "--no-audit",
             "--no-fund",
+            *installed_node_runtime_dependencies(
+                ROOT, args.node_test_dependency_manifest,
+                archives / f"hol-org-cigar-{distribution.VERSION}.tgz",
+            ),
             archives / f"hol-org-cigar-{distribution.VERSION}.tgz",
         ],
         cwd=npm,

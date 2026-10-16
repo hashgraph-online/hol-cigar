@@ -773,5 +773,128 @@ class InstalledPythonWorkerSelectionTests(unittest.TestCase):
             self.assertEqual(observed, [("wheel-tests", bundled)])
 
 
+
+
+class InstalledNodeRuntimeDependencyTests(unittest.TestCase):
+    fixture = InstalledNodeDependencyTests.fixture
+
+    def runtime_fixture(self):
+        root, manifest, data = self.fixture()
+        source = root / "sdk/typescript/package.json"
+        package = json.loads(source.read_bytes())
+        package.update(name="@hol-org/cigar", version=distribution.VERSION,
+                       dependencies={"@bufbuild/protobuf": "2.12.1"})
+        source.write_text(json.dumps(package))
+        candidate = root / "hol-org-cigar-0.15.0.tgz"
+        self.archive(candidate, package)
+        return root, manifest, data, candidate
+
+    def archive(self, path, package):
+        body = json.dumps(package).encode()
+        with tarfile.open(path, "w:gz") as archive:
+            item = tarfile.TarInfo("package/package.json")
+            item.size = len(body)
+            archive.addfile(item, io.BytesIO(body))
+
+    def replace_input(self, root, manifest, data, name, **extra):
+        import base64
+        row = next(row for row in data["packages"] if row["name"] == name)
+        previous = row["integrity"]
+        self.archive(Path(row["path"]), dict(name=name, version=row["version"], **extra))
+        raw = Path(row["path"]).read_bytes()
+        row.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                   integrity="sha512-" + base64.b64encode(hashlib.sha512(raw).digest()).decode())
+        lock = root / "pnpm-lock.yaml"
+        lock.write_text(lock.read_text().replace(previous, row["integrity"]))
+        data["source_lock_sha256"] = hashlib.sha256(lock.read_bytes()).hexdigest()
+        manifest.write_text(json.dumps(data))
+
+    def test_only_authenticated_runtime_archives_selected(self):
+        import qualify_context_distribution as q
+        root, manifest, data, candidate = self.runtime_fixture()
+        selected = q.installed_node_runtime_dependencies(root, manifest, candidate)
+        self.assertEqual(selected, [Path(next(r["path"] for r in data["packages"]
+                                             if r["name"] == "@bufbuild/protobuf"))])
+        self.assertFalse(any("opentelemetry" in json.loads(distribution.archive_files(p)["package/package.json"])["name"] for p in selected))
+
+    def test_missing_duplicate_corrupt_and_wrong_version_refuse(self):
+        import qualify_context_distribution as q
+        for fault in ("missing", "duplicate", "corrupt", "version"):
+            with self.subTest(fault=fault):
+                root, manifest, data, candidate = self.runtime_fixture()
+                if fault == "missing": data["packages"].pop()
+                elif fault == "duplicate": data["packages"][-1] = data["packages"][0]
+                elif fault == "corrupt": Path(data["packages"][-1]["path"]).write_bytes(b"not a tar")
+                else:
+                    package = json.loads((root / "sdk/typescript/package.json").read_bytes())
+                    package["dependencies"]["@bufbuild/protobuf"] = "2.12.2"
+                    (root / "sdk/typescript/package.json").write_text(json.dumps(package))
+                    self.archive(candidate, package)
+                manifest.write_text(json.dumps(data))
+                with self.assertRaises(ReleaseError): q.installed_node_runtime_dependencies(root, manifest, candidate)
+
+    def test_candidate_identity_requirements_and_alias_refuse(self):
+        import qualify_context_distribution as q
+        for fault in ("name", "version", "requirements", "alias"):
+            with self.subTest(fault=fault):
+                root, manifest, _, candidate = self.runtime_fixture()
+                package = json.loads(distribution.archive_files(candidate)["package/package.json"])
+                if fault == "alias":
+                    alias = root / "alias.tgz"
+                    alias.symlink_to(candidate)
+                    candidate = alias
+                else:
+                    if fault == "requirements": package["dependencies"] = {}
+                    else: package[fault] = "wrong"
+                    self.archive(candidate, package)
+                with self.assertRaises(ReleaseError): q.installed_node_runtime_dependencies(root, manifest, candidate)
+
+    def test_scoped_transitive_cycle_resolves_each_archive_once(self):
+        import qualify_context_distribution as q
+        root, manifest, data, candidate = self.runtime_fixture()
+        self.replace_input(root, manifest, data, "@bufbuild/protobuf", dependencies={"@opentelemetry/core": "2.11.0"})
+        self.replace_input(root, manifest, data, "@opentelemetry/core", dependencies={"@bufbuild/protobuf": "2.12.1"})
+        selected = q.installed_node_runtime_dependencies(root, manifest, candidate)
+        self.assertEqual([json.loads(distribution.archive_files(p)["package/package.json"])["name"] for p in selected],
+                         ["@bufbuild/protobuf", "@opentelemetry/core"])
+
+    def test_conflicting_nonexact_and_unregistered_transitive_dependencies_refuse(self):
+        import qualify_context_distribution as q
+        for dependency in ({"@bufbuild/protobuf": "9.9.9"},
+                           {"@opentelemetry/core": "^2.11.0"},
+                           {"@unknown/runtime": "1.0.0"}):
+            with self.subTest(dependency=dependency):
+                root, manifest, data, candidate = self.runtime_fixture()
+                self.replace_input(root, manifest, data, "@bufbuild/protobuf", dependencies=dependency)
+                with self.assertRaises(ReleaseError): q.installed_node_runtime_dependencies(root, manifest, candidate)
+
+    def test_optional_or_peer_resolution_is_not_invented(self):
+        import qualify_context_distribution as q
+        for field in ("optionalDependencies", "peerDependencies"):
+            root, manifest, data, candidate = self.runtime_fixture()
+            self.replace_input(root, manifest, data, "@bufbuild/protobuf", **{field: {"@unknown/runtime": "1.0.0"}})
+            with self.assertRaises(ReleaseError): q.installed_node_runtime_dependencies(root, manifest, candidate)
+
+    def test_actual_prepare_install_argv_contains_runtime_archive_and_offline(self):
+        import ast
+        import qualify_context_distribution as q
+        root, manifest, data, candidate = self.runtime_fixture()
+        tree = ast.parse(Path(q.__file__).read_bytes())
+        prepare = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "prepare")
+        call = next(n for n in ast.walk(prepare) if isinstance(n, ast.Call) and n.args
+                    and isinstance(n.args[0], ast.Constant) and n.args[0].value == "npm-install")
+        observed = []
+        runner = SimpleNamespace(run=lambda *args, **kwargs: observed.append((args, kwargs)))
+        scope = dict(runner=runner,command=["/owned/npm"],ROOT=root,
+                     args=SimpleNamespace(node_test_dependency_manifest=manifest),
+                     archives=root,npm=root / "consumer",distribution=distribution,
+                     installed_node_runtime_dependencies=q.installed_node_runtime_dependencies)
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[ast.Expr(call)], type_ignores=[])), "actual-prepare-npm-install", "exec"), scope)
+        argv = observed[0][0][1]
+        self.assertEqual(argv, ["/owned/npm", "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund",
+                               Path(data["packages"][-1]["path"]), candidate])
+        self.assertEqual(observed[0][1], {"cwd":root / "consumer"})
+
+
 if __name__ == "__main__":
     unittest.main()
