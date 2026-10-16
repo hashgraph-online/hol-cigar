@@ -93,6 +93,12 @@ Review: `E/linux-telemetry-startup-probe-root01-independent-review.json`,
 14677 bytes / SHA256
 `51bb178444b85eadff12721da40f3dc4bad5cf7dd56e60f5d57e5616bb0bf796`.
 Facts and exact integer timestamps: `E/root130-runtime-facts.json`.
+Read-only inventory `E/python-runtime-bytecode-inventory-root01.json` found 655
+declared standard-library source files and 20 bytecode caches. Five selected
+startup imports, including typing and multiprocessing, lack declared caches.
+Whether this contributes to the measured delay is unproved. A separately named,
+fully authenticated checked-hash cache variant is a candidate experiment; no
+runtime, test, deadline or historical cache catalog has been changed for it.
 The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
 no endurance study is running.
 
@@ -287,10 +293,10 @@ metadata variants and the archive/lockfile integrity match. Review:
 `E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
 `35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
 Offline Linux native TypeScript packaging retains the maintained plain install
-commands. Its source assembly is pending while the actual focused SDK evidence
-is investigated. Native packaging and full SDK qualification remain pending.
+commands. The later root03 packaging diagnostic and independent replay passed
+as recorded above. Full SDK and final native-source qualification remain pending.
 
-The current diagnostic distributions use clean source
+The earlier four installed diagnostic cells below used clean source
 `7ed81c11f97a97edb5971aec63f85ccd673fe1f0` and the separately built genuine Linux
 worker SHA256 `0f70f06763669fade1a10b0183eeaf054efba5460c43a7d7525049638aceb0b1`.
 This is not a final exact-commit native release build. Passing diagnostic cells
@@ -387,9 +393,10 @@ Strict Host TS7 compilation passed: 5,956 authenticated inputs, all416 emissions
 to the B3 archive. This is Darwin compiler preparation for Linux execution;
 it does not establish a full-suite pass.
 
-The exact lockfile-pinned Linux x64 TypeScript 7.0.2 archive is acquired and
-independently inventoried, but unextracted/unexecuted. It supports subsequent
-native packaging gates; it does not replace functional-suite or release tests.
+The exact lockfile-pinned Linux x64 TypeScript 7.0.2 archive was independently
+inventoried, extracted and executed in the root03 packaging diagnostic. Its114
+members and subsequent pre/post custody passed independent replay. That result
+does not replace minimum-runtime full-suite or final release-artifact tests.
 
 ## Work packages
 
@@ -457,10 +464,13 @@ Latest full historical checkpoint130:
 `E/continuation-after-linux-root130.json`, 11989106 bytes / SHA256
 `f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`.
 Its audit covered 39315 critical / 43688 supplemental leaves. This update retains
-both checkpoint130 documents in `E/root131-all-preimages.json`. After commit, use the new
-`E/continuation-after-linux-latest-incremental131.json`: it verifies new terminal
-evidence/current docs/all 55 benchmarks and retains historical checkpoint130 by hash; it does
-not claim to rerun all historical leaves or complete release qualification.
+both checkpoint130 documents in `E/root131-all-preimages.json`. The completed
+packaging milestone is saved in
+`E/continuation-after-linux-latest-incremental133.json`: it verifies4627 frozen/new
+leaves and all55 original benchmark bodies, retaining historical checkpoint130
+by hash. It does not rerun every historical leaf or complete release qualification.
+Current documentation edits have preimages under `E/root134-documentation-preimages.json`;
+use the next verified incremental pointer after its writer actually completes.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
 all 55 dirty benchmark inputs protected and held-out labels sealed. The inherited

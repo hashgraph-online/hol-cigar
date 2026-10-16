@@ -99,6 +99,12 @@ Review: `E/linux-telemetry-startup-probe-root01-independent-review.json`,
 14677 bytes / SHA256
 `51bb178444b85eadff12721da40f3dc4bad5cf7dd56e60f5d57e5616bb0bf796`.
 Facts and exact integer timestamps: `E/root130-runtime-facts.json`.
+Read-only inventory `E/python-runtime-bytecode-inventory-root01.json` found 655
+declared standard-library source files and 20 bytecode caches. Five selected
+startup imports, including typing and multiprocessing, lack declared caches.
+Whether this contributes to the measured delay is unproved. A separately named,
+fully authenticated checked-hash cache variant is a candidate experiment; no
+runtime, test, deadline or historical cache catalog has been changed for it.
 The earlier startup-probe handles are terminal. The Node06 and Node07 handles are terminal;
 no endurance study is running.
 
@@ -293,8 +299,8 @@ metadata variants and the archive/lockfile integrity match. Review:
 `E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
 `35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
 Offline Linux native TypeScript packaging retains the maintained plain install
-commands. Its source assembly is pending while the actual focused SDK evidence
-is investigated. Native packaging and full SDK qualification remain pending.
+commands. The later root03 packaging diagnostic and independent replay passed
+as recorded above. Full SDK and final native-source qualification remain pending.
 
 All four Linux diagnostic runtime cells have passed and been independently
 verified. Original session19743 is TERMINAL: tool412348 exit 0. Its bounded raw
@@ -430,8 +436,10 @@ vector SHA256f43f4af9c93f9328e51fdc6ac7ca5c826f98ad529fe7e4b1ccf64652bf688da9.
 It pins npm11.13.0's1873files and a public-registry acquisition with empty
 configs/clean environment. This is a prerequisite plan, not packaging admission.
 Unchanged plain npm install requires genuine offline registry metadata,
-not only six local archives. Preserve original commands and acquire an authentic
-cache closure; do not fabricate metadata or append a dependency argument.
+not only six local archives. The authenticated cache closure was acquired and
+exercised by the later root03 packaging diagnostic. Reuse those exact authorities
+or preregister a fresh acquisition when needed; do not fabricate metadata or
+append a dependency argument to bypass the maintained installation path.
 Do not spawn replacements.
 
 The entire current checkout contains60Python/47Node test files. Historical
@@ -453,7 +461,7 @@ production JS/declaration bodies equal to B3. The compiler ran on Darwin ARM64;
 this is a Linux functional-suite prerequisite, not Linux-native compile evidence.
 Source maps are authenticated without claiming their relative paths equal B3.
 
-Exact Linux TS7 compiler package is separately acquired, unextracted/unexecuted:
+The exact Linux TS7 compiler package was separately acquired and inventoried:
 `V/linux-typescript702-acquisition-root02/typescript-linux-x64-7.0.2.tgz`,
 9669334bytes/SHA256
 `7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3`.
@@ -464,6 +472,9 @@ First TLS and metadata-inventory refusals remain retained. Certificate validatio
 was preserved using the public root-owned OS CA bundle. Maintained install.mjs
 and native-install.mjs packaging gates require their declared minimumNode and
 must remain separate from the47 functional files. Do not reopen C252/P2.
+The later root03 diagnostic extracted all114 members, ran this compiler and
+passed maintained packaging plus independent pre/post replay, as recorded above.
+Its success is separate from final native/full-source release qualification.
 
 ## Evidence checkpoint and next checkpoint
 
@@ -472,10 +483,12 @@ Latest full historical checkpoint130:
 `f9bc92f626830054536958859925e3a2ae29404241ae9c2d066e442a6c0b7423`,
 39315 critical / 43688 supplemental leaves; docs commit
 `3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
-`E/root131-all-preimages.json`. Use the new incremental131 pointer after commit:
-`E/continuation-after-linux-latest-incremental131.json`. Its scope is every new
-terminal evidence leaf, current docs/preimages, branch/dirty roster and 55 protected
-benchmark bodies; historical checkpoint130 leaves were not reaudited by this increment.
+`E/root131-all-preimages.json`. The completed packaging milestone is saved at
+`E/continuation-after-linux-latest-incremental133.json`:4627 frozen/new leaves and
+all55 protected benchmark bodies were verified. Historical checkpoint130 leaves
+were not reaudited by that increment. Current documentation changes have preimages
+at `E/root134-documentation-preimages.json`; use the next incremental pointer only
+after its writer actually completes.
 Do not run a historical document verifier against changed current paths without
 applying the recorded preimage mapping. No owned qualification handle is live.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
