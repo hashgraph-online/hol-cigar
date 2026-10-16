@@ -25,23 +25,49 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 
 ## Immediate next action
 
-The focused two-file diagnostic is also TERMINAL: original session27256,
-tool e5334f. Six reporting contracts and independent source admission passed,
-but the runtime preflight refused before any of its39 SDK items started.
-The original observe_runtime cache/count predicate failed after its runtime
-file-read loop. The exact offending cache directories/files and their origin
-are not yet proved. Do not rerun source01 or delete/chmod prior runtime files.
-The implementation agent is preparing a bounded read-only observer of the
-52 declared runtime cache roles before any correction or new diagnostic.
+Focused source03 is TERMINAL: original session20268. It failed its process attempt.
+Ten pure reporting/cache/root-coherence controls and independent source admission
+passed. Readback retained 9 guest files and 6 immediate SDK failure reports.
+Collection receipts: 1. Actual summary:34passed,5failed,1teardownerror in111.62s.
+Independent nine-file replay passed;2651 runtime,480 source,69 installed SDK and
+2730 dependency inputs matched preflight. All six failure receipts truncated
+innermost SDK/test frames behind pytest wrappers. A new bounded reporter packet
+is required before assigning SDK causes; the five failures remain unresolved.
+Review: `E/linux-focused-python-root03-independent-review.json`,
+SHA256`c991afb3b69a289897aec8d7e1567f9a4ad89a77cf2e77c00eb8d0c01a984298`.
+Host: `V/linux-focused-python-diagnostic-root03/result.json`,
+SHA256`6a2ce23e11acd5daa94c47a2a8f80b10b6529fb53003d56058023d4509659e25`. Readback:
+`V/linux-focused-python-diagnostic-evidence-root03/result.json`,
+SHA256`135218b1885946fa8dcf31d675a39538d97567e6c6954e0142627e93b15ea23c`. Terminal facts and bounded source frames:
+`E/linux-focused-python-terminal-observation-root03.json`.
+All owners closed; no Root qualification handle or endurance study is live.
+Public293 is a historical identity snapshot; next public VM counter294.
 
-Host result: `V/linux-focused-python-diagnostic-root01/result.json`,7523bytes,
-SHA256`875ac0bad4d81308ea6c8a6c6785c1dedf1f105d92a823223ad81635e7934540`.
-Closed readback7a2a2c retained the single failed-result receipt, with zero guest
-command owners. `V/linux-focused-python-diagnostic-evidence-root01/result.json`
-has SHA256`e8533435f12c282f0c5bb0acbcf0d6db081564069c5ad6951212a60e45c3a4e3`.
-Root evidence: `E/linux-focused-python-terminal-observation-root01.json`.
-All owned processes closed; no Root qualification handle is live.
-Next public VM counter289; public288 is a historical identity snapshot.
+The runtime-cache investigation is complete for the precise observed inputs:
+52 roles,47 absent directories,5 present directories and20 exact cache files.
+Read-only observation and independent audit passed. Semantic comparison03 and
+independent replay proved all20 cache/source pairs,726 nested code objects,
+including exact filenames, tables and slice constants. All cache/source metadata,
+parent anchors and52 rosters remained identical before/after. Cache origin is
+still unknown; these proofs do not qualify the original2651-file runtime.
+Independent review: `E/linux-current-runtime-cache-equivalence-root03-independent-review.json`,
+SHA256`1cd07eb71566bc4ed862da5e99749f4fe283ab2b1fb0bcba143d9cb5aac44518`.
+
+Focused source03 declares only these20 exact derived inputs, checks all2651 runtime
+files and exact cache rosters before/after successful execution, and isolates its
+controller imports through an absent pycache prefix. All39 original SDK test bodies,
+assertions, fixture timeouts and600s/2160s/2190s clocks remain unchanged. Failed
+execution leaves post-custody unknown. No runtime/cache deletion, chmod, reinstall
+or broad monitor exemption occurred. Source01's preflight refusal is preserved.
+Source02 never executed: Root found its runner still named the prior closed root;
+source03 corrects only that literal and adds a coherence control.
+
+All investigative failures remain: the first semantic-control fixture compiled
+away an unreachable nested function; its corrected fixture retained the same
+assertion. Semantic01/02 refused a real Python3.14 slice constant;03 implements
+recursive typed slice comparison and passed11 controls. The initial Root03 review
+assumed an obsolete status string; its source-only schema assertion was corrected
+before admission. No SDK/model failure was converted into a passing result.
 
 Source05 original session75242 is TERMINAL: tool31c988 exit1. Do not restart
 or poll it. Stage, negative controls and offline installation passed. Python
@@ -68,8 +94,8 @@ metadata variants and the archive/lockfile integrity match. Review:
 `E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
 `35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
 Offline Linux native TypeScript packaging retains the maintained plain install
-commands. Its source assembly is pending while the runtime preflight refusal is
-investigated. Native packaging and full SDK qualification remain pending.
+commands. Its source assembly is pending while the actual focused SDK evidence
+is investigated. Native packaging and full SDK qualification remain pending.
 
 All four Linux diagnostic runtime cells have passed and been independently
 verified. Original session19743 is TERMINAL: tool412348 exit0. Its bounded raw
@@ -242,21 +268,19 @@ must remain separate from the47 functional files. Do not reopen C252/P2.
 
 ## Evidence checkpoint and next checkpoint
 
-Fully verified checkpoint121: `E/continuation-after-linux-root121.json`,
-11950727bytes/SHA256`b4f7ab548e1ae59b968b2be39f86c1eb07f296b3dd729c168fbc1bfb2ad0ccd4`,
-39306critical/39821supplemental leaves; commit`a193dca69369a72317a599aa4e60d3bfc0a5dc1b`.
-Its latest verified pointer is `E/continuation-after-linux-latest-verified121.json`.
-This update retains exact121docs in `E/root122-documentation-before-{0,1}.md` and
-`E/root122-documentation-preimages.json`. Driver `E/write-review-continuation-root122.py`
-adds the focused source/controls/admission/actual failure/readback and public288.
-After its persist+verify succeed, use `E/continuation-after-linux-latest-verified122.json`.
+Fully verified checkpoint122: `E/continuation-after-linux-root122.json`,
+11952863bytes/SHA256`ffd13959ca3c5a44cc07874a324fe116ce8586419de02d504a5d53c14037c590`,
+39307critical/39867supplemental leaves; commit`1bc3bc27556b31ce5577798a6a8d84b37f9a0880`.
+This update retains exact122docs in `E/root123-documentation-before-{0,1}.md`
+and `E/root123-documentation-preimages.json`. Driver
+`E/write-review-continuation-root123.py` preserves the entire prior catalog,
+all failed/cache-observation/semantic/focused packets and actual terminal outputs.
+After persist+verify use `E/continuation-after-linux-latest-verified123.json`.
 Change exact output/review/pointer roles explicitly for subsequent checkpoints.
-Preserve every old critical/catalog leaf using explicit documentation preimages.
-Never pin live output trees or mutable drafts as final. All Root attempts in
-this checkpoint are terminal; the runtime cache observer is still source work.
-Only checkpoint metadata parsing allows16MiB; no study/runtime cap is waived.
-Preserve every failed attempt. No full-suite or release pass follows from a
-transport, reporting-contract, source-admission or cache-acquisition pass.
+Never pin live output trees or mutable drafts as final. Only checkpoint metadata
+parsing allows16MiB; no study/runtime cap is waived. Inspect original handles
+before relying on any historical run-state claim. No full-suite or release pass
+follows from source admission, control tests or cache provenance.
 
 ## Invariants, authorizations and unresolved gates
 

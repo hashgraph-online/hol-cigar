@@ -19,23 +19,49 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
-The focused two-file diagnostic is also TERMINAL: original session27256,
-tool e5334f. Six reporting contracts and independent source admission passed,
-but the runtime preflight refused before any of its39 SDK items started.
-The original observe_runtime cache/count predicate failed after its runtime
-file-read loop. The exact offending cache directories/files and their origin
-are not yet proved. Do not rerun source01 or delete/chmod prior runtime files.
-The implementation agent is preparing a bounded read-only observer of the
-52 declared runtime cache roles before any correction or new diagnostic.
+Focused source03 is TERMINAL: original session20268. It failed its process attempt.
+Ten pure reporting/cache/root-coherence controls and independent source admission
+passed. Readback retained 9 guest files and 6 immediate SDK failure reports.
+Collection receipts: 1. Actual summary:34passed,5failed,1teardownerror in111.62s.
+Independent nine-file replay passed;2651 runtime,480 source,69 installed SDK and
+2730 dependency inputs matched preflight. All six failure receipts truncated
+innermost SDK/test frames behind pytest wrappers. A new bounded reporter packet
+is required before assigning SDK causes; the five failures remain unresolved.
+Review: `E/linux-focused-python-root03-independent-review.json`,
+SHA256`c991afb3b69a289897aec8d7e1567f9a4ad89a77cf2e77c00eb8d0c01a984298`.
+Host: `V/linux-focused-python-diagnostic-root03/result.json`,
+SHA256`6a2ce23e11acd5daa94c47a2a8f80b10b6529fb53003d56058023d4509659e25`. Readback:
+`V/linux-focused-python-diagnostic-evidence-root03/result.json`,
+SHA256`135218b1885946fa8dcf31d675a39538d97567e6c6954e0142627e93b15ea23c`. Terminal facts and bounded source frames:
+`E/linux-focused-python-terminal-observation-root03.json`.
+All owners closed; no Root qualification handle or endurance study is live.
+Public293 is a historical identity snapshot; next public VM counter294.
 
-Host result: `V/linux-focused-python-diagnostic-root01/result.json`,7523bytes,
-SHA256`875ac0bad4d81308ea6c8a6c6785c1dedf1f105d92a823223ad81635e7934540`.
-Closed readback7a2a2c retained the single failed-result receipt, with zero guest
-command owners. `V/linux-focused-python-diagnostic-evidence-root01/result.json`
-has SHA256`e8533435f12c282f0c5bb0acbcf0d6db081564069c5ad6951212a60e45c3a4e3`.
-Root evidence: `E/linux-focused-python-terminal-observation-root01.json`.
-All owned processes closed; no Root qualification handle is live.
-Next public VM counter289; public288 is a historical identity snapshot.
+The runtime-cache investigation is complete for the precise observed inputs:
+52 roles,47 absent directories,5 present directories and20 exact cache files.
+Read-only observation and independent audit passed. Semantic comparison03 and
+independent replay proved all20 cache/source pairs,726 nested code objects,
+including exact filenames, tables and slice constants. All cache/source metadata,
+parent anchors and52 rosters remained identical before/after. Cache origin is
+still unknown; these proofs do not qualify the original2651-file runtime.
+Independent review: `E/linux-current-runtime-cache-equivalence-root03-independent-review.json`,
+SHA256`1cd07eb71566bc4ed862da5e99749f4fe283ab2b1fb0bcba143d9cb5aac44518`.
+
+Focused source03 declares only these20 exact derived inputs, checks all2651 runtime
+files and exact cache rosters before/after successful execution, and isolates its
+controller imports through an absent pycache prefix. All39 original SDK test bodies,
+assertions, fixture timeouts and600s/2160s/2190s clocks remain unchanged. Failed
+execution leaves post-custody unknown. No runtime/cache deletion, chmod, reinstall
+or broad monitor exemption occurred. Source01's preflight refusal is preserved.
+Source02 never executed: Root found its runner still named the prior closed root;
+source03 corrects only that literal and adds a coherence control.
+
+All investigative failures remain: the first semantic-control fixture compiled
+away an unreachable nested function; its corrected fixture retained the same
+assertion. Semantic01/02 refused a real Python3.14 slice constant;03 implements
+recursive typed slice comparison and passed11 controls. The initial Root03 review
+assumed an obsolete status string; its source-only schema assertion was corrected
+before admission. No SDK/model failure was converted into a passing result.
 
 Source05 original session75242 is TERMINAL: tool31c988 exit1. Do not restart
 or poll it. Stage, negative controls and offline installation passed. Python
@@ -62,8 +88,8 @@ metadata variants and the archive/lockfile integrity match. Review:
 `E/linux-native-ts-npm-cache-root01-independent-review.json`,603676bytes/SHA256
 `35be91ad53c7b825ec559148b0be244916ea2ddca534b4d9dbb7e21192dfc818`.
 Offline Linux native TypeScript packaging retains the maintained plain install
-commands. Its source assembly is pending while the runtime preflight refusal is
-investigated. Native packaging and full SDK qualification remain pending.
+commands. Its source assembly is pending while the actual focused SDK evidence
+is investigated. Native packaging and full SDK qualification remain pending.
 
 The current diagnostic distributions use clean source
 `7ed81c11f97a97edb5971aec63f85ccd673fe1f0` and the separately built genuine Linux
@@ -228,14 +254,12 @@ do not silently waive these gates or repeatedly ask the same questions.
 `E` = `/Users/construct/Documents/projects/cigar-project/CIGAR/releases/cigar-0.15.0-development`.
 `V` = `/Volumes/BlackThread_4/cigar-0.15.0-qualification`.
 
-Latest fully verified checkpoint before this terminal update:
-`E/continuation-after-linux-root119.json`,11,934,940bytes/SHA256
-`9781aa9f5aac511120606fecd1eb2742d544cbcfc87870ec456a21f0287dc7a5`.
-Its independent verification covers39,304 critical and39,035 supplemental
-leaves, all55 protected benchmarks and all13 categories. It preserves the
-historical source03 launch snapshot; the later terminal/replay facts above
-supersede its recorded live handle. Latest pointer:
-`E/continuation-after-linux-latest-verified119.json`.
+Latest fully verified checkpoint before this update:
+`E/continuation-after-linux-root122.json`,11,952,863bytes/SHA256
+`ffd13959ca3c5a44cc07874a324fe116ce8586419de02d504a5d53c14037c590`.
+Verification covers39,307 critical and39,867 supplemental leaves, all55 protected
+benchmarks and all13 categories. After persist+verify use
+`E/continuation-after-linux-latest-verified123.json` for this update.
 
 Keep the original 0.14.0 worktrees, signed artifacts, failures/raw observations,
 all 55 dirty benchmark inputs and 931 held-out labels protected. Labels are unread.
