@@ -26,7 +26,7 @@ retained byte-identically as `E/root118-documentation-before-0.md` (tracker) and
 ## Immediate next action
 
 <!-- BEGIN CURRENT C9 EXECUTION -->
-**C9 source capture and native admission passed; native build is running.**
+**C9 native Root02 is running with independently admitted Source03. Root01 failed.**
 Frozen product candidate: `d775e8bcde9fae48873f3bbaca7d5c837f006d48`,
 epoch1792191011, clean clone `V/mac-native-c9-clean-root01`. Later documentation
 commits do not change this candidate. Estimated readiness stays45%;0/10 work
@@ -59,7 +59,7 @@ Incremental capture checkpoint:
 Its runtime-scope companion explicitly links the four exceptional runtime/Git
 roles to the actual capture review rather than claiming a new runtime census.
 
-**Use native Source02; Source01 is preserved and unadmitted.**
+**Native Source02 records the failed attempt; preserve Source01 and Source02.**
 Source01's actual raw controls passed37, while its receipt/vector incorrectly
 declared36. Root inspection caught the mismatch before canonical admission or
 build dispatch. Source02 restores strict catalog zip-length checking, preserves
@@ -75,22 +75,74 @@ Root admission98131/807749 freshly authenticated31,045 regular input bodies,
 `E/darwin-native-c9-source-review-root01.json`, SHA256
 `543eae89f4a54c2921906923a5e1f18e63771f187dc92ade4f13f35cde786f35`.
 
-**Actual native handle90507 is LIVE; do not start a second build.**
-Launch4571a4; latest observed poll8c9337 confirmed the same session live.
-Poll this handle, treating observation timeouts as observations, not restarts.
-Output root:
-`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c9-root01`;
-owner sibling `darwin-native-c9-root01-owner`; tmp `V/darwin-native-c9-tmp-root01`.
-Original3600 aggregate/600setup/1800maintained-command/fixed5cleanup bounds
-remain unchanged. All four actor modules are exact C8 namespace projections
-with only the child docstring updated. Success reviewer is prepared only:
-`E/review-darwin-native-c9-build-root01.py`, SHA256
-`a84a8c6739ca685aca58b2d383c6aa750e041d09508e1e9a649fddb715a2ceb9`.
-Run it only after actual terminal success, with the actual host-result hash;
-inspect terminal failures instead of applying a success auditor to them.
-Running output logs/target trees are not immutable checkpoint authority.
+**Actual native handle90507 is TERMINAL,exit1 (36b482). Do not poll/restart it.**
+A3 is `/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16`.
+Failed host: `A3/darwin-native-c9-root01-owner/failed-result.json`, SHA256
+`922f5a2bc59295d58a3971a54402a4fce3fcf146015744cfce2add1df9179d7e`.
+The live monitor encountered a compiler-created directory that disappeared:
+`target/aarch64-apple-darwin/debug/deps/.tmpHSgwti.temp-archive`.
+Six maintained commands completed successfully: cargo/rustc version probes,
+adapter/package creation, release build, and adapter tests. Core tests have
+partial streams and no receipt. There is no completed native-suite/build manifest
+or C9 installed SDK result. Preserve all failed output/target/vendor/tmp bodies.
 
-Source-only successors are frozen and independently checked. Current/minimum
+Original owner cleanup FAILED: disposal ValueError and kill PermissionError.
+The exact failed second process-observation predicate/raw output was not retained
+and remains UNKNOWN; do not attribute it to a deadline or claim clean disposal.
+Later independent process inspection624c9d found group55068 empty. Later absence
+does not prove original cleanup success. Root01 has no remaining process;
+Root02 is a separate active attempt described below.
+Independent failed-run audit:
+`E/darwin-native-c9-failure-root01-independent-review.json`, SHA256
+`49a39fa2889bc0c8d6b9c9beb9b9ef00d183164cf35da67c0e74b3aae2e678f5`.
+It joins actual terminal/launch/owner/raw command evidence and all55 protected
+bodies. It explicitly excludes a new full source-input census/mutable target hash.
+
+Exact Rust1.92.0 public producer provenance is retained under
+`E/rust-1.92.0-archive-producer-provenance-root01`: official tag resolves to
+`ded5c06cf21d2b93bffd5d884aa6e96934ee4234`, matching the actual compiler version;
+locked tempfile3.20.0 crate checksum is verified. Acquisition result SHA256
+`07a3f23cacd357ae2371c6314ed60f33bbcf773d692c2e2c06ce477b518e9b17`.
+The compiler creates a .temp-archive directory containing tmp.a, renames the
+archive, then removes the directory. This is source/version evidence, not a
+reproducible compiler-binary attestation. The directory mode follows the builder
+and inherited umask077; do not invent a crate-intrinsic0700 guarantee.
+
+**Source03 is frozen and independently admitted; native Root02 is LIVE.**
+Vector: `E/darwin-native-c9-source03/final-source-vector.json`, SHA256
+`c08c4f17ea2ae84ed302ca6d8ed035bf109ada9fc95b76a2461b7a62c7b9ee55`.
+All53 canonical controls passed1411/29ed88: the original37 plus16 targeted
+archive-role tests. Result SHA256
+`83ea054533aa94cb1acc6e212eb29947a3787499e094d2a5d2f9a7c00a5949fa`.
+Narrow-delta/producer review046538 passed, SHA256
+`6f28d0ca3dd7714d1e9589175e37c581acdbea493396fee702ed5d08ff32ef04`.
+Full Root admission87187/562935 freshly authenticated all31,045 input bodies,
+1,633,650,090bytes, all55 protected bodies and exact candidate, SHA256
+`5b4acf4f29a403a752388038288b41b07323e0f8a4b8da7e9f77218fd052f3d0`
+at `E/darwin-native-c9-source-review-root02.json`.
+
+The source-derived exception admits only exact .temp-archive/tmp.a retirement
+under four declared target/deps paths during build/adapter-tests/core-tests,
+with anchored nonfollowing rechecks, explicit missing-before-observed counts,
+0700 directory/0600 file checks, bounded enrollment/events and no historical
+inode claim. Authority, SQLite fixture handling and collector remain unchanged;
+all original3600/600/1800/fixed5 limits and resource/alias controls remain.
+
+Actual launch030287 started session4499; poll88e3c4 confirmed that same handle
+live. Poll4499 without restarting on an observation timeout. Output/owner roots:
+`A3/darwin-native-c9-root02` and `A3/darwin-native-c9-root02-owner`; tmp:
+`V/darwin-native-c9-tmp-root02`. Running target/tmp/logs are not immutable
+checkpoint authority. Actual native success and artifact/raw-command review
+remain pending. Never apply the Root01 success auditor to either Root01 failure
+or Root02. The separately bound Root02 reviewer is prepared at
+`E/review-darwin-native-c9-build-root02.py`; preparation marker SHA256
+`33c639770ba1f8561b9935e0c06f23d15a3b9fea67aacd4a79796916b1dd7bbb`.
+It adds bounded archive-summary validation; six local policy controls passed.
+The actual success reviewer remains unexecuted until verified terminal success.
+
+Source-only downstream Source01 drafts are frozen and independently checked,
+but their native authority is now stale: they bind failed Source02/Root01.
+Preserve these packets; create fresh successors for Source03/Root02. Current/minimum
 SDK finalizer boundary controls passed14/19 under separate canonical30s owners;
 offline preparation controls passed13. Their source markers are
 `E/darwin-c9-full-sdk-finalizer-source01/source-vector.json` (38a1acff...),
@@ -119,12 +171,13 @@ Frozen-draft checkpoint: `E/continuation-after-c9-sdk-drafts-root04.json`, SHA25
 `179050dc24def14b4c2d6e5ee73d2e4d909e4d46adf5de1775a19d312dddbe2f`.
 Later independent control results are separate records; all13 gates remain open.
 
-Next: finish this native run and independent artifact/raw-command audit. In
-parallel the implementation agent prepares the C9 distribution successor from
-passed C8 distribution Source03, preserving17 controls/full live-graph guard;
-actual native host/artifact/audit pins stay pending until real success. Then run
-fresh C9 distribution, full current/minimum SDK, and whole offline qualification.
-No C9 distribution/SDK/offline/endurance success exists yet. No endurance runs.
+Next: observe the existing native Root02 session4499 to actual terminal.
+The implementation agent is preparing fresh downstream Source02 packets for
+Source03/Root02. Only after actual native success and independent review may
+those packets bind its host/artifact/audit authority. Finish distribution, full
+current/minimum installed SDK, whole offline qualification and the remaining
+platform/endurance/benefit/final release gates. No C9 distribution/SDK/offline
+success exists yet. No endurance run is active.
 
 **Retained C8 results remain diagnostics for their own candidate.**
 C8 native passed all11 maintained commands,180 top-level Rust tests,three exact
