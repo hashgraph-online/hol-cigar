@@ -1,3 +1,65 @@
+## Continuation: fresh current Linux SDK distributions built and verified
+
+The complete maintained diagnostic Linux SDK build passed from a new clean
+detached7ed81c11f97a97edb5971aec63f85ccd673fe1f0 checkout on BlackThread_4.
+All five original steps passed: generated assets, full TypeScript7.0.2 compilation,
+npm pack, Python source distribution and the manylinux_2_28_x86_64 wheel.
+The maintained candidate verifier and independent artifact review passed.
+All four original owners returned0 with closed streams, zero retained owners,
+no cleanup errors and empty observed final groups. The original1200-second
+aggregate,900-second build,30-second preflights,60-second verifier,fixed5 failure,
+4MiB streams,8GiB stage,4GiB temporary and20k entry bounds were retained.
+
+The genuine Linux worker remains10564536B/SHA256
+0f70f06763669fade1a10b0183eeaf054efba5460c43a7d7525049638aceb0b1,
+from original native source26a162f649ed08b629a12eede71f07063cfab86e.
+Root revalidated all44 retained native artifacts and every68 current Rust/Cargo
+input against the unchanged native receipt with the maintained diagnostic
+validator. This is explicit source equivalence, not a rewritten native build
+receipt or a fresh exact-commit native build. Fresh SDK archives contain the
+current doctor modules and canonical guides. The1b8c2ec capture correction is
+included: all three canonical guide authorities occur in maintained capture.
+
+The full5838-file offline Node/npm/pnpm/compiler closure was copied exclusively
+into fresh private staging. Exactly three command shims changed their declared
+workspace paths;5835 bodies remain exact. A separate full roster/hash/mode audit
+and actual30-second compiler-wrapper/version and getExePath/hash probes passed.
+No package download, registry access or new dependency version was used.
+
+New artifacts under V/linux-current-distribution-build-root01/artifacts:
+
+- hol_cigar-0.15.0-py3-none-manylinux_2_28_x86_64.whl:4925887B/SHA256418e2ed54c2a3d9762e10380a7ee262893ad026d625db7f5c3e62b6fd9315408.
+- hol-org-cigar-0.15.0.tgz:5376628B/SHA25664675cf1e13ae6ac923f8f3f7a3459a5e9f85bed5d64cbdd3d1a80645e498ece.
+- Python source distribution and both genuine source crates are independently bound by the candidate and review below.
+
+Correction to earlier continuation summaries: the Linux VM was still running.
+Fresh read-only public267 confirms its original82787/82835 process births;
+macOS and Windows VMs are stopped. No VM was started, stopped or reconfigured
+this turn. The previous unqualified sentence saying no VM was running was
+incorrect; retain the historical records and use this fresh observation.
+No endurance study is active. Future VM actions require fresh public268 or later.
+
+Linux installed62/doctor14 tests have NOT run on these fresh archives. The
+standard guest Python/Node/npm/stdlib/loader closure and transport ownership
+need fresh admission, followed by complete installed tests. Exact Linux minimum
+runtime authorities are not yet established. Do not substitute Darwin binaries
+or infer native x86-64 performance from ARM-host QEMU. C252/P2 stays closed.
+The final-release verifier correctly refuses this diagnostic candidate.
+
+All ten packages/thirteen categories remain required, estimated45% development,
+zero fully release-qualified packages. Only the five-human trial is waived.
+Preserve all55 protected files,931 unread labels, failures and original0.14
+evidence. Dedicated endurance reservation and single-volume2151019446272B-free
+capacity remain unresolved. No push, tag, merge, publication or cloud action ran.
+
+Independent current-source/native/staging/build reviews:
+
+- linux-current-native-root01-independent-review.json: 64141B/SHA256 fb5114bbe2726b18675e755212b7a8b1d265dea29010f3fa524f6b41d594c21b.
+
+- linux-current-node-staging-root01-independent-review.json: 3568352B/SHA256 55e0783d75c20a4b2603368ce49a28c7ec2f3f03cd49d8693ec8ce6e66813e62.
+
+- linux-current-distribution-build-root01-independent-review.json: 4089143B/SHA256 886398e153710f351cb06c38861633b4abe04d2aa86ead6ae67aedbc222dc86e.
+
 ## Continuation: complete macOS minimum/current runtime matrix verified
 
 Fresh build04 diagnostic wheel/npm installations now pass the complete two-by-two
