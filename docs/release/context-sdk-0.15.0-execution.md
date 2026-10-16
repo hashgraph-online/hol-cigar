@@ -19,180 +19,109 @@ Complete earlier histories remain in Git commit
 
 ## Current execution
 
-<!-- BEGIN CURRENT C8 EXECUTION -->
-**C8 native and diagnostic distribution builds passed independent verification.**
-The goal stays active/incomplete: estimated45%,0/10 fully qualified,all13 gates
-open. Frozen candidate is `a21a85c527a29a58cb45251cd418ee3f1776ceda`,
-epoch1792186410, at `V/mac-native-c8-clean-root01`. Later W documentation commits
-are not new product candidates. No endurance or SDK run is active.
+<!-- BEGIN CURRENT C9 EXECUTION -->
+**C9 source capture and native admission passed; native build is running.**
+Frozen product candidate: `d775e8bcde9fae48873f3bbaca7d5c837f006d48`,
+epoch1792191011, clean clone `V/mac-native-c9-clean-root01`. Later documentation
+commits do not change this candidate. Estimated readiness stays45%;0/10 work
+packages fully qualified;all13 acceptance categories remain open.
 
-The offline npm runtime-closure fix is committed in that candidate. All53 release
-unit tests passed; fresh-cache real npm regression retains original app1 and
-corrected app0 with clean supervisors. Unchanged dependency receipt confirms
-protobuf2.12.1 only. Independent review: `E/darwin-c8-offline-npm-fix-root01-independent-review.json`,
-SHA256`4d6d5272b6bc7835f941179fcd2e39e99d35ff4bc7835a9ec80e9ede4fa91218`.
-C8 capture independently joined416 public bodies plus Rust config to Git:
-`E/darwin-native-c8-capture-root01-independent-review.json`, SHA256
-`ef2d847a0859f846fbc5bdbdecc58425e16fd21febb0da1becbb289cccf328f9`.
-The original capture owner-permission failure remains retained separately.
-
-Native session26501 is TERMINAL SUCCESS91ee6f. All11 maintained commands passed:
-180 top-level Rust tests,three exact helper ignores and41 nested ownership probes
-counted separately. Original3600/600/1800/fixed5 limits held. Host result:
-`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c8-root01-owner/result.json`,
-SHA256`a8962435a32b6270678951cd74a3eb80027cf79332471a70b2eec2a1b693c537`.
-Independent native review8c3940: `E/darwin-native-c8-build-root01-independent-review.json`,
-SHA256`8006f05b5ef84cdbe312e447ffd7f7c3632052815d10338119048b2473bf441d`.
-It joins raw commands/tests/artifacts and complete custody records. Actor live
-31045-body reads are not a second independent census or second native build.
-All55 protected bodies remain unchanged. Do not rerun this passed native build.
-
-**Use distribution Source03/root03. Source01/02 remain historical attempts.**
-Source01 stage refused inherited C7 manifest commit/checkout, before node_modules
-creation. All six owners disposed; five prior Git/capture roles passed. Failure
-review47bf6a: `E/mac-c8-distribution-source-preparation-root01-failure-independent-review.json`,
-SHA256`78b727c62bc1d3ba7100c8b16c55add916413bfbc2ebed6887c7319a84264207`.
-It does not invent an aggregate START/END absent from the failed receipt.
-Source02 preparation passed nine owners and independent review4c486b76aeb20b91fddebd7072038d36db8baa7dabef394ffc25e7b09cce8a5d.
-Its build bootstrap8596f2 refused stale cache scope before any canonical owner;
-16 empty bootstrap entries remain retained. Record: `E/c8-distribution-build-root02-preauth-refusal-record-root01.json`,
-SHA256`879887ec927cbf98d52915b7647dabf92525f83c5a22c8479f4c7b3b04f93170`.
-Source03 corrects the full live build graph,including expected source commit,
-and validates cache/env/argv/C/P/U/R/B roles before creating output directories.
-All17 canonical controls passed875a32; independent admission7b386e passed.
-Vector: `E/darwin-native-c8-distribution-source03/final-source-vector.json`,
-SHA256`20f2f82f5793215ee3ad1d06affd91bb03cdbe76104ce525cb91bea54f07edce`.
-Actual nine-owner preparation passedb93503; Root review40f483:
-`E/mac-c8-distribution-source-preparation-root03-independent-review.json`,
-SHA256`4e786afff7d86b0141a0b6d886119aab342614b8667033cb5f97f1d1a6da466a`.
-
-Actual build session59713 is TERMINAL SUCCESS57d417:all four canonical owners
-and five maintained steps passed. Host result SHA256
-`993843f6e2979b9beb157a18eeca6a33e026df1c600ee38b872589000a1ce7ce`.
-Candidate: `V/mac-c8-distribution-build-root03/candidate.json`,109167 bytes,
-SHA256`ef960ecaa99114400e703d73bcfd00a083366706907e9d777bb2f8a1f66287fc`.
-All five archives are diagnostic/release_ready:false. Independent build review
-d2c3b4: `E/mac-c8-distribution-build-root03-independent-review.json`, SHA256
-`33e06bc4bd1076de469a0c6bdc5e4768aa6d59ab4ff0fe97a4b81ff31732cd7a`.
-It replays the maintained candidate verifier and confirms final release verifier
-refuses diagnostic scope. Installed tests/offline policy are not yet qualified.
-
-**Current SDK Source03 TERMINAL FAILED: session96861,terminal0ca251.**
-All19 canonical owners returned0 and disposed cleanly; the maintained qualifier
-correctly refused two skipped tests. Both Python wheel/sdist suites passed840
-tests+209subtests each,zero failures/errors/skips(52.27s/50.97s). All47 Node files
-ran:466 declared,464 passed,0 failed/cancelled/todo,2 skipped. Exactly the real
-sqlite-checkpoint.v1 and sqlite-rows.v1 offline backup/restore tests skipped.
-Their opt-in CIGAR_TEST_WORKER was absent after the qualifier cleared Python's
-selection; Node's installed worker was never selected. Keep the zero-skip gate.
-This is a failed SDK preparation despite all child returncodes0. No actor final
-post-custody or SDK/offline pass exists. Do not rerun this unchanged candidate.
-Failed result: `V/darwin-c8-full-sdk-controller-root03/failed-result.json`,
-SHA256`4ee4f92597ccc60482154eec9eb69c736fc3a5ac77a37eba1edca76d2eb08bd7`.
-Independent failure replay1ebe6f:
-`E/darwin-c8-full-sdk-root03-failure-independent-review.json`, SHA256
-`42b64538405dbb388ece1425016df1096d4f739645bb326d5bb33bde88dbd053`.
-It joins19 raw command records/clocks/groups,complete JUnit rosters/Node TAP,
-exact skip conditions and missing worker environment,then independently hashes
-all original input bodies and1689runtime files/8aliases. Later fresh equality is
-not actor post-custody success. Original13200/600/14x900/fixed5 remain unchanged.
-Source vector SHA256`45d69830c33136557fce16cf3ace9ecd683d1aba94990fcd988704267fc86c3b`;
-Root source admission SHA256`695564e8a55118147119112a87b522db546c5feff217f31ca4c4d590cade8b51`.
-All46 local plus46 separately supervised source controls passed before dispatch.
-
-**C9 worker-selection fix is verified; capture and qualify the next candidate.**
-The qualifier now authenticates the actual installed npm test-copy native worker
-and complete manifest against the source-bound candidate,then sets
-CIGAR_TEST_WORKER before the unchanged full47-file Node call. All53 prior release
-unit methods remain unchanged; four new methods passed,57 total. Actual prepare
-orchestration is exercised and synthetic skipped output still blocks preparation.
-Unit receipt `E/darwin-c9-node-worker-selector-unit-attempt01/result.json`, SHA256
-`f15534a9b525af64a89a0dbd1ca5897e1c947d1c20e2176cfe0df53962a07ee1`.
-Root source/unit review60c015 authenticates all57 raw results and proves prior
-qualifier/test ASTs unchanged except the helper,Node assignment and four methods:
+The committed qualifier fix authenticates and selects the installed npm test
+worker before the unchanged full47-file Node test call. All57 release unit tests
+passed, including53 unchanged prior methods. A separate real Node diagnostic
+passed466/466 with zero skips/failures, including both native backup/restore
+tests. Source/unit review:
 `E/darwin-c9-node-worker-selector-source-unit-root01-independent-review.json`,
 SHA256`bf0cbd193b3a733547bf5412da2f00b10a060b08c0aac008e4ad35b333514fe5`.
-
-**Real full47-file Node diagnostic TERMINAL PASS: session12628,ba4d6a.**
-All466 tests passed;0 skips/failures/cancellations/todo,including BOTH actual
-native storage backup/restore tests. Uses unchanged retained C8 installed bytes
-with the new installed worker selector; fresh private outputs/home/tmp and exact
-selectedNode24.19.0. This does not qualify a C9 source build or change failed C8.
-Original900 aggregate includes120setup,one canonical Node owner,fixed5 cleanup.
-Six source controls include actual exactGit/sh metadata reads; a pre-dispatch
-8-vs10-field metadata mismatch was corrected with preimages/attempts retained.
-Root source admission19faa1 freshly checked5199 inputs and independently replayed
-2767 archive member bodies+224 emitted test bodies(2991 installed joins):
-`E/darwin-c9-node-worker-selector-regression-source-root01-independent-review.json`,
-SHA256`0c5ea628d536c7bcb64a5cc614dc8945dc4126a2cc4c48b5ed72cc6a231fd87a`.
-Actual result `V/darwin-c9-node-worker-selector-regression-root01/result.json`,
-SHA256`96ed048debd72700ad912e1d4ac6911f6197c7b424306d21b17ee9ee5e6e7b0a`.
-Root success replaydc3cc8 authenticates raw TAP466/466/zero-skips,47 file argv,
-selected installed worker,all clocks/disposal/group/raw streams,complete5135
-input pre/post identities and fresh bodies,closed installed namespaces and exact
-readonly1689-file/8alias current runtime. All55 benchmark bodies remain unchanged:
+Diagnostic review:
 `E/darwin-c9-node-worker-selector-regression-root01-independent-review.json`,
 SHA256`77975aa4c415ac10e68b34ff36097351ef04db70aa271f30e2df771d2aba1514`.
-No actual Node/SDK/endurance process remains active. Scope is a diagnostic.
+This diagnostic used retained C8 installed bytes plus the new worker selector;
+it does not establish a C9 installed-distribution pass.
 
-Next capture the reviewed current branch commit in a fresh C9 clean clone and
-fully bind/rebuild its native/distribution artifacts,then execute both complete
-current and minimum SDK profiles and offline operational qualification. Preserve
-all actual C8 successes/failures and55 benchmark bodies. Do not relabel a C8
-artifact or this diagnostic as a C9/full SDK qualification. All ten work packages
-and all13 original acceptance categories remain required and incomplete.
+**C9 Git-only capture: terminal pass,session63473/baabde.**
+All seven supervised owners passed under original600/fixed5 bounds. Independent
+review joins416 public bodies plus Rust configuration to Git blobs/modes and a
+fresh clean HEAD;all55 protected benchmark bodies remain unchanged.
+Actual capture: `V/mac-native-c9-source-capture-root01/source-capture.json`,
+SHA256`cd08ddfc3cf1093fdf3d0570c39c90a52e012303e77a3ef7a7b9f52ec18d2404`.
+Review: `E/darwin-native-c9-capture-root01-independent-review.json`, SHA256
+`fe99003e67fbc7eaefca3fac99917b379b2f48fe928721f62532bcb7580f0918`.
+Incremental capture checkpoint:
+`E/continuation-after-c9-capture-root02.json`, SHA256
+`29d650f991dc9aedc93f45f1d935940a12683be60532e74fc72e381f0c7afc39`.
+Its runtime-scope companion explicitly links the four exceptional runtime/Git
+roles to the actual capture review rather than claiming a new runtime census.
 
-Two earlier actual finalizer attempts failed before publication:886ed6 used
-stale host root01;2af36e assumed host.source_vector instead of actual root_plan.
-Sources/tests/preimages and actual tool outputs remain retained. Corrected
-finalizers authenticate parsed actual rootplan and join actual host/audit/vector/
-candidate pins; current11/minimum16 pure boundary controls include real retained
-Root03 schemas. Finalization itself then passed all46 complete controls in both
-profiles, retaining286 candidate leaves(224TS emissions including24 fixtures,
-46native roles,5archives,10logs,candidate),416public/73release files and all clocks.
+**Use native Source02; Source01 is preserved and unadmitted.**
+Source01's actual raw controls passed37, while its receipt/vector incorrectly
+declared36. Root inspection caught the mismatch before canonical admission or
+build dispatch. Source02 restores strict catalog zip-length checking, preserves
+exact authority/fixture source comparisons, and records37 truthfully. Source01
+all bytes/raw logs and Source02 supersession record remain retained.
+Source02 vector: `E/darwin-native-c9-source02/final-source-vector.json`, SHA256
+`984f8cf8820f8147e7521ae99d2c664cb4c63e6caa7b6b9ba7792c7ea77bb830`.
+Catalog SHA256`2804731dbc9df14220f60b6cd92f27bdd37a2b58c702a7e29f5b290c36cdde91`.
+All37 separate canonical controls passed36998/9a9d42; result SHA256
+`ea2e60f60b32cef0403718e1d52a06f54dafe217eed2705ac434841fe603e711`.
+Root admission98131/807749 freshly authenticated31,045 regular input bodies,
+1,633,650,090bytes, original tool/vendor authority and exact clean candidate:
+`E/darwin-native-c9-source-review-root01.json`, SHA256
+`543eae89f4a54c2921906923a5e1f18e63771f187dc92ade4f13f35cde786f35`.
 
-**Minimum SDK Source03 is admitted but UNEXECUTED; known qualifier defect remains.**
-Python3.14.0,Node24.10.0,protobuf6.33.5; distinct SDK/controller-root03 outputs.
-Vector: `E/darwin-c8-minimum-sdk-source03/final-source-vector.json`, SHA256
-`9f9d58682bcdb6a0b381b4f37e7666334ea64d9d31ebc037efa40f3252615c42`.
-Finalization617368 passed46 local controls; separate46 canonical controls passed
-5412cf. Root admission8e09af freshly authenticated2867 inputs plus exact1878-file/
-8alias/168directory minimum runtime and protobuf metadata/private-library guard:
-`E/darwin-c8-minimum-sdk-source-root03-independent-review.json`, SHA256
-`9c149d053249bf02b860ae82f5fbc579306acb24edef75f4064b6d838150fa30`.
-Original workload/bounds remain identical; master loaded-library observation is
-not an independent observation of each child. Success reviewer:
-`E/review-darwin-c8-minimum-sdk-success-root03.py`. Runtime review SHA256
-`861a13b9edfeaa237b2c4e1320bb74129183e82ccd179b5563318e0a90ee6719`;
-minimum protobuf review SHA256`932c3955a87a18a08d4d5671e65686a23fba75e31c11c4179edcd26d060f53a7`.
-No minimum SDK execution/pass claimed. CA acquisition failure and pinned-OS-CA
-successor remain retained separately. Both profiles require fresh C9 successors and complete installed runs before
-full compatibility or release qualification can be claimed. Do not execute
-this unchanged C8 minimum packet merely to repeat the known skipped-test defect.
+**Actual native handle90507 is LIVE; do not start a second build.**
+Launch4571a4; latest observed poll8c9337 confirmed the same session live.
+Poll this handle, treating observation timeouts as observations, not restarts.
+Output root:
+`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c9-root01`;
+owner sibling `darwin-native-c9-root01-owner`; tmp `V/darwin-native-c9-tmp-root01`.
+Original3600 aggregate/600setup/1800maintained-command/fixed5cleanup bounds
+remain unchanged. All four actor modules are exact C8 namespace projections
+with only the child docstring updated. Success reviewer is prepared only:
+`E/review-darwin-native-c9-build-root01.py`, SHA256
+`a84a8c6739ca685aca58b2d383c6aa750e041d09508e1e9a649fddb715a2ceb9`.
+Run it only after actual terminal success, with the actual host-result hash;
+inspect terminal failures instead of applying a success auditor to them.
+Running output logs/target trees are not immutable checkpoint authority.
 
-C8 offline draft `E/darwin-c8-offline-operational-source01` is unexecuted and
-nonbindable after the failed C8 SDK prepare. A C9 successor must bind actual C9
-SDK success plus Root audit and installed body catalog; never relabel C8 inputs. Thirteen pure controls passed,including complete synthetic
-wheel69/sdist64/npm210 custody roundtrip and unbound-pyc refusal. Fixed inherited
-expected-set/FilePin shadowing in C8 only; original C7 draft remains preserved.
-Keep188 launches/172 stdin Rust oracles/15 Runner calls(3 expected1)/516 checks,
-two real2s denied socket probes,whole-master sandbox,and original19290/600/30/
-900/fixed5. Inspect actual successful installed cache namespaces before freeze;
--B alone does not prove loader-selected pycs absent. No socket/offline pass.
+Next: finish this native run and independent artifact/raw-command audit. In
+parallel the implementation agent prepares the C9 distribution successor from
+passed C8 distribution Source03, preserving17 controls/full live-graph guard;
+actual native host/artifact/audit pins stay pending until real success. Then run
+fresh C9 distribution, full current/minimum SDK, and whole offline qualification.
+No C9 distribution/SDK/offline/endurance success exists yet. No endurance runs.
 
-**Unresolved/unwaived retention gap remains.** An early minimum draft44-control
-selection failed; its original stdout/stderr were overwritten by a later41-pass
-run. Only summary/tool IDs remain(c62dfb,session5320,9600a8;1failure/2errors).
-No SDK/native workload ran then. Do not reconstruct or relabel later raw logs.
+**Retained C8 results remain diagnostics for their own candidate.**
+C8 native passed all11 maintained commands,180 top-level Rust tests,three exact
+helper ignores and41 nested ownership probes separately; native review SHA256
+`8006f05b5ef84cdbe312e447ffd7f7c3632052815d10338119048b2473bf441d`.
+C8 distribution Source03 passed four owners/five maintained steps; review SHA256
+`33e06bc4bd1076de469a0c6bdc5e4768aa6d59ab4ff0fe97a4b81ff31732cd7a`.
+C8 current full SDK failed the strict zero-skip gate: Python wheel/sdist each
+passed840tests+209subtests; Node464/466 passed with the two native backup tests
+skipped because the installed Node worker was not selected. All19 owners
+returned0/clean disposal, but qualifier failure is authoritative. Failure review
+SHA256`42b64538405dbb388ece1425016df1096d4f739645bb326d5bb33bde88dbd053`.
+No actor final post-custody exists for that failure. C8 minimum SDK is admitted
+but unexecuted with the same known defect; do not run it merely to repeat this
+failure. The unexecuted C8 offline draft cannot bind a failed SDK preparation.
+Do not relabel C8 results as C9 or rerun passed historical native builds.
+
+**Historical auxiliary raw retention gap remains UNRESOLVED AND UNWAIVED.**
 `E/darwin-c8-minimum-sdk-draft-premature-controls-retention-gap-root01.json`,
 SHA256`993588c2e9984b7168aa3f2499bc447a008945525b94d637193d31aed8ef7cdf`.
-Later attempts use exclusive new paths and preserve failed raw outputs/preimages.
-Only the five-human trial is waived. All13 original qualification categories and
-the single-volume2,151,019,446,272-byte endurance capacity gate remain open.
-Latest prior verified checkpoint: `E/continuation-after-c8-root02.json`, SHA256
-`c8d4858319a6a46c97cd880bfa2114d125f4c925fec2c4dd36a7c3a70a12b3db`.
-Its live-native status is historical; current terminal results above supersede it.
-<!-- END CURRENT C8 EXECUTION -->
+An earlier44-control draft failed1+2errors and its raw streams were overwritten
+by a later41-control pass. Only summaries/tool IDs remain; do not reconstruct
+missing raw evidence or claim complete retention. No native/SDK workload ran
+in that auxiliary attempt. Actual C8/C9 qualification raw evidence is separate.
+
+Only the five-human trial is waived. All10 original packages/all13 categories,
+platform/endurance/benefit/physical-capacity/artifact gates remain required.
+Full evidence before this update is preserved by the previous C9 checkpoint
+`E/continuation-after-c9-root01.json`, SHA256
+`33fb67bc651df09c73ac3110b0a33803e11f7aca9f5d89d260df1ac307d1ce0c`,
+and exact documentation preimages. Never read private credentials or VM stores.
+<!-- END CURRENT C9 EXECUTION -->
 
 <!-- BEGIN HISTORICAL C7 DIAGNOSTIC -->
 **C7 native build and independent raw verification passed. Do not rerun it.**
