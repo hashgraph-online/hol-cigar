@@ -83,11 +83,58 @@ No SDK result, second independent build or complete OS/SDK closure is establishe
 by this native run. All 13 release categories remain open.
 <!-- END CURRENT DARWIN NATIVE -->
 
-**Next: fresh macOS SDK packaging and installed tests.** Use the verified
-Root03 worker and a fresh private C6 source copy; preserve prior immutable build
-outputs. Prepare an offline, source-bound build using maintained release tools,
-with explicit finite deadlines and per-volume resource admission. Do not reuse
-an old candidate or describe a prepared build plan as an executed SDK result.
+<!-- BEGIN CURRENT MAC DISTRIBUTION -->
+**Fresh macOS C6 SDK distribution built and independently verified.**
+Staging session55971 and build97809 are TERMINAL (exit0). The nine staging
+commands passed within the original600-second preparation window. Four build
+owners and all five maintained build steps passed under the separate1200-second
+aggregate/900-second build window, with fixed five-second failure cleanup.
+All mutable source/build/cache/HOME/temp data was external under V; the new
+profile retained its200GiB external reserve. Earlier main-disk floor refusals
+and the separate full-capacity release gate remain unchanged.
+
+Frozen source: `E/darwin-native-c6-distribution-source01/final-source-vector.json`,
+SHA256`30af3dbf53c814e8c9334e9b949425bfce86fa4b1a1289c909dbd055e4db7116`.
+Ten canonical changed-boundary controls passed. Independent source admission
+verified6583 unique input pins, all55 protected benchmark bodies and the exact
+416-file C6 binding plus separate Rust toolchain config. Fresh checkout:
+`V/mac-distribution-clean-root01`; product commit remains
+`126069bb13052c51158bfeb2db281c72d1be7140`.
+
+Staging audit: `E/mac-distribution-source-preparation-root01-independent-review.json`,
+SHA256`23efd135a9cb419c62febf17acc330ee3f49a9e7846e657b4a34e644c7c3a6cc`.
+Build audit: `E/mac-distribution-build-root01-independent-review.json`, SHA256
+`48f9bbce7738966721a8e9ccf55bf0f1fffe30c3f082e654f5b03f6df8599360`.
+It replayed the maintained whole-candidate verifier, rehashed5838 Node/tool
+bodies and checked all five archives, full C6 binding and packaged native worker.
+Original actor pre/post authentication remains an attestation; no independent
+historical live-filesystem census or current Git-status observation is claimed.
+
+Artifacts are retained at `V/mac-distribution-build-root01/artifacts`:
+
+- Python wheel `hol_cigar-0.15.0-py3-none-macosx_11_0_arm64.whl`,4457108 bytes,
+  SHA256`9a2a4468e377adb25546f44ff4690596f14e98a9095c9177556b9bc848796799`.
+- npm `hol-org-cigar-0.15.0.tgz`,4933602 bytes,
+  SHA256`05053e813fc48f0dca5844a875f9e817c3e745837bc7bb556ca7716bdc6959dc`.
+- Python sdist plus the exact CIGAR and Windows IPC Rust source archives.
+
+The final-release verifier correctly refused this diagnostic candidate. It does
+not establish a second independent build, all-platform support, full OS/stdlib
+closure or an installed SDK pass. All13 release categories remain open.
+
+**Next: execute clean installed SDK checks with bounded process ownership.**
+The exact plan `E/darwin-c6-installed-sdk-source01/current-plan.json` passed the
+unchanged maintained schema and package/dependency archive validators, with
+new Mac archives, protobuf7.36.2 and bufbuild2.12.1. Its plan SHA256 is
+`157b780f7bc854a2296e98c57646dcacecee6b2a193b13b77f395751231770dc`;
+review: `E/darwin-c6-installed-sdk-plan-root01-review.json`.
+The maintained qualifier creates separate child process groups, which are not
+covered by an outer single-group collector's cleanup contract. Prepare/review a
+source-bound per-command owner adapter before dispatch; retain all validator,
+journey, maintenance and SDK assertions and original120s command/1800s aggregate,
+8MiB combined-log/fixed5 limits. No installed SDK attempt has run for these new
+Mac packages. Original four Linux Python startup failures remain failed.
+<!-- END CURRENT MAC DISTRIBUTION -->
 
 Exact macOS-compatible Hypothesis 6.168.0, protobuf 7.36.2 and uv 0.12.18 wheels
 were acquired from official PyPI metadata/files and independently rehashed with
@@ -662,13 +709,14 @@ Latest full historical checkpoint130:
 39315 critical / 43688 supplemental leaves; docs commit
 `3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
 `E/root131-all-preimages.json`. The current incremental checkpoint is saved at
-`E/continuation-after-linux-latest-incremental137.json` after its writer completes.
-It joins the three storage batches, native preparation/terminal verification,
-macOS wheel acquisition and all 55 protected benchmark bodies. Historical
-checkpoint130 leaves and archive payloads are not replayed by this increment.
-Documentation preimages are retained in `E/root137-documentation-preimages.json`
-and `E/root139-native-audit-documentation-preimages.json`. If publication is
-incomplete, the previous verified pointer is incremental136.
+`E/continuation-after-macos-distribution-latest01.json` after its writer completes.
+It links incremental137 and adds frozen distribution preparation, actual build
+and independent archive verification, the installed-plan review and all 55
+protected benchmark bodies. Historical checkpoint130 leaves and earlier test
+archive payloads are not replayed by this increment.
+Current documentation preimages are in `E/mac-distribution-documentation-preimages.json`;
+earlier mappings remain retained by the predecessor checkpoint. If publication is
+incomplete, the previous verified pointer is `E/continuation-after-linux-latest-incremental137.json`.
 Do not run a historical document verifier against changed current paths without
 applying the recorded preimage mapping. No owned qualification handle is live.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
