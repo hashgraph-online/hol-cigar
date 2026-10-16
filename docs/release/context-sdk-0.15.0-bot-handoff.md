@@ -281,7 +281,7 @@ change requiring new evidence. No Root SDK process or endurance study is live.
 <!-- END CURRENT MAC INSTALLED -->
 
 <!-- BEGIN CURRENT MAC FULL SDK -->
-**Full macOS SDK qualification remains pending. Two diagnostic attempts failed.**
+**Full macOS SDK qualification remains pending. Five diagnostic attempts failed.**
 The next workload is maintained `qualify_context_distribution.py prepare`,
 including complete installed wheel/sdist Python suites and all 47 emitted Node
 test files. Five 30-second preflight commands and fourteen 900-second commands
@@ -321,10 +321,75 @@ prove the historical refused leaf. Independent raw failure review:
 `E/darwin-c6-full-sdk-root02-failure-independent-review.json`, SHA256
 `795cc1519a021349d7dad00678a4136da896a3aa59f0dbf7b9546c36ade8982d`.
 
-Next: finish/review Source03's narrowly authenticated uv temporary-lock role
-and negative controls before a fresh attempt. Preserve both failed roots,
-source packets, raw logs, original workload/assertions and all 13 release gates.
-No full SDK suite has completed, and no Root qualification process is live.
+Source03 was frozen with 24 local controls but remains UNEXECUTED. Source
+review identified additional venv and nested-cache locks before launch; Source04
+superseded that proposed attempt. Its 28 canonical controls and source admission
+passed. Actual host31485 terminated (`61da41`, exit1): five preflights and
+wheel-venv passed, then wheel-install refused a version-named zero-byte mode-0666
+UV cache lock. The new bounded observation identifies that exact leaf. All seven
+owners disposed within their original boundaries. Failure review:
+`E/darwin-c6-full-sdk-root04-failure-independent-review.json`, SHA256
+`410ac126fd7f0d1b9752bf037e90d964b712f9e89dd568b54ac895444571481c`.
+
+Source05 generalized only bounded lock target names and paired publication
+checks. Its 32 canonical controls and independent admission passed. Vector SHA256
+`4c76cee10d7d5c83adba04b027629c167167feec3634f7622fd29e1702bd8d58`.
+Actual host74523 terminated (`3822cc`, exit1). The first eight owners passed:
+five preflights plus wheel-venv, wheel-install and wheel-dependencies. The full
+wheel pytest suite began but was stopped on `RuntimeBaselineMetadataDrift`.
+Partial progress dots are not a completed suite or a JUnit pass. The failed
+owner closed streams and retained zero owners, but recorded disposal/kill errors
+and a running last group observation. Later scoped `ps` found that group absent;
+this does not prove original fixed-five-second disposal. Runtime post-custody
+remains unknown. Failure review:
+`E/darwin-c6-full-sdk-root05-failure-independent-review.json`, SHA256
+`086dc0cd4acfe799d5daaf14dcc4cbd0e16a6cceaaeb8c59b77c5b8a8563f6d1`.
+
+**Do not reuse RuntimeRoot01 for further execution or rebaseline it.** Later
+inspection found three baseline encoding `.pyc` files with changed bodies,
+inodes, times and modes; all other 1,686 baseline bodies matched. Original bytes
+were joined to the retained official archive, and changed bodies were copied
+without execution into `E/darwin-c6-full-sdk-root05-runtime-drift-evidence`.
+The earlier installed passes remain historical observations before this drift.
+Source inspection identifies an intended sanitized child environment in
+`store_cli._execute` and a Python-shebang test fixture that can lose bytecode
+environment settings. It does not independently identify the historical writer.
+No product assertion, credential-isolation contract or baseline-integrity guard
+has been waived.
+
+RuntimeRoot02 was freshly extracted from the same retained official archive.
+Its baseline files/directories deny ordinary write and replacement attempts;
+sanitized-shebang launch, isolated imports and multiprocessing probes passed.
+All 1,689 baseline files and eight aliases matched before/after. Canonical
+preparation/probe ownership and an independent raw/runtime review passed:
+`E/darwin-c6-readonly-runtime-root02-independent-review.json`, SHA256
+`0caa7b3813d9ecad90543b0fa6475978b0e947cc768f1654d0d5472d5bc95bd2`.
+This protects normal process writes, not a hostile owning user or the full OS.
+
+Source06 binds that audited runtime; its four execution modules are byte-identical
+to Source05. All 33 canonical controls and fresh admission of 2,820 inputs passed.
+Frozen vector SHA256
+`fa0ed2a4ba9ec9b2b654c3714605929be6a833f041263b66bfc1c65166371e6b`.
+Actual host95439 terminated (`028b36`, exit1): five preflights and wheel-venv
+passed, then wheel-install stopped on `MutableAbsenceRole`. The raw witness
+identifies a vanished UV `.tmpB62vDf` beneath installed
+`wheel-venv/lib/python3.14/site-packages/prov/tests/json`, outside the existing
+temporary-tree absence roles. No SDK suite completed. Original cleanup recorded
+disposal/kill errors and a running last group; a later scoped check found group3257
+absent, which does not prove original fixed-five-second cleanup.
+Independent failure review:
+`E/darwin-c6-full-sdk-root06-failure-independent-review.json`, SHA256
+`f3f177421753d712f90f99ce5f6ef06f2289e41aff2a59740a9ccf3e70af4f92`.
+That later review freshly matched all runtime baseline bodies, metadata,
+directories and aliases to the original before-snapshot. Original post-custody
+remains unknown; the later check is a separate observation.
+
+Next: finish Source07's narrow, source-backed UV installation-temporary absence
+handling, retaining original baseline custody, phases, bounds and negative
+controls; freeze before Root controls/admission and a fresh full SDK attempt.
+Full Python wheel/sdist and all 47 Node suites, the OS-enforced offline phase,
+all numerical/platform/endurance requirements and all 13 release gates remain
+required. No Root qualification process is currently live.
 <!-- END CURRENT MAC FULL SDK -->
 
 
@@ -902,18 +967,20 @@ Latest full historical checkpoint130:
 39315 critical / 43688 supplemental leaves; docs commit
 `3b165a00227b9914886c8b0b93bd039bf1299f76`. Current checkpoint130 document preimages:
 `E/root131-all-preimages.json`. The current incremental checkpoint is saved at
-`E/continuation-after-macos-full-sdk-latest01.json` after its writer completes.
-It links the verified installed-fix checkpoint and adds frozen full-SDK
-Source01/02 packets, canonical controls/admissions, both actual failures and raw
-failure audits, plus all 55 protected bodies. Earlier runtime passes and failures
-remain linked. Full staged-output bodies, historical archive payloads and complete
-OS/toolchain closure are not replayed by this increment; the scoped failure
-audits describe their own fresh body checks. Documentation preimages:
-`E/mac-full-sdk-documentation-preimages-root01.json`; prior mappings/checkpoints remain
+`E/continuation-after-macos-full-sdk-latest02.json` after its writer completes.
+It links the prior full-SDK checkpoint and adds frozen Source03/04/05/06 packets,
+canonical controls/admissions, actual failures04/05/06 and raw reviews, read-only
+runtime preparation/probe and actual ownership/audit receipts, retained runtime-drift
+copies and all 55 protected bodies. Earlier passes/failures remain linked.
+Full staged-output bodies, historical archive payloads and complete OS/toolchain
+closure are not replayed by this increment; scoped failure/runtime audits describe
+their own fresh checks. Do not replay changed RuntimeRoot01 as a baseline.
+Documentation preimages:
+`E/mac-full-sdk-followup-documentation-preimages-root01.json`; prior mappings/checkpoints remain
 retained. If publication is incomplete, use
-`E/continuation-after-macos-fixed-latest01.json`. The active implementation
-agent is preparing full-SDK Source03's narrow uv lock rule; mutable work is
-excluded until frozen/reviewed.
+`E/continuation-after-macos-full-sdk-latest01.json`. The active implementation
+agent is preparing Source07's bounded UV installation-temporary absence handling;
+mutable work is excluded until frozen/reviewed.
 Do not run a historical document verifier against changed current paths without
 applying the recorded preimage mapping. No owned qualification handle is live.
 Keep held-out labels sealed; historical931count/path provenance remains unknown.
