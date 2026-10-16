@@ -654,5 +654,124 @@ class InstalledNodeDependencyTests(unittest.TestCase):
                 manifest.write_text(json.dumps(data))
                 with self.assertRaises(ReleaseError): qualification.installed_node_test_dependencies(root, manifest)
 
+class InstalledPythonWorkerSelectionTests(unittest.TestCase):
+    def fixture(self, root, platform_id="darwin-arm64", executable=None):
+        import qualify_context_distribution as qualification
+        executable = executable or context_platforms.platforms()[platform_id]["executable"]
+        worker = root / "candidate/workers" / platform_id / "native" / platform_id / executable
+        worker.parent.mkdir(parents=True)
+        worker.write_bytes(b"source-bound-native-fixture")
+        manifest = {"sha256": distribution.file_record(worker)["sha256"], "target": platform_id}
+        (worker.parent / "manifest.json").write_text(json.dumps(manifest))
+        venv = root / "wheel-venv"
+        library = venv / "Lib" if platform_id.startswith("win32-") else venv / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}"
+        bundled = library / "site-packages/cigar_sdk/_native" / platform_id / executable
+        bundled.parent.mkdir(parents=True)
+        bundled.write_bytes(worker.read_bytes())
+        (bundled.parent / "manifest.json").write_text(json.dumps(manifest))
+        return qualification, worker, venv, bundled
+
+    def test_wheel_uses_installed_payload_and_sdist_uses_exact_candidate(self):
+        for platform_id in ("darwin-arm64", "linux-x64-gnu", "win32-x64"):
+            with self.subTest(platform=platform_id), tempfile.TemporaryDirectory() as tmp:
+                q, worker, venv, bundled = self.fixture(Path(tmp).resolve(), platform_id)
+                self.assertEqual(q.python_test_worker("wheel", venv, platform_id, worker), bundled)
+                self.assertNotEqual(bundled, worker)
+                self.assertEqual(q.python_test_worker("sdist", venv, platform_id, worker), worker)
+
+    def test_missing_wheel_never_falls_back_to_valid_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            q, worker, venv, bundled = self.fixture(Path(tmp).resolve())
+            bundled.unlink()
+            with self.assertRaises(ReleaseError): q.python_test_worker("wheel", venv, "darwin-arm64", worker)
+            with self.assertRaises(ReleaseError): q.python_test_worker("published", venv, "darwin-arm64", worker)
+            self.assertTrue(worker.is_file())
+
+    def test_worker_bytes_and_full_manifest_must_match_verified_candidate(self):
+        for fault in ("bytes", "manifest"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                q, worker, venv, bundled = self.fixture(Path(tmp).resolve())
+                if fault == "bytes": bundled.write_bytes(b"foreign-worker")
+                else:
+                    manifest = json.loads((bundled.parent / "manifest.json").read_bytes())
+                    manifest["target"] = "different-source-target"
+                    (bundled.parent / "manifest.json").write_text(json.dumps(manifest))
+                with self.assertRaises(ReleaseError): q.python_test_worker("wheel", venv, "darwin-arm64", worker)
+
+    def test_installed_leaf_parent_and_manifest_aliases_refuse(self):
+        for fault in ("worker", "directory", "manifest"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                q, worker, venv, bundled = self.fixture(Path(tmp).resolve())
+                try:
+                    if fault == "worker": bundled.unlink(); bundled.symlink_to(worker)
+                    elif fault == "manifest":
+                        (bundled.parent / "manifest.json").unlink()
+                        (bundled.parent / "manifest.json").symlink_to(worker.parent / "manifest.json")
+                    else:
+                        bundled.unlink(); (bundled.parent / "manifest.json").unlink(); bundled.parent.rmdir()
+                        bundled.parent.symlink_to(worker.parent, target_is_directory=True)
+                except (OSError, NotImplementedError):
+                    if sys.platform == "win32": continue
+                    raise
+                with self.assertRaises(ReleaseError): q.python_test_worker("wheel", venv, "darwin-arm64", worker)
+
+    def prepare_fixture(self, root, *, skipped=False):
+        q, worker, unused, bundled = self.fixture(root)
+        output = root / "output"
+        fixture = root / "stalled-worker"; fixture.write_bytes(b"fixture")
+        observed = []
+        class FinishedSuites(Exception): pass
+        class Runner:
+            def __init__(self, directory, environment):
+                self.environment = environment; self.checks = []
+                self.logs = directory / "logs"; self.logs.mkdir()
+            def run(self, name, command, **kwargs):
+                if name.endswith("-venv"): Path(command[-1]).mkdir()
+                elif name.endswith("-install"):
+                    kind = name.removesuffix("-install")
+                    if kind == "wheel":
+                        destination = output / "wheel-venv" / bundled.relative_to(unused)
+                        destination.parent.mkdir(parents=True)
+                        destination.write_bytes(worker.read_bytes())
+                        (destination.parent / "manifest.json").write_bytes((worker.parent / "manifest.json").read_bytes())
+                elif name.endswith("-tests"):
+                    observed.append((name, Path(self.environment["CIGAR_TEST_WORKER"])))
+                    marker = '<skipped message="requires explicit worker"/>' if skipped else ""
+                    Path(command[-1]).write_text('<testsuites><testsuite><testcase name="test_real_closed_store_backup_restore_and_receipt_reconciliation" classname="test_store_cli">'+marker+'</testcase></testsuite></testsuites>')
+                    return b"1 passed"
+                elif name == "sdist-legacy-entrypoint": raise FinishedSuites
+                return b"{}"
+        args = SimpleNamespace(platform="darwin-arm64", candidate=root / "candidate", output=output, runtime="current", allow_diagnostic=True, node_test_dependency_manifest=None, stalled_worker=fixture, uv="unused")
+        patches = (
+            mock.patch.object(q, "host_matches", return_value=True),
+            mock.patch.object(q, "runtime_versions", return_value=q.RUNTIMES["current"]),
+            mock.patch.object(q.context_sdk_inputs, "require_unchanged"),
+            mock.patch.object(q.distribution, "verify_candidate", return_value={"platforms":["darwin-arm64"],"source_binding":{},"diagnostic":True}),
+            mock.patch.object(q, "installed_test_dependencies", return_value=[]),
+            mock.patch.object(q, "installed_node_test_dependencies", return_value=[]),
+            mock.patch.object(q, "environment", return_value={"CIGAR_TEST_WORKER":"/never-use-published-fallback"}),
+            mock.patch.object(q.distribution, "Runner", Runner),
+            mock.patch.object(q.shutil, "which", return_value="/declared/node"),
+        )
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            for patch in patches: stack.enter_context(patch)
+            if skipped:
+                with self.assertRaisesRegex(ReleaseError, "unexpectedly skipped"): q.prepare(args)
+            else:
+                with self.assertRaises(FinishedSuites): q.prepare(args)
+        return observed, output / "wheel-venv" / bundled.relative_to(unused), worker
+
+    def test_actual_prepare_sets_bundled_wheel_and_explicit_sdist_workers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            observed, bundled, worker = self.prepare_fixture(Path(tmp).resolve())
+            self.assertEqual(observed, [("wheel-tests", bundled), ("sdist-tests", worker)])
+
+    def test_actual_prepare_retains_zero_unexpected_skips_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            observed, bundled, worker = self.prepare_fixture(Path(tmp).resolve(), skipped=True)
+            self.assertEqual(observed, [("wheel-tests", bundled)])
+
+
 if __name__ == "__main__":
     unittest.main()

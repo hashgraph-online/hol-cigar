@@ -57,6 +57,44 @@ def executable(venv: Path, name: str) -> Path:
     )
 
 
+def python_test_worker(kind: str, venv: Path, platform_id: str, worker: Path) -> Path:
+    """Use the installed wheel's verified payload, or the sdist's explicit worker."""
+    require(kind in {"wheel", "sdist"}, "unknown Python installation kind")
+    require(
+        worker.is_absolute()
+        and worker.is_file()
+        and worker.resolve() == worker
+        and not (worker.parent / "manifest.json").is_symlink(),
+        "source-bound candidate worker is required",
+    )
+    expected = load_json(worker.parent / "manifest.json")
+    if kind == "wheel":
+        library = (
+            venv / "Lib"
+            if platform_id.startswith("win32-")
+            else venv / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}"
+        )
+        directory = library / "site-packages/cigar_sdk/_native" / platform_id
+        selected = directory / worker.name
+        require(
+            selected.is_file()
+            and not selected.is_symlink()
+            and selected.resolve() == selected.absolute()
+            and selected.resolve().is_relative_to(venv.resolve())
+            and not (directory / "manifest.json").is_symlink()
+            and (directory / "manifest.json").resolve().is_relative_to(venv.resolve()),
+            "installed wheel worker is missing or escapes its environment",
+        )
+    else:
+        selected = worker
+    require(
+        load_json(selected.parent / "manifest.json") == expected
+        and distribution.file_record(selected)["sha256"] == expected["sha256"],
+        "installed test worker differs from the source-bound native manifest",
+    )
+    return selected
+
+
 def runtime_versions() -> dict:
     return {
         "python": platform.python_version(),
@@ -264,10 +302,9 @@ def prepare(args) -> None:
                 cwd=output,
             )
         )
-        if kind == "sdist":
-            runner.environment["CIGAR_TEST_WORKER"] = str(worker)
-        else:
-            runner.environment.pop("CIGAR_TEST_WORKER", None)
+        runner.environment["CIGAR_TEST_WORKER"] = str(
+            python_test_worker(kind, venv, args.platform, worker)
+        )
         result = runner.run(
             kind + "-tests",
             [
