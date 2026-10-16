@@ -66,13 +66,22 @@ The416-file source binding changes only the qualifier relative to C7; added
 release tests are outside that public roster and remain bound by full Git tree
 metadata. No inherited C7 build or Python pass qualifies C8.
 
-Next: finalize/admit C8 native packet `E/darwin-native-c8-source01`, preserving
-all36 canonical controls and eleven maintained commands, original3600/600/1800/
-fixed5,31,045 inputs and read-only vendor policy. Proposed outputs are
-`/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c8-root01`
-and its `-owner` sibling, with TMP `V/darwin-native-c8-tmp-root01`. No native build
-has been dispatched yet. Then build fresh distributions and run both full Python
-suites plus all47 Node files. Preserve failed C7 archives/logs/results unchanged.
+**C8 native build is running: session26501, dispatched0a25f2.**
+Packet: `E/darwin-native-c8-source01/final-source-vector.json`, SHA256
+`83ff3ff04080ca201fd598ab291d69e86b02cbefe8e7e01ef05700ebc57dbe62`.
+All36 canonical controls passed243823. Independent admission1ea2c0 freshly hashed
+all31,045 source/vendor/tool files (1,633,648,567 bytes) and55 protected bodies:
+`E/darwin-native-c8-source-review-root01.json`, SHA256
+`581cdecd6ec4b633cc7f89844beb3e645b68d60bd9fdb20ad754ad3c86d47d85`.
+Original3600 aggregate/600 setup/1800 maintained-command/fixed5 limits and all11
+maintained commands remain unchanged; vendor stays the read-only original.
+Outputs: `/Volumes/BlackThread_3/CIGAR-test-storage/2026-10-16/darwin-native-c8-root01`
+and its `-owner` sibling; TMP `V/darwin-native-c8-tmp-root01`.
+Poll the same live handle to terminal. Do not restart on observation timeout.
+After actual success, independently review raw outcomes/custody/artifacts, then
+finalize/build fresh distributions and run both full Python suites plus all47
+Node files. Distribution/SDK drafts may progress while native runs, but must not
+be finalized from C7 receipts. Preserve failed C7 archives/logs/results unchanged.
 
 The C7 offline operational draft stays unexecuted and nonbindable after failed
 C7 prepare. Ten pure draft controls passed; archive derivation is wheel69/sdist64/
