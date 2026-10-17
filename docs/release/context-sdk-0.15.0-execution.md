@@ -177,7 +177,16 @@ corrected pass are retained. These are source-control outcomes, not runtime pass
 
 Source01 SDK source/success reviewers below remain historical, bound to the old
 packet roles. Fresh Root02 SDK reviewer/policy/full46-control runner projections
-are being prepared for Source02. Do not execute old reviewers for new outputs.
+are prepared for Source02. Marker:
+`E/c9-sdk-root02-reviewer-preparation-root01.json` (0ad225d9...). Root independently
+verified the exact namespace/policy-pin projection of all seven complete bodies,
+with shared Node validator unchanged; review:
+`E/c9-sdk-root02-reviewer-projection-root01-independent-review.json`, SHA256
+`11c2cd8ef922f794650f46c7769b52ccdf9c50a4cd80caca92a2718edb810320`.
+Twelve local projection/policy controls passed and their raw streams are retained;
+they are not relabeled Root canonical controls. All actual46-profile/source/success
+audits remain unexecuted pending final vectors and actual artifacts. Do not
+execute old reviewers for new outputs.
 
 The independent SDK success auditors now require exact Node466/466/zero counts,
 all47 original argv/files and source-bound emissions, the actual installed native
