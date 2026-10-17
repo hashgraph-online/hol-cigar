@@ -152,6 +152,39 @@ All actual candidate/host/SDK-success/installed-body authority remains pending.
 Prepared C9 distribution and SDK46-control runners/reviewers preserve the original
 protocols; none is a substitute for actual finalization or installed tests.
 
+**Use the fresh downstream Source02 drafts for Source03/Root02.**
+These remain source-only: actual native/distribution/SDK success authority is
+pending. Preserve the earlier Source01 packets and their historical controls.
+New distribution finalizer marker:
+`E/darwin-c9-distribution-finalizer-source-vector-root02.json` (d1bec860...).
+Current/minimum SDK finalizer markers:
+`E/darwin-c9-full-sdk-finalizer-source02/source-vector.json` (89508468...) and
+`E/darwin-c9-minimum-sdk-finalizer-source02/source-vector.json` (79c4f650...).
+Offline marker:
+`E/darwin-c9-offline-operational-source02/draft-source-vector.json` (76cdc423...).
+Root independently passed14 distribution-finalizer,14 current,19 minimum and13
+offline boundary controls. Results are respectively
+`E/darwin-c9-distribution-finalizer-controls-root02/result.json` (4b8840ab...),
+`E/darwin-c9-full-source-controls-root02/result.json` (13f49c37...),
+`E/darwin-c9-minimum-source-controls-root02/result.json` (3108bc86...), and
+`E/darwin-c9-offline-source-controls-root03/result.json` (1ab89753...).
+
+The first Root offline precheck refused a missing explicit socket declaration
+before creating any owner or running controls (cfb55a). Its exact tool response
+is preserved; the frozen marker was not edited. A separate companion
+`E/darwin-c9-offline-source02-socket-declaration-root01.json`, SHA256
+`dfd3bd8a61bc67d3997ff6d613db7e11d9463495ca71e6a3676cae84fa5daaf5`,
+binds that same76cdc marker and explicitly records no operational socket/SDK
+execution and null actual SDK/body authority. Fresh Root03 runner binds this
+companion and passed the original13 controls. An earlier alternate-name companion
+is retained unselected. The first local distribution-finalizer14-control attempt
+also failed a stale role projection; its source preimages/raw streams and later
+corrected pass are retained. These are source-control outcomes, not runtime passes.
+
+Source01 SDK source/success reviewers below remain historical, bound to the old
+packet roles. Fresh Root02 SDK reviewer/policy/full46-control runner projections
+are being prepared for Source02. Do not execute old reviewers for new outputs.
+
 The independent SDK success auditors now require exact Node466/466/zero counts,
 all47 original argv/files and source-bound emissions, the actual installed native
 worker environment/hash/complete manifest, copied Node executable/PATH, and both
@@ -172,9 +205,9 @@ Frozen-draft checkpoint: `E/continuation-after-c9-sdk-drafts-root04.json`, SHA25
 Later independent control results are separate records; all13 gates remain open.
 
 Next: observe the existing native Root02 session4499 to actual terminal.
-The implementation agent is preparing fresh downstream Source02 packets for
-Source03/Root02. Only after actual native success and independent review may
-those packets bind its host/artifact/audit authority. Finish distribution, full
+The fresh downstream Source02 packets are frozen and their boundary controls
+passed as described above. Only after actual native success and independent
+review may those packets bind its host/artifact/audit authority. Finish distribution, full
 current/minimum installed SDK, whole offline qualification and the remaining
 platform/endurance/benefit/final release gates. No C9 distribution/SDK/offline
 success exists yet. No endurance run is active.
