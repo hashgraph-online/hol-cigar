@@ -398,7 +398,7 @@ impl ContextGraph {
             .ok_or(ContextError::LimitExceeded)?;
         let content_digest = digest("cigar.document.v1", &document)?;
         let text_digest = digest("cigar.document-text.v1", &document.text)?;
-        let declarations = declarations(&document.text);
+        let declarations = crate::declarations::declarations(&document.text);
         let mut terms = BTreeMap::<String, IndexedTerm>::new();
         for (line, text) in document.text.lines().enumerate() {
             for (term, count) in term_counts(text) {
@@ -712,38 +712,6 @@ impl ContextGraph {
 
 pub(crate) fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_graphic())
-}
-
-// Lexical relevance, not a parser or authority assertion. Prefer named declarations over
-// mentions. Applications requiring exact syntax should supply AST-aware chunks.
-fn declarations(text: &str) -> BTreeSet<String> {
-    let mut result = BTreeSet::new();
-    for line in text.lines() {
-        let tokens = line
-            .split(|ch: char| !ch.is_alphanumeric() && ch != '_')
-            .filter(|word| !word.is_empty())
-            .take(8)
-            .collect::<Vec<_>>();
-        for pair in tokens.windows(2) {
-            if pair.first().is_some_and(|word| {
-                [
-                    "fn",
-                    "def",
-                    "function",
-                    "class",
-                    "struct",
-                    "enum",
-                    "trait",
-                    "interface",
-                ]
-                .contains(word)
-            }) && let Some(name) = pair.get(1)
-            {
-                result.insert(name.to_lowercase());
-            }
-        }
-    }
-    result
 }
 
 pub(crate) fn term_counts(text: &str) -> BTreeMap<String, usize> {
