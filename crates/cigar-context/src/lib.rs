@@ -14,6 +14,8 @@ mod declarations;
 mod explain;
 mod graph;
 mod prompt;
+mod sections;
+mod sections_prose;
 mod select;
 mod snapshot;
 mod terms;
@@ -30,6 +32,7 @@ pub use answer::{
 pub use explain::{SelectionExplanation, SelectionSignal, SelectionStep};
 pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
 pub use prompt::ContextPrompt;
+pub use sections::{MAX_SECTIONS, Section, SectionKind, Sections, sections};
 pub use select::{ContextRequest, ExcerptMode, SelectionStats};
 pub use snapshot::{Citation, ContextDelta, ContextSnapshot, EvidenceBlock};
 #[cfg(feature = "bpe")]

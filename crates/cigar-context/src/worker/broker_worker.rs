@@ -583,6 +583,10 @@ fn execute_host(
         HostCommand::ChunksAtLines { document, starts } => {
             Ok(json!(document.chunks_at_lines(&starts)?))
         }
+        HostCommand::Sections { path, text } => Ok(json!(crate::sections(&path, &text))),
+        HostCommand::ChunksBySections { document, path } => {
+            Ok(json!(document.chunks_by_sections(&path)?))
+        }
         HostCommand::Provenance { source } => Ok(json!(broker.host_provenance(&source))),
         HostCommand::SetEdge {
             from,

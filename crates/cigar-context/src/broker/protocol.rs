@@ -223,6 +223,21 @@ pub enum HostCommand {
         /// Strictly increasing one-based absolute chunk starts, excluding the first chunk.
         starts: Vec<usize>,
     },
+    /// Find where a document's definitions, headings, rows, keys or messages begin, read as
+    /// the kind of file `path` names. Reads no files and changes nothing.
+    Sections {
+        /// File name or path; only its extension and name choose the format.
+        path: String,
+        /// Exact file text.
+        text: String,
+    },
+    /// Partition host-supplied source at the sections [`crate::sections`] finds for `path`.
+    ChunksBySections {
+        /// Exact complete input; caller metadata does not become admitted provenance.
+        document: Document,
+        /// File name or path; only its extension and name choose the format.
+        path: String,
+    },
     /// Inspect host provenance, including possibly hidden dependency locators.
     Provenance {
         /// Host-selected source locator.
