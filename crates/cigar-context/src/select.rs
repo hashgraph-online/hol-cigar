@@ -1,4 +1,3 @@
-use crate::graph::term_counts;
 use crate::{
     Citation, ContextError, ContextGraph, ContextSnapshot, EdgeKind, EvidenceBlock,
     SelectionExplanation, SelectionSignal, SelectionStep, TokenCounter,
@@ -931,10 +930,19 @@ fn query_terms(text: &str) -> BTreeSet<String> {
         "the", "and", "for", "with", "from", "that", "this", "what", "which", "how", "does", "are",
         "was", "were", "into", "can", "should", "please", "about", "then", "than",
     ];
-    term_counts(text)
-        .into_keys()
-        .filter(|term| !STOP.contains(&term.as_str()))
-        .collect()
+    let terms = |stems| {
+        crate::terms::counts(text, stems)
+            .into_keys()
+            .filter(|term| !STOP.contains(&term.as_str()))
+            .collect::<BTreeSet<_>>()
+    };
+    // Stems only widen recall; a prompt they would push past the term limit goes without.
+    let stemmed = terms(true);
+    if stemmed.len() > 64 {
+        terms(false)
+    } else {
+        stemmed
+    }
 }
 
 fn validate(request: &ContextRequest, tokenizer: &impl TokenCounter) -> Result<(), ContextError> {

@@ -16,6 +16,7 @@ mod graph;
 mod prompt;
 mod select;
 mod snapshot;
+mod terms;
 mod tokenizer;
 mod views;
 #[cfg(feature = "bpe")]

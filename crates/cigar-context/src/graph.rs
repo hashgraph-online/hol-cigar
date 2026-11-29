@@ -715,33 +715,7 @@ pub(crate) fn valid_id(id: &str) -> bool {
 }
 
 pub(crate) fn term_counts(text: &str) -> BTreeMap<String, usize> {
-    let mut terms = BTreeMap::new();
-    // Keep complete technical identifiers as well as their searchable components. Splitting
-    // resolve_reference_tokenizer_target into only common words destroys its strongest signal.
-    for token in text.split(|ch: char| !ch.is_alphanumeric() && ch != '_') {
-        let camel = token
-            .chars()
-            .zip(token.chars().skip(1))
-            .any(|(a, b)| a.is_lowercase() && b.is_uppercase());
-        if token.len() >= 2 && (token.contains('_') || camel) {
-            *terms.entry(token.to_lowercase()).or_default() += 1;
-        }
-    }
-    let mut split = String::with_capacity(text.len());
-    let mut previous_lower = false;
-    for ch in text.chars() {
-        if previous_lower && ch.is_uppercase() {
-            split.push(' ');
-        }
-        split.push(ch);
-        previous_lower = ch.is_lowercase();
-    }
-    for term in split.split(|ch: char| !ch.is_alphanumeric()) {
-        if term.len() >= 2 {
-            *terms.entry(term.to_lowercase()).or_default() += 1;
-        }
-    }
-    terms
+    crate::terms::counts(text, true)
 }
 
 #[cfg(test)]
