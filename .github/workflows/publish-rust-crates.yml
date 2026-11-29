@@ -4,6 +4,19 @@ name: publish-rust-crates
 # touches either crate, each crate whose version is not on crates.io yet is
 # published (hol-cigar-windows-ipc first, since hol-cigar depends on it).
 # A manual run with "dry run" packages and checks without publishing.
+#
+# A manual run with "alpha" publishes hol-cigar from the branch the run was
+# started on as a prerelease, so a downstream project can build against an
+# unmerged change before it is released:
+#
+#   gh workflow run publish-rust-crates.yml --ref <branch> -f mode=alpha
+#
+# The alpha version is the next patch after the newest published stable
+# version, plus "-alpha.<run number>" (for example 0.14.3-alpha.12). Cargo
+# never picks a prerelease for an ordinary requirement such as "0.14", so
+# downstream projects only get an alpha when they ask for that exact version.
+# hol-cigar-windows-ipc is not published as an alpha; the version hol-cigar
+# requires must already be on crates.io.
 on:
   push:
     branches: [main]
@@ -15,13 +28,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: '"dry run" packages and checks only; "publish" publishes unreleased versions'
+        description: '"dry run" packages and checks only; "publish" publishes unreleased versions; "alpha" publishes hol-cigar from this branch as a prerelease'
         required: true
         default: dry run
         type: choice
         options:
           - dry run
           - publish
+          - alpha
 
 permissions:
   contents: read
@@ -37,6 +51,7 @@ concurrency:
 jobs:
   publish:
     name: package and publish hol-cigar-windows-ipc, then hol-cigar
+    if: github.event_name == 'push' || inputs.mode != 'alpha'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -76,3 +91,61 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_API_KEY }}
         run: cargo publish --locked -p hol-cigar
+
+  alpha:
+    name: publish hol-cigar from this branch as a prerelease
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'alpha'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.92.0 --profile minimal
+      - name: Choose the alpha version
+        id: version
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          agent='hol-cigar publish workflow (github.com/hashgraph-online/hol-cigar)'
+          newest=$(curl -fsS -A "$agent" https://crates.io/api/v1/crates/hol-cigar | jq -r '.crate.max_stable_version')
+          [[ "$newest" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "unexpected newest version: $newest" >&2; exit 1; }
+          alpha="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))-alpha.${RUN_NUMBER}"
+          ipc=$(cargo metadata --locked --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "hol-cigar-windows-ipc") | .version')
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -A "$agent" \
+            "https://crates.io/api/v1/crates/hol-cigar-windows-ipc/$ipc")
+          if [ "$status" != 200 ]; then
+            echo "hol-cigar-windows-ipc $ipc is not on crates.io; release it before publishing an alpha" >&2
+            exit 1
+          fi
+          echo "version=$alpha" >> "$GITHUB_OUTPUT"
+          echo "publishing hol-cigar $alpha from $GITHUB_SHA"
+      - name: Set the alpha version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          manifest=crates/cigar-context/Cargo.toml
+          sed -i -E "0,/^version = \"[^\"]+\"$/s//version = \"${VERSION}\"/" "$manifest"
+          grep -qx "version = \"${VERSION}\"" "$manifest"
+          # Updates only this workspace's own entries in Cargo.lock.
+          cargo update --workspace
+          git diff --stat
+      - name: Test hol-cigar
+        run: cargo test --locked -p hol-cigar --all-features
+      - name: Publish hol-cigar
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_API_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cargo publish --locked --allow-dirty -p hol-cigar
+          {
+            echo "Published hol-cigar ${VERSION} from ${GITHUB_SHA}."
+            echo
+            echo "Use it from another project with:"
+            echo
+            echo '```toml'
+            echo "hol-cigar = \"=${VERSION}\""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
