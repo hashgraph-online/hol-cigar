@@ -1,0 +1,253 @@
+//! Opaque Agent Network context proposals for the local CIGAR authority.
+//!
+//! CIGAR receives package metadata and ciphertext only. Decryption belongs to
+//! the Guard endpoint that owns the MLS keys. This quarantine state machine
+//! lets the host review provenance and disclosure metadata without ever
+//! treating the Network broker as a source of admitted evidence.
+
+#![allow(missing_docs)]
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+pub const NETWORK_CONTEXT_PACKAGE_SCHEMA_V1: &str = "guard-agent-network-context-package/v1";
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EncryptedNetworkContextPackage {
+    pub schema_version: String,
+    pub package_id: String,
+    pub network_id: String,
+    pub source_digest: String,
+    pub revision: u64,
+    pub disclosure_class: String,
+    pub expires_at: String,
+    pub ciphertext: String,
+    pub provenance_signature: String,
+}
+
+impl EncryptedNetworkContextPackage {
+    pub fn validate(&self) -> Result<(), &'static str> {
+        if self.schema_version != NETWORK_CONTEXT_PACKAGE_SCHEMA_V1
+            || !bounded_token(&self.package_id, 128)
+            || self.network_id.is_empty()
+            || self.source_digest.len() != 64
+            || !self
+                .source_digest
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            || !bounded_token(&self.network_id, 128)
+            || !bounded_token(&self.disclosure_class, 64)
+            || chrono::DateTime::parse_from_rfc3339(&self.expires_at)
+                .map(|expires| expires.with_timezone(&chrono::Utc) <= chrono::Utc::now())
+                .unwrap_or(true)
+            || self.ciphertext.len() > 96 * 1024
+            || !bounded_base64url(&self.ciphertext, 96 * 1024)
+            || self.provenance_signature.len() > 4096
+            || !bounded_base64url(&self.provenance_signature, 4096)
+        {
+            return Err("invalid_network_context_package");
+        }
+        Ok(())
+    }
+}
+
+fn bounded_token(value: &str, max: usize) -> bool {
+    !value.is_empty()
+        && value.len() <= max
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b':' | b'.' | b'_' | b'-'))
+}
+
+fn bounded_base64url(value: &str, max: usize) -> bool {
+    !value.is_empty()
+        && value.len() <= max
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'='))
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+pub enum NetworkContextReview {
+    Quarantined,
+    Admitted,
+    Rejected,
+    Reported { reason: String },
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NetworkContextReviewRecord {
+    pub package: EncryptedNetworkContextPackage,
+    pub review: NetworkContextReview,
+}
+
+pub struct NetworkContextQuarantine {
+    max_entries: usize,
+    entries: BTreeMap<String, NetworkContextReviewRecord>,
+}
+
+impl NetworkContextQuarantine {
+    pub fn new(max_entries: usize) -> Self {
+        Self {
+            max_entries: max_entries.clamp(1, 4096),
+            entries: BTreeMap::new(),
+        }
+    }
+
+    pub fn submit(&mut self, package: EncryptedNetworkContextPackage) -> Result<(), &'static str> {
+        package.validate()?;
+        if self.entries.contains_key(&package.package_id) {
+            return Ok(());
+        }
+        if self.entries.len() >= self.max_entries {
+            return Err("network_context_quota");
+        }
+        let package_id = package.package_id.clone();
+        self.entries.insert(
+            package_id,
+            NetworkContextReviewRecord {
+                package,
+                review: NetworkContextReview::Quarantined,
+            },
+        );
+        Ok(())
+    }
+
+    pub fn admit(&mut self, package_id: &str) -> Result<(), &'static str> {
+        self.transition(package_id, NetworkContextReview::Admitted)
+    }
+
+    pub fn reject(&mut self, package_id: &str) -> Result<(), &'static str> {
+        self.transition(package_id, NetworkContextReview::Rejected)
+    }
+
+    pub fn report(&mut self, package_id: &str, reason: &str) -> Result<(), &'static str> {
+        let reason = reason.trim();
+        if reason.is_empty() || reason.len() > 256 || !reason.is_ascii() {
+            return Err("invalid_network_context_reason");
+        }
+        self.transition(
+            package_id,
+            NetworkContextReview::Reported {
+                reason: reason.to_owned(),
+            },
+        )
+    }
+
+    pub fn get(&self, package_id: &str) -> Option<&NetworkContextReviewRecord> {
+        self.entries.get(package_id)
+    }
+
+    pub fn snapshot(&self) -> Vec<NetworkContextReviewRecord> {
+        self.entries.values().cloned().collect()
+    }
+
+    pub fn restore(
+        max_entries: usize,
+        records: Vec<NetworkContextReviewRecord>,
+    ) -> Result<Self, &'static str> {
+        let mut quarantine = Self::new(max_entries);
+        for record in records {
+            record.package.validate()?;
+            if quarantine.entries.len() >= quarantine.max_entries
+                || quarantine
+                    .entries
+                    .insert(record.package.package_id.clone(), record)
+                    .is_some()
+            {
+                return Err("network_context_restore_invalid");
+            }
+        }
+        Ok(quarantine)
+    }
+
+    fn transition(
+        &mut self,
+        package_id: &str,
+        review: NetworkContextReview,
+    ) -> Result<(), &'static str> {
+        let record = self
+            .entries
+            .get_mut(package_id)
+            .ok_or("network_context_not_found")?;
+        if !matches!(record.review, NetworkContextReview::Quarantined) {
+            return Err("network_context_terminal");
+        }
+        record.review = review;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn package(id: &str) -> EncryptedNetworkContextPackage {
+        EncryptedNetworkContextPackage {
+            schema_version: NETWORK_CONTEXT_PACKAGE_SCHEMA_V1.into(),
+            package_id: id.into(),
+            network_id: "network-1".into(),
+            source_digest: "a".repeat(64),
+            revision: 1,
+            disclosure_class: "summary".into(),
+            expires_at: "2099-01-01T00:00:00Z".into(),
+            ciphertext: "opaque-ciphertext".into(),
+            provenance_signature: "signature".into(),
+        }
+    }
+
+    #[test]
+    fn quarantine_admit_reject_report_are_terminal_and_content_free() {
+        let mut quarantine = NetworkContextQuarantine::new(4);
+        quarantine.submit(package("p1")).unwrap();
+        quarantine.admit("p1").unwrap();
+        assert_eq!(
+            quarantine.report("p1", "late_report"),
+            Err("network_context_terminal")
+        );
+        assert!(
+            serde_json::to_string(quarantine.get("p1").unwrap())
+                .unwrap()
+                .contains("ciphertext")
+        );
+        assert!(
+            !serde_json::to_string(quarantine.get("p1").unwrap())
+                .unwrap()
+                .contains("plaintext")
+        );
+    }
+
+    #[test]
+    fn invalid_package_and_unbounded_reason_are_rejected() {
+        let mut quarantine = NetworkContextQuarantine::new(1);
+        let mut invalid = package("p1");
+        invalid.source_digest = "Z".repeat(64);
+        assert_eq!(
+            quarantine.submit(invalid),
+            Err("invalid_network_context_package")
+        );
+        quarantine.submit(package("p1")).unwrap();
+        assert_eq!(
+            quarantine.report("p1", &"x".repeat(257)),
+            Err("invalid_network_context_reason")
+        );
+    }
+
+    #[test]
+    fn snapshot_restore_preserves_terminal_review_without_plaintext() {
+        let mut quarantine = NetworkContextQuarantine::new(4);
+        quarantine.submit(package("p1")).unwrap();
+        quarantine.report("p1", "provenance_mismatch").unwrap();
+        let mut restored = NetworkContextQuarantine::restore(4, quarantine.snapshot()).unwrap();
+        assert_eq!(
+            restored.get("p1").unwrap().review,
+            NetworkContextReview::Reported {
+                reason: "provenance_mismatch".into()
+            }
+        );
+        assert!(restored.admit("p1").is_err());
+    }
+}

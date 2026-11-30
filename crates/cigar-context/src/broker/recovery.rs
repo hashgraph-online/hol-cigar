@@ -5,7 +5,7 @@ use super::{
     BrokerError, BrokerLimits, ContextBroker, EdgeNode, MAX_PROVENANCE_BYTES, SourceProvenance,
     SourceRecord, hex, measure, unix_ms, valid_label, valid_source,
 };
-use crate::{ContextError, Document, EdgeKind, GraphLimits};
+use crate::{ContextError, Document, EdgeKind, GraphLimits, NetworkContextReviewRecord};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -36,6 +36,10 @@ struct State {
     documents: Vec<Document>,
     edges: BTreeMap<String, BTreeSet<(EdgeKind, String)>>,
     edge_owners: BTreeMap<String, String>,
+    /// Network packages contain ciphertext and bounded metadata only. Older
+    /// checkpoints omit this field and restore an empty quarantine.
+    #[serde(default)]
+    network_context: Vec<NetworkContextReviewRecord>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -139,6 +143,7 @@ impl ContextBroker {
                 .iter()
                 .map(|(id, node)| (id.clone(), node.source.clone()))
                 .collect(),
+            network_context: self.network_context.snapshot(),
         };
         measure(&state, max_bytes)?;
         let sha256 = checkpoint_digest(&state)?;
@@ -261,6 +266,9 @@ impl ContextBroker {
             broker.graph.upsert(document.clone())?;
         }
         broker.graph.restore_relationships(state.edges.clone())?;
+        broker.network_context =
+            crate::network::NetworkContextQuarantine::restore(1024, state.network_context.clone())
+                .map_err(|_| integrity())?;
         let mut relation_bytes = 0_usize;
         for (from, outgoing) in &state.edges {
             for (kind, to) in outgoing {

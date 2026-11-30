@@ -605,6 +605,25 @@ fn execute_host(
             broker.host_reject_proposal(&proposal_id)?;
             Ok(Value::Null)
         }
+        HostCommand::ReportProposal {
+            proposal_id,
+            reason,
+        } => {
+            broker.host_report_proposal(&proposal_id, &reason)?;
+            Ok(Value::Null)
+        }
+        HostCommand::NetworkContextSubmit { package } => {
+            broker.host_submit_network_context(package)?;
+            Ok(Value::Null)
+        }
+        HostCommand::NetworkContextReview {
+            package_id,
+            decision,
+            reason,
+        } => {
+            broker.host_review_network_context(&package_id, &decision, reason.as_deref())?;
+            Ok(Value::Null)
+        }
         HostCommand::Submission { ticket } => {
             let submission = broker.host_submission(&ticket, tokenizer)?;
             Ok(json!({"submission_id":submission.submission_id,

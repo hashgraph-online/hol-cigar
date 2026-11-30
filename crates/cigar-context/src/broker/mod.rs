@@ -87,6 +87,7 @@ pub struct ContextBroker {
     edge_nodes: BTreeMap<String, EdgeNode>,
     tickets: BTreeMap<String, Ticket>,
     proposals: BTreeMap<String, Proposal>,
+    network_context: crate::network::NetworkContextQuarantine,
     staged_sources: BTreeMap<String, ingestion::StagedSource>,
 }
 
@@ -124,6 +125,7 @@ impl ContextBroker {
             edge_nodes: BTreeMap::new(),
             tickets: BTreeMap::new(),
             proposals: BTreeMap::new(),
+            network_context: crate::network::NetworkContextQuarantine::new(1024),
             staged_sources: BTreeMap::new(),
         })
     }
@@ -659,6 +661,91 @@ impl ContextBroker {
         if let Some(proposal) = self.proposals.get_mut(id) {
             proposal.documents.clear();
             proposal.outcome = ProposalOutcome::Rejected;
+        }
+        Ok(())
+    }
+
+    /// Retain one encrypted Network context package in the local quarantine.
+    pub fn host_submit_network_context(
+        &mut self,
+        package: crate::network::EncryptedNetworkContextPackage,
+    ) -> Result<(), BrokerError> {
+        self.network_context
+            .submit(package)
+            .map_err(|_| BrokerError::InvalidInput)
+    }
+
+    /// Inspect quarantined Network metadata on the host channel. The returned
+    /// records contain ciphertext and bounded provenance metadata only.
+    pub fn host_network_context(&self) -> Vec<crate::network::NetworkContextReviewRecord> {
+        self.network_context.snapshot()
+    }
+
+    /// Apply one terminal review to an encrypted Network context package.
+    pub fn host_review_network_context(
+        &mut self,
+        package_id: &str,
+        decision: &str,
+        reason: Option<&str>,
+    ) -> Result<(), BrokerError> {
+        match decision {
+            "admit" => self
+                .network_context
+                .admit(package_id)
+                .map_err(|_| BrokerError::Conflict),
+            "reject" => self
+                .network_context
+                .reject(package_id)
+                .map_err(|_| BrokerError::Conflict),
+            "report" => self
+                .network_context
+                .report(package_id, reason.unwrap_or("network_context_reported"))
+                .map_err(|_| BrokerError::InvalidInput),
+            _ => Err(BrokerError::InvalidInput),
+        }
+    }
+
+    /// Admit decrypted host-owned documents for an already admitted Network
+    /// package through the normal CAS, provenance, and revocation checks. The
+    /// Network package itself remains opaque in this authority.
+    pub fn host_admit_network_context_source(
+        &mut self,
+        package_id: &str,
+        source: &str,
+        expected: &SourceRevision,
+        documents: Vec<Document>,
+        provenance: SourceProvenance,
+    ) -> Result<SourceReceipt, BrokerError> {
+        let record = self
+            .network_context
+            .get(package_id)
+            .ok_or(BrokerError::InvalidInput)?;
+        record
+            .package
+            .validate()
+            .map_err(|_| BrokerError::InvalidInput)?;
+        if !matches!(
+            record.review,
+            crate::network::NetworkContextReview::Admitted
+        ) {
+            return Err(BrokerError::AccessDenied);
+        }
+        self.host_replace_source(source, expected, documents, provenance)
+    }
+
+    /// Retain a bounded report outcome for a quarantined proposal. Reporting
+    /// never admits documents and never changes source authority.
+    pub fn host_report_proposal(&mut self, id: &str, reason: &str) -> Result<(), BrokerError> {
+        self.pending_proposal(id)?;
+        let reason = reason.trim();
+        if reason.is_empty() || reason.len() > 256 || !reason.is_ascii() {
+            return Err(BrokerError::InvalidInput);
+        }
+        if let Some(proposal) = self.proposals.get_mut(id) {
+            proposal.documents.clear();
+            proposal.outcome = ProposalOutcome::Reported {
+                reason: reason.to_owned(),
+            };
         }
         Ok(())
     }

@@ -13,6 +13,7 @@ mod chunking;
 mod declarations;
 mod explain;
 mod graph;
+pub mod network;
 mod prompt;
 mod select;
 mod snapshot;
@@ -28,6 +29,10 @@ pub use answer::{
 };
 pub use explain::{SelectionExplanation, SelectionSignal, SelectionStep};
 pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
+pub use network::{
+    EncryptedNetworkContextPackage, NETWORK_CONTEXT_PACKAGE_SCHEMA_V1, NetworkContextQuarantine,
+    NetworkContextReview, NetworkContextReviewRecord,
+};
 pub use prompt::ContextPrompt;
 pub use select::{ContextRequest, ExcerptMode, SelectionStats};
 pub use snapshot::{Citation, ContextDelta, ContextSnapshot, EvidenceBlock};

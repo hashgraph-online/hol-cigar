@@ -266,6 +266,63 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
 }
 
 #[test]
+fn network_context_review_is_journaled_and_restores_opaque_state() {
+    use super::super::Persistence;
+    use crate::broker::protocol::HostCommand;
+    use crate::{EncryptedNetworkContextPackage, NETWORK_CONTEXT_PACKAGE_SCHEMA_V1};
+
+    let directory = private_directory();
+    let opts = options(&directory);
+    let start = || {
+        Persistence::open(
+            "durable-network-context".into(),
+            GraphLimits::default(),
+            BrokerLimits::default(),
+            Some(opts.clone()),
+        )
+        .unwrap()
+    };
+
+    let (mut broker, mut persistence, _) = start();
+    let package = EncryptedNetworkContextPackage {
+        schema_version: NETWORK_CONTEXT_PACKAGE_SCHEMA_V1.into(),
+        package_id: "network-package".into(),
+        network_id: "network:durable".into(),
+        source_digest: "a".repeat(64),
+        revision: 1,
+        disclosure_class: "summary".into(),
+        expires_at: "2099-01-01T00:00:00Z".into(),
+        ciphertext: "opaque-ciphertext".into(),
+        provenance_signature: "opaque-signature".into(),
+    };
+    let submit = HostCommand::NetworkContextSubmit {
+        package: package.clone(),
+    };
+    let event = persistence.prepare(&broker, &submit).unwrap().unwrap();
+    broker.host_submit_network_context(package).unwrap();
+    persistence.commit(&broker, event).unwrap();
+    let review = HostCommand::NetworkContextReview {
+        package_id: "network-package".into(),
+        decision: "admit".into(),
+        reason: None,
+    };
+    let event = persistence.prepare(&broker, &review).unwrap().unwrap();
+    broker
+        .host_review_network_context("network-package", "admit", None)
+        .unwrap();
+    persistence.commit(&broker, event).unwrap();
+    drop(persistence);
+    drop(broker);
+
+    let (broker, _persistence, restored) = start();
+    assert!(restored);
+    let records = broker.host_network_context();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].package.package_id, "network-package");
+    assert_eq!(records[0].review, crate::NetworkContextReview::Admitted);
+}
+
+#[test]
 fn private_directory_creation_is_explicit_and_never_creates_missing_parents() {
     let parent = tempfile::tempdir().unwrap();
     let directory = parent.path().join("store");
