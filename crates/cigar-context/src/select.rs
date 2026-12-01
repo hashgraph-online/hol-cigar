@@ -320,6 +320,64 @@ type PreparedRoot<'a> = (
 struct Witnesses {
     sources: BTreeSet<String>,
     content: BTreeSet<String>,
+    // An incidental text mention must not suppress a distinct matching source locator.
+    source_match: bool,
+}
+
+// These limits belong to the host implementation, never to ContextRequest. Output and
+// retained-ticket limits cannot bound preparation of overlapping dependency closures.
+struct CompileBudget {
+    work: usize,
+    bytes: usize,
+    exhausted: bool,
+}
+
+impl CompileBudget {
+    fn new() -> Self {
+        Self {
+            work: 1_000_000,
+            bytes: 64 * 1024 * 1024,
+            exhausted: false,
+        }
+    }
+
+    fn charge(&mut self, work: usize, bytes: usize) -> Result<(), ContextError> {
+        match (self.work.checked_sub(work), self.bytes.checked_sub(bytes)) {
+            (Some(work), Some(bytes)) if !self.exhausted => {
+                self.work = work;
+                self.bytes = bytes;
+                Ok(())
+            }
+            _ => {
+                self.exhausted = true;
+                Err(ContextError::LimitExceeded)
+            }
+        }
+    }
+
+    fn count(
+        &mut self,
+        blocks: &[EvidenceBlock],
+        tokenizer: &impl TokenCounter,
+    ) -> Result<usize, ContextError> {
+        // JSON strings can expand sixfold. Charge before render creates intermediate
+        // strings, including every citation, even when identical text is coalesced.
+        for block in blocks {
+            self.charge(1, block.text.len().saturating_mul(6).saturating_add(128))?;
+            for citation in &block.citations {
+                self.charge(
+                    1,
+                    citation
+                        .node_id
+                        .len()
+                        .saturating_add(citation.source.len())
+                        .saturating_mul(6)
+                        .saturating_add(128),
+                )?;
+            }
+        }
+        tokenizer.count(&crate::snapshot::render(blocks))
+    }
 }
 
 impl ContextGraph {
@@ -352,16 +410,17 @@ impl ContextGraph {
         }
         let mut selected = BTreeSet::new();
         let mut blocks = Vec::new();
+        let mut work = CompileBudget::new();
         for id in &request.required {
-            let closure = self.hard_closure(id, request)?;
+            let closure = self.hard_closure(id, request, &mut work)?;
             if selected.union(&closure).count() > request.max_candidates {
                 return Err(ContextError::LimitExceeded);
             }
-            let additions = self.blocks_for(&closure, &selected, &terms, None)?;
-            append_coalesced(&mut blocks, additions);
+            let additions = self.blocks_for(&closure, &selected, &terms, None, &mut work)?;
+            append_coalesced(&mut blocks, additions, &mut work)?;
             selected.extend(closure);
         }
-        let tokens = tokenizer.count(&crate::snapshot::render(&blocks))?;
+        let tokens = work.count(&blocks, tokenizer)?;
         let reserves = request.reserve_tokens + budget.answer_reserve + budget.tool_reserve;
         let allowance = request
             .max_tokens
@@ -618,11 +677,20 @@ impl ContextGraph {
         mut decisions: Option<&mut BTreeMap<String, RankedDisposition>>,
     ) -> Result<ContextSnapshot, ContextError> {
         validate(request, tokenizer)?;
+        let mut budget = CompileBudget::new();
         let available = request.max_tokens - request.reserve_tokens;
         let terms = query_terms(&request.query);
         if terms.len() > 64 {
             return Err(ContextError::LimitExceeded);
         }
+        // A compound record name is not a request for each component record. Seek extra
+        // locator witnesses only for explicitly listed or conjoined query subjects.
+        let multiple_records = request.query.contains(',')
+            || request.query.contains(';')
+            || request
+                .query
+                .split_whitespace()
+                .any(|word| word.eq_ignore_ascii_case("and"));
         let allowed = |id: &str| request.allowed.as_ref().is_none_or(|ids| ids.contains(id));
         let total = request
             .allowed
@@ -709,12 +777,12 @@ impl ContextGraph {
         let mut blocks = Vec::new();
         let mut coverage = BTreeMap::<String, Witnesses>::new();
         for id in &request.required {
-            let closure = self.hard_closure(id, request)?;
+            let closure = self.hard_closure(id, request, &mut budget)?;
             if selected.union(&closure).count() > request.max_candidates {
                 return Err(ContextError::LimitExceeded);
             }
-            let additions = self.blocks_for(&closure, &selected, &terms, None)?;
-            append_coalesced(&mut blocks, additions);
+            let additions = self.blocks_for(&closure, &selected, &terms, None, &mut budget)?;
+            append_coalesced(&mut blocks, additions, &mut budget)?;
             if let Some(steps) = trace.as_deref_mut()
                 && !closure.is_subset(&selected)
             {
@@ -729,28 +797,29 @@ impl ContextGraph {
                 return Err(ContextError::BudgetUnsatisfiable);
             }
         }
-        if blocks.len() > request.max_blocks
-            || tokenizer.count(&crate::snapshot::render(&blocks))? > available
-        {
+        if blocks.len() > request.max_blocks || budget.count(&blocks, tokenizer)? > available {
             return Err(ContextError::BudgetUnsatisfiable);
         }
-        self.add_coverage(&blocks, &terms, &mut coverage);
+        self.add_coverage(&blocks, &terms, &mut coverage, multiple_records);
         let mut unavailable = 0;
         let mut limit_rejected = 0;
         let mut budget_rejected = 0;
-        let hard_nodes = self
-            .edges
+        let mut hard_nodes = request
+            .required
             .iter()
-            .filter(|_| request.excerpt_mode == ExcerptMode::QueryWindows)
-            .filter(|(id, _)| allowed(id))
-            .flat_map(|(from, edges)| {
-                edges
-                    .iter()
-                    .filter(|(kind, _)| matches!(kind, EdgeKind::Requires | EdgeKind::Contradicts))
-                    .flat_map(move |(_, to)| [from.clone(), to.clone()])
-            })
-            .chain(request.required.iter().cloned())
+            .map(String::as_str)
             .collect::<BTreeSet<_>>();
+        if request.excerpt_mode == ExcerptMode::QueryWindows {
+            for (from, edges) in self.edges.iter().filter(|(id, _)| allowed(id)) {
+                for (kind, to) in edges {
+                    budget.charge(1, 0)?;
+                    if matches!(kind, EdgeKind::Requires | EdgeKind::Contradicts) {
+                        hard_nodes.insert(from.as_str());
+                        hard_nodes.insert(to.as_str());
+                    }
+                }
+            }
+        }
         // Build and tokenize root closures once. Coverage changes only utility, not source bytes.
         let mut prepared = Vec::new();
         let mut pending_roots = VecDeque::new();
@@ -765,10 +834,10 @@ impl ContextGraph {
                 pending_roots.push_back(root);
                 continue;
             }
-            match self.prepare_root(root, request, &terms, &hard_nodes, tokenizer) {
+            match self.prepare_root(root, request, &terms, &hard_nodes, tokenizer, &mut budget) {
                 Ok(value) => prepared.push(value),
                 Err(ContextError::RequiredUnavailable) => unavailable += 1,
-                Err(ContextError::LimitExceeded) => limit_rejected += 1,
+                Err(ContextError::LimitExceeded) if !budget.exhausted => limit_rejected += 1,
                 Err(error) => return Err(error),
             }
         }
@@ -789,7 +858,8 @@ impl ContextGraph {
                     continue;
                 }
                 let root_id = root.id;
-                match self.prepare_root(root, request, &terms, &hard_nodes, tokenizer) {
+                match self.prepare_root(root, request, &terms, &hard_nodes, tokenizer, &mut budget)
+                {
                     Ok(value) => prepared.push(value),
                     Err(ContextError::RequiredUnavailable) => {
                         unavailable += 1;
@@ -798,7 +868,7 @@ impl ContextGraph {
                         }
                         continue;
                     }
-                    Err(ContextError::LimitExceeded) => {
+                    Err(ContextError::LimitExceeded) if !budget.exhausted => {
                         limit_rejected += 1;
                         if let Some(values) = decisions.as_deref_mut() {
                             values.insert(root_id.to_owned(), RankedDisposition::CandidateLimit);
@@ -825,6 +895,12 @@ impl ContextGraph {
                 .collect::<BTreeSet<_>>();
             let mut best = None;
             for (index, (root, closure, _, cost, retained)) in prepared.iter().enumerate() {
+                budget.charge(
+                    closure
+                        .len()
+                        .saturating_mul(terms.len().saturating_mul(2).saturating_add(1)),
+                    0,
+                )?;
                 if closure.is_subset(&selected) {
                     continue;
                 }
@@ -847,14 +923,20 @@ impl ContextGraph {
                     }
                 }
                 for (term, weight) in &weights {
-                    let witnessed = coverage.get(term).map_or(0, |v| v.sources.len());
-                    if witnessed >= request.evidence_per_term {
+                    let witnesses = coverage.get(term);
+                    let witnessed = witnesses.map_or(0, |v| v.sources.len());
+                    let enough_witnesses = witnessed >= request.evidence_per_term;
+                    if enough_witnesses
+                        && (!multiple_records || witnesses.is_some_and(|v| v.source_match))
+                    {
                         continue;
                     }
                     if closure.iter().any(|id| {
                         self.documents.get(id).is_some_and(|node| {
                             retained.get(id).is_some_and(|terms| terms.contains(term))
-                                && !coverage.get(term).is_some_and(|v| {
+                                && (!enough_witnesses
+                                    || node.terms.get(term).is_some_and(|value| value.in_source))
+                                && !witnesses.is_some_and(|v| {
                                     v.sources.contains(&node.document.source)
                                         || v.content.contains(&node.text_digest)
                                 })
@@ -886,6 +968,16 @@ impl ContextGraph {
                 break;
             };
             let (root, closure, additions, _, _) = prepared.remove(index);
+            // Charge the selected-block copy before cloning it for this proposal.
+            for block in &blocks {
+                budget.charge(
+                    1,
+                    block
+                        .text
+                        .len()
+                        .saturating_add(block.citations.len().saturating_mul(2304)),
+                )?;
+            }
             let mut proposed = blocks.clone();
             append_coalesced(
                 &mut proposed,
@@ -898,9 +990,10 @@ impl ContextGraph {
                             .all(|citation| selected.contains(&citation.node_id))
                     })
                     .collect(),
-            );
+                &mut budget,
+            )?;
             if proposed.len() > request.max_blocks
-                || tokenizer.count(&crate::snapshot::render(&proposed))? > available
+                || budget.count(&proposed, tokenizer)? > available
             {
                 budget_rejected += 1;
                 if let Some(values) = decisions.as_deref_mut() {
@@ -937,7 +1030,7 @@ impl ContextGraph {
                 values.insert(root.id.to_owned(), RankedDisposition::Selected);
             }
             selected.extend(closure);
-            self.add_coverage(&blocks, &terms, &mut coverage);
+            self.add_coverage(&blocks, &terms, &mut coverage, multiple_records);
         }
         if let Some(values) = decisions {
             for (root, closure, _, _, _) in &prepared {
@@ -946,7 +1039,7 @@ impl ContextGraph {
                 }
             }
         }
-        let tokens = tokenizer.count(&crate::snapshot::render(&blocks))?;
+        let tokens = budget.count(&blocks, tokenizer)?;
         let stats = SelectionStats {
             documents: total,
             lexical_matches,
@@ -988,16 +1081,18 @@ impl ContextGraph {
         root: Root<'a>,
         request: &ContextRequest,
         terms: &BTreeSet<String>,
-        hard_nodes: &BTreeSet<String>,
+        hard_nodes: &BTreeSet<&str>,
         tokenizer: &impl TokenCounter,
+        budget: &mut CompileBudget,
     ) -> Result<PreparedRoot<'a>, ContextError> {
-        let closure = self.hard_closure(root.id, request)?;
+        let closure = self.hard_closure(root.id, request, budget)?;
         let excerpt_root = (request.excerpt_mode == ExcerptMode::QueryWindows
             && closure.len() == 1
             && !hard_nodes.contains(root.id))
         .then_some(root.id);
-        let values = self.blocks_for(&closure, &BTreeSet::new(), terms, excerpt_root)?;
-        let cost = tokenizer.count(&crate::snapshot::render(&values))?.max(1);
+        let values = self.blocks_for(&closure, &BTreeSet::new(), terms, excerpt_root, budget)?;
+        let cost = budget.count(&values, tokenizer)?.max(1);
+        budget.charge(closure.len().saturating_mul(terms.len().max(1)), 0)?;
         let retained = if excerpt_root.is_none() {
             closure
                 .iter()
@@ -1024,10 +1119,12 @@ impl ContextGraph {
         &self,
         root: &str,
         request: &ContextRequest,
+        budget: &mut CompileBudget,
     ) -> Result<BTreeSet<String>, ContextError> {
         let mut seen = BTreeSet::new();
         let mut pending = vec![root.to_owned()];
         while let Some(id) = pending.pop() {
+            budget.charge(1, id.len())?;
             if !seen.insert(id.clone()) {
                 continue;
             }
@@ -1044,6 +1141,7 @@ impl ContextGraph {
             }
             if let Some(edges) = self.edges.get(&id) {
                 for (kind, target) in edges {
+                    budget.charge(1, target.len())?;
                     if matches!(kind, EdgeKind::Requires | EdgeKind::Contradicts) {
                         pending.push(target.clone());
                     }
@@ -1058,12 +1156,17 @@ impl ContextGraph {
         blocks: &[EvidenceBlock],
         terms: &BTreeSet<String>,
         coverage: &mut BTreeMap<String, Witnesses>,
+        source_witnesses: bool,
     ) {
         for (id, retained) in self.retained_terms(blocks, terms) {
             if let Some(node) = self.documents.get(&id) {
                 for term in terms {
                     if retained.contains(term) {
                         let witnesses = coverage.entry(term.clone()).or_default();
+                        if source_witnesses {
+                            witnesses.source_match |=
+                                node.terms.get(term).is_some_and(|value| value.in_source);
+                        }
                         if !witnesses.sources.contains(&node.document.source)
                             && !witnesses.content.contains(&node.text_digest)
                         {
@@ -1082,6 +1185,7 @@ impl ContextGraph {
         selected: &BTreeSet<String>,
         terms: &BTreeSet<String>,
         excerpt_root: Option<&str>,
+        budget: &mut CompileBudget,
     ) -> Result<Vec<EvidenceBlock>, ContextError> {
         let mut blocks = Vec::new();
         for id in ids.difference(selected) {
@@ -1090,6 +1194,15 @@ impl ContextGraph {
                 .get(id)
                 .ok_or(ContextError::RequiredUnavailable)?;
             let text = &node.document.text;
+            // Account for copied text, citation metadata, and excerpt line/index
+            // work before allocating any representation of this document.
+            budget.charge(
+                terms.len().saturating_add(1),
+                text.len()
+                    .saturating_add(node.document.source.len())
+                    .saturating_add(id.len())
+                    .saturating_add(256),
+            )?;
             if excerpt_root != Some(id.as_str()) {
                 blocks.push(EvidenceBlock::new(
                     text.clone(),
@@ -1103,13 +1216,42 @@ impl ContextGraph {
                 )?);
                 continue;
             }
+            let line_count = text.lines().count();
+            budget.charge(
+                line_count,
+                line_count.saturating_mul(std::mem::size_of::<&str>()),
+            )?;
             let lines = text.lines().collect::<Vec<_>>();
-            let matching_lines = terms
+            let mut matching_lines = BTreeSet::new();
+            for line in terms
                 .iter()
                 .filter_map(|term| node.terms.get(term))
                 .flat_map(|value| value.lines())
-                .collect::<BTreeSet<_>>();
+            {
+                budget.charge(1, 64)?;
+                matching_lines.insert(line);
+            }
+            budget.charge(
+                matching_lines.len(),
+                matching_lines
+                    .len()
+                    .saturating_mul(2 * std::mem::size_of::<usize>()),
+            )?;
             let ranges = windows(lines.len(), matching_lines);
+            // A single document can produce many disjoint excerpts. Every window
+            // owns its own citation; charge all metadata before any of those copies.
+            let citation_bytes = id
+                .len()
+                .saturating_add(node.document.source.len())
+                .saturating_add(node.digest.len())
+                .saturating_add(128);
+            budget.charge(
+                ranges.len(),
+                ranges
+                    .len()
+                    .saturating_mul(citation_bytes)
+                    .saturating_add(text.len().saturating_mul(2)),
+            )?;
             let mut excerpts = Vec::new();
             let mut citations = Vec::new();
             for (start, end) in ranges {
@@ -1166,12 +1308,39 @@ impl ContextGraph {
     }
 }
 
-fn append_coalesced(blocks: &mut Vec<EvidenceBlock>, additions: Vec<EvidenceBlock>) {
+fn append_coalesced(
+    blocks: &mut Vec<EvidenceBlock>,
+    additions: Vec<EvidenceBlock>,
+    budget: &mut CompileBudget,
+) -> Result<(), ContextError> {
     for block in additions {
-        if let Some(existing) = blocks
-            .iter_mut()
-            .find(|existing| existing.text == block.text)
-        {
+        let mut duplicate = None;
+        for (index, existing) in blocks.iter().enumerate() {
+            // Equal-length bodies can share an arbitrarily long prefix. Bound
+            // repeated comparisons as well as allocations before max_blocks is checked.
+            budget.charge(
+                1,
+                if existing.text.len() == block.text.len() {
+                    block.text.len()
+                } else {
+                    0
+                },
+            )?;
+            if existing.text == block.text {
+                duplicate = Some(index);
+                break;
+            }
+        }
+        if let Some(index) = duplicate {
+            let existing = blocks.get_mut(index).ok_or(ContextError::Integrity)?;
+            let citations = existing
+                .citations
+                .len()
+                .saturating_add(block.citations.len());
+            budget.charge(
+                citations.saturating_mul((usize::BITS - citations.leading_zeros()) as usize),
+                0,
+            )?;
             existing.citations.extend(block.citations);
             existing.citations.sort();
             existing.citations.dedup();
@@ -1179,6 +1348,7 @@ fn append_coalesced(blocks: &mut Vec<EvidenceBlock>, additions: Vec<EvidenceBloc
             blocks.push(block);
         }
     }
+    Ok(())
 }
 
 fn windows(line_count: usize, matching_lines: BTreeSet<usize>) -> Vec<(usize, usize)> {

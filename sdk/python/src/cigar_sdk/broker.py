@@ -1150,6 +1150,15 @@ class LocalContextClient:
                 "last_call": None if self._last_call is None else dict(self._last_call),
             }
 
+    def consume_ticket(
+        self, ticket: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
+    ) -> None:
+        """Revalidate and consume one owned ticket in a single broker operation.
+
+        A lost reply leaves the outcome unknown. The client never retries consumption.
+        """
+        self._call({"op": "consume_ticket", "ticket": ticket}, timeout=timeout, cancel_event=cancel_event)
+
     def revalidate(
         self, ticket: str, *, timeout: float | None = None, cancel_event: threading.Event | None = None
     ) -> None:

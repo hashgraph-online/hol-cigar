@@ -646,6 +646,10 @@ export class LocalContextClient {
     if (remaining<=0) throw new LocalBrokerError("Timeout",false);
     return this.call({op:"explain_ranked",ticket},{...options,timeoutMs:remaining});
   }
+  /** Revalidate and consume one owned ticket atomically. A lost reply leaves the outcome unknown. */
+  async consumeTicket(ticket: string, options: LocalBrokerCallOptions = {}): Promise<void> {
+    await this.call({op: "consume_ticket", ticket}, options);
+  }
   async revalidate(ticket: string, options: LocalBrokerCallOptions = {}): Promise<void> { await this.call({op: "revalidate", ticket}, options); }
   citations(ticket: string, nodeId: string, options: LocalBrokerCallOptions = {}): Promise<readonly LocalCitation[]> { return this.call({op: "citations", ticket, node_id: nodeId}, options); }
   sourceRevision(source: string, options: LocalBrokerCallOptions = {}): Promise<LocalBrokerSourceRevision> { return this.call({op: "source_revision", source}, options); }

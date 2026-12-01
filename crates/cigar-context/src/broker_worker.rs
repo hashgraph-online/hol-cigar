@@ -312,6 +312,7 @@ impl Runtime {
             "selection_explanation.v1",
             "document_boundaries.v1",
             "source_batches.v1",
+            "consume_ticket.v1",
             "storage_diagnostics.v1",
             "agent_capabilities.v1",
             "selection_policy.ranked.v1",
@@ -844,6 +845,10 @@ fn execute_agent(
         )),
         AgentCommand::Revalidate { ticket } => {
             broker.revalidate(credential, &ticket, tokenizer)?;
+            Ok(Value::Null)
+        }
+        AgentCommand::ConsumeTicket { ticket } => {
+            broker.consume_ticket(credential, &ticket, tokenizer)?;
             Ok(Value::Null)
         }
         AgentCommand::Explain { ticket } => {

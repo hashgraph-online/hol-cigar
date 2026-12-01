@@ -79,6 +79,8 @@ EXACT_INPUTS = (
     "scripts/release/context_sdk_release.py",
     "docs/release/context-sdk-0.12.0-notes.md",
     "docs/release/context-sdk-0.14.0-notes.md",
+    "docs/release/context-sdk-0.14.1-notes.md",
+    "docs/release/context-sdk-0.14.2-notes.md",
     "docs/release/context-sdk-beta-notes.md",
     "scripts/release/release_lib.py",
     "scripts/release/evidence_workspace.py",
@@ -104,6 +106,7 @@ SOURCE_DIRECTORIES = (
 # the source closure. Historical notes stay bound by EXACT_INPUTS as before.
 RELEASE_NOTES_INPUTS = ("docs/release/context-sdk-*-notes.md",)
 SOURCE_SUFFIXES = {
+    ".tiktoken",
     ".rs",
     ".py",
     ".ts",

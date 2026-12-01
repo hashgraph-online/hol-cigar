@@ -7,7 +7,7 @@ const cases = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const results = [];
 for (const item of cases) {
   try {
-    await using graph = await LocalContextGraph.create(item.domain);
+    await using graph = await LocalContextGraph.create(item.domain, process.argv[3] ? {workerPath: process.argv[3]} : {});
     for (const document of item.documents) await graph.upsert(document);
     for (const [from, to, kind] of item.edges) await graph.link(from, to, kind);
     const result = await graph.compile(item.request);

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {assertMinimumNode,assertWorkerMode} from "./native-install-guards.mjs";
-test("minimum and newer runtime within engine",()=>{for(const value of ["24.10.0","24.19.0","24.99.99"])assert.doesNotThrow(()=>assertMinimumNode(value));});
-test("outside package engine runtime rejected",()=>{for(const value of ["24.9.99","23.99.99","22.22.2","25.0.0","26.1.2"])assert.throws(()=>assertMinimumNode(value));});
+test("minimum and newer runtime within engine",()=>{for(const value of ["24.22.1","24.22.2","24.23.0","24.99.99"])assert.doesNotThrow(()=>assertMinimumNode(value));});
+test("outside package engine runtime rejected",()=>{for(const value of ["24.9.99","24.10.0","24.21.99","24.22.0","23.99.99","22.22.2","25.0.0","26.1.2"])assert.throws(()=>assertMinimumNode(value));});
 test("bounded exact runtime representation",()=>{for(const value of ["v24.10.0","24.10","24.10.0-beta","024.10.0","24.10.0\n","9".repeat(33),null,24.10])assert.throws(()=>assertMinimumNode(value));});
 test("all POSIX declared platforms owner executable",()=>{for(const value of ["darwin-arm64","darwin-x64","linux-x64-gnu","linux-arm64-gnu","linux-x64-musl","linux-arm64-musl"])assert.doesNotThrow(()=>assertWorkerMode(value,0o755));});
 test("others executable cannot replace owner execute",()=>{for(const mode of [0o644,0o645,0o654,0o055,0])assert.throws(()=>assertWorkerMode("darwin-arm64",mode));});

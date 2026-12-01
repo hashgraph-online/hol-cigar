@@ -189,7 +189,7 @@ fn execute_with_hook(
     }
     // Separate read-only main connection, outside the original query_only+BEGIN owner.
     // SQLite manages its own shared inode descriptors; no raw source descriptor is closed.
-    let connection = Connection::open_with_flags(
+    let mut connection = Connection::open_with_flags(
         source.owner.database(),
         OpenFlags::SQLITE_OPEN_READ_ONLY
             | OpenFlags::SQLITE_OPEN_NO_MUTEX

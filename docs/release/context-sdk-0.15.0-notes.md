@@ -4,8 +4,10 @@ Status: unreleased development candidate. Local SDK and native core source
 identities are 0.15.0. Fresh Darwin ARM64 development packages with a 0.15.0
 worker pass offline installation, six reference-app journeys and four maintenance
 cases; see [installed development evidence](context-sdk-0.15.0-installed-development.md).
-Older 0.14.0 archives remain unchanged. These notes describe changes being
-prepared for 0.15.0; they do not establish final qualification or publication.
+Those development measurements used earlier builds. The signed 0.14.2 source
+supplies the exact ordinary tokenizer, aggregate selection limits and atomic
+owner-bound ticket consumption in this candidate. The SDK runtime contract is
+Python 3.14 and Node ESM >=24.22.1 <25. See the [comparison findings and CHECK-001 evidence](context-sdk-0.15.0-comparison-reconciliation.md).
 
 CIGAR remains an Apache-2.0 local context graph and scoped broker. Python and
 Node clients expose context compilation, citations and durable graph workflows.

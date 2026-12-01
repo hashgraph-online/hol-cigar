@@ -4,33 +4,42 @@ Local context graphs, exact token budgets, source citations and reviewed answers
 Node.js applications. **No HOL service, account, API key, daemon or database is required.**
 CIGAR owns a Rust graph in a persistent local worker process.
 
-This checkout prepares the unreleased **0.15.0 candidate**. Its package and native
-core identities are 0.15.0; final artifact, performance and endurance qualification
-is pending. The published install instructions and measurements below describe
-0.14.0 only. See the [candidate notes](../../docs/release/context-sdk-0.15.0-notes.md).
+This checkout builds the unreleased 0.15.0 candidate. The signed 0.14.2 release
+is the compatibility baseline. The installation example below applies after
+0.15.0 publication. Candidate qualification is tracked in the [release notes](../../docs/release/context-sdk-0.15.0-notes.md).
 
-Version 0.14.0 contains a broker for independent agent processes. See the
-packaged [broker guide](BROKER_GUIDE.md) for host/client authority, provenance,
-reviews and failure semantics. Installed package tests have passed across seven
-native targets. The [24-hour installed soak](../../docs/release/context-sdk-0.14.0-soak.md)
-and independent replay passed on macOS ARM64 with twelve Python/Node clients.
-Node client RSS kept growing within the cap; broader application qualification
-remains open.
-Qualification applies to the exact artifacts named in their receipts.
+The broker supports independent agent processes. See the
+[broker guide](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/sdk/LOCAL_BROKER_GUIDE.md)
+for host/client authority, provenance, reviews and failure semantics.
+Qualification applies to the exact artifacts named in the signed release receipts.
+
+## 0.15.0 local Context SDK
+
+The 0.14.2 baseline reduces exact-token initialization and SDK transport overhead and adds
+atomic, owner-bound single-use ticket consumption. It preserves existing SDK
+operations, exact budgets, citations, authorization, freshness checks, work limits,
+persistence and context ABI/protocol v1. Compilation limits, Python HTTP deadlines
+and the patched Node runtime floor from 0.14.1 remain in place. See the
+[0.14.2 release notes](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/docs/release/context-sdk-0.14.2-notes.md).
 
 ## Install and check
 
-Version 0.14.0 is published on npm for ESM on Node.js `>=24.10.0 <25`:
+Version 0.15.0 supports ESM on Node.js `>=24.22.1 <25`:
 
 ```text
-npm install --save-exact @hol-org/cigar@0.14.0
+npm install --save-exact @hol-org/cigar@0.15.0
 npx --no-install cigar-context doctor
 npx --no-install cigar-context demo
 ```
 
-Public registry readback matched the signed release archive. The release retains
-the canonical-CBOR union decoding repair, bounded worker hashing and seven native
-build targets. HUMIDOR adoption and broader task qualification remain open.
+Exact archive hashes and qualification receipts will accompany the
+[0.15.0 release](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.15.0).
+The release retains canonical-CBOR union decoding, bounded worker hashing and
+seven native build targets. HUMIDOR adoption and broader task qualification remain open.
+
+The [historical 0.14.0 24-hour soak](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/docs/release/context-sdk-0.14.0-soak.md)
+and its independent replay apply to those named macOS ARM64 artifacts, not a new
+24-hour qualification of 0.14.2. Node client RSS grew within its cap.
 
 `doctor` verifies a real local compile. `demo` runs ingestion, dependency selection,
 citations, cache reuse, trusted fixture reviews, source updates and stale-review
@@ -108,14 +117,12 @@ the expected authorized snapshot. A separate exact budget fails without truncati
 Token savings depend on citation overhead. Source replacement reuses unchanged indexed documents.
 
 The native inventory covers macOS ARM64/x64, Linux glibc/musl ARM64/x64 and
-Windows x64. Installed tests and independent archive comparison passed for the
-released 0.14.0 artifacts; those receipts do not qualify 0.15.0. Browser,
+Windows x64. Use the signed receipt for your exact archive to identify its
+installed tests, independent build comparison and offline qualification. Browser,
 edge runtimes that prohibit subprocesses, and
 CommonJS are outside this package's runtime contract. On an unsupported platform,
 an explicitly supplied, trusted absolute `workerPath` can select a worker built from
-the matching Rust source: this 0.15.0 checkout for candidate SDKs, or the `v0.14.0`
-tag for the published 0.14.0 SDK. Never relabel an older worker as a candidate.
-There is no install script, runtime download, PATH
+the matching Rust 0.15.0 source. There is no install script, runtime download, PATH
 lookup, shell, or implicit file ingestion. The worker is a persistent subprocess, not a native
 Node addon or sandbox; it inherits your environment and OS privileges. Bundled bytes are checked
 against their package manifest, not independently authenticated. Reuse a graph to amortize
@@ -177,7 +184,7 @@ live readiness or allocated disk usage. See the
 
 The installed package includes `AGENT_GUIDE.md`, `BROKER_GUIDE.md`,
 `SELECTION_EXPLANATIONS.md`, `SYNTAX_INGESTION.md` and `llms.txt`. The
-[agent integration guide](AGENT_GUIDE.md)
+[agent integration guide](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/sdk/LOCAL_CONTEXT_GUIDE.md)
 covers explicit file ingestion, graph relationships, authorization and the answer-review flow.
 
 ## Compatible remote client

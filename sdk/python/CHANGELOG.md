@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.14.2 — query performance and atomic ticket consumption
+
+- Use the matching 0.14.2 worker with faster exact ordinary tokenizer setup.
+- Add owner-bound, single-use atomic ticket consumption while preserving current
+  authority, evidence and freshness checks.
+- Pin Python/npm installation guides and packaged agent documentation to 0.14.2;
+  historical soak and comparison evidence retain their original version labels.
+  Context selection, counts, citations, snapshots, deltas and the v1 API remain
+  compatible; the bounded cache and 0.14.1 security controls are retained.
+- Include the embedded vocabulary's MIT attribution. Performance results and
+  local verification limits are recorded in `docs/performance/0.14.2-protocol.md`.
+
+## 0.14.1 — security candidate
+
+- Bound aggregate compilation traversal, evidence copying, rendering and scoring before allocation; excessive work returns `LimitExceeded`.
+- Enforce Python HTTP response deadlines through headers, bodies and event streams; close active reads on async stream cancellation.
+- Require patched Node.js `>=24.22.1 <25` and reject older runtimes for built-in remote fetch (CVE-2026-111497). Operators must upgrade Node and restart consumers.
+- Prepare matching native/Python/npm 0.14.1 packages; publication and platform qualification are pending.
+
 ## 0.14.0 — PyPI release, 24-hour soak completed
 
 - Add `LocalContextBroker` and authenticated `LocalContextClient` for independent
