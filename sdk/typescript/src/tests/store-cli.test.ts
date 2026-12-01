@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { watch } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -7,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
 import { LocalContextBroker, LocalBrokerError } from "../context-api.js";
+import { runStoreCommand } from "../store-tools.js";
 
 const cli = fileURLToPath(new URL("../store-cli.js",import.meta.url));
 const success = {ok:true,result:{schema:"cigar.storage-maintenance.v1",mode:"sqlite-checkpoint.v1",
@@ -56,18 +58,60 @@ for (const [name,body,code] of [
   ["oversized stdout",'process.stdout.write("x".repeat(65537));',"Transport"],
   ["oversized stderr",'process.stderr.write("PRIVATE_DATA".repeat(65537));',"Transport"],
   ["nonzero exit",`console.log(JSON.stringify(${JSON.stringify(success)}));process.exitCode=2;`,"Transport"],
-  ["timeout",'setTimeout(()=>{},30000);',"Timeout"],
   ["fake success",`console.log(JSON.stringify(${JSON.stringify({...success,result:{...success.result,verified:1}})}));`,"Transport"],
   ["wrong mode",`console.log(JSON.stringify(${JSON.stringify({...success,result:{...success.result,mode:"sqlite-rows.v1"}})}));`,"Transport"],
 ] as const) test(`unknown ${name} stops worker and preserves output uncertainty`,{skip:process.platform==="win32"},() => {
   const markerRoot=mkdtempSync(join(tmpdir(),"cigar-store-fault-entered-")), marker=join(markerRoot,"entered");
   const {worker,root}=fixture(`const fs=await import("node:fs");fs.writeFileSync(${JSON.stringify(marker)},"entered");${body}`);
-  const child=invoke(worker,root,["--timeout",code==="Timeout" ? "1" : "3"]);
-  assert.equal(child.status,1);assert.equal(child.stderr,"");assert.ok(!child.stdout.includes("PRIVATE"));
-  const report=JSON.parse(child.stdout);assert.equal(report.error_code,code);assert.equal(report.source_modified,null);
-  assert.equal(report.output_state,"unverified_possible");assert.equal(report.retry,"reconcile_output");
-  assert.equal(report.worker_stopped,true);assert.equal(report.activated,false);
+  const child=invoke(worker,root,["--timeout","3"]);
+  assert.equal(child.status,1);assert.equal(child.stderr,"");
+  assertUnknownOutcome(child.stdout, code);
   assert.equal(readFileSync(marker,"utf8"),"entered");
+});
+
+function assertUnknownOutcome(stdout: string, code: string) {
+  assert.ok(!stdout.includes("PRIVATE"));
+  const report = JSON.parse(stdout);
+  assert.equal(report.error_code, code);
+  assert.equal(report.source_modified, null);
+  assert.equal(report.output_state, "unverified_possible");
+  assert.equal(report.retry, "reconcile_output");
+  assert.equal(report.worker_stopped, true);
+  assert.equal(report.activated, false);
+}
+
+test("unknown timeout stops worker and preserves output uncertainty", {skip: process.platform === "win32", timeout: 20_000}, async t => {
+  const {worker, root} = fixture(`
+    const fs = await import("node:fs");
+    const pending = new URL("./entering", import.meta.url);
+    fs.writeFileSync(pending, String(process.pid));
+    fs.renameSync(pending, new URL("./entered", import.meta.url));
+    setTimeout(() => {}, 15_000);
+  `);
+  t.after(() => rmSync(root, {recursive: true, force: true}));
+  const stdout = t.mock.method(console, "log", () => {});
+  const stderr = t.mock.method(console, "error", () => {});
+  // Keep the real spawn, request, kill and reap. Advance only the command's clock after the worker reads stdin.
+  const events = watch(root, {signal: AbortSignal.timeout(10_000)});
+  t.mock.timers.enable({apis: ["setTimeout"]});
+  const command = runStoreCommand(["verify", "--domain", "synthetic", "--source", join(root, "closed"),
+    "--worker", worker, "--timeout", "1"]);
+  let status: number;
+  try {
+    for await (const event of events) {
+      if (event.filename === "entered") break;
+    }
+  } finally {
+    t.mock.timers.tick(1_000);
+    status = await command;
+  }
+  const pid = Number(readFileSync(join(root, "entered"), "utf8"));
+  assert.ok(Number.isSafeInteger(pid) && pid > 0);
+  assert.throws(() => process.kill(pid, 0), {code: "ESRCH"});
+  assert.equal(status, 1);
+  assert.equal(stderr.mock.callCount(), 0);
+  assert.equal(stdout.mock.callCount(), 1);
+  assertUnknownOutcome(stdout.mock.calls[0]!.arguments[0], "Timeout");
 });
 
 for (const mode of ["sqlite-checkpoint.v1","sqlite-rows.v1"] as const) {

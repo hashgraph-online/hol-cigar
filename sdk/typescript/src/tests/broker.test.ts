@@ -6,8 +6,8 @@ import { once } from "node:events";
 import { inspect } from "node:util";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { LocalBrokerConnection, LocalBrokerError, LocalContextBroker, LocalContextClient } from "../context-api.js";
-import type { LocalAnswerDraft, LocalBrokerContext, LocalBrokerExecutionReview, LocalBrokerSourceProvenance } from "../context-api.js";
+import { LocalBrokerConnection, LocalBrokerError, LocalContextBroker, LocalContextClient } from "@hol-org/cigar/context";
+import type { LocalAnswerDraft, LocalBrokerContext, LocalBrokerExecutionReview, LocalBrokerSourceProvenance } from "@hol-org/cigar/context";
 
 const options = () => process.env.CIGAR_TEST_WORKER ? {workerPath:process.env.CIGAR_TEST_WORKER} : {};
 const provenance = (origin: "host" | "reviewed_proposal" = "host"): LocalBrokerSourceProvenance => ({

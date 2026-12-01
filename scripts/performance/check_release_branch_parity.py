@@ -5,10 +5,12 @@ import argparse
 from collections import Counter
 from email.parser import BytesParser
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -42,6 +44,42 @@ def consume(output, name, command, cwd, **options):
     return json.loads(path.read_bytes())
 
 
+def build_node_candidate(output, commit, env):
+    # A separate package per run keeps ignored dist files and simultaneous cohorts out of the build.
+    workspace = output / "node-build"
+    source = subprocess.check_output(
+        ["git", "archive", "--format=tar", commit, "sdk/typescript"], cwd=ROOT
+    )
+    with tarfile.open(fileobj=BytesIO(source)) as archive:
+        archive.extractall(workspace, filter="data")
+    project = workspace / "sdk/typescript"
+    # pnpm's locked compiler shims resolve the workspace store using relative paths.
+    for location in (Path("node_modules"), Path("sdk/typescript/node_modules")):
+        (workspace / location).symlink_to(
+            (ROOT / location).resolve(strict=True), target_is_directory=True
+        )
+    pnpm = shutil.which("pnpm", path=env["PATH"])
+    check(pnpm, "Put the workspace-pinned pnpm on PATH")
+    version = subprocess.check_output(
+        [pnpm, "--version"], cwd=project, env=env, text=True
+    ).strip()
+    package = json.loads((project / "package.json").read_bytes())
+    check(
+        f"pnpm@{version}" == package["packageManager"],
+        "Wrong pnpm version for candidate build",
+    )
+    subprocess.run(
+        [pnpm, "run", "build"], cwd=project, env=env, check=True, timeout=300
+    )
+    files = {
+        path.relative_to(project).as_posix(): sha(path.read_bytes())
+        for path in sorted((project / "dist").rglob("*"))
+        if path.is_file()
+    }
+    (output / "node-dist-sha256.json").write_text(json.dumps(files, indent=2) + "\n")
+    return project
+
+
 def main():
     from context_sdk_cases import build_cases
 
@@ -72,6 +110,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     check(not git("status", "--porcelain"), "Run against a clean committed candidate")
+    commit = git("rev-parse", "HEAD")
+    check(
+        sys.implementation.name == "cpython" and sys.version_info[:2] == (3, 14),
+        "Use CPython 3.14",
+    )
     check(not sys.flags.optimize, "SDK consumer assertions must be enabled")
     worker = args.candidate_worker.resolve(strict=True)
     dist = args.signed_release.resolve(strict=True)
@@ -79,7 +122,7 @@ def main():
     check(sha(manifest_data) == args.manifest_sha256, "Signed manifest digest differs")
     manifest = json.loads(manifest_data)
     subprocess.run(
-        ["git", "merge-base", "--is-ancestor", manifest["source_commit"], "HEAD"],
+        ["git", "merge-base", "--is-ancestor", manifest["source_commit"], commit],
         cwd=ROOT,
         check=True,
     )
@@ -122,10 +165,22 @@ def main():
     python = str(args.baseline_python.absolute())  # Keep the venv entry point.
     node = str(args.node.resolve(strict=True))
     baseline_project = args.baseline_node_project.resolve(strict=True)
-    candidate_project = ROOT / "sdk/typescript"
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     env.pop("PYTHONPATH", None)
     env.pop("PYTHONOPTIMIZE", None)
+    env["PATH"] = str(Path(node).parent) + os.pathsep + env.get("PATH", os.defpath)
+    subprocess.run(
+        [
+            node,
+            "--input-type=module",
+            "-e",
+            "import {assertMinimumNode} from './tests/native-install-guards.mjs'; assertMinimumNode(process.versions.node)",
+        ],
+        cwd=ROOT / "sdk/typescript",
+        env=env,
+        check=True,
+    )
+    candidate_project = build_node_candidate(output, commit, env)
     python_probe = str(RELEASE / "context_sdk_consumer.py")
     node_probe = (RELEASE / "context-sdk-consumer.mjs").read_bytes()
 
@@ -191,6 +246,28 @@ def main():
     ]
     node_package = json.loads((candidate_project / "package.json").read_bytes())
     signed_node = json.loads((node_module / "package.json").read_bytes())
+    for observation, project, package in (
+        (baseline_js, node_module, signed_node),
+        (candidate_js, candidate_project, node_package),
+    ):
+        entry = project / package["exports"]["./context"]["import"]
+        context = observation["context"]
+        check(
+            Path(context["module"]).resolve() == entry.resolve(strict=True),
+            "Wrong Node context entry",
+        )
+        check(
+            context["core_version"] == package["version"],
+            "Loaded Node core differs from its package version",
+        )
+        check(
+            context["consume_ticket"] is True,
+            "Loaded Node context client lacks consumeTicket",
+        )
+    check(
+        baseline_py["python"] == candidate_py["python"] == platform.python_version(),
+        "Baseline and candidate must use the same CPython cohort",
+    )
     python_spec = pyproject["requires-python"]
     node_spec = node_package["engines"]["node"]
     check(
@@ -242,8 +319,12 @@ def main():
     receipt = {
         "schema": "cigar.release-branch-parity.v1",
         "status": "passed",
-        "candidate_commit": git("rev-parse", "HEAD"),
-        "candidate_tree": git("rev-parse", "HEAD^{tree}"),
+        "candidate_commit": commit,
+        "candidate_tree": git("rev-parse", f"{commit}^{{tree}}"),
+        "node_context": {
+            "signed": baseline_js["context"],
+            "candidate": candidate_js["context"],
+        },
         "signed_commit": manifest["source_commit"],
         "signed_manifest_sha256": args.manifest_sha256,
         "signed_archive_sha256": {
