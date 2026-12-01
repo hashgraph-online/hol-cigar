@@ -704,7 +704,7 @@ mod tests {
             decode_host(&serde_json::to_vec(&json!({"id":1,"command":command})).unwrap()).is_ok()
         );
         let mut forged =
-            serde_json::to_value(&json!({"op":"network_context_submit","package": package}))
+            serde_json::to_value(json!({"op":"network_context_submit","package": package}))
                 .unwrap();
         forged["package"]["plaintext"] = json!("secret");
         assert!(

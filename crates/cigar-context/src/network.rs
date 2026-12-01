@@ -38,9 +38,12 @@ impl EncryptedNetworkContextPackage {
                 .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
             || !bounded_token(&self.network_id, 128)
             || !bounded_token(&self.disclosure_class, 64)
-            || chrono::DateTime::parse_from_rfc3339(&self.expires_at)
-                .map(|expires| expires.with_timezone(&chrono::Utc) <= chrono::Utc::now())
-                .unwrap_or(true)
+            || time::OffsetDateTime::parse(
+                &self.expires_at,
+                &time::format_description::well_known::Rfc3339,
+            )
+            .map(|expires| expires <= time::OffsetDateTime::now_utc())
+            .unwrap_or(true)
             || self.ciphertext.len() > 96 * 1024
             || !bounded_base64url(&self.ciphertext, 96 * 1024)
             || self.provenance_signature.len() > 4096
@@ -182,6 +185,7 @@ impl NetworkContextQuarantine {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
