@@ -1,0 +1,526 @@
+{
+  "contract": "CHECK-001",
+  "purpose": "Comparison report reconciliation for both SDK release branches",
+  "reviewed_checks": "Signed ancestry and payload bytes, two runtime cohorts of four SDK observations, supported runtime declarations, and atomic owner-bound ticket behavior passed on the stated host.",
+  "historical_comparison_sha256": "7d4cd18b58bb002d2e7dce33817c93abd3e4b6c724feebedf4ceed7bf91a60e3",
+  "tested_source": {
+    "commit": "c88393494e7aaaa296611d01185de1cdb20992d9",
+    "tree": "e56c629aebb06800d9d3606328ac896ebcb1f451",
+    "parents": [
+      "3f6b8e28cc93fa1e8442a407474e71b42999c427",
+      "4637083e5ac1774bfe057d59a8642eca6f29391c"
+    ],
+    "git_archive_tar_sha256": "5dbbf49ac51d27c021d8b7287b3723d76e152f57f602c67db165ceb88a055f5a"
+  },
+  "baseline": {
+    "version": "0.14.2",
+    "source": "4637083e5ac1774bfe057d59a8642eca6f29391c",
+    "attestation_workflow": "https://github.com/hashgraph-online/hol-cigar/.github/workflows/context-sdk-release.yml@refs/tags/v0.14.2",
+    "signed_source_ref": "refs/tags/v0.14.2",
+    "runner": "github-hosted",
+    "issuer": "https://token.actions.githubusercontent.com",
+    "transparency_timestamps": [
+      {
+        "type": "Tlog",
+        "uri": "https://rekor.sigstore.dev",
+        "timestamp": "2026-11-18T13:07:57-08:00"
+      }
+    ],
+    "verified_subjects": {
+      "RELEASE_NOTES.md": "42c022933e4a457809cca7e51615d8f29a7f4dff3c7e7724fa0dbf84690102a0",
+      "SHA256SUMS": "48cafe5dd0a80d21aadfeb45d9b6bf011afab1a5ea1e2bf2e1fb5d64692ce035",
+      "cigar-context-0.14.2.crate": "53410f672b155921b0425460f5408c4e6c78755635f5314b84b70b6801386087",
+      "cigar-windows-ipc-0.9.4.crate": "c7ca4958d3b77ff5e30f770109810e4945ee3721483b711e5af46351cce576ff",
+      "hol-org-cigar-0.14.2.tgz": "de2592ded66f0d41f6def384fe8269c346e24a963d553f5a9aba827d5f038660",
+      "hol_cigar-0.14.2-py3-none-macosx_11_0_arm64.whl": "5b4b1bf3a2003090fa3be022d4c9cf1b99ffb15122e0b340e940ddaa838c3a76",
+      "hol_cigar-0.14.2-py3-none-macosx_11_0_x86_64.whl": "b2c41defe60fac566dcff0b79449d83ae2e865233b980e714dc222cdb9790668",
+      "hol_cigar-0.14.2-py3-none-manylinux_2_28_aarch64.whl": "6d966154355f5094f878e900c50cc804e500015cc9fe6189353bcaf098188353",
+      "hol_cigar-0.14.2-py3-none-manylinux_2_28_x86_64.whl": "3d348bd5474b6ab2865b62c3b7b10c3248b0266771c9a9335f95fb29e6d5a1a8",
+      "hol_cigar-0.14.2-py3-none-musllinux_1_2_aarch64.whl": "756135f7c04981a1bb7bdfdf084cbd38a4398657d372aae72c38604e0679a1f0",
+      "hol_cigar-0.14.2-py3-none-musllinux_1_2_x86_64.whl": "8e2e39059a5156c6cd7e63dafeeb668b8a6ed89ad0c7d313458b47e07d5e7ee5",
+      "hol_cigar-0.14.2-py3-none-win_amd64.whl": "30f17b8a14317d5bc8a1264868bcdf8855af22021e4a41d50e428853482094ba",
+      "hol_cigar-0.14.2.tar.gz": "2684f4c92dd18e629192baea24a8738adff453d81a54a74d8b88f1c795f9ad64",
+      "qualification-evidence.tar.gz": "9c04802ae06a08b58e46635e827bd0a26bb090cc3470efb80f521ca43cc72652",
+      "release-manifest.json": "517fcd49a0cd21ed3b50ce43b46076f2e65e2173766ce1a2ab2e7c0f2cd64ad8",
+      "sbom.cdx.json": "3f246da95fc3f9cb74cbd286a4db11f2962406cfc4c9a1d0e3c92ae3074a7172",
+      "sbom.spdx.json": "0c3348d72d4df443dedfe15c0fe515baaed046cbbb7f052587d6b6c2bf7e9046"
+    },
+    "verified_payloads_with_sizes": 15,
+    "archive_root": "releases/cigar-0.14.2-publication-20261118/signed-public-v0.14.2"
+  },
+  "runtime_contract": {
+    "requires_python": ">=3.14,<3.15",
+    "node_engine": ">=24.22.1 <25",
+    "both_release_platforms": [
+      "darwin-arm64",
+      "darwin-x64",
+      "linux-arm64-gnu",
+      "linux-arm64-musl",
+      "linux-x64-gnu",
+      "linux-x64-musl",
+      "win32-x64"
+    ],
+    "executed_platform": "darwin-arm64",
+    "declared_runtime_pairs": {
+      "current": {
+        "node": "24.22.1",
+        "python": "3.14.7"
+      },
+      "minimum": {
+        "node": "24.22.1",
+        "python": "3.14.0"
+      }
+    },
+    "candidate_release_version_check": {
+      "protocol": "cigar.context-worker.v1",
+      "release": "0.15.0",
+      "status": "passed",
+      "uv_pins": 9
+    },
+    "generated_sdk_assets_check": "passed"
+  },
+  "signed_corpus_replay": {
+    "observation_per_cohort": [
+      "signed wheel",
+      "signed npm",
+      "candidate Python",
+      "candidate Node"
+    ],
+    "comparison": "Complete results compared for all 172 input cases with both signed offline oracles in each cohort.",
+    "observations": {
+      "current": {
+        "host": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+        "python": "3.14.7",
+        "node": "v24.22.1",
+        "executed_platform": "darwin-arm64",
+        "cases_per_sdk_and_release": 172,
+        "equal_snapshots_per_run": 155,
+        "equal_refusals_per_run": {
+          "RequiredUnavailable": 7,
+          "BudgetUnsatisfiable": 10
+        },
+        "oracle_results_sha256": "c7199b769ddb46d132283a968b23638ec4eb8b4e3a17be392946bb065a7ae01e",
+        "worker_sha256": {
+          "signed": "7dee70df29be35cb5a39afd897a87658bce2e58dc206e8649351042f19cb9282",
+          "candidate": "9ff19c555ae330f70bad9746c62d614cccfa4afa851741c5e2412c7fb77950ee"
+        }
+      },
+      "minimum": {
+        "host": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+        "python": "3.14.0",
+        "node": "v24.22.1",
+        "executed_platform": "darwin-arm64",
+        "cases_per_sdk_and_release": 172,
+        "equal_snapshots_per_run": 155,
+        "equal_refusals_per_run": {
+          "RequiredUnavailable": 7,
+          "BudgetUnsatisfiable": 10
+        },
+        "oracle_results_sha256": "c7199b769ddb46d132283a968b23638ec4eb8b4e3a17be392946bb065a7ae01e",
+        "worker_sha256": {
+          "signed": "7dee70df29be35cb5a39afd897a87658bce2e58dc206e8649351042f19cb9282",
+          "candidate": "9ff19c555ae330f70bad9746c62d614cccfa4afa851741c5e2412c7fb77950ee"
+        }
+      }
+    },
+    "rendered_token_counts_in_success_order": [
+      26,
+      81,
+      81,
+      26,
+      81,
+      81,
+      27,
+      84,
+      84,
+      27,
+      84,
+      84,
+      0,
+      63,
+      63,
+      0,
+      63,
+      63,
+      28,
+      60,
+      60,
+      28,
+      60,
+      60,
+      0,
+      73,
+      73,
+      0,
+      44,
+      44,
+      0,
+      36,
+      36,
+      0,
+      36,
+      36,
+      0,
+      67,
+      67,
+      0,
+      67,
+      67,
+      0,
+      35,
+      35,
+      0,
+      35,
+      35,
+      28,
+      59,
+      59,
+      28,
+      59,
+      59,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      26,
+      26,
+      26,
+      26,
+      26,
+      26,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      145,
+      0,
+      69,
+      86,
+      70,
+      104,
+      101,
+      0,
+      0,
+      117,
+      0,
+      0,
+      0,
+      0,
+      77,
+      30,
+      0,
+      81,
+      106,
+      0,
+      73,
+      71,
+      0,
+      70,
+      141,
+      32,
+      0,
+      0,
+      0,
+      0,
+      0,
+      65,
+      74,
+      0,
+      0,
+      108,
+      100,
+      66,
+      30,
+      34,
+      74,
+      121,
+      78,
+      96,
+      0,
+      0,
+      34,
+      73,
+      0,
+      100,
+      0,
+      0,
+      0,
+      76,
+      78,
+      0,
+      0,
+      0,
+      99,
+      0,
+      0,
+      0,
+      0,
+      204,
+      0,
+      0,
+      151,
+      119,
+      0,
+      69,
+      0,
+      142,
+      70,
+      0,
+      0,
+      0,
+      139,
+      0,
+      0,
+      36,
+      0
+    ],
+    "total_sdk_results_reviewed": 1376,
+    "runner": "scripts/performance/check_release_branch_parity.py"
+  },
+  "ticket_behavior": {
+    "owner_race": {
+      "attempts": 2,
+      "successful_consumptions": 1,
+      "AccessDenied": 1
+    },
+    "other_owner": "AccessDenied",
+    "changed_evidence": "Stale",
+    "signed_sdk_tests": {
+      "current": {
+        "signed_archive": "qualification-evidence.tar.gz",
+        "python": {
+          "member": "installed/darwin-arm64/current/logs/wheel-tests.xml",
+          "sha256": "b9ff5c5c3780ddeb16ac716286341e84bbcca474e4bdf91d5a275137c1c6caa3",
+          "test": "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+          "result": "passed"
+        },
+        "node": {
+          "member": "installed/darwin-arm64/current/logs/npm-installed-tests.stdout",
+          "sha256": "ab61a991e52b36fc9a22403522235880baa880e807c58ff85e8250ad09a8a6f0",
+          "test": "ticket consumption is owner-bound, single-use and rejects stale context",
+          "result": "passed"
+        }
+      },
+      "minimum": {
+        "signed_archive": "qualification-evidence.tar.gz",
+        "python": {
+          "member": "installed/darwin-arm64/minimum/logs/wheel-tests.xml",
+          "sha256": "a55d0b5858625027d410ef0dc023dbf14c1b969fc9e527344e772ef90a2b94a4",
+          "test": "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+          "result": "passed"
+        },
+        "node": {
+          "member": "installed/darwin-arm64/minimum/logs/npm-installed-tests.stdout",
+          "sha256": "54871d8f3c7b616eb7dea98c024e4e49f5f12afa38b4157d903cf8543241efe7",
+          "test": "ticket consumption is owner-bound, single-use and rejects stale context",
+          "result": "passed"
+        }
+      }
+    },
+    "candidate_python": "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+    "candidate_node": "ticket consumption is owner-bound, single-use and rejects stale context",
+    "candidate_rust_passes": [
+      "broker::tests::consume_ticket_is_current_owner_bound_and_single_use",
+      "broker::tests::consume_ticket_does_not_consume_stale_expired_or_revoked_authority"
+    ]
+  },
+  "candidate_test_reports": {
+    "python-c8839349.xml": {
+      "testcase_elements": 888,
+      "junit_tests_including_subtests": 1097,
+      "failures_errors_or_skips": [],
+      "named_passes": [
+        "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+        "test_serializes_threads_and_closes_idempotently",
+        "test_connection_export_is_explicit_redacted_and_literal_loopback_only",
+        "test_restart_after_worker_kill_preserves_admitted_evidence_and_revokes_all_handles"
+      ]
+    },
+    "python-minimum-c8839349.xml": {
+      "testcase_elements": 888,
+      "junit_tests_including_subtests": 1097,
+      "failures_errors_or_skips": [],
+      "named_passes": [
+        "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+        "test_serializes_threads_and_closes_idempotently",
+        "test_connection_export_is_explicit_redacted_and_literal_loopback_only",
+        "test_restart_after_worker_kill_preserves_admitted_evidence_and_revokes_all_handles"
+      ]
+    },
+    "node-card-c8839349.xml": {
+      "testcase_elements": 47,
+      "junit_tests_including_subtests": 0,
+      "failures_errors_or_skips": [],
+      "named_passes": [
+        "ticket consumption is owner-bound, single-use and rejects stale context",
+        "queued calls are serialized, bounded, and reject after close",
+        "connection serialization is redacted and routing accepts only literal loopback",
+        "an impersonating broker receives no credential secret or context",
+        "authenticated lost response preserves outcome and never retries",
+        "minimum and newer runtime within engine",
+        "outside package engine runtime rejected"
+      ]
+    },
+    "node-c8839349-serial.xml": {
+      "testcase_elements": 476,
+      "junit_tests_including_subtests": 32,
+      "failures_errors_or_skips": [],
+      "named_passes": [
+        "ticket consumption is owner-bound, single-use and rejects stale context",
+        "queued calls are serialized, bounded, and reject after close",
+        "connection serialization is redacted and routing accepts only literal loopback",
+        "an impersonating broker receives no credential secret or context",
+        "authenticated lost response preserves outcome and never retries",
+        "minimum and newer runtime within engine",
+        "outside package engine runtime rejected"
+      ]
+    },
+    "release-c8839349.xml": {
+      "testcase_elements": 98,
+      "junit_tests_including_subtests": 229,
+      "failures_errors_or_skips": [],
+      "named_passes": []
+    },
+    "node-c8839349.xml": {
+      "testcase_elements": 476,
+      "junit_tests_including_subtests": 32,
+      "failures_errors_or_skips": [
+        {
+          "test": "unknown timeout stops worker and preserves output uncertainty",
+          "outcome": "failure",
+          "message": "ENOENT"
+        }
+      ],
+      "named_passes": [
+        "ticket consumption is owner-bound, single-use and rejects stale context",
+        "queued calls are serialized, bounded, and reject after close",
+        "connection serialization is redacted and routing accepts only literal loopback",
+        "an impersonating broker receives no credential secret or context",
+        "authenticated lost response preserves outcome and never retries",
+        "minimum and newer runtime within engine",
+        "outside package engine runtime rejected"
+      ]
+    }
+  },
+  "raw_directory": "releases/cigar-0.15.0-comparison-CHECK-001",
+  "raw_attachments": [
+    {
+      "file": "manifest-attestation.json",
+      "sha256": "cfbf01e6cdd03b4c48b090a5b07b47ca76f9ba3528067b6465b219b6096420c0",
+      "bytes": 19263
+    },
+    {
+      "file": "rust-c8839349.log",
+      "sha256": "439246b22e3b213f04be32d220bd6129248fb6275d28bd1f76230dadab672b1d",
+      "bytes": 30938
+    },
+    {
+      "file": "current/parity.json",
+      "sha256": "f4d55978b08e7365a30bb2e23174e261b50f947012cac2f5ed8117065549127a",
+      "bytes": 3266
+    },
+    {
+      "file": "current/cases.json",
+      "sha256": "f57e4d286f8cb75249a1b4dc12405c8b9c565f0212c64aa5d312a3c4b82b5a9f",
+      "bytes": 166502
+    },
+    {
+      "file": "current/python-0.14.2.json",
+      "sha256": "44d8287996cdeb5c40794606e12f5ea07a864d6d695c383c6f40d5bef59c14f7",
+      "bytes": 157701
+    },
+    {
+      "file": "current/python-0.15.0.json",
+      "sha256": "8b9d3bc86e83f7db086942ef3593b0b069f956d589d6efe207d190d63da997c6",
+      "bytes": 157912
+    },
+    {
+      "file": "current/node-0.14.2.json",
+      "sha256": "8d875969ef82da3f15e82ba2f8f3170f7875bcc4c38692eae776e32b7e6b21c1",
+      "bytes": 148903
+    },
+    {
+      "file": "current/node-0.15.0.json",
+      "sha256": "905a57b1adf23c9f34bbe03df8fb118ddfb9d2ef57c24252869e2579a8cf5f57",
+      "bytes": 148916
+    },
+    {
+      "file": "minimum/parity.json",
+      "sha256": "26aa9b59b2ac6bdb60e04b277abce8b6e83ce183ad804caaeb6dc21ca4799d1b",
+      "bytes": 3266
+    },
+    {
+      "file": "minimum/cases.json",
+      "sha256": "f57e4d286f8cb75249a1b4dc12405c8b9c565f0212c64aa5d312a3c4b82b5a9f",
+      "bytes": 166502
+    },
+    {
+      "file": "minimum/python-0.14.2.json",
+      "sha256": "6b3c30d76a2ea7c0bbc25ccb759d3dee68dc54da489de512e850b6670a7e5505",
+      "bytes": 157704
+    },
+    {
+      "file": "minimum/python-0.15.0.json",
+      "sha256": "8b9d3bc86e83f7db086942ef3593b0b069f956d589d6efe207d190d63da997c6",
+      "bytes": 157912
+    },
+    {
+      "file": "minimum/node-0.14.2.json",
+      "sha256": "8d875969ef82da3f15e82ba2f8f3170f7875bcc4c38692eae776e32b7e6b21c1",
+      "bytes": 148903
+    },
+    {
+      "file": "minimum/node-0.15.0.json",
+      "sha256": "905a57b1adf23c9f34bbe03df8fb118ddfb9d2ef57c24252869e2579a8cf5f57",
+      "bytes": 148916
+    },
+    {
+      "file": "python-c8839349.xml",
+      "sha256": "ca6c4ee51d5b313e5b7716e3c36e44911a04e48ed0d7c3ea54d943662d904d8e",
+      "bytes": 4348118
+    },
+    {
+      "file": "python-minimum-c8839349.xml",
+      "sha256": "b28ba964a2c93ad44122e3e2596ea623c6432264eaf36c945328edf55027c9bb",
+      "bytes": 4348118
+    },
+    {
+      "file": "node-card-c8839349.xml",
+      "sha256": "2c39fcc1994ee88d9f76e9b15fbefaebb9242deb3bf83890c3ff32681b0eccf4",
+      "bytes": 12314
+    },
+    {
+      "file": "node-c8839349-serial.xml",
+      "sha256": "6618d1e9f5e19deb677b0d0ae214decf274d82f9ac25eef6698f61b82b6c0008",
+      "bytes": 127833
+    },
+    {
+      "file": "release-c8839349.xml",
+      "sha256": "8d6ccb5bcf49247eb29c66690fed9a87fd7a4276b1a2b13ff7d5d203a6b26bf9",
+      "bytes": 17617
+    },
+    {
+      "file": "node-c8839349.xml",
+      "sha256": "a638c9cc5dd0bb1ff026d15401c4c372880d2486d115c16e030bc24582267b26",
+      "bytes": 129161
+    }
+  ],
+  "scope_limits": [
+    "The local candidate used its Rust release worker, Python source package and built Node SDK. Final 0.15.0 native package installation on all seven platforms remains release qualification work.",
+    "One parallel Node store CLI timeout fixture failed to create its entry marker. It passed in the 476-test serial rerun. All 47 separate broker, graph and runtime tests passed.",
+    "The report's third-party quality, endurance, deployment isolation and encrypted multi-host transport findings have owners and verification methods in the map. No new external benchmark or deployment qualification was performed."
+  ],
+  "portable_evidence": {
+    "file": "reviewed-machine-evidence.tar.gz",
+    "bytes": 3493851,
+    "sha256": "eed24d9fdb69743952be8c631ddf1b09a4ab5579a814d903655648568c44bd65",
+    "members": 24,
+    "contents": "The 20 hashed raw attachments, the original comparison report, and the signed manifest, Sigstore bundle and qualification archive."
+  }
+}

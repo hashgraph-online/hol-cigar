@@ -1,0 +1,792 @@
+{
+  "contract": "CHECK-001",
+  "status": "passed",
+  "verification": "Each substantive source line is cited in at least one row. Each of the 33 rows has a finding, accountable role, branch disposition, verification method and existing files. Each completed item links to a repository-held machine receipt.",
+  "input": {
+    "file": "comparison-report.md",
+    "original_bytes": 44981,
+    "original_lines": 266,
+    "sha256": "7d4cd18b58bb002d2e7dce33817c93abd3e4b6c724feebedf4ceed7bf91a60e3",
+    "preserved_as_prefix": true
+  },
+  "map": {
+    "path": "docs/release/context-sdk-0.15.0-comparison-reconciliation.md",
+    "sha256": "92d6144a3a26bb33ecd007159a9bb009d626c9801cbe6a90e30d622049187757"
+  },
+  "acceptance_receipt_sha256": "89bf4feec7b2b6b3eaf29b9d0294bc87b5a0cd783454850bcce36cd6664934fd",
+  "substantive_lines": 150,
+  "mapped_substantive_lines": 150,
+  "unmapped_substantive_lines": [],
+  "finding_count": 33,
+  "unique_local_link_targets_checked": 73,
+  "completed_items": {
+    "signed integration": [
+      "check-001.json"
+    ],
+    "token counts and refusal behavior": [
+      "check-001.json"
+    ],
+    "supported runtime declarations and host checks": [
+      "check-001.json"
+    ],
+    "atomic single-use tickets": [
+      "check-001.json"
+    ],
+    "finding map": [
+      "report-coverage.json"
+    ]
+  },
+  "findings": [
+    {
+      "finding": "Landscape, category, adoption and evidence maturity",
+      "owner": "Product documentation",
+      "source_ranges": [
+        [
+          3,
+          28
+        ],
+        [
+          32,
+          39
+        ],
+        [
+          64,
+          65
+        ],
+        [
+          203,
+          205
+        ],
+        [
+          219,
+          219
+        ]
+      ],
+      "linked_affected_files": [
+        "README.md"
+      ]
+    },
+    {
+      "finding": "Public version mismatch",
+      "owner": "Release engineering and HOL site owner",
+      "source_ranges": [
+        [
+          30,
+          30
+        ]
+      ],
+      "linked_affected_files": [
+        "scripts/release/context_sdk_release.py",
+        ".github/workflows/context-registry-readback.yml"
+      ]
+    },
+    {
+      "finding": "Persistence, incremental updates, deletion and self-hosting",
+      "owner": "CIGAR core and deployment infrastructure",
+      "source_ranges": [
+        [
+          40,
+          40
+        ],
+        [
+          51,
+          51
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          76,
+          78
+        ],
+        [
+          239,
+          239
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/python/tests/test_broker_persistence.py",
+        "docs/release/context-sdk-0.15.0-restore-authority.md"
+      ]
+    },
+    {
+      "finding": "Semantic extraction, ontology and identity resolution",
+      "owner": "Ingestion adapter owner",
+      "source_ranges": [
+        [
+          41,
+          44
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          121,
+          121
+        ],
+        [
+          141,
+          141
+        ],
+        [
+          149,
+          149
+        ],
+        [
+          159,
+          159
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          215,
+          215
+        ],
+        [
+          231,
+          233
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/SYNTAX_INGESTION.md",
+        "docs/release/context-sdk-0.15.0-ingestion.md",
+        "sdk/python/tests/test_syntax_ingestion.py"
+      ]
+    },
+    {
+      "finding": "Provenance, citations and immutable evidence",
+      "owner": "CIGAR core and PROV adapter owner",
+      "source_ranges": [
+        [
+          45,
+          46
+        ],
+        [
+          50,
+          50
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          211,
+          211
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/src/snapshot.rs",
+        "crates/cigar-context/tests/views.rs",
+        "docs/release/context-sdk-0.15.0-prov.md"
+      ]
+    },
+    {
+      "finding": "Exact budgeting, required evidence and context packing",
+      "owner": "CIGAR core and SDKs",
+      "source_ranges": [
+        [
+          47,
+          48
+        ],
+        [
+          54,
+          55
+        ],
+        [
+          60,
+          60
+        ],
+        [
+          207,
+          207
+        ],
+        [
+          238,
+          239
+        ],
+        [
+          254,
+          254
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/src/select.rs",
+        "crates/cigar-context/src/tokenizer.rs",
+        "sdk/python/tests/test_budget_preflight.py"
+      ]
+    },
+    {
+      "finding": "Scopes, quotas, freshness and delegated authority",
+      "owner": "CIGAR core and trusted application host",
+      "source_ranges": [
+        [
+          49,
+          49
+        ],
+        [
+          71,
+          72
+        ],
+        [
+          83,
+          83
+        ],
+        [
+          209,
+          209
+        ],
+        [
+          213,
+          213
+        ],
+        [
+          258,
+          258
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/src/broker/mod.rs",
+        "sdk/python/tests/test_broker.py",
+        "sdk/typescript/src/tests/broker.test.ts"
+      ]
+    },
+    {
+      "finding": "Hybrid retrieval, declared multi-hop paths and reranking",
+      "owner": "Retrieval adapter owner",
+      "source_ranges": [
+        [
+          52,
+          54
+        ],
+        [
+          113,
+          113
+        ],
+        [
+          167,
+          169
+        ],
+        [
+          234,
+          234
+        ],
+        [
+          242,
+          242
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/RETRIEVAL_ADAPTERS.md",
+        "benchmarks/SCIFACT.md",
+        "docs/release/context-sdk-0.15.0-retrieval-tools.md"
+      ]
+    },
+    {
+      "finding": "MCP, reviewed release, external effects and replay",
+      "owner": "CIGAR protocol and workflow execution owner",
+      "source_ranges": [
+        [
+          56,
+          56
+        ],
+        [
+          73,
+          75
+        ],
+        [
+          85,
+          85
+        ],
+        [
+          213,
+          213
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-mcp/README.md",
+        "crates/cigar-context/src/broker/execution.rs",
+        "docs/reference/effect-journal.md",
+        "docs/guides/handoffs-effects-replay.md"
+      ]
+    },
+    {
+      "finding": "Temporal history, supersession, contradictions and review",
+      "owner": "Domain model owner and CIGAR core",
+      "source_ranges": [
+        [
+          66,
+          69
+        ],
+        [
+          73,
+          73
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          119,
+          125
+        ],
+        [
+          217,
+          217
+        ],
+        [
+          229,
+          229
+        ],
+        [
+          256,
+          256
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/src/graph.rs",
+        "crates/cigar-context/src/answer.rs",
+        "sdk/python/tests/test_source_delta.py"
+      ]
+    },
+    {
+      "finding": "Broker isolation and local hosting",
+      "owner": "Trusted application host and deployment infrastructure",
+      "source_ranges": [
+        [
+          77,
+          79
+        ],
+        [
+          83,
+          83
+        ],
+        [
+          221,
+          221
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/LOCAL_BROKER_GUIDE.md",
+        "crates/cigar-context/src/broker/authentication.rs",
+        "sdk/python/tests/test_broker_persistence.py"
+      ]
+    },
+    {
+      "finding": "Transport and encryption",
+      "owner": "Broker maintainer and deployment networking owner",
+      "source_ranges": [
+        [
+          80,
+          80
+        ],
+        [
+          83,
+          83
+        ],
+        [
+          221,
+          221
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/src/broker_worker.rs",
+        "sdk/typescript/src/broker.ts",
+        "sdk/python/src/cigar_sdk/transport.py",
+        "sdk/LOCAL_BROKER_GUIDE.md"
+      ]
+    },
+    {
+      "finding": "Licensing",
+      "owner": "Release engineering",
+      "source_ranges": [
+        [
+          81,
+          81
+        ]
+      ],
+      "linked_affected_files": [
+        "LICENSE",
+        "crates/cigar-context/LICENSE.tiktoken",
+        "scripts/release/generate_license_inventory.py"
+      ]
+    },
+    {
+      "finding": "Packaged runtimes and evaluation-stage qualification",
+      "owner": "SDK release engineering",
+      "source_ranges": [
+        [
+          221,
+          221
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/python/pyproject.toml",
+        "sdk/typescript/package.json",
+        "sdk/native-platforms.v1.json",
+        ".github/workflows/context-distribution.yml"
+      ]
+    },
+    {
+      "finding": "Serialized graph calls and throughput",
+      "owner": "CIGAR core and SDK lifecycle owners",
+      "source_ranges": [
+        [
+          221,
+          221
+        ],
+        [
+          262,
+          262
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/python/tests/test_context.py",
+        "sdk/typescript/src/tests/context.test.ts",
+        "crates/cigar-context/src/broker/scheduler.rs"
+      ]
+    },
+    {
+      "finding": "Graphiti and hosted Zep",
+      "owner": "Temporal adapter owner",
+      "source_ranges": [
+        [
+          115,
+          125
+        ],
+        [
+          229,
+          229
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/RETRIEVAL_ADAPTERS.md"
+      ]
+    },
+    {
+      "finding": "Mem0",
+      "owner": "Memory integration owner",
+      "source_ranges": [
+        [
+          127,
+          135
+        ],
+        [
+          230,
+          230
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/RETRIEVAL_ADAPTERS.md",
+        "sdk/python/tests/test_scoped_retrieval.py"
+      ]
+    },
+    {
+      "finding": "Cognee",
+      "owner": "Ingestion adapter owner",
+      "source_ranges": [
+        [
+          137,
+          143
+        ],
+        [
+          231,
+          231
+        ]
+      ],
+      "linked_affected_files": [
+        "docs/release/context-sdk-0.15.0-ingestion.md",
+        "docs/release/context-sdk-0.15.0-prov.md"
+      ]
+    },
+    {
+      "finding": "Microsoft GraphRAG",
+      "owner": "Corpus retrieval owner",
+      "source_ranges": [
+        [
+          145,
+          153
+        ],
+        [
+          232,
+          232
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/RETRIEVAL_ADAPTERS.md",
+        "docs/proposals/context-sdk-0.15.0-retrieval-protocol.md"
+      ]
+    },
+    {
+      "finding": "LightRAG",
+      "owner": "Corpus retrieval owner",
+      "source_ranges": [
+        [
+          155,
+          161
+        ],
+        [
+          233,
+          233
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/SYNTAX_INGESTION.md",
+        "benchmarks/SCIFACT.md"
+      ]
+    },
+    {
+      "finding": "HippoRAG 2",
+      "owner": "Retrieval evaluation owner",
+      "source_ranges": [
+        [
+          163,
+          169
+        ],
+        [
+          234,
+          234
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/RETRIEVAL_ADAPTERS.md",
+        "benches/context-evaluation/README.md"
+      ]
+    },
+    {
+      "finding": "LlamaIndex PropertyGraphIndex",
+      "owner": "Integration owner",
+      "source_ranges": [
+        [
+          171,
+          177
+        ],
+        [
+          235,
+          235
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/python/src/cigar_sdk/retrieval.py",
+        "sdk/python/tests/test_scoped_retrieval.py"
+      ]
+    },
+    {
+      "finding": "Letta",
+      "owner": "Application workflow owner",
+      "source_ranges": [
+        [
+          179,
+          185
+        ],
+        [
+          236,
+          236
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/python/tests/test_workflow_session.py",
+        "crates/cigar-context/tests/answer.rs"
+      ]
+    },
+    {
+      "finding": "Neo4j Agent Memory and Memgraph Context Graph",
+      "owner": "Graph integration owner",
+      "source_ranges": [
+        [
+          187,
+          193
+        ],
+        [
+          237,
+          237
+        ],
+        [
+          240,
+          240
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/src/graph.rs",
+        "sdk/RETRIEVAL_ADAPTERS.md"
+      ]
+    },
+    {
+      "finding": "Supermemory, MemOS, LangMem and deployment choices",
+      "owner": "Application architecture owner",
+      "source_ranges": [
+        [
+          195,
+          201
+        ],
+        [
+          225,
+          228
+        ],
+        [
+          238,
+          242
+        ]
+      ],
+      "linked_affected_files": [
+        "sdk/LOCAL_CONTEXT_GUIDE.md",
+        ".github/workflows/context-distribution.yml"
+      ]
+    },
+    {
+      "finding": "Historical broker load, recovery and RSS",
+      "owner": "Systems qualification owner",
+      "source_ranges": [
+        [
+          89,
+          97
+        ],
+        [
+          111,
+          111
+        ],
+        [
+          223,
+          223
+        ]
+      ],
+      "linked_affected_files": [
+        "docs/release/context-sdk-0.14.0-broker-qualification.md",
+        "docs/release/context-sdk-0.14.0-soak.md",
+        "docs/release/context-sdk-0.15.0-node-retention.md"
+      ]
+    },
+    {
+      "finding": "Reported context quality, model savings and authority conflicts",
+      "owner": "Answer-quality evaluation owner",
+      "source_ranges": [
+        [
+          98,
+          100
+        ],
+        [
+          111,
+          111
+        ],
+        [
+          223,
+          223
+        ]
+      ],
+      "linked_affected_files": [
+        "benches/context-evaluation/README.md",
+        "benches/answer-quality/README.md"
+      ]
+    },
+    {
+      "finding": "External benchmarks and independent adoption evidence",
+      "owner": "Independent evaluation owner",
+      "source_ranges": [
+        [
+          101,
+          114
+        ],
+        [
+          199,
+          199
+        ],
+        [
+          223,
+          223
+        ],
+        [
+          266,
+          266
+        ]
+      ],
+      "linked_affected_files": [
+        "docs/proposals/context-sdk-0.15.0-retrieval-protocol.md",
+        "benchmarks/SCIFACT.md"
+      ]
+    },
+    {
+      "finding": "Fair comparison design and four workloads",
+      "owner": "Benchmark methodology owner",
+      "source_ranges": [
+        [
+          244,
+          250
+        ],
+        [
+          266,
+          266
+        ]
+      ],
+      "linked_affected_files": [
+        "docs/proposals/context-sdk-0.15.0-retrieval-protocol.md",
+        "benches/context-evaluation/README.md"
+      ]
+    },
+    {
+      "finding": "Retrieval, graph and fixed-budget answer metrics",
+      "owner": "Retrieval and answer-quality evaluators",
+      "source_ranges": [
+        [
+          252,
+          254
+        ],
+        [
+          266,
+          266
+        ]
+      ],
+      "linked_affected_files": [
+        "benchmarks/SCIFACT.md",
+        "benches/answer-quality/metrics.py"
+      ]
+    },
+    {
+      "finding": "Governance and historical corrections",
+      "owner": "Security evaluation and temporal model owners",
+      "source_ranges": [
+        [
+          256,
+          258
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/tests/views.rs",
+        "crates/cigar-context/tests/answer.rs",
+        "sdk/python/tests/test_broker.py"
+      ]
+    },
+    {
+      "finding": "Prospective deletion and historical retention",
+      "owner": "Data owner and retrieval adapter owner",
+      "source_ranges": [
+        [
+          260,
+          260
+        ]
+      ],
+      "linked_affected_files": [
+        "crates/cigar-context/tests/incremental.rs",
+        "sdk/RETRIEVAL_ADAPTERS.md",
+        "sdk/python/tests/test_source_delta.py"
+      ]
+    },
+    {
+      "finding": "Systems performance and cost accounting",
+      "owner": "Performance and infrastructure evaluation owner",
+      "source_ranges": [
+        [
+          262,
+          266
+        ]
+      ],
+      "linked_affected_files": [
+        "scripts/performance/profile_context_latency.py",
+        "docs/release/context-sdk-0.15.0-durable-evaluation.md",
+        "benches/answer-quality/README.md"
+      ]
+    }
+  ]
+}
