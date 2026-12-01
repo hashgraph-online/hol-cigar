@@ -570,7 +570,10 @@ def test_authenticated_response_failure_is_unknown_without_redispatch(failure):
             _send(stream, b"{not-json}", time.monotonic() + 3)
 
     port, thread, errors = fake_peer(fake)
-    client = LocalContextClient(LocalBrokerConnection(port, "e" * 64, "a" * 64), timeout=0.2)
+    # macOS x64 hosted runners can spend the full short interval scheduling
+    # the authenticated test peer before the malformed frame is sent.
+    timeout = 0.5 if failure == "malformed" else 0.2
+    client = LocalContextClient(LocalBrokerConnection(port, "e" * 64, "a" * 64), timeout=timeout)
     with pytest.raises(LocalBrokerError) as caught:
         client.propose_source("once", "docs", {"epoch": "e" * 64, "version": "0"}, [])
     thread.join(5)
