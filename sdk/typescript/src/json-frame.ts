@@ -9,23 +9,22 @@ export function encodeFrame(value: unknown, limit: number, poll: () => void, omi
   const chunks: Buffer[] = [];
   let length = 0;
   const ancestors = new Set<object>();
-  let pending = Buffer.allocUnsafe(Math.min(4096, limit));
+  let pending = Buffer.allocUnsafe(Math.min(256, limit));
   let used = 0;
   const invalid = (): never => { throw new FrameEncodingError("InvalidInput"); };
   function emit(text: string): void {
     poll();
-    const bytes = Buffer.from(text, "utf8");
-    if (bytes.length > limit - length) throw new FrameEncodingError("LimitExceeded");
-    length += bytes.length;
-    let offset = 0;
-    while (offset < bytes.length) {
-      const count = Math.min(pending.length - used, bytes.length - offset);
-      bytes.copy(pending, used, offset, offset + count);
-      used += count; offset += count;
-      if (used === pending.length) {
-        chunks.push(pending); pending = Buffer.allocUnsafe(4096); used = 0;
-      }
+    const bytes = Buffer.byteLength(text, "utf8");
+    if (bytes > limit - length) throw new FrameEncodingError("LimitExceeded");
+    // Each emitted fragment holds complete code points. Keep it in one chunk
+    // so Buffer.write never truncates a multibyte character at a boundary.
+    if (bytes > pending.length - used) {
+      if (used) chunks.push(pending.subarray(0, used));
+      pending = Buffer.allocUnsafe(Math.min(limit - length, Math.max(4096, bytes)));
+      used = 0;
     }
+    used += pending.write(text, used, bytes, "utf8");
+    length += bytes;
   }
   function string(text: string): void {
     if (text.length > limit - length) throw new FrameEncodingError("LimitExceeded");
@@ -102,6 +101,7 @@ export function encodeFrame(value: unknown, limit: number, poll: () => void, omi
     } finally { ancestors.delete(object); }
   }
   visit(value, 0); poll();
+  if (chunks.length === 0) return pending.subarray(0, used);
   if (used) chunks.push(pending.subarray(0, used));
   return Buffer.concat(chunks, length);
 }

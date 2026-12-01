@@ -50,6 +50,16 @@ test("input hooks and cycles are refused without execution", () => {
   assert.equal(calls,0);
 });
 
+test("UTF-8 frames stay exact across small and large chunk boundaries", () => {
+  for (const width of [250, 255, 256, 1023, 4095, 4096]) {
+    const value = ["a".repeat(width), "é😀漢".repeat(850), "tail"];
+    const expected = Buffer.from(JSON.stringify(value));
+    assert.deepEqual(encodeFrame(value, expected.length, () => {}), expected);
+    assert.throws(() => encodeFrame(value, expected.length - 1, () => {}),
+      (error: unknown) => error instanceof FrameEncodingError && error.code === "LimitExceeded");
+  }
+});
+
 test("large keys/values fail the bound and poll failures retain identity", () => {
   for (const value of [{a:"x".repeat(10000)},{["x".repeat(10000)]:1}])
     assert.throws(() => encodeFrame(value,100,()=>{}), (error:unknown) =>

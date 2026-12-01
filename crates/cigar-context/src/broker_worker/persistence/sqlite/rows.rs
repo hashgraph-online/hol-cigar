@@ -7,6 +7,10 @@ const SOURCE_ROWS: &str = "CREATE TABLE source_rows (source TEXT PRIMARY KEY, di
 const DOCUMENT_ROWS: &str = "CREATE TABLE document_rows (source TEXT NOT NULL, id TEXT NOT NULL, digest TEXT NOT NULL, evidence BLOB NOT NULL, PRIMARY KEY(source,id)) STRICT";
 const ROW_JOURNAL: &str = "CREATE TABLE row_journal (sequence INTEGER PRIMARY KEY, previous TEXT NOT NULL, digest TEXT NOT NULL, root_digest TEXT NOT NULL, event BLOB NOT NULL) STRICT";
 
+type DocumentKey = (String, String);
+type RowDigest = (String, usize);
+type DocumentUpdates = BTreeMap<DocumentKey, Option<(RowDigest, Vec<u8>)>>;
+
 pub(crate) struct Rows {
     connection: Connection,
     path: PrivatePath,
@@ -17,7 +21,7 @@ pub(crate) struct Rows {
     head: String,
     // Content-free hashes and lengths bound transient retention; source text stays in SQLite.
     sources: BTreeMap<String, (String, usize)>,
-    documents: BTreeMap<(String, String), (String, usize)>,
+    documents: BTreeMap<DocumentKey, RowDigest>,
     last_commit: Option<serde_json::Value>,
 }
 
@@ -255,7 +259,14 @@ impl Rows {
         }
         drop(rows);
         drop(statement);
-        if root_hash(&relation, &hashes, &document_hashes)? != root {
+        if root_hash(
+            &relation,
+            &hashes,
+            &document_hashes,
+            &BTreeMap::new(),
+            self.options.max_checkpoint_bytes,
+        )? != root
+        {
             return Err(integrity());
         }
         let mut statement = self.connection.prepare("SELECT sequence,previous,digest,root_digest,event FROM row_journal ORDER BY sequence").map_err(unavailable)?;
@@ -349,8 +360,7 @@ impl Rows {
         let relation = broker.host_relation_image(self.options.max_checkpoint_bytes)?;
         let mut updates = Vec::new();
         let mut sources = self.sources.clone();
-        let mut documents = self.documents.clone();
-        let mut document_updates = Vec::new();
+        let mut document_updates = DocumentUpdates::new();
         let mut application_bytes = relation.len() + body.len();
         let affected = if matches!(event.operation, Operation::Initialize) {
             broker
@@ -395,29 +405,25 @@ impl Rows {
                     broker.host_document_image(source, &id, self.options.max_checkpoint_bytes)?;
                 if let Some(bytes) = bytes {
                     let value = (sha(&bytes), bytes.len());
-                    if documents.get(&key) == Some(&value) {
+                    if self.documents.get(&key) == Some(&value) {
                         continue;
                     }
                     application_bytes = application_bytes
                         .checked_add(bytes.len())
                         .ok_or(BrokerError::Quota)?;
-                    documents.insert(key.clone(), value);
-                    document_updates.push((key, Some(bytes)));
-                } else if documents.remove(&key).is_some() {
-                    document_updates.push((key, None));
+                    document_updates.insert(key, Some((value, bytes)));
+                } else if self.documents.contains_key(&key) {
+                    document_updates.insert(key, None);
                 }
             }
         }
-        sources.values().chain(documents.values()).try_fold(
-            relation.len(),
-            |total, (_, bytes)| {
-                total
-                    .checked_add(*bytes)
-                    .filter(|n| *n <= self.options.max_checkpoint_bytes)
-                    .ok_or(BrokerError::Quota)
-            },
+        let root = root_hash(
+            &relation,
+            &sources,
+            &self.documents,
+            &document_updates,
+            self.options.max_checkpoint_bytes,
         )?;
-        let root = root_hash(&relation, &sources, &documents)?;
         let encoding_us = super::super::super::micros(encode_start.elapsed());
         let sequence = self
             .sequence
@@ -436,12 +442,8 @@ impl Rows {
             let digest = &sources.get(*source).ok_or_else(integrity)?.0;
             tx.execute("INSERT INTO source_rows(source,digest,evidence) VALUES(?1,?2,?3) ON CONFLICT(source) DO UPDATE SET digest=excluded.digest,evidence=excluded.evidence", params![source, digest, bytes]).map_err(unavailable)?;
         }
-        for ((source, id), bytes) in &document_updates {
-            if let Some(bytes) = bytes {
-                let digest = &documents
-                    .get(&(source.clone(), id.clone()))
-                    .ok_or_else(integrity)?
-                    .0;
+        for ((source, id), update) in &document_updates {
+            if let Some(((digest, _), bytes)) = update {
                 tx.execute("INSERT INTO document_rows(source,id,digest,evidence) VALUES(?1,?2,?3,?4) ON CONFLICT(source,id) DO UPDATE SET digest=excluded.digest,evidence=excluded.evidence", params![source,id,digest,bytes]).map_err(unavailable)?;
             } else {
                 tx.execute(
@@ -484,27 +486,61 @@ impl Rows {
         self.anchor = anchor;
         self.head = head;
         self.sources = sources;
-        self.documents = documents;
+        let updated_count = document_updates.len();
+        for (key, update) in document_updates {
+            if let Some((digest, _)) = update {
+                self.documents.insert(key, digest);
+            } else {
+                self.documents.remove(&key);
+            }
+        }
         let total_us = super::super::super::micros(start.elapsed());
         let attributed_us = encoding_us
             .saturating_add(statements_us)
             .saturating_add(commit_us);
         self.last_commit = Some(
-            serde_json::json!({"row_encode_and_hash_us":encoding_us,"sqlite_statements_us":statements_us,"durable_commit_us":commit_us,"application_bytes":application_bytes,"source_rows_updated":updates.len(),"document_rows_updated":document_updates.len(),"receipt_bytes":body.len(),"total_commit_path_us":total_us,"unattributed_us":total_us.saturating_sub(attributed_us)}),
+            serde_json::json!({"row_encode_and_hash_us":encoding_us,"sqlite_statements_us":statements_us,"durable_commit_us":commit_us,"application_bytes":application_bytes,"source_rows_updated":updates.len(),"document_rows_updated":updated_count,"receipt_bytes":body.len(),"total_commit_path_us":total_us,"unattributed_us":total_us.saturating_sub(attributed_us)}),
         );
         Ok(())
     }
 }
 
-fn root_hash(
+fn root_hash<'a>(
     relation: &[u8],
-    sources: &BTreeMap<String, (String, usize)>,
-    documents: &BTreeMap<(String, String), (String, usize)>,
+    sources: &BTreeMap<String, RowDigest>,
+    documents: &'a BTreeMap<DocumentKey, RowDigest>,
+    updates: &'a DocumentUpdates,
+    max_bytes: usize,
 ) -> Result<String, BrokerError> {
-    let document_hashes = documents
-        .iter()
-        .map(|((source, id), (digest, length))| (source, id, digest, length))
-        .collect::<Vec<_>>();
+    use std::ops::Bound::{Excluded, Unbounded};
+
+    // Preserve the v1 sorted root image while borrowing untouched entries. The
+    // caller publishes only the staged keys after SQLite commits successfully.
+    let mut document_hashes = Vec::with_capacity(documents.len());
+    let mut append = |((source, id), (digest, length)): (&'a DocumentKey, &'a RowDigest)| {
+        document_hashes.push((source, id, digest, *length));
+    };
+    let mut lower = Unbounded;
+    for (key, update) in updates {
+        documents
+            .range((lower, Excluded(key)))
+            .for_each(&mut append);
+        if let Some((digest, _)) = update {
+            append((key, digest));
+        }
+        lower = Excluded(key);
+    }
+    documents.range((lower, Unbounded)).for_each(append);
+    sources
+        .values()
+        .map(|row| row.1)
+        .chain(document_hashes.iter().map(|row| row.3))
+        .try_fold(relation.len(), |total, length| {
+            total
+                .checked_add(length)
+                .filter(|n| *n <= max_bytes)
+                .ok_or(BrokerError::Quota)
+        })?;
     let bytes =
         serde_json::to_vec(&(sha(relation), sources, document_hashes)).map_err(|_| integrity())?;
     let mut digest = Sha256::new();

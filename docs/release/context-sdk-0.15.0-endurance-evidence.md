@@ -79,9 +79,12 @@ median of samples in the first two hours after warmup. These windows are half-op
 intervals; a sample at the exact duration boundary does not enter memory scoring.
 No hourly window may be omitted. Sampled aggregate RSS must stay below 2 GiB.
 
-For recovery, worker medians span different worker lifetimes. They are diagnostic
-values; `memory_plateau_passed` is null and `memory_plateau_applicable` is false.
-A recovery pass must never be presented as proof of an uninterrupted plateau.
+Both studies require every continuously running process to pass the slope and
+end-window checks. The result records this in `persistent_processes_plateau_passed`.
+In recovery this covers the host and twelve clients. Worker medians span the
+23 replacements, so the all-process `memory_plateau_passed` field is null and
+`memory_plateau_applicable` is false. The 72-hour study measures the worker
+across one lifetime. Frozen studies retain their original reducer identity.
 V8 heap/external/ArrayBuffer and other resource diagnostics belong in a separately
 bounded content-free journal, avoiding changes to this strict RSS contract.
 

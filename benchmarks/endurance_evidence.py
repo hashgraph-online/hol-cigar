@@ -275,7 +275,11 @@ def replay(plan, path):
             "missing maintenance phase")
     memory_report = memory.finish()
     uninterrupted = plan["study"] == "uninterrupted"
-    memory_passed = all(p["passed"] for p in memory_report.values()) if uninterrupted else None
+    # A scheduled worker restart does not reset the host or any client.
+    persistent_processes_passed = all(
+        metrics["passed"] for role, metrics in memory_report.items()
+        if uninterrupted or role != "worker"
+    )
     return {
         "schema": "cigar.endurance-memory-result.v1",
         "scope": "process-memory-and-cadence-only",
@@ -294,11 +298,12 @@ def replay(plan, path):
         "maximum_unexplained_gap_seconds": max_gap,
         "peak_aggregate_rss_bytes": peak,
         "memory": memory_report,
-        "memory_plateau_passed": memory_passed,
+        "persistent_processes_plateau_passed": persistent_processes_passed,
+        "memory_plateau_passed": persistent_processes_passed if uninterrupted else None,
         "memory_plateau_applicable": uninterrupted,
         "worker_memory_spans_replacements": not uninterrupted,
         "memory_and_cadence_qualified": plan["purpose"] == "acceptance" and isolation
-            and (memory_passed if uninterrupted else replacements == 23),
+            and persistent_processes_passed and (uninterrupted or replacements == 23),
         "api_and_authority_replay_required": True,
     }
 
