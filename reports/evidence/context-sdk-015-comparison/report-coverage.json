@@ -11,26 +11,35 @@
   },
   "map": {
     "path": "docs/release/context-sdk-0.15.0-comparison-reconciliation.md",
-    "sha256": "92d6144a3a26bb33ecd007159a9bb009d626c9801cbe6a90e30d622049187757"
+    "sha256": "8f1cbf43ec35619aa1920b8408d693ca1463d6659fcad128d155c910eb469238"
   },
+  "acceptance_receipt": "check-001.json",
   "acceptance_receipt_sha256": "89bf4feec7b2b6b3eaf29b9d0294bc87b5a0cd783454850bcce36cd6664934fd",
+  "review_receipt": {
+    "file": "review-7a71cd59.json",
+    "sha256": "baa1581140f5f5a1472dcd01d7afcaacf695d1cce86d3165bcd929dd462411cc"
+  },
   "substantive_lines": 150,
   "mapped_substantive_lines": 150,
   "unmapped_substantive_lines": [],
   "finding_count": 33,
-  "unique_local_link_targets_checked": 73,
+  "unique_local_link_targets_checked": 74,
   "completed_items": {
     "signed integration": [
-      "check-001.json"
+      "check-001.json",
+      "review-7a71cd59.json"
     ],
     "token counts and refusal behavior": [
-      "check-001.json"
+      "review-7a71cd59.json"
     ],
     "supported runtime declarations and host checks": [
-      "check-001.json"
+      "review-7a71cd59.json"
     ],
     "atomic single-use tickets": [
-      "check-001.json"
+      "review-7a71cd59.json"
+    ],
+    "store timeout cleanup": [
+      "review-7a71cd59.json"
     ],
     "finding map": [
       "report-coverage.json"
