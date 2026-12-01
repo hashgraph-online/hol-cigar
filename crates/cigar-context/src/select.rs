@@ -5,6 +5,9 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
+#[path = "select_leads.rs"]
+mod leads;
+
 /// Source representation for optional query matches. Hard dependencies always use complete text.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -398,6 +401,12 @@ impl ContextGraph {
                     queue.push_back((target, next, depth + 1));
                 }
             }
+        }
+        if request.graph_depth > 0 && roots.len() < request.max_candidates {
+            let room = request.max_candidates - roots.len();
+            let leads =
+                self.declared_leads(&roots, &terms, allowed, room, &mut seen, &mut budget)?;
+            roots.extend(leads);
         }
         let mut selected = BTreeSet::new();
         let mut blocks = Vec::new();

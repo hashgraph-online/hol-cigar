@@ -71,10 +71,130 @@ const NOT_METHODS: &[&str] = &[
 
 pub(crate) fn declarations(text: &str) -> BTreeSet<String> {
     let mut result = BTreeSet::new();
+    let mut group = false;
     for line in text.lines() {
-        declare_line(line.trim_start(), &mut result);
+        let trimmed = line.trim_start();
+        if group {
+            group = !trimmed.starts_with(')');
+            if group {
+                group_member(trimmed, &mut result);
+            }
+            continue;
+        }
+        if trimmed.len() == line.len() {
+            group = matches!(trimmed.trim_end(), "const (" | "var (");
+            top_level_binding(trimmed, &mut result);
+        }
+        declare_line(trimmed, &mut result);
     }
     result
+}
+
+/// A member of a Go `const (` / `var (` group: `ErrShort = errors.New(..)`, `MaxLen int = 8`,
+/// or a bare `StateB` continuing an `iota` run.
+fn group_member(line: &str, result: &mut BTreeSet<String>) {
+    let Some(name) = leading_identifier(line) else {
+        return;
+    };
+    let after = &line[name.len()..];
+    if after.is_empty() || after.starts_with([' ', '\t', '=']) {
+        insert(result, name);
+    }
+}
+
+/// A module-level constant or package variable, which callers name as often as functions:
+/// `const MAX: usize = 3;`, `pub static NAME: &str`, `var ErrShort = errors.New(..)`,
+/// `export const LIMIT = 8`, and Python's `MAX_RETRIES = 3`. Only unindented lines count, so
+/// locals inside function bodies stay mentions; `let` bindings never count.
+fn top_level_binding(line: &str, result: &mut BTreeSet<String>) {
+    let mut rest = line;
+    if let Some(after) = rest.strip_prefix("pub(")
+        && let Some(close) = after.find(')')
+    {
+        rest = after[close + 1..].trim_start();
+    }
+    let mut exported = false;
+    for modifier in ["pub", "export", "declare"] {
+        if let Some(after) = keyword_rest(rest, modifier) {
+            rest = after;
+            exported = true;
+        }
+    }
+    for keyword in ["const", "static", "var"] {
+        if let Some(after) = keyword_rest(rest, keyword) {
+            let after = after.strip_prefix("mut ").unwrap_or(after).trim_start();
+            if let Some(name) = leading_identifier(after)
+                && name != "_"
+                && typed_binding(&after[name.len()..])
+                && !C_TYPES.contains(&name)
+                && !imports(&after[name.len()..])
+                && (exported || keyword == "static" || constant_like(name, &after[name.len()..]))
+            {
+                insert(result, name);
+            }
+            return;
+        }
+    }
+    // Python: `NAME = value` or `NAME: Type = value`, upper case only.
+    let Some(name) = leading_identifier(line) else {
+        return;
+    };
+    let after = line[name.len()..].trim_start();
+    let screaming = name.chars().any(char::is_alphabetic)
+        && name
+            .chars()
+            .all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || ch == '_');
+    let assigns = after.starts_with('=') && !after.starts_with("==");
+    // `NOTE: text` in prose is not an annotation; `NAME: Type = value` is.
+    let annotated = after.starts_with(':') && assigned(&after[1..]).is_some();
+    if screaming && (annotated || assigns) {
+        insert(result, name);
+    }
+}
+
+/// Type words a C-style `static int f(` or `const char *p` leads with: not names.
+const C_TYPES: &[&str] = &[
+    "fn", "int", "char", "void", "unsigned", "signed", "long", "short", "double", "float", "bool",
+    "struct", "enum", "auto",
+];
+
+/// An unexported top-level `const`/`var` counts when it reads as a constant rather than a
+/// script step: an upper-case name, a Go sentinel error (`errShort`, `ErrClosed`), or Go's
+/// typed form (`const MaxLen int = 8`, `var cache map[string]int`). `const ids = items.map(..)`
+/// in a script stays a mention.
+fn constant_like(name: &str, after: &str) -> bool {
+    let screaming = name.chars().any(char::is_alphabetic)
+        && (name.chars()).all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || ch == '_');
+    let sentinel = ["err", "Err"].iter().any(|prefix| {
+        name.strip_prefix(prefix)
+            .is_some_and(|rest| rest.starts_with(|ch: char| ch.is_ascii_uppercase()))
+    });
+    let go_typed = after.starts_with(' ') && !after.trim_start().starts_with(['=', ':']);
+    screaming || sentinel || go_typed
+}
+
+/// `= require("fs")` and `= await import(..)` alias another module; the name is declared there.
+fn imports(after: &str) -> bool {
+    let value = after
+        .split_once('=')
+        .map_or("", |(_, value)| value.trim_start());
+    let value = value.strip_prefix("await ").unwrap_or(value).trim_start();
+    value.starts_with("require(") || value.starts_with("import(")
+}
+
+/// What follows a bound name: `: Type`, `= value`, or a Go type with an optional value
+/// (`int = 8`, `*Cart`, `map[string]int`), never a call's `(`.
+fn typed_binding(after: &str) -> bool {
+    if after.starts_with([':', '=']) || after.trim_start().starts_with(['=', ':']) {
+        return true;
+    }
+    let Some(rest) = after.strip_prefix(' ') else {
+        return after.trim().is_empty();
+    };
+    let mut parts = rest.trim().splitn(2, char::is_whitespace);
+    let ty = parts.next().unwrap_or("");
+    let tail = parts.next().unwrap_or("").trim_start();
+    !ty.is_empty() && !ty.contains('(') && (tail.is_empty() || tail.starts_with('='))
 }
 
 fn declare_line(line: &str, result: &mut BTreeSet<String>) {
