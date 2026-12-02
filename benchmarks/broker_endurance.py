@@ -32,7 +32,7 @@ from broker_storage import encoded, file_hash
 from process_observer import BsdInfo as BsdInfo, TaskInfo as TaskInfo, ProcessObserver as ProcessObserver, linux_birth as linux_birth
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_resources.mjs", "node_sdk_resources.mjs", "mixed_memory_resources.py", "process_observer.py")
+EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_sdk_resources.mjs", "mixed_memory_resources.py", "process_observer.py")
 PROFILES = {
     ("darwin", "arm64"): "aarch64-apple-darwin",
     ("linux", "x86_64"): "x86_64-unknown-linux-gnu",

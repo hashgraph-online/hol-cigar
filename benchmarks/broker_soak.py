@@ -43,6 +43,7 @@ HARNESSES = (
     "broker_load.py",
     "broker_load_actor.py",
     "broker_load_actor.mjs",
+    "node_resources.mjs",
     "broker_load.v1.json",
     "broker_faults.py",
     "broker_storage.py",
