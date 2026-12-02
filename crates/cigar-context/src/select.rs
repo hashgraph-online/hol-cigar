@@ -1,10 +1,12 @@
-use crate::graph::term_counts;
 use crate::{
     Citation, ContextError, ContextGraph, ContextSnapshot, EdgeKind, EvidenceBlock,
     SelectionExplanation, SelectionSignal, SelectionStep, TokenCounter,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+
+#[path = "select_leads.rs"]
+mod leads;
 
 /// Source representation for optional query matches. Hard dependencies always use complete text.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -399,6 +401,12 @@ impl ContextGraph {
                     queue.push_back((target, next, depth + 1));
                 }
             }
+        }
+        if request.graph_depth > 0 && roots.len() < request.max_candidates {
+            let room = request.max_candidates - roots.len();
+            let leads =
+                self.declared_leads(&roots, &terms, allowed, room, &mut seen, &mut budget)?;
+            roots.extend(leads);
         }
         let mut selected = BTreeSet::new();
         let mut blocks = Vec::new();
@@ -931,10 +939,19 @@ fn query_terms(text: &str) -> BTreeSet<String> {
         "the", "and", "for", "with", "from", "that", "this", "what", "which", "how", "does", "are",
         "was", "were", "into", "can", "should", "please", "about", "then", "than",
     ];
-    term_counts(text)
-        .into_keys()
-        .filter(|term| !STOP.contains(&term.as_str()))
-        .collect()
+    let terms = |stems| {
+        crate::terms::counts(text, stems)
+            .into_keys()
+            .filter(|term| !STOP.contains(&term.as_str()))
+            .collect::<BTreeSet<_>>()
+    };
+    // Stems only widen recall; a prompt they would push past the term limit goes without.
+    let stemmed = terms(true);
+    if stemmed.len() > 64 {
+        terms(false)
+    } else {
+        stemmed
+    }
 }
 
 fn validate(request: &ContextRequest, tokenizer: &impl TokenCounter) -> Result<(), ContextError> {

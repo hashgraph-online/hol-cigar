@@ -85,9 +85,10 @@ fn ordinary_assignments_and_calls_declare_nothing() {
                 app.get('/', (req, res) => {\n\
                 return render(view) {\n\
                 x == y\n\
-                pub const MAX_ITEMS: usize = 64;\n\
                 # the type of this value\n";
     assert_eq!(names(text), Vec::<String>::new());
+    // A module constant is a definition callers look up, unlike a script's `const ids`.
+    assert_eq!(names("pub const MAX_ITEMS: usize = 64;\n"), ["max_items"]);
 }
 
 #[test]
@@ -128,5 +129,41 @@ fn prose_words_only_count_where_code_puts_them() {
     assert_eq!(
         names("Change the type of the module object here.\nSee the class docs."),
         ["docs"]
+    );
+}
+
+#[test]
+fn module_constants_and_package_variables() {
+    let go = "var ErrShort = errors.New(\"short\")\n\
+              const MaxLen int = 8\n\
+              const (\n\tStateIdle State = iota\n\tStateBusy\n\t// comment\n)\n\
+              var (\n\tcache map[string]int\n)\n\
+              var _ io.Reader = (*Cart)(nil)\n";
+    assert_eq!(
+        names(go),
+        ["cache", "errshort", "maxlen", "statebusy", "stateidle"]
+    );
+    assert_eq!(
+        names("pub const MAX_BLOCKS: usize = 16;\npub(crate) static NAME: &str = \"x\";\n"),
+        ["max_blocks", "name"]
+    );
+    assert_eq!(
+        names("export const LIMIT = 8;\nconst fs = require(\"fs\");\nconst { a } = b;\n"),
+        ["limit"]
+    );
+    assert_eq!(
+        names("MAX_RETRIES = 3\nTIMEOUT: float = 2.5\nNOTE: see docs\nFOO\nX == Y\n"),
+        ["max_retries", "timeout"]
+    );
+}
+
+#[test]
+fn locals_and_c_types_stay_mentions() {
+    // Indented bindings are locals; C-style headers lead with a type word.
+    assert_eq!(
+        names(
+            "    const limit = 8\n    MAX = 3\nstatic int count(void);\nconst char *label = \"x\";\n"
+        ),
+        Vec::<String>::new()
     );
 }

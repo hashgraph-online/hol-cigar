@@ -95,6 +95,14 @@ enum Command {
         document: Document,
         starts: Vec<usize>,
     },
+    Sections {
+        path: String,
+        text: String,
+    },
+    ChunksBySections {
+        document: Document,
+        path: String,
+    },
     Verify {
         snapshot: ContextSnapshot,
     },
@@ -235,6 +243,10 @@ impl Session {
             } => Ok(json!(document.chunks(max_lines, overlap_lines)?)),
             Command::ChunksAtLines { document, starts } => {
                 Ok(json!(document.chunks_at_lines(&starts)?))
+            }
+            Command::Sections { path, text } => Ok(json!(crate::sections(&path, &text))),
+            Command::ChunksBySections { document, path } => {
+                Ok(json!(document.chunks_by_sections(&path)?))
             }
             Command::Verify { snapshot } => self.rendered(snapshot),
             Command::PromptView {

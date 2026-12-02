@@ -3,6 +3,28 @@
 use crate::{ContextError, Document};
 
 impl Document {
+    /// Partition at the structural sections [`crate::sections`] finds for `path`: one chunk
+    /// per definition, heading, row, key, message or paragraph. Lines before the first
+    /// section stay in the first chunk. A section whose chunk would hold only blank lines
+    /// is merged into the one before it.
+    pub fn chunks_by_sections(&self, path: &str) -> Result<Vec<Self>, ContextError> {
+        let found = crate::sections(path, &self.text);
+        let offset = self.start_line.saturating_sub(1);
+        let lines: Vec<&str> = self.text.lines().collect();
+        let mut starts: Vec<usize> = Vec::new();
+        let mut from = 1_usize;
+        for section in &found.sections {
+            let blank_before = lines
+                .get(from.saturating_sub(1)..section.line.saturating_sub(1))
+                .is_none_or(|chunk| chunk.iter().all(|line| line.trim().is_empty()));
+            if section.line > 1 && !blank_before {
+                starts.push(section.line.saturating_add(offset));
+                from = section.line;
+            }
+        }
+        self.chunks_at_lines(&starts)
+    }
+
     /// Partition exact source bytes at explicit one-based, absolute line starts.
     ///
     /// The first chunk begins at `self.start_line`; `starts` contains only later starts,
