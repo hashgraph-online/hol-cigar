@@ -25,6 +25,8 @@ enum Operation {
     ReplaceSource,
     SetEdge,
     AdmitProposal,
+    NetworkContextSubmit,
+    NetworkContextReview,
 }
 
 /// Receipts deliberately omit command text, proposals, credentials and review content.
@@ -106,6 +108,12 @@ impl Persistence {
                     Operation::AdmitProposal,
                     BTreeMap::from([(source.into(), expected.clone())]),
                 )
+            }
+            HostCommand::NetworkContextSubmit { .. } => {
+                (Operation::NetworkContextSubmit, BTreeMap::new())
+            }
+            HostCommand::NetworkContextReview { .. } => {
+                (Operation::NetworkContextReview, BTreeMap::new())
             }
             _ => return Ok(None),
         };

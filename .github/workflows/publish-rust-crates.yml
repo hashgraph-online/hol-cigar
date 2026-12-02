@@ -111,7 +111,8 @@ jobs:
           agent='hol-cigar publish workflow (github.com/hashgraph-online/hol-cigar)'
           newest=$(curl -fsS -A "$agent" https://crates.io/api/v1/crates/hol-cigar | jq -r '.crate.max_stable_version')
           [[ "$newest" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "unexpected newest version: $newest" >&2; exit 1; }
-          alpha="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))-alpha.${RUN_NUMBER}"
+          IFS='.' read -r major minor patch <<< "$newest"
+          alpha="${major}.${minor}.$((patch + 1))-alpha.${RUN_NUMBER}"
           ipc=$(cargo metadata --locked --no-deps --format-version 1 \
             | jq -r '.packages[] | select(.name == "hol-cigar-windows-ipc") | .version')
           status=$(curl -sS -o /dev/null -w '%{http_code}' -A "$agent" \

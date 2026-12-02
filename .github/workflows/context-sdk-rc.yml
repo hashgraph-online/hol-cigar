@@ -74,7 +74,7 @@ jobs:
           rustup toolchain install 1.92.0 --profile minimal --component clippy --component rustfmt
           corepack enable
           corepack install --global pnpm@10.34.5
-          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts --package-import-method=copy
           CIGAR_ALLOW_PORTABLE_WHEEL=1 uv sync --project sdk/python --frozen
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
           python3 sdk/generate_clients.py --check

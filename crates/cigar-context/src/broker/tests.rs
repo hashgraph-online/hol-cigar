@@ -85,6 +85,66 @@ fn consume_ticket_is_current_owner_bound_and_single_use() {
 }
 
 #[test]
+fn admitted_network_context_uses_existing_cas_and_provenance_authority() {
+    let mut broker = broker();
+    let package = crate::EncryptedNetworkContextPackage {
+        schema_version: crate::NETWORK_CONTEXT_PACKAGE_SCHEMA_V1.into(),
+        package_id: "network-package".into(),
+        network_id: "network:test".into(),
+        source_digest: "a".repeat(64),
+        revision: 1,
+        disclosure_class: "summary".into(),
+        expires_at: "2099-01-01T00:00:00Z".into(),
+        ciphertext: "opaque".into(),
+        provenance_signature: "signature".into(),
+    };
+    broker.host_submit_network_context(package).unwrap();
+    let not_admitted_expected = broker.host_source_revision("network-source").unwrap();
+    assert_eq!(
+        broker.host_admit_network_context_source(
+            "network-package",
+            "network-source",
+            &not_admitted_expected,
+            vec![Document::new(
+                "network-doc",
+                "network-source",
+                "decrypted host text"
+            )],
+            provenance("network-v1"),
+        ),
+        Err(BrokerError::AccessDenied)
+    );
+    broker
+        .host_review_network_context("network-package", "admit", None)
+        .unwrap();
+    let expected = broker.host_source_revision("network-source").unwrap();
+    let receipt = broker
+        .host_admit_network_context_source(
+            "network-package",
+            "network-source",
+            &expected,
+            vec![Document::new(
+                "network-doc",
+                "network-source",
+                "decrypted host text",
+            )],
+            SourceProvenance {
+                origin: SourceOrigin::ReviewedProposal,
+                ..provenance("network-v1")
+            },
+        )
+        .unwrap();
+    assert_eq!(receipt.revision.version, 1);
+    assert_eq!(
+        broker
+            .host_source_revision("network-source")
+            .unwrap()
+            .version,
+        1
+    );
+}
+
+#[test]
 fn consume_ticket_does_not_consume_stale_expired_or_revoked_authority() {
     let mut broker = broker();
     ingest(&mut broker, "shared", "fact", "meaningful evidence");
@@ -350,6 +410,15 @@ fn concurrent_revision_proposals_require_host_admission_and_only_one_can_win() {
             )],
         )
         .unwrap();
+    let pc = broker
+        .propose_source(
+            &b,
+            "request-c",
+            "shared",
+            &initial,
+            vec![Document::new("three", "shared", "reported proposal")],
+        )
+        .unwrap();
     assert!(
         compile(&mut broker, &a)
             .context
@@ -404,6 +473,15 @@ fn concurrent_revision_proposals_require_host_admission_and_only_one_can_win() {
     assert_eq!(
         broker.proposal_status(&b, "request-b").unwrap().outcome,
         ProposalOutcome::Rejected
+    );
+    broker
+        .host_report_proposal(&pc.proposal_id, "network_context_unverified")
+        .unwrap();
+    assert_eq!(
+        broker.proposal_status(&b, "request-c").unwrap().outcome,
+        ProposalOutcome::Reported {
+            reason: "network_context_unverified".into()
+        }
     );
 }
 

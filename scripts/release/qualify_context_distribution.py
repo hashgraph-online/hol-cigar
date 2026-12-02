@@ -527,6 +527,7 @@ def offline(args) -> None:
             venv = output / (kind + "-venv")
             command = [
                 executable(venv, "python"),
+                "-I",
                 ROOT / "scripts/release/context_sdk_consumer.py",
                 output / "cases.json",
             ]

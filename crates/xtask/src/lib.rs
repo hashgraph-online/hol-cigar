@@ -1916,10 +1916,21 @@ fn command_evidence_helper(
     )?;
     recheck_command_evidence_closure(&context.helper_closure)?;
     if !output.status.success() {
-        return Err(TaskError::new(format!(
-            "command evidence helper failed with {}; output was suppressed",
-            output.status
-        )));
+        let stderr_tail = String::from_utf8_lossy(&output.stderr)
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        return Err(TaskError::new(
+            format!(
+                "command evidence helper failed with {};
+             stdout_bytes={} stdout_sha256={} stderr_bytes={} stderr_sha256={}",
+                output.status,
+                output.stdout.len(),
+                sha256_bytes(&output.stdout),
+                output.stderr.len(),
+                sha256_bytes(&output.stderr),
+            ) + &format!(" stderr_tail={stderr_tail:?}"),
+        ));
     }
     if output.stdout.is_empty() || output.stdout.len() > 1024 * 1024 {
         return Err(TaskError::new(

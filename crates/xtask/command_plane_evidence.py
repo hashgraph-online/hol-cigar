@@ -2998,10 +2998,13 @@ def _run_coverage_process(
     except ReleaseError as error:
         raise CommandPlaneError(f"coverage {label} failed: {error}") from error
     if result.returncode != 0:
+        stderr_preview = result.stderr.decode("utf-8", errors="replace")[-4096:]
+        stderr_preview = " ".join(stderr_preview.split())
         raise CommandPlaneError(
             f"coverage {label} returned a nonzero status; output was suppressed "
             f"(stdout_bytes={len(result.stdout)}, stdout_sha256={sha256_bytes(result.stdout)}, "
-            f"stderr_bytes={len(result.stderr)}, stderr_sha256={sha256_bytes(result.stderr)})"
+            f"stderr_bytes={len(result.stderr)}, stderr_sha256={sha256_bytes(result.stderr)}, "
+            f"stderr_tail={stderr_preview!r})"
         )
     return {
         "stdout_bytes": len(result.stdout),

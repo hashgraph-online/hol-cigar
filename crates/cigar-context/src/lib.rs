@@ -13,6 +13,7 @@ mod chunking;
 mod declarations;
 mod explain;
 mod graph;
+pub mod network;
 mod prompt;
 mod sections;
 mod sections_prose;
@@ -31,6 +32,10 @@ pub use answer::{
 };
 pub use explain::{SelectionExplanation, SelectionSignal, SelectionStep};
 pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
+pub use network::{
+    EncryptedNetworkContextPackage, NETWORK_CONTEXT_PACKAGE_SCHEMA_V1, NetworkContextQuarantine,
+    NetworkContextReview, NetworkContextReviewRecord,
+};
 pub use prompt::ContextPrompt;
 pub use sections::{MAX_SECTIONS, Section, SectionKind, Sections, sections};
 pub use select::{ContextRequest, ExcerptMode, SelectionStats};
