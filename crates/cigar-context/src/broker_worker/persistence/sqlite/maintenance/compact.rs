@@ -354,6 +354,7 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
     use crate::broker_worker::persistence::receipts;
+    use crate::broker_worker::persistence::sqlite::tests::private_tempdir;
     use cigar_context::Document;
     use cigar_context::broker::SourceRevision;
     use std::io::{Seek, SeekFrom};
@@ -547,7 +548,7 @@ mod tests {
     #[test]
     fn compact_both_layouts_preserves_exact_cells_receipts_and_backup_restore() {
         for mode in ["sqlite-checkpoint.v1", "sqlite-rows.v1"] {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let (source, revision, receipt) = seed(root.path(), mode, true);
             let before = file_hash(
                 &root.path().join(&source).join("broker.sqlite3"),
@@ -621,7 +622,7 @@ mod tests {
 
     #[test]
     fn already_compacted_store_accepts_zero_savings_without_claiming_reduction() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (source, _, _) = seed(root.path(), "sqlite-checkpoint.v1", false);
         execute(request(
             root.path(),
@@ -645,7 +646,7 @@ mod tests {
     #[test]
     fn competing_owners_are_excluded_at_hash_proof_and_manifest_boundaries() {
         for mode in ["sqlite-checkpoint.v1", "sqlite-rows.v1"] {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let (source, _, _) = seed(root.path(), mode, false);
             execute_with_hook(request(root.path(), &source, "target", mode), |boundary| {
                 super::super::tests::probe_owner(&root.path().join(&source), mode, true);
@@ -662,7 +663,7 @@ mod tests {
     #[test]
     fn interrupted_outputs_are_retained_and_source_is_never_retried_or_modified() {
         for boundary in 0..=3 {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let (source, _, _) = seed(root.path(), "sqlite-checkpoint.v1", false);
             let path = root.path().join(&source).join("broker.sqlite3");
             let original = file_hash(&path, usize::MAX).unwrap();
@@ -689,7 +690,7 @@ mod tests {
 
     #[test]
     fn final_boundary_same_size_source_change_is_detected_after_manifest() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (source, _, _) = seed(root.path(), "sqlite-checkpoint.v1", false);
         let path = root.path().join(&source).join("broker.sqlite3");
         let result = execute_with_hook(
@@ -722,7 +723,7 @@ mod tests {
             ("manifest.json", "mode"),
             ("manifest.json", "hardlink"),
         ] {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let (source, _, _) = seed(root.path(), "sqlite-checkpoint.v1", false);
             let result = execute_with_hook(
                 request(root.path(), &source, "partial", "sqlite-checkpoint.v1"),
@@ -759,7 +760,7 @@ mod tests {
 
     #[test]
     fn unsupported_capability_and_finite_bounds_refuse_before_output() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (source, _, _) = seed(root.path(), "sqlite-checkpoint.v1", false);
         let mut wrong = request(root.path(), &source, "never", "sqlite-checkpoint.v1");
         wrong.required_capability = "unknown".into();

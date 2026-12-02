@@ -32,8 +32,26 @@ impl TestDirectory {
         &self.path
     }
 }
+pub(super) fn private_tempdir() -> TempDir {
+    #[cfg(unix)]
+    let directory = tempfile::Builder::new()
+        .permissions(fs::Permissions::from_mode(0o700))
+        .tempdir();
+    #[cfg(windows)]
+    let directory = tempfile::tempdir();
+    directory.unwrap()
+}
+
+#[cfg(unix)]
+#[test]
+fn fixture_parent_is_owner_private() {
+    let parent = private_tempdir();
+    let mode = parent.path().metadata().unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o700);
+}
+
 fn private_directory() -> TestDirectory {
-    let parent = tempfile::tempdir().unwrap();
+    let parent = private_tempdir();
     let path = parent.path().join("store");
     #[cfg(unix)]
     fs::DirBuilder::new().mode(0o700).create(&path).unwrap();
@@ -371,7 +389,7 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
 
 #[test]
 fn private_directory_creation_is_explicit_and_never_creates_missing_parents() {
-    let parent = tempfile::tempdir().unwrap();
+    let parent = private_tempdir();
     let directory = parent.path().join("store");
     let mut options = BrokerStorageOptions::new(&directory);
     assert!(open(options.clone()).is_err());

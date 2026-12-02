@@ -476,6 +476,7 @@ fn execute_with_hook(
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
+    use crate::broker_worker::persistence::sqlite::tests::private_tempdir;
     use cigar_context::ContextViewSpec;
     use cigar_context::broker::{AgentGrantSpec, AgentLimits, SourceOrigin, SourceProvenance};
     use cigar_context::{ContextRequest, Document, Utf8ByteCounter};
@@ -483,7 +484,7 @@ mod tests {
 
     /// Draft native test: an independent process must fail only with ownership refusal.
     pub(super) fn probe_owner(path: &Path, mode: &str, excluded: bool) {
-        let witness_root = tempfile::tempdir().unwrap();
+        let witness_root = private_tempdir();
         let witness = witness_root.path().join("executed.json");
         let mut child = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
@@ -528,7 +529,7 @@ mod tests {
 
     #[test]
     fn original_maintenance_retains_independent_owner_exclusion() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (_, store) = original(root.path());
         drop(store);
         execute_with_hook(
@@ -698,7 +699,7 @@ mod tests {
 
     #[test]
     fn verify_backup_restore_migrate_are_read_only_and_preserve_evidence() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (_, store) = original(root.path());
         drop(store);
         let path = root.path().join("source/broker.sqlite3");
@@ -776,7 +777,7 @@ mod tests {
 
     #[test]
     fn active_owner_crossdomain_existing_output_and_missing_sources_fail() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (_, store) = original(root.path());
         assert!(
             execute(request(
@@ -823,7 +824,7 @@ mod tests {
 
     #[test]
     fn missing_corrupt_manifest_or_truncated_store_never_activates_output() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let (_, store) = original(root.path());
         drop(store);
         assert!(
@@ -877,7 +878,7 @@ mod tests {
     #[test]
     fn interrupted_migration_outputs_remain_unverified_and_source_bytes_unchanged() {
         for interrupted in 0..=3 {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let (_, store) = original(root.path());
             drop(store);
             execute(request(

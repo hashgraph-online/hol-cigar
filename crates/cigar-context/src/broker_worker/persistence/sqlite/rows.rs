@@ -587,6 +587,7 @@ fn schema(connection: &Connection) -> Result<(), BrokerError> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
+    use crate::broker_worker::persistence::sqlite::tests::private_tempdir;
     use crate::broker_worker::persistence::{MutationReceipt, receipts};
     use cigar_context::Document;
     use cigar_context::broker::{SourceOrigin, SourceProvenance, SourceRevision};
@@ -629,7 +630,7 @@ mod tests {
 
     #[test]
     fn one_percent_delta_writes_one_document_and_restores_exact_state() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let options = options(root.path());
         let (mut broker, mut rows, _) = Rows::open(
             "rows".into(),
@@ -764,7 +765,7 @@ mod tests {
 
     #[test]
     fn changed_source_only_and_fresh_epoch_restore() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let options = options(root.path());
         let (mut broker, mut rows, restored) = Rows::open(
             "rows".into(),
@@ -902,7 +903,7 @@ mod tests {
     #[test]
     fn killed_owner_before_or_after_commit_preserves_matching_receipt_and_evidence() {
         for boundary in 0..=3 {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let mut child = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([
                     "--ignored",
@@ -955,7 +956,7 @@ mod tests {
     #[test]
     fn delta_transaction_boundaries_restore_whole_prior_or_committed_state() {
         for interrupted in 0..=3 {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let options = options(root.path());
             let (mut broker, mut rows, _) = Rows::open(
                 "fault".into(),
@@ -1048,7 +1049,7 @@ mod tests {
             "DELETE FROM source_rows",
             "UPDATE row_meta SET root_digest=printf('%064d',0)",
         ] {
-            let root = tempfile::tempdir().unwrap();
+            let root = private_tempdir();
             let options = options(root.path());
             let (mut broker, mut rows, _) = Rows::open(
                 "rows".into(),
@@ -1071,7 +1072,7 @@ mod tests {
                 .is_err()
             );
         }
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let options = options(root.path());
         let (_, rows, _) = Rows::open(
             "rows".into(),
@@ -1094,7 +1095,7 @@ mod tests {
 
     #[test]
     fn source_payload_bound_failure_preserves_last_durable_state() {
-        let root = tempfile::tempdir().unwrap();
+        let root = private_tempdir();
         let mut options = options(root.path());
         options.max_checkpoint_bytes = 2048;
         let (mut broker, mut rows, _) = Rows::open(
