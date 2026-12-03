@@ -63,6 +63,7 @@ EXACT_INPUTS = (
     "benchmarks/broker_endurance.py",
     "benchmarks/broker_load_actor.py",
     "benchmarks/broker_load_actor.mjs",
+    "benchmarks/node_resources.mjs",
     "sdk/fixtures/reference-apps-v1.json",
     "scripts/release/context_dependency_evidence.py",
     "scripts/release/check_context_version.py",

@@ -479,6 +479,7 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
             "benchmarks/broker_endurance.py",
             "benchmarks/broker_load_actor.py",
             "benchmarks/broker_load_actor.mjs",
+            "benchmarks/node_resources.mjs",
             "sdk/fixtures/reference-apps-v1.json",
         }
         self.assertTrue(required <= set(inputs.EXACT_INPUTS))
