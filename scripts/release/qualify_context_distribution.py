@@ -528,6 +528,8 @@ def offline(args) -> None:
             command = [
                 executable(venv, "python"),
                 "-I",
+                "-X",
+                "utf8",
                 ROOT / "scripts/release/context_sdk_consumer.py",
                 output / "cases.json",
             ]
