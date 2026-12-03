@@ -40,10 +40,20 @@ jobs:
         run: |
           python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/counter-wheel" tiktoken==0.12.0
           python -B scripts/release/prepare_benchmark_counter.py "$RUNNER_TEMP"/counter-wheel/*.whl "$RUNNER_TEMP/counter-fixture"
+      - name: Build the locked native crypto test helper
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          CARGO_HOME: ${{ runner.temp }}/crypto-cargo
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal
+          cargo fetch --locked --manifest-path benchmarks/root_local_crypto_helper/Cargo.toml
+          python -B scripts/release/prepare_benchmark_crypto.py "$RUNNER_TEMP/crypto-fixture"
       - name: Validate diagnostic benchmark reductions
         if: runner.os != 'Windows'
         shell: bash
         env:
+          CIGAR_NATIVE_CRYPTO_BACKEND: ${{ runner.temp }}/crypto-fixture/backend.json
           CIGAR_TOKEN_COUNTER_VOCABULARY: ${{ github.workspace }}/crates/cigar-context/src/tokenizer/o200k_base.tiktoken
           CIGAR_TOKEN_COUNTER_VECTORS: ${{ github.workspace }}/benchmarks/retrieval-token-vectors.v1.json
           CIGAR_TOKEN_COUNTER_IMPLEMENTATION: ${{ runner.temp }}/counter-fixture/manifest.json

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import errno
 import sys
 import struct
 import subprocess
@@ -147,13 +148,19 @@ class NodeAdmissionDiagnosticTests(unittest.TestCase):
             self.assertIsNone(study.admission_stage_details(primary))
 
     def test_real_reaped_original_child_command_failure_has_only_actual_scalars(self) -> None:
-        self.assertEqual(sys.platform, "darwin", "This registered host diagnostic requires Darwin")
         child = subprocess.Popen([sys.executable, "-I", "-B", "-c", "pass"], stdin=subprocess.DEVNULL,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             stdout, stderr = child.communicate(timeout=5)
             self.assertEqual(child.returncode, 0)
             self.assertEqual((stdout, stderr), (b"", b""))
+            if sys.platform == "linux":
+                with self.assertRaises(FileNotFoundError) as missing:
+                    process.command(child.pid)
+                self.assertEqual(missing.exception.errno, errno.ENOENT)
+                self.assertEqual(missing.exception.filename, f"/proc/{child.pid}/cmdline")
+                self.assertIsNone(process.command_failure_details(missing.exception))
+                return
             before = time.monotonic_ns()
             with self.assertRaisesRegex(ValueError, "^OriginalCommandObservationUnavailable$") as caught:
                 process.command(child.pid)

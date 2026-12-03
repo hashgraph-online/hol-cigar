@@ -61,9 +61,10 @@ class FixtureInceptionAuthorityTests(unittest.TestCase):
 
     def test_actual_expired_files_refuse_before_signature_verifier(self) -> None:
         fixture = self.actual_fixture()
-        pins = self.prerequisites(fixture, time.monotonic_ns() - 661000000000)
+        inception = time.monotonic_ns()
+        pins = self.prerequisites(fixture, inception)
         verifier = fixture.verifier()
-        with patch.object(verifier, 'verify') as verify:
+        with patch.object(time, 'monotonic_ns', return_value=inception + 661_000_000_000), patch.object(verifier, 'verify') as verify:
             with self.assertRaisesRegex(ValueError, 'IndependentAdmissionScopeLeaseOrOrigin'):
                 roles.RootRoleAdmission(verifier, registration=fixture.bind(fixture.registration), admitted_prerequisites=pins)
             verify.assert_not_called()

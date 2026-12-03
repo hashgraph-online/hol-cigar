@@ -21,6 +21,7 @@ from typing import Any, Callable, cast
 import unittest
 from unittest.mock import patch
 
+from benchmark_test_executables import node_executable
 import durable_update_ownership as ownership
 import provider_lineage as lineage
 import provider_process as observer
@@ -386,7 +387,7 @@ console.log(JSON.stringify({refusal,input_bytes:0,terminal,scope:'public-signatu
                 "VERIFY", json.dumps(module.with_name("provider_recorded_verify.mjs").as_uri())).replace(
                 "PYTHON", json.dumps(python)).replace("ROOT", json.dumps(str(root)))
             program = "".join(line.strip() for line in program.splitlines())
-            completed = subprocess.run(["/usr/local/bin/node", "--input-type=module", "--eval", program],
+            completed = subprocess.run([node_executable(), "--input-type=module", "--eval", program],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10, check=False)
             self.assertEqual(completed.returncode, 0, completed.stderr.decode("ascii", errors="replace"))
             self.assertEqual(completed.stderr, b"")

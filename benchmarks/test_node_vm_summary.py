@@ -7,10 +7,18 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from node_vm_summary import OwnedVmSampler, bounded_command, summary_pid
+from node_vm_summary import VMMAP, OwnedVmSampler, bounded_command, summary_pid
 
 
 class VmSummaryTests(unittest.TestCase):
+    def vmmap_fixture(self, directory):
+        if sys.platform == "darwin":
+            return VMMAP
+        utility = Path(directory) / "vmmap"
+        utility.write_bytes(b"synthetic vmmap for mocked captures")
+        self.enterContext(patch("node_vm_summary.VMMAP", utility))
+        return utility
+
     def test_summary_header_identity_not_arbitrary_pid_text(self):
         self.assertEqual(summary_pid(b"Process:         node [123]\n"), 123)
         self.assertIsNone(summary_pid(b"Parent Process: python [123]\n"))
@@ -41,6 +49,7 @@ class VmSummaryTests(unittest.TestCase):
             patch("node_vm_summary.birth_identity", return_value="a" * 64),
         ):
             child = SimpleNamespace(pid=123, poll=lambda: None)
+            self.vmmap_fixture(temporary)
             sampler = OwnedVmSampler(child, Path(temporary) / "vm")
             with patch("node_vm_summary.bounded_command") as command:
                 self.assertEqual(
@@ -59,6 +68,7 @@ class VmSummaryTests(unittest.TestCase):
             ),
         ):
             child = SimpleNamespace(pid=123, poll=lambda: None)
+            utility = self.vmmap_fixture(temporary)
             sampler = OwnedVmSampler(child, Path(temporary) / "vm")
             with patch(
                 "node_vm_summary.bounded_command",
@@ -66,7 +76,7 @@ class VmSummaryTests(unittest.TestCase):
             ) as command:
                 result = sampler.capture("hot", 123, 120)
                 self.assertEqual(result["status"], "identity-changed")
-                command.assert_called_once_with(["/usr/bin/vmmap", "-summary", "123"])
+                command.assert_called_once_with([str(utility), "-summary", "123"])
                 self.assertEqual(
                     (sampler.directory / "hot.txt").read_bytes(),
                     b"Process: node [123]\n",
@@ -79,6 +89,7 @@ class VmSummaryTests(unittest.TestCase):
             patch("node_vm_summary.birth_identity", return_value="a" * 64),
         ):
             child = SimpleNamespace(pid=123, poll=lambda: None)
+            self.vmmap_fixture(temporary)
             with self.assertRaises(ValueError):
                 OwnedVmSampler(child, Path(temporary))
             sampler = OwnedVmSampler(child, Path(temporary) / "vm")

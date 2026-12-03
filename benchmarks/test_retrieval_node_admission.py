@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from typing import Any, Callable, cast
 
+from benchmark_test_executables import canonical_executable, node_executable
 import provider_signed_bridge as bridge
 from retrieval_producer import binding, freeze, read_registration
 from retrieval_producer_protocol import BASELINE_METHODS, METHODS, encoded
@@ -23,7 +24,7 @@ class NodeRegistrationAdmissionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         configured = os.environ.get("CIGAR_TEST_NODE_RUNTIME")
-        cls.node = Path(configured or "/usr/local/bin/node").resolve(strict=True)
+        cls.node = Path(node_executable() if configured is None else canonical_executable(configured))
         cls.node_pin = binding(cls.node)
         cls.python_pin = binding(Path(sys.executable).resolve(strict=True))
 

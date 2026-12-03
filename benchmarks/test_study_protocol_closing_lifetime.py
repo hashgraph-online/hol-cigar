@@ -7,13 +7,13 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import time
 from typing import Any
 import unittest
 
 import provider_study_protocol_client as subject
+from benchmark_test_executables import kernel_python_executable
 from durable_acceptance_resources import ExecutableObserver, ResourceClient, publish
 
 
@@ -25,7 +25,7 @@ def pin(path: Path) -> dict[str, Any]:
 class StudyProtocolClosingLifetimeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="cigar-protocol-close-")).resolve()
-        self.python = pin(Path(sys.executable).resolve())
+        self.python = pin(Path(kernel_python_executable()))
         self.children: list[subprocess.Popen[bytes]] = []
         self.monitors: list[ResourceClient] = []
         self.streams: list[Any] = []

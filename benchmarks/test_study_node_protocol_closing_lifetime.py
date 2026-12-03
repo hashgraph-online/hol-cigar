@@ -5,11 +5,11 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 from typing import Any
 import unittest
 import provider_study_protocol_client as subject
+from benchmark_test_executables import kernel_python_executable, node_executable
 from durable_acceptance_resources import publish
 from durable_acceptance import binding, write
 from durable_acceptance_controller import runtime_sources
@@ -25,11 +25,8 @@ def pin(path: Path) -> dict[str, Any]:
 class StudyNodeProtocolClosingLifetimeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="cigar-node-protocol-close-")).resolve()
-        self.python = pin(Path(sys.executable).resolve())
-        value = os.environ.get("CIGAR_BENCHMARK_TEST_NODE")
-        if value is None:
-            raise ValueError("OriginalBenchmarkNodeRequired")
-        self.node = pin(Path(value).resolve())
+        self.python = pin(Path(kernel_python_executable()))
+        self.node = pin(Path(node_executable()))
         self.helper = self.root / "provider_study_protocol_client.py"
         self.helper.write_bytes(Path(subject.__file__).read_bytes())
         self.helper.chmod(0o600)

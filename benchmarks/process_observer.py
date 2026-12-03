@@ -114,7 +114,10 @@ class ProcessObserver:
                 })
                 raise error
             return hashlib.sha256(encoded(["darwin", pid, info.start_seconds, info.start_microseconds])).hexdigest()
-        data = Path(f"/proc/{pid}/stat").read_text()
+        try:
+            data = Path(f"/proc/{pid}/stat").read_text()
+        except FileNotFoundError as error:
+            raise ValueError("OS process start unavailable") from error
         require(len(data) <= 8192, "unbounded process stat")
         return linux_birth(data, self.boot_id, pid)
 
