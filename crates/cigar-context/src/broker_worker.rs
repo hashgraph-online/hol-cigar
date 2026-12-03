@@ -54,12 +54,10 @@ pub(super) fn compact_frame(bytes: Vec<u8>) -> std::io::Result<()> {
 fn offline_frame(compact: bool, bytes: Vec<u8>) -> std::io::Result<()> {
     let outcome = if bytes.len() > 65536 {
         Err(BrokerError::Quota)
+    } else if compact {
+        Persistence::compact_copy(&bytes)
     } else {
-        if compact {
-            Persistence::compact_copy(&bytes)
-        } else {
-            Persistence::maintenance(&bytes)
-        }
+        Persistence::maintenance(&bytes)
     };
     let reply = match outcome {
         Ok(result) => json!({"ok":true,"result":result}),

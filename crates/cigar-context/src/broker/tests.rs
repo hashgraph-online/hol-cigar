@@ -190,7 +190,8 @@ fn external_ranks_require_complete_atomic_readable_source_revisions() {
         assert_eq!(
             broker
                 .compile_ranked_checked(&credential, &request, &wrong, &Utf8ByteCounter)
-                .err().unwrap(),
+                .err()
+                .unwrap(),
             BrokerError::AccessDenied
         );
     }
@@ -199,7 +200,8 @@ fn external_ranks_require_complete_atomic_readable_source_revisions() {
     assert_eq!(
         broker
             .compile_ranked_checked(&credential, &request, &incomplete, &Utf8ByteCounter)
-            .err().unwrap(),
+            .err()
+            .unwrap(),
         BrokerError::AccessDenied
     );
     let before = broker.host_pressure();
@@ -208,7 +210,8 @@ fn external_ranks_require_complete_atomic_readable_source_revisions() {
     assert_eq!(
         broker
             .compile_ranked_checked(&credential, &request, &expected, &Utf8ByteCounter)
-            .err().unwrap(),
+            .err()
+            .unwrap(),
         BrokerError::Conflict
     );
     assert_eq!(broker.host_pressure(), after);
@@ -223,7 +226,8 @@ fn external_ranks_require_complete_atomic_readable_source_revisions() {
     assert_eq!(
         broker
             .compile_ranked_checked(&credential, &request, &wrong_epoch, &Utf8ByteCounter)
-            .err().unwrap(),
+            .err()
+            .unwrap(),
         BrokerError::Conflict
     );
     let current = broker
@@ -239,7 +243,8 @@ fn external_ranks_require_complete_atomic_readable_source_revisions() {
     assert_eq!(
         broker
             .compile_ranked_checked(&credential, &legacy, &fresh, &Utf8ByteCounter)
-            .err().unwrap(),
+            .err()
+            .unwrap(),
         BrokerError::InvalidInput
     );
 }

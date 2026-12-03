@@ -55,6 +55,17 @@ The CI workflow defines seven targets and two runtime cohorts. Check that its
 receipts identify the same commit, Git tree, source archive and SDK contract
 as the packages being installed.
 
+## Observed macOS ARM64 limits
+
+The two installation recipes ran in empty consumer directories with network access
+denied on CPython 3.14.0 and 3.14.7 with Node 24.22.1. Each doctor compiled a
+24-token snapshot. In the 172-case offline workload, 155 requests produced
+snapshots of 0–204 rendered tokens and 17 returned expected refusals. The wheel,
+source install and Node package each matched the native oracle on every case, for
+516 comparisons per runtime cohort. These figures describe the fixture workload
+on the single-target development packages built from
+[`22b4c273`](https://github.com/hashgraph-online/hol-cigar/commit/22b4c2738f28672d7b86765ebb300731340e27bd).
+
 After all 14 offline cells pass, CI writes `context-verified-package-evidence` with the source-bound comparison,
 the platform/runtime matrix, CycloneDX and SPDX inventories, the independently parsed PROV
 results, and these notes with observed token ranges for the fixture workload. The

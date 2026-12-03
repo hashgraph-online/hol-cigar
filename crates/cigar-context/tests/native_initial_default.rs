@@ -6,7 +6,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 #[test]
-fn actual_default_feature_refuses_native_admission_flags() {
+fn actual_default_feature_refuses_native_admission_flags() -> std::io::Result<()> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_cigar-context-worker"))
         .args([
             "--native-initial-root-signed-v1",
@@ -28,9 +28,12 @@ fn actual_default_feature_refuses_native_admission_flags() {
             break;
         }
         if Instant::now() >= end {
-            child.kill().unwrap();
-            child.wait().unwrap();
-            panic!("OriginalDefaultRefusalDeadline");
+            child.kill()?;
+            child.wait()?;
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::TimedOut,
+                "OriginalDefaultRefusalDeadline",
+            ));
         }
         std::thread::sleep(Duration::from_millis(10));
     }
@@ -51,5 +54,6 @@ fn actual_default_feature_refuses_native_admission_flags() {
         .read_to_end(&mut stderr)
         .unwrap();
     assert!(stdout.is_empty() && stderr.len() <= 4096);
-    assert!(!child.wait().unwrap().success());
+    assert!(!child.wait()?.success());
+    Ok(())
 }

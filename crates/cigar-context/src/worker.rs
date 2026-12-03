@@ -419,10 +419,13 @@ fn observed_compactor(args: &[String]) -> std::io::Result<()> {
     use std::sync::mpsc::sync_channel;
     use std::time::Duration;
     let refuse = || std::io::Error::other("compact observer gate refused");
-    if args.len() != 2 || args[1] != "owned-stdio-release-byte.v2" {
+    let [mode, protocol] = args else {
+        return Err(refuse());
+    };
+    if protocol != "owned-stdio-release-byte.v2" {
         return Err(refuse());
     }
-    let preflight = args[0] == "--broker-compact-capabilities-stdio-v2";
+    let preflight = mode == "--broker-compact-capabilities-stdio-v2";
     let (initial_send, initial_receive) = sync_channel(1);
     let (continue_send, continue_receive) = sync_channel(1);
     let (release_send, release_receive) = sync_channel(1);
