@@ -248,7 +248,7 @@ jobs:
             --tag cigar-context-consumer scripts/release/containers
           docker run --rm --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly" --mount "type=bind,src=${RUNNER_TEMP},dst=/out" \
-            --workdir /src cigar-context-consumer scripts/release/context_node_test_inputs.py \
+            --env UV_CACHE_DIR=/out/uv-cache --workdir /src cigar-context-consumer scripts/release/context_node_test_inputs.py \
             --acquire --output /out/node-test-inputs --npm /usr/local/bin/npm
           docker run --rm --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly" --mount "type=bind,src=${RUNNER_TEMP},dst=/out" \

@@ -12,6 +12,9 @@ from unittest.mock import patch
 
 from cigar_sdk import store_cli
 
+SOURCE = str(Path(__file__).resolve().with_name("closed"))
+DESTINATION = str(Path(__file__).resolve().with_name("new"))
+
 
 def compact_result(mode: str = "sqlite-checkpoint.v1") -> dict:
     return {
@@ -65,9 +68,9 @@ class CompactCliTests(unittest.TestCase):
                     result.update(activation="explicit", failed_output_policy="retain and reject until verified")
             return json.dumps({"ok": True, "result": result}).encode()
 
-        arguments = [operation, "--domain", "synthetic", "--source", "/closed", "--mode", mode]
+        arguments = [operation, "--domain", "synthetic", "--source", SOURCE, "--mode", mode]
         if operation != "verify":
-            arguments += ["--destination", "/new"]
+            arguments += ["--destination", DESTINATION]
         with (patch.object(store_cli, "resolve_local_worker", side_effect=resolve),
               patch.object(store_cli, "_execute", side_effect=execute), redirect_stdout(output)):
             status = store_cli.main([*arguments, *extra])
@@ -123,11 +126,13 @@ class CompactCliTests(unittest.TestCase):
                         self.assertEqual(flags, ["--broker-compact-capabilities", "--broker-compact-copy"]
                                          if operation == "compact-copy" else ["--broker-maintenance"])
                         request = calls[-1][1]
-                        self.assertEqual(request["source"], {"directory": "/closed", "create_directory": False,
-                                                             **expected})
+                        self.assertEqual(
+                            request["source"], {"directory": SOURCE, "create_directory": False, **expected}
+                        )
                         if operation != "verify":
-                            self.assertEqual(request["destination"], {"directory": "/new", "create_directory": True,
-                                                                      **expected})
+                            self.assertEqual(
+                                request["destination"], {"directory": DESTINATION, "create_directory": True, **expected}
+                            )
 
     def invoke(self, execute, extra: list[str] | None = None):
         output = io.StringIO()
@@ -142,9 +147,9 @@ class CompactCliTests(unittest.TestCase):
                     "--domain",
                     "synthetic",
                     "--source",
-                    "/closed",
+                    SOURCE,
                     "--destination",
-                    "/new",
+                    DESTINATION,
                     *(extra or []),
                 ]
             )
@@ -274,9 +279,9 @@ class CompactCliTests(unittest.TestCase):
                             "--domain",
                             "synthetic",
                             "--source",
-                            "/closed",
+                            SOURCE,
                             "--destination",
-                            "/new",
+                            DESTINATION,
                             *extra,
                         ]
                     ),

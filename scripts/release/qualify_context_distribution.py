@@ -155,6 +155,18 @@ def validate_python_test_skips(report: ET.ElementTree, *, windows: bool) -> None
             "test_short_raw_writes_preserve_one_frame_and_keep_the_graph_usable",
         ):
             expected[("tests.test_direct_transport", name)] = "POSIX poll transport"
+        if distribution.VERSION == "0.15.0":
+            for name in (
+                "test_absent_store_is_unavailable_not_zero",
+                "test_active_fixed_files_content_free_and_no_body_reads",
+                "test_alias_type_hardlink_and_file_permissions_refuse",
+                "test_real_same_bytes_replacement_between_sweeps_refuses",
+                "test_structural_safe_integer_and_total_overflow_refuse",
+                "test_opt_in_cli_preserves_defaults_and_rejects_memory",
+            ):
+                expected[("tests.test_operational_store_size", name)] = (
+                    "requires POSIX doctor ownership profile"
+                )
     actual = {}
     for case in report.iter("testcase"):
         skipped = case.find("skipped")
@@ -172,6 +184,13 @@ def validate_python_test_skips(report: ET.ElementTree, *, windows: bool) -> None
                 "test_deadline_kills_worker_including_blocked_pipe_writes",
             )
         }
+        if distribution.VERSION == "0.15.0":
+            required.add(
+                (
+                    "tests.test_operational_store_size",
+                    "test_unsupported_profile_never_opens_store",
+                )
+            )
         executed = []
         for case in report.iter("testcase"):
             key = (case.get("classname"), case.get("name"))

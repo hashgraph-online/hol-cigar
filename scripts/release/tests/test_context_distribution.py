@@ -1598,6 +1598,13 @@ class InstalledPythonPlatformSkipTests(unittest.TestCase):
                 Path(__file__).parent / "fixtures/context-windows-test-skips.v2.json"
             ).read_text()
         )
+        doctor = json.loads(
+            (
+                Path(__file__).parent / "fixtures/context-windows-store-doctor.json"
+            ).read_text()
+        )
+        for group in ("skipped", "portable_passed"):
+            self.observed[group].extend(doctor[group])
 
     def report(self, rows):
         root = ET.Element("testsuite")

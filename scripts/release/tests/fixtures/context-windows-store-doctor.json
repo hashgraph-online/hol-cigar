@@ -1,0 +1,42 @@
+{
+  "source": "https://github.com/hashgraph-online/hol-cigar/actions/runs/47144529657/job/144397952601",
+  "commit": "22b4c2738f28672d7b86765ebb300731340e27bd",
+  "skipped": [
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_absent_store_is_unavailable_not_zero",
+      "reason": "requires POSIX doctor ownership profile"
+    },
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_active_fixed_files_content_free_and_no_body_reads",
+      "reason": "requires POSIX doctor ownership profile"
+    },
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_alias_type_hardlink_and_file_permissions_refuse",
+      "reason": "requires POSIX doctor ownership profile"
+    },
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_real_same_bytes_replacement_between_sweeps_refuses",
+      "reason": "requires POSIX doctor ownership profile"
+    },
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_structural_safe_integer_and_total_overflow_refuse",
+      "reason": "requires POSIX doctor ownership profile"
+    },
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_opt_in_cli_preserves_defaults_and_rejects_memory",
+      "reason": "requires POSIX doctor ownership profile"
+    }
+  ],
+  "portable_passed": [
+    {
+      "classname": "tests.test_operational_store_size",
+      "name": "test_unsupported_profile_never_opens_store"
+    }
+  ]
+}

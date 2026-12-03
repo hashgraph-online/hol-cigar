@@ -230,7 +230,8 @@ def test_invalid_admitted_timestamp_rejected_on_import(fixture):
 
 
 @pytest.mark.parametrize(
-    "payload", [b"\xff", '{"prefix":{},"prefix":{}}', '{"a":NaN}', "{" * 10000, " " * (4 * 1024**2 + 1)]
+    "payload", [b"\xff", '{"prefix":{},"prefix":{}}', '{"a":NaN}', "{" * 10000, " " * (4 * 1024**2 + 1)],
+    ids=["invalid-utf8", "duplicate-key", "nonfinite", "too-deep", "oversize"],
 )
 def test_parser_rejects_invalid_utf8_duplicate_nonfinite_deep_or_oversize_payload(payload):
     with pytest.raises(ProvError):

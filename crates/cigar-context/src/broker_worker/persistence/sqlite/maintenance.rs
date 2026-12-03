@@ -282,7 +282,7 @@ fn verify_manifest(
     identity: &str,
 ) -> Result<(), BrokerError> {
     let mut bytes = Vec::new();
-    protected_open(&request.source.directory.join("manifest.json"), false)?
+    protected_open(&owner.database().with_file_name("manifest.json"), false)?
         .take(65537)
         .read_to_end(&mut bytes)
         .map_err(|_| BrokerError::Unavailable)?;
@@ -450,7 +450,7 @@ fn execute_with_hook(
     if bytes.len() > 65536 {
         return Err(BrokerError::Quota);
     }
-    let mut marker = protected_open(&destination.directory.join("manifest.json"), true)?;
+    let mut marker = protected_open(&copy_owner.database().with_file_name("manifest.json"), true)?;
     marker
         .write_all(&bytes)
         .map_err(|_| BrokerError::Unavailable)?;

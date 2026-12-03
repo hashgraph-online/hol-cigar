@@ -26,16 +26,20 @@ def success(operation="verify", mode="sqlite-checkpoint.v1"):
 
 
 @pytest.fixture
-def fake_worker(tmp_path):
-    if os.name != "posix":
-        pytest.skip("Executable script fault fixtures require POSIX; native scenarios remain portable.")
+def fake_worker(tmp_path, monkeypatch):
+    path = tmp_path / "PRIVATE_WORKER.py"
+    popen = store_cli.subprocess.Popen
+
+    def launch_fixture(command, **options):
+        assert command[0] == str(path)
+        return popen([sys.executable, "-I", *command], **options)
+
+    monkeypatch.setattr(store_cli.subprocess, "Popen", launch_fixture)
 
     def create(body):
-        path = tmp_path / "PRIVATE_WORKER"
         path.write_text(
-            f"#!{sys.executable}\nimport json,sys,time,os\nrequest=json.loads(sys.stdin.readline())\n{body}\n"
+            f"import json,sys,time,os\nrequest=json.loads(sys.stdin.readline())\n{body}\n"
         )
-        path.chmod(0o700)
         return str(path)
 
     return create

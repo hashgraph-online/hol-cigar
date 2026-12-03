@@ -227,6 +227,8 @@ fn execute_with_hook(
     drop(connection);
     deadline(at)?;
     target.verify(&request.destination)?;
+    // Windows sync_creation flushes the retained writable database handle.
+    #[cfg(unix)]
     protected_open(&target.database, false)?
         .sync_all()
         .map_err(|_| BrokerError::Unavailable)?;
@@ -305,7 +307,7 @@ fn execute_with_hook(
     if manifest_bytes.len() > 65536 {
         return Err(BrokerError::Quota);
     }
-    let marker_path = request.destination.directory.join("manifest.json");
+    let marker_path = verified_target.database().with_file_name("manifest.json");
     let mut marker = protected_open(&marker_path, true)?;
     marker
         .write_all(&manifest_bytes)
