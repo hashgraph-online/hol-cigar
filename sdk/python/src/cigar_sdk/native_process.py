@@ -5,25 +5,26 @@ this module never scans processes or reads credential files.
 Derived from the qualified provider process/birth implementation; packaged without benchmark imports. Darwin argument
 observation decodes argc entries only, never the environment tail.
 """
+
 from __future__ import annotations
 
 import ctypes
+import hashlib
+import json
 import os
 import re
-import struct
 import stat
-import time
+import struct
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
-import hashlib
-import json
 import cigar_sdk.native_admission as admission
 
 
 def encoded(value: object) -> bytes:
-    return (json.dumps(value,sort_keys=True,separators=(",",":"))+"\n").encode("ascii")
+    return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
 
 
 class BsdInfo(ctypes.Structure):
@@ -37,7 +38,6 @@ class BsdInfo(ctypes.Structure):
     ]
 
 
-
 def linux_birth(stat: str, boot_id: str, pid: int) -> str:
     closing = stat.rfind(")")
     require(
@@ -47,7 +47,6 @@ def linux_birth(stat: str, boot_id: str, pid: int) -> str:
     values = stat[closing + 1 :].split()
     require(len(values) >= 20 and values[19].isdigit(), "missing OS process start")
     return hashlib.sha256(encoded(["linux", boot_id, pid, values[19]])).hexdigest()
-
 
 
 class ProcessObserver:
@@ -90,7 +89,6 @@ class ProcessObserver:
         return linux_birth(data, self.boot_id, pid)
 
 
-
 def require(value: object, code: str) -> None:
     if not value:
         raise ValueError(code)
@@ -98,12 +96,20 @@ def require(value: object, code: str) -> None:
 
 def sysctl_name(name: bytes, maximum: int = 128) -> bytes:
     library = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
-    library.sysctlbyname.argtypes = [ctypes.c_char_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_size_t), ctypes.c_void_p, ctypes.c_size_t]
+    library.sysctlbyname.argtypes = [
+        ctypes.c_char_p,
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_size_t),
+        ctypes.c_void_p,
+        ctypes.c_size_t,
+    ]
     size = ctypes.c_size_t(maximum)
     output = ctypes.create_string_buffer(maximum)
-    require(library.sysctlbyname(name, output, ctypes.byref(size), None, 0) == 0 and 0 < size.value <= maximum,
-            "BootObservationUnavailable")
-    return output.raw[:size.value].rstrip(b"\0")
+    require(
+        library.sysctlbyname(name, output, ctypes.byref(size), None, 0) == 0 and 0 < size.value <= maximum,
+        "BootObservationUnavailable",
+    )
+    return output.raw[: size.value].rstrip(b"\0")
 
 
 def command(pid: int) -> list[str]:
@@ -122,14 +128,22 @@ def command(pid: int) -> list[str]:
         fields = raw[:-1].split(b"\0")
     elif sys.platform == "darwin":
         library = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
-        library.sysctl.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_uint, ctypes.c_void_p,
-                                  ctypes.POINTER(ctypes.c_size_t), ctypes.c_void_p, ctypes.c_size_t]
+        library.sysctl.argtypes = [
+            ctypes.POINTER(ctypes.c_int),
+            ctypes.c_uint,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_size_t),
+            ctypes.c_void_p,
+            ctypes.c_size_t,
+        ]
         mib = (ctypes.c_int * 3)(1, 49, pid)  # CTL_KERN, KERN_PROCARGS2, original PID.
         size = ctypes.c_size_t(65536)
         output = ctypes.create_string_buffer(size.value)
-        require(library.sysctl(mib, 3, output, ctypes.byref(size), None, 0) == 0 and 4 < size.value <= 65536,
-                "OriginalCommandObservationUnavailable")
-        raw = output.raw[:size.value]
+        require(
+            library.sysctl(mib, 3, output, ctypes.byref(size), None, 0) == 0 and 4 < size.value <= 65536,
+            "OriginalCommandObservationUnavailable",
+        )
+        raw = output.raw[: size.value]
         count = struct.unpack("=i", raw[:4])[0]
         require(0 < count <= 32, "CommandCountBound")
         offset = raw.find(b"\0", 4) + 1
@@ -146,8 +160,10 @@ def command(pid: int) -> list[str]:
         raise ValueError("ObserverPlatformUnsupported")
     require(0 < len(fields) <= 32, "CommandCountBound")
     arguments = [field.decode("ascii", errors="strict") for field in fields]
-    require(all(len(item) <= 8192 and all(32 <= ord(char) <= 126 for char in item) for item in arguments),
-            "CanonicalCommandRequired")
+    require(
+        all(len(item) <= 8192 and all(32 <= ord(char) <= 126 for char in item) for item in arguments),
+        "CanonicalCommandRequired",
+    )
     return arguments
 
 
@@ -167,8 +183,7 @@ def executable(pid: int) -> Path:
 def observation_deadline(original_deadline: float | None = None) -> float:
     end = time.monotonic() + 5
     if original_deadline is not None:
-        require(type(original_deadline) in (int, float) and 0 < original_deadline <= end,
-                "OriginalObservationDeadline")
+        require(type(original_deadline) in (int, float) and 0 < original_deadline <= end, "OriginalObservationDeadline")
         end = original_deadline
     admission.check(end)
     return end
@@ -176,11 +191,17 @@ def observation_deadline(original_deadline: float | None = None) -> float:
 
 def executable_hash(path: Path, *, original_deadline: float | None = None) -> dict[str, Any]:
     end = observation_deadline(original_deadline)
-    require(path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(), "CanonicalObservedExecutable")
+    require(
+        path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),
+        "CanonicalObservedExecutable",
+    )
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         before = os.fstat(fd)
-        require(stat.S_ISREG(before.st_mode) and 0 < before.st_size <= admission.MAX_RUNTIME, "ObservedExecutableRegularRequired")
+        require(
+            stat.S_ISREG(before.st_mode) and 0 < before.st_size <= admission.MAX_RUNTIME,
+            "ObservedExecutableRegularRequired",
+        )
         digest = hashlib.sha256()
         count = 0
         while True:
@@ -191,9 +212,23 @@ def executable_hash(path: Path, *, original_deadline: float | None = None) -> di
             count += len(chunk)
             require(count <= admission.MAX_RUNTIME, "ObservedExecutableGrowth")
             digest.update(chunk)
+
         def identity(row: os.stat_result) -> tuple[int, ...]:
-            return (row.st_dev,row.st_ino,row.st_mode,row.st_uid,row.st_gid,row.st_size,row.st_mtime_ns,row.st_ctime_ns)
-        require(count == before.st_size and identity(before) == identity(os.fstat(fd)) == identity(path.lstat()), "ObservedExecutableDrift")
+            return (
+                row.st_dev,
+                row.st_ino,
+                row.st_mode,
+                row.st_uid,
+                row.st_gid,
+                row.st_size,
+                row.st_mtime_ns,
+                row.st_ctime_ns,
+            )
+
+        require(
+            count == before.st_size and identity(before) == identity(os.fstat(fd)) == identity(path.lstat()),
+            "ObservedExecutableDrift",
+        )
         admission.check(end)
         return {"path": str(path), "bytes": count, "sha256": digest.hexdigest()}
     finally:
@@ -219,7 +254,16 @@ def observe(pid: int, *, original_deadline: float | None = None) -> dict[str, An
     require(re.fullmatch(r"[a-fA-F0-9-]{36}", boot), "BootObservationUnavailable")
     admission.check(end)
     sampled = time.monotonic_ns()
-    require(before == observer.birth(pid) and path == executable(pid) and argv == command(pid), "ProcessObservationDrift")
+    require(
+        before == observer.birth(pid) and path == executable(pid) and argv == command(pid), "ProcessObservationDrift"
+    )
     admission.check(end)
-    return {"pid": pid, "birth": before, "executable": executable_binding, "argv": argv, "boot": boot,
-            "monotonic_ns": str(sampled), "monotonic_end_ns": str(time.monotonic_ns())}
+    return {
+        "pid": pid,
+        "birth": before,
+        "executable": executable_binding,
+        "argv": argv,
+        "boot": boot,
+        "monotonic_ns": str(sampled),
+        "monotonic_end_ns": str(time.monotonic_ns()),
+    }

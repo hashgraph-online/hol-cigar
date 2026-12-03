@@ -60,10 +60,19 @@ COMMAND_CAPTURE_LIMIT = 4 * 1024 * 1024
 RETAINED_COMMAND_OWNERS = []
 
 
-def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
-                        timeout=1800, cleanup_seconds=5,
-                        stdout_limit=COMMAND_CAPTURE_LIMIT,
-                        stderr_limit=COMMAND_CAPTURE_LIMIT):
+def run_bounded_command(
+    command,
+    *,
+    cwd,
+    env,
+    logs,
+    name,
+    input_bytes=None,
+    timeout=1800,
+    cleanup_seconds=5,
+    stdout_limit=COMMAND_CAPTURE_LIMIT,
+    stderr_limit=COMMAND_CAPTURE_LIMIT,
+):
     """Stream bounded captures; inherit the external owner's process group.
 
     Reader threads own their streams until EOF. Descendant-held pipes may remain
@@ -93,8 +102,9 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
         with lock:
             if primary is None:
                 primary = error
-                failure_end = min(end + cleanup_seconds,
-                                  time.monotonic() + cleanup_seconds)
+                failure_end = min(
+                    end + cleanup_seconds, time.monotonic() + cleanup_seconds
+                )
             stop.set()
         changed.set()
 
@@ -123,7 +133,7 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
                 with lock:
                     if stop.is_set():
                         continue  # Drain without further publication after failure.
-                    admitted = chunk[:max(0, limit - sizes[index])]
+                    admitted = chunk[: max(0, limit - sizes[index])]
                     if admitted:
                         pending = memoryview(admitted)
                         while pending:
@@ -158,7 +168,7 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
             for offset in range(0, len(view), 65536):
                 if stop.is_set():
                     break
-                pending = view[offset:offset + 65536]
+                pending = view[offset : offset + 65536]
                 while pending and not stop.is_set():
                     written = stream.write(pending)
                     if written is None or written <= 0:
@@ -179,12 +189,22 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
             changed.set()
 
     try:
-        if any(type(value) is not int or not 1 <= value <= COMMAND_CAPTURE_LIMIT
-               for value in (stdout_limit, stderr_limit)):
+        if any(
+            type(value) is not int or not 1 <= value <= COMMAND_CAPTURE_LIMIT
+            for value in (stdout_limit, stderr_limit)
+        ):
             raise ValueError("CommandCaptureLimits")
-        if type(timeout) not in (int, float) or not 0 < timeout <= 1800 or not math.isfinite(timeout):
+        if (
+            type(timeout) not in (int, float)
+            or not 0 < timeout <= 1800
+            or not math.isfinite(timeout)
+        ):
             raise ValueError("CommandTimeoutProfile")
-        if type(cleanup_seconds) not in (int, float) or not 0 < cleanup_seconds <= 5 or not math.isfinite(cleanup_seconds):
+        if (
+            type(cleanup_seconds) not in (int, float)
+            or not 0 < cleanup_seconds <= 5
+            or not math.isfinite(cleanup_seconds)
+        ):
             raise ValueError("CommandCleanupProfile")
         if input_bytes is not None and type(input_bytes) is not bytes:
             raise TypeError("CommandInputBytes")
@@ -195,26 +215,32 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
             retain(target)
             check()
         process = subprocess.Popen(
-            [str(item) for item in command], cwd=cwd, env=env,
+            [str(item) for item in command],
+            cwd=cwd,
+            env=env,
             stdin=subprocess.PIPE if input_bytes is not None else None,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            bufsize=0,
         )  # No private session/group: compatible with the external group owner.
         retain(process)
         streams = [process.stdout, process.stderr]
         for stream in streams:
             retain(stream)
         for index, stream in enumerate(streams):
-            thread = threading.Thread(target=read_stream,
-                                      args=(index, stream, files[index],
-                                            (stdout_limit, stderr_limit)[index]),
-                                      daemon=True)
+            thread = threading.Thread(
+                target=read_stream,
+                args=(index, stream, files[index], (stdout_limit, stderr_limit)[index]),
+                daemon=True,
+            )
             retain(thread)
             readers.append(thread)
             thread.start()
         if input_bytes is not None:
             retain(process.stdin)
-            writer = threading.Thread(target=write_input,
-                                      args=(process.stdin,), daemon=True)
+            writer = threading.Thread(
+                target=write_input, args=(process.stdin,), daemon=True
+            )
             retain(writer)
             writer.start()
         while True:
@@ -224,11 +250,15 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
             if failed:
                 break
             code = process.poll()
-            if code is not None and all(not t.is_alive() for t in readers) and (writer is None or not writer.is_alive()):
+            if (
+                code is not None
+                and all(not t.is_alive() for t in readers)
+                and (writer is None or not writer.is_alive())
+            ):
                 if code:
                     fail("CommandNonzero")
                 break
-            changed.wait(min(.02, max(0, end - time.monotonic())))
+            changed.wait(min(0.02, max(0, end - time.monotonic())))
             changed.clear()
     except BaseException as error:
         fail(type(error).__name__)
@@ -241,7 +271,7 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
             try:
                 if process.poll() is None:
                     process.kill()  # Leader only; outer owner handles descendants.
-                code = process.wait(timeout=max(.001, limit - time.monotonic()))
+                code = process.wait(timeout=max(0.001, limit - time.monotonic()))
                 release(process)
             except BaseException as error:
                 fail(type(error).__name__)
@@ -269,8 +299,11 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
                     fail(type(error).__name__)
                     cleanup_errors.append(type(error).__name__)
         # Only files never adopted by a started reader can be closed here.
-        unadopted = [target for index, target in enumerate(files)
-                     if index >= len(readers) or readers[index].ident is None]
+        unadopted = [
+            target
+            for index, target in enumerate(files)
+            if index >= len(readers) or readers[index].ident is None
+        ]
         for target in unadopted:
             try:
                 target.close()
@@ -281,16 +314,23 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
     with lock:
         stop.set()
         receipt = {
-            "name": name, "argv": [str(item) for item in command],
-            "exit_code": code, "elapsed_seconds": time.monotonic() - started,
+            "name": name,
+            "argv": [str(item) for item in command],
+            "exit_code": code,
+            "elapsed_seconds": time.monotonic() - started,
             "stdout_sha256": hashes[0].hexdigest(),
             "stderr_sha256": hashes[1].hexdigest(),
-            "captured_bytes": list(sizes), "capture_limits": [stdout_limit, stderr_limit],
-            "primary_error": primary, "cleanup_errors": list(cleanup_errors),
-            "command_timeout_seconds": timeout, "cleanup_seconds": cleanup_seconds,
-            "work_end_seconds": end, "first_failure_end_seconds": failure_end,
-            "cleanup_complete": not cleanup_errors and all(s.closed for s in streams + files)
-                                and (process is None or process.stdin is None or process.stdin.closed),
+            "captured_bytes": list(sizes),
+            "capture_limits": [stdout_limit, stderr_limit],
+            "primary_error": primary,
+            "cleanup_errors": list(cleanup_errors),
+            "command_timeout_seconds": timeout,
+            "cleanup_seconds": cleanup_seconds,
+            "work_end_seconds": end,
+            "first_failure_end_seconds": failure_end,
+            "cleanup_complete": not cleanup_errors
+            and all(s.closed for s in streams + files)
+            and (process is None or process.stdin is None or process.stdin.closed),
             "inherited_process_group": True,
         }
         result = bytes(returned)
@@ -306,24 +346,36 @@ def run_bounded_command(command, *, cwd, env, logs, name, input_bytes=None,
     return result, receipt
 
 
-
 def require_package_vendor_directory(path):
     """Securely open each ancestor and check its actual ownership/mode."""
     import stat
+
     for ancestor in (path, *path.parents):
-        fd = evidence_workspace._open_absolute_directory(ancestor, create_final=False, private_final=False)
+        fd = evidence_workspace._open_absolute_directory(
+            ancestor, create_final=False, private_final=False
+        )
         try:
             info = os.fstat(fd)
-            sticky_root_parent = ancestor != path and info.st_uid == 0 and bool(info.st_mode & stat.S_ISVTX)
-            if (not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, os.geteuid())
-                    or (info.st_mode & 0o022 and not sticky_root_parent)):
-                raise evidence_workspace.EvidenceWorkspaceError("untrusted offline package vendor directory: " + str(ancestor))
+            sticky_root_parent = (
+                ancestor != path
+                and info.st_uid == 0
+                and bool(info.st_mode & stat.S_ISVTX)
+            )
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or info.st_uid not in (0, os.geteuid())
+                or (info.st_mode & 0o022 and not sticky_root_parent)
+            ):
+                raise evidence_workspace.EvidenceWorkspaceError(
+                    "untrusted offline package vendor directory: " + str(ancestor)
+                )
         finally:
             os.close(fd)
 
 
-def package_native_sources(run, cargo, root, target_dir, output, releases,
-                           *, vendor=None, allow_dirty=False):
+def package_native_sources(
+    run, cargo, root, target_dir, output, releases, *, vendor=None, allow_dirty=False
+):
     """Package an unpublished adapter using its genuine Cargo-produced archive.
 
     The explicit vendor input is copied into a fresh directory source. No index,
@@ -333,8 +385,17 @@ def package_native_sources(run, cargo, root, target_dir, output, releases,
     dirty = ["--allow-dirty"] if allow_dirty else []
     command = [cargo, "package", "--locked", "--no-verify"]
     if vendor is None:
-        run("package", command + ["-p", context_native_sources.ADAPTER,
-                                  "-p", context_native_sources.CONTEXT] + dirty)
+        run(
+            "package",
+            command
+            + [
+                "-p",
+                context_native_sources.ADAPTER,
+                "-p",
+                context_native_sources.CONTEXT,
+            ]
+            + dirty,
+        )
         return
     vendor = Path(vendor).absolute()
     for ancestor in (vendor, *vendor.parents):
@@ -343,21 +404,41 @@ def package_native_sources(run, cargo, root, target_dir, output, releases,
     if not vendor.is_dir():
         raise ReleaseError("offline package vendor is not a directory")
     require_package_vendor_directory(vendor)
-    run("package-adapter", command + ["--offline", "-p", context_native_sources.ADAPTER] + dirty)
+    run(
+        "package-adapter",
+        command + ["--offline", "-p", context_native_sources.ADAPTER] + dirty,
+    )
     version = releases[context_native_sources.ADAPTER]
-    archive = target_dir / "package" / f"{context_native_sources.ADAPTER}-{version}.crate"
+    archive = (
+        target_dir / "package" / f"{context_native_sources.ADAPTER}-{version}.crate"
+    )
     # The existing archive parser rejects traversal, links, special files,
     # duplicate members, >4096 members and >64MiB compressed/expanded payload.
-    members = context_native_sources.read_archive(archive, f"{context_native_sources.ADAPTER}-{version}")
+    members = context_native_sources.read_archive(
+        archive, f"{context_native_sources.ADAPTER}-{version}"
+    )
     if ".cargo-checksum.json" in members or any(":" in name for name in members):
-        raise ReleaseError("packaged adapter contains a reserved or drive-qualified path")
+        raise ReleaseError(
+            "packaged adapter contains a reserved or drive-qualified path"
+        )
     import tomllib
+
     manifest = tomllib.loads(members["Cargo.toml"].decode())
-    if manifest["package"]["name"] != context_native_sources.ADAPTER or manifest["package"]["version"] != version:
+    if (
+        manifest["package"]["name"] != context_native_sources.ADAPTER
+        or manifest["package"]["version"] != version
+    ):
         raise ReleaseError("packaged adapter identity mismatch")
     overlay = output / "package-vendor"
     overlay.mkdir(mode=0o700)
-    records = {}; total = 0; count = 0; directory_count = 0
+    records = {}
+    total = 0
+    count = 0
+    directory_count = 0
+
+    def identity(st):
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+
     for directory, dirs, files in os.walk(vendor, followlinks=False):
         source_dir = Path(directory)
         require_package_vendor_directory(source_dir)
@@ -373,44 +454,84 @@ def package_native_sources(run, cargo, root, target_dir, output, releases,
         for name in files:
             source = source_dir / name
             import stat
-            file_fd, before = evidence_workspace._open_absolute_regular(source, 64 * 1024 * 1024)
+
+            file_fd, before = evidence_workspace._open_absolute_regular(
+                source, 64 * 1024 * 1024
+            )
             if not stat.S_ISREG(before.st_mode):
                 raise ReleaseError("offline package vendor contains a special file")
-            count += 1; total += before.st_size
-            if count > 100000 or before.st_size > 64 * 1024 * 1024 or total > 2 * 1024**3:
+            count += 1
+            total += before.st_size
+            if (
+                count > 100000
+                or before.st_size > 64 * 1024 * 1024
+                or total > 2 * 1024**3
+            ):
                 os.close(file_fd)
                 raise ReleaseError("offline package vendor exceeds capture bounds")
             target = destination / name
             with os.fdopen(file_fd, "rb") as incoming, target.open("xb") as outgoing:
-                opened = os.fstat(incoming.fileno()); sha = hashlib.sha256(); copied = 0
+                opened = os.fstat(incoming.fileno())
+                sha = hashlib.sha256()
+                copied = 0
                 while chunk := incoming.read(65536):
                     copied += len(chunk)
                     if copied > before.st_size:
                         raise ReleaseError("offline package vendor grew during copy")
-                    outgoing.write(chunk); sha.update(chunk)
+                    outgoing.write(chunk)
+                    sha.update(chunk)
                 after = os.fstat(incoming.fileno())
-            identity = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
-            if copied != before.st_size or identity(before) != identity(opened) or identity(before) != identity(after) or identity(before) != identity(source.stat()):
+            if (
+                copied != before.st_size
+                or identity(before) != identity(opened)
+                or identity(before) != identity(after)
+                or identity(before) != identity(source.stat())
+            ):
                 raise ReleaseError("offline package vendor changed during copy")
             target.chmod(before.st_mode & 0o755)
-            records[target.relative_to(overlay).as_posix()] = {"bytes": copied, "sha256": sha.hexdigest()}
+            records[target.relative_to(overlay).as_posix()] = {
+                "bytes": copied,
+                "sha256": sha.hexdigest(),
+            }
     adapter = overlay / f"{context_native_sources.ADAPTER}-{version}"
     adapter.mkdir(mode=0o700)  # Existing adapter input is ambiguous and refused.
     for relative, payload in members.items():
-        path = adapter / relative; path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream: stream.write(payload)
-    checksums = {"package": digest(archive), "files": {name: hashlib.sha256(payload).hexdigest() for name, payload in members.items()}}
+        path = adapter / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(payload)
+    checksums = {
+        "package": digest(archive),
+        "files": {
+            name: hashlib.sha256(payload).hexdigest()
+            for name, payload in members.items()
+        },
+    }
     with (adapter / ".cargo-checksum.json").open("xb") as stream:
         stream.write(canonical_json_bytes(checksums))
-    receipt = {"schema": "cigar.offline-package-source.v1", "vendor_input": str(vendor),
-               "vendor_files": records, "adapter_archive": str(archive),
-               "adapter_archive_sha256": checksums["package"], "adapter_files": checksums["files"],
-               "registry_publication_proven": False}
+    receipt = {
+        "schema": "cigar.offline-package-source.v1",
+        "vendor_input": str(vendor),
+        "vendor_files": records,
+        "adapter_archive": str(archive),
+        "adapter_archive_sha256": checksums["package"],
+        "adapter_files": checksums["files"],
+        "registry_publication_proven": False,
+    }
     with (output / "package-source.json").open("xb") as stream:
         stream.write(canonical_json_bytes(receipt))
     config = output / "package-source.toml"
-    config.write_text('[source.crates-io]\nreplace-with = "native-package-source"\n[source.native-package-source]\ndirectory = ' + json.dumps(str(overlay)) + '\n')
-    run("package", command + ["--offline", "--config", str(config), "-p", context_native_sources.CONTEXT] + dirty)
+    config.write_text(
+        '[source.crates-io]\nreplace-with = "native-package-source"\n[source.native-package-source]\ndirectory = '
+        + json.dumps(str(overlay))
+        + "\n"
+    )
+    run(
+        "package",
+        command
+        + ["--offline", "--config", str(config), "-p", context_native_sources.CONTEXT]
+        + dirty,
+    )
 
 
 def main() -> None:
@@ -423,7 +544,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target-dir", type=Path, required=True)
     parser.add_argument("--cargo", default="cargo")
-    parser.add_argument("--offline-package-vendor", type=Path, help="explicit verified Cargo directory-source input; no registry acquisition")
+    parser.add_argument(
+        "--offline-package-vendor",
+        type=Path,
+        help="explicit verified Cargo directory-source input; no registry acquisition",
+    )
     parser.add_argument("--evidence-dir", type=Path)
     parser.add_argument(
         "--allow-dirty",
@@ -466,7 +591,11 @@ def main() -> None:
     ) -> bytes:
         print(name, flush=True)
         stdout, receipt = run_bounded_command(
-            command, cwd=cwd, env=env, logs=logs, name=name,
+            command,
+            cwd=cwd,
+            env=env,
+            logs=logs,
+            name=name,
             input_bytes=input_bytes,
         )
         checks.append(receipt)
@@ -499,8 +628,16 @@ def main() -> None:
     if not rustc_version.startswith("rustc 1.92.0 "):
         raise ReleaseError("native builds require Cargo/Rust 1.92.0")
     source_versions = context_native_sources.versions(ROOT)
-    package_native_sources(run, cargo, ROOT, target_dir, output, source_versions,
-                           vendor=args.offline_package_vendor, allow_dirty=args.allow_dirty)
+    package_native_sources(
+        run,
+        cargo,
+        ROOT,
+        target_dir,
+        output,
+        source_versions,
+        vendor=args.offline_package_vendor,
+        allow_dirty=args.allow_dirty,
+    )
     for name in sorted(context_native_sources.archive_names(source_versions)):
         shutil.copyfile(target_dir / "package" / name, sources / name)
     archive = sources / f"cigar-context-{version}.crate"

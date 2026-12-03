@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+
 from cigar_sdk import LocalBrokerError, LocalContextBroker
 from cigar_sdk.context import _WorkerChannel
 

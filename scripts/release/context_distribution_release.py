@@ -26,7 +26,12 @@ import context_distribution as distribution
 import context_platforms
 import context_sdk_beta as legacy
 import context_sdk_inputs
-from qualify_context_distribution import PROTOBUF_VERSIONS, RUNTIMES
+from qualify_context_distribution import (
+    PROTOBUF_VERSIONS,
+    REFERENCE_JOURNEYS,
+    RUNTIMES,
+    replay_reference_apps,
+)
 from context_sdk_cases import build_cases
 from release_lib import (
     ReleaseError,
@@ -139,11 +144,31 @@ def validate_qualification(
     install_names.update(
         {"npm-install": 0, "npm-dependencies": 0, "npm-installed-tests": 0}
     )
+    if distribution.VERSION == "0.15.0":
+        install_names.update(
+            {
+                "python-inputs-venv": 0,
+                "python-inputs-install": 0,
+                "npm-test-dependencies-install": 0,
+            }
+        )
+        install_names.update(dict.fromkeys(REFERENCE_JOURNEYS, 0))
     require(
         prepared["checks"] == report["installation_checks"],
         "retained installation checks differ",
     )
     check_logs(files, prefix + "logs/", report["installation_checks"], install_names)
+    if distribution.VERSION == "0.15.0":
+        journals = {
+            name: raw_json(files, prefix + f"logs/{name}.stdout")
+            for name in REFERENCE_JOURNEYS
+        }
+        require(
+            canonical_json_bytes(replay_reference_apps(journals))
+            == canonical_json_bytes(prepared.get("reference_apps"))
+            == canonical_json_bytes(report.get("reference_apps")),
+            "retained reference application results differ",
+        )
     receipts = report["runtime_dependencies"]
     require(
         receipts == prepared["runtime_dependencies"]
@@ -550,6 +575,7 @@ def advisories(sbom: dict) -> dict:
 def assess_feature_evidence(directory: Path, registration_sha256: str) -> dict:
     """Replay raw partial evidence separately; never bypass the release boundary."""
     from context_feature_qualification import assess
+
     return assess(directory, registration_sha256)
 
 

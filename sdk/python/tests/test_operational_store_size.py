@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+
 from cigar_sdk import operational_doctor as doctor
 
 

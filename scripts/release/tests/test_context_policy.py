@@ -121,7 +121,9 @@ class PolicyTests(unittest.TestCase):
             target = root / "sdk/python/uv.lock"
             original = target.read_text()
             # Version drift is exercised above. A different editable path must also fail.
-            changed = original.replace('source = { editable = "." }', 'source = { editable = "../other" }')
+            changed = original.replace(
+                'source = { editable = "." }', 'source = { editable = "../other" }'
+            )
             self.assertNotEqual(changed, original)
             target.write_text(changed)
             with self.assertRaisesRegex(AssertionError, "Python lock identity drift"):

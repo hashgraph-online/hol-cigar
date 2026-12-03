@@ -1,9 +1,11 @@
 """Public graph factory contract using injected channel/handshake ownership only."""
 from __future__ import annotations
+
 import inspect
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
 from cigar_sdk import LocalContextError, LocalContextGraph, context
 
 

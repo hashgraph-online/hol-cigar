@@ -122,9 +122,12 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
         self.git_program = shutil.which("git")
         self.assertIsNotNone(self.git_program)
         values = {
-            "PATH": os.environ.get("PATH", os.defpath), "LANG": "C",
-            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
-            "GIT_AUTHOR_NAME": "Source fixture", "GIT_COMMITTER_NAME": "Source fixture",
+            "PATH": os.environ.get("PATH", os.defpath),
+            "LANG": "C",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_AUTHOR_NAME": "Source fixture",
+            "GIT_COMMITTER_NAME": "Source fixture",
             "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
             "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
             "GIT_TERMINAL_PROMPT": "0",
@@ -147,18 +150,35 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
             self.notes[version] = path
         self.git("add", "--", "Cargo.toml", "sdk", "docs")
         self.git("commit", "-m", "Synthetic release source fixture")
-        required = mock.patch.object(inputs, "EXACT_INPUTS", (
-            "Cargo.toml", "sdk/local-context-release.v1.json",
-        ))
+        required = mock.patch.object(
+            inputs,
+            "EXACT_INPUTS",
+            (
+                "Cargo.toml",
+                "sdk/local-context-release.v1.json",
+            ),
+        )
         required.start()
         self.addCleanup(required.stop)
 
     def git(self, *arguments):
         return subprocess.run(
-            [self.git_program, "-c", f"core.hooksPath={os.devnull}", "-c",
-             "commit.gpgSign=false", "-c", "core.autocrlf=false", *arguments],
-            cwd=self.root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, timeout=10, check=True,
+            [
+                self.git_program,
+                "-c",
+                f"core.hooksPath={os.devnull}",
+                "-c",
+                "commit.gpgSign=false",
+                "-c",
+                "core.autocrlf=false",
+                *arguments,
+            ],
+            cwd=self.root,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=10,
+            check=True,
         ).stdout
 
     def test_stable_and_alpha_notes_are_bound_from_actual_git_tree(self):
@@ -166,24 +186,40 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
         self.assertTrue(binding["clean"])
         for path in self.notes.values():
             name = path.relative_to(self.root).as_posix()
-            self.assertEqual(binding["files"][name], hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(
+                binding["files"][name], hashlib.sha256(path.read_bytes()).hexdigest()
+            )
 
     def test_check_002_replays_the_retained_tar_tree_and_contract(self):
         binding = inputs.capture(self.root)
         commit = self.git("rev-parse", "HEAD").decode().strip()
         archive = io.BytesIO()
         source = inputs.committed_source(self.root, commit, archive)
-        self.assertEqual(archive.getvalue(), self.git("-c", "tar.umask=0002", "archive", "--format=tar", commit))
-        self.assertEqual(source["tree"], self.git("rev-parse", "HEAD^{tree}").decode().strip())
-        self.assertEqual(source["source_archive"], {
-            "file": "source.tar", "bytes": len(archive.getvalue()),
-            "sha256": hashlib.sha256(archive.getvalue()).hexdigest(),
-        })
-        self.assertEqual(source["contract"], {
-            "path": "sdk/local-context-release.v1.json",
-            "sha256": hashlib.sha256(self.identity.read_bytes()).hexdigest(),
-        })
-        self.assertEqual(inputs.verify_committed_source(self.root, binding, commit), source)
+        self.assertEqual(
+            archive.getvalue(),
+            self.git("-c", "tar.umask=0002", "archive", "--format=tar", commit),
+        )
+        self.assertEqual(
+            source["tree"], self.git("rev-parse", "HEAD^{tree}").decode().strip()
+        )
+        self.assertEqual(
+            source["source_archive"],
+            {
+                "file": "source.tar",
+                "bytes": len(archive.getvalue()),
+                "sha256": hashlib.sha256(archive.getvalue()).hexdigest(),
+            },
+        )
+        self.assertEqual(
+            source["contract"],
+            {
+                "path": "sdk/local-context-release.v1.json",
+                "sha256": hashlib.sha256(self.identity.read_bytes()).hexdigest(),
+            },
+        )
+        self.assertEqual(
+            inputs.verify_committed_source(self.root, binding, commit), source
+        )
         for key in ("commit", "tree", "source_archive", "contract"):
             with self.subTest(key=key):
                 changed = copy.deepcopy(binding)
@@ -210,14 +246,20 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
             }
             (directory / "candidate.json").write_text(json.dumps(candidate))
             # Preserve the recorded length so only hashing the archived bytes detects this.
-            (directory / "source.tar").write_bytes(b"x" * binding["source_archive"]["bytes"])
+            (directory / "source.tar").write_bytes(
+                b"x" * binding["source_archive"]["bytes"]
+            )
             with mock.patch.object(distribution, "ROOT", self.root):
-                with self.assertRaisesRegex(ReleaseError, "retained Git source archive differs"):
+                with self.assertRaisesRegex(
+                    ReleaseError, "retained Git source archive differs"
+                ):
                     distribution.verify_candidate(directory)
 
     def test_new_commit_invalidates_a_receipt_even_if_the_tree_is_identical(self):
         before = inputs.capture(self.root)
-        self.git("commit", "--allow-empty", "-m", "Distinct candidate with the same files")
+        self.git(
+            "commit", "--allow-empty", "-m", "Distinct candidate with the same files"
+        )
         after = inputs.capture(self.root)
         self.assertEqual(before["tree"], after["tree"])
         self.assertEqual(before["contract"], after["contract"])
@@ -232,7 +274,9 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
         second = inputs.capture(self.root, allow_dirty=True)
         name = path.relative_to(self.root).as_posix()
         self.assertNotEqual(first["files"][name], second["files"][name])
-        self.assertEqual(second["files"][name], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertEqual(
+            second["files"][name], hashlib.sha256(path.read_bytes()).hexdigest()
+        )
 
     def test_ignored_untracked_current_notes_cannot_be_omitted(self):
         name = self.notes["0.15.0"].relative_to(self.root).as_posix()
@@ -245,7 +289,9 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
         for version in ("../outside", True, None, "0.15.0/extra", "0.15.0-alpha.0"):
             with self.subTest(version=version):
                 self.identity.write_text(json.dumps({"core_version": version}) + "\n")
-                with self.assertRaisesRegex(ReleaseError, "invalid local SDK source release identity"):
+                with self.assertRaisesRegex(
+                    ReleaseError, "invalid local SDK source release identity"
+                ):
                     inputs.capture(self.root, allow_dirty=True)
 
     def test_identity_mutation_after_hashing_is_refused(self):
@@ -261,7 +307,9 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
             return result
 
         with mock.patch.object(inputs, "digest_secure_file", side_effect=mutate):
-            with self.assertRaisesRegex(ReleaseError, "identity changed during source binding"):
+            with self.assertRaisesRegex(
+                ReleaseError, "identity changed during source binding"
+            ):
                 inputs.capture(self.root)
         self.assertTrue(changed)
 
@@ -366,8 +414,11 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
         self.git_program = shutil.which("git")
         self.assertIsNotNone(self.git_program)
         values = {
-            "PATH": os.defpath, "LANG": "C", "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CONFIG_SYSTEM": os.devnull, "GIT_TERMINAL_PROMPT": "0",
+            "PATH": os.defpath,
+            "LANG": "C",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_TERMINAL_PROMPT": "0",
             "GIT_AUTHOR_NAME": "Config source fixture",
             "GIT_COMMITTER_NAME": "Config source fixture",
             "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
@@ -397,52 +448,89 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
 
     def git(self, *arguments):
         return subprocess.run(
-            [self.git_program, "-c", f"core.hooksPath={os.devnull}", "-c",
-             "commit.gpgSign=false", "-c", "core.autocrlf=false", *arguments],
-            cwd=self.root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, timeout=10, check=True,
+            [
+                self.git_program,
+                "-c",
+                f"core.hooksPath={os.devnull}",
+                "-c",
+                "commit.gpgSign=false",
+                "-c",
+                "core.autocrlf=false",
+                *arguments,
+            ],
+            cwd=self.root,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=10,
+            check=True,
         ).stdout
 
     def test_additional_feature_reducer_import_closure_is_captured(self):
         required = {
-            "benchmarks/reference_app_evidence.py", "benchmarks/task_outcome_evidence.py",
-            "benchmarks/shared_views.py", "benchmarks/broker_storage.py", "benchmarks/broker_load.py",
-            "benchmarks/broker_faults.py", "benchmarks/broker_soak.py", "benchmarks/broker_load.v1.json",
-            "benchmarks/broker_endurance.py", "benchmarks/broker_load_actor.py", "benchmarks/broker_load_actor.mjs", "sdk/fixtures/reference-apps-v1.json",
+            "benchmarks/reference_app_evidence.py",
+            "benchmarks/task_outcome_evidence.py",
+            "benchmarks/shared_views.py",
+            "benchmarks/broker_storage.py",
+            "benchmarks/broker_load.py",
+            "benchmarks/broker_faults.py",
+            "benchmarks/broker_soak.py",
+            "benchmarks/broker_load.v1.json",
+            "benchmarks/broker_endurance.py",
+            "benchmarks/broker_load_actor.py",
+            "benchmarks/broker_load_actor.mjs",
+            "sdk/fixtures/reference-apps-v1.json",
         }
         self.assertTrue(required <= set(inputs.EXACT_INPUTS))
         before = inputs.capture(self.root)
         for name in required:
-            self.assertEqual(before["files"][name], hashlib.sha256((self.root/name).read_bytes()).hexdigest())
-        path = self.root/"benchmarks/broker_load.py"
+            self.assertEqual(
+                before["files"][name],
+                hashlib.sha256((self.root / name).read_bytes()).hexdigest(),
+            )
+        path = self.root / "benchmarks/broker_load.py"
         path.write_text("changed public transitive verifier\n")
         after = inputs.capture(self.root, allow_dirty=True)
         self.assertNotEqual(before["sha256"], after["sha256"])
-        self.assertNotEqual(before["files"]["benchmarks/broker_load.py"], after["files"]["benchmarks/broker_load.py"])
+        self.assertNotEqual(
+            before["files"]["benchmarks/broker_load.py"],
+            after["files"]["benchmarks/broker_load.py"],
+        )
 
     def test_feature_replay_dependency_closure_is_captured(self):
         required = {
             "scripts/release/context_feature_qualification.py",
-            "benchmarks/endurance_evidence.py", "benchmarks/endurance_clock_evidence.py",
-            "benchmarks/retrieval_evidence.py", "benchmarks/durable_update_evidence.py",
+            "benchmarks/endurance_evidence.py",
+            "benchmarks/endurance_clock_evidence.py",
+            "benchmarks/retrieval_evidence.py",
+            "benchmarks/durable_update_evidence.py",
             "benches/context-evaluation/evaluation.py",
             "docs/proposals/context-sdk-0.15.0-release-plan.md",
         }
         self.assertTrue(required <= set(inputs.EXACT_INPUTS))
         first = inputs.capture(self.root)
         for name in required:
-            self.assertEqual(first["files"][name], hashlib.sha256((self.root/name).read_bytes()).hexdigest())
+            self.assertEqual(
+                first["files"][name],
+                hashlib.sha256((self.root / name).read_bytes()).hexdigest(),
+            )
         path = self.root / "benches/context-evaluation/evaluation.py"
         path.write_text("changed public verifier\n")
         self.git("add", "--", "benches/context-evaluation/evaluation.py")
         self.git("commit", "-m", "changed verifier")
         second = inputs.capture(self.root)
-        self.assertNotEqual(first["files"][path.relative_to(self.root).as_posix()], second["files"][path.relative_to(self.root).as_posix()])
+        self.assertNotEqual(
+            first["files"][path.relative_to(self.root).as_posix()],
+            second["files"][path.relative_to(self.root).as_posix()],
+        )
 
     def test_generator_authority_changes_invalidate_unchanged_generated_copies(self):
         pairs = (
             ("sdk/LOCAL_BROKER_GUIDE.md", "sdk/typescript/BROKER_GUIDE.md"),
-            ("sdk/SELECTION_EXPLANATIONS.md", "sdk/typescript/SELECTION_EXPLANATIONS.md"),
+            (
+                "sdk/SELECTION_EXPLANATIONS.md",
+                "sdk/typescript/SELECTION_EXPLANATIONS.md",
+            ),
             ("sdk/SYNTAX_INGESTION.md", "sdk/typescript/SYNTAX_INGESTION.md"),
         )
         self.assertTrue({name for name, _ in pairs} <= set(inputs.EXACT_INPUTS))
@@ -458,13 +546,25 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
                 self.assertTrue(first["clean"])
                 copy_bytes = (self.root / generated).read_bytes()
                 path = self.root / authority
-                self.assertEqual(first["files"][authority], hashlib.sha256(path.read_bytes()).hexdigest())
-                self.assertEqual(first["files"][generated], hashlib.sha256(copy_bytes).hexdigest())
-                path.write_text("Changed canonical guide with old generated copy retained\n")
+                self.assertEqual(
+                    first["files"][authority],
+                    hashlib.sha256(path.read_bytes()).hexdigest(),
+                )
+                self.assertEqual(
+                    first["files"][generated], hashlib.sha256(copy_bytes).hexdigest()
+                )
+                path.write_text(
+                    "Changed canonical guide with old generated copy retained\n"
+                )
                 second = inputs.capture(self.root, allow_dirty=True)
-                self.assertNotEqual(first["files"][authority], second["files"][authority])
+                self.assertNotEqual(
+                    first["files"][authority], second["files"][authority]
+                )
                 self.assertNotEqual(first["sha256"], second["sha256"])
-                self.assertEqual(second["files"][authority], hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertEqual(
+                    second["files"][authority],
+                    hashlib.sha256(path.read_bytes()).hexdigest(),
+                )
                 self.assertEqual(first["files"][generated], second["files"][generated])
                 self.assertEqual((self.root / generated).read_bytes(), copy_bytes)
                 with self.assertRaisesRegex(ReleaseError, "source changed"):
@@ -485,8 +585,9 @@ class BuildConfigSourceBindingTests(unittest.TestCase):
         self.config.write_text("[build]\nincremental = true\n")
         second = inputs.capture(self.root, allow_dirty=True)
         self.assertNotEqual(first["sha256"], second["sha256"])
-        self.assertNotEqual(first["files"][".cargo/config.toml"],
-                            second["files"][".cargo/config.toml"])
+        self.assertNotEqual(
+            first["files"][".cargo/config.toml"], second["files"][".cargo/config.toml"]
+        )
         with self.assertRaisesRegex(ReleaseError, "source changed"):
             inputs.require_unchanged(self.root, first, allow_dirty=True)
 

@@ -9,7 +9,9 @@ import platform
 import re
 import stat
 import sys
+from collections.abc import Callable
 from functools import wraps
+from typing import Literal, Never, overload
 
 _TARGETS = {
     "darwin-arm64": "aarch64-apple-darwin",
@@ -41,13 +43,13 @@ class InspectionError(Exception):
     """Only fixed public codes may cross the CLI boundary."""
 
 
-def _fail(code: str) -> None:
+def _fail(code: str) -> Never:
     raise InspectionError(code)
 
 
-def _public(function):
+def _public[R, **P](function: Callable[P, R]) -> Callable[P, R]:
     @wraps(function)
-    def checked(*args, **kwargs):
+    def checked(*args: P.args, **kwargs: P.kwargs) -> R:
         try:
             return function(*args, **kwargs)
         except InspectionError as error:
@@ -83,6 +85,14 @@ def _directory_fd(path: str) -> int:
     except BaseException:
         os.close(fd)
         raise
+
+
+@overload
+def _file_bytes(path: str, maximum: int, *, digest_only: Literal[False] = False) -> bytes: ...
+
+
+@overload
+def _file_bytes(path: str, maximum: int, *, digest_only: Literal[True]) -> str: ...
 
 
 def _file_bytes(path: str, maximum: int, *, digest_only: bool = False) -> bytes | str:
@@ -137,7 +147,7 @@ def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
 
 def _json(path: str) -> dict[str, object]:
     try:
-        value = json.loads(
+        value: object = json.loads(
             _file_bytes(path, 65536).decode("utf-8"),
             object_pairs_hook=_pairs,
             parse_constant=lambda _: _fail("DoctorMetadata"),
@@ -239,8 +249,8 @@ def inspect_store_size(path: str, *, ownership_profile: str = "posix-no-alias-v1
             _fail("DoctorDirectoryPrivate")
         names = ("broker.sqlite3", "broker.sqlite3-journal", "broker.sqlite3-wal", "broker.sqlite3-shm")
 
-        def sweep():
-            rows = []
+        def sweep() -> list[tuple[int, ...] | None]:
+            rows: list[tuple[int, ...] | None] = []
             for name in names:
                 try:
                     m = os.stat(name, dir_fd=fd, follow_symlinks=False)
@@ -264,7 +274,7 @@ def inspect_store_size(path: str, *, ownership_profile: str = "posix-no-alias-v1
         after = os.fstat(fd)
         lexical = os.stat(path, follow_symlinks=False)
 
-        def identity(m):
+        def identity(m: os.stat_result) -> tuple[int, ...]:
             return (m.st_dev, m.st_ino, m.st_uid, m.st_mode, m.st_mtime_ns, m.st_ctime_ns)
 
         if first != second or identity(before) != identity(after) or identity(after) != identity(lexical):
@@ -303,6 +313,10 @@ def inspect_adapter(path: str | None) -> dict[str, object]:
     return {"metadata_checked": True, "provider_importability": "unverified", "version": version}
 
 
+def _matches(pattern: str, value: object) -> bool:
+    return type(value) is str and re.fullmatch(pattern, value) is not None
+
+
 @_public
 def inspect_operational(
     *,
@@ -339,18 +353,13 @@ def inspect_operational(
     if (
         value["protocol"] != "cigar.context-worker.v1"
         or value["target"] != _TARGETS[platform_key]
-        or any(
-            type(value[k]) is not str or not re.fullmatch(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}", value[k])
-            for k in ("core_version", "sdk_release")
-        )
-        or type(value["sha256"]) is not str
-        or not re.fullmatch("[0-9a-f]{64}", value["sha256"])
+        or any(not _matches(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}", value[k]) for k in ("core_version", "sdk_release"))
+        or not _matches("[0-9a-f]{64}", value["sha256"])
     ):
         _fail("DoctorManifest")
     for key in ("source_archive_sha256", "source_commit", "development_native_build_commit"):
-        if key in value and (
-            type(value[key]) is not str
-            or not re.fullmatch("[0-9a-f]{64}" if key == "source_archive_sha256" else "[0-9a-f]{40}", value[key])
+        if key in value and not _matches(
+            "[0-9a-f]{64}" if key == "source_archive_sha256" else "[0-9a-f]{40}", value[key]
         ):
             _fail("DoctorManifest")
     if "development_only" in value and type(value["development_only"]) is not bool:
@@ -398,7 +407,7 @@ def inspect_operational(
             "physical_size": None,
             **(
                 {"file_size": inspect_store_size(store, ownership_profile=ownership_profile)}
-                if include_store_size
+                if include_store_size and store is not None
                 else {}
             ),
         },
@@ -415,7 +424,8 @@ def inspect_operational(
 def operational_main(argv: list[str]) -> int:
     """Fixed-code parser: no argparse error can echo a supplied path/value."""
     try:
-        values = {}
+        values: dict[str, str] = {}
+        switches: set[str] = set()
         flags = {"--operational", "--read-only", "--json", "--store-size"}
         resource_keys = {
             "--max-checkpoint-bytes": "max_checkpoint_bytes",
@@ -439,18 +449,16 @@ def operational_main(argv: list[str]) -> int:
             _fail("DoctorArguments")
         while args:
             key = args.pop(0)
-            if key in values or key not in flags | names:
+            if key in values or key in switches or key not in flags | names:
                 _fail("DoctorArguments")
             if key in flags:
-                values[key] = True
+                switches.add(key)
             elif not args:
                 _fail("DoctorArguments")
             else:
                 values[key] = args.pop(0)
-        if (
-            not values.get("--operational")
-            or not values.get("--read-only")
-            or not all(key in values for key in ("--worker", "--manifest", "--platform"))
+        if not {"--operational", "--read-only"} <= switches or not all(
+            key in values for key in ("--worker", "--manifest", "--platform")
         ):
             _fail("DoctorArguments")
         settings = None
@@ -466,7 +474,7 @@ def operational_main(argv: list[str]) -> int:
             storage_mode=values.get("--storage-mode", "memory"),
             settings=settings,
             adapter_metadata=values.get("--adapter-metadata"),
-            include_store_size=values.get("--store-size", False),
+            include_store_size="--store-size" in switches,
         )
         result = 0 if report["status"] == "inspected" else 1
     except InspectionError as error:

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import cigar_sdk.native_admission as _native_admission
-
 import copy
 import errno
 import hashlib
@@ -22,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Self, cast
 
+import cigar_sdk.native_admission as _native_admission
 from cigar_sdk._json_frame import FrameEncodingError, encode_frame
 from cigar_sdk.broker_types import (
     LocalBrokerAgentLimits,
@@ -60,9 +59,9 @@ from cigar_sdk.context_types import (
     LocalClaimReview,
     LocalContextLimits,
     LocalContextRequest,
-    LocalRankedContextRequest,
     LocalDocument,
     LocalEdgeKind,
+    LocalRankedContextRequest,
     LocalSelectionExplanation,
     LocalViewAssessment,
     LocalViewSpec,

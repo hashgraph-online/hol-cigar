@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 from types import SimpleNamespace
@@ -27,7 +28,9 @@ class FeatureReleaseBoundaryTests(unittest.TestCase):
         ):
             # Intentionally omit all assembly fields: no candidate or output
             # access is allowed before independent feature qualification exists.
-            with self.assertRaisesRegex(ReleaseError, "feature qualification is unavailable"):
+            with self.assertRaisesRegex(
+                ReleaseError, "feature qualification is unavailable"
+            ):
                 release.assemble(SimpleNamespace())
             compared.assert_not_called()
             queried.assert_not_called()
@@ -36,9 +39,13 @@ class FeatureReleaseBoundaryTests(unittest.TestCase):
     def test_015_verification_cannot_trust_a_legacy_passed_manifest(self):
         with (
             mock.patch.object(distribution, "VERSION", "0.15.0"),
-            mock.patch.object(release.legacy, "verify", return_value={"release": "0.15.0"}) as verified,
+            mock.patch.object(
+                release.legacy, "verify", return_value={"release": "0.15.0"}
+            ) as verified,
         ):
-            with self.assertRaisesRegex(ReleaseError, "legacy installed compatibility matrix"):
+            with self.assertRaisesRegex(
+                ReleaseError, "legacy installed compatibility matrix"
+            ):
                 release.verify(Path("unused-fixture"), "1" * 40, True, "2" * 64)
             verified.assert_not_called()
 
@@ -95,7 +102,9 @@ class InstalledEvidenceTests(unittest.TestCase):
             "versions": release.RUNTIMES["minimum"],
             "source_binding": self.candidate["source_binding"],
             "candidate_artifacts": self.candidate["artifacts"],
-            "platform_artifacts": distribution.platform_artifacts(self.candidate, "darwin-arm64"),
+            "platform_artifacts": distribution.platform_artifacts(
+                self.candidate, "darwin-arm64"
+            ),
             "cases": 172,
             "comparisons": 516,
             "rust_successes": 0,
@@ -149,8 +158,33 @@ class InstalledEvidenceTests(unittest.TestCase):
             )
         install.extend(
             self.log("logs/", name, b"passed\n")
-            for name in ("npm-install", "npm-installed-tests")
+            for name in (
+                "python-inputs-venv",
+                "python-inputs-install",
+                "npm-test-dependencies-install",
+                "npm-install",
+                "npm-installed-tests",
+            )
         )
+        # Use the same public teaching fixtures as the feature replay unit tests.
+        from scripts.release.tests import (
+            test_context_feature_additional_qualification as app_fixtures,
+        )
+
+        fixture = json.loads(
+            (release.ROOT / "sdk/fixtures/reference-apps-v1.json").read_bytes()
+        )
+        app_oracle = SimpleNamespace(
+            **runpy.run_path(str(release.ROOT / "benchmarks/reference_app_evidence.py"))
+        )
+        journals = {}
+        with mock.patch.object(app_fixtures, "reference", app_oracle):
+            for name, (runtime, app) in release.REFERENCE_JOURNEYS.items():
+                journals[name] = app_fixtures.application_output(fixture, app, runtime)
+                install.append(
+                    self.log("logs/", name, canonical_json_bytes(journals[name]))
+                )
+        self.report["reference_apps"] = release.replay_reference_apps(journals)
         offline = []
         for kind in ("wheel", "sdist", "npm"):
             self.report["legacy_exports"][kind] = ["FixtureExport"]
@@ -210,6 +244,7 @@ class InstalledEvidenceTests(unittest.TestCase):
                 "runtime",
                 "versions",
                 "runtime_dependencies",
+                "reference_apps",
             )
         }
         prepared.update(
@@ -252,6 +287,37 @@ class InstalledEvidenceTests(unittest.TestCase):
     def test_complete_retained_results_pass(self):
         self.assertEqual(self.verify(), self.report)
 
+    def test_node_test_dependencies_install_is_required_in_both_receipts(self):
+        prepared = json.loads(self.files["prepare.json"])
+        shortened = [
+            step
+            for step in prepared["checks"]
+            if step["name"] != "npm-test-dependencies-install"
+        ]
+        prepared["checks"] = self.report["installation_checks"] = shortened
+        self.put("prepare.json", prepared)
+        self.put("qualification.json", self.report)
+        with self.assertRaisesRegex(
+            ReleaseError, "required qualification checks missing"
+        ):
+            self.verify()
+
+    def test_rejects_rehashed_reference_journal_with_a_private_grant_still_live(self):
+        name = "node-reference-department"
+        journal = json.loads(self.files[f"logs/{name}.stdout"])
+        journal["result"]["revoked_dispatched"] = True
+        content = canonical_json_bytes(journal)
+        self.files[f"logs/{name}.stdout"] = content
+        next(
+            step for step in self.report["installation_checks"] if step["name"] == name
+        )["stdout"] = self.record(content)
+        prepared = json.loads(self.files["prepare.json"])
+        prepared["checks"] = self.report["installation_checks"]
+        self.put("prepare.json", prepared)
+        self.put("qualification.json", self.report)
+        with self.assertRaisesRegex(ReleaseError, "reference application oracle"):
+            self.verify()
+
     def test_installed_worker_and_packages_must_match_the_compared_platform(self):
         prepared = json.loads(self.files["prepare.json"])
         for name in self.report["platform_artifacts"]:
@@ -262,7 +328,9 @@ class InstalledEvidenceTests(unittest.TestCase):
                 prepared["platform_artifacts"] = report["platform_artifacts"]
                 self.put("prepare.json", prepared)
                 self.put("qualification.json", report)
-                with self.assertRaisesRegex(ReleaseError, "different source or archives"):
+                with self.assertRaisesRegex(
+                    ReleaseError, "different source or archives"
+                ):
                     self.verify()
 
     def test_failed_or_omitted_checks_cannot_hide_behind_passed_summary(self):
@@ -510,36 +578,56 @@ class IndependentBuildTests(unittest.TestCase):
     def test_comparison_joins_both_build_receipts_and_all_seven_platforms(self):
         platforms = distribution.context_platforms.platforms()
         source = {
-            "commit": "1" * 40, "tree": "2" * 40,
-            "source_archive": {"file": "source.tar", "bytes": 10240, "sha256": "3" * 64},
-            "contract": {"path": "sdk/local-context-release.v1.json", "sha256": "4" * 64},
+            "commit": "1" * 40,
+            "tree": "2" * 40,
+            "source_archive": {
+                "file": "source.tar",
+                "bytes": 10240,
+                "sha256": "3" * 64,
+            },
+            "contract": {
+                "path": "sdk/local-context-release.v1.json",
+                "sha256": "4" * 64,
+            },
         }
         names = distribution.artifact_names(set(platforms))
         left = {
-            "builder": "first", "source_binding": source, "platforms": sorted(platforms),
+            "builder": "first",
+            "source_binding": source,
+            "platforms": sorted(platforms),
             "workers": {
                 key: {"worker": {"sha256": hashlib.sha256(key.encode()).hexdigest()}}
                 for key in platforms
             },
-            "artifacts": {name: {"sha256": hashlib.sha256(name.encode()).hexdigest()} for name in names},
+            "artifacts": {
+                name: {"sha256": hashlib.sha256(name.encode()).hexdigest()}
+                for name in names
+            },
         }
         right = dict(left, builder="second")
         receipt = distribution.compare_verified_builds(left, right, source["commit"])
         self.assertEqual(receipt["source_commit"], source["commit"])
         for key in ("tree", "source_archive", "contract"):
             self.assertEqual(receipt[key], source[key])
-        self.assertEqual(receipt["candidate_receipts_sha256"], {
-            row["builder"]: hashlib.sha256(canonical_json_bytes(row)).hexdigest()
-            for row in (left, right)
-        })
+        self.assertEqual(
+            receipt["candidate_receipts_sha256"],
+            {
+                row["builder"]: hashlib.sha256(canonical_json_bytes(row)).hexdigest()
+                for row in (left, right)
+            },
+        )
         self.assertEqual(set(receipt["platform_artifacts"]), set(platforms))
         for key, metadata in platforms.items():
             worker = f"native/{key}/{metadata['executable']}"
             wheel = f"hol_cigar-{distribution.PYTHON_VERSION}-py3-none-{metadata['wheel_tag']}.whl"
             artifacts = receipt["platform_artifacts"][key]
-            self.assertEqual(artifacts[worker], left["workers"][key]["worker"]["sha256"])
+            self.assertEqual(
+                artifacts[worker], left["workers"][key]["worker"]["sha256"]
+            )
             self.assertEqual(artifacts[wheel], left["artifacts"][wheel]["sha256"])
-            self.assertEqual(set(artifacts), distribution.artifact_names({key}) | {worker})
+            self.assertEqual(
+                set(artifacts), distribution.artifact_names({key}) | {worker}
+            )
 
     def test_different_worker_or_archive_bytes_block_assembly(self):
         left = {

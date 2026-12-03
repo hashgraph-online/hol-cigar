@@ -1,4 +1,14 @@
-def run(
+"""Historical nested runner with its enclosing test-supplied bindings."""
+
+import subprocess
+import time
+from pathlib import Path
+
+
+def predecessor_runner(
+    ROOT, env, logs, checks, output, digest, canonical_json_bytes, ReleaseError
+):
+    def run(
         name: str, command: list, *, cwd: Path = ROOT, input_bytes: bytes | None = None
     ) -> bytes:
         print(name, flush=True)
@@ -30,3 +40,5 @@ def run(
         if result.returncode:
             raise ReleaseError(f"{name} failed; inspect {logs}")
         return result.stdout
+
+    return run

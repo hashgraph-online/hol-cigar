@@ -44,26 +44,26 @@ EXACT_INPUTS = (
     "scripts/release/context_native_sources.py",
     "scripts/release/context_distribution.py",
     "scripts/release/context_distribution_release.py",
-    'scripts/release/context_feature_qualification.py',
-    'benchmarks/endurance_evidence.py',
-    'benchmarks/endurance_clock_evidence.py',
-    'benchmarks/retrieval_evidence.py',
-    'benchmarks/durable_update_evidence.py',
-    'benches/context-evaluation/evaluation.py',
-    'docs/proposals/context-sdk-0.15.0-release-plan.md',
-    'benchmarks/reference_app_evidence.py',
-    'benchmarks/task_outcome_evidence.py',
-    'benchmarks/shared_views.py',
-    'benchmarks/broker_storage.py',
-    'benchmarks/broker_load.py',
-    'benchmarks/broker_faults.py',
-    'benchmarks/broker_soak.py',
-    'benchmarks/broker_load.v1.json',
-    'benchmarks/broker_endurance.py',
-    'benchmarks/broker_load_actor.py',
-    'benchmarks/broker_load_actor.mjs',
-    'sdk/fixtures/reference-apps-v1.json',
-
+    "scripts/release/context_feature_qualification.py",
+    "benchmarks/endurance_evidence.py",
+    "benchmarks/endurance_clock_evidence.py",
+    "benchmarks/retrieval_evidence.py",
+    "benchmarks/durable_update_evidence.py",
+    "benches/context-evaluation/evaluation.py",
+    "docs/proposals/context-sdk-0.15.0-release-plan.md",
+    "benchmarks/reference_app_evidence.py",
+    "examples/context-reference-apps/node-demo.mjs",
+    "benchmarks/task_outcome_evidence.py",
+    "benchmarks/shared_views.py",
+    "benchmarks/broker_storage.py",
+    "benchmarks/broker_load.py",
+    "benchmarks/broker_faults.py",
+    "benchmarks/broker_soak.py",
+    "benchmarks/broker_load.v1.json",
+    "benchmarks/broker_endurance.py",
+    "benchmarks/broker_load_actor.py",
+    "benchmarks/broker_load_actor.mjs",
+    "sdk/fixtures/reference-apps-v1.json",
     "scripts/release/context_dependency_evidence.py",
     "scripts/release/check_context_version.py",
     "scripts/release/check_python_coverage.py",
@@ -188,17 +188,37 @@ def committed_source(root: Path, commit: str, output: BinaryIO | None = None) ->
     """Reproduce the CHECK-002 identity from Git objects, optionally retaining the tar."""
     if not isinstance(commit, str) or re.fullmatch(r"[0-9a-f]{40}", commit) is None:
         raise ReleaseError("CHECK-002 requires the full Git commit")
-    if _git(root, "--no-replace-objects", "cat-file", "-t", commit).strip() != b"commit":
+    if (
+        _git(root, "--no-replace-objects", "cat-file", "-t", commit).strip()
+        != b"commit"
+    ):
         raise ReleaseError("CHECK-002 source is not a commit")
-    tree = _git(root, "--no-replace-objects", "rev-parse", f"{commit}^{{tree}}").decode().strip()
-    contract = _git(root, "--no-replace-objects", "cat-file", "blob", f"{commit}:{RELEASE_CONTRACT}")
+    tree = (
+        _git(root, "--no-replace-objects", "rev-parse", f"{commit}^{{tree}}")
+        .decode()
+        .strip()
+    )
+    contract = _git(
+        root, "--no-replace-objects", "cat-file", "blob", f"{commit}:{RELEASE_CONTRACT}"
+    )
     command = [
-        "git", "--no-replace-objects", "-C", str(root), "-c", "tar.umask=0002",
-        "-c", "core.autocrlf=false", "archive", "--format=tar", commit,
+        "git",
+        "--no-replace-objects",
+        "-C",
+        str(root),
+        "-c",
+        "tar.umask=0002",
+        "-c",
+        "core.autocrlf=false",
+        "archive",
+        "--format=tar",
+        commit,
     ]
     digest = hashlib.sha256()
     size = 0
-    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as child:
+    with subprocess.Popen(
+        command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE
+    ) as child:
         assert child.stdout is not None
         with child.stdout as archive:
             while chunk := archive.read(1024 * 1024):
@@ -211,8 +231,15 @@ def committed_source(root: Path, commit: str, output: BinaryIO | None = None) ->
     return {
         "commit": commit,
         "tree": tree,
-        "source_archive": {"file": SOURCE_ARCHIVE, "bytes": size, "sha256": digest.hexdigest()},
-        "contract": {"path": RELEASE_CONTRACT, "sha256": hashlib.sha256(contract).hexdigest()},
+        "source_archive": {
+            "file": SOURCE_ARCHIVE,
+            "bytes": size,
+            "sha256": digest.hexdigest(),
+        },
+        "contract": {
+            "path": RELEASE_CONTRACT,
+            "sha256": hashlib.sha256(contract).hexdigest(),
+        },
     }
 
 
@@ -221,7 +248,8 @@ def verify_committed_source(root: Path, binding: dict, commit: str) -> dict:
     if (
         binding.get("clean") is not True
         or any(binding.get(key) != value for key, value in expected.items())
-        or binding.get("files", {}).get(RELEASE_CONTRACT) != expected["contract"]["sha256"]
+        or binding.get("files", {}).get(RELEASE_CONTRACT)
+        != expected["contract"]["sha256"]
     ):
         raise ReleaseError("CHECK-002 source binding differs from the committed source")
     return expected
@@ -240,7 +268,12 @@ def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
             "SDK release build requires a clean checkout; --allow-dirty is diagnostic only"
         )
     tracked = _git(
-        root, "ls-files", "-z", "--", *EXACT_INPUTS, *SOURCE_DIRECTORIES,
+        root,
+        "ls-files",
+        "-z",
+        "--",
+        *EXACT_INPUTS,
+        *SOURCE_DIRECTORIES,
         *RELEASE_NOTES_INPUTS,
     )
     names = sorted(name.decode("utf-8") for name in tracked.split(b"\0") if name)
@@ -268,22 +301,30 @@ def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
         # choosing claims from a changed file or a version-shaped path input.
         path = root / identity_name
         descriptor = os.open(
-            path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            path,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
         )
         with os.fdopen(descriptor, "rb") as stream:
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                 raise ReleaseError("SDK source release identity must be a regular file")
             payload = stream.read(64 * 1024 + 1)
-        if len(payload) > 64 * 1024 or hashlib.sha256(payload).hexdigest() != source[identity_name]:
+        if (
+            len(payload) > 64 * 1024
+            or hashlib.sha256(payload).hexdigest() != source[identity_name]
+        ):
             raise ReleaseError("SDK release identity changed during source binding")
         identity = load_json_bytes(payload, identity_name)
         version = identity.get("core_version") if type(identity) is dict else None
-        if type(version) is not str or len(version) > 64 or re.fullmatch(
-            r"0\.\d+\.\d+(?:-alpha\.[1-9]\d*)?", version
-        ) is None:
+        if (
+            type(version) is not str
+            or len(version) > 64
+            or re.fullmatch(r"0\.\d+\.\d+(?:-alpha\.[1-9]\d*)?", version) is None
+        ):
             raise ReleaseError("invalid local SDK source release identity")
         if f"docs/release/context-sdk-{version}-notes.md" not in source:
-            raise ReleaseError("SDK source binding is missing the declared release notes")
+            raise ReleaseError(
+                "SDK source binding is missing the declared release notes"
+            )
     commit = _git(root, "rev-parse", "HEAD").decode().strip()
     epoch = int(_git(root, "show", "-s", "--format=%ct", commit).decode().strip())
     if not 0 <= epoch <= 253_402_300_799:

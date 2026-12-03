@@ -513,7 +513,7 @@ def _interchange_document(document: Any) -> dict[str, Any]:
     prefixes = document["prefix"]
     _require(type(prefixes) is dict and {"cigar", "record"} <= set(prefixes) <= set(PREFIXES))
     _require(all(value == PREFIXES[key] for key, value in prefixes.items()))
-    result = {"prefix": dict(PREFIXES)}
+    result: dict[str, Any] = {"prefix": dict(PREFIXES)}
     total = 0
     for section in SECTIONS:
         values = document.get(section, {})
@@ -525,7 +525,11 @@ def _interchange_document(document: Any) -> dict[str, Any]:
             _require(type(original) is dict)
             attrs = dict(original)
             if section in RELATIONS:
-                _require(type(identity) is str and len(identity) <= 130 and re.fullmatch(r"_:[A-Za-z][A-Za-z0-9_]{0,127}", identity) is not None)
+                _require(
+                    type(identity) is str
+                    and len(identity) <= 130
+                    and re.fullmatch(r"_:[A-Za-z][A-Za-z0-9_]{0,127}", identity) is not None
+                )
                 _require(set(attrs) == set(RELATIONS[section]))
                 identity = "_:r_" + _digest([section, attrs])
                 _require(identity not in result[section], "DuplicateProvRelation")
@@ -534,9 +538,17 @@ def _interchange_document(document: Any) -> dict[str, Any]:
                 for key in ("cigar:startLine", "cigar:endLine"):
                     value = attrs.get(key)
                     if type(value) is dict:
-                        _require(set(value) == {"$", "type"} and value["type"] in ("xsd:int", "xsd:integer", "xsd:long", "xsd:positiveInteger", "xsd:nonNegativeInteger"))
+                        _require(
+                            set(value) == {"$", "type"}
+                            and value["type"]
+                            in ("xsd:int", "xsd:integer", "xsd:long", "xsd:positiveInteger", "xsd:nonNegativeInteger")
+                        )
                         lexical = value["$"]
-                        _require(type(lexical) is str and len(lexical) <= 33 and re.fullmatch(r"[+-]?[0-9]{1,32}", lexical) is not None)
+                        _require(
+                            type(lexical) is str
+                            and len(lexical) <= 33
+                            and re.fullmatch(r"[+-]?[0-9]{1,32}", lexical) is not None
+                        )
                         number = int(lexical)
                         _require(abs(number) <= MAX_SAFE_INTEGER)
                         if value["type"] == "xsd:int":
@@ -558,17 +570,25 @@ def _interchange_document(document: Any) -> dict[str, Any]:
                     _require(type(value) is dict and set(value) == {"$", "type"} and value["type"] == "xsd:dateTime")
                     lexical = value["$"]
                     _require(type(lexical) is str and len(lexical) <= 40)
-                    match = re.fullmatch(r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})", lexical)
-                    _require(match is not None)
+                    match = re.fullmatch(
+                        r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})",
+                        lexical,
+                    )
+                    if match is None:
+                        raise ProvError("InvalidProvInput")
                     fraction = match[2] or ""
                     _require(not fraction[3:].strip("0"))
                     offset = match[3]
                     if offset != "Z":
-                        _require(int(offset[1:3]) <= 14 and int(offset[4:]) <= 59 and (int(offset[1:3]) != 14 or int(offset[4:]) == 0))
+                        _require(
+                            int(offset[1:3]) <= 14
+                            and int(offset[4:]) <= 59
+                            and (int(offset[1:3]) != 14 or int(offset[4:]) == 0)
+                        )
                     try:
                         date = datetime.fromisoformat(lexical).astimezone(UTC)
                         normalized = date.isoformat(timespec="milliseconds").replace("+00:00", "Z")
-                    except (ValueError, OverflowError):
+                    except ValueError, OverflowError:
                         raise ProvError("InvalidProvInput") from None
                     attrs[key] = {"$": normalized, "type": "xsd:dateTime"}
             result[section][identity] = attrs
@@ -584,17 +604,22 @@ def parse_interchange_json(payload: str | bytes, *, expected_domain: str) -> dic
     """
     _require(type(payload) in (str, bytes))
     try:
-        data = payload.encode("utf-8") if type(payload) is str else payload
+        data = payload.encode("utf-8") if isinstance(payload, str) else payload
         _require(len(data) <= MAX_BYTES, "ProvLimitExceeded")
+
         def members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             value: dict[str, Any] = {}
             for key, item in pairs:
                 _require(key not in value)
                 value[key] = item
             return value
+
         def nonfinite(_: str) -> None:
             raise ProvError("InvalidProvInput")
-        document = _interchange_document(json.loads(data.decode("utf-8"), object_pairs_hook=members, parse_constant=nonfinite))
+
+        document = _interchange_document(
+            json.loads(data.decode("utf-8"), object_pairs_hook=members, parse_constant=nonfinite)
+        )
         _validate(document, expected_domain)
         return document
     except (UnicodeError, TypeError, ValueError, OverflowError, RecursionError) as error:
