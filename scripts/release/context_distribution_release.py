@@ -25,6 +25,7 @@ from urllib.request import Request, urlopen
 import context_distribution as distribution
 import context_platforms
 import context_sdk_beta as legacy
+import context_sdk_inputs
 from qualify_context_distribution import PROTOBUF_VERSIONS, RUNTIMES
 from context_sdk_cases import build_cases
 from release_lib import (
@@ -124,7 +125,10 @@ def validate_qualification(
         == candidate["source_binding"]
         and report["candidate_artifacts"]
         == prepared["candidate_artifacts"]
-        == candidate["artifacts"],
+        == candidate["artifacts"]
+        and report.get("platform_artifacts")
+        == prepared.get("platform_artifacts")
+        == distribution.platform_artifacts(candidate, key),
         "installed qualification refers to different source or archives",
     )
     install_names = {
@@ -724,6 +728,12 @@ def verify(
         and first["source_binding"]["commit"] == commit
         and first["source_binding"]["clean"] is True,
         "retained source bindings differ",
+    )
+    context_sdk_inputs.verify_committed_source(ROOT, first["source_binding"], commit)
+    require(
+        raw_json(retained, "comparison.json")
+        == distribution.compare_verified_builds(first, second, commit),
+        "retained CHECK-002 comparison differs from the two builders",
     )
     require(
         first["diagnostic"] is False

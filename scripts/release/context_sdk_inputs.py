@@ -8,10 +8,14 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+from typing import BinaryIO
 
 from evidence_workspace import digest_secure_file
 from release_lib import ReleaseError, canonical_json_bytes, load_json_bytes
 
+
+RELEASE_CONTRACT = "sdk/local-context-release.v1.json"
+SOURCE_ARCHIVE = "source.tar"
 
 EXACT_INPUTS = (
     ".cargo/config.toml",
@@ -28,7 +32,7 @@ EXACT_INPUTS = (
     "sdk/SELECTION_EXPLANATIONS.md",
     "sdk/SYNTAX_INGESTION.md",
     "sdk/local-context-llms.txt",
-    "sdk/local-context-release.v1.json",
+    RELEASE_CONTRACT,
     "sdk/context-toolchain.v1.json",
     "sdk/capabilities-v1.json",
     "sdk/workflow-context-session.v1.json",
@@ -180,6 +184,49 @@ def _git(root: Path, *arguments: str) -> bytes:
     return result.stdout
 
 
+def committed_source(root: Path, commit: str, output: BinaryIO | None = None) -> dict:
+    """Reproduce the CHECK-002 identity from Git objects, optionally retaining the tar."""
+    if not isinstance(commit, str) or re.fullmatch(r"[0-9a-f]{40}", commit) is None:
+        raise ReleaseError("CHECK-002 requires the full Git commit")
+    if _git(root, "--no-replace-objects", "cat-file", "-t", commit).strip() != b"commit":
+        raise ReleaseError("CHECK-002 source is not a commit")
+    tree = _git(root, "--no-replace-objects", "rev-parse", f"{commit}^{{tree}}").decode().strip()
+    contract = _git(root, "--no-replace-objects", "cat-file", "blob", f"{commit}:{RELEASE_CONTRACT}")
+    command = [
+        "git", "--no-replace-objects", "-C", str(root), "-c", "tar.umask=0002",
+        "-c", "core.autocrlf=false", "archive", "--format=tar", commit,
+    ]
+    digest = hashlib.sha256()
+    size = 0
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as child:
+        assert child.stdout is not None
+        with child.stdout as archive:
+            while chunk := archive.read(1024 * 1024):
+                digest.update(chunk)
+                size += len(chunk)
+                if output is not None:
+                    output.write(chunk)
+        if child.wait() != 0 or not size:
+            raise ReleaseError("cannot archive the CHECK-002 source commit")
+    return {
+        "commit": commit,
+        "tree": tree,
+        "source_archive": {"file": SOURCE_ARCHIVE, "bytes": size, "sha256": digest.hexdigest()},
+        "contract": {"path": RELEASE_CONTRACT, "sha256": hashlib.sha256(contract).hexdigest()},
+    }
+
+
+def verify_committed_source(root: Path, binding: dict, commit: str) -> dict:
+    expected = committed_source(root, commit)
+    if (
+        binding.get("clean") is not True
+        or any(binding.get(key) != value for key, value in expected.items())
+        or binding.get("files", {}).get(RELEASE_CONTRACT) != expected["contract"]["sha256"]
+    ):
+        raise ReleaseError("CHECK-002 source binding differs from the committed source")
+    return expected
+
+
 def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
     """Bind tracked source bytes and revision without reading envs or generated trees.
 
@@ -215,7 +262,7 @@ def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
         )
     if not set(EXACT_INPUTS) <= set(source):
         raise ReleaseError("SDK source binding is missing a tracked build input")
-    identity_name = "sdk/local-context-release.v1.json"
+    identity_name = RELEASE_CONTRACT
     if identity_name in source:
         # Parse exactly the identity bytes already bound above, rather than
         # choosing claims from a changed file or a version-shaped path input.
@@ -237,12 +284,18 @@ def capture(root: Path, *, allow_dirty: bool = False) -> dict[str, object]:
             raise ReleaseError("invalid local SDK source release identity")
         if f"docs/release/context-sdk-{version}-notes.md" not in source:
             raise ReleaseError("SDK source binding is missing the declared release notes")
-    epoch = int(_git(root, "show", "-s", "--format=%ct", "HEAD").decode().strip())
+    commit = _git(root, "rev-parse", "HEAD").decode().strip()
+    epoch = int(_git(root, "show", "-s", "--format=%ct", commit).decode().strip())
     if not 0 <= epoch <= 253_402_300_799:
         raise ReleaseError("invalid source commit timestamp")
+    revision = {"commit": commit}
+    if not status and identity_name in source:
+        revision = committed_source(root, commit)
+        if revision["contract"]["sha256"] != source[identity_name]:
+            raise ReleaseError("SDK release contract differs from the committed source")
     return {
         "schema": "cigar.context-sdk-source-binding.v1",
-        "commit": _git(root, "rev-parse", "HEAD").decode().strip(),
+        **revision,
         "clean": not bool(status),
         "source_date_epoch": epoch,
         "files": source,

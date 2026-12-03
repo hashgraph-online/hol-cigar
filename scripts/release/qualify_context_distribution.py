@@ -585,6 +585,8 @@ def prepare(args) -> None:
         "cases": distribution.file_record(output / "cases.json"),
         "programs": distribution.file_record(output / "programs.json"),
     }
+    if not report["diagnostic"]:
+        document["platform_artifacts"] = distribution.platform_artifacts(report, args.platform)
     (output / "prepare.json").write_bytes(canonical_json_bytes(document))
     print(
         json.dumps(
@@ -873,6 +875,8 @@ def offline(args) -> None:
         "runtime_dependencies": prepared["runtime_dependencies"],
         "offline_checks": runner.checks,
     }
+    if not prepared["diagnostic"]:
+        report["platform_artifacts"] = prepared["platform_artifacts"]
     (output / "qualification.json").write_bytes(canonical_json_bytes(report))
     print(
         json.dumps(

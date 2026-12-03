@@ -54,7 +54,11 @@ class InstalledEvidenceTests(unittest.TestCase):
         self.files = {}
         self.candidate = {
             "source_binding": {"commit": "1" * 40},
-            "artifacts": {"archive": "digest"},
+            "artifacts": {
+                name: self.record(name.encode())
+                for name in distribution.artifact_names({"darwin-arm64"})
+            },
+            "workers": {"darwin-arm64": {"worker": {"sha256": "b" * 64}}},
         }
         cases = build_cases(release.ROOT)
         self.put("cases.json", cases)
@@ -91,6 +95,7 @@ class InstalledEvidenceTests(unittest.TestCase):
             "versions": release.RUNTIMES["minimum"],
             "source_binding": self.candidate["source_binding"],
             "candidate_artifacts": self.candidate["artifacts"],
+            "platform_artifacts": distribution.platform_artifacts(self.candidate, "darwin-arm64"),
             "cases": 172,
             "comparisons": 516,
             "rust_successes": 0,
@@ -199,6 +204,7 @@ class InstalledEvidenceTests(unittest.TestCase):
             for key in (
                 "source_binding",
                 "candidate_artifacts",
+                "platform_artifacts",
                 "diagnostic",
                 "platform",
                 "runtime",
@@ -245,6 +251,19 @@ class InstalledEvidenceTests(unittest.TestCase):
 
     def test_complete_retained_results_pass(self):
         self.assertEqual(self.verify(), self.report)
+
+    def test_installed_worker_and_packages_must_match_the_compared_platform(self):
+        prepared = json.loads(self.files["prepare.json"])
+        for name in self.report["platform_artifacts"]:
+            with self.subTest(name=name):
+                report = copy.deepcopy(self.report)
+                report["platform_artifacts"][name] = "0" * 64
+                # Even two mutually consistent installed receipts cannot rebind a payload.
+                prepared["platform_artifacts"] = report["platform_artifacts"]
+                self.put("prepare.json", prepared)
+                self.put("qualification.json", report)
+                with self.assertRaisesRegex(ReleaseError, "different source or archives"):
+                    self.verify()
 
     def test_failed_or_omitted_checks_cannot_hide_behind_passed_summary(self):
         for change in ("failed", "omitted", "duplicate"):
@@ -487,6 +506,40 @@ class IndependentBuildTests(unittest.TestCase):
     def test_same_build_cannot_be_its_own_comparison(self):
         with self.assertRaisesRegex(ReleaseError, "distinct"):
             distribution.compare_candidates(Path("one"), Path("one"), "1" * 40)
+
+    def test_comparison_joins_both_build_receipts_and_all_seven_platforms(self):
+        platforms = distribution.context_platforms.platforms()
+        source = {
+            "commit": "1" * 40, "tree": "2" * 40,
+            "source_archive": {"file": "source.tar", "bytes": 10240, "sha256": "3" * 64},
+            "contract": {"path": "sdk/local-context-release.v1.json", "sha256": "4" * 64},
+        }
+        names = distribution.artifact_names(set(platforms))
+        left = {
+            "builder": "first", "source_binding": source, "platforms": sorted(platforms),
+            "workers": {
+                key: {"worker": {"sha256": hashlib.sha256(key.encode()).hexdigest()}}
+                for key in platforms
+            },
+            "artifacts": {name: {"sha256": hashlib.sha256(name.encode()).hexdigest()} for name in names},
+        }
+        right = dict(left, builder="second")
+        receipt = distribution.compare_verified_builds(left, right, source["commit"])
+        self.assertEqual(receipt["source_commit"], source["commit"])
+        for key in ("tree", "source_archive", "contract"):
+            self.assertEqual(receipt[key], source[key])
+        self.assertEqual(receipt["candidate_receipts_sha256"], {
+            row["builder"]: hashlib.sha256(canonical_json_bytes(row)).hexdigest()
+            for row in (left, right)
+        })
+        self.assertEqual(set(receipt["platform_artifacts"]), set(platforms))
+        for key, metadata in platforms.items():
+            worker = f"native/{key}/{metadata['executable']}"
+            wheel = f"hol_cigar-{distribution.PYTHON_VERSION}-py3-none-{metadata['wheel_tag']}.whl"
+            artifacts = receipt["platform_artifacts"][key]
+            self.assertEqual(artifacts[worker], left["workers"][key]["worker"]["sha256"])
+            self.assertEqual(artifacts[wheel], left["artifacts"][wheel]["sha256"])
+            self.assertEqual(set(artifacts), distribution.artifact_names({key}) | {worker})
 
     def test_different_worker_or_archive_bytes_block_assembly(self):
         left = {

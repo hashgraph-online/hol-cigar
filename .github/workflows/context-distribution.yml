@@ -100,6 +100,7 @@ jobs:
             ${{ runner.temp }}/candidate/logs/
             ${{ runner.temp }}/candidate/typescript-tests/
             ${{ runner.temp }}/candidate/candidate.json
+            ${{ runner.temp }}/candidate/source.tar
             ${{ runner.temp }}/candidate/checks.json
 
   compare:
@@ -121,7 +122,14 @@ jobs:
         run: |
           python3 scripts/release/context_distribution.py compare \
             --first "${RUNNER_TEMP}/candidates/context-distribution-first" \
-            --second "${RUNNER_TEMP}/candidates/context-distribution-second" --commit "${GITHUB_SHA}"
+            --second "${RUNNER_TEMP}/candidates/context-distribution-second" --commit "${GITHUB_SHA}" \
+            --output "${RUNNER_TEMP}/comparison.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: context-check-002-comparison
+          path: ${{ runner.temp }}/comparison.json
+          if-no-files-found: error
+          retention-days: 14
 
   installed:
     needs: compare

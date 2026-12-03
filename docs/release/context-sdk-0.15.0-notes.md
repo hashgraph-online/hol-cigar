@@ -15,6 +15,37 @@ Employee identity, connector permissions and external action approval remain
 the responsibility of the application or deployment using CIGAR. Honey is
 optional.
 
+## Offline installation from the candidate archives
+
+Start in an empty consumer directory, outside the source checkout. Stage the
+target's 0.15.0 wheel, a compatible protobuf wheel, `hol-org-cigar-0.15.0.tgz`
+and `bufbuild-protobuf-2.12.1.tgz` in `archives/`. Use the hashes for your
+target from the CI comparison and the dependency inventory for your runtime.
+The wheel includes the worker for its platform. The full npm archive includes
+the workers for all declared platforms.
+
+Use CPython 3.14 on macOS or Linux.
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install --no-index --only-binary=:all: --find-links=archives hol-cigar==0.15.0
+.venv/bin/cigar-context doctor --json
+```
+
+Use Node 24.22.1 or a supported later 24.x patch.
+
+```sh
+npm install --offline --ignore-scripts --no-audit --no-fund ./archives/bufbuild-protobuf-2.12.1.tgz ./archives/hol-org-cigar-0.15.0.tgz
+./node_modules/.bin/cigar-context doctor --json
+```
+
+Each doctor report should return `status: ready` and `compile_verified: true`.
+The CI workflow defines seven targets and two runtime cohorts. Check that its
+receipts identify the same commit, Git tree, source archive and SDK contract
+as the packages being installed.
+
+## Changes in 0.15.0
+
 The candidate adds the following capabilities:
 
 - Opt-in rank-preserving context selection, dependency-aware budget preflight

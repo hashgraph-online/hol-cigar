@@ -1,5 +1,7 @@
+import copy
 from pathlib import Path
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -165,6 +167,63 @@ class ReleaseNotesSourceBindingTests(unittest.TestCase):
         for path in self.notes.values():
             name = path.relative_to(self.root).as_posix()
             self.assertEqual(binding["files"][name], hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_check_002_replays_the_retained_tar_tree_and_contract(self):
+        binding = inputs.capture(self.root)
+        commit = self.git("rev-parse", "HEAD").decode().strip()
+        archive = io.BytesIO()
+        source = inputs.committed_source(self.root, commit, archive)
+        self.assertEqual(archive.getvalue(), self.git("-c", "tar.umask=0002", "archive", "--format=tar", commit))
+        self.assertEqual(source["tree"], self.git("rev-parse", "HEAD^{tree}").decode().strip())
+        self.assertEqual(source["source_archive"], {
+            "file": "source.tar", "bytes": len(archive.getvalue()),
+            "sha256": hashlib.sha256(archive.getvalue()).hexdigest(),
+        })
+        self.assertEqual(source["contract"], {
+            "path": "sdk/local-context-release.v1.json",
+            "sha256": hashlib.sha256(self.identity.read_bytes()).hexdigest(),
+        })
+        self.assertEqual(inputs.verify_committed_source(self.root, binding, commit), source)
+        for key in ("commit", "tree", "source_archive", "contract"):
+            with self.subTest(key=key):
+                changed = copy.deepcopy(binding)
+                del changed[key]
+                with self.assertRaisesRegex(ReleaseError, "CHECK-002 source binding"):
+                    inputs.verify_committed_source(self.root, changed, commit)
+        changed = copy.deepcopy(binding)
+        changed["source_archive"]["sha256"] = "f" * 64
+        with self.assertRaisesRegex(ReleaseError, "CHECK-002 source binding"):
+            inputs.verify_committed_source(self.root, changed, commit)
+
+    def test_candidate_verifier_reads_the_retained_source_archive(self):
+        import context_distribution as distribution
+
+        binding = inputs.capture(self.root)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            candidate = {
+                "schema": "cigar.context-distribution-candidate.v1",
+                "release": distribution.VERSION,
+                "diagnostic": False,
+                "platforms": sorted(distribution.context_platforms.platforms()),
+                "source_binding": binding,
+            }
+            (directory / "candidate.json").write_text(json.dumps(candidate))
+            # Preserve the recorded length so only hashing the archived bytes detects this.
+            (directory / "source.tar").write_bytes(b"x" * binding["source_archive"]["bytes"])
+            with mock.patch.object(distribution, "ROOT", self.root):
+                with self.assertRaisesRegex(ReleaseError, "retained Git source archive differs"):
+                    distribution.verify_candidate(directory)
+
+    def test_new_commit_invalidates_a_receipt_even_if_the_tree_is_identical(self):
+        before = inputs.capture(self.root)
+        self.git("commit", "--allow-empty", "-m", "Distinct candidate with the same files")
+        after = inputs.capture(self.root)
+        self.assertEqual(before["tree"], after["tree"])
+        self.assertEqual(before["contract"], after["contract"])
+        self.assertNotEqual(before["source_archive"], after["source_archive"])
+        with self.assertRaisesRegex(ReleaseError, "CHECK-002 source binding"):
+            inputs.verify_committed_source(self.root, before, after["commit"])
 
     def test_notes_changes_are_rehashed_for_diagnostic_builds(self):
         first = inputs.capture(self.root)

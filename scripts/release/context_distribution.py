@@ -34,6 +34,7 @@ from release_lib import (
     canonical_json_bytes,
     load_json,
     reject_evidence_directory,
+    sha256_file,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -951,6 +952,13 @@ def build(args) -> None:
         "checks": runner.checks,
         **verification,
     }
+    if not diagnostic:
+        with (output / context_sdk_inputs.SOURCE_ARCHIVE).open("xb") as archive:
+            source = context_sdk_inputs.committed_source(ROOT, binding["commit"], archive)
+        require(
+            all(binding.get(key) == value for key, value in source.items()),
+            "CHECK-002 archive changed during the SDK build",
+        )
     (output / "candidate.json").write_bytes(canonical_json_bytes(report))
     print(
         json.dumps(
@@ -978,6 +986,15 @@ def verify_candidate(directory: Path, *, release: bool = True) -> dict:
         require(
             set(report["platforms"]) == context_platforms.platforms().keys(),
             "complete native matrix required",
+        )
+        binding = report["source_binding"]
+        source = context_sdk_inputs.verify_committed_source(ROOT, binding, binding["commit"])
+        archive = directory / context_sdk_inputs.SOURCE_ARCHIVE
+        require(
+            archive.is_file() and not archive.is_symlink()
+            and archive.stat().st_size == source["source_archive"]["bytes"]
+            and sha256_file(archive) == source["source_archive"]["sha256"],
+            "CHECK-002 retained Git source archive differs",
         )
     actual = verify_packages(directory / "artifacts", report["workers"])
     require(
@@ -1035,7 +1052,11 @@ def main() -> None:
             and args.commit is not None,
             "comparison requires two candidate directories and their exact commit",
         )
-        print(json.dumps(compare_candidates(args.first, args.second, args.commit)))
+        comparison = compare_candidates(args.first, args.second, args.commit)
+        if args.output is not None:
+            with args.output.open("xb") as stream:
+                stream.write(canonical_json_bytes(comparison))
+        print(json.dumps(comparison))
     else:
         require(args.directory is not None, "verify requires a candidate directory")
         report = verify_candidate(args.directory, release=not args.allow_diagnostic)
@@ -1050,12 +1071,26 @@ def main() -> None:
         )
 
 
+def platform_artifacts(candidate: dict, platform: str) -> dict[str, str]:
+    """Identify the archives and the actual bundled executable for one installed host."""
+    artifacts = {
+        name: candidate["artifacts"][name]["sha256"]
+        for name in sorted(artifact_names({platform}))
+    }
+    executable = context_platforms.platforms()[platform]["executable"]
+    artifacts[f"native/{platform}/{executable}"] = candidate["workers"][platform]["worker"]["sha256"]
+    return artifacts
+
+
 def compare_candidates(first: Path, second: Path, commit: str) -> dict:
     require(
         first.resolve() != second.resolve(),
         "two distinct candidate directories required",
     )
-    left, right = verify_candidate(first), verify_candidate(second)
+    return compare_verified_builds(verify_candidate(first), verify_candidate(second), commit)
+
+
+def compare_verified_builds(left: dict, right: dict, commit: str) -> dict:
     require(
         left["builder"] == "first" and right["builder"] == "second",
         "candidate builder identities differ",
@@ -1076,15 +1111,28 @@ def compare_candidates(first: Path, second: Path, commit: str) -> dict:
         "independent native worker bytes differ",
     )
     require(
+        left["platforms"] == right["platforms"] == sorted(context_platforms.platforms()),
+        "independent builds must cover the complete platform matrix",
+    )
+    require(
         left["workers"].get("win32-x64", {}).get("linker")
         == right["workers"].get("win32-x64", {}).get("linker"),
         "independent Windows linker identities differ",
     )
+    binding = left["source_binding"]
     return {
         "schema": "cigar.context-distribution-comparison.v1",
         "status": "identical",
         "release_ready": False,
         "source_commit": commit,
+        "tree": binding["tree"],
+        "source_archive": binding["source_archive"],
+        "contract": binding["contract"],
+        "candidate_receipts_sha256": {
+            row["builder"]: hashlib.sha256(canonical_json_bytes(row)).hexdigest()
+            for row in (left, right)
+        },
+        "platform_artifacts": {key: platform_artifacts(left, key) for key in left["platforms"]},
         "platforms": left["platforms"],
         "artifacts": left["artifacts"],
         "independent_builds": 2,
