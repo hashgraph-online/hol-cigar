@@ -526,7 +526,7 @@ fn actual_signed_identity_field_substitutions_never_initialize() {
 }
 
 #[test]
-fn actual_framework_clock_profile_refused_before_ready() {
+fn actual_framework_clock_profile_refused_before_ready() -> std::io::Result<()> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_cigar-context-worker"))
         .args([
             "--native-initial-root-signed-v1",
@@ -548,9 +548,11 @@ fn actual_framework_clock_profile_refused_before_ready() {
             break;
         }
         if Instant::now() >= end {
-            child.kill().unwrap();
-            child.wait().unwrap();
-            panic!("OriginalNativeProfileRefusalDeadline");
+            child.kill()?;
+            child.wait()?;
+            return Err(std::io::Error::other(
+                "OriginalNativeProfileRefusalDeadline",
+            ));
         }
         std::thread::sleep(Duration::from_millis(10));
     }
@@ -571,7 +573,8 @@ fn actual_framework_clock_profile_refused_before_ready() {
         .read_to_end(&mut stderr)
         .unwrap();
     assert!(stdout.is_empty() && stderr.len() <= 4096);
-    assert!(!child.wait().unwrap().success());
+    assert!(!child.wait()?.success());
+    Ok(())
 }
 
 #[test]
@@ -653,6 +656,10 @@ fn actual_broker_init_after_original_deadline_refused() {
 
 #[cfg(feature = "broker")]
 #[test]
+#[expect(
+    clippy::panic,
+    reason = "the test observes cleanup during an intentional panic"
+)]
 fn actual_broker_error_panic_retains_original_raw_terminal() {
     let root = std::env::var("CIGAR_NATIVE_INITIAL_RECORDS")
         .map(std::path::PathBuf::from)

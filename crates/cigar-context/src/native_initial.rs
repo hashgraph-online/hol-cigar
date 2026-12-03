@@ -34,7 +34,8 @@ fn hex<const N: usize>(text: &str) -> std::io::Result<[u8; N]> {
         return Err(refused());
     }
     let mut output = [0; N];
-    for (slot, pair) in output.iter_mut().zip(text.as_bytes().chunks_exact(2)) {
+    let (pairs, _) = text.as_bytes().as_chunks::<2>();
+    for (slot, &[high, low]) in output.iter_mut().zip(pairs) {
         let digit = |b: u8| {
             if b.is_ascii_digit() {
                 b - b'0'
@@ -42,7 +43,7 @@ fn hex<const N: usize>(text: &str) -> std::io::Result<[u8; N]> {
                 b - b'a' + 10
             }
         };
-        *slot = digit(pair[0]) * 16 + digit(pair[1]);
+        *slot = digit(high) * 16 + digit(low);
     }
     Ok(output)
 }
@@ -74,19 +75,21 @@ pub(super) fn check_initial(args: &[String], started: Instant, parent: i32) -> s
 
 pub(super) fn wait(args: &[String], started: Instant) -> std::io::Result<Admission> {
     let startup_posix_ns = monotonic_ns()?;
-    if args.len() != 7
-        || args[0] != "--native-initial-root-signed-v1"
-        || args[4] != CLOCK_PROFILE
-        || !matches!(args[6].as_str(), "--graph" | "--broker")
+    let [flag, public_key, case, nonce, clock, deadline, mode] = args else {
+        return Err(refused());
+    };
+    if flag != "--native-initial-root-signed-v1"
+        || clock != CLOCK_PROFILE
+        || !matches!(mode.as_str(), "--graph" | "--broker")
     {
         return Err(refused());
     }
-    let key = VerifyingKey::from_bytes(&hex::<32>(&args[1])?).map_err(|_| refused())?;
-    hex::<32>(&args[2])?;
-    hex::<32>(&args[3])?;
-    let original_end = args[5].parse::<u64>().map_err(|_| refused())?;
+    let key = VerifyingKey::from_bytes(&hex::<32>(public_key)?).map_err(|_| refused())?;
+    hex::<32>(case)?;
+    hex::<32>(nonce)?;
+    let original_end = deadline.parse::<u64>().map_err(|_| refused())?;
     let now = monotonic_ns()?;
-    if original_end.to_string() != args[5]
+    if original_end.to_string() != deadline.as_str()
         || original_end <= now
         || original_end
             > startup_posix_ns
@@ -114,12 +117,11 @@ pub(super) fn wait(args: &[String], started: Instant) -> std::io::Result<Admissi
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let message = format!(
-        "{PROFILE}\n{pid}\n{parent}\n{argv_sha256}\n{}\n{}\nnative-initial\n0\n{}\n{CLOCK_PROFILE}\n{original_end}\n",
-        args[2], args[3], args[6]
+        "{PROFILE}\n{pid}\n{parent}\n{argv_sha256}\n{case}\n{nonce}\nnative-initial\n0\n{mode}\n{CLOCK_PROFILE}\n{original_end}\n"
     );
     let ready = json!({"schema":"cigar.native-initial-ready.v1", "pid":pid, "parent_pid":parent,
-        "argv_sha256":argv_sha256, "case":args[2], "nonce":args[3], "role":"native-initial", "ordinal":0,
-        "mode":args[6], "clock_profile":CLOCK_PROFILE, "original_deadline_ns":original_end.to_string(), "acceptance_authenticated":false});
+        "argv_sha256":argv_sha256, "case":case, "nonce":nonce, "role":"native-initial", "ordinal":0,
+        "mode":mode, "clock_profile":CLOCK_PROFILE, "original_deadline_ns":original_end.to_string(), "acceptance_authenticated":false});
     let mut encoded = serde_json::to_vec(&ready).map_err(|_| refused())?;
     encoded.push(b'\n');
     std::io::stdout().write_all(&encoded)?;
@@ -157,10 +159,8 @@ pub(super) fn wait(args: &[String], started: Instant) -> std::io::Result<Admissi
         ));
     let frame = receive.recv_timeout(remaining).map_err(|_| refused())??;
     reader.join().map_err(|_| refused())?;
-    if frame.len() != 129 || frame.last() != Some(&b'\n') {
-        return Err(refused());
-    }
-    let text = std::str::from_utf8(&frame[..128]).map_err(|_| refused())?;
+    let signature = frame.strip_suffix(b"\n").ok_or_else(refused)?;
+    let text = std::str::from_utf8(signature).map_err(|_| refused())?;
     key.verify_strict(
         message.as_bytes(),
         &Signature::from_bytes(&hex::<64>(text)?),
@@ -173,8 +173,8 @@ pub(super) fn wait(args: &[String], started: Instant) -> std::io::Result<Admissi
         return Err(refused());
     }
     let ack = json!({"schema":"cigar.native-initial-released.v1", "pid":pid,
-        "argv_sha256":argv_sha256, "case":args[2], "nonce":args[3], "role":"native-initial", "ordinal":0,
-        "mode":args[6], "clock_profile":CLOCK_PROFILE, "original_deadline_ns":original_end.to_string(), "acceptance_authenticated":false});
+        "argv_sha256":argv_sha256, "case":case, "nonce":nonce, "role":"native-initial", "ordinal":0,
+        "mode":mode, "clock_profile":CLOCK_PROFILE, "original_deadline_ns":original_end.to_string(), "acceptance_authenticated":false});
     let mut encoded = serde_json::to_vec(&ack).map_err(|_| refused())?;
     encoded.push(b'\n');
     std::io::stdout().write_all(&encoded)?;
@@ -183,7 +183,7 @@ pub(super) fn wait(args: &[String], started: Instant) -> std::io::Result<Admissi
         return Err(refused());
     }
     Ok(Admission {
-        mode: args[6].clone(),
+        mode: mode.clone(),
         parent,
     })
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { watch } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,21 +9,22 @@ import { test } from "node:test";
 import { createHash } from "node:crypto";
 import { LocalContextBroker, LocalBrokerError } from "../context-api.js";
 import { runStoreCommand } from "../store-tools.js";
+import { fixtureIO } from "./store-cli-fixture-driver.js";
 
 const cli = fileURLToPath(new URL("../store-cli.js",import.meta.url));
+const fixtureCli = fileURLToPath(new URL("./store-cli-fixture-driver.js", import.meta.url));
 const success = {ok:true,result:{schema:"cigar.storage-maintenance.v1",mode:"sqlite-checkpoint.v1",
   verified:true,source_modified:false,evidence_sha256:"a".repeat(64)}};
 
 function fixture(body: string): {worker: string; root: string} {
   const root = mkdtempSync(join(tmpdir(),"cigar-store-cli-"));
-  const worker = join(root,"PRIVATE_WORKER");
-  writeFileSync(worker,`#!${process.execPath}\nlet input="";for await(const chunk of process.stdin)input+=chunk;const request=JSON.parse(input);${body}\n`,{mode:0o700});
-  chmodSync(worker,0o700);
+  const worker = join(root,"PRIVATE_WORKER.mjs");
+  writeFileSync(worker,`let input="";for await(const chunk of process.stdin)input+=chunk;const request=JSON.parse(input);${body}\n`,{mode:0o700});
   return {worker,root};
 }
-function invoke(worker: string, root: string, args: readonly string[] = []) {
-  return spawnSync(process.execPath,[cli,"verify","--domain","synthetic","--source",join(root,"closed"),"--worker",worker,...args],
-    {encoding:"utf8",timeout:5000,maxBuffer:65536});
+function invoke(worker: string, root: string, args: readonly string[] = [], env = process.env) {
+  return spawnSync(process.execPath,[fixtureCli,"verify","--domain","synthetic","--source",join(root,"closed"),"--worker",worker,...args],
+    {encoding:"utf8",timeout:5000,maxBuffer:65536,env});
 }
 
 test("malformed command prints usage without spawning",() => {
@@ -44,10 +45,9 @@ test("invalid path/deadline/limits fail before worker resolution",() => {
     assert.equal(report.output_state,"not_started");assert.equal(report.source_modified,false);
   }
 });
-test("valid closed native result and filtered synthetic environment",{skip:process.platform==="win32"},() => {
+test("valid closed native result and filtered synthetic environment",() => {
   const {worker,root}=fixture(`if(process.env.CIGAR_SYNTHETIC_SECRET)process.exit(3);if(request.source.create_directory!==false)process.exit(4);console.log(JSON.stringify(${JSON.stringify(success)}));`);
-  const child=spawnSync(process.execPath,[cli,"verify","--domain","synthetic","--source",join(root,"closed"),"--worker",worker],
-    {encoding:"utf8",timeout:5000,env:{...process.env,CIGAR_SYNTHETIC_SECRET:"PRIVATE_SYNTHETIC_ONLY"}});
+  const child=invoke(worker,root,[],{...process.env,CIGAR_SYNTHETIC_SECRET:"PRIVATE_SYNTHETIC_ONLY"});
   assert.equal(child.status,0);const report=JSON.parse(child.stdout);assert.equal(report.status,"verified");
   assert.equal(report.activated,false);assert.equal(report.worker_stopped,true);assert.deepEqual(report.result,success.result);
 });
@@ -60,7 +60,7 @@ for (const [name,body,code] of [
   ["nonzero exit",`console.log(JSON.stringify(${JSON.stringify(success)}));process.exitCode=2;`,"Transport"],
   ["fake success",`console.log(JSON.stringify(${JSON.stringify({...success,result:{...success.result,verified:1}})}));`,"Transport"],
   ["wrong mode",`console.log(JSON.stringify(${JSON.stringify({...success,result:{...success.result,mode:"sqlite-rows.v1"}})}));`,"Transport"],
-] as const) test(`unknown ${name} stops worker and preserves output uncertainty`,{skip:process.platform==="win32"},() => {
+] as const) test(`unknown ${name} stops worker and preserves output uncertainty`,() => {
   const markerRoot=mkdtempSync(join(tmpdir(),"cigar-store-fault-entered-")), marker=join(markerRoot,"entered");
   const {worker,root}=fixture(`const fs=await import("node:fs");fs.writeFileSync(${JSON.stringify(marker)},"entered");${body}`);
   const child=invoke(worker,root,["--timeout","3"]);
@@ -80,7 +80,7 @@ function assertUnknownOutcome(stdout: string, code: string) {
   assert.equal(report.activated, false);
 }
 
-test("unknown timeout stops worker and preserves output uncertainty", {skip: process.platform === "win32", timeout: 20_000}, async t => {
+test("unknown timeout stops worker and preserves output uncertainty", {timeout: 20_000}, async t => {
   const {worker, root} = fixture(`
     const fs = await import("node:fs");
     const pending = new URL("./entering", import.meta.url);
@@ -95,7 +95,7 @@ test("unknown timeout stops worker and preserves output uncertainty", {skip: pro
   const events = watch(root, {signal: AbortSignal.timeout(10_000)});
   t.mock.timers.enable({apis: ["setTimeout"]});
   const command = runStoreCommand(["verify", "--domain", "synthetic", "--source", join(root, "closed"),
-    "--worker", worker, "--timeout", "1"]);
+    "--worker", worker, "--timeout", "1"], fixtureIO);
   let status: number;
   try {
     for await (const event of events) {
@@ -177,7 +177,7 @@ for (const mode of ["sqlite-checkpoint.v1","sqlite-rows.v1"] as const) {
     }
   });
 }
-test("known native refusal still requires reconciliation and never retries",{skip:process.platform==="win32"},() => {
+test("known native refusal still requires reconciliation and never retries",() => {
   const root=mkdtempSync(join(tmpdir(),"cigar-store-dispatch-")), marker=join(root,"count");
   const reply={ok:false,error:"Integrity",source_modified:false,output_state:"unverified_possible",retry:"reconcile_output"};
   const {worker,root:source}=fixture(`const fs=await import("node:fs");fs.appendFileSync(${JSON.stringify(marker)},"one\\n");console.log(JSON.stringify(${JSON.stringify(reply)}));`);

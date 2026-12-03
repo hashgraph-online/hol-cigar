@@ -209,6 +209,66 @@ def validate_python_test_skips(report: ET.ElementTree, *, windows: bool) -> None
         )
 
 
+WINDOWS_POSIX_NODE_DOCTOR_CASES = frozenset(
+    (
+        "absent database is unavailable rather than zero",
+        "active files report content-free logical lengths and incompatible WAL explicitly",
+        "symlink type hardlink and file permissions refuse",
+        "actual same-bytes replacement between metadata sweeps refuses",
+        "structural safe integer and total overflow refuse without huge files",
+        "opt-in report preserves defaults and rejects memory profile",
+    )
+)
+
+
+def validate_windows_node_tests(tap: str) -> None:
+    """Only the six POSIX ownership probes may skip on the Windows host."""
+    lines = tap.splitlines()
+    skipped = []
+    passed = []
+    for line in lines:
+        match = re.fullmatch(r"ok [0-9]+ - (.+)", line)
+        if match:
+            name, directive, _ = match[1].partition(" # SKIP")
+            (skipped if directive else passed).append(name)
+    require(
+        sorted(skipped) == sorted(WINDOWS_POSIX_NODE_DOCTOR_CASES)
+        and all(
+            lines.count(line) == 1
+            for line in ("# skipped 6", "# fail 0", "# cancelled 0", "# todo 0")
+        ),
+        "Windows Node installed tests failed or were unexpectedly skipped",
+    )
+    mandatory = {
+        "unsupported profile does not inspect a nonexistent directory",
+        "valid closed native result and filtered synthetic environment",
+        "known native refusal still requires reconciliation and never retries",
+        "real channel handlers with benign Node responder (signal)",
+        *(
+            f"actual {mode} offline copies preserve evidence and historical receipt"
+            for mode in ("sqlite-checkpoint.v1", "sqlite-rows.v1")
+        ),
+        *(
+            f"unknown {case} stops worker and preserves output uncertainty"
+            for case in (
+                "duplicate keys",
+                "escaped duplicate",
+                "extra output",
+                "oversized stdout",
+                "oversized stderr",
+                "nonzero exit",
+                "fake success",
+                "wrong mode",
+                "timeout",
+            )
+        ),
+    }
+    require(
+        all(passed.count(name) == 1 for name in mandatory),
+        "mandatory portable Windows Node case missing or duplicated",
+    )
+
+
 def executable(venv: Path, name: str) -> Path:
     return (
         venv
@@ -774,10 +834,13 @@ def prepare(args) -> None:
         ],
         cwd=output,
     ).decode()
-    require(
-        "# fail 0" in result and "# skipped 0" in result,
-        "TypeScript installed tests failed or were skipped",
-    )
+    if distribution.VERSION == "0.15.0" and args.platform == "win32-x64":
+        validate_windows_node_tests(result)
+    else:
+        require(
+            "# fail 0" in result and "# skipped 0" in result,
+            "TypeScript installed tests failed or were skipped",
+        )
     runner.environment.pop("CIGAR_TEST_WORKER", None)
     runner.environment.pop("CIGAR_TEST_PROV_OUTPUT", None)
     cases = build_cases(ROOT)

@@ -81,7 +81,7 @@ function compactCapability(raw: Buffer): void {
   if(value.capability!==COMPACT_CAPABILITY||value.supported===false)throw new Failure("UnsupportedCapability",false);
 }
 
-function execute(binary: string, frame: Buffer, timeout: number, flag="--broker-maintenance"): Promise<Buffer> {
+export function executeStoreWorker(binary: string, frame: Buffer, timeout: number, flag="--broker-maintenance"): Promise<Buffer> {
   return new Promise((resolve,reject) => {
     const env: NodeJS.ProcessEnv = {};
     for (const key of ["PATH","HOME","TMPDIR","LANG","SYSTEMROOT"]) if (process.env[key] !== undefined) env[key] = process.env[key];
@@ -125,7 +125,7 @@ function execute(binary: string, frame: Buffer, timeout: number, flag="--broker-
 }
 
 /** Optional private-module I/O seam supports offline contract tests; default CLI uses real worker I/O. */
-export async function runStoreCommand(argv: readonly string[], io={resolve:resolveLocalWorker,execute}): Promise<number> {
+export async function runStoreCommand(argv: readonly string[], io={resolve:resolveLocalWorker,execute:executeStoreWorker}): Promise<number> {
   if (!argv.length || (argv.length === 1 && ["-h","--help"].includes(argv[0]!))) { console.log(USAGE); return 0; }
   const operation = argv[0]!, rest = argv.slice(1);
   const options = new Map<string,string>();

@@ -182,7 +182,11 @@ for (const mode of ["ok", "no-ack", "malformed", "wrong-id", "nonzero", "signal"
           error => error instanceof WorkerTransportError && ["Transport", "Timeout"].includes(error.code) && error.dispatched === null);
         const actual = await terminal;
         if (mode === "nonzero") assert.equal(actual.code, 7);
-        if (mode === "signal") assert.equal(actual.signal, "SIGTERM");
+        if (mode === "signal") {
+          // Windows terminates a process that signals itself with exit code 1.
+          const expected = process.platform === "win32" ? {code: 1, signal: null} : {code: null, signal: "SIGTERM"};
+          assert.deepEqual(actual, expected);
+        }
         if (mode === "no-exit") {assert.equal(observed.closeAck, true); assert.equal(actual.signal, "SIGKILL");}
       }
     } finally {

@@ -35,6 +35,7 @@ from qualify_context_distribution import (
     REFERENCE_JOURNEYS,
     RUNTIMES,
     replay_reference_apps,
+    validate_windows_node_tests,
 )
 from context_sdk_cases import build_cases
 from release_lib import (
@@ -161,6 +162,10 @@ def validate_qualification(
         "retained installation checks differ",
     )
     check_logs(files, prefix + "logs/", report["installation_checks"], install_names)
+    if distribution.VERSION == "0.15.0" and key == "win32-x64":
+        validate_windows_node_tests(
+            files[prefix + "logs/npm-installed-tests.stdout"].decode("utf-8")
+        )
     if distribution.VERSION == "0.15.0":
         require(
             all(prefix + name in files for name in PROV_FILES)

@@ -1591,6 +1591,60 @@ class InstalledNodeWorkerSelectionTests(unittest.TestCase):
             self.assertFalse((output / "prepare.json").exists())
 
 
+class InstalledNodeWindowsTests(unittest.TestCase):
+    def test_windows_requires_portable_storage_and_only_skips_posix_ownership(self):
+        cases = [
+            "unsupported profile does not inspect a nonexistent directory",
+            "real channel handlers with benign Node responder (signal)",
+            "valid closed native result and filtered synthetic environment",
+            "known native refusal still requires reconciliation and never retries",
+            *(
+                f"actual {mode} offline copies preserve evidence and historical receipt"
+                for mode in ("sqlite-checkpoint.v1", "sqlite-rows.v1")
+            ),
+            *(
+                f"unknown {fault} stops worker and preserves output uncertainty"
+                for fault in (
+                    "duplicate keys",
+                    "escaped duplicate",
+                    "extra output",
+                    "oversized stdout",
+                    "oversized stderr",
+                    "nonzero exit",
+                    "fake success",
+                    "wrong mode",
+                    "timeout",
+                )
+            ),
+            *(
+                name + " # SKIP"
+                for name in sorted(qualification.WINDOWS_POSIX_NODE_DOCTOR_CASES)
+            ),
+        ]
+        tap = "\r\n".join(
+            [
+                *(f"ok {n} - {case}" for n, case in enumerate(cases, 1)),
+                "# skipped 6",
+                "# fail 0",
+                "# cancelled 0",
+                "# todo 0",
+            ]
+        )
+        qualification.validate_windows_node_tests(tap)
+        for before, after in (
+            ("unknown timeout stops worker", "another case"),
+            (
+                "unknown timeout stops worker and preserves output uncertainty",
+                "unknown timeout stops worker and preserves output uncertainty # SKIP",
+            ),
+            (" # SKIP", ""),
+            ("# fail 0", "# fail 1"),
+            ("# cancelled 0", "# cancelled 1"),
+        ):
+            with self.subTest(change=(before, after)), self.assertRaises(ReleaseError):
+                qualification.validate_windows_node_tests(tap.replace(before, after, 1))
+
+
 class InstalledPythonPlatformSkipTests(unittest.TestCase):
     def setUp(self):
         self.observed = json.loads(
