@@ -516,6 +516,10 @@ def main() -> None:
         f"--remap-path-prefix={adapter}=/cigar/windows-ipc",
         f"--remap-path-prefix={ROOT}=/cigar/source",
     ]
+    if args.platform.startswith("darwin-"):
+        # The Apple linker hashes build-local debug maps into LC_UUID before
+        # stripping. Exclude those maps while retaining the signed build UUID.
+        flags.extend(["-C", "link-arg=-Wl,-reproducible,-S"])
     windows_flags = []
     linker = None
     if args.platform == "win32-x64":
