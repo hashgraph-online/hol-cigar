@@ -62,10 +62,17 @@ def documents(fixture):
 
 def test_shared_golden_json_and_turtle(fixture):
     expected = json.loads((FIXTURES / "prov-v1-expected.json").read_text())
+    actual = {}
     for name, document in documents(fixture).items():
-        assert to_json(document, expected_domain=DOMAIN) == expected[name]["json"]
-        assert to_turtle(document, expected_domain=DOMAIN) == expected[name]["turtle"]
-        assert parse_json(expected[name]["json"].encode(), expected_domain=DOMAIN) == document
+        actual[name] = {
+            "json": to_json(document, expected_domain=DOMAIN),
+            "turtle": to_turtle(document, expected_domain=DOMAIN),
+        }
+        assert parse_json(actual[name]["json"].encode(), expected_domain=DOMAIN) == document
+    assert actual == expected
+    if destination := os.environ.get("CIGAR_TEST_PROV_OUTPUT"):
+        with Path(destination).open("x", encoding="utf-8") as stream:
+            json.dump(actual, stream, sort_keys=True)
 
 
 def test_independent_prov_json_and_rdf_parsers_preserve_entities_and_derivations(fixture):

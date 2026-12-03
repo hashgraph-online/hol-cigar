@@ -720,7 +720,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--registration-sha256", required=True)
+    parser.add_argument(
+        "--evidence-dir", type=Path, help="inapplicable to stdout assessments"
+    )
     args = parser.parse_args()
+    # This verifier also runs with python -I, without checkout imports.
+    if args.evidence_dir is not None or os.environ.get("CIGAR_EVIDENCE_DIR"):
+        parser.error(
+            "CIGAR_EVIDENCE_DIR/--evidence-dir is inapplicable to stdout assessments"
+        )
     print(
         json.dumps(
             assess(args.evidence, args.registration_sha256),

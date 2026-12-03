@@ -1474,6 +1474,7 @@ class InstalledNodeWorkerSelectionTests(unittest.TestCase):
                         (worker.parent / "manifest.json").read_bytes()
                     )
                 elif name in ("wheel-tests", "sdist-tests"):
+                    Path(self.environment["CIGAR_TEST_PROV_OUTPUT"]).write_text("{}")
                     Path(command[-1]).write_text(
                         '<testsuites><testsuite><testcase name="real" classname="test_store_cli"/></testsuite></testsuites>'
                     )
@@ -1487,6 +1488,8 @@ class InstalledNodeWorkerSelectionTests(unittest.TestCase):
                     dependency.mkdir(parents=True)
                     (dependency / "package.json").write_text("{}")
                 elif name == "npm-installed-tests":
+                    Path(self.environment["CIGAR_TEST_PROV_OUTPUT"]).write_text("{}")
+                    (self.logs / "npm-installed-tests.stdout").write_text("fixture")
                     observed.append(
                         (
                             Path(self.environment["CIGAR_TEST_WORKER"]),

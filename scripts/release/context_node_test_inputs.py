@@ -15,7 +15,7 @@ import re
 import sys
 import context_distribution as distribution
 import qualify_context_distribution as qualification
-from release_lib import ReleaseError, canonical_json_bytes
+from release_lib import ReleaseError, canonical_json_bytes, reject_evidence_directory
 
 require = distribution.require
 NAMES = (
@@ -128,7 +128,9 @@ def main() -> None:
     inputs.add_argument("--acquire", action="store_true")
     inputs.add_argument("--archive-directory", type=Path)
     parser.add_argument("--npm", default="npm")
+    parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args()
+    reject_evidence_directory(args.evidence_dir, "explicit Node test input preparation")
     print(
         generate(
             qualification.ROOT,

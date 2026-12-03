@@ -57,6 +57,14 @@ PYTHON_REVIEW_DATES = [
     "hatchling=2026-09-25T16:40:00Z",
 ]
 FIREWALL_GROUP = "CIGAR context distribution qualification"
+PROV_FILES = (
+    "logs/wheel-prov.json",
+    "logs/sdist-prov.json",
+    "logs/npm-prov.json",
+    "logs/wheel-tests.xml",
+    "logs/sdist-tests.xml",
+    "logs/npm-installed-tests.stdout",
+)
 REFERENCE_JOURNEYS = {
     f"{runtime}-reference-{app}": (runtime, app)
     for runtime in ("python", "node")
@@ -625,6 +633,10 @@ def prepare(args) -> None:
         runner.environment["CIGAR_TEST_WORKER"] = str(
             python_test_worker(kind, venv, args.platform, worker)
         )
+        if distribution.VERSION == "0.15.0":
+            runner.environment["CIGAR_TEST_PROV_OUTPUT"] = str(
+                output / "logs" / f"{kind}-prov.json"
+            )
         result = runner.run(
             kind + "-tests",
             [
@@ -728,6 +740,11 @@ def prepare(args) -> None:
     runner.environment["CIGAR_TEST_WORKER"] = str(
         node_test_worker(test_copy, args.platform, worker)
     )
+    if distribution.VERSION == "0.15.0":
+        runner.environment["CIGAR_TEST_PROV_OUTPUT"] = str(
+            output / "logs/npm-prov.json"
+        )
+        runner.environment["CIGAR_PROV_FIXTURES"] = str(output / "fixtures")
     result = runner.run(
         "npm-installed-tests",
         [
@@ -743,11 +760,7 @@ def prepare(args) -> None:
         "TypeScript installed tests failed or were skipped",
     )
     runner.environment.pop("CIGAR_TEST_WORKER", None)
-    reference_apps = (
-        installed_reference_apps(runner, output)
-        if distribution.VERSION == "0.15.0"
-        else None
-    )
+    runner.environment.pop("CIGAR_TEST_PROV_OUTPUT", None)
     cases = build_cases(ROOT)
     (output / "cases.json").write_bytes(canonical_json_bytes(cases))
     # The native Rust oracle must also execute within the offline policy.
@@ -780,8 +793,10 @@ def prepare(args) -> None:
         "cases": distribution.file_record(output / "cases.json"),
         "programs": distribution.file_record(output / "programs.json"),
     }
-    if reference_apps is not None:
-        document["reference_apps"] = reference_apps
+    if distribution.VERSION == "0.15.0":
+        document["prov_files"] = {
+            name: distribution.file_record(output / name) for name in PROV_FILES
+        }
     if not report["diagnostic"]:
         document["platform_artifacts"] = distribution.platform_artifacts(
             report, args.platform
@@ -798,11 +813,17 @@ def prepare(args) -> None:
     )
 
 
-def network_policy(output: Path, platform_id: str) -> dict:
+def network_policy(
+    output: Path, platform_id: str, *, broker_loopback: bool = False
+) -> dict:
     policy = {"provider_calls": 0}
     if platform_id.startswith("darwin-"):
-        policy["kind"] = "macos-sandbox-deny-network"
-        addresses = ["1.1.1.1", "127.0.0.1"]
+        policy["kind"] = (
+            "macos-sandbox-broker-loopback"
+            if broker_loopback
+            else "macos-sandbox-deny-network"
+        )
+        addresses = ["1.1.1.1"] if broker_loopback else ["1.1.1.1", "127.0.0.1"]
         errors = {errno.EPERM, errno.EACCES}
     elif platform_id.startswith("linux-"):
         require(
@@ -868,6 +889,20 @@ def network_policy(output: Path, platform_id: str) -> dict:
             )
             probes.append({"address": address, "errno": error.errno, "denied": True})
     return policy | {"probes": probes}
+
+
+def offline_reference_apps(output: Path, policy: dict) -> None:
+    directory = output / "reference-offline"
+    directory.mkdir()
+    runner = distribution.Runner(directory, environment(output))
+    apps = installed_reference_apps(runner, output)
+    receipt = {
+        "prepare": distribution.file_record(output / "prepare.json"),
+        "network_policy": policy,
+        "apps": apps,
+        "checks": runner.checks,
+    }
+    (directory / "reference.json").write_bytes(canonical_json_bytes(receipt))
 
 
 def offline(args) -> None:
@@ -1075,7 +1110,15 @@ def offline(args) -> None:
         "offline_checks": runner.checks,
     }
     if distribution.VERSION == "0.15.0":
-        report["reference_apps"] = prepared["reference_apps"]
+        if not key.startswith("darwin-"):
+            offline_reference_apps(output, policy)
+        reference = load_json(output / "reference-offline/reference.json")
+        require(
+            reference["prepare"] == distribution.file_record(output / "prepare.json"),
+            "reference apps tested a different installation",
+        )
+        report["reference_apps"] = reference["apps"]
+        report["prov_files"] = prepared["prov_files"]
     if not prepared["diagnostic"]:
         report["platform_artifacts"] = prepared["platform_artifacts"]
     (output / "qualification.json").write_bytes(canonical_json_bytes(report))
@@ -1101,7 +1144,7 @@ def main() -> None:
         not sys.flags.optimize, "distribution qualification requires assertions enabled"
     )
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("prepare", "offline"))
+    parser.add_argument("phase", choices=("prepare", "reference-apps", "offline"))
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--platform", choices=context_platforms.platforms())
@@ -1120,6 +1163,16 @@ def main() -> None:
             "preparation requires a candidate and platform",
         )
         prepare(args)
+    elif args.phase == "reference-apps":
+        output = args.output.absolute()
+        key = load_json(output / "prepare.json")["platform"]
+        require(
+            key.startswith("darwin-") and host_matches(key),
+            "standalone reference phase requires the prepared macOS host",
+        )
+        offline_reference_apps(
+            output, network_policy(output, key, broker_loopback=True)
+        )
     else:
         offline(args)
 

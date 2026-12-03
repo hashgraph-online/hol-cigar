@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {readFileSync} from "node:fs";
+import {readFileSync, writeFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
 import type {LocalBrokerContext, LocalBrokerSourceProvenance, LocalBrokerSourceRevision, LocalSelectionExplanation, LocalCitation} from "../context-api.js";
 import {LocalBrokerError, LocalContextBroker, LocalContextClient} from "../context-api.js";
 import {exportContext, exportSources, parseProvJson, toProvJson, toTurtle, ProvError} from "../prov.js";
@@ -10,7 +11,7 @@ type Fixture = {domain: string; context: LocalBrokerContext; trace: LocalSelecti
   provenance: Record<string, LocalBrokerSourceProvenance>};
 const directory = process.env.CIGAR_PROV_FIXTURES;
 // An explicit path lets isolated compiled artifacts use the same committed corpus.
-const fixtures = directory ?? new URL("../../../fixtures/", import.meta.url).pathname;
+const fixtures = directory ?? fileURLToPath(new URL("../../../fixtures/", import.meta.url));
 const fresh = (): Fixture => JSON.parse(readFileSync(fixtures + "/prov-v1.json", "utf8")) as Fixture;
 const domain = "prov-fixture";
 
@@ -43,10 +44,15 @@ async function documents(fixture: Fixture) {
 }
 test("paired golden JSON and Turtle preserve exact IDs, declarations and u64 revision", async () => {
   const expected = JSON.parse(readFileSync(fixtures + "/prov-v1-expected.json", "utf8")) as Record<string, {json: string; turtle: string}>;
+  const actual: Record<string, {json: string; turtle: string}> = {};
   for (const [name, document] of Object.entries(await documents(fresh()))) {
-    assert.equal(toProvJson(document, domain), expected[name]!.json);
-    assert.equal(toTurtle(document, domain), expected[name]!.turtle);
-    assert.deepEqual(parseProvJson(new TextEncoder().encode(expected[name]!.json), domain), document);
+    const json = toProvJson(document, domain);
+    actual[name] = {json, turtle: toTurtle(document, domain)};
+    assert.deepEqual(parseProvJson(new TextEncoder().encode(json), domain), document);
+  }
+  assert.deepEqual(actual, expected);
+  if (process.env.CIGAR_TEST_PROV_OUTPUT) {
+    writeFileSync(process.env.CIGAR_TEST_PROV_OUTPUT, JSON.stringify(actual), {flag: "wx"});
   }
 });
 test("restricted export never reads host provenance or hidden sources", async () => {

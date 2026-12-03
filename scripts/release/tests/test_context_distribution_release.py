@@ -178,11 +178,16 @@ class InstalledEvidenceTests(unittest.TestCase):
             **runpy.run_path(str(release.ROOT / "benchmarks/reference_app_evidence.py"))
         )
         journals = {}
+        app_checks = []
         with mock.patch.object(app_fixtures, "reference", app_oracle):
             for name, (runtime, app) in release.REFERENCE_JOURNEYS.items():
                 journals[name] = app_fixtures.application_output(fixture, app, runtime)
-                install.append(
-                    self.log("logs/", name, canonical_json_bytes(journals[name]))
+                app_checks.append(
+                    self.log(
+                        "reference-offline/logs/",
+                        name,
+                        canonical_json_bytes(journals[name]),
+                    )
                 )
         self.report["reference_apps"] = release.replay_reference_apps(journals)
         offline = []
@@ -233,6 +238,11 @@ class InstalledEvidenceTests(unittest.TestCase):
                 )
         self.report["installation_checks"] = install
         self.report["offline_checks"] = offline
+        for name in release.PROV_FILES:
+            self.files.setdefault(name, b"fixture")
+        self.report["prov_files"] = {
+            name: self.record(self.files[name]) for name in release.PROV_FILES
+        }
         prepared = {
             key: self.report[key]
             for key in (
@@ -244,7 +254,7 @@ class InstalledEvidenceTests(unittest.TestCase):
                 "runtime",
                 "versions",
                 "runtime_dependencies",
-                "reference_apps",
+                "prov_files",
             )
         }
         prepared.update(
@@ -259,6 +269,19 @@ class InstalledEvidenceTests(unittest.TestCase):
             }
         )
         self.put("prepare.json", prepared)
+        self.put(
+            "reference-offline/reference.json",
+            {
+                "prepare": self.record(self.files["prepare.json"]),
+                "network_policy": {
+                    "kind": "macos-sandbox-broker-loopback",
+                    "provider_calls": 0,
+                    "probes": [policy["probes"][0]],
+                },
+                "apps": self.report["reference_apps"],
+                "checks": app_checks,
+            },
+        )
         self.put("qualification.json", self.report)
 
     def put(self, name, value):
@@ -302,18 +325,49 @@ class InstalledEvidenceTests(unittest.TestCase):
         ):
             self.verify()
 
+    def test_measured_limits_use_only_successful_native_snapshots(self):
+        rows = [{"snapshot": {"stats": {"rendered_tokens": n}}} for n in (0, 32, 9)]
+        self.assertEqual(
+            release.measured_tokens([*rows, {"error": "LimitExceeded"}]),
+            {"minimum": 0, "maximum": 32},
+        )
+        with self.assertRaisesRegex(ReleaseError, "invalid measured token count"):
+            release.measured_tokens(
+                [{"snapshot": {"stats": {"rendered_tokens": True}}}]
+            )
+
+    def test_reference_apps_require_external_network_denial(self):
+        reference = json.loads(self.files["reference-offline/reference.json"])
+        reference["network_policy"]["probes"][0]["denied"] = False
+        self.put("reference-offline/reference.json", reference)
+        with self.assertRaisesRegex(ReleaseError, "lack external network denial"):
+            self.verify()
+
+    def test_changed_prov_output_is_rejected_before_parser_replay(self):
+        self.files["logs/npm-prov.json"] = b"changed"
+        with self.assertRaisesRegex(ReleaseError, "retained PROV"):
+            release.validate_qualification(
+                self.files, "", self.candidate, "darwin-arm64", "minimum"
+            )
+
+    def test_missing_prov_authority_cases_are_rejected_before_parsing_the_corpus(self):
+        self.files["logs/wheel-tests.xml"] = b"<testsuite/>"
+        reader = mock.Mock()
+        with self.assertRaisesRegex(ReleaseError, "wheel PROV authority"):
+            release.prov_cell(Path("."), self.files, reader)
+        reader.assert_not_called()
+
     def test_rejects_rehashed_reference_journal_with_a_private_grant_still_live(self):
         name = "node-reference-department"
-        journal = json.loads(self.files[f"logs/{name}.stdout"])
+        journal = json.loads(self.files[f"reference-offline/logs/{name}.stdout"])
         journal["result"]["revoked_dispatched"] = True
         content = canonical_json_bytes(journal)
-        self.files[f"logs/{name}.stdout"] = content
-        next(
-            step for step in self.report["installation_checks"] if step["name"] == name
-        )["stdout"] = self.record(content)
-        prepared = json.loads(self.files["prepare.json"])
-        prepared["checks"] = self.report["installation_checks"]
-        self.put("prepare.json", prepared)
+        self.files[f"reference-offline/logs/{name}.stdout"] = content
+        reference = json.loads(self.files["reference-offline/reference.json"])
+        next(step for step in reference["checks"] if step["name"] == name)["stdout"] = (
+            self.record(content)
+        )
+        self.put("reference-offline/reference.json", reference)
         self.put("qualification.json", self.report)
         with self.assertRaisesRegex(ReleaseError, "reference application oracle"):
             self.verify()

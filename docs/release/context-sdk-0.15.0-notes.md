@@ -32,6 +32,14 @@ python3.14 -m venv .venv
 .venv/bin/cigar-context doctor --json
 ```
 
+On Windows x64, run these commands in PowerShell with CPython 3.14 installed.
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --only-binary=:all: --find-links=archives hol-cigar==0.15.0
+.\.venv\Scripts\cigar-context.exe doctor --json
+```
+
 Use Node 24.22.1 or a supported later 24.x patch.
 
 ```sh
@@ -39,10 +47,18 @@ npm install --offline --ignore-scripts --no-audit --no-fund ./archives/bufbuild-
 ./node_modules/.bin/cigar-context doctor --json
 ```
 
+In PowerShell, run the same npm install command with `npm.cmd` and invoke
+`.\node_modules\.bin\cigar-context.cmd doctor --json`.
+
 Each doctor report should return `status: ready` and `compile_verified: true`.
 The CI workflow defines seven targets and two runtime cohorts. Check that its
 receipts identify the same commit, Git tree, source archive and SDK contract
 as the packages being installed.
+
+After all 14 offline cells pass, CI writes `context-verified-package-evidence` with the source-bound comparison,
+the platform/runtime matrix, CycloneDX and SPDX inventories, the independently parsed PROV
+results, and these notes with observed token ranges for the fixture workload. The
+Windows endurance and telemetry gates each require a separate passing measurement.
 
 ## Changes in 0.15.0
 

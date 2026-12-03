@@ -73,6 +73,20 @@ class SourceOnlyEntrypointTests(unittest.TestCase):
             ("check_python_coverage.py", "/tmp/not-opened-coverage.json"),
             ("context_dependency_evidence.py", "python"),
             (
+                "context_feature_qualification.py",
+                "--evidence",
+                "/tmp/not-opened-replay-input",
+                "--registration-sha256",
+                "0" * 64,
+            ),
+            (
+                "context_node_test_inputs.py",
+                "--archive-directory",
+                "/tmp/not-opened-node-archives",
+                "--output",
+                "/tmp/not-created-node-inputs",
+            ),
+            (
                 "context_native_sources.py",
                 "--sources",
                 "/tmp/not-opened-native-sources",
