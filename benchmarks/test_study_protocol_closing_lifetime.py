@@ -155,10 +155,14 @@ class StudyProtocolClosingLifetimeTests(unittest.TestCase):
         for control_path in (directory / "monitor-config.json", directory / "protocol-0.ending-observed.json", *directory.glob("request-*.json")):
             self.assertEqual(control_path.stat().st_mode & 0o777, 0o600)
             self.assertEqual(control_path.stat().st_uid, os.getuid())
+        self.assert_closing_order(directory, child)
+
+    def assert_closing_order(self, directory: Path, child: subprocess.Popen[bytes]) -> None:
         rows = [json.loads(line) for line in (directory / "samples.jsonl").read_text().splitlines()]
         selected = [row for row in rows if row.get("role") == "protocol-0"]
         self.assertGreaterEqual(len(selected), 3)
         self.assertEqual([selected[0]["kind"], selected[1]["kind"], selected[-1]["kind"]], ["start", "closing", "terminal"])
+        self.assertEqual([row["pid"] for row in (selected[0], selected[1], selected[-1])], [child.pid] * 3)
         self.assertIs(selected[1]["terminal"], False)
         closing_ns = int(selected[1]["monotonic_ns"])
         terminal_ns = int(selected[-1]["monotonic_ns"])
@@ -202,10 +206,7 @@ class StudyProtocolClosingLifetimeTests(unittest.TestCase):
             original_identity=identity, cleanup_end=time.monotonic() + 5, cleanup_errors=errors)
         self.assertEqual(errors, [])
         self.assertEqual(child.returncode, -9)
-        rows = [json.loads(line) for line in (monitor.directory / "samples.jsonl").read_text().splitlines()]
-        selected = [row for row in rows if row.get("role") == "protocol-0"]
-        self.assertEqual([row["kind"] for row in selected], ["start", "closing", "terminal"])
-        self.assertEqual(selected[-1]["returncode"], -9)
+        self.assert_closing_order(monitor.directory, child)
         self.assertEqual((self.root / "refused.stdout").stat().st_size, 0)
 
     def test_helper_tamper_refused_before_main_effect(self) -> None:
