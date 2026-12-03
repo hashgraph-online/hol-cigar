@@ -218,12 +218,12 @@ fn evidence(broker: &ContextBroker, bound: usize) -> Result<String, BrokerError>
 fn protected_open(path: &Path, write_new: bool) -> Result<File, BrokerError> {
     #[cfg(windows)]
     {
-        return if write_new {
+        if write_new {
             cigar_windows_ipc::create_owner_only_credential_file(path)
         } else {
             cigar_windows_ipc::open_owner_only_credential_file(path)
         }
-        .map_err(|_| BrokerError::Unavailable);
+        .map_err(|_| BrokerError::Unavailable)
     }
     #[cfg(unix)]
     {

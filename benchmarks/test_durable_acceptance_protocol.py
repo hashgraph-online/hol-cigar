@@ -154,6 +154,7 @@ class AcceptanceActorTests(unittest.TestCase):
 
     def test_python_reopen_uses_public_sdk_constructor_before_effects(self):
         sdk_root = Path(__file__).resolve().parents[1] / "sdk/python/src"
+        self.enterContext(patch.dict(sys.modules))
         with patch.object(sys, "path", [str(sdk_root), *sys.path]):
             sdk = importlib.import_module("cigar_sdk")
             broker_module = importlib.import_module("cigar_sdk.broker")

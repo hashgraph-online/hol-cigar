@@ -34,7 +34,7 @@ class StartupTests(unittest.TestCase):
             executable = Path(sys.executable).resolve(strict=True)
             CONFIG = {"python": {"path": str(executable), "bytes": executable.stat().st_size,
                                  "sha256": hashlib.sha256(executable.read_bytes()).hexdigest()},
-                      "output": str(Path(temporary.name) / "receipts"),
+                      "output": str(Path(temporary.name).resolve(strict=True) / "receipts"),
                       "original_source_names": ORIGINAL_SOURCE_NAMES}
         OUTPUT = Path(CONFIG["output"])
         OUTPUT.mkdir(mode=0o700)

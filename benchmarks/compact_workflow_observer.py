@@ -41,6 +41,18 @@ def digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def wire_clock_ns() -> int:
+    """Use the host clock backing the pinned Node runtime's process.hrtime."""
+    if sys.platform == "darwin":
+        return time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
+    return time.monotonic_ns()
+
+
+def local_deadline(wire_ns: int) -> float:
+    # Sample the local clock first so translation cannot extend the deadline.
+    return time.monotonic() + (wire_ns - wire_clock_ns()) / 1e9
+
+
 def remaining(at: float) -> float:
     value = at - time.monotonic()
     if value <= 0:
@@ -152,7 +164,8 @@ def serve(frames: Frames, identity: dict[str, Any], dispatch: Callable[[dict[str
                 raise ValueError("ObserverRequestOrder")
             if type(request["deadline_ns"]) is not str or not request["deadline_ns"].isascii() or not request["deadline_ns"].isdigit() or len(request["deadline_ns"]) > 20:
                 raise ValueError("ObserverDeadlineEncoding")
-            at = int(request["deadline_ns"]) / 1e9
+            wire_ns = int(request["deadline_ns"])
+            at = local_deadline(wire_ns)
             # Never grant more than the existing60-second operation allowance.
             if remaining(at) > 60:
                 raise ValueError("ObserverDeadlineBound")
@@ -171,6 +184,7 @@ def serve(frames: Frames, identity: dict[str, Any], dispatch: Callable[[dict[str
                 if serial == MAX_REQUESTS or payload["operation"] == "observer-close":
                     raise ValueError("ObserverRequestCount")
                 body = dispatch(payload)  # Existing control() freshly validates every input.
+            at = local_deadline(wire_ns)
             remaining(at)
             reply = {"schema": PROFILE, "kind": "response", "serial": serial, "nonce": nonce,
                      "request_sha256": digest(raw), **identity, "body": body}
@@ -238,8 +252,9 @@ class Client:
             self.abort(deadline=self.closing_deadline)
             raise
         nonce = secrets.token_hex(32)
+        wire_ns = wire_clock_ns() + int((at - time.monotonic()) * 1e9)
         request = {"schema": PROFILE, "kind": "close" if closing else "request", "serial": self.serial,
-                   "nonce": nonce, "deadline_ns": str(int(at * 1e9)),
+                   "nonce": nonce, "deadline_ns": str(wire_ns),
                    "request": {"config": str(self.config_path), "config_sha256": self.config_sha256,
                                "operation": operation, "arguments": arguments}}
         raw = encoded(request)

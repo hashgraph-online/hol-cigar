@@ -27,7 +27,7 @@ class ObserverTests(unittest.TestCase):
     def setUp(self):
         records_root = RECORDS
         records_root.mkdir(mode=448, exist_ok=True)
-        self.directory = Path(tempfile.mkdtemp(prefix='observer-case-', dir=records_root)) / 'case'
+        self.directory = Path(tempfile.mkdtemp(prefix='observer-case-', dir=records_root)).resolve(strict=True) / 'case'
         self.client = None
         self.resources = None
 
@@ -309,7 +309,24 @@ class ObserverTests(unittest.TestCase):
         self.assertIn('compact_workflow_observer.py', names)
         self.assertIn('process_observer.py', names)
         self.assertEqual({path.name for path in runtime_sources()}, names)
-        self.assertEqual(len(names), 37)
+        from test_acceptance_startup import ORIGINAL_SOURCE_NAMES
+        checkpoint_and_provider_sources = """
+            compact_workflow_observer.py durable_acceptance_checkpoint_contract.mjs
+            durable_acceptance_checkpoint_contract.py durable_acceptance_storage_budget.py
+            mixed_memory_resources.py node_sdk_resources.mjs process_observer.py
+            provider_actor_gate.py provider_actor_replay.py provider_inventory.py
+            provider_issuer.mjs provider_issuer.py provider_launch_transport.py provider_lineage.py
+            provider_native_crypto.py provider_native_relay.py provider_node_first_init.mjs
+            provider_node_first_init_delegate.py provider_node_protocol_actor.mjs
+            provider_node_protocol_client.mjs provider_node_protocol_delegate.py provider_node_protocol_route.py
+            provider_process.py provider_protocol_exchange.py provider_recorded_verify.mjs
+            provider_role_admission.py provider_signed_bridge.py provider_study_compactor.py
+            provider_study_first_init.py provider_study_ledger.py provider_study_protocol_client.mjs
+            provider_study_protocol_client.py provider_study_protocol_delegate.py provider_study_protocol_replay.py
+            provider_study_resource.py provider_study_resource_client.mjs provider_study_resource_client.py
+            provider_study_resource_delegate.py provider_verify.mjs
+        """.split()
+        self.assertEqual(names, set(ORIGINAL_SOURCE_NAMES) | set(checkpoint_and_provider_sources))
     def test_actual_actor_final_disposal_reaps_after_exhausted_cleanup(self):
         client = self.make()
         original = client.child

@@ -16,7 +16,7 @@ if(!python||(!process.env.CIGAR_OBSERVER_TEST_PYTHON&&discovery.status!==0))thro
 function publish(path,value){writeFileSync(path,encoded(value),{flag:"wx",mode:0o600});}
 function binding(path){path=realpathSync(path);return {path,bytes:statSync(path).size,sha256:createHash("sha256").update(readFileSync(path)).digest("hex")};}
 async function fixture(mode="production",start=true){
- const parent=mkdtempSync(join(recordsRoot,"node-case-")),out=join(parent,"case");
+ const parent=realpathSync(mkdtempSync(join(recordsRoot,"node-case-"))),out=join(parent,"case");
  const prepared=spawnSync(python,["-I","-B",join(fixtures,"node_fixture_config.py"),out],{encoding:"utf8",timeout:30000,maxBuffer:4*1024**2});
  assert.equal(prepared.status,0,prepared.stderr);const {value,path,digest}=JSON.parse(prepared.stdout);
  const monitorValue={...value,runtime:binding(process.execPath)};

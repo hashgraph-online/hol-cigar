@@ -668,15 +668,15 @@ class CompactorCallerDeadlineTests(unittest.TestCase):
         return frames[0], ends
 
     def test_exact_odd_nanoseconds_forward_in_both_original_phases(self) -> None:
-        raw = time.monotonic_ns() + 4_000_000_000
-        # Select an actual float-roundtrip mismatch, without shifting any live end.
-        while int((raw / 10**9) * 10**9) == raw:
-            raw += 1
-        wire = str(raw)
-        for phase in ("open", "admit"):
-            with self.subTest(phase=phase):
-                frame, _ = self.capture(phase, wire, raw / 10**9)
-                self.assertEqual(frame["caller_original_deadline_ns"], wire)
+        # At this uptime, float seconds cannot represent the odd nanosecond.
+        now = 2**24
+        raw = (now + 4) * 10**9 + 1
+        self.assertNotEqual(int((raw / 10**9) * 10**9), raw)
+        with patch.object(time, "monotonic", return_value=now):
+            for phase in ("open", "admit"):
+                with self.subTest(phase=phase):
+                    frame, _ = self.capture(phase, str(raw), raw / 10**9)
+                    self.assertEqual(frame["caller_original_deadline_ns"], str(raw))
 
     def test_shorter_wire_clamps_waits_without_rewriting_authentication_text(self) -> None:
         raw = time.monotonic_ns() + 1_000_000_000
