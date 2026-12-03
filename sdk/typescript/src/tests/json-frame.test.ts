@@ -50,6 +50,28 @@ test("input hooks and cycles are refused without execution", () => {
   assert.equal(calls,0);
 });
 
+test("UTF-8 frames stay exact across small and large chunk boundaries", () => {
+  for (const width of [250, 255, 256, 1023, 4095, 4096]) {
+    const value = ["a".repeat(width), "é😀漢".repeat(850), "tail"];
+    const expected = Buffer.from(JSON.stringify(value));
+    assert.deepEqual(encodeFrame(value, expected.length, () => {}), expected);
+    assert.throws(() => encodeFrame(value, expected.length - 1, () => {}),
+      (error: unknown) => error instanceof FrameEncodingError && error.code === "LimitExceeded");
+  }
+});
+
+test("small broker frames fit a single bounded buffer", t => {
+  const frame = {command: {op: "forget_ticket", ticket: "a".repeat(64)}};
+  const expected = Buffer.from(JSON.stringify(frame));
+  const allocate = t.mock.method(Buffer, "allocUnsafe");
+  const concatenate = t.mock.method(Buffer, "concat");
+  const result = encodeFrame(frame, 2 * 1024 * 1024, () => {});
+  assert.deepEqual(result, expected);
+  assert.equal(allocate.mock.callCount(), 1);
+  assert.ok(allocate.mock.calls[0]!.arguments[0] <= 256);
+  assert.equal(concatenate.mock.callCount(), 0);
+});
+
 test("large keys/values fail the bound and poll failures retain identity", () => {
   for (const value of [{a:"x".repeat(10000)},{["x".repeat(10000)]:1}])
     assert.throws(() => encodeFrame(value,100,()=>{}), (error:unknown) =>

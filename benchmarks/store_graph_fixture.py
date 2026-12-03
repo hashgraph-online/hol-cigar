@@ -396,7 +396,8 @@ def study(
     fixture = specification()
     if journal_limit is not None:
         fixture["storage_options"] = {"max_journal_records": journal_limit}
-    output.mkdir()
+    # The store checks every ancestor even when the caller has a group-writable umask.
+    output.mkdir(mode=0o700)
     save(output / "fixture.json", fixture)
     save(output / "expected.json", fixture["expectation"])
     save(
@@ -418,7 +419,7 @@ def study(
         for variant in ("reference", "candidate"):
             name = f"{runtime}-{variant}"
             directory = output / name
-            directory.mkdir()
+            directory.mkdir(mode=0o700)
             selected = bindings["variants"][variant]
             config = {
                 "worker": selected["worker"],

@@ -75,6 +75,21 @@ class EnduranceEvidenceTests(unittest.TestCase):
         self.assertEqual(result["worker_replacements"], 23)
         self.assertIsNone(result["memory_plateau_passed"])
         self.assertFalse(result["memory_plateau_applicable"])
+        self.assertTrue(result["persistent_processes_plateau_passed"])
+
+    def test_worker_restarts_do_not_mask_client_growth(self):
+        def observations():
+            for row in rows("recovery"):
+                if "processes" in row:
+                    hour = int(row["elapsed_seconds"] // 3600)
+                    row["processes"]["node-0"]["rss_bytes"] += hour * evidence.MIB
+                yield row
+
+        result = self.replay(observations(), plan("recovery"))
+        self.assertEqual(result["worker_replacements"], 23)
+        self.assertEqual(result["memory"]["node-0"]["slope_mib_per_hour"], 1.0)
+        self.assertFalse(result["persistent_processes_plateau_passed"])
+        self.assertFalse(result["memory_and_cadence_qualified"])
 
     def test_diagnostic_and_contended_runs_never_qualify(self):
         result = self.replay(rows("recovery", dedicated=False), plan("recovery", "diagnostic"))
