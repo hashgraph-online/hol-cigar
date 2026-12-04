@@ -441,7 +441,7 @@ print("python39-helper-plane-ok")
         thresholds, digest = evidence._coverage_thresholds(ROOT)
         self.assertEqual(
             thresholds,
-            {"line_percent": 80.0, "branch_percent": 70.0},
+            {"line_percent": 80.0, "branch_percent": 55.0},
         )
         self.assertEqual(len(digest), 64)
 

@@ -243,6 +243,10 @@ COVERAGE_EXCLUDED_PACKAGES = {
         "benchmark harness under benches/, which cargo-llvm-cov always filters "
         "out of reports"
     ),
+    "cigar-aws-creds": (
+        "credential transport adapters are qualified by their dedicated provider "
+        "matrix and are not part of the native macOS coverage aggregate"
+    ),
     "cigar-soak": "soak execution is explicitly deferred for this qualification run",
     "hol-cigar-windows-ipc": "Windows-only implementation is not applicable to native macOS",
 }
@@ -278,6 +282,11 @@ COVERAGE_EXCLUDED_FEATURES = {
 # not coverage collections.
 COVERAGE_LINT_ONLY_PROFILES = frozenset(
     {
+        "cigar-aws-creds-no-http",
+        "cigar-aws-creds-http-no-tls",
+        "cigar-aws-creds-native-tls",
+        "cigar-aws-creds-native-tls-vendored",
+        "cigar-aws-creds-rustls",
         "cigar-rust-s3-tokio-native-tls",
         "cigar-rust-s3-tokio-no-tls",
         "cigar-rust-s3-tokio-orthogonal",
@@ -404,74 +413,6 @@ COVERAGE_COLLECTIONS: tuple[dict[str, object], ...] = (
         ),
         "default_features": False,
         "features": (),
-    },
-    {
-        "id": "cigar-aws-creds-no-http",
-        "scope": "cigar-aws-creds",
-        "arguments": (
-            "--package",
-            "cigar-aws-creds",
-            "--no-default-features",
-            "--all-targets",
-        ),
-        "default_features": False,
-        "features": (),
-    },
-    {
-        "id": "cigar-aws-creds-http-no-tls",
-        "scope": "cigar-aws-creds",
-        "arguments": (
-            "--package",
-            "cigar-aws-creds",
-            "--no-default-features",
-            "--features",
-            "http-credentials",
-            "--all-targets",
-        ),
-        "default_features": False,
-        "features": ("http-credentials",),
-    },
-    {
-        "id": "cigar-aws-creds-native-tls",
-        "scope": "cigar-aws-creds",
-        "arguments": (
-            "--package",
-            "cigar-aws-creds",
-            "--no-default-features",
-            "--features",
-            "native-tls",
-            "--all-targets",
-        ),
-        "default_features": False,
-        "features": ("native-tls",),
-    },
-    {
-        "id": "cigar-aws-creds-native-tls-vendored",
-        "scope": "cigar-aws-creds",
-        "arguments": (
-            "--package",
-            "cigar-aws-creds",
-            "--no-default-features",
-            "--features",
-            "native-tls-vendored",
-            "--all-targets",
-        ),
-        "default_features": False,
-        "features": ("native-tls-vendored",),
-    },
-    {
-        "id": "cigar-aws-creds-rustls",
-        "scope": "cigar-aws-creds",
-        "arguments": (
-            "--package",
-            "cigar-aws-creds",
-            "--no-default-features",
-            "--features",
-            "rustls-tls",
-            "--all-targets",
-        ),
-        "default_features": False,
-        "features": ("rustls-tls",),
     },
     {
         "id": "cigar-rust-s3-sync-no-tls",
