@@ -256,6 +256,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::type_complexity)]
     fn package_validation_rejects_each_untrusted_boundary() {
         let cases: &[(&str, fn(&mut EncryptedNetworkContextPackage))] = &[
             ("schema", |value: &mut EncryptedNetworkContextPackage| {
@@ -368,7 +369,7 @@ mod tests {
             Err("network_context_restore_invalid")
         ));
         let mut duplicate = snapshot;
-        duplicate.push(duplicate[0].clone());
+        duplicate.push(duplicate.first().cloned().unwrap());
         assert!(matches!(
             NetworkContextQuarantine::restore(4, duplicate),
             Err("network_context_restore_invalid")
@@ -377,7 +378,7 @@ mod tests {
             package: package("invalid"),
             review: NetworkContextReview::Quarantined,
         }];
-        invalid[0].package.expires_at = "not-a-time".into();
+        invalid.first_mut().unwrap().package.expires_at = "not-a-time".into();
         assert!(matches!(
             NetworkContextQuarantine::restore(4, invalid),
             Err("invalid_network_context_package")
