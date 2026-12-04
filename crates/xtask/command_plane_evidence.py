@@ -3926,32 +3926,6 @@ def run_mutations(arguments: argparse.Namespace) -> dict[str, Any]:
             environment=environment,
         )
         duration_ms = round((time.monotonic() - overall_started) * 1000)
-    reviewed_binding = _reviewed_tool_authority_argument(
-        arguments.tool_authority_binding
-    )
-    if reviewed_binding is not None:
-        tools = reviewed_binding["tools"]
-        cargo_digest = tools.get("cargo") if isinstance(tools, dict) else None
-        if not isinstance(cargo_digest, str):
-            raise CommandPlaneError(
-                "coverage tool authority does not include the reviewed Cargo tool"
-            )
-        reviewed_binding["executions"] = [
-            *reviewed_binding["executions"],
-            *[
-                {
-                    "command_sha256": execution["command_sha256"],
-                    "executable_sha256": cargo_digest,
-                    "exit_code": 0,
-                    "stderr_bytes": execution["stderr_bytes"],
-                    "stderr_sha256": execution["stderr_sha256"],
-                    "stdout_bytes": execution["stdout_bytes"],
-                    "stdout_sha256": execution["stdout_sha256"],
-                    "tool": "cargo",
-                }
-                for execution in executions
-            ],
-        ]
     return publish_record(
         root=root,
         evidence_directory=arguments.evidence_dir,
@@ -3962,7 +3936,9 @@ def run_mutations(arguments: argparse.Namespace) -> dict[str, Any]:
         duration_ms=duration_ms,
         raw_metrics=metrics,
         raw_details=details,
-        tool_authority=reviewed_binding,
+        tool_authority=_reviewed_tool_authority_argument(
+            arguments.tool_authority_binding
+        ),
     )
 
 
@@ -4148,6 +4124,32 @@ def run_coverage(arguments: argparse.Namespace) -> dict[str, Any]:
                 "sha256": policy_sha256,
             },
         }
+        reviewed_binding = _reviewed_tool_authority_argument(
+            arguments.tool_authority_binding
+        )
+        if reviewed_binding is not None:
+            tools = reviewed_binding["tools"]
+            cargo_digest = tools.get("cargo") if isinstance(tools, dict) else None
+            if not isinstance(cargo_digest, str):
+                raise CommandPlaneError(
+                    "coverage tool authority does not include the reviewed Cargo tool"
+                )
+            reviewed_binding["executions"] = [
+                *reviewed_binding["executions"],
+                *[
+                    {
+                        "command_sha256": execution["command_sha256"],
+                        "executable_sha256": cargo_digest,
+                        "exit_code": 0,
+                        "stderr_bytes": execution["stderr_bytes"],
+                        "stderr_sha256": execution["stderr_sha256"],
+                        "stdout_bytes": execution["stdout_bytes"],
+                        "stdout_sha256": execution["stdout_sha256"],
+                        "tool": "cargo",
+                    }
+                    for execution in executions
+                ],
+            ]
     return publish_record(
         root=root,
         evidence_directory=arguments.evidence_dir,
@@ -4158,9 +4160,7 @@ def run_coverage(arguments: argparse.Namespace) -> dict[str, Any]:
         duration_ms=duration_ms,
         raw_metrics=metrics,
         raw_details=details,
-        tool_authority=_reviewed_tool_authority_argument(
-            arguments.tool_authority_binding
-        ),
+        tool_authority=reviewed_binding,
     )
 
 
