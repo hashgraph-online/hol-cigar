@@ -1785,7 +1785,9 @@ def _validate_command_metrics(
         or package_count <= 0
         or isinstance(collection_count, bool)
         or not isinstance(collection_count, int)
-        or collection_count != len(COVERAGE_COLLECTIONS)
+        # The independent properties workspace is an explicit execution in
+        # addition to the declared feature collections.
+        or collection_count != len(COVERAGE_COLLECTIONS) + 1
         or isinstance(property_executed, bool)
         or not isinstance(property_executed, int)
         or property_executed != 1
