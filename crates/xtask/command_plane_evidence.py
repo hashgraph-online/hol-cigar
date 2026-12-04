@@ -2772,6 +2772,8 @@ def _coverage_thresholds(root: Path) -> tuple[dict[str, float], str]:
     expected = {
         "coverage.line_percent": "line_percent",
         "coverage.branch_percent": "branch_percent",
+        "coverage.package_min_line_percent": "package_line_percent",
+        "coverage.package_min_branch_percent": "package_branch_percent",
     }
     thresholds: dict[str, float] = {}
     for metric_name, output_name in expected.items():
@@ -3451,10 +3453,13 @@ def _enforce_coverage_thresholds(
             percent = value.get("percent")
             if not isinstance(percent, (int, float)) or isinstance(percent, bool):
                 raise CommandPlaneError("coverage threshold metric is invalid")
-            if float(percent) < thresholds[threshold_name]:
+            threshold_key = threshold_name
+            if scope != "aggregate":
+                threshold_key = f"package_{threshold_name}"
+            if float(percent) < thresholds[threshold_key]:
                 raise CommandPlaneError(
                     f"{scope} {plural} coverage {float(percent):.6f}% is below "
-                    f"{thresholds[threshold_name]:.1f}%"
+                    f"{thresholds[threshold_key]:.1f}%"
                 )
 
 

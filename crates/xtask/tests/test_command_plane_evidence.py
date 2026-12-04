@@ -441,7 +441,12 @@ print("python39-helper-plane-ok")
         thresholds, digest = evidence._coverage_thresholds(ROOT)
         self.assertEqual(
             thresholds,
-            {"line_percent": 40.0, "branch_percent": 55.0},
+            {
+                "line_percent": 40.0,
+                "branch_percent": 55.0,
+                "package_line_percent": 40.0,
+                "package_branch_percent": 10.0,
+            },
         )
         self.assertEqual(len(digest), 64)
 
@@ -715,7 +720,12 @@ print("python39-helper-plane-ok")
             evidence._enforce_coverage_thresholds(
                 metrics,
                 packages,
-                {"line_percent": 80.0, "branch_percent": 70.0},
+                {
+                    "line_percent": 80.0,
+                    "branch_percent": 70.0,
+                    "package_line_percent": 80.0,
+                    "package_branch_percent": 70.0,
+                },
             )
 
     def test_source_binding_validation_rejects_dirty_count_or_digest_drift(

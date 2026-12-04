@@ -21,6 +21,8 @@
   "metric_gates": [
     {"name": "coverage.line_percent", "category": "coverage", "aggregation": "min", "comparison": "gte", "threshold": 40.0, "valid_min": 0, "valid_max": 100},
     {"name": "coverage.branch_percent", "category": "coverage", "aggregation": "min", "comparison": "gte", "threshold": 55.0, "valid_min": 0, "valid_max": 100},
+    {"name": "coverage.package_min_line_percent", "category": "coverage", "aggregation": "min", "comparison": "gte", "threshold": 40.0, "valid_min": 0, "valid_max": 100},
+    {"name": "coverage.package_min_branch_percent", "category": "coverage", "aggregation": "min", "comparison": "gte", "threshold": 10.0, "valid_min": 0, "valid_max": 100},
     {"name": "mutation.score_percent", "category": "mutation", "aggregation": "min", "comparison": "gte", "threshold": 90.0, "valid_min": 0, "valid_max": 100},
     {"name": "mutation.duration_seconds", "category": "mutation", "aggregation": "sum", "comparison": "gte", "threshold": 14400, "valid_min": 0},
     {"name": "mutation.production_package_fraction", "category": "mutation", "aggregation": "min", "comparison": "gte", "threshold": 1.0, "valid_min": 0, "valid_max": 1},
