@@ -664,6 +664,31 @@ def _require_native_macos_arm64() -> dict[str, str]:
     }
 
 
+def _native_host_matches(receipt_host: object, current_host: object) -> bool:
+    if receipt_host == current_host:
+        return True
+    if not isinstance(receipt_host, dict) or not isinstance(current_host, dict):
+        return False
+    if (
+        receipt_host.get("platform") != "macos"
+        or current_host.get("platform") != "macos"
+        or receipt_host.get("architecture") != "arm64"
+        or current_host.get("architecture") != "arm64"
+    ):
+        return False
+    versions = [
+        receipt_host.get("macos_version"),
+        current_host.get("macos_version"),
+    ]
+    if any(
+        not isinstance(version, str)
+        or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", version)
+        for version in versions
+    ):
+        return False
+    return tuple(versions[0].split(".")[:2]) == tuple(versions[1].split(".")[:2])
+
+
 def _validated_root(value: Path) -> Path:
     if not value.is_absolute():
         raise CommandPlaneError("repository root must be absolute")
@@ -2611,6 +2636,7 @@ def verify_record(
                 "path": expected_runtime["path"],
             }
         producer_matches = relocated == expected_producer
+    current_host = _require_native_macos_arm64()
     if (
         receipt.get("schema_version") != "cigar.xtask-command-receipt.v1"
         or receipt.get("id") != f"xtask-{command_id}"
@@ -2621,7 +2647,7 @@ def verify_record(
         or receipt.get("source") != source
         or receipt.get("source_descriptor_bound") is not False
         or receipt.get("source_archive_bound") is not False
-        or receipt.get("host") != _require_native_macos_arm64()
+        or not _native_host_matches(receipt.get("host"), current_host)
         or not isinstance(receipt.get("started_at"), str)
         or not receipt["started_at"]
         or not isinstance(receipt.get("finished_at"), str)
