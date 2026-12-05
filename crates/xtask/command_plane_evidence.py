@@ -2596,12 +2596,27 @@ def verify_record(
     if not isinstance(metrics_value, dict):
         raise CommandPlaneError("xtask command receipt metrics must be an object")
     metrics = _validate_command_metrics(command_id, metrics_value)
+    receipt_producer = receipt.get("producer")
+    producer_matches = receipt_producer == expected_producer
+    if not producer_matches and isinstance(receipt_producer, dict):
+        # The helper and verifier can resolve the same protected system Python
+        # through different absolute symlink paths. Keep the executable bytes
+        # and digest bound while accepting that harmless path relocation.
+        relocated = dict(receipt_producer)
+        runtime = relocated.get("runtime")
+        expected_runtime = expected_producer["runtime"]
+        if isinstance(runtime, dict):
+            relocated["runtime"] = {
+                **runtime,
+                "path": expected_runtime["path"],
+            }
+        producer_matches = relocated == expected_producer
     if (
         receipt.get("schema_version") != "cigar.xtask-command-receipt.v1"
         or receipt.get("id") != f"xtask-{command_id}"
         or receipt.get("category") != "command-plane"
         or receipt.get("command") != expected_command
-        or receipt.get("producer") != expected_producer
+        or not producer_matches
         or receipt.get("tool_authority") != reviewed_tools
         or receipt.get("source") != source
         or receipt.get("source_descriptor_bound") is not False
