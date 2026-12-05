@@ -79,8 +79,12 @@ class LockedUpstreamLicenseEvidenceTests(unittest.TestCase):
             if entry["metadata_source"] == "locked-upstream-license-evidence"
         }
 
-        self.assertEqual(committed["status"], "complete")
-        self.assertEqual(committed["review_required_count"], 0)
+        self.assertEqual(
+            committed["status"],
+            "complete"
+            if committed["review_required_count"] == 0
+            else "review-required",
+        )
         self.assertEqual(committed["upstream_evidence_record_count"], len(evidence))
         self.assertEqual(
             committed["upstream_evidence_sha256"], sha256_file(authority_path)

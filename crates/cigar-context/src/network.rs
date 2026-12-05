@@ -254,4 +254,134 @@ mod tests {
         );
         assert!(restored.admit("p1").is_err());
     }
+
+    #[test]
+    #[allow(clippy::type_complexity)]
+    fn package_validation_rejects_each_untrusted_boundary() {
+        let cases: &[(&str, fn(&mut EncryptedNetworkContextPackage))] = &[
+            ("schema", |value: &mut EncryptedNetworkContextPackage| {
+                value.schema_version = "other".into()
+            }),
+            (
+                "package_id",
+                |value: &mut EncryptedNetworkContextPackage| value.package_id = "bad id".into(),
+            ),
+            (
+                "network_id",
+                |value: &mut EncryptedNetworkContextPackage| value.network_id = "bad id".into(),
+            ),
+            (
+                "source_length",
+                |value: &mut EncryptedNetworkContextPackage| value.source_digest = "a".repeat(63),
+            ),
+            (
+                "source_alphabet",
+                |value: &mut EncryptedNetworkContextPackage| value.source_digest = "A".repeat(64),
+            ),
+            (
+                "disclosure",
+                |value: &mut EncryptedNetworkContextPackage| {
+                    value.disclosure_class = "bad class".into()
+                },
+            ),
+            ("expiry", |value: &mut EncryptedNetworkContextPackage| {
+                value.expires_at = "not-a-time".into()
+            }),
+            (
+                "ciphertext_empty",
+                |value: &mut EncryptedNetworkContextPackage| value.ciphertext.clear(),
+            ),
+            (
+                "ciphertext_alphabet",
+                |value: &mut EncryptedNetworkContextPackage| value.ciphertext = "not opaque".into(),
+            ),
+            (
+                "signature_empty",
+                |value: &mut EncryptedNetworkContextPackage| value.provenance_signature.clear(),
+            ),
+            (
+                "signature_alphabet",
+                |value: &mut EncryptedNetworkContextPackage| {
+                    value.provenance_signature = "not signed".into()
+                },
+            ),
+        ];
+        for (name, mutate) in cases {
+            let mut value = package("p1");
+            mutate(&mut value);
+            assert_eq!(
+                value.validate(),
+                Err("invalid_network_context_package"),
+                "{name}"
+            );
+        }
+
+        let mut value = package(&"p".repeat(129));
+        assert_eq!(value.validate(), Err("invalid_network_context_package"));
+        value = package("p1");
+        value.ciphertext = "a".repeat(96 * 1024 + 1);
+        assert_eq!(value.validate(), Err("invalid_network_context_package"));
+        value = package("p1");
+        value.provenance_signature = "a".repeat(4097);
+        assert_eq!(value.validate(), Err("invalid_network_context_package"));
+        value = package("p1");
+        value.expires_at = "2000-01-01T00:00:00Z".into();
+        assert_eq!(value.validate(), Err("invalid_network_context_package"));
+    }
+
+    #[test]
+    fn quarantine_bounds_duplicates_transitions_and_restore_inputs() {
+        let mut quarantine = NetworkContextQuarantine::new(0);
+        quarantine.submit(package("p1")).unwrap();
+        assert_eq!(quarantine.submit(package("p1")), Ok(()));
+        assert_eq!(
+            quarantine.submit(package("p2")),
+            Err("network_context_quota")
+        );
+        assert_eq!(
+            quarantine.admit("missing"),
+            Err("network_context_not_found")
+        );
+        assert_eq!(quarantine.reject("p1"), Ok(()));
+        assert_eq!(quarantine.reject("p1"), Err("network_context_terminal"));
+        assert_eq!(
+            quarantine.report("p1", ""),
+            Err("invalid_network_context_reason")
+        );
+        assert_eq!(
+            quarantine.report("p1", &"x".repeat(257)),
+            Err("invalid_network_context_reason")
+        );
+        assert_eq!(
+            quarantine.report("p1", "é"),
+            Err("invalid_network_context_reason")
+        );
+
+        let mut pending = NetworkContextQuarantine::new(2);
+        pending.submit(package("p1")).unwrap();
+        pending.submit(package("p2")).unwrap();
+        assert_eq!(pending.reject("p1"), Ok(()));
+        assert_eq!(pending.report("p2", "review"), Ok(()));
+        let snapshot = pending.snapshot();
+        assert_eq!(snapshot.len(), 2);
+        assert!(matches!(
+            NetworkContextQuarantine::restore(1, snapshot.clone()),
+            Err("network_context_restore_invalid")
+        ));
+        let mut duplicate = snapshot;
+        duplicate.push(duplicate.first().cloned().unwrap());
+        assert!(matches!(
+            NetworkContextQuarantine::restore(4, duplicate),
+            Err("network_context_restore_invalid")
+        ));
+        let mut invalid = vec![NetworkContextReviewRecord {
+            package: package("invalid"),
+            review: NetworkContextReview::Quarantined,
+        }];
+        invalid.first_mut().unwrap().package.expires_at = "not-a-time".into();
+        assert!(matches!(
+            NetworkContextQuarantine::restore(4, invalid),
+            Err("invalid_network_context_package")
+        ));
+    }
 }

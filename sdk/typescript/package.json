@@ -64,7 +64,7 @@
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "2.12.1",
     "@types/node": "24.10.0",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",

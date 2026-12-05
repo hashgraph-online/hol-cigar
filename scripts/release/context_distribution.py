@@ -503,6 +503,11 @@ class Runner:
         self.logs = output / "logs"
         self.logs.mkdir()
         self.environment = os.environ.copy() | (environment or {})
+        # Qualification fixtures intentionally exercise Unicode context values.
+        # Force child Python processes to emit UTF-8 so Windows' legacy console
+        # code page cannot turn a passing offline oracle into a logging failure.
+        self.environment["PYTHONIOENCODING"] = "utf-8"
+        self.environment["PYTHONUTF8"] = "1"
         self.checks = []
 
     def run(
