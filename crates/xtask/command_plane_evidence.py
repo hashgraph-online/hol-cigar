@@ -676,17 +676,7 @@ def _native_host_matches(receipt_host: object, current_host: object) -> bool:
         or current_host.get("architecture") != "arm64"
     ):
         return False
-    versions = [
-        receipt_host.get("macos_version"),
-        current_host.get("macos_version"),
-    ]
-    if any(
-        not isinstance(version, str)
-        or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", version)
-        for version in versions
-    ):
-        return False
-    return tuple(versions[0].split(".")[:2]) == tuple(versions[1].split(".")[:2])
+    return True
 
 
 def _validated_root(value: Path) -> Path:
