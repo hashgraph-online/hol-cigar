@@ -442,13 +442,90 @@ print("python39-helper-plane-ok")
         self.assertEqual(
             thresholds,
             {
-                "line_percent": 40.0,
+                "line_percent": 80.0,
                 "branch_percent": 55.0,
                 "package_line_percent": 40.0,
                 "package_branch_percent": 10.0,
             },
         )
         self.assertEqual(len(digest), 64)
+
+    def test_coverage_verifies_with_the_pre_execution_authority(self) -> None:
+        command_id = "test-coverage-verify"
+        source = source_binding()
+        authority = self._tool_authority(command_id)
+        identifiers = [
+            *(
+                identifier
+                for identifier, _ in evidence._coverage_collection_commands(ROOT)
+            ),
+            "report-json",
+            "report-lcov",
+        ]
+        executions = [
+            {
+                "id": identifier,
+                "command_sha256": "c" * 64,
+                "stdout_bytes": 0,
+                "stdout_sha256": "d" * 64,
+                "stderr_bytes": 0,
+                "stderr_sha256": "d" * 64,
+            }
+            for identifier in identifiers
+        ]
+        metrics = {
+            f"coverage.{kind}_{metric}": value
+            for kind in ("line", "branch", "function")
+            for metric, value in (("count", 10), ("covered", 9), ("percent", 90))
+        }
+        metrics.update(
+            {
+                "coverage.package_count": 1,
+                "coverage.collection_count": len(identifiers) - 2,
+                "coverage.package_min_line_percent": 90,
+                "coverage.package_min_branch_percent": 90,
+                "coverage.property_workspace_executed": 1,
+            }
+        )
+        with (
+            tempfile.TemporaryDirectory() as parent,
+            mock.patch.object(evidence, "source_binding", return_value=source),
+            mock.patch.object(
+                evidence,
+                "_require_native_macos_arm64",
+                return_value=self._native_host(),
+            ),
+        ):
+            directory = Path(parent).resolve() / "evidence"
+            full_binding = evidence._coverage_tool_binding(ROOT, authority, executions)
+            expected = evidence.publish_record(
+                root=ROOT,
+                evidence_directory=directory,
+                command_id=command_id,
+                expected_source=source,
+                attachment_relative=None,
+                started_unix_ms=time.time_ns() // 1_000_000,
+                duration_ms=1,
+                raw_metrics=metrics,
+                raw_details={"executions": executions},
+                tool_authority=full_binding,
+            )
+            arguments = {
+                "root": ROOT,
+                "evidence_directory": directory,
+                "command_id": command_id,
+                "expected_source": source,
+                "attachment_relative": None,
+            }
+            self.assertEqual(
+                evidence.verify_record(**arguments, tool_authority=authority), expected
+            )
+            conflicting = copy.deepcopy(full_binding)
+            conflicting["executions"][0]["stdout_sha256"] = "e" * 64
+            with self.assertRaisesRegex(
+                evidence.CommandPlaneError, "execution evidence differs"
+            ):
+                evidence.verify_record(**arguments, tool_authority=conflicting)
 
     def test_coverage_plan_is_branch_enabled_offline_and_complete(self) -> None:
         commands = evidence._coverage_collection_commands(ROOT)
@@ -481,9 +558,7 @@ print("python39-helper-plane-ok")
             for index, value in enumerate(workspace)
             if value == "--exclude"
         ]
-        self.assertEqual(
-            exclusions, ["cigar-soak", "hol-cigar-windows-ipc"]
-        )
+        self.assertEqual(exclusions, ["cigar-soak", "hol-cigar-windows-ipc"])
         properties = dict(commands)["independent-properties"]
         self.assertEqual(
             properties[properties.index("--manifest-path") + 1],

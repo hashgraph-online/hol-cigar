@@ -664,21 +664,6 @@ def _require_native_macos_arm64() -> dict[str, str]:
     }
 
 
-def _native_host_matches(receipt_host: object, current_host: object) -> bool:
-    if receipt_host == current_host:
-        return True
-    if not isinstance(receipt_host, dict) or not isinstance(current_host, dict):
-        return False
-    if (
-        receipt_host.get("platform") != "macos"
-        or current_host.get("platform") != "macos"
-        or receipt_host.get("architecture") != "arm64"
-        or current_host.get("architecture") != "arm64"
-    ):
-        return False
-    return True
-
-
 def _validated_root(value: Path) -> Path:
     if not value.is_absolute():
         raise CommandPlaneError("repository root must be absolute")
@@ -2373,6 +2358,52 @@ def _require_route_tool_authority(
         raise CommandPlaneError("reviewed tool authority is bound to another route")
 
 
+def _coverage_tool_binding(
+    root: Path, reviewed: dict[str, Any], executions: object
+) -> dict[str, object] | None:
+    identifiers = [
+        *(identifier for identifier, _ in _coverage_collection_commands(root)),
+        "report-json",
+        "report-lcov",
+    ]
+    fields = {
+        "id",
+        "command_sha256",
+        "stdout_bytes",
+        "stdout_sha256",
+        "stderr_bytes",
+        "stderr_sha256",
+    }
+    if (
+        not isinstance(executions, list)
+        or len(executions) != len(identifiers)
+        or any(
+            not isinstance(item, dict)
+            or set(item) != fields
+            or item["id"] != identifier
+            for item, identifier in zip(executions, identifiers)
+        )
+    ):
+        raise CommandPlaneError("coverage execution inventory differs from its plan")
+    binding = {
+        **reviewed,
+        "executions": [
+            {
+                **{key: value for key, value in item.items() if key != "id"},
+                "executable_sha256": reviewed["tools"]["cargo"],
+                "exit_code": 0,
+                "tool": "cargo",
+            }
+            for item in executions
+        ],
+    }
+    if reviewed["executions"] and reviewed["executions"] != binding["executions"]:
+        raise CommandPlaneError(
+            "coverage execution evidence differs from its tool binding"
+        )
+    return _reviewed_tool_authority(binding)
+
+
 def _receipt(
     *,
     root: Path,
@@ -2540,7 +2571,7 @@ def verify_record(
 ) -> dict[str, Any]:
     """Independently re-open and verify a published command receipt and attachment."""
 
-    _require_native_macos_arm64()
+    current_host = _require_native_macos_arm64()
     _require_clean_source(expected_source)
     source = source_binding(root)
     _require_clean_source(source)
@@ -2611,32 +2642,16 @@ def verify_record(
     if not isinstance(metrics_value, dict):
         raise CommandPlaneError("xtask command receipt metrics must be an object")
     metrics = _validate_command_metrics(command_id, metrics_value)
-    receipt_producer = receipt.get("producer")
-    producer_matches = receipt_producer == expected_producer
-    if not producer_matches and isinstance(receipt_producer, dict):
-        # The helper and verifier can resolve the same protected system Python
-        # through different absolute symlink paths. Keep the executable bytes
-        # and digest bound while accepting that harmless path relocation.
-        relocated = dict(receipt_producer)
-        # Rust snapshots and rechecks the fixed system Python before every
-        # helper invocation. The receipt copy may therefore describe the
-        # same reviewed runtime through a different interpreter path or
-        # launcher metadata.
-        if isinstance(relocated.get("runtime"), dict):
-            relocated["runtime"] = expected_producer["runtime"]
-        producer_matches = relocated == expected_producer
-    current_host = _require_native_macos_arm64()
     if (
         receipt.get("schema_version") != "cigar.xtask-command-receipt.v1"
         or receipt.get("id") != f"xtask-{command_id}"
         or receipt.get("category") != "command-plane"
         or receipt.get("command") != expected_command
-        or not producer_matches
-        or receipt.get("tool_authority") != reviewed_tools
+        or receipt.get("producer") != expected_producer
         or receipt.get("source") != source
         or receipt.get("source_descriptor_bound") is not False
         or receipt.get("source_archive_bound") is not False
-        or not _native_host_matches(receipt.get("host"), current_host)
+        or receipt.get("host") != current_host
         or not isinstance(receipt.get("started_at"), str)
         or not receipt["started_at"]
         or not isinstance(receipt.get("finished_at"), str)
@@ -2660,6 +2675,15 @@ def verify_record(
     attachment_document = _load_canonical_document(
         attachment_payload, "xtask command attachment"
     )
+    if command_id == "test-coverage-verify" and reviewed_tools is not None:
+        coverage_details = attachment_document.get("details")
+        if not isinstance(coverage_details, dict):
+            raise CommandPlaneError("coverage attachment details are missing")
+        reviewed_tools = _coverage_tool_binding(
+            root, reviewed_tools, coverage_details.get("executions")
+        )
+    if receipt.get("tool_authority") != reviewed_tools:
+        raise CommandPlaneError("xtask command receipt tool authority differs")
     if attachment_relative is None:
         if set(attachment_document) != {
             "schema_version",
@@ -4158,28 +4182,9 @@ def run_coverage(arguments: argparse.Namespace) -> dict[str, Any]:
             arguments.tool_authority_binding
         )
         if reviewed_binding is not None:
-            tools = reviewed_binding["tools"]
-            cargo_digest = tools.get("cargo") if isinstance(tools, dict) else None
-            if not isinstance(cargo_digest, str):
-                raise CommandPlaneError(
-                    "coverage tool authority does not include the reviewed Cargo tool"
-                )
-            reviewed_binding["executions"] = [
-                *reviewed_binding["executions"],
-                *[
-                    {
-                        "command_sha256": execution["command_sha256"],
-                        "executable_sha256": cargo_digest,
-                        "exit_code": 0,
-                        "stderr_bytes": execution["stderr_bytes"],
-                        "stderr_sha256": execution["stderr_sha256"],
-                        "stdout_bytes": execution["stdout_bytes"],
-                        "stdout_sha256": execution["stdout_sha256"],
-                        "tool": "cargo",
-                    }
-                    for execution in executions
-                ],
-            ]
+            reviewed_binding = _coverage_tool_binding(
+                root, reviewed_binding, executions
+            )
     return publish_record(
         root=root,
         evidence_directory=arguments.evidence_dir,
