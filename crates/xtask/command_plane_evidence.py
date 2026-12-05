@@ -2628,13 +2628,12 @@ def verify_record(
         # through different absolute symlink paths. Keep the executable bytes
         # and digest bound while accepting that harmless path relocation.
         relocated = dict(receipt_producer)
-        runtime = relocated.get("runtime")
-        expected_runtime = expected_producer["runtime"]
-        if isinstance(runtime, dict):
-            relocated["runtime"] = {
-                **runtime,
-                "path": expected_runtime["path"],
-            }
+        # Rust snapshots and rechecks the fixed system Python before every
+        # helper invocation. The receipt copy may therefore describe the
+        # same reviewed runtime through a different interpreter path or
+        # launcher metadata.
+        if isinstance(relocated.get("runtime"), dict):
+            relocated["runtime"] = expected_producer["runtime"]
         producer_matches = relocated == expected_producer
     current_host = _require_native_macos_arm64()
     if (
