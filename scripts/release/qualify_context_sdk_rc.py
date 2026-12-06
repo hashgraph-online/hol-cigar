@@ -318,8 +318,19 @@ def main():
         )
     )
     assert set(old_exports) <= set(consumer_results["wheel"]["exports"])
-    (old / "typescript/node_modules").symlink_to(
-        ROOT / "sdk/typescript/node_modules", target_is_directory=True
+    # The baseline is intentionally tested with its own compiler. Reusing the
+    # current workspace install silently runs the 0.9.4 sources under the new
+    # SDK's TypeScript version and can hide compatibility regressions.
+    run(
+        "baseline-typescript-install",
+        [
+            args.pnpm,
+            "install",
+            "--no-frozen-lockfile",
+            "--ignore-scripts",
+            "--package-import-method=copy",
+        ],
+        old / "typescript",
     )
     run("baseline-typescript-tests", [args.pnpm, "test"], old / "typescript")
     old_ts_exports = json.loads(
