@@ -320,6 +320,10 @@ fn network_context_review_is_journaled_and_restores_opaque_state() {
     assert_eq!(records.len(), 1);
     assert_eq!(records[0].package.package_id, "network-package");
     assert_eq!(records[0].review, crate::NetworkContextReview::Admitted);
+    assert_eq!(
+        broker.host_network_context_status("network-package"),
+        Ok(&crate::NetworkContextReview::Admitted)
+    );
 }
 
 #[test]

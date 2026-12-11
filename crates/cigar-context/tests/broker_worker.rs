@@ -149,6 +149,37 @@ fn success(reply: &Value) -> &Value {
     &reply["outcome"]["result"]
 }
 
+#[test]
+fn network_context_status_returns_only_the_host_review_receipt() {
+    let mut worker = Worker::start(json!({}));
+    let status = json!({"op":"network_context_status","package_id":"network-package"});
+    assert_eq!(worker.call(status.clone())["outcome"]["status"], "error");
+
+    let package = json!({
+        "schema_version":"guard-agent-network-context-package/v1",
+        "package_id":"network-package",
+        "network_id":"network:example",
+        "source_digest":"a".repeat(64),
+        "revision":1,
+        "disclosure_class":"summary",
+        "expires_at":"2099-01-01T00:00:00Z",
+        "ciphertext":"opaque-ciphertext",
+        "provenance_signature":"opaque-signature",
+    });
+    success(&worker.call(json!({"op":"network_context_submit","package":package})));
+    assert_eq!(
+        *success(&worker.call(status.clone())),
+        json!({"package_id":"network-package","review":{"state":"quarantined"}})
+    );
+    success(&worker.call(json!({
+        "op":"network_context_review","package_id":"network-package","decision":"reject"
+    })));
+    assert_eq!(
+        *success(&worker.call(status)),
+        json!({"package_id":"network-package","review":{"state":"rejected"}})
+    );
+}
+
 fn envelope(command: Value) -> Value {
     json!({"protocol":BROKER_PROTOCOL,"id":1,"wait_ms":30_000,"command":command})
 }
