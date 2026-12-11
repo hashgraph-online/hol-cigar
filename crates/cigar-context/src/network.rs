@@ -12,14 +12,18 @@ use std::collections::BTreeMap;
 
 pub const NETWORK_CONTEXT_PACKAGE_SCHEMA_V1: &str = "guard-agent-network-context-package/v1";
 
-/// Bind the ordered reviewed evidence without committing to the recipient's local source locator.
+/// Bind reviewed evidence in document ID order without the recipient's local source locator.
 pub fn network_context_source_digest(
     documents: &[crate::Document],
 ) -> Result<String, crate::ContextError> {
-    let exact: Vec<_> = documents
+    let mut exact: Vec<_> = documents
         .iter()
         .map(|document| (&document.id, &document.text, document.start_line))
         .collect();
+    exact.sort_unstable_by_key(|(id, _, _)| *id);
+    if exact.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+        return Err(crate::ContextError::InvalidInput);
+    }
     crate::digest("guard-agent-network-context-source/v1", &exact)
 }
 

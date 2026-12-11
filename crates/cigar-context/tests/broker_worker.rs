@@ -184,11 +184,10 @@ fn network_context_status_returns_only_the_host_review_receipt() {
 fn network_context_worker_installs_only_the_reviewed_evidence() {
     let mut worker = Worker::start(json!({}));
     let source = "network-evidence";
-    let documents = [hol_cigar::Document::new(
-        "context-note",
-        source,
-        "Reviewed text",
-    )];
+    let documents = [
+        hol_cigar::Document::new("context-note-z", source, "Reviewed text"),
+        hol_cigar::Document::new("context-note-a", source, "Second reviewed document"),
+    ];
     let source_digest = hol_cigar::network::network_context_source_digest(&documents).unwrap();
     let package = json!({
         "schema_version":"guard-agent-network-context-package/v1",
@@ -204,7 +203,9 @@ fn network_context_worker_installs_only_the_reviewed_evidence() {
         "provenance":{"authority":"local-guard","upstream_revision":"packet-1","observed_at_ms":1,
             "origin":"host","valid_until_ms":null,"derived_from":[]},
     });
+    let read = json!({"op":"network_context_read_source","package_id":"packet-1","source":source});
     assert_eq!(worker.call(install.clone())["outcome"]["status"], "error");
+    assert_eq!(worker.call(read.clone())["outcome"]["status"], "error");
     success(
         &worker.call(
             json!({"op":"network_context_review","package_id":"packet-1","decision":"admit"}),
@@ -215,6 +216,13 @@ fn network_context_worker_installs_only_the_reviewed_evidence() {
     assert_eq!(worker.call(changed)["outcome"]["status"], "error");
     let result = worker.call(install.clone());
     assert_eq!(success(&result)["revision"]["version"], "1");
+    let current = worker.call(read.clone());
+    assert_eq!(success(&current)["revision"], success(&result)["revision"]);
+    assert_eq!(success(&current)["documents"][0]["text"], "Second reviewed document");
+    assert_eq!(success(&current)["documents"][1]["text"], "Reviewed text");
+    let mut other_package = read;
+    other_package["package_id"] = json!("different-package");
+    assert_eq!(worker.call(other_package)["outcome"]["status"], "error");
     let provenance = worker.call(json!({"op":"provenance","source":source}));
     assert_eq!(success(&provenance)["origin"], "reviewed_proposal");
     assert_eq!(

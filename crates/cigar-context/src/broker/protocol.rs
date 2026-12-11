@@ -313,6 +313,13 @@ pub enum HostCommand {
         /// Host-declared acquisition provenance, with expiry limited by the package.
         provenance: SourceProvenance,
     },
+    /// Return exact admitted evidence on the private worker channel.
+    NetworkContextReadSource {
+        /// Exact reviewed package ID.
+        package_id: String,
+        /// Canonical local source locator.
+        source: String,
+    },
     /// Read exact submitted claims through the host reviewer port.
     Submission {
         /// Exact context ticket.
