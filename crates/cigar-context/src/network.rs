@@ -110,7 +110,6 @@ impl NetworkContextQuarantine {
     }
 
     pub fn submit(&mut self, package: EncryptedNetworkContextPackage) -> Result<(), &'static str> {
-        package.validate()?;
         if let Some(record) = self.entries.get(&package.package_id) {
             return if record.package == package {
                 Ok(())
@@ -118,6 +117,7 @@ impl NetworkContextQuarantine {
                 Err("network_context_package_conflict")
             };
         }
+        package.validate()?;
         let now = time::OffsetDateTime::now_utc();
         self.entries
             .retain(|_, record| record.package.expiry().is_ok_and(|expiry| expiry > now));
@@ -192,9 +192,11 @@ impl NetworkContextQuarantine {
             .entries
             .get_mut(package_id)
             .ok_or("network_context_not_found")?;
-        record.package.validate()?;
         if !matches!(record.review, NetworkContextReview::Quarantined) {
             return Err("network_context_terminal");
+        }
+        if matches!(review, NetworkContextReview::Admitted) {
+            record.package.validate()?;
         }
         record.review = review;
         Ok(())
@@ -303,6 +305,13 @@ mod tests {
         )
         .unwrap();
         assert!(quarantine.admit("expired").is_err());
+        assert!(quarantine.submit(expired.clone()).is_ok());
+        assert!(quarantine.reject("expired").is_ok());
+        assert_eq!(
+            quarantine.get("expired").unwrap().review,
+            NetworkContextReview::Rejected
+        );
+        expired.package_id = "new-expired".into();
         assert!(quarantine.submit(expired).is_err());
         quarantine.submit(package("current")).unwrap();
         assert!(quarantine.get("expired").is_none());

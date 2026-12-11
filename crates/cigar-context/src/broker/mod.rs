@@ -685,7 +685,7 @@ impl ContextBroker {
         self.network_context.snapshot()
     }
 
-    /// Read the current review receipt for one unexpired Network package.
+    /// Read the current review receipt while the Network package is retained.
     pub fn host_network_context_status(
         &self,
         package_id: &str,
@@ -694,7 +694,6 @@ impl ContextBroker {
             .network_context
             .get(package_id)
             .ok_or(BrokerError::AccessDenied)?;
-        record.package.validate().map_err(|_| BrokerError::Stale)?;
         Ok(&record.review)
     }
 
