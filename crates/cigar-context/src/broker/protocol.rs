@@ -285,6 +285,11 @@ pub enum HostCommand {
         /// Encrypted metadata package. It contains no plaintext context.
         package: crate::network::EncryptedNetworkContextPackage,
     },
+    /// Read the review state for one unexpired Network context package.
+    NetworkContextStatus {
+        /// Exact package ID.
+        package_id: String,
+    },
     /// Apply one terminal local review to an opaque Network context package.
     NetworkContextReview {
         /// Exact package ID.
@@ -717,6 +722,14 @@ mod tests {
         let command = json!({"op":"network_context_submit","package":package.clone()});
         assert!(
             decode_host(&serde_json::to_vec(&json!({"id":1,"command":command})).unwrap()).is_ok()
+        );
+        let status = json!({"op":"network_context_status","package_id":"p1"});
+        assert!(
+            decode_host(&serde_json::to_vec(&json!({"id":1,"command":status})).unwrap()).is_ok()
+        );
+        assert_eq!(
+            decode_agent(&serde_json::to_vec(&envelope(status)).unwrap()).err(),
+            Some(ErrorCode::InvalidInput)
         );
         let mut forged =
             serde_json::to_value(json!({"op":"network_context_submit","package": package}))
