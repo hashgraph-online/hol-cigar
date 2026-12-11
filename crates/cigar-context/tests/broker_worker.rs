@@ -213,7 +213,7 @@ fn network_context_worker_installs_only_the_reviewed_evidence() {
     let mut changed = install.clone();
     changed["documents"][0]["text"] = json!("Changed before admission");
     assert_eq!(worker.call(changed)["outcome"]["status"], "error");
-    let result = worker.call(install);
+    let result = worker.call(install.clone());
     assert_eq!(success(&result)["revision"]["version"], "1");
     let provenance = worker.call(json!({"op":"provenance","source":source}));
     assert_eq!(success(&provenance)["origin"], "reviewed_proposal");
@@ -221,6 +221,11 @@ fn network_context_worker_installs_only_the_reviewed_evidence() {
         success(&provenance)["valid_until_ms"],
         4_070_908_800_000_u64
     );
+    let mut retry = install;
+    retry["expected"] = success(&result)["revision"].clone();
+    retry["provenance"]["observed_at_ms"] = json!(2);
+    let replayed = worker.call(retry);
+    assert_eq!(success(&replayed)["revision"]["version"], "1");
 }
 
 fn envelope(command: Value) -> Value {

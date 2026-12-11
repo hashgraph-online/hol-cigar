@@ -778,11 +778,23 @@ impl ContextBroker {
         let expires_ms = u64::try_from(expires.unix_timestamp_nanos() / 1_000_000)
             .map_err(|_| BrokerError::InvalidInput)?;
         provenance.origin = SourceOrigin::ReviewedProposal;
+        provenance.authority = crate::digest("guard-network-context-provenance/v1", &record.package)
+            .map_err(|_| BrokerError::InvalidInput)?;
+        provenance.upstream_revision = record.package.source_digest.clone();
         provenance.valid_until_ms = Some(
             provenance
                 .valid_until_ms
                 .map_or(expires_ms, |bound| bound.min(expires_ms)),
         );
+        if let Some(current) = self.host_provenance(source) {
+            if current.authority != provenance.authority
+                || current.upstream_revision != provenance.upstream_revision
+                || current.origin != SourceOrigin::ReviewedProposal
+            {
+                return Err(BrokerError::Conflict);
+            }
+            provenance = current.clone();
+        }
         self.host_admit_network_context_source(package_id, source, expected, documents, provenance)
     }
 
