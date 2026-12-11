@@ -749,6 +749,43 @@ impl ContextBroker {
         self.host_replace_source(source, expected, documents, provenance)
     }
 
+    /// Apply a reviewed Network source from the private worker port with exact evidence and expiry.
+    pub(super) fn host_install_network_context_source(
+        &mut self,
+        package_id: &str,
+        source: &str,
+        expected: &SourceRevision,
+        documents: Vec<Document>,
+        mut provenance: SourceProvenance,
+    ) -> Result<SourceReceipt, BrokerError> {
+        let record = self
+            .network_context
+            .get(package_id)
+            .ok_or(BrokerError::AccessDenied)?;
+        if !matches!(record.review, crate::NetworkContextReview::Admitted) {
+            return Err(BrokerError::AccessDenied);
+        }
+        if documents.is_empty()
+            || crate::network::network_context_source_digest(&documents).as_deref()
+                != Ok(record.package.source_digest.as_str())
+        {
+            return Err(BrokerError::InvalidInput);
+        }
+        let expires = record
+            .package
+            .expiry()
+            .map_err(|_| BrokerError::InvalidInput)?;
+        let expires_ms = u64::try_from(expires.unix_timestamp_nanos() / 1_000_000)
+            .map_err(|_| BrokerError::InvalidInput)?;
+        provenance.origin = SourceOrigin::ReviewedProposal;
+        provenance.valid_until_ms = Some(
+            provenance
+                .valid_until_ms
+                .map_or(expires_ms, |bound| bound.min(expires_ms)),
+        );
+        self.host_admit_network_context_source(package_id, source, expected, documents, provenance)
+    }
+
     /// Retain a bounded report outcome for a quarantined proposal. Reporting
     /// never admits documents and never changes source authority.
     pub fn host_report_proposal(&mut self, id: &str, reason: &str) -> Result<(), BrokerError> {

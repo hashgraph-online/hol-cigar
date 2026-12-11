@@ -180,6 +180,49 @@ fn network_context_status_returns_only_the_host_review_receipt() {
     );
 }
 
+#[test]
+fn network_context_worker_installs_only_the_reviewed_evidence() {
+    let mut worker = Worker::start(json!({}));
+    let source = "network-evidence";
+    let documents = [hol_cigar::Document::new(
+        "context-note",
+        source,
+        "Reviewed text",
+    )];
+    let source_digest = hol_cigar::network::network_context_source_digest(&documents).unwrap();
+    let package = json!({
+        "schema_version":"guard-agent-network-context-package/v1",
+        "package_id":"packet-1", "network_id":"network:demo", "source_digest":source_digest,
+        "revision":1, "disclosure_class":"summary", "expires_at":"2099-01-01T00:00:00Z",
+        "ciphertext":"opaque-ciphertext", "provenance_signature":"opaque-signature",
+    });
+    success(&worker.call(json!({"op":"network_context_submit","package":package})));
+    let revision = worker.call(json!({"op":"source_revision","source":source}));
+    let install = json!({
+        "op":"network_context_install_source", "package_id":"packet-1", "source":source,
+        "expected":success(&revision), "documents":documents,
+        "provenance":{"authority":"local-guard","upstream_revision":"packet-1","observed_at_ms":1,
+            "origin":"host","valid_until_ms":null,"derived_from":[]},
+    });
+    assert_eq!(worker.call(install.clone())["outcome"]["status"], "error");
+    success(
+        &worker.call(
+            json!({"op":"network_context_review","package_id":"packet-1","decision":"admit"}),
+        ),
+    );
+    let mut changed = install.clone();
+    changed["documents"][0]["text"] = json!("Changed before admission");
+    assert_eq!(worker.call(changed)["outcome"]["status"], "error");
+    let result = worker.call(install);
+    assert_eq!(success(&result)["revision"]["version"], "1");
+    let provenance = worker.call(json!({"op":"provenance","source":source}));
+    assert_eq!(success(&provenance)["origin"], "reviewed_proposal");
+    assert_eq!(
+        success(&provenance)["valid_until_ms"],
+        4_070_908_800_000_u64
+    );
+}
+
 fn envelope(command: Value) -> Value {
     json!({"protocol":BROKER_PROTOCOL,"id":1,"wait_ms":30_000,"command":command})
 }
