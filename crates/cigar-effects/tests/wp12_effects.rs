@@ -1705,6 +1705,19 @@ fn effect_record_checkpoint_rejects_identity_swap_and_hmac_proof_malleability() 
     let checkpoint = digest(8_643)?;
     authenticator.observe_latest(&tenant_id, &effect_id, &first_intent, 2, &checkpoint)?;
     assert_code(
+        authenticator.observe_latest(&tenant_id, &effect_id, &first_intent, 1, &digest(8_645)?),
+        EffectErrorCode::RevisionConflict,
+    );
+    assert_code(
+        authenticator.observe_latest(&tenant_id, &effect_id, &digest(8_644)?, 1, &checkpoint),
+        EffectErrorCode::CorruptJournal,
+    );
+    assert_code(
+        authenticator.observe_latest(&tenant_id, &effect_id, &first_intent, 2, &digest(8_645)?),
+        EffectErrorCode::CorruptJournal,
+    );
+    authenticator.observe_latest(&tenant_id, &effect_id, &first_intent, 2, &checkpoint)?;
+    assert_code(
         authenticator.observe_latest(&tenant_id, &effect_id, &digest(8_644)?, 2, &checkpoint),
         EffectErrorCode::CorruptJournal,
     );
