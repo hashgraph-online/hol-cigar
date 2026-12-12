@@ -285,7 +285,7 @@ pub enum HostCommand {
         /// Encrypted metadata package. It contains no plaintext context.
         package: crate::network::EncryptedNetworkContextPackage,
     },
-    /// Read the review state for one unexpired Network context package.
+    /// Read the review state for one retained Network context package.
     NetworkContextStatus {
         /// Exact package ID.
         package_id: String,
@@ -299,6 +299,26 @@ pub enum HostCommand {
         /// Bounded reason for a report.
         #[serde(default)]
         reason: Option<String>,
+    },
+    /// Materialize exact, locally decrypted evidence from an admitted Network package.
+    NetworkContextInstallSource {
+        /// Exact reviewed package ID.
+        package_id: String,
+        /// Host-selected local source locator.
+        source: String,
+        /// Expected current epoch/version.
+        expected: SourceRevision,
+        /// Exact documents authenticated by the endpoint and bound to the source digest.
+        documents: Vec<Document>,
+        /// Host-declared acquisition provenance, with expiry limited by the package.
+        provenance: SourceProvenance,
+    },
+    /// Return exact admitted evidence on the private worker channel.
+    NetworkContextReadSource {
+        /// Exact reviewed package ID.
+        package_id: String,
+        /// Canonical local source locator.
+        source: String,
     },
     /// Read exact submitted claims through the host reviewer port.
     Submission {
