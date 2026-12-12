@@ -132,10 +132,14 @@ impl EffectRecordAuthenticator for ProcessEffectAuthenticator {
         match checkpoints.get(&identity) {
             Some((current_intent, version, current))
                 if intent_digest != current_intent
-                    || effect_version < *version
                     || (effect_version == *version && authenticator != current) =>
             {
                 Err(EffectError::new(EffectErrorCode::CorruptJournal))
+            }
+            // Another worker can advance the checkpoint after this worker
+            // opens its snapshot. Never accept or install the older version.
+            Some((_, version, _)) if effect_version < *version => {
+                Err(EffectError::new(EffectErrorCode::RevisionConflict))
             }
             Some((_current_intent, version, _current)) if effect_version == *version => Ok(()),
             Some(_) | None => {
