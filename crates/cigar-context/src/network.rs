@@ -21,7 +21,10 @@ pub fn network_context_source_digest(
         .map(|document| (&document.id, &document.text, document.start_line))
         .collect();
     exact.sort_unstable_by_key(|(id, _, _)| *id);
-    if exact.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+    if exact
+        .windows(2)
+        .any(|pair| matches!(pair, [left, right] if left.0 == right.0))
+    {
         return Err(crate::ContextError::InvalidInput);
     }
     crate::digest("guard-agent-network-context-source/v1", &exact)
