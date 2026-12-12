@@ -2781,7 +2781,7 @@ fn bootstrap(root: &Path) -> Result<(), TaskError> {
             name: "Go",
             program: "go",
             arguments: &["version"],
-            expected: "1.26.11",
+            expected: "1.26.12",
             install: "https://go.dev/doc/install",
             required: true,
         },
