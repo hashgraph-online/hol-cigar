@@ -647,7 +647,8 @@ fn execute_host(
             provenance,
         )?)),
         HostCommand::NetworkContextReadSource { package_id, source } => {
-            let (revision, documents) = broker.host_read_network_context_source(&package_id, &source)?;
+            let (revision, documents) =
+                broker.host_read_network_context_source(&package_id, &source)?;
             Ok(json!({"revision":revision,"documents":documents}))
         }
         HostCommand::Submission { ticket } => {

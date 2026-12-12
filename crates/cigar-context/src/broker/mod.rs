@@ -778,8 +778,9 @@ impl ContextBroker {
         let expires_ms = u64::try_from(expires.unix_timestamp_nanos() / 1_000_000)
             .map_err(|_| BrokerError::InvalidInput)?;
         provenance.origin = SourceOrigin::ReviewedProposal;
-        provenance.authority = crate::digest("guard-network-context-provenance/v1", &record.package)
-            .map_err(|_| BrokerError::InvalidInput)?;
+        provenance.authority =
+            crate::digest("guard-network-context-provenance/v1", &record.package)
+                .map_err(|_| BrokerError::InvalidInput)?;
         provenance.upstream_revision = record.package.source_digest.clone();
         provenance.valid_until_ms = Some(
             provenance
@@ -804,24 +805,42 @@ impl ContextBroker {
         package_id: &str,
         source: &str,
     ) -> Result<(SourceRevision, Vec<Document>), BrokerError> {
-        let record = self.network_context.get(package_id).ok_or(BrokerError::AccessDenied)?;
-        if !matches!(record.review, crate::network::NetworkContextReview::Admitted)
-            || record.package.validate().is_err()
+        let record = self
+            .network_context
+            .get(package_id)
+            .ok_or(BrokerError::AccessDenied)?;
+        if !matches!(
+            record.review,
+            crate::network::NetworkContextReview::Admitted
+        ) || record.package.validate().is_err()
         {
             return Err(BrokerError::AccessDenied);
         }
         let authority = crate::digest("guard-network-context-provenance/v1", &record.package)
             .map_err(|_| BrokerError::InvalidInput)?;
-        let provenance = self.host_provenance(source).ok_or(BrokerError::AccessDenied)?;
+        let provenance = self
+            .host_provenance(source)
+            .ok_or(BrokerError::AccessDenied)?;
         if provenance.origin != SourceOrigin::ReviewedProposal
             || provenance.authority != authority
             || provenance.upstream_revision != record.package.source_digest
         {
             return Err(BrokerError::AccessDenied);
         }
-        self.validate_source(source, unix_ms()?, &mut BTreeSet::new(), &mut BTreeSet::new())?;
-        let ids = self.graph.sources.get(source).ok_or(BrokerError::AccessDenied)?;
-        let documents: Vec<_> = self.graph.authorized_documents(ids)
+        self.validate_source(
+            source,
+            unix_ms()?,
+            &mut BTreeSet::new(),
+            &mut BTreeSet::new(),
+        )?;
+        let ids = self
+            .graph
+            .sources
+            .get(source)
+            .ok_or(BrokerError::AccessDenied)?;
+        let documents: Vec<_> = self
+            .graph
+            .authorized_documents(ids)
             .map(|(_, indexed)| indexed.document.clone())
             .collect();
         if documents.is_empty()

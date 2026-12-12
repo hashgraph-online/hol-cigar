@@ -218,7 +218,10 @@ fn network_context_worker_installs_only_the_reviewed_evidence() {
     assert_eq!(success(&result)["revision"]["version"], "1");
     let current = worker.call(read.clone());
     assert_eq!(success(&current)["revision"], success(&result)["revision"]);
-    assert_eq!(success(&current)["documents"][0]["text"], "Second reviewed document");
+    assert_eq!(
+        success(&current)["documents"][0]["text"],
+        "Second reviewed document"
+    );
     assert_eq!(success(&current)["documents"][1]["text"], "Reviewed text");
     let mut other_package = read;
     other_package["package_id"] = json!("different-package");
