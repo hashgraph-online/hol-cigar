@@ -1,7 +1,7 @@
 {
   "effective_ruleset": {
-    "bytes": 2520265,
-    "sha256": "95b9068b5922ad503557f836ff523e7793339ce969a52eadbc72859c2997ae95"
+    "bytes": 2521270,
+    "sha256": "f45ea3f2d8dafcf1d591b7e53373bd8915060e95c6d13949f9e20def6e130898"
   },
   "rule_exceptions": [
     {
@@ -42,11 +42,11 @@
   "schema_version": "cigar.semgrep-policy.v1",
   "upstream_ruleset": {
     "canonical": {
-      "bytes": 2520189,
-      "sha256": "99d480ce3fabef95a530b84a2fbae9a915245b5d5f86ff3466eae5cf01cc34af"
+      "bytes": 2521194,
+      "sha256": "ff137bb507ca3ad76c135af989f81e62ec35e4169d69883f0ddc34957a6c0bb4"
     },
     "canonicalization": "cigar.semgrep-rule-block-order.v1",
-    "retrieved_utc": "2026-11-12T20:51:57Z",
+    "retrieved_utc": "2026-12-12T01:47:59Z",
     "rule_count": 1074,
     "url": "https://semgrep.dev/c/p/default"
   }
