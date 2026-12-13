@@ -54,6 +54,7 @@ pub fn compact(text: &str) -> String {
     let mut out: Vec<String> = Vec::new();
     let mut run: Option<PassRun> = None;
     let mut in_diff_header = false;
+    let mut in_session_header = false;
     for line in text.split('\n') {
         let trimmed = line.trim_end();
         if pytest && let Some(progress) = pass_progress(trimmed) {
@@ -79,7 +80,16 @@ pub fn compact(text: &str) -> String {
             continue;
         }
         if pytest {
-            if is_banner_line(trimmed) {
+            // Banner lines are dropped only inside the session header, so a
+            // `plugins:` or `cachedir:` line printed by a test is kept.
+            if trimmed.starts_with("===") && trimmed.contains(" test session starts ") {
+                in_session_header = true;
+                continue;
+            }
+            if in_session_header && is_header_end(trimmed) {
+                in_session_header = false;
+            }
+            if in_session_header && is_banner_line(trimmed) {
                 continue;
             }
             if let Some(rule) = shortened_rule(trimmed) {
@@ -185,9 +195,13 @@ fn is_pytest_output(text: &str) -> bool {
     })
 }
 
+/// The first line after pytest's session header: the collection count or a blank line.
+fn is_header_end(line: &str) -> bool {
+    line.is_empty() || line.starts_with("collected ") || line.starts_with("collecting ")
+}
+
 fn is_banner_line(line: &str) -> bool {
-    (line.starts_with("===") && line.contains(" test session starts "))
-        || (line.starts_with("platform ") && line.contains(" -- Python "))
+    (line.starts_with("platform ") && line.contains(" -- Python "))
         || line.starts_with("cachedir: ")
         || line.starts_with("plugins: ")
 }
