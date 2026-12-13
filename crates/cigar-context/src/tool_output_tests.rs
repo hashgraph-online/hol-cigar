@@ -1,4 +1,4 @@
-use super::{compact, compacted_response};
+use super::{compact, compacted_bash_result};
 use serde_json::{Map, Value, json};
 
 const PYTEST: &str = "\
@@ -104,16 +104,8 @@ fn payload(tool: &str, stdout: &str) -> Map<String, Value> {
 
 #[test]
 fn bash_response_keeps_the_result_shape() {
-    let response = compacted_response(&payload("Bash", PYTEST));
-    let updated = response
-        .as_ref()
-        .and_then(|value| value.pointer("/hookSpecificOutput/updatedToolOutput"));
-    assert_eq!(
-        response
-            .as_ref()
-            .and_then(|value| value.pointer("/hookSpecificOutput/hookEventName")),
-        Some(&json!("PostToolUse"))
-    );
+    let updated = compacted_bash_result(&payload("Bash", PYTEST));
+    let updated = updated.as_ref();
     assert_eq!(
         updated.and_then(|value| value.get("stdout")),
         Some(&json!(compact(PYTEST)))
@@ -125,9 +117,9 @@ fn bash_response_keeps_the_result_shape() {
 
 #[test]
 fn other_tools_and_small_savings_are_left_alone() {
-    assert!(compacted_response(&payload("Read", PYTEST)).is_none());
-    assert!(compacted_response(&payload("Bash", "ok\n")).is_none());
+    assert!(compacted_bash_result(&payload("Read", PYTEST)).is_none());
+    assert!(compacted_bash_result(&payload("Bash", "ok\n")).is_none());
     let mut odd = payload("Bash", PYTEST);
     odd.insert("tool_response".to_owned(), json!(PYTEST));
-    assert!(compacted_response(&odd).is_none());
+    assert!(compacted_bash_result(&odd).is_none());
 }
