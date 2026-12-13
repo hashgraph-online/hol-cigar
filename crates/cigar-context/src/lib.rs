@@ -15,6 +15,7 @@ mod explain;
 mod graph;
 pub mod network;
 mod prompt;
+pub mod read_outline;
 mod sections;
 mod sections_prose;
 mod select;

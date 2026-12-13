@@ -643,6 +643,16 @@ fn bounded_tokens(value: &str, maximum: u64) -> Result<String, HookError> {
 /// The `PostToolUse` response that replaces a Bash result with its compacted form, or `None`
 /// when [`hol_cigar::tool_output::compacted_bash_result`] leaves the result as it is.
 fn compacted_response(payload: &Map<String, Value>) -> Option<Value> {
+    if let Some((updated, note)) = hol_cigar::read_outline::outlined_read_result(payload) {
+        return Some(json!({
+            "suppressOutput": true,
+            "hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "updatedToolOutput": Value::Object(updated),
+                "additionalContext": note
+            }
+        }));
+    }
     let updated = hol_cigar::tool_output::compacted_bash_result(payload)?;
     Some(json!({
         "suppressOutput": true,
