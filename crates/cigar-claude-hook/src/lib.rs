@@ -20,6 +20,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
 use tokio::io::AsyncReadExt as _;
 
+mod tool_output;
+
 const INPUT_LIMIT_BYTES: u64 = 64 * 1024;
 const OUTPUT_LIMIT_BYTES: usize = 64 * 1024;
 const STATE_LIMIT_BYTES: u64 = 4 * 1024 * 1024;
@@ -411,6 +413,10 @@ impl<B: HookBackend> HookRuntime<B> {
 
     async fn handle(&self, bytes: &[u8]) -> Result<Value, HookError> {
         let event = HookEvent::parse(bytes)?;
+        // A compacted Bash result is computed from the payload alone and never stored in state.
+        let compacted = (event.kind == HookKind::PostToolUse)
+            .then(|| tool_output::compacted_response(&event.payload))
+            .flatten();
         let payload_digest = digest_bytes(&event.canonical_payload);
         let event_key = digest_bytes(
             format!(
@@ -428,7 +434,7 @@ impl<B: HookBackend> HookRuntime<B> {
             .get(&event.session_id)
             .and_then(|session| session.events.get(&event_key))
         {
-            return Ok(cached.response.clone());
+            return Ok(compacted.unwrap_or_else(|| cached.response.clone()));
         }
 
         if !state.sessions.contains_key(&event.session_id) && state.sessions.len() >= MAX_SESSIONS {
@@ -453,7 +459,7 @@ impl<B: HookBackend> HookRuntime<B> {
             .ok_or(HookError::StateCorrupt)?;
         cache_event(session, event_key, payload_digest, response.clone());
         write_state(&self.state_directory, &state)?;
-        Ok(response)
+        Ok(compacted.unwrap_or(response))
     }
 
     async fn dispatch(
@@ -2104,6 +2110,45 @@ mod tests {
                 "fixture rejected for {event}"
             );
         }
+    }
+
+    #[tokio::test]
+    async fn bash_pytest_result_is_replaced_by_its_compacted_form_on_every_delivery()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let backend = FixedBackend::available();
+        let (directory, runtime) = runtime(backend.clone())?;
+        let dots = ".".repeat(60);
+        let stdout = format!(
+            "============ test session starts ============\nplatform linux -- Python 3.12.3, pytest-8\ntests/test_a.py {dots} [ 50%]\n{dots} [100%]\n============ 120 passed in 0.10s ============"
+        );
+        let event = fixture(
+            "PostToolUse",
+            json!({
+                "tool_name": "Bash",
+                "tool_input": {"command": "python -m pytest -q"},
+                "tool_response": {"stdout": stdout, "stderr": "", "interrupted": false, "isImage": false, "noOutputExpected": false}
+            }),
+        );
+        for _ in 0..2 {
+            let response = runtime.handle(&event).await?;
+            assert_eq!(
+                response.pointer("/hookSpecificOutput/updatedToolOutput/stdout"),
+                Some(&json!(
+                    "tests/test_a.py [120 passed] [100%]\n== 120 passed in 0.10s =="
+                ))
+            );
+            assert_eq!(
+                response.pointer("/hookSpecificOutput/updatedToolOutput/interrupted"),
+                Some(&json!(false))
+            );
+        }
+        assert_eq!(backend.call_count(), 0);
+        let stored = std::fs::read_dir(directory.path())?
+            .filter_map(Result::ok)
+            .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+            .any(|text| text.contains("120 passed]"));
+        assert!(!stored, "compacted output must not be persisted");
+        Ok(())
     }
 
     #[tokio::test]
