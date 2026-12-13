@@ -20,8 +20,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
 use tokio::io::AsyncReadExt as _;
 
-mod tool_output;
-
 const INPUT_LIMIT_BYTES: u64 = 64 * 1024;
 const OUTPUT_LIMIT_BYTES: usize = 64 * 1024;
 const STATE_LIMIT_BYTES: u64 = 4 * 1024 * 1024;
@@ -415,7 +413,7 @@ impl<B: HookBackend> HookRuntime<B> {
         let event = HookEvent::parse(bytes)?;
         // A compacted Bash result is computed from the payload alone and never stored in state.
         let compacted = (event.kind == HookKind::PostToolUse)
-            .then(|| tool_output::compacted_response(&event.payload))
+            .then(|| compacted_response(&event.payload))
             .flatten();
         let payload_digest = digest_bytes(&event.canonical_payload);
         let event_key = digest_bytes(
@@ -640,6 +638,19 @@ fn bounded_tokens(value: &str, maximum: u64) -> Result<String, HookError> {
         let retained = words.get(..maximum).ok_or(HookError::BackendUnavailable)?;
         Ok(format!("{} … [CIGAR output bounded]", retained.join(" ")))
     }
+}
+
+/// The `PostToolUse` response that replaces a Bash result with its compacted form, or `None`
+/// when [`hol_cigar::tool_output::compacted_bash_result`] leaves the result as it is.
+fn compacted_response(payload: &Map<String, Value>) -> Option<Value> {
+    let updated = hol_cigar::tool_output::compacted_bash_result(payload)?;
+    Some(json!({
+        "suppressOutput": true,
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "updatedToolOutput": Value::Object(updated)
+        }
+    }))
 }
 
 fn quiet_response() -> Value {

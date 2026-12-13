@@ -1,4 +1,4 @@
-//! Lossless compaction of Bash tool output before Claude Code shows it to the model.
+//! Lossless compaction of shell tool output before an agent shows it to the model.
 //!
 //! Every byte a tool returns stays in the session and is read again on each later model
 //! request, so repetitive output is paid for many times. This module removes only text that
@@ -19,9 +19,13 @@ use serde_json::{Map, Value};
 /// Below this many saved bytes the original output is kept unchanged.
 const MINIMUM_SAVING: usize = 64;
 
-/// The `PostToolUse` response that replaces a Bash result with its compacted form, or `None`
-/// when the tool is not Bash, the result has an unknown shape, or nothing worth saving.
-pub(crate) fn compacted_response(payload: &Map<String, Value>) -> Option<Value> {
+/// The compacted copy of a Claude Code `PostToolUse` Bash result (`tool_response`), with every
+/// other key kept, or `None` when the tool is not Bash, the result has an unknown shape, or
+/// compaction saves too little to be worth replacing the original.
+///
+/// A hook replaces the result the model reads by returning this object as
+/// `hookSpecificOutput.updatedToolOutput`.
+pub fn compacted_bash_result(payload: &Map<String, Value>) -> Option<Map<String, Value>> {
     if payload.get("tool_name").and_then(Value::as_str) != Some("Bash") {
         return None;
     }
@@ -41,17 +45,11 @@ pub(crate) fn compacted_response(payload: &Map<String, Value>) -> Option<Value> 
     if saved < MINIMUM_SAVING {
         return None;
     }
-    Some(serde_json::json!({
-        "suppressOutput": true,
-        "hookSpecificOutput": {
-            "hookEventName": "PostToolUse",
-            "updatedToolOutput": Value::Object(updated)
-        }
-    }))
+    Some(updated)
 }
 
-/// The compacted form of one output stream.
-pub(crate) fn compact(text: &str) -> String {
+/// The compacted form of one output stream. Text it has no rule for is returned unchanged.
+pub fn compact(text: &str) -> String {
     let pytest = is_pytest_output(text);
     let mut out: Vec<String> = Vec::new();
     let mut run: Option<PassRun> = None;
