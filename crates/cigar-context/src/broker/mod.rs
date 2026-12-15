@@ -672,13 +672,29 @@ impl ContextBroker {
     ) -> Result<(), BrokerError> {
         self.network_context
             .submit(package)
-            .map_err(|_| BrokerError::InvalidInput)
+            .map_err(|error| match error {
+                "network_context_package_conflict" => BrokerError::Conflict,
+                "network_context_quota" => BrokerError::Quota,
+                _ => BrokerError::InvalidInput,
+            })
     }
 
     /// Inspect quarantined Network metadata on the host channel. The returned
     /// records contain ciphertext and bounded provenance metadata only.
     pub fn host_network_context(&self) -> Vec<crate::network::NetworkContextReviewRecord> {
         self.network_context.snapshot()
+    }
+
+    /// Read the current review receipt while the Network package is retained.
+    pub fn host_network_context_status(
+        &self,
+        package_id: &str,
+    ) -> Result<&crate::network::NetworkContextReview, BrokerError> {
+        let record = self
+            .network_context
+            .get(package_id)
+            .ok_or(BrokerError::AccessDenied)?;
+        Ok(&record.review)
     }
 
     /// Apply one terminal review to an encrypted Network context package.

@@ -227,7 +227,7 @@ impl Runtime {
             "capabilities": ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
                 "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
                 "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
-                "source_batches.v1", "consume_ticket.v1"],
+                "source_batches.v1", "consume_ticket.v1", "network_context_quarantine.v1"],
             "transport_limits": transport,
             "storage": {"mode": if persistence.active() { "sqlite-checkpoint.v1" } else { "memory" },
                 "restored": restored},
@@ -619,6 +619,10 @@ fn execute_host(
         HostCommand::NetworkContextSubmit { package } => {
             broker.host_submit_network_context(package)?;
             Ok(Value::Null)
+        }
+        HostCommand::NetworkContextStatus { package_id } => {
+            let review = broker.host_network_context_status(&package_id)?;
+            Ok(json!({"package_id":package_id,"review":review}))
         }
         HostCommand::NetworkContextReview {
             package_id,

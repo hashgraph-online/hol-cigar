@@ -28,6 +28,13 @@ pub struct EncryptedNetworkContextPackage {
 
 impl EncryptedNetworkContextPackage {
     pub fn validate(&self) -> Result<(), &'static str> {
+        if self.validate_shape()? <= time::OffsetDateTime::now_utc() {
+            return Err("invalid_network_context_package");
+        }
+        Ok(())
+    }
+
+    fn validate_shape(&self) -> Result<time::OffsetDateTime, &'static str> {
         if self.schema_version != NETWORK_CONTEXT_PACKAGE_SCHEMA_V1
             || !bounded_token(&self.package_id, 128)
             || self.network_id.is_empty()
@@ -38,12 +45,6 @@ impl EncryptedNetworkContextPackage {
                 .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
             || !bounded_token(&self.network_id, 128)
             || !bounded_token(&self.disclosure_class, 64)
-            || time::OffsetDateTime::parse(
-                &self.expires_at,
-                &time::format_description::well_known::Rfc3339,
-            )
-            .map(|expires| expires <= time::OffsetDateTime::now_utc())
-            .unwrap_or(true)
             || self.ciphertext.len() > 96 * 1024
             || !bounded_base64url(&self.ciphertext, 96 * 1024)
             || self.provenance_signature.len() > 4096
@@ -51,7 +52,15 @@ impl EncryptedNetworkContextPackage {
         {
             return Err("invalid_network_context_package");
         }
-        Ok(())
+        self.expiry()
+    }
+
+    fn expiry(&self) -> Result<time::OffsetDateTime, &'static str> {
+        time::OffsetDateTime::parse(
+            &self.expires_at,
+            &time::format_description::well_known::Rfc3339,
+        )
+        .map_err(|_| "invalid_network_context_package")
     }
 }
 
@@ -101,10 +110,17 @@ impl NetworkContextQuarantine {
     }
 
     pub fn submit(&mut self, package: EncryptedNetworkContextPackage) -> Result<(), &'static str> {
-        package.validate()?;
-        if self.entries.contains_key(&package.package_id) {
-            return Ok(());
+        if let Some(record) = self.entries.get(&package.package_id) {
+            return if record.package == package {
+                Ok(())
+            } else {
+                Err("network_context_package_conflict")
+            };
         }
+        package.validate()?;
+        let now = time::OffsetDateTime::now_utc();
+        self.entries
+            .retain(|_, record| record.package.expiry().is_ok_and(|expiry| expiry > now));
         if self.entries.len() >= self.max_entries {
             return Err("network_context_quota");
         }
@@ -154,7 +170,7 @@ impl NetworkContextQuarantine {
     ) -> Result<Self, &'static str> {
         let mut quarantine = Self::new(max_entries);
         for record in records {
-            record.package.validate()?;
+            record.package.validate_shape()?;
             if quarantine.entries.len() >= quarantine.max_entries
                 || quarantine
                     .entries
@@ -178,6 +194,9 @@ impl NetworkContextQuarantine {
             .ok_or("network_context_not_found")?;
         if !matches!(record.review, NetworkContextReview::Quarantined) {
             return Err("network_context_terminal");
+        }
+        if matches!(review, NetworkContextReview::Admitted) {
+            record.package.validate()?;
         }
         record.review = review;
         Ok(())
@@ -253,6 +272,50 @@ mod tests {
             }
         );
         assert!(restored.admit("p1").is_err());
+    }
+
+    #[test]
+    fn only_the_same_package_can_reuse_a_quarantine_receipt() {
+        let mut quarantine = NetworkContextQuarantine::new(1);
+        let original = package("p1");
+        quarantine.submit(original.clone()).unwrap();
+        quarantine.reject("p1").unwrap();
+        quarantine.submit(original.clone()).unwrap();
+        let mut changed = original.clone();
+        changed.ciphertext = "other-ciphertext".into();
+        assert_eq!(
+            quarantine.submit(changed),
+            Err("network_context_package_conflict")
+        );
+        let receipt = quarantine.get("p1").unwrap();
+        assert_eq!(receipt.package, original);
+        assert_eq!(receipt.review, NetworkContextReview::Rejected);
+    }
+
+    #[test]
+    fn expired_checkpoint_records_do_not_block_recovery_or_new_package_admission() {
+        let mut expired = package("expired");
+        expired.expires_at = "2000-01-01T00:00:00Z".into();
+        let mut quarantine = NetworkContextQuarantine::restore(
+            1,
+            vec![NetworkContextReviewRecord {
+                package: expired.clone(),
+                review: NetworkContextReview::Quarantined,
+            }],
+        )
+        .unwrap();
+        assert!(quarantine.admit("expired").is_err());
+        assert!(quarantine.submit(expired.clone()).is_ok());
+        assert!(quarantine.reject("expired").is_ok());
+        assert_eq!(
+            quarantine.get("expired").unwrap().review,
+            NetworkContextReview::Rejected
+        );
+        expired.package_id = "new-expired".into();
+        assert!(quarantine.submit(expired).is_err());
+        quarantine.submit(package("current")).unwrap();
+        assert!(quarantine.get("expired").is_none());
+        assert!(quarantine.get("current").is_some());
     }
 
     #[test]
