@@ -11,7 +11,7 @@ members = ["."]
 cigar-canon = { path = "../../crates/cigar-canon" }
 cigar-protocol = { path = "../../crates/cigar-protocol" }
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = { version = "=1.0.150" }
+serde_json = { version = "=1.0.157" }
 
 [features]
 default = ["qualification-miri-isolated"]

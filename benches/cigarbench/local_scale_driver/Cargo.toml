@@ -13,7 +13,7 @@ cigar-store = { path = "../../../crates/cigar-store" }
 getrandom = "=0.4.3"
 rustix = { version = "=1.1.6", features = ["fs", "process"] }
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 sha2 = "=0.11.0"
 
 [dev-dependencies]

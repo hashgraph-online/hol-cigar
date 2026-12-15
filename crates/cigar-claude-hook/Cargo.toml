@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 cigar-canon.workspace = true
-hol-cigar = { path = "../cigar-context" }
+hol-cigar = { version = "=0.14.2", path = "../cigar-context" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

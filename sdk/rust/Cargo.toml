@@ -39,7 +39,7 @@ reqwest = { version = "=0.13.4", default-features = false, features = ["json", "
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 rustix = { version = "=1.1.6", features = ["fs", "process"] }
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 sha2 = "=0.11.0"
 tokio = { version = "=1.53.3", features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"] }
 zeroize = "=1.9.0"
