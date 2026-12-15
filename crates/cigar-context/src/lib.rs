@@ -21,6 +21,7 @@ mod select;
 mod snapshot;
 mod terms;
 mod tokenizer;
+pub mod tool_output;
 mod views;
 #[cfg(feature = "bpe")]
 #[path = "worker/mod.rs"]

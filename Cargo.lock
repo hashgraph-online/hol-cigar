@@ -649,6 +649,7 @@ name = "cigar-claude-hook"
 version = "0.9.4"
 dependencies = [
  "cigar-canon",
+ "hol-cigar",
  "serde",
  "serde_json",
  "sha2 0.11.0",
