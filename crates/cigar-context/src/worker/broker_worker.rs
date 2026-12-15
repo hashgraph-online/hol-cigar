@@ -313,7 +313,7 @@ impl Drop for Runtime {
     }
 }
 
-pub(super) fn run() -> std::io::Result<()> {
+pub(super) fn run(network_context: bool) -> std::io::Result<()> {
     let mut input = std::io::stdin().lock();
     let mut output = std::io::stdout().lock();
     let Some(first) = host_frame(&mut input)? else {
@@ -321,13 +321,22 @@ pub(super) fn run() -> std::io::Result<()> {
     };
     let request = decode_host(&first).map_err(|_| unavailable())?;
     let id = request.id;
-    let (runtime, hello) = match Runtime::start(request.command) {
+    let (runtime, mut hello) = match Runtime::start(request.command) {
         Ok(runtime) => runtime,
         Err(error) => {
             write_host(&mut output, packet_error(id, error, false)?)?;
             return Ok(());
         }
     };
+    if !network_context {
+        hello["capabilities"]
+            .as_array_mut()
+            .ok_or_else(unavailable)?
+            .retain(|cap| {
+                !cap.as_str()
+                    .is_some_and(|name| name.starts_with("network_context_"))
+            });
+    }
     let encoded = encode(
         &Reply {
             protocol: BROKER_PROTOCOL.into(),
@@ -347,6 +356,22 @@ pub(super) fn run() -> std::io::Result<()> {
     )?;
     while let Some(frame) = host_frame(&mut input)? {
         let request = decode_host(&frame).map_err(|_| unavailable())?;
+        if !network_context
+            && matches!(
+                request.command,
+                HostCommand::NetworkContextSubmit { .. }
+                    | HostCommand::NetworkContextStatus { .. }
+                    | HostCommand::NetworkContextReview { .. }
+                    | HostCommand::NetworkContextInstallSource { .. }
+                    | HostCommand::NetworkContextReadSource { .. }
+            )
+        {
+            write_host(
+                &mut output,
+                packet_error(request.id, ErrorCode::AccessDenied, false)?,
+            )?;
+            continue;
+        }
         let close = matches!(request.command, HostCommand::Close {});
         write_host(&mut output, runtime.call(request, frame.len())?)?;
         if close {

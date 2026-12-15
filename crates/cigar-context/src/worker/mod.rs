@@ -392,10 +392,12 @@ pub fn serve(input: &mut impl BufRead, output: &mut impl Write) -> std::io::Resu
 /// `args` are the command-line arguments after the program name: none to serve
 /// the stdio protocol, `--version` to print the version and protocol, or
 /// `--broker` (with the `broker` feature) to run the local broker host.
+/// Embedders can use `--broker-no-network-context` to omit network context
+/// capabilities and reject the corresponding host requests before dispatch.
 pub fn main(args: &[String]) -> std::io::Result<()> {
     #[cfg(feature = "broker")]
-    if args == ["--broker"] {
-        return broker_worker::run();
+    if args == ["--broker"] || args == ["--broker-no-network-context"] {
+        return broker_worker::run(args == ["--broker"]);
     }
     if args == ["--version"] {
         println!(
