@@ -12,6 +12,24 @@ use std::collections::BTreeMap;
 
 pub const NETWORK_CONTEXT_PACKAGE_SCHEMA_V1: &str = "guard-agent-network-context-package/v1";
 
+/// Bind reviewed evidence in document ID order without the recipient's local source locator.
+pub fn network_context_source_digest(
+    documents: &[crate::Document],
+) -> Result<String, crate::ContextError> {
+    let mut exact: Vec<_> = documents
+        .iter()
+        .map(|document| (&document.id, &document.text, document.start_line))
+        .collect();
+    exact.sort_unstable_by_key(|(id, _, _)| *id);
+    if exact
+        .windows(2)
+        .any(|pair| matches!(pair, [left, right] if left.0 == right.0))
+    {
+        return Err(crate::ContextError::InvalidInput);
+    }
+    crate::digest("guard-agent-network-context-source/v1", &exact)
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EncryptedNetworkContextPackage {
@@ -55,7 +73,7 @@ impl EncryptedNetworkContextPackage {
         self.expiry()
     }
 
-    fn expiry(&self) -> Result<time::OffsetDateTime, &'static str> {
+    pub(crate) fn expiry(&self) -> Result<time::OffsetDateTime, &'static str> {
         time::OffsetDateTime::parse(
             &self.expires_at,
             &time::format_description::well_known::Rfc3339,
