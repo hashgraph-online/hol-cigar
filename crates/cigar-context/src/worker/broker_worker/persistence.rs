@@ -90,6 +90,9 @@ impl Persistence {
         let (operation, expected) = match command {
             HostCommand::ReplaceSource {
                 source, expected, ..
+            }
+            | HostCommand::NetworkContextInstallSource {
+                source, expected, ..
             } => (
                 Operation::ReplaceSource,
                 BTreeMap::from([(source.clone(), expected.clone())]),
