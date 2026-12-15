@@ -39,6 +39,31 @@ __ test_five __
 }
 
 #[test]
+fn banner_shaped_lines_printed_by_a_test_are_kept() {
+    let text = "\
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.5.0
+plugins: anyio-4.6.0
+collected 1 item
+
+tests/test_auth.py F [100%]
+
+=================================== FAILURES ===================================
+----------------------------- Captured stdout call -----------------------------
+plugins: expected auth, got none
+cachedir: /tmp/missing
+========================= 1 failed in 0.05s =========================";
+    let compacted = compact(text);
+    assert!(
+        compacted.contains("plugins: expected auth, got none"),
+        "{compacted}"
+    );
+    assert!(compacted.contains("cachedir: /tmp/missing"), "{compacted}");
+    assert!(!compacted.contains("plugins: anyio"), "{compacted}");
+    assert!(!compacted.contains("platform linux"), "{compacted}");
+}
+
+#[test]
 fn quiet_pytest_progress_without_file_names_collapses() {
     let text = "........................................ [ 50%]\n........................................ [100%]\n80 passed in 0.20s\n========== 80 passed in 0.20s ==========";
     assert_eq!(
