@@ -329,8 +329,9 @@ pub(super) fn run(network_context: bool) -> std::io::Result<()> {
         }
     };
     if !network_context {
-        hello["capabilities"]
-            .as_array_mut()
+        hello
+            .get_mut("capabilities")
+            .and_then(Value::as_array_mut)
             .ok_or_else(unavailable)?
             .retain(|cap| {
                 !cap.as_str()
