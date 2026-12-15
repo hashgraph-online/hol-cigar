@@ -55,6 +55,7 @@ pub fn compact(text: &str) -> String {
     let mut run: Option<PassRun> = None;
     let mut in_diff_header = false;
     let mut in_session_header = false;
+    let mut session_header_seen = false;
     for line in text.split('\n') {
         let trimmed = line.trim_end();
         if pytest && let Some(progress) = pass_progress(trimmed) {
@@ -81,9 +82,15 @@ pub fn compact(text: &str) -> String {
         }
         if pytest {
             // Banner lines are dropped only inside the session header, so a
-            // `plugins:` or `cachedir:` line printed by a test is kept.
-            if trimmed.starts_with("===") && trimmed.contains(" test session starts ") {
+            // `plugins:` or `cachedir:` line printed by a test is kept. Only
+            // the first session-start rule opens the header; a later one was
+            // printed by a test (or a nested pytester run) and is kept as is.
+            if !session_header_seen
+                && trimmed.starts_with("===")
+                && trimmed.contains(" test session starts ")
+            {
                 in_session_header = true;
+                session_header_seen = true;
                 continue;
             }
             if in_session_header && is_header_end(trimmed) {
