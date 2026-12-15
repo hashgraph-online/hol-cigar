@@ -227,7 +227,8 @@ impl Runtime {
             "capabilities": ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
                 "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
                 "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
-                "source_batches.v1", "consume_ticket.v1", "network_context_quarantine.v1"],
+                "source_batches.v1", "consume_ticket.v1", "network_context_quarantine.v1",
+                "network_context_source_admission.v1"],
             "transport_limits": transport,
             "storage": {"mode": if persistence.active() { "sqlite-checkpoint.v1" } else { "memory" },
                 "restored": restored},
@@ -312,7 +313,7 @@ impl Drop for Runtime {
     }
 }
 
-pub(super) fn run() -> std::io::Result<()> {
+pub(super) fn run(network_context: bool) -> std::io::Result<()> {
     let mut input = std::io::stdin().lock();
     let mut output = std::io::stdout().lock();
     let Some(first) = host_frame(&mut input)? else {
@@ -320,13 +321,23 @@ pub(super) fn run() -> std::io::Result<()> {
     };
     let request = decode_host(&first).map_err(|_| unavailable())?;
     let id = request.id;
-    let (runtime, hello) = match Runtime::start(request.command) {
+    let (runtime, mut hello) = match Runtime::start(request.command) {
         Ok(runtime) => runtime,
         Err(error) => {
             write_host(&mut output, packet_error(id, error, false)?)?;
             return Ok(());
         }
     };
+    if !network_context {
+        hello
+            .get_mut("capabilities")
+            .and_then(Value::as_array_mut)
+            .ok_or_else(unavailable)?
+            .retain(|cap| {
+                !cap.as_str()
+                    .is_some_and(|name| name.starts_with("network_context_"))
+            });
+    }
     let encoded = encode(
         &Reply {
             protocol: BROKER_PROTOCOL.into(),
@@ -346,6 +357,22 @@ pub(super) fn run() -> std::io::Result<()> {
     )?;
     while let Some(frame) = host_frame(&mut input)? {
         let request = decode_host(&frame).map_err(|_| unavailable())?;
+        if !network_context
+            && matches!(
+                request.command,
+                HostCommand::NetworkContextSubmit { .. }
+                    | HostCommand::NetworkContextStatus { .. }
+                    | HostCommand::NetworkContextReview { .. }
+                    | HostCommand::NetworkContextInstallSource { .. }
+                    | HostCommand::NetworkContextReadSource { .. }
+            )
+        {
+            write_host(
+                &mut output,
+                packet_error(request.id, ErrorCode::AccessDenied, false)?,
+            )?;
+            continue;
+        }
         let close = matches!(request.command, HostCommand::Close {});
         write_host(&mut output, runtime.call(request, frame.len())?)?;
         if close {
@@ -631,6 +658,24 @@ fn execute_host(
         } => {
             broker.host_review_network_context(&package_id, &decision, reason.as_deref())?;
             Ok(Value::Null)
+        }
+        HostCommand::NetworkContextInstallSource {
+            package_id,
+            source,
+            expected,
+            documents,
+            provenance,
+        } => Ok(json!(broker.host_install_network_context_source(
+            &package_id,
+            &source,
+            &expected,
+            documents,
+            provenance,
+        )?)),
+        HostCommand::NetworkContextReadSource { package_id, source } => {
+            let (revision, documents) =
+                broker.host_read_network_context_source(&package_id, &source)?;
+            Ok(json!({"revision":revision,"documents":documents}))
         }
         HostCommand::Submission { ticket } => {
             let submission = broker.host_submission(&ticket, tokenizer)?;

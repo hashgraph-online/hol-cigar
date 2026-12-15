@@ -26,8 +26,12 @@ struct Worker {
 
 impl Worker {
     fn start(transport: Value) -> Self {
+        Self::start_mode(transport, "--broker")
+    }
+
+    fn start_mode(transport: Value, mode: &str) -> Self {
         let mut child = Command::new(env!("CARGO_BIN_EXE_cigar-context-worker"))
-            .arg("--broker")
+            .arg(mode)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -67,6 +71,13 @@ impl Worker {
         assert_eq!(hello["host"], "127.0.0.1");
         assert_eq!(hello["requires_hol_services"], false);
         assert_eq!(hello["protocol"], BROKER_PROTOCOL);
+        if mode == "--broker-no-network-context" {
+            assert!(
+                !hello["capabilities"]
+                    .to_string()
+                    .contains("network_context")
+            );
+        }
         assert!(
             hello["capabilities"]
                 .as_array()
@@ -150,6 +161,32 @@ fn success(reply: &Value) -> &Value {
 }
 
 #[test]
+fn network_context_disabled_preserves_local_sources_and_denies_host_commands() {
+    let mut worker = Worker::start_mode(json!({}), "--broker-no-network-context");
+    let revision = worker.revision("local");
+    let package = json!({
+        "schema_version":"guard-agent-network-context-package/v1",
+        "package_id":"sample", "network_id":"network:demo", "source_digest":"a".repeat(64),
+        "revision":1, "disclosure_class":"summary", "expires_at":"2099-01-01T00:00:00Z",
+        "ciphertext":"opaque", "provenance_signature":"opaque",
+    });
+    for command in [
+        json!({"op":"network_context_submit","package":package}),
+        json!({"op":"network_context_status","package_id":"sample"}),
+        json!({"op":"network_context_review","package_id":"sample","decision":"admit"}),
+        json!({"op":"network_context_read_source","package_id":"sample","source":"local"}),
+        json!({"op":"network_context_install_source","package_id":"sample","source":"local",
+            "expected":revision,"documents":[],"provenance":{"authority":"local","upstream_revision":"sample",
+            "observed_at_ms":1,"origin":"host","valid_until_ms":null,"derived_from":[]}}),
+    ] {
+        let reply = worker.call(command);
+        assert_eq!(reply["outcome"]["error"], "AccessDenied");
+        assert_eq!(reply["outcome"]["dispatched"], false);
+    }
+    assert_eq!(worker.revision("local"), revision);
+}
+
+#[test]
 fn network_context_status_returns_only_the_host_review_receipt() {
     let mut worker = Worker::start(json!({}));
     let status = json!({"op":"network_context_status","package_id":"network-package"});
@@ -178,6 +215,65 @@ fn network_context_status_returns_only_the_host_review_receipt() {
         *success(&worker.call(status)),
         json!({"package_id":"network-package","review":{"state":"rejected"}})
     );
+}
+
+#[test]
+fn network_context_worker_installs_only_the_reviewed_evidence() {
+    let mut worker = Worker::start(json!({}));
+    let source = "network-evidence";
+    let documents = [
+        hol_cigar::Document::new("context-note-z", source, "Reviewed text"),
+        hol_cigar::Document::new("context-note-a", source, "Second reviewed document"),
+    ];
+    let source_digest = hol_cigar::network::network_context_source_digest(&documents).unwrap();
+    let package = json!({
+        "schema_version":"guard-agent-network-context-package/v1",
+        "package_id":"packet-1", "network_id":"network:demo", "source_digest":source_digest,
+        "revision":1, "disclosure_class":"summary", "expires_at":"2099-01-01T00:00:00Z",
+        "ciphertext":"opaque-ciphertext", "provenance_signature":"opaque-signature",
+    });
+    success(&worker.call(json!({"op":"network_context_submit","package":package})));
+    let revision = worker.call(json!({"op":"source_revision","source":source}));
+    let install = json!({
+        "op":"network_context_install_source", "package_id":"packet-1", "source":source,
+        "expected":success(&revision), "documents":documents,
+        "provenance":{"authority":"local-guard","upstream_revision":"packet-1","observed_at_ms":1,
+            "origin":"host","valid_until_ms":null,"derived_from":[]},
+    });
+    let read = json!({"op":"network_context_read_source","package_id":"packet-1","source":source});
+    assert_eq!(worker.call(install.clone())["outcome"]["status"], "error");
+    assert_eq!(worker.call(read.clone())["outcome"]["status"], "error");
+    success(
+        &worker.call(
+            json!({"op":"network_context_review","package_id":"packet-1","decision":"admit"}),
+        ),
+    );
+    let mut changed = install.clone();
+    changed["documents"][0]["text"] = json!("Changed before admission");
+    assert_eq!(worker.call(changed)["outcome"]["status"], "error");
+    let result = worker.call(install.clone());
+    assert_eq!(success(&result)["revision"]["version"], "1");
+    let current = worker.call(read.clone());
+    assert_eq!(success(&current)["revision"], success(&result)["revision"]);
+    assert_eq!(
+        success(&current)["documents"][0]["text"],
+        "Second reviewed document"
+    );
+    assert_eq!(success(&current)["documents"][1]["text"], "Reviewed text");
+    let mut other_package = read;
+    other_package["package_id"] = json!("different-package");
+    assert_eq!(worker.call(other_package)["outcome"]["status"], "error");
+    let provenance = worker.call(json!({"op":"provenance","source":source}));
+    assert_eq!(success(&provenance)["origin"], "reviewed_proposal");
+    assert_eq!(
+        success(&provenance)["valid_until_ms"],
+        4_070_908_800_000_u64
+    );
+    let mut retry = install;
+    retry["expected"] = success(&result)["revision"].clone();
+    retry["provenance"]["observed_at_ms"] = json!(2);
+    let replayed = worker.call(retry);
+    assert_eq!(success(&replayed)["revision"]["version"], "1");
 }
 
 fn envelope(command: Value) -> Value {
