@@ -15,6 +15,7 @@ mod explain;
 mod graph;
 pub mod network;
 mod prompt;
+mod pytest_traceback;
 mod sections;
 mod sections_prose;
 mod select;
