@@ -10,9 +10,9 @@
 //! - the padding of pytest section rules (`===== 3 passed in 0.1s =====` becomes
 //!   `== 3 passed in 0.1s ==`);
 //! - the `index <blob>..<blob>` line in a `git diff` file header;
-//! - in a pytest failure traceback, the source lines far above each `>` line (see
-//!   [`crate::pytest_traceback`]). This is the one rule that drops file text rather than
-//!   noise: the model has the file, and pytest names the file and line right below.
+//! - in a pytest failure traceback, the source lines far above each `>` line. This is
+//!   the one rule that drops file text rather than noise: the model has the file, and
+//!   pytest names the file and line right below.
 //!
 //! pytest rewrites apply only to output that carries a pytest session marker, so ordinary
 //! output that happens to contain a line of dots is never touched.
