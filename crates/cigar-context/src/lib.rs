@@ -21,6 +21,7 @@ mod select;
 mod snapshot;
 mod terms;
 mod tokenizer;
+mod pytest_traceback;
 pub mod tool_output;
 mod views;
 #[cfg(feature = "bpe")]
