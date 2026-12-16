@@ -30,8 +30,9 @@ pub(crate) fn trim_failure_sources(lines: Vec<String>) -> Vec<String> {
             in_traceback = false;
         } else if is_entry_header(line) {
             in_traceback = in_failures;
-        } else if line.starts_with("---") {
-            // `--- Captured stdout call ---` and similar: what follows was printed by
+        } else if line.starts_with("--") {
+            // `--- Captured stdout call ---` and similar (`-- Captured stdout call --`
+            // once `compact` has cut the rule padding): what follows was printed by
             // the test, not by pytest, until the next entry starts.
             in_traceback = false;
         } else if in_traceback && is_source_line(line) && !line.trim().is_empty() {

@@ -121,3 +121,25 @@ fn captured_output_after_the_traceback_is_never_trimmed() {
     text.push_str("> printed arrow\n== short test summary info ==\n");
     assert_eq!(trim_failure_sources(lines(&text)), lines(&text));
 }
+
+#[test]
+fn captured_output_is_kept_after_compact_shortens_its_header() {
+    let mut text = String::from(
+        "============================= test session starts ==============================\n== FAILURES ==\n__ test_prints __\n\n    def test_prints():\n>       assert False\nE       assert False\n\ntests/test_p.py:2: AssertionError\n",
+    );
+    text.push_str(
+        "----------------------------- Captured stdout call -----------------------------\n",
+    );
+    text.push_str("    def demo():\n");
+    for line in 0..12 {
+        text.push_str(&format!("        prepare_{line}()\n"));
+    }
+    text.push_str(">       literal diagnostic\n== short test summary info ==\n");
+    text.push_str("========================= 1 failed in 0.02s =========================\n");
+    let compacted = compact(&text);
+    assert!(compacted.contains("-- Captured stdout call --"));
+    for line in 0..12 {
+        assert!(compacted.contains(&format!("        prepare_{line}()\n")));
+    }
+    assert!(!compacted.contains("source lines;"));
+}
