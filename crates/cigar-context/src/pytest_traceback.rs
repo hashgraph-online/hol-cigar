@@ -22,11 +22,19 @@ const MINIMUM_DROPPED_LINES: usize = 2;
 pub(crate) fn trim_failure_sources(lines: Vec<String>) -> Vec<String> {
     let mut out = Vec::with_capacity(lines.len());
     let mut in_failures = false;
+    let mut in_traceback = false;
     let mut rest = lines.as_slice();
     while let Some((line, after)) = rest.split_first() {
         if let Some(title) = rule_title(line) {
             in_failures = title == "FAILURES" || title == "ERRORS";
-        } else if in_failures && is_source_line(line) && !line.trim().is_empty() {
+            in_traceback = false;
+        } else if is_entry_header(line) {
+            in_traceback = in_failures;
+        } else if line.starts_with("---") {
+            // `--- Captured stdout call ---` and similar: what follows was printed by
+            // the test, not by pytest, until the next entry starts.
+            in_traceback = false;
+        } else if in_traceback && is_source_line(line) && !line.trim().is_empty() {
             let length = rest
                 .iter()
                 .position(|candidate| !is_source_line(candidate))
@@ -63,6 +71,12 @@ fn push_trimmed(out: &mut Vec<String>, block: &[String]) {
         "    [... {dropped} source lines; the file and line are named below]"
     ));
     out.extend_from_slice(tail);
+}
+
+/// The `____ test_name ____` line that opens each failure entry.
+fn is_entry_header(line: &str) -> bool {
+    let line = line.trim_end();
+    line.len() > 6 && line.starts_with("__") && line.ends_with("__") && line.contains(' ')
 }
 
 /// A traceback source line: indented four spaces, or blank inside a function body.

@@ -106,3 +106,18 @@ fn output_without_a_pytest_marker_is_never_trimmed() {
     let text = "== FAILURES ==\n    a\n    b\n    c\n    d\n    e\n    f\n> arrow";
     assert_eq!(compact(text), text);
 }
+
+#[test]
+fn captured_output_after_the_traceback_is_never_trimmed() {
+    let mut text = String::from(
+        "== FAILURES ==\n__ test_prints __\n\n    def test_prints():\n>       assert False\nE       assert False\n\ntests/test_p.py:2: AssertionError\n",
+    );
+    text.push_str(
+        "----------------------------- Captured stdout call -----------------------------\n",
+    );
+    for line in 0..8 {
+        text.push_str(&format!("    printed_{line}\n"));
+    }
+    text.push_str("> printed arrow\n== short test summary info ==\n");
+    assert_eq!(trim_failure_sources(lines(&text)), lines(&text));
+}
