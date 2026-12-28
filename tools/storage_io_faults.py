@@ -63,7 +63,7 @@ broker-persistence = []
 [dependencies]
 cigar-context = {{ path = {json.dumps(str(repo / "crates/cigar-context"))}, features = ["bpe", "broker-persistence"] }}
 serde = {{ version = "=1.0.228", features = ["derive"] }}
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 sha2 = "=0.11.0"
 rusqlite = {{ version = "=0.39.0", features = ["backup", "bundled", "limits"] }}
 rustix = {{ version = "=1.1.4", features = ["fs", "process"] }}

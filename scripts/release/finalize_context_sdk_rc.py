@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -186,6 +187,18 @@ def main():
     }
     (checks_dir / "advisories.json").write_text(json.dumps(advisory, indent=2) + "\n")
     if advisory["findings"]:
+        # The failure path does not upload the final evidence directory.
+        # Report only the public dependency query and bounded advisory IDs.
+        for query, row in zip(queries, answer["results"], strict=True):
+            if row.get("vulns"):
+                identifiers = [
+                    item["id"]
+                    for item in row["vulns"][:32]
+                    if isinstance(item, dict)
+                    and isinstance(item.get("id"), str)
+                    and re.fullmatch(r"[a-zA-Z0-9._-]{1,100}", item["id"])
+                ]
+                print("OSV match", json.dumps({**query, "ids": identifiers}), flush=True)
         raise SystemExit("Known advisories require review before local RC finalization")
     if binding is not None:
         context_sdk_inputs.require_unchanged(

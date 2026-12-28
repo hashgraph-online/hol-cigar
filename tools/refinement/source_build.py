@@ -41,7 +41,7 @@ PATH_DEPENDENCIES = (
 REGISTRY_DEPENDENCIES = (
     'base64 = "=0.22.1"',
     'serde = { version = "=1.0.228", features = ["derive"] }',
-    'serde_json = "=1.0.150"',
+    'serde_json = "=1.0.157"',
     'sha2 = "=0.11.0"',
     'tempfile = "=3.27.0"',
     'tokio = { version = "=1.52.3", features = ["macros", "rt-multi-thread"] }',

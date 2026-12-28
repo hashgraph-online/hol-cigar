@@ -29,7 +29,7 @@ def build_adapter(source, label, feature, cargo, output, environment):
     for name in ("cigar-compiler", "cigar-policy", "cigar-protocol", "cigar-retrieval"):
         dependency_lines.append(f'{name} = {{ path = {json.dumps(str(source / "crates" / name))} }}')
     dependency_lines.append('serde = { version = "=1.0.228", features = ["derive"] }')
-    dependency_lines.append('serde_json = { version = "=1.0.150" }')
+    dependency_lines.append('serde_json = { version = "=1.0.157" }')
     patches = []
     for name, value in manifest.get("patch", {}).get("crates-io", {}).items():
         if "path" in value:

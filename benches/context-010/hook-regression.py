@@ -52,7 +52,7 @@ path = "lib.rs"
 [dependencies]
 cigar-canon = {{ path = {json.dumps(str(args.baseline/'crates/cigar-canon'))} }}
 serde = {{ version = "=1.0.228", features = ["derive"] }}
-serde_json = "=1.0.150"
+serde_json = "=1.0.157"
 sha2 = "=0.11.0"
 tokio = {{ version = "=1.52.3", features = ["fs", "io-util", "macros", "net", "rt", "rt-multi-thread", "signal", "sync", "time", "process"] }}
 [dev-dependencies]
