@@ -647,7 +647,9 @@ def identities_commit(registration, name):
     return registration["identities"][name]["source_commit"]
 
 
-def assess(evidence_root, registration_sha256, source_root=ROOT):
+def assess(
+    evidence_root, registration_sha256, source_root=ROOT, *, check_registration=None
+):
     """source_root is a reviewer-trusted checkout, not an evidence-supplied path."""
     root = Path(evidence_root)
     require(
@@ -662,12 +664,13 @@ def assess(evidence_root, registration_sha256, source_root=ROOT):
         "FeatureRoot",
     )
     registration_path = secure(root, "registration.json")
+    registration_bytes = read_bound(registration_path, MAX_REGISTRATION, True)
     require(
-        digest(registration_path, MAX_REGISTRATION) == registration_sha256,
+        hashlib.sha256(registration_bytes).hexdigest() == registration_sha256,
         "FeatureRegistrationBinding",
     )
     registration = closed(
-        read_json(registration_path, MAX_REGISTRATION),
+        decode(registration_bytes),
         {"schema", "candidate_commit", "sources", "files", "identities", "studies"},
     )
     require(
@@ -693,6 +696,8 @@ def assess(evidence_root, registration_sha256, source_root=ROOT):
         and len(registration["studies"]) <= MAX_STUDIES,
         "FeatureMatrixBound",
     )
+    if check_registration is not None:
+        check_registration(registration)
     verify_inventory(root, registration["files"])
     for value in registration["identities"].values():
         identity(root, value, registration["files"])

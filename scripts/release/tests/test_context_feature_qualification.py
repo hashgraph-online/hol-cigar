@@ -11,6 +11,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import context_feature_qualification as feature
+import context_release_assessment as assessment
+from release_lib import ReleaseError
 
 
 def load(name, path):
@@ -789,6 +791,58 @@ class FeatureReplayTests(unittest.TestCase):
         result = self.assess(self.register())
         self.assertGreater(len(result["pending_required_checks"]), 10)
         self.assertFalse(result["release_qualified"])
+
+    def test_release_binds_raw_inputs_before_replay(self):
+        value = self.register(("durable",))
+        value["identities"]["control"]["source_commit"] = assessment.CONTROL_COMMIT
+        inputs = value["identities"]["candidate"]["artifacts"]
+        target = {
+            name: value["files"][inputs[role]]
+            for name, role in (
+                ("native/linux-x64-gnu/cigar-context-worker", "worker"),
+                ("fixture.whl", "python_archive"),
+                ("fixture.tgz", "node_archive"),
+            )
+        }
+        comparison = {
+            "source_commit": "b" * 40,
+            "tree": "c" * 40,
+            "candidate_receipts_sha256": {},
+            "platform_artifacts": {"linux-x64-gnu": target},
+        }
+        path = self.root / "registration.json"
+        path.write_text(json.dumps(value))
+        pin = feature.digest(path)
+        result = assessment.assessment(comparison, None, self.root, pin)
+        self.assertEqual(result["numerical_studies"], {"durable": True})
+        self.assertFalse(result["release_qualified"])
+        with self.assertRaisesRegex(
+            feature.FeatureEvidenceError, "FeatureRegistrationBinding"
+        ):
+            assessment.registered_studies(self.root, "f" * 64, comparison)
+        with self.assertRaisesRegex(ReleaseError, "another commit"):
+            assessment.registered_studies(
+                self.root, pin, {**comparison, "source_commit": "a" * 40}
+            )
+        for name in target:
+            with (
+                self.subTest(name=name),
+                self.assertRaisesRegex(ReleaseError, "differs from the installed"),
+            ):
+                assessment.registered_studies(
+                    self.root,
+                    pin,
+                    {
+                        **comparison,
+                        "platform_artifacts": {
+                            "linux-x64-gnu": {**target, name: "f" * 64}
+                        },
+                    },
+                )
+        value["identities"]["control"]["source_commit"] = "3" * 40
+        path.write_text(json.dumps(value))
+        with self.assertRaisesRegex(ReleaseError, "control"):
+            assessment.registered_studies(self.root, feature.digest(path), comparison)
 
 
 if __name__ == "__main__":

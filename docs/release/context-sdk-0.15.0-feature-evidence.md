@@ -111,9 +111,44 @@ observer and the other producer sources. The Windows study must also identify
 an installed distribution. Use the [installed replay](context-sdk-0.15.0-windows-telemetry.md)
 to check that distribution and its fault results independently.
 
-The module is also available through
+## Assembly and independent readback
+
+The standalone assessment remains available through
 `context_distribution_release.assess_feature_evidence(directory, registration_sha256)`.
-This callable is separate from the assembler's mandatory release boundary. The
-source-capture tool includes the assessment module, its transitive reducer and
-broker dependencies, producer assets, reference fixture, base evaluator and
-authoritative plan, so changes to their bytes change the captured source identity.
+The release path uses [the distribution assessment](../../scripts/release/context_release_assessment.py)
+and binds its implementation and reducers to the captured source.
+
+The hosted `package-evidence` command runs the independent PROV parsers and
+produces `feature-assessment.json` in `context-verified-package-evidence`.
+For 0.15.0, assembly requires this directory under `--qualifications` alongside
+the raw installations. It rebuilds the package documents from the current
+source, archives, receipts and test logs. It checks both serialized formats
+against the golden corpus, the named record and RDF counts, parser versions,
+input digests and access tests. It requires all seven platforms at both runtime
+settings, 7,224 comparisons, 84 reference journeys and 42 PROV consumers. A
+missing cell, changed output, different build, or edited decision fails replay.
+The three installed checks cover the exact tested bytes and the fixed examples.
+The independent task study and sustained Windows operation are separate.
+
+For an admitted raw study, pass both `--feature-evidence` and
+`--registration-sha256` to `assemble` and to each `verify` invocation. Use the
+same independently pinned evidence on readback. The registration must refer
+to the exact candidate, matching worker, platform wheel and npm archive, and
+the 0.14.0 control commit. This checks the control commit reference only.
+Independent control artifact custody still requires review. The hosted workflow
+does not provide a registration automatically.
+
+Register the memory, clock and broker observations for each platform and
+study together. The three replays must agree on the two transcript hashes,
+record counts, maintenance and elapsed time. Uninterrupted and recovery
+checks require both hosts. Diagnostics, reused transcripts and short runs
+cannot qualify. Numerical retrieval or durable results still need independent
+input, rights, environment and recovery checks.
+
+The assembler reports the checks it could verify and lists the remainder.
+Any pending dimension or failed numerical study blocks creation of release
+files. A package-only assessment cannot authorize signing. Independent
+authority, host and clock custody, runtime comparisons, overload, Windows
+faults, retrieval and task preregistration, storage recovery, telemetry,
+withdrawal and final artifact verification still require evidence or
+additional validators. Do not use a manually edited receipt to close them.

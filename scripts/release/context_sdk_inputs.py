@@ -45,6 +45,7 @@ EXACT_INPUTS = (
     "scripts/release/context_distribution.py",
     "scripts/release/context_distribution_release.py",
     "scripts/release/context_feature_qualification.py",
+    "scripts/release/context_release_assessment.py",
     "benchmarks/endurance_evidence.py",
     "benchmarks/endurance_clock_evidence.py",
     "benchmarks/retrieval_evidence.py",

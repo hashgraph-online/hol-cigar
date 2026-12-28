@@ -54,6 +54,226 @@ class FeatureReleaseBoundaryTests(unittest.TestCase):
             release.require_feature_release_qualification()
 
 
+class ReleaseAssessmentTests(unittest.TestCase):
+    """Synthetic reducer inputs exercise joins and refusals, never release approval."""
+
+    def setUp(self):
+        self.comparison = {
+            "source_commit": "1" * 40,
+            "tree": "2" * 40,
+            "candidate_receipts_sha256": {"first": "a" * 64, "second": "b" * 64},
+            "platform_artifacts": {
+                name: {"worker": name} for name in release.context_platforms.platforms()
+            },
+        }
+        self.cells = []
+        self.prov = []
+        for name, artifacts in self.comparison["platform_artifacts"].items():
+            for runtime, versions in release.RUNTIMES.items():
+                shared = dict(
+                    platform=name,
+                    artifacts=artifacts,
+                    runtime=runtime,
+                    versions=versions,
+                )
+                self.cells.append(
+                    dict(
+                        **shared,
+                        offline_comparisons=516,
+                        reference_apps=dict.fromkeys(release.REFERENCE_JOURNEYS),
+                    )
+                )
+                self.prov.append(
+                    dict(**shared, consumers=dict.fromkeys(("npm", "wheel", "sdist")))
+                )
+
+    def installed(self):
+        return release.features.installed_result(
+            self.comparison,
+            self.cells,
+            self.prov,
+            release.context_platforms.platforms(),
+            release.RUNTIMES,
+            release.REFERENCE_JOURNEYS,
+        )
+
+    def test_package_replay_closes_only_installed_dimensions(self):
+        installed = self.installed()
+        result = release.features.assessment(self.comparison, installed)
+        self.assertFalse(result["release_qualified"])
+        self.assertEqual(
+            set(result["completed_checks"]), set(release.features.INSTALLED_CHECKS)
+        )
+        self.assertEqual(
+            set(result["pending_required_checks"]),
+            set(release.features.raw.PENDING) - set(release.features.INSTALLED_CHECKS),
+        )
+        self.assertEqual(installed["reference_runs"], 84)
+        self.assertEqual(installed["prov_consumers"], 42)
+        with (
+            mock.patch("builtins.print"),
+            self.assertRaisesRegex(ReleaseError, "Missing raw study registration"),
+        ):
+            release.require_feature_release_qualification(self.comparison, installed)
+
+    def test_incomplete_or_duplicated_installations_fail(self):
+        self.cells.pop()
+        with self.assertRaisesRegex(ReleaseError, "duplicate installed"):
+            self.installed()
+        self.cells.append(self.cells[0])
+        with self.assertRaisesRegex(ReleaseError, "duplicate installed"):
+            self.installed()
+
+    def test_substituted_archive_or_provenance_fails(self):
+        self.prov[0]["artifacts"] = {"worker": "different"}
+        with self.assertRaisesRegex(ReleaseError, "matrix drift"):
+            self.installed()
+        self.cells[0]["artifacts"] = self.prov[0]["artifacts"]
+        with self.assertRaisesRegex(ReleaseError, "matrix drift"):
+            self.installed()
+
+    def test_missing_negative_app_or_parser_consumer_fails(self):
+        apps = self.cells[0]["reference_apps"]
+        key, _ = apps.popitem()
+        with self.assertRaisesRegex(ReleaseError, "matrix drift"):
+            self.installed()
+        apps[key] = None
+        self.prov[0]["consumers"].pop("sdist")
+        with self.assertRaisesRegex(ReleaseError, "matrix drift"):
+            self.installed()
+
+    def test_rehashed_prov_output_still_has_to_match_golden(self):
+        golden = (release.ROOT / "sdk/fixtures/prov-v1-expected.json").read_bytes()
+        corpus = json.loads(golden)
+        corpus["host_subset"] = corpus["host_full"]
+        replaced = canonical_json_bytes(corpus)
+        with self.assertRaisesRegex(ReleaseError, "PROV serialization"):
+            release.features.verify_parser_receipt(
+                replaced,
+                golden,
+                {"passed": True, "actual_sha256": hashlib.sha256(replaced).hexdigest()},
+            )
+        with self.assertRaisesRegex(ReleaseError, "reader output"):
+            release.features.verify_parser_receipt(golden, golden, {"passed": True})
+
+    def test_changed_package_documents_never_authorize_promotion(self):
+        documents = {
+            "prov.json": b'{"cells":[]}',
+            "feature-assessment.json": b'{"release_qualified":true}',
+        }
+        expected = {
+            **documents,
+            "feature-assessment.json": b'{"release_qualified":false}',
+        }
+        with (
+            mock.patch.object(
+                release, "package_documents", return_value=(expected, self.installed())
+            ),
+            self.assertRaisesRegex(ReleaseError, "feature-assessment.json"),
+        ):
+            release.check_package_documents(
+                documents, self.comparison, {}, [], "1", None
+            )
+
+    @staticmethod
+    def run_parts(platform, study):
+        duration, restarts, _ = release.features.SCHEDULE[study]
+        values = {
+            "maintenance": {"restart": restarts},
+            "elapsed_seconds": duration,
+            "maximum_unexplained_gap_seconds": 1,
+            "observation_records": 100,
+        }
+        primary = hashlib.sha256((platform + study).encode()).hexdigest()
+        projected = hashlib.sha256(primary.encode()).hexdigest()
+        return {
+            "broker": dict(**values, observations_sha256=primary),
+            "memory": dict(
+                **values,
+                platform=platform,
+                study=study,
+                purpose="acceptance",
+                worker_replacements=restarts,
+                memory_and_cadence_qualified=True,
+                persistent_processes_plateau_passed=True,
+                peak_aggregate_rss_bytes=100,
+                observations_sha256=projected,
+            ),
+            "clock": {
+                "inputs_sha256": {
+                    "observations.jsonl": primary,
+                    "process-observations.jsonl": projected,
+                },
+                "primary_records": 100,
+                "projected_process_records": 100,
+                "clock_consistency_passed": True,
+                "wall_clock_reversed": False,
+            },
+        }
+
+    def test_recovery_requires_the_real_schedule_and_memory_bounds(self):
+        platform = release.features.REQUIRED_HOSTS[0]
+        for name, value in [
+            ("purpose", "diagnostic"),
+            ("worker_replacements", 22),
+            ("peak_aggregate_rss_bytes", 2**31),
+            ("persistent_processes_plateau_passed", False),
+            ("maximum_unexplained_gap_seconds", 6),
+            ("elapsed_seconds", 86399),
+        ]:
+            parts = self.run_parts(platform, "recovery")
+            parts["memory"][name] = value
+            if name == "elapsed_seconds":
+                parts["broker"][name] = value
+            with self.subTest(name=name):
+                self.assertFalse(
+                    release.features.join_endurance(parts, platform, "recovery")
+                )
+
+    def test_observations_cannot_be_spliced_between_runs(self):
+        platform = release.features.REQUIRED_HOSTS[0]
+        parts = self.run_parts(platform, "uninterrupted")
+        parts["clock"]["inputs_sha256"]["observations.jsonl"] = "8" * 64
+        with self.assertRaisesRegex(ReleaseError, "same run"):
+            release.features.join_endurance(parts, platform, "uninterrupted")
+
+    def test_both_hosts_and_all_three_reducers_required(self):
+        rows = []
+        for platform in release.features.REQUIRED_HOSTS:
+            for kind, part in self.run_parts(platform, "uninterrupted").items():
+                rows.append(
+                    dict(
+                        platform=platform,
+                        kind=kind,
+                        raw_cell="uninterrupted",
+                        reducer_result=part,
+                    )
+                )
+        self.assertEqual(release.features.study_results(rows[:-1])[0], [])
+        self.assertEqual(
+            release.features.study_results(rows)[0],
+            ["72h-MacARM-and-Linux-uninterrupted"],
+        )
+        with self.assertRaisesRegex(ReleaseError, "duplicate endurance"):
+            release.features.study_results(rows + rows)
+
+    def test_short_pilot_cannot_substitute_for_held_out_study(self):
+        rows = [
+            dict(
+                kind="retrieval",
+                platform="linux",
+                raw_cell="retrieval",
+                id="pilot",
+                reducer_result=dict(
+                    purpose="development",
+                    numerical_gates_passed=True,
+                    safety_violations=[],
+                ),
+            )
+        ]
+        self.assertEqual(release.features.study_results(rows)[2], {"pilot": False})
+
+
 class InstalledEvidenceTests(unittest.TestCase):
     """A passed summary cannot hide failed, absent, or substituted raw results."""
 

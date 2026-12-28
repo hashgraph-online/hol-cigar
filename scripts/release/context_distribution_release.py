@@ -27,6 +27,7 @@ from urllib.request import Request, urlopen
 import check_python_coverage
 import context_distribution as distribution
 import context_platforms
+import context_release_assessment as features
 import context_sdk_beta as legacy
 import context_sdk_inputs
 from qualify_context_distribution import (
@@ -632,22 +633,32 @@ def assess_feature_evidence(directory: Path, registration_sha256: str) -> dict:
     return assess(directory, registration_sha256)
 
 
-def require_feature_release_qualification() -> None:
-    """Prevent the legacy compatibility matrix from qualifying the new scope.
-
-    The 0.15.0 plan requires benefit, endurance and exact-artifact evidence beyond
-    this module's existing installed compatibility checks. Until their independent
-    validators are integrated, neither assembly nor verification may report a
-    qualified feature release. A caller-supplied passed summary is insufficient.
-    """
+def require_feature_release_qualification(
+    comparison=None, installed=None, directory=None, registration_sha256=None
+) -> dict | None:
+    """Recompute the decision. Never accept a supplied pass or a version waiver."""
+    if distribution.VERSION != "0.15.0":
+        return None
     require(
-        distribution.VERSION != "0.15.0",
-        "CIGAR 0.15.0 feature qualification is unavailable: the mandatory memory, "
-        "retrieval, durability, telemetry, platform/endurance, reference-application "
-        "and final-artifact evidence validators must be integrated before release. "
-        "See docs/proposals/context-sdk-0.15.0-release-plan.md; "
-        "the legacy installed compatibility matrix cannot qualify this scope.",
+        comparison is not None and installed is not None,
+        "CIGAR 0.15.0 feature qualification is unavailable without verified feature evidence. "
+        "The legacy installed compatibility matrix cannot qualify this scope.",
     )
+    result = features.assessment(comparison, installed, directory, registration_sha256)
+    print(json.dumps(result, sort_keys=True, allow_nan=False), flush=True)
+    pending = result["pending_required_checks"]
+    failed = [key for key, passed in result["numerical_studies"].items() if not passed]
+    require(
+        not pending and not failed and result["release_qualified"] is True,
+        f"CIGAR 0.15.0 feature qualification is unavailable for {comparison['source_commit']}. "
+        f"Verified {len(result['completed_checks'])} feature checks. "
+        f"Pending ({len(pending)}): {', '.join(pending)}. "
+        + (f"Failed numerical studies: {', '.join(failed)}. " if failed else "")
+        + ("Missing raw study registration. " if directory is None else "")
+        + "See docs/release/context-sdk-0.15.0-feature-evidence.md. "
+        "The legacy installed compatibility matrix cannot qualify this scope.",
+    )
+    return result
 
 
 def installed_evidence(root: Path, candidate: dict):
@@ -678,7 +689,9 @@ def distribution_sboms(
     return sbom, spdx
 
 
-def prov_cell(directory: Path, files: dict[str, bytes], reader) -> dict:
+def prov_cell(
+    directory: Path | None, files: dict[str, bytes], reader, recorded=None
+) -> dict:
     """Check the executed authority cases and independently parse each SDK's output."""
     changes = (
         "revocation",
@@ -730,14 +743,17 @@ def prov_cell(directory: Path, files: dict[str, bytes], reader) -> dict:
             f"{kind} PROV authority or mapping case missing",
         )
         path = f"logs/{kind}-prov.json"
-        result = reader(
-            (directory / path).absolute(), ROOT / "sdk/fixtures/prov-v1-expected.json"
-        )
+        golden = ROOT / "sdk/fixtures/prov-v1-expected.json"
+        if recorded is None:
+            result = reader((directory / path).absolute(), golden)
+        else:
+            result = recorded[kind]["reader"]
         require(
             result["passed"] is True
             and result["actual_sha256"] == hashlib.sha256(files[path]).hexdigest(),
             f"{kind} PROV reader input changed",
         )
+        features.verify_parser_receipt(files[path], golden.read_bytes(), result)
         evidence[kind] = {"tests": sorted(required), "reader": result}
     return evidence
 
@@ -755,14 +771,12 @@ def measured_tokens(oracle: list[dict]) -> dict:
     return {"minimum": min(values), "maximum": max(values)}
 
 
-def package_evidence(args) -> None:
-    """Produce review artifacts after validating both builds and every installed cell."""
+def package_documents(comparison, candidate, records, run_id, sboms, recorded=None):
+    """Recreate the entire package review from authenticated raw inputs."""
     require(
-        re.fullmatch(r"[0-9]+", args.run_id or "") is not None,
+        re.fullmatch(r"[0-9]+", run_id or "") is not None,
         "review evidence requires a hosted run ID",
     )
-    comparison = distribution.compare_candidates(args.first, args.second, args.commit)
-    candidate = load_json(args.first / "candidate.json")
     source = {
         key: comparison[key]
         for key in ("source_commit", "tree", "source_archive", "contract")
@@ -777,11 +791,17 @@ def package_evidence(args) -> None:
             == candidate["source_binding"]["files"][path],
             "review inputs differ from the candidate",
         )
-    reader = runpy.run_path(str(ROOT / "tools/installed_prov_reader.py"))["evaluate"]
+    reader = None
+    if recorded is None:
+        reader = runpy.run_path(str(ROOT / "tools/installed_prov_reader.py"))[
+            "evaluate"
+        ]
+    else:
+        require(len(recorded) == 14, "incomplete independent parser matrix")
     reports, cells, prov_cells = [], [], []
-    for directory, files, report in installed_evidence(args.qualifications, candidate):
+    for index, (directory, files, report) in enumerate(records):
         platform, runtime = report["platform"], report["runtime"]
-        name = directory.name
+        name = f"context-installed-{platform}-{runtime}"
         reports.append(report)
         prov_cells.append(
             {
@@ -790,7 +810,12 @@ def package_evidence(args) -> None:
                 "versions": report["versions"],
                 "artifacts": report["platform_artifacts"],
                 "files": report["prov_files"],
-                "consumers": prov_cell(directory, files, reader),
+                "consumers": prov_cell(
+                    directory,
+                    files,
+                    reader,
+                    None if recorded is None else recorded[index]["consumers"],
+                ),
             }
         )
         receipt = files["qualification.json"]
@@ -814,7 +839,7 @@ def package_evidence(args) -> None:
                 ),
             }
         )
-    sbom, spdx = distribution_sboms(args.first, candidate, reports)
+    sbom, spdx = sboms(reports)
     documents = {
         "comparison.json": comparison,
         "sbom.cdx.json": sbom,
@@ -829,7 +854,7 @@ def package_evidence(args) -> None:
     lines = [
         "## Measurements from the frozen packages",
         "",
-        f"Commit `{args.commit}`. The ranges below cover successful snapshots in the retained 172-case fixture suite. Each cell compared the wheel, source install and Node package with the native oracle.",
+        f"Commit `{comparison['source_commit']}`. The ranges below cover successful snapshots in the retained 172-case fixture suite. Each cell compared the wheel, source install and Node package with the native oracle.",
         "",
         "| Target | Runtime | Successful snapshots | Expected refusals | Minimum rendered tokens | Maximum rendered tokens |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
@@ -844,11 +869,20 @@ def package_evidence(args) -> None:
         + b"\n\n"
         + ("\n".join(lines) + "\n").encode()
     )
+    installed = features.installed_result(
+        comparison,
+        cells,
+        prov_cells,
+        context_platforms.platforms(),
+        RUNTIMES,
+        REFERENCE_JOURNEYS,
+    )
+    documents["feature-assessment.json"] = features.assessment(comparison, installed)
     documents["matrix.json"] = {
         "schema": "cigar.context-package-matrix.v1",
         "release": distribution.VERSION,
         "release_qualified": False,
-        "ci_run": f"https://github.com/{legacy.REPO}/actions/runs/{args.run_id}",
+        "ci_run": f"https://github.com/{legacy.REPO}/actions/runs/{run_id}",
         "source": source,
         "cells": cells,
         "files_sha256": {
@@ -859,14 +893,73 @@ def package_evidence(args) -> None:
             "RELEASE_NOTES.md": hashlib.sha256(notes).hexdigest(),
         },
     }
+    return {
+        **{name: canonical_json_bytes(doc) for name, doc in documents.items()},
+        "RELEASE_NOTES.md": notes,
+    }, installed
+
+
+def package_evidence(args) -> None:
+    """Execute the independent parsers, replay every installed cell and retain the review."""
+    comparison = distribution.compare_candidates(args.first, args.second, args.commit)
+    candidate = load_json(args.first / "candidate.json")
+    documents, _ = package_documents(
+        comparison,
+        candidate,
+        installed_evidence(args.qualifications, candidate),
+        args.run_id,
+        lambda reports: distribution_sboms(args.first, candidate, reports),
+    )
     args.directory.mkdir(parents=True, exist_ok=False)
-    for name, doc in documents.items():
-        (args.directory / name).write_bytes(canonical_json_bytes(doc))
-    (args.directory / "RELEASE_NOTES.md").write_bytes(notes)
+    for name, body in documents.items():
+        (args.directory / name).write_bytes(body)
+
+
+def check_package_documents(documents, comparison, candidate, records, run_id, sboms):
+    proof = raw_json(documents, "prov.json")
+    expected, installed = package_documents(
+        comparison, candidate, records, run_id, sboms, proof["cells"]
+    )
+    require(documents.keys() == expected.keys(), "package evidence inventory differs")
+    for name, body in expected.items():
+        require(
+            documents[name] == body, f"package evidence differs from raw replay: {name}"
+        )
+    return installed
+
+
+def package_review_inputs(directory: Path):
+    names = {
+        "prov.json",
+        "comparison.json",
+        "matrix.json",
+        "feature-assessment.json",
+        "sbom.cdx.json",
+        "sbom.spdx.json",
+        "RELEASE_NOTES.md",
+    }
+    require(
+        directory.is_dir()
+        and not directory.is_symlink()
+        and {p.name for p in directory.iterdir()} == names,
+        "missing or unexpected verified package evidence",
+    )
+    return {
+        name: features.raw.read_bound(
+            features.raw.secure(directory, name), 16 * 1024**2, True
+        )
+        for name in names
+    }
 
 
 def assemble(args) -> None:
-    require_feature_release_qualification()
+    review = {}
+    if distribution.VERSION == "0.15.0":
+        if getattr(args, "qualifications", None) is None:
+            require_feature_release_qualification()
+        review = package_review_inputs(
+            args.qualifications / "context-verified-package-evidence"
+        )
     require(
         re.fullmatch(r"[0-9a-f]{40}", args.commit) is not None
         and re.fullmatch(r"[0-9]+", args.run_id or "") is not None,
@@ -874,6 +967,19 @@ def assemble(args) -> None:
     )
     comparison = distribution.compare_candidates(args.first, args.second, args.commit)
     candidate = load_json(args.first / "candidate.json")
+    if distribution.VERSION == "0.15.0":
+        installed = check_package_documents(
+            review,
+            comparison,
+            candidate,
+            installed_evidence(args.qualifications, candidate),
+            args.run_id,
+            lambda reports: distribution_sboms(args.first, candidate, reports),
+        )
+        decision = require_feature_release_qualification(
+            comparison, installed, args.feature_evidence, args.registration_sha256
+        )
+        review["release-assessment.json"] = canonical_json_bytes(decision)
     # Preserve the older public SDK compatibility suite, then bind its SDK code
     # to the exact code packaged here (native workers have their own full matrix).
     old = legacy.validate_build(args.legacy, args.commit, legacy.STABLE)
@@ -897,6 +1003,7 @@ def assemble(args) -> None:
         "legacy compatibility tested different SDK code",
     )
     retained = {
+        **{"features/" + name: body for name, body in review.items()},
         "first/candidate.json": (args.first / "candidate.json").read_bytes(),
         "second/candidate.json": (args.second / "candidate.json").read_bytes(),
         "comparison.json": canonical_json_bytes(comparison),
@@ -973,7 +1080,13 @@ def assemble(args) -> None:
             for row in legacy.inventory(output, PROFILE.payloads | {PROFILE.manifest})
         )
     )
-    verify(output, args.commit, False)
+    verify(
+        output,
+        args.commit,
+        False,
+        feature_evidence=args.feature_evidence,
+        registration_sha256=args.registration_sha256,
+    )
     print(
         json.dumps(
             {
@@ -986,9 +1099,16 @@ def assemble(args) -> None:
 
 
 def verify(
-    directory: Path, commit: str, attestations: bool, manifest_sha256: str | None = None
+    directory: Path,
+    commit: str,
+    attestations: bool,
+    manifest_sha256: str | None = None,
+    *,
+    feature_evidence: Path | None = None,
+    registration_sha256: str | None = None,
 ) -> dict:
-    require_feature_release_qualification()
+    if feature_evidence is None or registration_sha256 is None:
+        require_feature_release_qualification()
     document = legacy.verify(directory, commit, attestations, manifest_sha256, PROFILE)
     require(
         document["platforms"] == sorted(context_platforms.platforms())
@@ -1078,6 +1198,45 @@ def verify(
         spdx == load_json(directory / "sbom.spdx.json"),
         "SPDX dependency evidence differs",
     )
+    if distribution.VERSION == "0.15.0":
+        review = {
+            name.removeprefix("features/"): body
+            for name, body in retained.items()
+            if name.startswith("features/")
+        }
+        recorded = review.pop("release-assessment.json", None)
+        require(recorded is not None, "missing retained feature decision")
+        comparison = distribution.compare_verified_builds(first, second, commit)
+
+        def records():
+            for report in qualifications:
+                prefix = f"installed/{report['platform']}/{report['runtime']}/"
+                yield (
+                    None,
+                    {
+                        k.removeprefix(prefix): v
+                        for k, v in retained.items()
+                        if k.startswith(prefix)
+                    },
+                    report,
+                )
+
+        run_id = document["qualification_run"].rsplit("/", 1)[-1]
+        require(
+            document["qualification_run"]
+            == f"https://github.com/{legacy.REPO}/actions/runs/{run_id}",
+            "wrong qualification workflow",
+        )
+        installed = check_package_documents(
+            review, comparison, first, records(), run_id, lambda _: (rebuilt, spdx)
+        )
+        decision = require_feature_release_qualification(
+            comparison, installed, feature_evidence, registration_sha256
+        )
+        require(
+            recorded == canonical_json_bytes(decision),
+            "retained feature decision differs from fresh replay",
+        )
     advisory = raw_json(retained, "advisories.json")
     require(
         not advisory["findings"]
@@ -1105,10 +1264,26 @@ def main() -> None:
         help="Repeat the public dependency advisory lookup before publication",
     )
     parser.add_argument("--manifest-sha256")
+    parser.add_argument(
+        "--feature-evidence",
+        type=Path,
+        help="Root of externally registered raw studies",
+    )
+    parser.add_argument(
+        "--registration-sha256", help="Independent pin for registration.json"
+    )
     parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args()
     reject_evidence_directory(args.evidence_dir, "stable distribution release")
+    require(
+        (args.feature_evidence is None) == (args.registration_sha256 is None),
+        "supply both --feature-evidence and --registration-sha256",
+    )
     if args.command == "package-evidence":
+        require(
+            args.feature_evidence is None,
+            "package review cannot approve external feature studies",
+        )
         require(
             all(
                 value is not None
@@ -1130,7 +1305,12 @@ def main() -> None:
         assemble(args)
     else:
         result = verify(
-            args.directory, args.commit, args.verify_attestations, args.manifest_sha256
+            args.directory,
+            args.commit,
+            args.verify_attestations,
+            args.manifest_sha256,
+            feature_evidence=args.feature_evidence,
+            registration_sha256=args.registration_sha256,
         )
         if args.check_advisories:
             advisories(load_json(args.directory / "sbom.cdx.json"))
