@@ -60,8 +60,9 @@ def artifact_names(version: str) -> set[str]:
         "0.14.2",
         "0.15.0",
     }:
+        crate = "hol-cigar" if version in {"0.14.2", "0.15.0"} else "cigar-context"
         return {
-            f"cigar-context-{version}.crate",
+            f"{crate}-{version}.crate",
             f"hol-org-cigar-{version}.tgz",
             f"hol_cigar-{version}.tar.gz",
             f"hol_cigar-{version}-py3-none-macosx_11_0_arm64.whl",

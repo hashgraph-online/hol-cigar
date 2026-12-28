@@ -1,6 +1,6 @@
 //! Offline verified copies. No source resume, migration in place or automatic activation.
 use super::*;
-use cigar_context::broker::protocol::GraphOptions;
+use crate::broker::protocol::GraphOptions;
 use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -476,10 +476,10 @@ fn execute_with_hook(
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
-    use crate::broker_worker::persistence::sqlite::tests::private_tempdir;
-    use cigar_context::ContextViewSpec;
-    use cigar_context::broker::{AgentGrantSpec, AgentLimits, SourceOrigin, SourceProvenance};
-    use cigar_context::{ContextRequest, Document, Utf8ByteCounter};
+    use crate::ContextViewSpec;
+    use crate::broker::{AgentGrantSpec, AgentLimits, SourceOrigin, SourceProvenance};
+    use crate::worker::broker_worker::persistence::sqlite::tests::private_tempdir;
+    use crate::{ContextRequest, Document, Utf8ByteCounter};
     use std::path::PathBuf;
 
     /// Draft native test: an independent process must fail only with ownership refusal.
@@ -489,7 +489,7 @@ mod tests {
         let mut child = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "broker_worker::persistence::sqlite::maintenance::tests::independent_owner_probe",
+                "worker::broker_worker::persistence::sqlite::maintenance::tests::independent_owner_probe",
                 "--ignored",
                 "--nocapture",
             ])

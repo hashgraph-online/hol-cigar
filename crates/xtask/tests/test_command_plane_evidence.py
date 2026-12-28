@@ -476,7 +476,7 @@ print("python39-helper-plane-ok")
             for index, value in enumerate(workspace)
             if value == "--exclude"
         ]
-        self.assertEqual(exclusions, ["cigar-soak", "cigar-windows-ipc"])
+        self.assertEqual(exclusions, ["cigar-soak", "hol-cigar-windows-ipc"])
         properties = dict(commands)["independent-properties"]
         self.assertEqual(
             properties[properties.index("--manifest-path") + 1],
@@ -507,9 +507,14 @@ print("python39-helper-plane-ok")
         coverage_profiles = {
             str(collection["id"])
             for collection in evidence.COVERAGE_COLLECTIONS
-            if collection["id"] != "cigar-store-fault-injection"
+            if collection["id"] not in evidence.COVERAGE_FEATURE_ONLY_COLLECTIONS
         }
-        self.assertEqual(coverage_profiles, lint_profiles)
+        self.assertLessEqual(evidence.COVERAGE_LINT_ONLY_PROFILES, lint_profiles)
+        self.assertEqual(
+            coverage_profiles, lint_profiles - evidence.COVERAGE_LINT_ONLY_PROFILES
+        )
+        all_ids = {str(c["id"]) for c in evidence.COVERAGE_COLLECTIONS}
+        self.assertLessEqual(evidence.COVERAGE_FEATURE_ONLY_COLLECTIONS, all_ids)
 
     def test_coverage_environment_removes_external_execution_controls(self) -> None:
         injected = {

@@ -640,7 +640,7 @@ def main() -> None:
     )
     for name in sorted(context_native_sources.archive_names(source_versions)):
         shutil.copyfile(target_dir / "package" / name, sources / name)
-    archive = sources / f"cigar-context-{version}.crate"
+    archive = sources / f"{context_native_sources.CONTEXT}-{version}.crate"
     unpacked = output / "unpacked"
     crates, source_closure = context_native_sources.prepare(
         sources, unpacked, source_versions

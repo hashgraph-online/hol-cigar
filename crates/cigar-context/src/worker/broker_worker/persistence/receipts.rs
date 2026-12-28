@@ -1,6 +1,6 @@
 //! Fixed-size, content-free proof. Missing/expired/pruned proof is always unknown.
 use super::*;
-use cigar_context::broker::SourceDeltaIdentity;
+use crate::broker::SourceDeltaIdentity;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const MAX_MEMORY_RECEIPTS: usize = 256;
@@ -24,7 +24,7 @@ impl MutationReceipt {
             || !valid_hex(&self.identity.payload_sha256)
             || !valid_hex(&self.admitted_revision.epoch)
         {
-            return Err(BrokerError::Context(cigar_context::ContextError::Integrity));
+            return Err(BrokerError::Context(crate::ContextError::Integrity));
         }
         Ok(())
     }

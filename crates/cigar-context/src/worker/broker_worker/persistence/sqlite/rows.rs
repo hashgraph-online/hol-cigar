@@ -35,7 +35,7 @@ impl Rows {
     }
     pub(crate) fn mutation_receipt(
         &self,
-        identity: &cigar_context::broker::SourceDeltaIdentity,
+        identity: &crate::broker::SourceDeltaIdentity,
     ) -> Result<Option<super::super::MutationReceipt>, BrokerError> {
         self.path.verify(&self.options)?;
         journal_receipt(
@@ -587,10 +587,10 @@ fn schema(connection: &Connection) -> Result<(), BrokerError> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
-    use crate::broker_worker::persistence::sqlite::tests::private_tempdir;
-    use crate::broker_worker::persistence::{MutationReceipt, receipts};
-    use cigar_context::Document;
-    use cigar_context::broker::{SourceOrigin, SourceProvenance, SourceRevision};
+    use crate::Document;
+    use crate::broker::{SourceOrigin, SourceProvenance, SourceRevision};
+    use crate::worker::broker_worker::persistence::sqlite::tests::private_tempdir;
+    use crate::worker::broker_worker::persistence::{MutationReceipt, receipts};
 
     fn options(root: &std::path::Path) -> BrokerStorageOptions {
         let mut options = BrokerStorageOptions::new(root.join("private-store"));
@@ -908,7 +908,7 @@ mod tests {
                 .args([
                     "--ignored",
                     "--exact",
-                    "broker_worker::persistence::sqlite::rows::tests::receipt_crash_child",
+                    "worker::broker_worker::persistence::sqlite::rows::tests::receipt_crash_child",
                 ])
                 .env("CIGAR_RECEIPT_KILL_ROOT", root.path())
                 .env("CIGAR_RECEIPT_KILL_BOUNDARY", boundary.to_string())

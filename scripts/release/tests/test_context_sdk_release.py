@@ -114,7 +114,7 @@ class StableReleaseTests(unittest.TestCase):
         self.assertEqual(
             release.handoff.artifact_names("0.15.0"),
             {
-                "cigar-context-0.15.0.crate",
+                "hol-cigar-0.15.0.crate",
                 "hol-org-cigar-0.15.0.tgz",
                 "hol_cigar-0.15.0.tar.gz",
                 "hol_cigar-0.15.0-py3-none-macosx_11_0_arm64.whl",

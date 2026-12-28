@@ -1,10 +1,10 @@
 //! Bounded evidence checkpoints and a rolling receipt chain in one SQLite transaction.
 //! The chain detects inconsistent bytes, not a privileged replacement of the whole database.
 use super::{Event, Operation};
-use cigar_context::broker::{
+use crate::broker::{
     BrokerCheckpoint, BrokerError, BrokerLimits, BrokerStorageOptions, ContextBroker,
 };
-use cigar_context::{ContextError, GraphLimits};
+use crate::{ContextError, GraphLimits};
 use rusqlite::config::DbConfig;
 use rusqlite::limits::Limit;
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
@@ -45,7 +45,7 @@ pub(super) struct Store {
 impl Store {
     pub(super) fn mutation_receipt(
         &self,
-        identity: &cigar_context::broker::SourceDeltaIdentity,
+        identity: &crate::broker::SourceDeltaIdentity,
     ) -> Result<Option<super::MutationReceipt>, BrokerError> {
         self.path.verify(&self.options)?;
         journal_receipt(
@@ -441,8 +441,10 @@ fn validate_schema(connection: &Connection) -> Result<(), BrokerError> {
     let application: i64 = connection
         .pragma_query_value(None, "application_id", |row| row.get(0))
         .map_err(unavailable)?;
+    // SQLite stores NULL SQL for automatic indexes, including those in row stores.
+    // Preserve those entries for the exact schema comparison, as rows::schema does.
     let mut statement = connection
-        .prepare("SELECT name,sql FROM sqlite_schema ORDER BY name")
+        .prepare("SELECT name,COALESCE(sql, char(0)) FROM sqlite_schema ORDER BY name")
         .map_err(unavailable)?;
     let objects = statement
         .query_map([], |row| {
@@ -513,7 +515,7 @@ fn journal_receipt(
     connection: &Connection,
     query: &str,
     bound: usize,
-    identity: &cigar_context::broker::SourceDeltaIdentity,
+    identity: &crate::broker::SourceDeltaIdentity,
 ) -> Result<Option<super::MutationReceipt>, BrokerError> {
     let mut statement = connection.prepare(query).map_err(unavailable)?;
     let mut rows = statement.query([]).map_err(unavailable)?;

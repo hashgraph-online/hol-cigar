@@ -767,8 +767,8 @@ class LocalContextClient:
         call_timeout = self._timeout if timeout is None else timeout
         if (
             type(call_timeout) not in {int, float}
-            or not math.isfinite(call_timeout)
             or not 0 < call_timeout <= 300
+            or not math.isfinite(call_timeout)
             or (cancel_event is not None and not isinstance(cancel_event, threading.Event))
         ):
             raise LocalBrokerError("InvalidInput")
@@ -985,7 +985,7 @@ class LocalContextClient:
         omit_policy = request if request.get("selection_policy") == "legacy" else None
         if isinstance(request, dict) and request.get("selection_policy") == "ranked":
             if timeout is not None and (
-                type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+                type(timeout) not in {int, float} or not 0 < timeout <= 300 or not math.isfinite(timeout)
             ):
                 raise LocalBrokerError("InvalidInput")
             deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
@@ -1025,7 +1025,7 @@ class LocalContextClient:
         if type(request) is not dict or request.get("selection_policy") != "ranked" or type(expected) is not dict:
             raise LocalBrokerError("InvalidInput", dispatched=False)
         if timeout is not None and (
-            type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+            type(timeout) not in {int, float} or not 0 < timeout <= 300 or not math.isfinite(timeout)
         ):
             raise LocalBrokerError("InvalidInput", dispatched=False)
         deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
@@ -1061,7 +1061,7 @@ class LocalContextClient:
         if type(request) is not dict or type(budget) is not dict:
             raise LocalBrokerError("InvalidInput", dispatched=False)
         if timeout is not None and (
-            type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+            type(timeout) not in {int, float} or not 0 < timeout <= 300 or not math.isfinite(timeout)
         ):
             raise LocalBrokerError("InvalidInput")
         deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
@@ -1177,7 +1177,7 @@ class LocalContextClient:
     ) -> LocalRankedExplanation:
         """Observe authorized supplied roots after current own-ticket validation."""
         if timeout is not None and (
-            type(timeout) not in {int, float} or not math.isfinite(timeout) or not 0 < timeout <= 300
+            type(timeout) not in {int, float} or not 0 < timeout <= 300 or not math.isfinite(timeout)
         ):
             raise LocalBrokerError("InvalidInput", dispatched=False)
         deadline = time.monotonic() + (self._timeout if timeout is None else timeout)

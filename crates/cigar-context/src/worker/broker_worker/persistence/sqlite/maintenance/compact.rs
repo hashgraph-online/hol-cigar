@@ -355,10 +355,10 @@ fn execute_with_hook(
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
     use super::*;
-    use crate::broker_worker::persistence::receipts;
-    use crate::broker_worker::persistence::sqlite::tests::private_tempdir;
-    use cigar_context::Document;
-    use cigar_context::broker::SourceRevision;
+    use crate::Document;
+    use crate::broker::SourceRevision;
+    use crate::worker::broker_worker::persistence::receipts;
+    use crate::worker::broker_worker::persistence::sqlite::tests::private_tempdir;
     use std::io::{Seek, SeekFrom};
 
     fn request(root: &Path, source: &str, output: &str, mode: &str) -> CompactRequest {
@@ -374,7 +374,7 @@ mod tests {
         SourceRevision,
         super::super::super::super::MutationReceipt,
     ) {
-        use crate::broker_worker::persistence::{MutationReceipt, Operation};
+        use crate::worker::broker_worker::persistence::{MutationReceipt, Operation};
         let (mut broker, mut store) = super::super::tests::original(root);
         let before = broker.host_source_revision("docs").unwrap();
         let provenance = broker.host_provenance("docs").unwrap().clone();

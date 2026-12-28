@@ -398,7 +398,7 @@ impl ContextGraph {
             .ok_or(ContextError::LimitExceeded)?;
         let content_digest = digest("cigar.document.v1", &document)?;
         let text_digest = digest("cigar.document-text.v1", &document.text)?;
-        let declarations = declarations(&document.text);
+        let declarations = crate::declarations::declarations(&document.text);
         let mut terms = BTreeMap::<String, IndexedTerm>::new();
         for (line, text) in document.text.lines().enumerate() {
             for (term, count) in term_counts(text) {
@@ -808,66 +808,8 @@ pub(crate) fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_graphic())
 }
 
-// Lexical relevance, not a parser or authority assertion. Prefer named declarations over
-// mentions. Applications requiring exact syntax should supply AST-aware chunks.
-fn declarations(text: &str) -> BTreeSet<String> {
-    let mut result = BTreeSet::new();
-    for line in text.lines() {
-        let tokens = line
-            .split(|ch: char| !ch.is_alphanumeric() && ch != '_')
-            .filter(|word| !word.is_empty())
-            .take(8)
-            .collect::<Vec<_>>();
-        for pair in tokens.windows(2) {
-            if pair.first().is_some_and(|word| {
-                [
-                    "fn",
-                    "def",
-                    "function",
-                    "class",
-                    "struct",
-                    "enum",
-                    "trait",
-                    "interface",
-                ]
-                .contains(word)
-            }) && let Some(name) = pair.get(1)
-            {
-                result.insert(name.to_lowercase());
-            }
-        }
-    }
-    result
-}
-
 pub(crate) fn term_counts(text: &str) -> BTreeMap<String, usize> {
-    let mut terms = BTreeMap::new();
-    // Keep complete technical identifiers as well as their searchable components. Splitting
-    // resolve_reference_tokenizer_target into only common words destroys its strongest signal.
-    for token in text.split(|ch: char| !ch.is_alphanumeric() && ch != '_') {
-        let camel = token
-            .chars()
-            .zip(token.chars().skip(1))
-            .any(|(a, b)| a.is_lowercase() && b.is_uppercase());
-        if token.len() >= 2 && (token.contains('_') || camel) {
-            *terms.entry(token.to_lowercase()).or_default() += 1;
-        }
-    }
-    let mut split = String::with_capacity(text.len());
-    let mut previous_lower = false;
-    for ch in text.chars() {
-        if previous_lower && ch.is_uppercase() {
-            split.push(' ');
-        }
-        split.push(ch);
-        previous_lower = ch.is_lowercase();
-    }
-    for term in split.split(|ch: char| !ch.is_alphanumeric()) {
-        if term.len() >= 2 {
-            *terms.entry(term.to_lowercase()).or_default() += 1;
-        }
-    }
-    terms
+    crate::terms::counts(text, true)
 }
 
 #[cfg(test)]

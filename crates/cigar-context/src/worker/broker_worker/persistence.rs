@@ -1,7 +1,7 @@
 //! The worker owns durability. No mutable broker reference escapes this process owner.
-use cigar_context::GraphLimits;
-use cigar_context::broker::protocol::HostCommand;
-use cigar_context::broker::{
+use crate::GraphLimits;
+use crate::broker::protocol::HostCommand;
+use crate::broker::{
     BrokerError, BrokerLimits, BrokerStorageOptions, ContextBroker, SourceRevision,
 };
 use serde::{Deserialize, Serialize};
@@ -17,7 +17,7 @@ pub(super) struct Persistence {
     active: bool,
     last_mutation_and_index_us: u64,
     pending_delta: Option<(String, Vec<String>)>,
-    pending_receipt: Option<(cigar_context::broker::SourceDeltaIdentity, u64)>,
+    pending_receipt: Option<(crate::broker::SourceDeltaIdentity, u64)>,
     memory_receipts: MemoryReceipts,
     receipt_clock: ReceiptClock,
     #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
@@ -35,6 +35,8 @@ enum Operation {
     PatchSource,
     SetEdge,
     AdmitProposal,
+    NetworkContextSubmit,
+    NetworkContextReview,
 }
 
 /// Receipts deliberately omit command text, proposals, credentials and review content.
@@ -179,7 +181,7 @@ impl Persistence {
     fn lookup_receipt(
         &mut self,
         broker: &ContextBroker,
-        identity: &cigar_context::broker::SourceDeltaIdentity,
+        identity: &crate::broker::SourceDeltaIdentity,
     ) -> Result<Option<MutationReceipt>, BrokerError> {
         broker.host_validate_source_delta_identity(identity)?;
         #[cfg(all(feature = "broker-persistence", any(unix, windows)))]
@@ -205,7 +207,7 @@ impl Persistence {
     pub(super) fn source_delta_receipt(
         &mut self,
         broker: &ContextBroker,
-        identity: &cigar_context::broker::SourceDeltaIdentity,
+        identity: &crate::broker::SourceDeltaIdentity,
     ) -> Result<serde_json::Value, BrokerError> {
         Ok(match self.lookup_receipt(broker, identity)? {
             Some(receipt) => {
@@ -313,6 +315,12 @@ impl Persistence {
                     BTreeMap::from([(source.into(), expected.clone())]),
                 )
             }
+            HostCommand::NetworkContextSubmit { .. } => {
+                (Operation::NetworkContextSubmit, BTreeMap::new())
+            }
+            HostCommand::NetworkContextReview { .. } => {
+                (Operation::NetworkContextReview, BTreeMap::new())
+            }
             _ => return Ok(None),
         };
         Ok(Some(Event {
@@ -343,7 +351,7 @@ impl Persistence {
                 .resulting
                 .values()
                 .next()
-                .ok_or(BrokerError::Context(cigar_context::ContextError::Integrity))?
+                .ok_or(BrokerError::Context(crate::ContextError::Integrity))?
                 .clone();
             event.receipt = Some(MutationReceipt {
                 identity,

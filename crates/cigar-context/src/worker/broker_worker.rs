@@ -1,13 +1,13 @@
 //! Explicit opt-in broker process. Host stdio never shares an agent command decoder.
-use cigar_context::broker::authentication::{ClientHello, ClientProof, MAX_HANDSHAKE_FRAME};
-use cigar_context::broker::protocol::{
+use crate::broker::authentication::{ClientHello, ClientProof, MAX_HANDSHAKE_FRAME};
+use crate::broker::protocol::{
     AgentCommand, AgentRequest, BROKER_PROTOCOL, ErrorCode, HostCommand, HostRequest,
     MAX_AGENT_FRAME, MAX_AGENT_RESPONSE, MAX_HOST_FRAME, MAX_HOST_RESPONSE, Outcome, Reply, Timing,
     TransportLimits, decode_agent, decode_host, encode, read_frame, write_frame,
 };
-use cigar_context::broker::scheduler::{BrokerScheduler, Cancellation, DispatchStatus, Scheduled};
-use cigar_context::broker::{BrokerCredential, BrokerError, ContextBroker};
-use cigar_context::{O200kTokenizer, TokenCounter};
+use crate::broker::scheduler::{BrokerScheduler, Cancellation, DispatchStatus, Scheduled};
+use crate::broker::{BrokerCredential, BrokerError, ContextBroker};
+use crate::{O200kTokenizer, TokenCounter};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Read, Write};
@@ -87,21 +87,35 @@ impl Budget {
     }
 
     fn reserve(self: &Arc<Self>, bytes: usize) -> Option<Reservation> {
-        let previous = self
-            .used
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |used| {
-                used.checked_add(bytes).filter(|total| *total <= self.limit)
-            })
-            .ok();
-        let Some(previous) = previous else {
-            let _ = self
-                .denied
-                .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
-                    Some(value.saturating_add(1).min(9_007_199_254_740_991))
-                });
-            return None;
-        };
-        self.peak.fetch_max(previous + bytes, Ordering::Relaxed);
+        // Keep the reservation and the diagnostics tied to the same successful CAS.
+        let mut used = self.used.load(Ordering::Acquire);
+        loop {
+            let Some(total) = used.checked_add(bytes).filter(|total| *total <= self.limit) else {
+                let mut count = self.denied.load(Ordering::Relaxed);
+                while count < 9_007_199_254_740_991 {
+                    match self.denied.compare_exchange_weak(
+                        count,
+                        count + 1,
+                        Ordering::Relaxed,
+                        Ordering::Relaxed,
+                    ) {
+                        Ok(_) => break,
+                        Err(current) => count = current,
+                    }
+                }
+                return None;
+            };
+            match self
+                .used
+                .compare_exchange_weak(used, total, Ordering::AcqRel, Ordering::Acquire)
+            {
+                Ok(_) => {
+                    self.peak.fetch_max(total, Ordering::Relaxed);
+                    break;
+                }
+                Err(current) => used = current,
+            }
+        }
         Some(Reservation {
             budget: Arc::clone(self),
             bytes,
@@ -760,6 +774,10 @@ fn execute_host(
         HostCommand::ChunksAtLines { document, starts } => {
             Ok(json!(document.chunks_at_lines(&starts)?))
         }
+        HostCommand::Sections { path, text } => Ok(json!(crate::sections(&path, &text))),
+        HostCommand::ChunksBySections { document, path } => {
+            Ok(json!(document.chunks_by_sections(&path)?))
+        }
         HostCommand::Provenance { source } => Ok(json!(broker.host_provenance(&source))),
         HostCommand::SetEdge {
             from,
@@ -780,6 +798,25 @@ fn execute_host(
         } => Ok(json!(broker.host_admit_proposal(&proposal_id, provenance)?)),
         HostCommand::RejectProposal { proposal_id } => {
             broker.host_reject_proposal(&proposal_id)?;
+            Ok(Value::Null)
+        }
+        HostCommand::ReportProposal {
+            proposal_id,
+            reason,
+        } => {
+            broker.host_report_proposal(&proposal_id, &reason)?;
+            Ok(Value::Null)
+        }
+        HostCommand::NetworkContextSubmit { package } => {
+            broker.host_submit_network_context(package)?;
+            Ok(Value::Null)
+        }
+        HostCommand::NetworkContextReview {
+            package_id,
+            decision,
+            reason,
+        } => {
+            broker.host_review_network_context(&package_id, &decision, reason.as_deref())?;
             Ok(Value::Null)
         }
         HostCommand::Submission { ticket } => {

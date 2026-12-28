@@ -1,5 +1,5 @@
 //! Synthetic policy contract cases, not independently held-out retrieval evidence.
-use cigar_context::{
+use hol_cigar::{
     ContextError, ContextGraph, ContextRequest, ContextSelectionRequest, Document, EdgeKind,
     GraphLimits, SelectionPolicy, Utf8ByteCounter,
 };
@@ -131,7 +131,7 @@ fn unchanged_legacy_struct_literal_and_wire_envelope() -> Result<(), serde_json:
         max_blocks: 16,
         graph_depth: 2,
         evidence_per_term: 1,
-        excerpt_mode: cigar_context::ExcerptMode::Full,
+        excerpt_mode: hol_cigar::ExcerptMode::Full,
     };
     let old = serde_json::to_vec(&legacy)?;
     let envelope = ContextSelectionRequest::from(legacy);

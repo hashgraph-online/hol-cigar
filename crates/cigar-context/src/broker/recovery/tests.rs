@@ -216,6 +216,64 @@ fn context(
         .unwrap()
 }
 
+fn network_package(id: &str) -> crate::EncryptedNetworkContextPackage {
+    crate::EncryptedNetworkContextPackage {
+        schema_version: crate::NETWORK_CONTEXT_PACKAGE_SCHEMA_V1.into(),
+        package_id: id.into(),
+        network_id: "network:recovery".into(),
+        source_digest: "a".repeat(64),
+        revision: 1,
+        disclosure_class: "summary".into(),
+        expires_at: "2099-01-01T00:00:00Z".into(),
+        ciphertext: "opaque-ciphertext".into(),
+        provenance_signature: "opaque-signature".into(),
+    }
+}
+
+#[test]
+fn checkpoint_preserves_both_historical_empty_quarantine_encodings() {
+    let mut checkpoint = broker().host_checkpoint(LIMIT).unwrap();
+    let old = checkpoint.encode(LIMIT).unwrap();
+    assert!(!String::from_utf8_lossy(&old).contains("network_context"));
+    assert!(
+        restore(&BrokerCheckpoint::decode(&old, LIMIT).unwrap())
+            .unwrap()
+            .host_network_context()
+            .is_empty()
+    );
+    checkpoint.envelope.state.network_context = Some(Vec::new());
+    let changed = checkpoint.encode(LIMIT).unwrap();
+    assert!(BrokerCheckpoint::decode(&changed, LIMIT).is_err());
+    checkpoint.envelope.sha256 = checkpoint_digest(&checkpoint.envelope.state).unwrap();
+    let explicit = checkpoint.encode(LIMIT).unwrap();
+    assert!(String::from_utf8_lossy(&explicit).contains("\"network_context\":[]"));
+    let decoded = BrokerCheckpoint::decode(&explicit, LIMIT).unwrap();
+    assert_eq!(decoded.encode(LIMIT).unwrap(), explicit);
+    assert!(restore(&decoded).unwrap().host_network_context().is_empty());
+}
+
+#[test]
+fn recovery_preserves_only_opaque_network_context_review_state() {
+    let mut original = broker();
+    original
+        .host_submit_network_context(network_package("network-package"))
+        .unwrap();
+    original
+        .host_review_network_context("network-package", "admit", None)
+        .unwrap();
+
+    let checkpoint = original.host_checkpoint(LIMIT).unwrap();
+    let encoded = checkpoint.encode(LIMIT).unwrap();
+    assert!(String::from_utf8_lossy(&encoded).contains("opaque-ciphertext"));
+    assert!(!String::from_utf8_lossy(&encoded).contains("plaintext"));
+
+    let restored = restore(&BrokerCheckpoint::decode(&encoded, LIMIT).unwrap()).unwrap();
+    let records = restored.host_network_context();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].package.package_id, "network-package");
+    assert_eq!(records[0].review, crate::NetworkContextReview::Admitted);
+}
+
 #[test]
 fn recovery_preserves_evidence_but_rejects_all_previous_authority() {
     let mut original = broker();

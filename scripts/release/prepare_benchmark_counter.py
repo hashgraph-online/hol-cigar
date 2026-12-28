@@ -9,10 +9,8 @@ from zipfile import ZipFile
 from build_python_sdk_artifacts import _validate_wheel_record
 
 WHEELS = {
-    "tiktoken-0.12.0-cp314-cp314-macosx_11_0_arm64.whl":
-        "da900aa0ad52247d8794e307d6446bd3cdea8e192769b56276695d34d2c9aa88",
-    "tiktoken-0.12.0-cp314-cp314-manylinux_2_28_x86_64.whl":
-        "d186a5c60c6a0213f04a7a802264083dea1bbde92a2d4c7069e1a56630aef830",
+    "tiktoken-0.12.0-cp314-cp314-macosx_11_0_arm64.whl": "da900aa0ad52247d8794e307d6446bd3cdea8e192769b56276695d34d2c9aa88",
+    "tiktoken-0.12.0-cp314-cp314-manylinux_2_28_x86_64.whl": "d186a5c60c6a0213f04a7a802264083dea1bbde92a2d4c7069e1a56630aef830",
 }
 
 
@@ -35,9 +33,20 @@ def prepare(wheel: Path, output: Path) -> None:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(body)
-        files.append({"path": str(path), "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()})
-    manifest = {"schema": "cigar.openai-ordinary-counter-implementation.v1",
-                "implementation": "openai/tiktoken", "version": "0.12.0", "root": str(root), "files": files}
+        files.append(
+            {
+                "path": str(path),
+                "bytes": len(body),
+                "sha256": hashlib.sha256(body).hexdigest(),
+            }
+        )
+    manifest = {
+        "schema": "cigar.openai-ordinary-counter-implementation.v1",
+        "implementation": "openai/tiktoken",
+        "version": "0.12.0",
+        "root": str(root),
+        "files": files,
+    }
     (output / "manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
 
 

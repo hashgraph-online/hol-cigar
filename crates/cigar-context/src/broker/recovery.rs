@@ -5,7 +5,7 @@ use super::{
     BrokerError, BrokerLimits, ContextBroker, EdgeNode, MAX_PROVENANCE_BYTES, SourceProvenance,
     SourceRecord, hex, measure, unix_ms, valid_label, valid_source,
 };
-use crate::{ContextError, Document, EdgeKind, GraphLimits};
+use crate::{ContextError, Document, EdgeKind, GraphLimits, NetworkContextReviewRecord};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -46,6 +46,9 @@ struct RelationRow {
     graph_revision: u64,
     edges: BTreeMap<String, BTreeSet<(EdgeKind, String)>>,
     edge_owners: BTreeMap<String, String>,
+    // The global row is committed on every mutation, including package reviews.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    network_context: Vec<NetworkContextReviewRecord>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -59,6 +62,12 @@ struct State {
     documents: Vec<Document>,
     edges: BTreeMap<String, BTreeSet<(EdgeKind, String)>>,
     edge_owners: BTreeMap<String, String>,
+    /// Network packages contain ciphertext and bounded metadata only. Older
+    /// checkpoints omit this field and restore an empty quarantine.
+    /// Preserve the difference between an omitted field and an explicit empty
+    /// list when checking the exact bytes of an existing checkpoint.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    network_context: Option<Vec<NetworkContextReviewRecord>>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -237,6 +246,7 @@ impl ContextBroker {
                 captured_at_ms: unix_ms()?,
                 graph_revision: self.graph.revision,
                 edges: self.graph.edges.clone(),
+                network_context: self.network_context.snapshot(),
                 edge_owners: self
                     .edge_nodes
                     .iter()
@@ -349,6 +359,8 @@ impl ContextBroker {
             documents: Vec::new(),
             edges: relation.edges,
             edge_owners: relation.edge_owners,
+            network_context: (!relation.network_context.is_empty())
+                .then_some(relation.network_context),
         };
         for (source, bytes) in rows {
             let mut row: SourceRow = serde_json::from_slice(bytes).map_err(|_| integrity())?;
@@ -433,6 +445,10 @@ impl ContextBroker {
                 .iter()
                 .map(|(id, node)| (id.clone(), node.source.clone()))
                 .collect(),
+            network_context: {
+                let records = self.network_context.snapshot();
+                (!records.is_empty()).then_some(records)
+            },
         };
         measure(&state, max_bytes)?;
         let sha256 = checkpoint_digest(&state)?;
@@ -555,6 +571,11 @@ impl ContextBroker {
             broker.graph.upsert(document.clone())?;
         }
         broker.graph.restore_relationships(state.edges.clone())?;
+        broker.network_context = crate::network::NetworkContextQuarantine::restore(
+            1024,
+            state.network_context.clone().unwrap_or_default(),
+        )
+        .map_err(|_| integrity())?;
         let mut relation_bytes = 0_usize;
         for (from, outgoing) in &state.edges {
             for (kind, to) in outgoing {

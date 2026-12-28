@@ -160,7 +160,7 @@ class _WorkerChannel:
         arguments: tuple[str, ...],
         native_admission: _native_admission.NativeAdmissionOptions | None = None,
     ) -> None:
-        if not math.isfinite(timeout) or timeout <= 0 or timeout > threading.TIMEOUT_MAX:
+        if type(timeout) not in (int, float) or not 0 < timeout <= threading.TIMEOUT_MAX or not math.isfinite(timeout):
             raise LocalContextError("InvalidInput")
         self._owner_pid = os.getpid()
         binary = resolve_local_worker(worker_path) if worker_path is not None else _bundled_worker()

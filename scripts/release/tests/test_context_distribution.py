@@ -35,7 +35,7 @@ class DistributionBoundaryTests(unittest.TestCase):
         files = distribution.artifact_names(set(platforms))
         self.assertEqual(len(files), 11)
         self.assertIn(
-            f"cigar-windows-ipc-{distribution.SOURCE_VERSIONS['cigar-windows-ipc']}.crate",
+            f"hol-cigar-windows-ipc-{distribution.SOURCE_VERSIONS['hol-cigar-windows-ipc']}.crate",
             files,
         )
         self.assertEqual(sum(name.endswith(".whl") for name in files), 7)
@@ -234,10 +234,10 @@ class NativeStreamingReceiptTests(unittest.TestCase):
         source.mkdir()
         worker = native / metadata["executable"]
         worker.write_bytes(b"synthetic worker, never executed")
-        archive = source / f"cigar-context-{distribution.VERSION}.crate"
+        archive = source / f"hol-cigar-{distribution.VERSION}.crate"
         archive.write_bytes(b"synthetic crate, never imported")
         self.closure = {
-            "archives": {"cigar-context": distribution.file_record(archive)["sha256"]}
+            "archives": {"hol-cigar": distribution.file_record(archive)["sha256"]}
         }
         manifest = {
             "core_version": distribution.VERSION,
@@ -532,7 +532,7 @@ class NativeOfflinePackageReceiptTests(unittest.TestCase):
             "--config",
             "/out/worker/package-source.toml",
             "-p",
-            "cigar-context",
+            "hol-cigar",
         ]
         self.publish()
 

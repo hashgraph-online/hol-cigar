@@ -52,7 +52,7 @@ jobs:
         run: |
           corepack enable
           corepack install --global pnpm@10.34.5
-          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts --package-import-method=copy
           CIGAR_ALLOW_PORTABLE_WHEEL=1 uv sync --project sdk/python --frozen
           python3 sdk/generate_clients.py --check
           python3 sdk/generate_local_assets.py --check

@@ -292,6 +292,21 @@ pub enum HostCommand {
         /// Strictly increasing one-based absolute chunk starts, excluding the first chunk.
         starts: Vec<usize>,
     },
+    /// Find where a document's definitions, headings, rows, keys or messages begin, read as
+    /// the kind of file `path` names. Reads no files and changes nothing.
+    Sections {
+        /// File name or path; only its extension and name choose the format.
+        path: String,
+        /// Exact file text.
+        text: String,
+    },
+    /// Partition host-supplied source at the sections [`crate::sections`] finds for `path`.
+    ChunksBySections {
+        /// Exact complete input; caller metadata does not become admitted provenance.
+        document: Document,
+        /// File name or path; only its extension and name choose the format.
+        path: String,
+    },
     /// Inspect host provenance, including possibly hidden dependency locators.
     Provenance {
         /// Host-selected source locator.
@@ -326,6 +341,28 @@ pub enum HostCommand {
     RejectProposal {
         /// Exact pending proposal ID.
         proposal_id: String,
+    },
+    /// Report quarantined material without admitting it.
+    ReportProposal {
+        /// Exact pending proposal ID.
+        proposal_id: String,
+        /// Bounded local reason code, never source text.
+        reason: String,
+    },
+    /// Queue opaque encrypted Network context metadata for local CIGAR review.
+    NetworkContextSubmit {
+        /// Encrypted metadata package. It contains no plaintext context.
+        package: crate::network::EncryptedNetworkContextPackage,
+    },
+    /// Apply one terminal local review to an opaque Network context package.
+    NetworkContextReview {
+        /// Exact package ID.
+        package_id: String,
+        /// `admit`, `reject`, or `report`.
+        decision: String,
+        /// Bounded reason for a report.
+        #[serde(default)]
+        reason: Option<String>,
     },
     /// Read exact submitted claims through the host reviewer port.
     Submission {
@@ -763,6 +800,32 @@ mod tests {
                 Some(ErrorCode::InvalidInput)
             );
         }
+    }
+
+    #[test]
+    fn network_context_host_frame_rejects_plaintext_fields() {
+        let package = json!({
+            "schema_version": "guard-agent-network-context-package/v1",
+            "package_id": "p1",
+            "network_id": "network-1",
+            "source_digest": "a".repeat(64),
+            "revision": 1,
+            "disclosure_class": "summary",
+            "expires_at": "2099-01-01T00:00:00Z",
+            "ciphertext": "opaque",
+            "provenance_signature": "signature"
+        });
+        let command = json!({"op":"network_context_submit","package":package.clone()});
+        assert!(
+            decode_host(&serde_json::to_vec(&json!({"id":1,"command":command})).unwrap()).is_ok()
+        );
+        let mut forged =
+            serde_json::to_value(json!({"op":"network_context_submit","package": package}))
+                .unwrap();
+        forged["package"]["plaintext"] = json!("secret");
+        assert!(
+            decode_host(&serde_json::to_vec(&json!({"id":1,"command":forged})).unwrap()).is_err()
+        );
     }
 
     #[test]

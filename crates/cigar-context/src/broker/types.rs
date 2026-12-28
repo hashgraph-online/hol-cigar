@@ -301,6 +301,11 @@ pub enum ProposalOutcome {
     },
     /// Host rejected the proposal; no evidence was changed by it.
     Rejected,
+    /// Host reported the proposal for review; no evidence was changed by it.
+    Reported {
+        /// Bounded local reason code, never source text.
+        reason: String,
+    },
 }
 
 /// Own-proposal status, bound to a caller-chosen request key for outcome reconciliation.

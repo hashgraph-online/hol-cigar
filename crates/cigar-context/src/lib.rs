@@ -10,13 +10,21 @@ mod answer;
 #[cfg(feature = "broker")]
 pub mod broker;
 mod chunking;
+mod declarations;
 mod explain;
 mod graph;
+pub mod network;
 mod prompt;
+mod sections;
+mod sections_prose;
 mod select;
 mod snapshot;
+mod terms;
 mod tokenizer;
 mod views;
+#[cfg(feature = "bpe")]
+#[path = "worker/mod.rs"]
+pub mod worker;
 
 pub use answer::{
     AnswerAssessment, AnswerClaim, AnswerDecision, AnswerDraft, AnswerPolicy, ClaimAssessment,
@@ -24,7 +32,12 @@ pub use answer::{
 };
 pub use explain::{SelectionExplanation, SelectionSignal, SelectionStep};
 pub use graph::{ContextGraph, Document, EdgeKind, GraphLimits, SourceUpdate};
+pub use network::{
+    EncryptedNetworkContextPackage, NETWORK_CONTEXT_PACKAGE_SCHEMA_V1, NetworkContextQuarantine,
+    NetworkContextReview, NetworkContextReviewRecord,
+};
 pub use prompt::ContextPrompt;
+pub use sections::{MAX_SECTIONS, Section, SectionKind, Sections, sections};
 pub use select::{
     BudgetPreflight, ContextRequest, ContextSelectionRequest, ExcerptMode, ModelBudget,
     RankedCandidateDisposition, RankedDisposition, RankedExplanation, SelectionPolicy,
