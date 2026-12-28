@@ -167,6 +167,30 @@ def validate_python_test_skips(report: ET.ElementTree, *, windows: bool) -> None
                 expected[("tests.test_operational_store_size", name)] = (
                     "requires POSIX doctor ownership profile"
                 )
+            # Only the new tests exercising POSIX descriptors, pipe selection
+            # or private receipt permissions may skip. Check the wire codec,
+            # parsers and unsupported-platform refusal separately below.
+            for name in (
+                "test_pinned_descriptors_require_an_unchanged_regular_file",
+                "test_helper_preserves_bytes_and_refuses_to_replace_receipts",
+                "test_failed_helper_retains_bounded_output_and_joins_original_child[nonzero]",
+                "test_failed_helper_retains_bounded_output_and_joins_original_child[overflow]",
+                "test_failed_admission_reaps_child_and_publishes_only_the_primary_error",
+                "test_pipe_write_preserves_attempt_and_timeout_progress",
+                "test_first_init_is_recorded_exactly_once_and_graceful_close_is_terminal",
+                "test_expired_handoff_proves_no_initial_dispatch",
+                "test_conflicting_init_receipt_never_retries_or_overwrites",
+            ):
+                expected[("tests.test_native_lifecycle", name)] = (
+                    "POSIX native observation profile"
+                )
+            for name in (
+                "test_linux_observation_binds_one_process",
+                "test_darwin_observation_reads_only_argc_and_checks_identity",
+            ):
+                expected[("tests.test_native_observation", name)] = (
+                    "requires POSIX file descriptors"
+                )
     actual = {}
     for case in report.iter("testcase"):
         skipped = case.find("skipped")
@@ -191,6 +215,21 @@ def validate_python_test_skips(report: ET.ElementTree, *, windows: bool) -> None
                     "test_unsupported_profile_never_opens_store",
                 )
             )
+            for name in (
+                "test_identity_and_record_codec_are_strict",
+                "test_unsupported_admission_refuses_before_open_or_spawn",
+                "test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent[--graph]",
+                "test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent[--broker]",
+                "test_secondary_cleanup_error_does_not_mask_handoff_failure",
+            ):
+                required.add(("tests.test_native_lifecycle", name))
+            for name in (
+                "test_linux_stat_handles_parentheses_and_rejects_invalid_samples",
+                "test_linux_observer_refuses_invalid_frames",
+                "test_darwin_rejects_missing_or_unbounded_fields",
+                "test_unsupported_profile_and_invalid_pids_fail_before_os_reads",
+            ):
+                required.add(("tests.test_native_observation", name))
         executed = []
         for case in report.iter("testcase"):
             key = (case.get("classname"), case.get("name"))

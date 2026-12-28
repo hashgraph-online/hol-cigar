@@ -17,7 +17,7 @@ from cigar_sdk import native_admission as admission
 from cigar_sdk import native_process as observation
 from cigar_sdk.context import _WorkerChannel
 
-pytestmark = pytest.mark.skipif(sys.platform not in {"linux", "darwin"}, reason="POSIX native observation profile")
+posix = pytest.mark.skipif(sys.platform not in {"linux", "darwin"}, reason="POSIX native observation profile")
 
 
 def pin(path):
@@ -55,6 +55,30 @@ def test_identity_and_record_codec_are_strict(tmp_path):
     for body in (b"", b"{}", b"[]\n", b'{"a":1, "b":2}\n', b"x" * (admission.LIMIT + 1)):
         with pytest.raises(ValueError):
             admission.decode(body)
+    for deadline in (True, 0, time.monotonic() - 1, time.monotonic() + 10):
+        with pytest.raises(ValueError):
+            observation.observation_deadline(deadline)
+
+
+def test_unsupported_admission_refuses_before_open_or_spawn(tmp_path, monkeypatch):
+    if sys.platform in {"linux", "darwin"}:
+        monkeypatch.setattr(admission.sys, "platform", "win32")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("unsupported admission reached a file or process")
+
+    monkeypatch.setattr(admission, "read_pinned", unexpected)
+    monkeypatch.setattr(subprocess, "Popen", unexpected)
+    for args in ((), ("--broker",)):
+        with pytest.raises(ValueError, match="NativeAdmissionPlatformUnsupported"):
+            _WorkerChannel(Path(sys.executable).resolve(), 3, args, {})
+    assert not list(tmp_path.iterdir())
+
+
+@posix
+def test_pinned_descriptors_require_an_unchanged_regular_file(tmp_path):
+    path = tmp_path.resolve() / "worker"
+    path.write_bytes(b"fixture")
     end = time.monotonic() + 5
     data = pin(path)
     assert admission.read_pinned(data, end) == b"fixture"
@@ -69,9 +93,6 @@ def test_identity_and_record_codec_are_strict(tmp_path):
     path.write_bytes(b"")
     with pytest.raises(ValueError, match="RegularRequired"):
         observation.executable_hash(path)
-    for deadline in (True, 0, time.monotonic() - 1, time.monotonic() + 10):
-        with pytest.raises(ValueError):
-            observation.observation_deadline(deadline)
 
 
 @pytest.mark.parametrize("mode", ["--graph", "--broker"])
@@ -126,6 +147,15 @@ def test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent(records, mod
     f.write_bytes(admission.canonical(window))
     config["window"] = pin(f)
     args = () if mode == "--graph" else ("--broker",)
+    if sys.platform not in {"linux", "darwin"}:
+        with pytest.raises(ValueError, match="NativeAdmissionPlatformUnsupported"):
+            admission.prepare(config, local, args)
+    else:
+        check_posix_window(config, local, args, f, window, ts, command, deadline)
+    check_native_wire(window, mode, command, deadline)
+
+
+def check_posix_window(config, local, args, f, window, ts, command, deadline):
     result, argv, end = admission.prepare(config, local, args)
     assert (result, argv, end) == (window, command, int(deadline) / 1e9)
     with pytest.raises(ValueError, match="WorkerMode"):
@@ -141,6 +171,8 @@ def test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent(records, mod
         with pytest.raises(ValueError):
             admission.prepare({**config, "window": pin(f)}, local, args)
 
+
+def check_native_wire(window, mode, command, deadline):
     child = SimpleNamespace(pid=123)
     wire = dict(
         pid=child.pid,
@@ -164,6 +196,7 @@ def test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent(records, mod
         admission.native_wire({**ready, "ordinal": True}, child, window, ready=True)
 
 
+@posix
 def test_helper_preserves_bytes_and_refuses_to_replace_receipts(records):
     state = admission.Attempt({"records": str(records)}, time.monotonic() + 5)
     body = b"chunk" * 3500
@@ -190,12 +223,14 @@ def test_helper_preserves_bytes_and_refuses_to_replace_receipts(records):
     assert not (records / "too-long").exists()
 
 
+@posix
 @pytest.mark.parametrize(
     "script,reason",
     [
         ("import sys;sys.stdin.read();sys.exit(3)", "HelperFailed"),
         ("import sys;sys.stdin.read();sys.stdout.buffer.write(b'x'*" + str(admission.LIMIT + 1) + ")", "OutputBound"),
     ],
+    ids=["nonzero", "overflow"],
 )
 def test_failed_helper_retains_bounded_output_and_joins_original_child(records, script, reason):
     state = admission.Attempt({"records": str(records)}, time.monotonic() + 5)
@@ -208,6 +243,7 @@ def test_failed_helper_retains_bounded_output_and_joins_original_child(records, 
     assert state.cleanup_deadline() == state.cleanup_deadline()
 
 
+@posix
 def test_failed_admission_reaps_child_and_publishes_only_the_primary_error(records, monkeypatch):
     end = time.monotonic() + 5
     config = {"records": str(records)}
@@ -224,6 +260,7 @@ def test_failed_admission_reaps_child_and_publishes_only_the_primary_error(recor
     assert (records / "native-stderr.bin").read_bytes() == b"diagnostic"
 
 
+@posix
 def test_pipe_write_preserves_attempt_and_timeout_progress(records):
     state = admission.Attempt({"records": str(records)}, time.monotonic() + 5)
     with subprocess.Popen(
@@ -286,6 +323,7 @@ for line in sys.stdin:
         assert not channel._thread.is_alive()
 
 
+@posix
 def test_first_init_is_recorded_exactly_once_and_graceful_close_is_terminal(records, channel_factory):
     channel, state = channel_factory()
     assert channel._call({"op": "init"}) == "ack"
@@ -299,6 +337,7 @@ def test_first_init_is_recorded_exactly_once_and_graceful_close_is_terminal(reco
     assert admission.decode((records / "native-terminal.json").read_bytes())["returncode"] == 0
 
 
+@posix
 def test_expired_handoff_proves_no_initial_dispatch(records, channel_factory):
     from cigar_sdk.context import _WorkerTransportError
 
@@ -315,6 +354,7 @@ def test_expired_handoff_proves_no_initial_dispatch(records, channel_factory):
         channel._close_gracefully(5)
 
 
+@posix
 def test_conflicting_init_receipt_never_retries_or_overwrites(records, channel_factory):
     from cigar_sdk.context import LocalContextError
 

@@ -1657,8 +1657,12 @@ class InstalledPythonPlatformSkipTests(unittest.TestCase):
                 Path(__file__).parent / "fixtures/context-windows-store-doctor.json"
             ).read_text()
         )
+        self.native = json.loads(
+            (Path(__file__).parent / "fixtures/context-windows-native.json").read_text()
+        )
         for group in ("skipped", "portable_passed"):
             self.observed[group].extend(doctor[group])
+            self.observed[group].extend(self.native[group])
 
     def report(self, rows):
         root = ET.Element("testsuite")
@@ -1670,7 +1674,7 @@ class InstalledPythonPlatformSkipTests(unittest.TestCase):
                 ET.SubElement(case, "skipped", message=row["reason"])
         return ET.ElementTree(root)
 
-    def test_actual_windows_run_retains_declared_posix_gaps_and_portable_execution(
+    def test_windows_requires_declared_posix_gaps_and_portable_execution(
         self,
     ):
         rows = self.observed["skipped"] + self.observed["portable_passed"]
@@ -1680,6 +1684,21 @@ class InstalledPythonPlatformSkipTests(unittest.TestCase):
         qualification.validate_python_test_skips(
             self.report(self.observed["portable_passed"]), windows=False
         )
+
+    def test_windows_requires_every_native_result_and_exact_skip_reason(self):
+        rows = self.observed["skipped"] + self.observed["portable_passed"]
+        for group in ("skipped", "portable_passed"):
+            for case in self.native[group]:
+                others = [item for item in rows if item != case]
+                invalid = {**case, "reason": "POSIX poll transport"}
+                for bad in (others, others + [invalid], rows + [case]):
+                    with (
+                        self.subTest(name=case["name"], count=len(bad)),
+                        self.assertRaises(ReleaseError),
+                    ):
+                        qualification.validate_python_test_skips(
+                            self.report(bad), windows=True
+                        )
 
     def test_portable_deadline_and_unknown_test_skips_are_rejected(self):
         for extra in (
