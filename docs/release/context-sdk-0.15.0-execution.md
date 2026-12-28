@@ -1359,10 +1359,11 @@ and 10,000-document fixtures, with mixed-load p99/restore limits. Enabled teleme
 must stay below 5% median latency overhead in its registered fixture. Diagnostic
 passes and correlated RPC counts cannot substitute for independent cohorts.
 
-Dedicated uninterrupted/recovery reservations and one eligible volume with at
-least 2,151,019,446,272 bytes free remain unresolved. Two separate 2-TB volumes
-cannot be treated as that single-volume capacity. Existing questions are pending;
-do not silently waive these gates or repeatedly ask the same questions.
+Dedicated uninterrupted and recovery reservations remain open. The
+[December 28 storage plan](context-sdk-0.15.0-qualification-hosts.md)
+uses separate evidence and live-store devices under the combined v7 contract.
+Its capacity fits the two existing backing volumes. Exclusive writable mounts,
+an authenticated run and independent replay are still required.
 
 ## Evidence and preservation
 

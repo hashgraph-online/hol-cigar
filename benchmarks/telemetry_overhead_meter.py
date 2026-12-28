@@ -189,6 +189,9 @@ def create_meter(config, descriptor):
                     "semantics": "before real instrument delegate; SDK watchdog owns termination",
                 },
             )
+            # The immutable receipt name becomes visible at exclusive open,
+            # before its bytes are stable. Signal only after publish has closed it.
+            (directory / "blocked.ready").touch(exist_ok=False)
             while True:
                 time.sleep(0.1)  # Do not restart/replace SDK's original 5000-ms watchdog.
 

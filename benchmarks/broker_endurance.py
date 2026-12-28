@@ -1,4 +1,4 @@
-"""Frozen 0.15 producer: separate uninterrupted/recovery studies and OS identity.
+"""Frozen 0.15 producer for uninterrupted, recovery and Windows mixed studies.
 
 Uses the retained twelve-client workload. The process journal is independently
 reduced; primary API assertions and clean-install/platform qualification remain
@@ -17,25 +17,36 @@ import shutil
 import signal
 import subprocess
 import sys
+import sysconfig
 import tarfile
 import traceback
 import zipfile
 from pathlib import Path, PurePosixPath
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import endurance_clock_evidence as clock_evidence
 import endurance_evidence as evidence
 from broker_load import CONFIG, cleanup, copy_tree, fixture, runtime_for
 from broker_soak import HARNESSES, Journal, Soak
 from broker_soak import replay as replay_api
-from mixed_memory_resources import ResourceDiagnosticSoak, replay as replay_resources
 from broker_storage import encoded, file_hash
-from process_observer import BsdInfo as BsdInfo, TaskInfo as TaskInfo, ProcessObserver as ProcessObserver, linux_birth as linux_birth
+from mixed_memory_resources import ResourceDiagnosticSoak
+from mixed_memory_resources import replay as replay_resources
+from process_observer import BsdInfo as BsdInfo
+from process_observer import ProcessObserver as ProcessObserver
+from process_observer import TaskInfo as TaskInfo
+from process_observer import linux_birth as linux_birth
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py", "node_sdk_resources.mjs", "mixed_memory_resources.py", "process_observer.py")
+EXTRA_HARNESSES = ("broker_endurance.py", "endurance_evidence.py", "endurance_clock_evidence.py",
+                   "node_sdk_resources.mjs", "mixed_memory_resources.py", "process_observer.py")
 PROFILES = {
     ("darwin", "arm64"): "aarch64-apple-darwin",
     ("linux", "x86_64"): "x86_64-unknown-linux-gnu",
+    ("win32", "amd64"): evidence.WINDOWS,
+    ("win32", "x86_64"): evidence.WINDOWS,
 }
 
 
@@ -44,15 +55,24 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def host_profile():
+    profile = PROFILES.get((sys.platform, platform.machine().lower()))
+    require(profile is not None, "unsupported endurance platform")
+    if profile == evidence.WINDOWS:
+        require(sys.maxsize > 2**32 and sysconfig.get_platform() == "win-amd64",
+                "Windows x64 Python required")
+    return profile
+
+
 def configuration(study, purpose, seconds=None, storage_mode="sqlite-checkpoint.v1", resource_sample_seconds=None,
                   resource_diagnostic_profile=None):
-    require(study in ("uninterrupted", "recovery"), "unsupported study")
+    require(study in evidence.DURATIONS, "unsupported study")
     require(purpose in ("diagnostic", "acceptance"), "invalid purpose")
     require(
         storage_mode in ("sqlite-checkpoint.v1", "sqlite-rows.v1"),
         "invalid storage mode",
     )
-    duration = 259200 if study == "uninterrupted" else 86400
+    duration = evidence.DURATIONS[study]
     seconds = duration if seconds is None else seconds
     require(type(seconds) is int and 60 <= seconds <= duration, "invalid duration")
     require(
@@ -121,10 +141,10 @@ def archive_files(path, kind):
                 total += size
                 require(total <= 512 * 1024**2, "archive byte limit")
                 require(
-                    relative not in names and safe_name(relative),
+                    relative.casefold() not in names and safe_name(relative),
                     "unsafe/duplicate archive path",
                 )
-                names.add(relative)
+                names.add(relative.casefold())
                 yield relative, archive.read(item)
     else:
         with tarfile.open(regular(path), "r:gz") as archive:
@@ -142,10 +162,10 @@ def archive_files(path, kind):
                     "archive limits exceeded",
                 )
                 require(
-                    relative not in names and safe_name(relative),
+                    relative.casefold() not in names and safe_name(relative),
                     "unsafe/duplicate archive path",
                 )
-                names.add(relative)
+                names.add(relative.casefold())
                 with archive.extractfile(item) as stream:
                     yield relative, stream.read(item.size + 1)
     require(names, "empty archive SDK")
@@ -157,14 +177,21 @@ def safe_name(name):
         bool(parts)
         and not name.startswith("/")
         and "\\" not in name
-        and all(part not in (".", "..") for part in parts)
+        and ":" not in name
+        and all(part not in (".", "..") and not part.endswith((" ", "."))
+                and not re.fullmatch(r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?", part)
+                for part in parts)
         and PurePosixPath(name).as_posix() == name
     )
 
 
+def linked(path):
+    return path.is_symlink() or path.is_junction()
+
+
 def bind_archive(archive, installed, kind):
     require(
-        installed.is_absolute() and installed.is_dir() and not installed.is_symlink(),
+        installed.is_absolute() and installed.is_dir() and not linked(installed),
         "absolute installed SDK directory required",
     )
     identities = {}
@@ -172,7 +199,7 @@ def bind_archive(archive, installed, kind):
         path = installed / name
         require(
             all(
-                not ancestor.is_symlink()
+                not linked(ancestor)
                 for ancestor in (path, *path.parents)
                 if ancestor == installed or installed in ancestor.parents
             ),
@@ -185,7 +212,7 @@ def bind_archive(archive, installed, kind):
     # Executable/importable unarchived files could shadow checked modules.
     for path in installed.rglob("*"):
         relative = path.relative_to(installed)
-        require(not path.is_symlink(), "installed SDK symlink rejected")
+        require(not linked(path), "installed SDK symlink rejected")
         if "__pycache__" in relative.parts or path.is_dir():
             continue
         require(
@@ -193,6 +220,31 @@ def bind_archive(archive, installed, kind):
             "unarchived SDK file",
         )
     return identities
+
+
+def check_candidate(candidate, native, profile, commit, paths, bindings):
+    platform_name = native["platform"]
+    require(candidate["schema"] == "cigar.context-distribution-candidate.v1"
+            and candidate["release"] == "0.15.0"
+            and candidate["source_binding"]["commit"] == commit
+            and candidate["source_binding"]["clean"] is True
+            and candidate["source_binding"] == native["source_binding"]
+            and candidate["workers"][platform_name] == native
+            and native["status"] == "native-tested"
+            and native["target"] == native["worker"]["target"] == profile,
+            "candidate source or native target differs")
+    binary = "cigar-context-worker.exe" if profile == evidence.WINDOWS else "cigar-context-worker"
+    worker = f"{platform_name}/{binary}"
+    require(paths["worker"] == paths["python"] / "_native" / worker
+            and paths["node"].name == "cigar" and paths["node"].parent.name == "@hol-org"
+            and paths["python"].name == "cigar_sdk"
+            and bindings["python"]["_native/" + worker] == bindings["node"]["native/" + worker]
+            == native["worker"]["sha256"] == file_hash(paths["worker"]),
+            "installed platform worker differs")
+    for key in ("python_archive", "node_archive"):
+        archive = paths[key]
+        require(candidate["artifacts"][archive.name] == {"sha256": file_hash(archive), "bytes": archive.stat().st_size},
+                "archive differs from candidate")
 
 
 class ProcessJournal(Journal):
@@ -274,8 +326,11 @@ def freeze(args):
                            getattr(args, "resource_diagnostic_profile", None))
     require(sys.version_info[:2] == (3, 14), "registered Python 3.14 required")
     require(re.fullmatch(r"[0-9a-f]{40}", args.sdk_commit), "exact source commit required")
-    profile = PROFILES.get((sys.platform, platform.machine()))
-    require(profile is not None, "producer supports macOS ARM64 and Linux x86-64 only")
+    profile = host_profile()
+    candidate_path = getattr(args, "candidate", None)
+    if args.study == "windows-mixed":
+        require(profile == evidence.WINDOWS and candidate_path is not None, "Windows x64 and --candidate required")
+        require(args.purpose != "acceptance" or args.dedicated_host, "dedicated Windows host required")
     native = evidence.decode(regular(args.native_build).read_bytes())
     worker = regular(args.worker)
     require(
@@ -297,6 +352,17 @@ def freeze(args):
         file_hash(worker) in bindings["python"].values() and file_hash(worker) in bindings["node"].values(),
         "worker not present in both archives",
     )
+    installation = None
+    if candidate_path is not None:
+        paths = dict(python=args.python_sdk, node=args.node_package, worker=worker,
+                     python_archive=args.python_archive, node_archive=args.node_archive)
+        require(all(path.resolve(strict=True) == path for path in paths.values()), "canonical installation required")
+        candidate = evidence.decode(regular(candidate_path).read_bytes())
+        check_candidate(candidate, native, profile, args.sdk_commit, paths, bindings)
+        installation = {name: str(path) for name, path in paths.items()}
+    if profile == evidence.WINDOWS:
+        require(subprocess.check_output([str(regular(args.node)), "-p", "process.platform+'-'+process.arch"],
+                                        text=True).strip() == "win32-x64", "Windows x64 Node required")
     require(
         args.directory.is_absolute() and not args.directory.exists(),
         "new absolute run directory required",
@@ -332,6 +398,9 @@ def freeze(args):
         output / "harness/plan.md",
     )
     inputs = {name: file_hash(output / name) for name in ("worker", "native-build.json", "python.whl", "node.tgz")}
+    if installation:
+        shutil.copyfile(candidate_path, output / "candidate.json")
+        inputs["candidate.json"] = file_hash(output / "candidate.json")
     inputs.update({"python/cigar_sdk/" + name: value for name, value in python_files.items()})
     inputs.update({"typescript/" + name: value for name, value in node_files.items()})
     inputs.update(
@@ -369,6 +438,8 @@ def freeze(args):
         "node": node_version,
         "host_clock": clock_evidence.ClockObserver().identity,
     }
+    if installation:
+        plan["installation"] = installation
     for name, value in (("memory-plan.json", memory_plan), ("plan.json", plan)):
         with (output / name).open("xb") as stream:
             stream.write(encoded(value))
@@ -395,7 +466,7 @@ def validate_inputs(directory):
         "configuration drift",
     )
     require(
-        plan["platform"] == PROFILES.get((sys.platform, platform.machine())),
+        plan["platform"] == host_profile(),
         "platform drift",
     )
     for name, digest in plan["inputs"].items():
@@ -417,6 +488,7 @@ def validate_inputs(directory):
         "endurance_evidence",
         "endurance_clock_evidence",
         "mixed_memory_resources",
+        "process_observer",
     ):
         imported = Path(sys.modules[module].__file__).resolve()
         expected = directory / "harness" / (module + ".py")
@@ -455,6 +527,18 @@ def validate_inputs(directory):
         ),
         "process plan differs from frozen execution",
     )
+    if config["study"] == "windows-mixed":
+        require(plan.get("installation") and (config["purpose"] == "diagnostic" or plan["dedicated_host"] is True),
+                "missing Windows installation or reservation")
+    if "installation" in plan:
+        paths = {name: Path(value) for name, value in plan["installation"].items()}
+        candidate = evidence.decode((directory / "candidate.json").read_bytes())
+        native = evidence.decode((directory / "native-build.json").read_bytes())
+        check_candidate(candidate, native, plan["platform"], plan["sdk_commit"], paths, plan["archive_bindings"])
+        for kind, name in (("python", "python.whl"), ("node", "node.tgz")):
+            require(file_hash(paths[kind + "_archive"]) == plan["inputs"][name]
+                    and bind_archive(directory / name, paths[kind], kind) == plan["archive_bindings"][kind],
+                    "installed SDK or archive drift")
     return plan, memory
 
 
@@ -464,7 +548,8 @@ def run(directory):
     primary = Journal(directory / "observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
     process = ProcessJournal(directory / "process-observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
     paired = PairedJournal(primary, process, ProcessObserver(), plan["dedicated_host"])
-    sys.path.insert(0, str(directory / "python"))
+    python_root = Path(plan["installation"]["python"]).parent if "installation" in plan else directory / "python"
+    sys.path.insert(0, str(python_root))
     resource = None
     if "resource_sample_seconds" in plan["configuration"]:
         resource = Journal(directory / "node-resource-observations.jsonl", evidence.MAX_TRANSCRIPT_BYTES)
@@ -511,7 +596,7 @@ def run(directory):
         process.close()
         if resource is not None:
             resource.close()
-    full_duration = 259200 if plan["configuration"]["study"] == "uninterrupted" else 86400
+    full_duration = evidence.DURATIONS[plan["configuration"]["study"]]
     if failure is None:
         try:
             measurements = replay_api(directory, plan)
@@ -553,10 +638,13 @@ def run(directory):
         "model_calls": 0,
     }
     if resource is not None:
+        profile = plan["configuration"].get("resource_diagnostic_profile")
+        observed = profile == "cigar.mixed-memory.transport-observed.v1"
         report["node_resource_observations"] = {"path": "node-resource-observations.jsonl",
             "sha256": resource.digest.hexdigest(), "observations": resource.count,
-            "scope": ("Diagnostic snapshots only; individual-client registered resources observed; OS and replaced-client ownership unobserved."
-                      if plan["configuration"].get("resource_diagnostic_profile") == "cigar.mixed-memory.transport-observed.v1"
+            "scope": ("Diagnostic snapshots only; individual-client registered resources observed; "
+                      "OS and replaced-client ownership unobserved."
+                      if observed
                       else "Diagnostic snapshots only; SDK socket/listener/timer ownership unobserved."),
             "independent_replay": resources, "release_qualified": False}
     with (directory / "result.json").open("xb") as stream:
@@ -582,7 +670,8 @@ def main():
     ):
         setup.add_argument("--" + name, type=Path, required=True)
     setup.add_argument("--sdk-commit", required=True)
-    setup.add_argument("--study", choices=("uninterrupted", "recovery"), required=True)
+    setup.add_argument("--candidate", type=Path, help="Distribution candidate.json for installed-package execution")
+    setup.add_argument("--study", choices=tuple(evidence.DURATIONS), required=True)
     setup.add_argument("--purpose", choices=("diagnostic", "acceptance"), default="diagnostic")
     setup.add_argument("--seconds", type=int)
     setup.add_argument("--resource-sample-seconds", type=int,

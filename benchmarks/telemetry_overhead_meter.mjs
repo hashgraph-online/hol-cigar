@@ -94,6 +94,8 @@ export async function createMeter(config, descriptor) {
     function gate() { requireCondition(!providerState.failed); const armed = existsSync(directory + '/armed.json'); if (armed && config.mode === 'outage' && !blocked) {
         blocked = true;
         publish(directory + '/blocked.json', { schema: 'cigar.telemetry-overhead.blocked.v1', callback_entered_ns: clock(), clock: 'node-process.hrtime.bigint', actor: { pid: process.pid, thread_id: threadId, birth: null }, semantics: 'before real instrument delegate; SDK watchdog owns termination' });
+        // Exclusive creation of blocked.json precedes its write. Announce it only once closed.
+        closeSync(openSync(directory + '/blocked.ready', 'wx', 0o600));
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
     } }
     // Delegate every unblocked call to real instruments. No fake observation arrays.

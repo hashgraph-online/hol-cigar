@@ -662,7 +662,7 @@ class AdditionalFeatureReplayTests(unittest.TestCase):
         finally:
             path.write_bytes(body)
 
-    def test_empty_authored_expectations_document_authority_limit(self):
+    def test_rehashed_empty_broker_expectations_refused(self):
         path = self.root / "broker/observations.jsonl"
         body = path.read_bytes()
         try:
@@ -675,9 +675,8 @@ class AdditionalFeatureReplayTests(unittest.TestCase):
             path.write_text("".join(json.dumps(row) + "\n" for row in rows))
             reg = self.register("broker")
             reg["files"]["broker/observations.jsonl"] = feature.digest(path)
-            result = self.assess(reg)["studies"][0]["reducer_result"]
-            self.assertFalse(result["independent_authority_semantics_verified"])
-            self.assertTrue(result["authored_expected_observed_consistency_only"])
+            with self.assertRaisesRegex(ValueError, "invalid refusal expectation"):
+                self.assess(reg)
         finally:
             path.write_bytes(body)
 

@@ -7,7 +7,7 @@ import shlex
 import subprocess
 import tomllib
 
-from release_lib import canonical_json_bytes, sha256_file
+from release_lib import canonical_json_bytes, reject_evidence_directory, sha256_file
 
 
 BENCHMARKS = Path(__file__).resolve().parents[2] / "benchmarks"
@@ -102,4 +102,7 @@ def prepare(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    prepare(parser.parse_args().output)
+    parser.add_argument("--evidence-dir", type=Path, help="inapplicable to CI fixtures")
+    args = parser.parse_args()
+    reject_evidence_directory(args.evidence_dir, "benchmark crypto preparation")
+    prepare(args.output)

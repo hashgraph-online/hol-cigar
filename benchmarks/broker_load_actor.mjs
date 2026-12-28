@@ -1,5 +1,6 @@
 // Independent Node consumer. Grant material enters only through private stdin.
 import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {isAbsolute} from "node:path";
 import {pathToFileURL} from "node:url";
 import {resourceSample} from "./node_resources.mjs";
@@ -226,7 +227,8 @@ try {
   const input=commands(),first=await input.next();
   if (!first.done) {
     const actor=new Actor(first.value);
-    await emit({status:"ready",pid:process.pid,runtime:"node",version:process.version});
+    const identity=first.value.verify_installation ? {sdk_sha256:hash(readFileSync(sdkFile))} : {};
+    await emit({status:"ready",pid:process.pid,runtime:"node",version:process.version,...identity});
     for await (const command of input) {
       if(command.op==="close") {await emit({status:"closed"}); break;}
       let response;

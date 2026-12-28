@@ -6,6 +6,20 @@ The independent numerical reducer remains separate. Raw actor samples retain its
 
 ## Commands
 
+For the installed 0.15.0 candidate, follow the
+[qualification runbook](../docs/release/context-sdk-0.15.0-windows-telemetry.md).
+`telemetry_candidate.py` verifies the closed seed-17 registration, independently
+rendered references and archive membership before creating the plan.
+`telemetry_overhead.py functional PLAN` runs only healthy and outage diagnostics.
+Actors wait for the exporter to close its blocked-callback record before
+reading it. The SDK watchdog keeps its original deadline.
+
+`telemetry_installed_replay.py` checks the pinned inputs, process identities,
+meter attributes, event counts, complete blocked-call intervals and terminals
+without importing the SDK or provider. Only `--kind study` accepts the paired
+manifest and invokes the 48-comparison reducer. `qualification_replay.py`
+also checks Windows endurance and storage under the same candidate digest.
+
 From the benchmark directory, `python telemetry_overhead.py prepare CONFIG NEW_PLAN` freezes generic configured paths and source/input pins. `python telemetry_overhead.py feasibility PLAN` runs only the original twelve-actor disabled cohort. `python telemetry_overhead.py run PLAN HOST_ADMISSION_SHA FEASIBILITY_ADMISSION_SHA` requires separately authenticated receipts bound to the already frozen plan digest. The plan stores admission paths, avoiding a circular hash. Root must independently admit artifacts, runtimes, providers, host reservation and feasibility before comparison. No shipped default admits a study.
 
 The run controller owns one canonical new-session cell at a time. Cell children inherit its process group. Do not wrap the full run controller in a collector that assumes all its children remain in its own group. The maintained owner preserves canonical shared_failure, group_disposition and collect bodies. The prospective bounds are 60 seconds per cohort, 1800 seconds per study and one immutable fixed five-second first-failure cleanup cutoff. SDK cleanup remains externally bounded, including its own internal locks and cleanup allowance. Success restores the same original study deadline; failure adopts the original cohort winner without renewal. Expired cutoffs prohibit late publication.

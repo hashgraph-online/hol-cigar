@@ -1419,10 +1419,11 @@ The historical931count/path remains unverified. Preserve original0.14worktrees, 
 Preserve selector defaults, scoped authority, exact budgets/citations, atomicity,
 fresh recovery epochs, uncertainty, optional Honey and Apache-2.0. C252/P2 closed.
 
-The separate72h+24h platform reservations and a single eligible volume with
-2151019446272bytesfree remain pending; do not repeat unanswered questions or
-claim that preparation/VM diagnostics meet those gates. All numerical,
-platform, held-out, durable-capacity and final-artifact requirements remain.
+The separate 72-hour and 24-hour platform reservations remain pending.
+Use the [December 28 capacity plan](context-sdk-0.15.0-qualification-hosts.md)
+for a fresh v7 study with separate dedicated mounts. The sizing rehearsal
+establishes space feasibility only. All numerical, platform, held-out,
+durable-capacity and final-artifact requirements remain.
 
 Continue local implementation, tests and branch-local commits. No remote push,
 merge, tag, registry publication, company-data access, live-model evaluation or

@@ -3,14 +3,14 @@
 Development implementation for package 02. The new
 [producer](../../benchmarks/broker_endurance.py) connects the retained twelve-agent
 workload to the independent [process reducer](../../benchmarks/endurance_evidence.py).
-It supports macOS ARM64 and Linux x86-64. Windows producer integration remains
-pending; this implementation makes no Windows endurance claim.
+It supports macOS ARM64, Linux x86-64 and a Windows x64 producer path awaiting
+native qualification. The [Windows runbook](context-sdk-0.15.0-windows-telemetry.md)
+describes candidate verification, the separate fault matrix and combined replay.
 
-The legacy `broker_soak.py` remains unchanged, preserving its separate 0.14.0
-configuration and authored operation checks. The new harness selects explicit
-`uninterrupted` and `recovery` profiles. Its result always sets
-`release_qualified=false`: independent API/authority verification, platform
-qualification and final release auditing remain separate requirements.
+The harness reuses the legacy workload and adds installed-package identity
+checks when given a distribution descriptor. Select `uninterrupted`, `recovery`
+or `windows-mixed`. Results always set `release_qualified=false`. Independent
+API, host, platform and release review remain separate requirements.
 
 ## Freeze before execution
 
@@ -38,7 +38,9 @@ and review; the harness cannot prove isolation from a Boolean. Omit it for share
 host diagnostics. No cloud resources, model calls or company data are used.
 
 An acceptance uninterrupted profile is exactly 72 hours. A recovery profile is
-exactly 24 hours with 23 scheduled worker replacements. Maintenance periods remain
+exactly 24 hours with 23 scheduled worker replacements. The Windows mixed profile
+requires Windows x64, a candidate descriptor and 24 hours without replacement.
+Acceptance also requires a dedicated host declaration. Maintenance periods remain
 fixed: mutation 60 seconds, proposals 300, revocation 600 and renewal 120. Use
 `--storage-mode sqlite-checkpoint.v1` (default) or `--storage-mode sqlite-rows.v1`
 to register the storage implementation. The rows profile requires compatible
@@ -75,7 +77,11 @@ qualification remain part of the independent clean-install/runtime audit.
 Use the same Python 3.14 interpreter and supported Node 24.x executable as freeze
 (at least 24.10). Both executable
 hashes are rechecked, as are frozen SDK, worker, harness and fixture inputs.
-Execution uses only the copied modules and explicit worker. A changed input fails
+By default execution uses copied modules and the explicit worker. With
+`--candidate`, the host and actors use the original installed modules and
+bundled Python worker. They check module paths and entry digests. The producer
+checks the installed packages against the archives before and after execution
+and retains a copy of the distribution descriptor. A changed input fails
 validation, including the actual loaded locations and bytes of every imported
 harness helper. A source-tree invocation cannot substitute current helper code
 for the registered copies. Both journals use exclusive creation, so interrupted runs cannot
@@ -92,15 +98,19 @@ limited to 64 KiB. Evidence storage must accommodate both journals, frozen input
 and the SQLite store.
 
 Primary rows now retain bracketed monotonic, wall and suspend-aware clock
-witnesses. macOS uses `mach_continuous_time`; Linux uses `CLOCK_BOOTTIME`, with
-no unavailable-counter fallback. The frozen plan binds the source/timebase and
+witnesses. macOS uses `mach_continuous_time`, Linux uses `CLOCK_BOOTTIME` and
+Windows uses precise interrupt time. The frozen plan binds the source/timebase and
 the [independent clock replay](context-sdk-0.15.0-endurance-clocks.md) rejects
 inconsistent offsets, reported elapsed time and paired journal projection.
 Independent review of suspension and clock corrections is still required;
 `independent_host_clock_audit_pending=true` makes this remaining gate explicit.
 A consistent submitted journal alone does not authenticate the clock witnesses.
 
-The macOS sampler uses `proc_pidinfo` process-start timestamps and resident bytes.
+The Windows sampler hashes the PID and creation time from
+[GetProcessTimes](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes).
+It checks liveness before and after reading the working set through
+[GetProcessMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
+on the same handle. The macOS sampler uses `proc_pidinfo` process-start timestamps and resident bytes.
 The Linux sampler hashes kernel boot identity, PID and `/proc/PID/stat` start
 ticks, then reads `VmRSS`. It checks the start identity before and after RSS
 collection, refusing a sample if the process disappears or changes. A birth ID

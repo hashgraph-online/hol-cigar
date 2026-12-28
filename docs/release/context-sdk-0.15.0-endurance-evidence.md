@@ -2,7 +2,8 @@
 
 Status: development evidence contract. The reducer and its synthetic negative
 tests are implemented. A [frozen producer](context-sdk-0.15.0-endurance-producer.md)
-now connects the twelve-client workload on macOS ARM64 and Linux x86-64. No
+now connects the twelve-client workload on macOS ARM64, Linux x86-64 and
+[Windows x64](context-sdk-0.15.0-windows-telemetry.md). No
 72-hour or 24-hour candidate study is claimed by this document. Platform runs,
 exact-artifact checks and separate
 API/authority replay remain required.
@@ -19,7 +20,9 @@ Use `endurance_evidence.configuration(study, purpose, platform, source_commit,
 artifacts)` to produce a `cigar.endurance-memory-plan.v1` JSON object. Freeze it
 before candidate scoring. All fields are required; unexpected fields fail:
 
-- `study`: `uninterrupted` (72 hours) or `recovery` (24 hours).
+- Choose `uninterrupted` (72 hours), `recovery` (24 hours) or `windows-mixed`
+  (24 hours on Windows x64 without restarts) for `study`. The Windows profile
+  scores all fourteen processes, including the worker.
 - `purpose`: `acceptance` or `diagnostic`. Diagnostics never qualify.
 - `platform`: `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, or
   `x86_64-pc-windows-msvc`. Each result applies only to the declared profile.

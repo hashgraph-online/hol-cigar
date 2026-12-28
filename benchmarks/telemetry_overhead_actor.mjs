@@ -193,7 +193,7 @@ export class Actor {
             const now = ns();
             if (!d.in_flight && !this.trace.blocked)
                 this.trace.last_no_flight_ns = String(diagnosticBegin);
-            if (existsSync(this.directory + '/blocked.json') && !this.trace.blocked) {
+            if (existsSync(this.directory + '/blocked.ready') && !this.trace.blocked) {
                 this.trace.blocked = readActorJson(this.directory + '/blocked.json');
                 this.trace.observed_block_receipt_ns = String(ns());
             }

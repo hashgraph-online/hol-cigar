@@ -18,6 +18,9 @@ from durable_acceptance_resources import integer
 SCHEDULE = "checkpoint-maintenance-resume.v2"
 COMPACT_SCHEDULE = "compact-copy-maintenance-resume.v3"
 STDIO_COMPACT_SCHEDULE = "compact-copy-maintenance-resume.v4"
+MAX_PRESSURE_CHUNK_BYTES = 4 * 1024 * 1024
+MAX_PRESSURE_SAMPLES = 100_000
+PRESSURE_SAMPLE_HEADROOM = 64
 
 
 def sequence(applied: int, label: str, profile: str) -> int:
@@ -148,9 +151,9 @@ class PressureVolume:
         for key in ("capacity_min_bytes", "capacity_max_bytes", "reserve_bytes", "remaining_growth_bytes", "allocation_bytes", "chunk_bytes", "max_files", "timeout_ns", "available_min_bytes", "available_max_bytes", "max_samples"):
             if not integer(specification[key], 1, 2**53 - 1):
                 raise ValueError("PlainPressureBoundsRequired")
-        if not 4096 <= specification["chunk_bytes"] <= 4 * 1024 * 1024 or specification["max_files"] > 64 or specification["timeout_ns"] > 300_000_000_000:
+        if not 4096 <= specification["chunk_bytes"] <= MAX_PRESSURE_CHUNK_BYTES or specification["max_files"] > 64 or specification["timeout_ns"] > 300_000_000_000:
             raise ValueError("PressureWorkBound")
-        if specification["max_samples"] > 100000 or (specification["allocation_bytes"] + specification["chunk_bytes"] - 1) // specification["chunk_bytes"] + 64 > specification["max_samples"]:
+        if specification["max_samples"] > MAX_PRESSURE_SAMPLES or (specification["allocation_bytes"] + specification["chunk_bytes"] - 1) // specification["chunk_bytes"] + PRESSURE_SAMPLE_HEADROOM > specification["max_samples"]:
             raise ValueError("PressureSampleBound")
         if output.exists() or output.is_symlink() or output.parent != self.root or not output.is_absolute():
             raise ValueError("FreshOwnedPressureOutputRequired")

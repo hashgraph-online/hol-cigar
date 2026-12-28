@@ -1,6 +1,6 @@
 # Endurance clock witnesses and paired journal replay
 
-Package 02 now records a suspend-aware clock on both supported producer hosts.
+Package 02 records a suspend-aware clock on all three producer platforms.
 The [observer and replay](../../benchmarks/endurance_clock_evidence.py) use the
 standard library and OS clock APIs without importing CIGAR or trusting the
 producer's success flags. This is a consistency check of submitted evidence.
@@ -10,11 +10,14 @@ never sets `host_suspend_audit_qualified` or `release_qualified` to true.
 ## Producer registration
 
 New frozen plans register `host_clock` with schema `cigar.host-clock.v2`, the
-continuous clock source, timebase numerator/denominator, and Python's monotonic
+continuous clock source, timebase numerator/denominator, and the monotonic
 clock implementation. macOS uses `mach_continuous_time` from libSystem, converted
 to integer nanoseconds with `mach_timebase_info`. Linux uses `CLOCK_BOOTTIME`.
-These sources advance during suspension. Initialization refuses unsupported or
-unavailable sources; there is no wall-clock or monotonic-only fallback.
+Windows x64 brackets the wall clock and
+[QueryInterruptTimePrecise](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryinterrupttimeprecise)
+with [QueryUnbiasedInterruptTimePrecise](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttimeprecise).
+The first includes sleep and the second excludes it. Both use 100-nanosecond
+ticks. Missing or inconsistent sources fail the study.
 
 Each primary event records `monotonic_ns`, `wall_time_ns`, `boot_time_ns`, and
 `monotonic_end_ns`. The monotonic readings bracket the wall and continuous clock

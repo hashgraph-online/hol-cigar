@@ -5,13 +5,12 @@ No SDK, native library, profiler, network access or forced collection is used.
 """
 
 import argparse
-from collections import deque
 import hashlib
 import json
 import math
-from pathlib import Path
 import statistics
-
+from collections import deque
+from pathlib import Path
 
 MIB = 1024**2
 ROLES = ("host", "worker", *(f"python-{i}" for i in range(6)),
@@ -19,6 +18,8 @@ ROLES = ("host", "worker", *(f"python-{i}" for i in range(6)),
 ARTIFACTS = ("worker", "python_archive", "node_archive", "python_executable",
              "node_executable", "producer", "reducer", "fixture")
 PERIODS = {"mutation": 60, "proposal": 300, "revocation": 600, "renewal": 120}
+DURATIONS = {"uninterrupted": 72 * 3600, "recovery": 24 * 3600, "windows-mixed": 24 * 3600}
+WINDOWS = "x86_64-pc-windows-msvc"
 MAX_ROW_BYTES = 64 * 1024
 MAX_TRANSCRIPT_BYTES = 2 * 1024**3
 
@@ -59,7 +60,9 @@ def validate_plan(plan):
     exact(plan, ("schema", "study", "purpose", "platform", "source_commit",
                  "artifacts"), "unexpected plan fields")
     require(plan["schema"] == "cigar.endurance-memory-plan.v1", "unsupported plan")
-    require(plan["study"] in ("uninterrupted", "recovery"), "invalid study")
+    require(plan["study"] in DURATIONS, "invalid study")
+    require(plan["study"] != "windows-mixed" or plan["platform"] == WINDOWS,
+            "Windows mixed study requires Windows x64")
     require(plan["purpose"] in ("diagnostic", "acceptance"), "invalid purpose")
     require(plan["platform"] in ("aarch64-apple-darwin", "x86_64-unknown-linux-gnu",
                                   "x86_64-pc-windows-msvc"), "unsupported profile")
@@ -167,7 +170,7 @@ def replay(plan, path):
     validate_plan(plan)
     require(plan["artifacts"]["reducer"] == hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "reducer differs from registered artifact")
-    duration = 72 * 3600 if plan["study"] == "uninterrupted" else 24 * 3600
+    duration = DURATIONS[plan["study"]]
     periods = dict(PERIODS)
     if plan["study"] == "recovery":
         periods["restart"] = 3600
@@ -274,7 +277,7 @@ def replay(plan, path):
     require(all(counts[k] == (duration - 1) // period for k, period in periods.items()),
             "missing maintenance phase")
     memory_report = memory.finish()
-    uninterrupted = plan["study"] == "uninterrupted"
+    uninterrupted = plan["study"] != "recovery"
     # A scheduled worker restart does not reset the host or any client.
     persistent_processes_passed = all(
         metrics["passed"] for role, metrics in memory_report.items()

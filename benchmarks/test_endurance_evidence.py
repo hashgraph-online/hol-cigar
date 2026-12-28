@@ -3,9 +3,9 @@
 import copy
 import hashlib
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 import endurance_evidence as evidence
 
@@ -76,6 +76,23 @@ class EnduranceEvidenceTests(unittest.TestCase):
         self.assertIsNone(result["memory_plateau_passed"])
         self.assertFalse(result["memory_plateau_applicable"])
         self.assertTrue(result["persistent_processes_plateau_passed"])
+
+    def test_windows_mixed_is_a_separate_day_with_one_worker(self):
+        registration = plan()
+        registration["study"] = "windows-mixed"
+        with self.assertRaisesRegex(ValueError, "Windows x64"):
+            evidence.validate_plan(registration)
+        registration["platform"] = evidence.WINDOWS
+        result = self.replay(rows("windows-mixed"), registration)
+        self.assertTrue(result["memory_and_cadence_qualified"])
+        self.assertTrue(result["memory_plateau_applicable"])
+        self.assertEqual(result["worker_replacements"], 0)
+        self.assertEqual(result["elapsed_seconds"], 86400)
+        self.assertEqual(len(result["memory"]["worker"]["hourly_median_rss_bytes"]), 22)
+        self.assertEqual(result["maintenance"], {"mutation": 1439, "renewal": 719, "proposal": 287, "revocation": 143})
+        with self.assertRaisesRegex(ValueError, "replacement"):
+            self.replay([next(rows()), {"kind": "sample", "elapsed_seconds": 1, "processes": processes(1)}],
+                        registration)
 
     def test_worker_restarts_do_not_mask_client_growth(self):
         def observations():

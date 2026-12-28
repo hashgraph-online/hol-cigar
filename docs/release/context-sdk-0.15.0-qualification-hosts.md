@@ -1,8 +1,9 @@
 # CIGAR 0.15.0 qualification hosts
 
-The release still needs dedicated endurance time and a larger volume for the full
-durable-storage study. Functional package checks can continue on the current Mac.
-These are execution prerequisites, not waived release requirements.
+The release needs dedicated endurance time and two isolated, writable test
+mounts. The December 28 sizing rehearsal fits the existing backing capacity
+under the explicit v7 storage contract. A capacity estimate cannot reserve a
+host or establish exclusive access to its devices.
 
 ## Endurance reservation
 
@@ -33,35 +34,54 @@ qualification. Disclosing emulation does not relax the original thresholds.
 Windows still needs its own sustained and storage-fault qualification. Installed
 compatibility and bounded load checks remain required for all seven native targets.
 
-## Durable-study volume
+## Durable study on existing storage
 
-The current complete study requires **2,151,019,446,272 bytes free on one volume**
-before additional pressure allocation. Retain its full original matrix, data sizes,
-copies, reservations and free-space policy. Two smaller volumes are not a substitute
-for this registered single-volume requirement.
+The earlier 2,151,019,446,272-byte estimate added retained copies, live stores
+and 220 GiB of headroom at the 64 MiB default checkpoint limit. The execution
+controller explicitly requires the evidence and pressure mounts to have different
+device IDs. It also checks the full remaining growth reserve again during the run.
 
-Read-only `df -k` observation on October 15, 2026:
+Use the existing [combined storage contract](../../benchmarks/durable_acceptance_checkpoint_contract.py)
+for a **fresh** specification v3 and execution registration v7. Set a 12 MiB
+checkpoint cap and 25,231,360-byte database cap for the 0.14.0 control and the
+0.15.0 treatment in Python and Node. The compactor must use the same checkpoint
+cap. Product defaults and prior registrations stay unchanged. Scope resulting
+measurements to those explicit limits. A cap refusal fails the run.
 
-| Volume | Total filesystem bytes | Available bytes |
-| --- | ---: | ---: |
-| Main data volume | 3,996,329,328,640 | 189,384,294,400 |
-| BlackThread_3 | 2,000,189,177,856 | 1,994,795,016,192 |
-| BlackThread_4 | 2,000,189,177,856 | 1,872,448,937,984 |
+Run the read-only planner on the proposed backing filesystems.
 
-Both external filesystems are smaller in total than the required free space.
-Cleanup therefore cannot make either one qualify. Provide a volume or isolated
-test host with sufficient free capacity; a larger device still needs the exact
-study preflight, including any additional pressure allocation. Do not resize disks,
-delete retained resources or reduce the study to work around this requirement.
+```sh
+python3 -I -B benchmarks/durable_capacity.py \
+  --artifacts /Volumes/BlackThread_4 --stores /Volumes/BlackThread_3
+```
 
-Historical evidence transferred to BlackThread_3 must remain mounted at its
-recorded paths. The earlier storage-maintenance manifests describe the completed
-cleanup and verified transfers. No additional deletion or transfer was performed
-for this capacity observation.
+The planner retains all 256 cases, 45 database copies per case, the full
+auxiliary allowance, both live stores and their journals. It budgets each
+growth amount twice to allow for the repeated checks and reserves 220 GiB
+on each device. The pressure allowance is an upper bound of 99,936 chunks
+of 4 MiB. Pass `--pressure-bytes` to test the actual registered allocation.
+The controller still enforces sample counts, time and free-space bands.
 
-## Decisions pending
+| Backing volume and role | Free bytes observed December 28 | Required bytes | Margin |
+| --- | ---: | ---: | ---: |
+| BlackThread_4 for retained copies | 1,487,594,844,160 | 1,209,494,667,264 | 278,100,176,896 |
+| BlackThread_3 for live stores and pressure | 1,222,061,748,224 | 719,977,447,424 | 502,084,300,800 |
 
-The operator has been asked whether this Mac can be reserved for the 72-hour
-study followed by the separate recovery study, and for a qualifying storage mount
-or host. Neither unanswered question is admission to launch. Continue independent
-functional qualification while those resources are unresolved.
+The local storage rehearsal ran both native persistence implementations on
+100, 1,000, 5,000 and 10,000 documents. Both update shapes completed all 38
+mutations per fixture and preserved the expected revision after reopening.
+The largest database sizes observed after commits were 1,912,832 bytes for
+0.14.0 checkpoints and 2,256,896 bytes for 0.15.0 rows. This sizing check
+omitted the concurrent readers, timed compaction, pressure and independent
+replay required for performance qualification.
+
+## Admission still required
+
+The observed backing volumes contain retained work. Keep historical evidence
+at its recorded paths. Use separately isolated, owned test mounts with
+reviewed device and ownership evidence. Never mark a shared drive exclusive or
+run the pressure allocator there. The planner emits partial specification
+fields for review. It cannot create a mount, grant write access, issue a
+reservation or authorize a process. Register the exact pressure allocation,
+free-space band, worker, artifacts, compactor and fresh host evidence before
+execution. The independent child authentication requirement still applies.

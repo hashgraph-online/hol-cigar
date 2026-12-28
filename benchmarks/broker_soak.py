@@ -13,7 +13,6 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import platform
 import re
 import shutil
@@ -22,6 +21,7 @@ import subprocess
 import sys
 import time
 import traceback
+from pathlib import Path
 
 from broker_faults import Transcript, host_observed
 from broker_load import (
@@ -244,10 +244,37 @@ def check_events(events):
     require(isinstance(events, list) and events, "missing maintenance checks")
     for event in events:
         require(
+            type(event) is dict
+            and set(event) == {"name", "expected", "observed", "passed"}
+            and type(event["name"]) is str and event["name"].strip()
+            and type(event["expected"]) is dict and type(event["observed"]) is dict,
+            "malformed maintenance check",
+        )
+        expected, observed = event["expected"], event["observed"]
+        # These are the only expectations produced by this workload. In
+        # particular an empty mapping must never match an arbitrary failure.
+        if expected.get("status") == "ok":
+            require(
+                set(expected) == {"status"}
+                or (set(expected) == {"status", "documents"}
+                    and type(expected["documents"]) is int and expected["documents"] > 0)
+                or (set(expected) == {"status", "sdk_sha256"}
+                    and type(expected["sdk_sha256"]) is str
+                    and re.fullmatch(r"[0-9a-f]{64}", expected["sdk_sha256"])),
+                "invalid success expectation",
+            )
+        else:
+            require(
+                set(expected) == {"status", "code", "dispatched"}
+                and expected["status"] == "error" and expected["dispatched"] is True
+                and expected["code"] in ("AccessDenied", "Conflict", "RequiredUnavailable", "Stale"),
+                "invalid refusal expectation",
+            )
+        require(
             event["passed"] is True
             and all(
-                event["observed"].get(key) == value
-                for key, value in event["expected"].items()
+                key in observed and type(observed[key]) is type(value) and observed[key] == value
+                for key, value in expected.items()
             ),
             "failed or inconsistent maintenance check",
         )
@@ -394,8 +421,9 @@ class Soak:
         self.broker = None
         self.transcript = Transcript()
         self.restarts = 0
+        self.installation = plan.get("installation")
         self.options = {
-            "worker_path": directory / "worker",
+            "worker_path": Path(self.installation["worker"]) if self.installation else directory / "worker",
             "storage": {
                 "directory": str(directory / "store"),
                 "create_directory": True,
@@ -410,6 +438,9 @@ class Soak:
     def start(self):
         from cigar_sdk import LocalContextBroker
 
+        if self.installation:
+            require(Path(sys.modules["cigar_sdk"].__file__).resolve().parent == Path(self.installation["python"]),
+                    "host imported a different SDK")
         self.broker = LocalContextBroker("broker-soak", **self.options)
         for source, documents in self.workload["documents"].items():
             if documents:
@@ -424,15 +455,31 @@ class Soak:
             initial = self.client_config(agent, connection)
             initial.pop("op")
             initial["call_timeout_ms"] = 5000
+            python_root = self.directory / "python"
+            node_root = self.directory / "typescript"
+            if self.installation:
+                python_root = Path(self.installation["python"]).parent
+                node_root = Path(self.installation["node"]) / "dist"
+                initial["verify_installation"] = True
             self.actors.append(
                 Consumer(
                     runtime_for("mixed", agent),
                     Path(self.plan["node_executable"]),
-                    self.directory / "typescript",
-                    self.directory / "python",
+                    node_root,
+                    python_root,
                     initial,
                 )
             )
+            if self.installation:
+                hello = self.actors[-1].hello
+                runtime = runtime_for("mixed", agent)
+                module = "broker.py" if runtime == "python" else "dist/context-api.js"
+                expected = self.plan["archive_bindings"][runtime][module]
+                require(hello.get("sdk_sha256") == expected, "actor SDK entry differs from archive")
+                self.transcript.check(f"agent-{agent}:installed-{runtime}",
+                                      {"status": "ok", "sdk_sha256": hello["sdk_sha256"],
+                                       "pid": hello["pid"], "version": hello["version"]},
+                                      {"status": "ok", "sdk_sha256": expected})
         self.actor_pids = [actor.process.pid for actor in self.actors]
         self.sampler = Sampler(self.broker._process.pid)
         # No sampling thread: collect bounded simultaneous samples per cycle.
@@ -826,6 +873,8 @@ class Soak:
             )
             last_progress = time.monotonic()
             for kind, period in self.config["periods_seconds"].items():
+                if (counts[kind] + 1) * period >= self.config["seconds"]:
+                    continue
                 if time.monotonic() - self.started < (counts[kind] + 1) * period:
                     continue
                 counts[kind] += 1

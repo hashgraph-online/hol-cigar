@@ -7,6 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from build_python_sdk_artifacts import _validate_wheel_record
+from release_lib import reject_evidence_directory
 
 WHEELS = {
     "tiktoken-0.12.0-cp314-cp314-macosx_11_0_arm64.whl": "da900aa0ad52247d8794e307d6446bd3cdea8e192769b56276695d34d2c9aa88",
@@ -54,5 +55,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheel", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--evidence-dir", type=Path, help="inapplicable to CI fixtures")
     args = parser.parse_args()
+    reject_evidence_directory(args.evidence_dir, "benchmark tokenizer preparation")
     prepare(args.wheel, args.output)

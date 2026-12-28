@@ -7,16 +7,13 @@ installed-artifact qualification. Every treatment uses the same explicit worker.
 from __future__ import annotations
 
 import argparse
-from contextlib import closing
 import ctypes
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import platform
 import random
-import resource
 import sqlite3
 import statistics
 import subprocess
@@ -24,6 +21,8 @@ import sys
 import tempfile
 import threading
 import time
+from contextlib import closing
+from pathlib import Path
 
 from shared_views import package_source_identity
 
@@ -58,6 +57,10 @@ class Sampler:
         self.samples = []
         self.errors = []
         self.stop = threading.Event()
+        if sys.platform == "win32":
+            from process_observer import ProcessObserver
+
+            self.observer = ProcessObserver()
         if sys.platform == "darwin":
 
             class TaskInfo(ctypes.Structure):
@@ -79,6 +82,8 @@ class Sampler:
         self.thread = threading.Thread(target=self.run, daemon=True)
 
     def resident(self, pid):
+        if sys.platform == "win32":
+            return self.observer.sample(pid)["rss_bytes"]
         if sys.platform == "darwin":
             info = self.info_type()
             size = ctypes.sizeof(info)
@@ -111,6 +116,8 @@ class Sampler:
 
 
 def child(args):
+    import resource  # POSIX CPU accounting for this separate storage probe only.
+
     import cigar_sdk
     from cigar_sdk import LocalContextBroker, LocalContextClient
 
@@ -187,7 +194,7 @@ def child(args):
                 }
                 receipt = timed(
                     "replace",
-                    lambda: broker.replace_source(
+                    lambda revision=revision, document=document: broker.replace_source(
                         "hot", revision, [document], provenance
                     ),
                     iteration >= 2,

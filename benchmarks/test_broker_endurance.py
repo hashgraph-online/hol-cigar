@@ -1,5 +1,6 @@
 """Meaningful producer identity, binding and incomplete-evidence checks."""
 
+import ctypes
 import hashlib
 import io
 import json
@@ -12,7 +13,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import broker_endurance as producer
 import endurance_evidence as evidence
@@ -20,6 +21,70 @@ from broker_soak import Journal
 
 
 class ProducerTests(unittest.TestCase):
+    def test_windows_x64_profile_and_duration(self):
+        with (patch.object(sys, "platform", "win32"),
+              patch.object(producer.platform, "machine", return_value="AMD64"),
+              patch.object(producer.sysconfig, "get_platform", return_value="win-amd64")):
+            self.assertEqual(producer.host_profile(), evidence.WINDOWS)
+            with patch.object(producer.sysconfig, "get_platform", return_value="win32"):
+                with self.assertRaises(ValueError):
+                    producer.host_profile()
+            with patch.object(producer.platform, "machine", return_value="ARM64"):
+                with self.assertRaises(ValueError):
+                    producer.host_profile()
+        config = producer.configuration("windows-mixed", "acceptance")
+        self.assertEqual(config["seconds"], 86400)
+        self.assertEqual(config["periods_seconds"], evidence.PERIODS)
+        for invalid in (60, 86399, 86401):
+            with self.assertRaises(ValueError):
+                producer.configuration("windows-mixed", "acceptance", invalid)
+
+    def test_windows_handle_liveness_creation_and_working_set(self):
+        api = Mock()
+        api.OpenProcess.return_value = 2**34
+        api.WaitForSingleObject.return_value = 258
+        api.CloseHandle.return_value = 1
+
+        def times(handle, created, *other):
+            self.assertEqual(handle, 2**34)
+            created._obj.value = 2**55
+            return 1
+
+        def memory(handle, info, size):
+            self.assertEqual((handle, size, info._obj.cb), (2**34, 72, 72))
+            info._obj.working_set = 2**33
+            return 1
+
+        api.GetProcessTimes.side_effect = times
+        api.K32GetProcessMemoryInfo.side_effect = memory
+        with (patch.object(sys, "platform", "win32"), patch.object(ctypes, "WinDLL", return_value=api, create=True)):
+            observer = producer.ProcessObserver()
+            row = observer.sample(42)
+            self.assertEqual(row["rss_bytes"], 2**33)
+            self.assertEqual(row["birth_id"], observer.birth(42))
+            self.assertNotEqual(row["birth_id"], observer.birth(43))
+            api.WaitForSingleObject.side_effect = [258, 0]
+            with self.assertRaisesRegex(ValueError, "exited"):
+                observer.sample(42)
+            api.WaitForSingleObject.side_effect = None
+            api.K32GetProcessMemoryInfo.side_effect = None
+            api.K32GetProcessMemoryInfo.return_value = 0
+            with self.assertRaisesRegex(ValueError, "RSS"):
+                observer.sample(42)
+            self.assertEqual(api.CloseHandle.call_count, 5)
+            api.OpenProcess.return_value = None
+            with self.assertRaisesRegex(ValueError, "handle unavailable"):
+                observer.sample(42)
+            self.assertEqual(api.CloseHandle.call_count, 5)
+
+    def test_windows_archive_aliases_refused_on_all_hosts(self):
+        for name in ("C:/absolute", "dist/file:stream", "dist/a.", "aux.txt", "COM1", "LPT9.txt"):
+            self.assertFalse(producer.safe_name(name))
+        with tempfile.TemporaryDirectory() as temporary:
+            path, _ = self.archive(Path(temporary), "node", {"dist/A.js": b"1", "dist/a.js": b"2"})
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                list(producer.archive_files(path, "node"))
+
     def test_profiles_cannot_change_required_duration_or_add_restarts(self):
         uninterrupted = producer.configuration("uninterrupted", "acceptance")
         recovery = producer.configuration("recovery", "acceptance")
@@ -77,6 +142,7 @@ class ProducerTests(unittest.TestCase):
                 child.kill()
                 child.wait(timeout=5)
 
+    @unittest.skipIf(sys.platform == "win32", "Windows holds one handle across the sample")
     def test_process_change_between_birth_and_rss_is_not_silently_sampled(self):
         observer = producer.ProcessObserver()
         with patch.object(observer, "birth", side_effect=["1" * 64, "2" * 64]):

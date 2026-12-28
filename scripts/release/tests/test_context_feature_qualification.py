@@ -726,6 +726,65 @@ class FeatureReplayTests(unittest.TestCase):
         with self.assertRaises(feature.FeatureEvidenceError):
             self.assess(value)
 
+    def test_windows_endurance_requires_exact_platform_host_schedule_and_producers(
+        self,
+    ):
+        candidate = {"platform": memory.WINDOWS, "source_commit": "a" * 40}
+        plan = {
+            "platform": memory.WINDOWS,
+            "worker_commit": "a" * 40,
+            "dedicated_host": True,
+            "installation": {"worker": "fixture"},
+            "configuration": {
+                "study": "windows-mixed",
+                "purpose": "acceptance",
+                "cadence_seconds": 1,
+                "storage": "sqlite",
+                "storage_mode": "sqlite-checkpoint.v1",
+                "seconds": 86400,
+                "periods_seconds": dict(memory.PERIODS),
+            },
+            "inputs": {
+                "harness/" + Path(name).name: value
+                for name, value in self.sources.items()
+                if name.startswith("benchmarks/")
+            },
+        }
+        plan["inputs"]["harness/plan.md"] = self.sources[
+            "docs/proposals/context-sdk-0.15.0-release-plan.md"
+        ]
+        feature.check_endurance_plan(plan, candidate, self.sources, memory)
+        for field, value in (
+            ("dedicated_host", 1),
+            ("installation", {}),
+            ("worker_commit", "b" * 40),
+            ("platform", "aarch64-apple-darwin"),
+        ):
+            with (
+                self.subTest(field=field),
+                self.assertRaises(feature.FeatureEvidenceError),
+            ):
+                feature.check_endurance_plan(
+                    {**plan, field: value}, candidate, self.sources, memory
+                )
+        for field, value in (
+            ("seconds", 86399),
+            ("cadence_seconds", True),
+            ("periods_seconds", {}),
+        ):
+            bad = copy.deepcopy(plan)
+            bad["configuration"][field] = value
+            with (
+                self.subTest(field=field),
+                self.assertRaises(feature.FeatureEvidenceError),
+            ):
+                feature.check_endurance_plan(bad, candidate, self.sources, memory)
+        plan["inputs"]["harness/process_observer.py"] = "0" * 64
+        with self.assertRaisesRegex(
+            feature.FeatureEvidenceError, "FeatureEnduranceProducer"
+        ):
+            feature.check_endurance_plan(plan, candidate, self.sources, memory)
+
     def test_zero_studies_actionable_pending(self):
         result = self.assess(self.register())
         self.assertGreater(len(result["pending_required_checks"]), 10)

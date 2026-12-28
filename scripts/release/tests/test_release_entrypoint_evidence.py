@@ -71,6 +71,12 @@ class SourceOnlyEntrypointTests(unittest.TestCase):
             ("post_beta_profile.py", "check", "--root", str(ROOT)),
             ("check_context_version.py",),
             ("check_python_coverage.py", "/tmp/not-opened-coverage.json"),
+            (
+                "prepare_benchmark_counter.py",
+                "/tmp/not-opened-counter.whl",
+                "/tmp/not-created-counter",
+            ),
+            ("prepare_benchmark_crypto.py", "/tmp/not-created-crypto"),
             ("context_dependency_evidence.py", "python"),
             (
                 "context_feature_qualification.py",

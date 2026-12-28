@@ -16,6 +16,13 @@ from typing import Any, cast
 MAX_ROW = 4 * 1024**2
 MAX_JOURNAL = 2 * 1024**3
 RESOLUTION_NS = 1000
+WINDOWS = "x86_64-pc-windows-msvc"
+WINDOWS_ACTIVE = "QueryUnbiasedInterruptTimePrecise"
+CONTINUOUS = {
+    "aarch64-apple-darwin": "mach_continuous_time",
+    "x86_64-unknown-linux-gnu": "CLOCK_BOOTTIME",
+    WINDOWS: "QueryInterruptTimePrecise",
+}
 ROLES = ("host", "worker", *(f"python-{i}" for i in range(6)), *(f"node-{i}" for i in range(6)))
 
 
@@ -34,6 +41,8 @@ class ClockObserver:
     def __init__(self) -> None:
         self.numer, self.denom = 1, 1
         self.lib: Any = None
+        self.monotonic = time.monotonic_ns
+        implementation = time.get_clock_info("monotonic").implementation
         if sys.platform == "darwin":
             self.lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
             self.lib.mach_timebase_info.argtypes = [ctypes.POINTER(Timebase)]
@@ -47,6 +56,16 @@ class ClockObserver:
             )
             self.numer, self.denom = value.numer, value.denom
             self.source = "mach_continuous_time"
+        elif sys.platform == "win32":
+            # QPC alone is not an independent witness of time spent asleep.
+            self.lib = ctypes.WinDLL("kernel32", use_last_error=True)
+            self.source, implementation = CONTINUOUS[WINDOWS], WINDOWS_ACTIVE
+            self.numer = 100
+            for name in (self.source, implementation):
+                function = getattr(self.lib, name)
+                function.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
+                function.restype = None
+            self.monotonic = lambda: self.windows_ns(WINDOWS_ACTIVE)
         else:
             require(
                 sys.platform == "linux" and hasattr(time, "CLOCK_BOOTTIME"), "suspend-aware clock profile unsupported"
@@ -57,18 +76,24 @@ class ClockObserver:
             "continuous_source": self.source,
             "timebase_numer": self.numer,
             "timebase_denom": self.denom,
-            "monotonic_implementation": time.get_clock_info("monotonic").implementation,
+            "monotonic_implementation": implementation,
         }
 
+    def windows_ns(self, name: str) -> int:
+        ticks = ctypes.c_uint64()
+        getattr(self.lib, name)(ctypes.byref(ticks))
+        return ticks.value * self.numer
+
     def sample(self) -> dict[str, int]:
-        start = time.monotonic_ns()
+        start = self.monotonic()
         wall = time.time_ns()
-        continuous = (
-            int(self.lib.mach_continuous_time()) * self.numer // self.denom
-            if self.lib is not None
-            else time.clock_gettime_ns(int(getattr(time, self.source)))
-        )
-        end = time.monotonic_ns()
+        if self.source == CONTINUOUS[WINDOWS]:
+            continuous = self.windows_ns(self.source)
+        elif self.lib is not None:
+            continuous = int(self.lib.mach_continuous_time()) * self.numer // self.denom
+        else:
+            continuous = time.clock_gettime_ns(int(getattr(time, self.source)))
+        end = self.monotonic()
         require(0 < start <= end and wall > 0 and continuous > 0, "invalid host clocks")
         return {"monotonic_ns": start, "monotonic_end_ns": end, "wall_time_ns": wall, "boot_time_ns": continuous}
 
@@ -132,10 +157,14 @@ def replay(directory: Path) -> dict[str, Any]:
         and clock_id["schema"] == "cigar.host-clock.v2",
         "missing bracketed suspend-aware clock registration",
     )
-    source = "mach_continuous_time" if plan.get("platform") == "aarch64-apple-darwin" else "CLOCK_BOOTTIME"
+    source = CONTINUOUS.get(plan.get("platform"))
     require(
-        plan.get("platform") in {"aarch64-apple-darwin", "x86_64-unknown-linux-gnu"}
+        source is not None
         and clock_id["continuous_source"] == source
+        and (plan["platform"] != WINDOWS or (
+            clock_id["monotonic_implementation"] == WINDOWS_ACTIVE
+            and (clock_id["timebase_numer"], clock_id["timebase_denom"]) == (100, 1)
+        ))
         and all(type(clock_id[k]) is int and 0 < clock_id[k] <= 2**32 - 1 for k in ("timebase_numer", "timebase_denom"))
         and isinstance(clock_id["monotonic_implementation"], str)
         and 0 < len(clock_id["monotonic_implementation"]) <= 128,
@@ -144,7 +173,8 @@ def replay(directory: Path) -> dict[str, Any]:
     config = plan["configuration"]
     require(
         config["purpose"] in {"acceptance", "diagnostic"}
-        and config["study"] in {"uninterrupted", "recovery"}
+        and (config["study"] in {"uninterrupted", "recovery"}
+             or (config["study"] == "windows-mixed" and plan["platform"] == WINDOWS))
         and type(config["seconds"]) is int
         and 60 <= config["seconds"] <= 259200
         and config["max_unexplained_gap_seconds"] == 5
@@ -152,7 +182,8 @@ def replay(directory: Path) -> dict[str, Any]:
         "unsupported clock study limits",
     )
     full = 259200 if config["study"] == "uninterrupted" else 86400
-    require(config["purpose"] != "acceptance" or config["seconds"] == full, "shortened acceptance")
+    require(config["seconds"] <= full and (config["purpose"] != "acceptance" or config["seconds"] == full),
+            "shortened acceptance")
     process = rows(directory / "process-observations.jsonl", 64 * 1024)
     continuous_range: tuple[int, int] | None = None
     origin_range: tuple[int, int] | None = None

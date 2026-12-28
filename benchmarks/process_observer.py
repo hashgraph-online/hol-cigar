@@ -1,4 +1,4 @@
-"""Lightweight unchanged OS birth/RSS primitives; no workload or SDK imports."""
+"""OS birth and resident memory observations without workload or SDK imports."""
 
 import ctypes
 import hashlib
@@ -72,12 +72,63 @@ def linux_birth(stat: str, boot_id: str, pid: int) -> str:
     return hashlib.sha256(encoded(["linux", boot_id, pid, values[19]])).hexdigest()
 
 
+class ProcessMemoryCounters(ctypes.Structure):
+    # PROCESS_MEMORY_COUNTERS uses SIZE_T (pointer-sized) after two DWORDs.
+    _fields_ = [
+        ("cb", ctypes.c_uint32),
+        ("faults", ctypes.c_uint32),
+        ("peak", ctypes.c_size_t),
+        ("working_set", ctypes.c_size_t),
+        ("quota_and_pagefile", ctypes.c_size_t * 6),
+    ]
+
+
+class WindowsObserver:
+    """Keep the same process object open across both liveness checks and RSS."""
+
+    def __init__(self) -> None:
+        self.api = ctypes.WinDLL("kernel32", use_last_error=True)
+        handle, dword = ctypes.c_void_p, ctypes.c_uint32
+        filetime = ctypes.POINTER(ctypes.c_uint64)
+        for function, result, args in (
+            (self.api.OpenProcess, handle, [dword, ctypes.c_int, dword]),
+            (self.api.GetProcessTimes, ctypes.c_int, [handle, filetime, filetime, filetime, filetime]),
+            (self.api.K32GetProcessMemoryInfo, ctypes.c_int, [handle, ctypes.POINTER(ProcessMemoryCounters), dword]),
+            (self.api.WaitForSingleObject, dword, [handle, dword]),
+            (self.api.CloseHandle, ctypes.c_int, [handle]),
+        ):
+            function.argtypes, function.restype = args, result
+
+    def read(self, pid: int, *, memory: bool) -> tuple[str, int]:
+        require(type(pid) is int and 0 < pid < 2**32, "invalid observed PID")
+        # SYNCHRONIZE and PROCESS_QUERY_LIMITED_INFORMATION. No inherited handles.
+        handle = self.api.OpenProcess(0x100000 | 0x1000, False, pid)
+        require(handle, "process handle unavailable")
+        try:
+            require(self.api.WaitForSingleObject(handle, 0) == 258, "process not live")
+            times = [ctypes.c_uint64() for _ in range(4)]
+            require(self.api.GetProcessTimes(handle, *(ctypes.byref(t) for t in times))
+                    and times[0].value > 0, "OS process start unavailable")
+            counters = ProcessMemoryCounters()
+            if memory:
+                counters.cb = ctypes.sizeof(counters)
+                require(self.api.K32GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb)
+                        and counters.working_set > 0, "RSS unavailable")
+            require(self.api.WaitForSingleObject(handle, 0) == 258, "process exited during observation")
+            birth = hashlib.sha256(encoded(["win32", pid, times[0].value])).hexdigest()
+            return birth, int(counters.working_set)
+        finally:
+            require(self.api.CloseHandle(handle), "process handle close failed")
+
+
 class ProcessObserver:
     """Read a start identity before and after RSS to detect reuse during sampling."""
 
     def __init__(self) -> None:
-        require(sys.platform in ("darwin", "linux"), "OS observer profile unsupported")
-        if sys.platform == "darwin":
+        require(sys.platform in ("darwin", "linux", "win32"), "OS observer profile unsupported")
+        if sys.platform == "win32":
+            self.windows = WindowsObserver()
+        elif sys.platform == "darwin":
             self.lib = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
             self.lib.proc_pidinfo.argtypes = [
                 ctypes.c_int,
@@ -95,6 +146,8 @@ class ProcessObserver:
             )
 
     def birth(self, pid: int) -> str:
+        if sys.platform == "win32":
+            return self.windows.read(pid, memory=False)[0]
         if sys.platform == "darwin":
             info = BsdInfo()
             size = ctypes.sizeof(info)
@@ -105,13 +158,11 @@ class ProcessObserver:
             error_number = ctypes.get_errno()
             if returned != size or info.words[3] != pid or info.start_seconds <= 0:
                 error = ValueError("OS process start unavailable")
-                setattr(error, "darwin_birth_failure", {
-                    "schema": "cigar.darwin-birth-failure.v1", "pid": pid,
-                    "errno": error_number, "returned_bytes": returned, "expected_bytes": size,
-                    "pid_matches": info.words[3] == pid,
-                    "start_time_present": info.start_seconds > 0,
-                    "observed_ns": str(time.monotonic_ns()),
-                })
+                vars(error)["darwin_birth_failure"] = {
+                    "schema": "cigar.darwin-birth-failure.v1", "pid": pid, "errno": error_number,
+                    "returned_bytes": returned, "expected_bytes": size, "pid_matches": info.words[3] == pid,
+                    "start_time_present": info.start_seconds > 0, "observed_ns": str(time.monotonic_ns()),
+                }
                 raise error
             return hashlib.sha256(encoded(["darwin", pid, info.start_seconds, info.start_microseconds])).hexdigest()
         try:
@@ -123,6 +174,9 @@ class ProcessObserver:
 
     def sample(self, pid: int) -> dict[str, int | str]:
         require(type(pid) is int and pid > 0, "invalid observed PID")
+        if sys.platform == "win32":
+            birth, rss = self.windows.read(pid, memory=True)
+            return {"pid": pid, "birth_id": birth, "rss_bytes": rss}
         birth = self.birth(pid)
         if sys.platform == "darwin":
             info = TaskInfo()

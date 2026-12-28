@@ -71,6 +71,14 @@ class Actor:
             # Read-only measurement references before SDK Process.close invalidates PID access.
             self.exporter_pid = self.consumer._process.pid
             self.exporter_popen = self.consumer._process._popen
+            # spawn() returns before the child has finished loading Python.
+            # Join the original process only after its provider is ready, within
+            # the existing startup watchdog and coordinator deadline.
+            while self.consumer.diagnostics()["state"] == "starting":
+                self.check()
+                time.sleep(0.005)
+            require(self.consumer.diagnostics()["state"] == "ready")
+            require(self.consumer._process.pid == self.exporter_pid)
             self.trace["exporter_acquisition"] = own_identity(self.exporter_pid, end_ns=self.end)
             self.trace["exporter_instrumentation"] = "read-only retained _popen.returncode; no competing wait/poll"
         self.client = sdk.LocalContextClient(
@@ -190,7 +198,7 @@ class Actor:
             now = time.monotonic_ns()
             if not diagnostic["in_flight"] and self.trace["blocked"] is None:
                 self.trace["last_no_flight_ns"] = diagnostic_begin
-            if blocked.exists() and self.trace["blocked"] is None:
+            if (self.directory / "blocked.ready").exists() and self.trace["blocked"] is None:
                 self.trace["blocked"] = read_json(blocked)
                 self.trace["observed_block_receipt_ns"] = time.monotonic_ns()
             if self.trace["blocked"] and diagnostic["state"] == "ready" and diagnostic["in_flight"]:
@@ -344,10 +352,33 @@ def main():
         emit(value)
 
 
+def failure_frame(error):
+    roles = {
+        "telemetry_overhead_actor.py": "python-actor",
+        "telemetry_overhead_support.py": "python-support",
+        "native_process.py": "sdk-process",
+        "telemetry_isolation.py": "sdk-isolation",
+        "telemetry.py": "sdk-telemetry",
+        "broker.py": "sdk-broker",
+    }
+    frames = []
+    tb = error.__traceback__
+    while tb is not None and len(frames) < 8:
+        name = Path(tb.tb_frame.f_code.co_filename).name
+        frames.append({"role": roles.get(name, "other"), "line": tb.tb_lineno})
+        tb = tb.tb_next
+    kind = type(error).__name__
+    return {"status": "actor-failed", "witness": {
+        "schema": "cigar.telemetry-overhead.actor-failure.v1", "phase": "unknown",
+        "type": kind if kind in {"ValueError", "TimeoutError", "TypeError", "RuntimeError", "OSError"} else "Other",
+        "frames": frames, "frames_capped": tb is not None, "source_scope": "sanitized-python-traceback",
+    }}
+
+
 if __name__ == "__main__":
     try:
         main()
-    except BaseException:
+    except BaseException as error:
         # No exception text, query, grant, ticket or arbitrary module output.
-        print('{"status":"actor-failed"}', flush=True)
+        emit(failure_frame(error))
         raise SystemExit(1) from None

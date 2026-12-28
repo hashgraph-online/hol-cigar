@@ -1,0 +1,135 @@
+{
+  "release": "0.15.0",
+  "disposition": "open",
+  "evidence_directory": "cigar-0.15.0-windows-telemetry-f478ccce-20261216",
+  "hosted_archives_equal": 11,
+  "windows_archive_inspection_only": {
+    "candidate_sha256": "b5e7e6ebc42ad5db17361abe4bc88903d2756d9a421d1823d243f5b3dd1fad4f",
+    "source_commit": "f478ccce26f6a1e4c56caef2328a35e83e1d3211",
+    "tree": "f2b0e76961c5ca0756317afc50c7fa081d12fa64",
+    "source_archive_sha256": "f5d231ce4f6a8fbdcdf1ff908c4b06fe7db2f43def7e2b44b087bf2773319dde",
+    "target": "x86_64-pc-windows-msvc",
+    "worker_sha256": "82c01cee911c0044ba0cf7bccdb8a1263e06900ac76e2dd824263d415577c1e6",
+    "archives": {
+      "python": "e95e7d569e85a11d45a5055f75cd41484222f3de05fef5af616a3d4c8daa5186",
+      "node": "0095eeea878325a6f87028151807201a413c684d2552041912a49e3cd594a076"
+    },
+    "members_sha256": {
+      "python": "40928b0ead277d4de79e6bbc91ad897e9d799392056c1a83e237513e3317c540",
+      "node": "d7e70867609cf34165b7c49428c72fa60a8c562c6ae94fed752b5e74bd03cc4d"
+    }
+  },
+  "installed_diagnostic": {
+    "archives": {
+      "node": "0095eeea878325a6f87028151807201a413c684d2552041912a49e3cd594a076",
+      "python": "fcf261fdec6c9c1b2400ea3df9e38c1133f3d79b8f1881b2a39b1614d97c8fb1"
+    },
+    "candidate_sha256": "b5e7e6ebc42ad5db17361abe4bc88903d2756d9a421d1823d243f5b3dd1fad4f",
+    "members_sha256": {
+      "node": "d7e70867609cf34165b7c49428c72fa60a8c562c6ae94fed752b5e74bd03cc4d",
+      "python": "f7e6a0b08693c10dad66d8fff4ce66562ae62aa978230eca69d8bc8928ee6170"
+    },
+    "source_archive_sha256": "f5d231ce4f6a8fbdcdf1ff908c4b06fe7db2f43def7e2b44b087bf2773319dde",
+    "source_commit": "f478ccce26f6a1e4c56caef2328a35e83e1d3211",
+    "target": "aarch64-apple-darwin",
+    "tree": "f2b0e76961c5ca0756317afc50c7fa081d12fa64",
+    "worker_sha256": "050e7386b04af3111b6ab1199418a7d5c08dfc83733b599a982cc65f5cf01341"
+  },
+  "installed_members_verified": {
+    "node": 244,
+    "python": 69
+  },
+  "windows_run_completed": false,
+  "windows_matrix_completed": false,
+  "dedicated_paired_blocks": 0,
+  "median_telemetry_overhead": null,
+  "release_qualified": false,
+  "mixed": {
+    "seconds": 605,
+    "total_cycles": 7260,
+    "maintenance": {
+      "mutation": 10,
+      "proposal": 2,
+      "renewal": 5,
+      "revocation": 1
+    },
+    "clock_consistency": true,
+    "memory_plateau": null
+  },
+  "storage": {
+    "disk_full": false,
+    "observations_sha256": "a6dae5694e3c7c51dcb6c48b244bafb1e138b54b441d9eb42f1ccd2b29467a49",
+    "plan_sha256": "ab5669876a33d97ffcafb6171780679720bd4da84e264177debdd0678daea3f6",
+    "verified_stores": {
+      "sqlite-checkpoint.v1": [
+        "source",
+        "backup",
+        "restored",
+        "migrated"
+      ],
+      "sqlite-rows.v1": [
+        "source",
+        "backup",
+        "restored"
+      ]
+    },
+    "windows_matrix": false
+  },
+  "telemetry": {
+    "registered_inputs_verified": 5333,
+    "cells": [
+      {
+        "mode": "disabled",
+        "cycles": 687,
+        "processes": 14
+      },
+      {
+        "mode": "healthy",
+        "cycles": 494,
+        "processes": 26,
+        "max_sampled_queued_per_actor": 13,
+        "capacity_per_actor": 256,
+        "dropped": 0,
+        "queued_at_close": 0,
+        "unknown_delivery": 0
+      },
+      {
+        "mode": "outage",
+        "cycles": 481,
+        "processes": 26,
+        "max_sampled_queued_per_actor": 67,
+        "capacity_per_actor": 256,
+        "dropped": 0,
+        "queued_at_close": 736,
+        "unknown_delivery": 226,
+        "whole_successful_calls_during_outage": 717,
+        "fewest_per_actor": 56
+      }
+    ]
+  },
+  "attempts": {
+    "mixed-01": "125-second diagnostic",
+    "mixed-02": "605-second diagnostic",
+    "mixed-03": "65-second sqlite-rows.v1 smoke run with 780 cycles. Operations, clocks and live installed files replayed.",
+    "faults-01": "Excluded. File permissions could mask intended faults.",
+    "faults-02": "Corrected private stores with mixed-01",
+    "faults-03": "Corrected private stores with mixed-02. No disk pressure.",
+    "telemetry-01": "Failed at healthy startup with cleanup errors.",
+    "telemetry-02": "Healthy completed. Outage failed during receipt publication.",
+    "telemetry-03": "Baseline and both functional cells replayed. Source preimages retained.",
+    "telemetry-04": "Baseline and both functional cells replayed after registration checks. No paired study."
+  },
+  "sha256": {
+    "installed/result.json": "204d088f448bf80257c55077ec0e43947fa026a46c18a50028ddde64d5c78b5c",
+    "mixed-02/plan.json": "1baf60490d2844e5847037d9ec17f1accf72edeb9504063557badf1481581e5d",
+    "mixed-02/observations.jsonl": "35806971f4956e04aaad93c6676c237a7e9f0588e5b7b00e61f34d7cab0aecf3",
+    "mixed-02/process-observations.jsonl": "ba17ae44f09ef57486a9d206c3567e6d246ed6e81cbdf31c13249cd570e7f323",
+    "mixed-03/plan.json": "02a324861475430b422612945284f482f7f6f17dccbc184edeea9de2d5381f93",
+    "mixed-03/result.json": "7b6f62e2cf6a8724173c2fcb5ff182caa6c5dc203e0275b56d27e6197b488587",
+    "faults-03/plan.json": "ab5669876a33d97ffcafb6171780679720bd4da84e264177debdd0678daea3f6",
+    "faults-03/observations.json": "a6dae5694e3c7c51dcb6c48b244bafb1e138b54b441d9eb42f1ccd2b29467a49",
+    "telemetry-f478ccce-20261216-04/plan.json": "171e75f0c183deb961e3d5b939b6c3314ae593ada96065040ee7facf2a457972",
+    "joint-review-01.json": "7d46e1972f75493fffb8f889a794b504b7e7f05661efcb3d9cd874162d94e242",
+    "joint-review-02.json": "15afd7758bca3c2cce3f380a2d27f4613307341511a51b1ca8368a1ecb89f306"
+  }
+}

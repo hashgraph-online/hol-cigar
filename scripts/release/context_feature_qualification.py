@@ -33,6 +33,9 @@ DEPENDENCIES = (
     "benchmarks/broker_load_actor.py",
     "benchmarks/broker_load_actor.mjs",
     "benchmarks/node_resources.mjs",
+    "benchmarks/process_observer.py",
+    "benchmarks/mixed_memory_resources.py",
+    "benchmarks/node_sdk_resources.mjs",
     "sdk/fixtures/reference-apps-v1.json",
 )
 PLATFORMS = {
@@ -543,27 +546,8 @@ def replay_study(root, study, registration, modules):
                 "FeatureOriginalSoakConfiguration",
             )
         else:
-            require(
-                config["study"] in {"uninterrupted", "recovery"}
-                and config["purpose"] in {"acceptance", "diagnostic"},
-                "FeatureEnduranceConfiguration",
-            )
-            duration = 259200 if config["study"] == "uninterrupted" else 86400
-            require(
-                config["seconds"] <= duration
-                and (
-                    config["purpose"] != "acceptance" or config["seconds"] == duration
-                ),
-                "FeatureEnduranceDuration",
-            )
-            periods = dict(modules["memory"].PERIODS)
-            if config["study"] == "recovery":
-                periods["restart"] = 3600
-            require(
-                config["periods_seconds"] == periods
-                and plan["inputs"]["harness/broker_endurance.py"]
-                == registration["sources"]["benchmarks/broker_endurance.py"],
-                "FeatureEnduranceProducer",
+            check_endurance_plan(
+                plan, candidate, registration["sources"], modules["memory"]
             )
             memory_plan = read_json(directory / "memory-plan.json")
             require(
@@ -605,6 +589,58 @@ def replay_study(root, study, registration, modules):
         "reducer_result": result,
         "release_qualified": False,
     }
+
+
+def check_endurance_plan(plan, candidate, sources, memory):
+    """Bind the schedule and every extra frozen producer to the registered target."""
+    config = plan["configuration"]
+    study = config["study"]
+    require(
+        study in memory.DURATIONS
+        and config["purpose"] in {"acceptance", "diagnostic"}
+        and plan["platform"] == candidate["platform"]
+        and (study != "windows-mixed" or plan["platform"] == memory.WINDOWS)
+        and type(config["cadence_seconds"]) is int
+        and config["cadence_seconds"] == 1
+        and config["storage"] == "sqlite"
+        and config["storage_mode"] in {"sqlite-checkpoint.v1", "sqlite-rows.v1"},
+        "FeatureEnduranceConfiguration",
+    )
+    duration = memory.DURATIONS[study]
+    require(
+        type(config["seconds"]) is int
+        and 60 <= config["seconds"] <= duration
+        and (
+            config["purpose"] != "acceptance"
+            or (
+                config["seconds"] == duration
+                and plan.get("dedicated_host") is True
+                and plan.get("worker_commit") == candidate["source_commit"]
+                and (study != "windows-mixed" or bool(plan.get("installation")))
+            )
+        ),
+        "FeatureEnduranceDurationOrHost",
+    )
+    periods = dict(memory.PERIODS)
+    if study == "recovery":
+        periods["restart"] = 3600
+    require(
+        config["periods_seconds"] == periods
+        and all(
+            plan["inputs"].get("harness/" + name) == sources["benchmarks/" + name]
+            for name in (
+                "broker_endurance.py",
+                "endurance_evidence.py",
+                "endurance_clock_evidence.py",
+                "node_sdk_resources.mjs",
+                "mixed_memory_resources.py",
+                "process_observer.py",
+            )
+        )
+        and plan["inputs"].get("harness/plan.md")
+        == sources["docs/proposals/context-sdk-0.15.0-release-plan.md"],
+        "FeatureEnduranceProducer",
+    )
 
 
 def identities_commit(registration, name):

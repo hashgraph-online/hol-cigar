@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import endurance_clock_evidence as clock
 
@@ -83,6 +83,36 @@ def fixture():
 
 
 class ClockTests(unittest.TestCase):
+    def test_windows_uses_distinct_active_and_continuous_clocks(self):
+        api = Mock()
+        ticks = iter((1000, 1004))
+        api.QueryUnbiasedInterruptTimePrecise.side_effect = lambda p: setattr(p._obj, "value", next(ticks))
+        api.QueryInterruptTimePrecise.side_effect = lambda p: setattr(p._obj, "value", 2001)
+        with (patch.object(sys, "platform", "win32"),
+              patch.object(clock.ctypes, "WinDLL", create=True, return_value=api)):
+            observer = clock.ClockObserver()
+            sample = observer.sample()
+        self.assertEqual(sample["boot_time_ns"], 200100)
+        self.assertEqual((sample["monotonic_ns"], sample["monotonic_end_ns"]), (100000, 100400))
+
+        def windows(plan, rows, projected):
+            plan.update(platform=clock.WINDOWS, host_clock=dict(observer.identity))
+            plan["configuration"]["study"] = "windows-mixed"
+
+        def suspended(plan, rows, projected):
+            windows(plan, rows, projected)
+            rows[-1]["host_clock"]["boot_time_ns"] += 10**9
+
+        def substituted(plan, rows, projected):
+            windows(plan, rows, projected)
+            plan["host_clock"]["monotonic_implementation"] = "QueryPerformanceCounter"
+
+        self.assertTrue(self.run_case(windows)["clock_consistency_passed"])
+        with self.assertRaisesRegex(ValueError, "suspension"):
+            self.run_case(suspended)
+        with self.assertRaisesRegex(ValueError, "clock identity"):
+            self.run_case(substituted)
+
     def run_case(self, mutate=None):
         plan, primary, projected = fixture()
         if mutate:

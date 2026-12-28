@@ -114,7 +114,9 @@ def prepare(config_path, output):
     fixture_pin = pin(source / "broker_load.v1.json")
     require(fixture_pin["sha256"] == reduction.FIXTURE_SHA256)
     roots = [Path(config[name]) for name in ("study_root", "feasibility_root")]
-    require(all(root.is_absolute() and not root.exists() for root in roots) and roots[0] != roots[1])
+    roots.append(roots[1].with_name(roots[1].name + "-functional"))
+    require(all(root.is_absolute() and not root.exists() and not root.is_symlink() for root in roots)
+            and len(set(roots)) == 3)
     for root in roots:
         require(root.parent.is_dir() and not root.parent.is_symlink())
     manifest = {
@@ -134,6 +136,7 @@ def prepare(config_path, output):
         "archives": catalog["archives"],
         "study_root": str(roots[0]),
         "feasibility_root": str(roots[1]),
+        "functional_root": str(roots[2]),
         "host_admission": config["host_admission"],
         "feasibility_admission": config["feasibility_admission"],
         "bounds": {
@@ -225,7 +228,7 @@ def parse_actor_failure_frame(frame):
     """Closed diagnostic claims only; never qualification or raw exception text."""
     require(type(frame) is dict and frame.get("status") == "actor-failed", "OverheadActorFailureFrame")
     if set(frame) == {"status"}:
-        return None  # Historical/Python actor has no source-point claim.
+        return None  # Historical actor without a source-point claim.
     require(set(frame) == {"status", "witness"}, "OverheadActorFailureFrame")
     witness = frame["witness"]
     require(
@@ -238,16 +241,20 @@ def parse_actor_failure_frame(frame):
         witness["phase"]
         in {"startup", "bind-deadline", "warmup", "barrier", "arm", "measure", "settle", "close", "unknown"}
     )
-    require(witness["type"] in {"SnapshotRace", "TypeError", "RangeError", "SyntaxError", "Error", "Other"})
-    require(witness["source_scope"] == "sanitized-rendered-stack-claim")
+    if witness["source_scope"] == "sanitized-python-traceback":
+        require(witness["type"] in {"ValueError", "TimeoutError", "TypeError", "RuntimeError", "OSError", "Other"})
+        roles = {"python-actor", "python-support", "sdk-process", "sdk-isolation",
+                 "sdk-telemetry", "sdk-broker", "other"}
+    else:
+        require(witness["type"] in {"SnapshotRace", "TypeError", "RangeError", "SyntaxError", "Error", "Other"})
+        require(witness["source_scope"] == "sanitized-rendered-stack-claim")
+        roles = {"node-actor", "node-factory", "sdk-isolation", "sdk-telemetry", "sdk-context", "sdk-broker"}
     require(type(witness["frames_capped"]) is bool)
     require(type(witness["frames"]) is list and len(witness["frames"]) <= 8)
     frames = []
     for row in witness["frames"]:
         require(type(row) is dict and set(row) == {"role", "line"})
-        require(
-            row["role"] in {"node-actor", "node-factory", "sdk-isolation", "sdk-telemetry", "sdk-context", "sdk-broker"}
-        )
+        require(row["role"] in roles)
         require(type(row["line"]) is int and 0 < row["line"] < 100_000_000)
         frames.append({"role": row["role"], "line": row["line"]})
     result = {**witness, "frames": frames}
@@ -927,34 +934,47 @@ def cohort_monitor(root, temporary, study, plan, capture):
     resource_check(root, temporary, study, plan["main_capacity_path"])
 
 
-def run(plan_path, *, feasibility=False, admission_pin=None, feasibility_pin=None):
+def run(plan_path, *, feasibility=False, functional=False, admission_pin=None, feasibility_pin=None):
     started = time.monotonic_ns()
     study = Budget(started, started + STUDY_SECONDS * 1_000_000_000)
     signal.signal(signal.SIGALRM, study.alarm)
     signal.setitimer(signal.ITIMER_REAL, STUDY_SECONDS)
+    require(not (feasibility and functional))
+    plan_pin = pin(plan_path, study)
     plan = read_json(plan_path)
+    authenticate(plan_pin, study)
     validate_registration(plan["registration"])
-    if not feasibility:
-        validate_host_admission(plan, pin(plan_path), admission_pin)
+    measurement = not (feasibility or functional)
+    if measurement:
+        validate_host_admission(plan, plan_pin, admission_pin)
         require(feasibility_pin is not None and feasibility_pin["path"] == plan["feasibility_admission"])
         authenticate(feasibility_pin, study)
         admitted = read_json(feasibility_pin["path"])
         require(admitted["schema"] == "cigar.telemetry-overhead.baseline-review.v1" and admitted["passed"] is True)
-        require(admitted["plan_sha256"] == pin(plan_path, study)["sha256"] and admitted["baseline_only"] is True)
-    root = Path(plan["feasibility_root"] if feasibility else plan["study_root"])
+        require(admitted["plan_sha256"] == plan_pin["sha256"] and admitted["baseline_only"] is True)
+    if functional:
+        # Enabled-only native checks have no control and cannot generate a study manifest.
+        root = Path(plan["functional_root"])
+        cells = [(0, "healthy"), (0, "outage")]
+        manifest_name, schema = "functional.json", "functional"
+    elif feasibility:
+        root = Path(plan["feasibility_root"])
+        cells = [(0, "disabled")]
+        manifest_name, schema = "feasibility.json", "feasibility"
+    else:
+        root = Path(plan["study_root"])
+        cells = [(b, mode) for b, order in enumerate(plan["registration"]["order"]) for mode in order]
+        manifest_name, schema = "manifest.json", "manifest"
     root.mkdir(mode=0o700)
     journal = root / "groups"
     journal.mkdir(mode=0o700)
     temporary = root / "tmp"
     temporary.mkdir(mode=0o700)
-    cells = (
-        [(0, "disabled")]
-        if feasibility
-        else [(b, mode) for b, order in enumerate(plan["registration"]["order"]) for mode in order]
-    )
     receipts = []
+    cell_pins = []
     for block, mode in cells:
         study.check()
+        authenticate(plan_pin, study)
         beginning = time.monotonic_ns()
         end = min(study.end_ns, beginning + COHORT_SECONDS * 1_000_000_000)
         capture = root / f"owner-{block}-{mode}"
@@ -966,7 +986,7 @@ def run(plan_path, *, feasibility=False, admission_pin=None, feasibility_pin=Non
             str(Path(plan["source"]) / "telemetry_overhead.py"),
             "cell",
             str(plan_path),
-            pin(plan_path, study)["sha256"],
+            plan_pin["sha256"],
             str(block),
             mode,
             str(root),
@@ -1016,8 +1036,11 @@ def run(plan_path, *, feasibility=False, admission_pin=None, feasibility_pin=Non
                 },
             )
             return 1
+        cell_pins.append(pin(root / f"block-{block}-{mode}" / "cell-result.json", study))
+    authenticate(plan_pin, study)
     manifest_cells = []
-    for block, mode in cells:
+    for (block, mode), cell_pin in zip(cells, cell_pins, strict=True):
+        authenticate(cell_pin, study)
         cell_result = read_json(root / f"block-{block}-{mode}" / "cell-result.json")
         require(cell_result["passed"] is True)
         manifest_cells.append(
@@ -1031,12 +1054,10 @@ def run(plan_path, *, feasibility=False, admission_pin=None, feasibility_pin=Non
                 ],
             }
         )
-    publish(
-        root / "feasibility.json" if feasibility else root / "manifest.json",
+    manifest_pin = publish(
+        root / manifest_name,
         {
-            "schema": "cigar.telemetry-overhead.feasibility.v1"
-            if feasibility
-            else "cigar.telemetry-overhead.manifest.v1",
+            "schema": f"cigar.telemetry-overhead.{schema}.v1",
             "registration": plan["registration"],
             "cells": manifest_cells,
         },
@@ -1045,10 +1066,16 @@ def run(plan_path, *, feasibility=False, admission_pin=None, feasibility_pin=Non
         root / "controller-result.json",
         {
             "owners": receipts,
+            "plan": plan_pin,
+            "manifest": manifest_pin,
+            "cell_pins": cell_pins,
+            "host_admission": admission_pin,
+            "feasibility_admission": feasibility_pin,
             "baseline_only": feasibility,
+            "functional_only": functional,
             "original_start_ns": started,
             "original_end_ns": study.end_ns,
-            "measurement_complete": not feasibility,
+            "measurement_complete": measurement,
             "overhead_qualified": False,
             "release_qualified": False,
         },
@@ -1058,7 +1085,7 @@ def run(plan_path, *, feasibility=False, admission_pin=None, feasibility_pin=Non
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("prepare", "feasibility", "run", "cell"))
+    parser.add_argument("operation", choices=("prepare", "feasibility", "functional", "run", "cell"))
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
     if args.operation == "prepare":
@@ -1072,6 +1099,9 @@ def main():
     if args.operation == "feasibility":
         require(len(args.paths) == 1)
         return run(Path(args.paths[0]), feasibility=True)
+    if args.operation == "functional":
+        require(len(args.paths) == 1)
+        return run(Path(args.paths[0]), functional=True)
     require(len(args.paths) == 3)
     plan = read_json(args.paths[0])
     admission = {

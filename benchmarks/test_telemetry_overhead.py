@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import telemetry_candidate as candidate
 import telemetry_overhead as coordinator
 import telemetry_overhead_actor as actor
 import telemetry_overhead_meter as meter
@@ -17,6 +18,46 @@ import telemetry_overhead_support as support
 
 
 class Contracts(unittest.TestCase):
+    def test_candidate_refuses_alternate_internally_consistent_reference(self):
+        reduction = coordinator.reduction
+        registration = {"seed": 17, "order": reduction.treatment_order(17),
+                        "fixture_sha256": reduction.FIXTURE_SHA256, "slots": list(reduction.SLOTS),
+                        "expected_rendered_sha256": ["0" * 64] * 12}
+        coordinator.validate_registration(registration)
+        with self.assertRaisesRegex(ValueError, "UnregisteredCandidateStudy"):
+            candidate.check_registration(registration)
+
+    def test_python_actor_does_not_open_a_partially_published_block_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client = actor.Actor.__new__(actor.Actor)
+            client.directory = Path(tmp).resolve()
+            client.client = Mock()
+            client.client.diagnostics.return_value = {"last_call": None}
+            client.diagnostics = Mock(return_value={"in_flight": 1, "state": "ready"})
+            client.trace = {"blocked": None}
+            client.intervals = []
+            path = client.directory / "blocked.json"
+            path.write_bytes(b"{")
+            client.observed(lambda: None, 0, "compile")
+            self.assertIsNone(client.trace["blocked"])
+            path.write_bytes(b'{"callback_entered_ns": "2"}')
+            (client.directory / "blocked.ready").touch()
+            client.observed(lambda: None, 0, "forget")
+            self.assertEqual(client.trace["blocked"], {"callback_entered_ns": "2"})
+
+    def test_python_actor_error_has_no_exception_message_or_filename(self):
+        try:
+            raise OSError("sensitive detail")
+        except OSError as error:
+            frame = actor.failure_frame(error)
+        claim = coordinator.parse_actor_failure_frame(frame)
+        self.assertEqual(claim["type"], "OSError")
+        self.assertNotIn("sensitive", json.dumps(claim))
+        self.assertNotIn(__file__, json.dumps(claim))
+        claim["frames"][0]["role"] = "node-actor"
+        with self.assertRaises(ValueError):
+            coordinator.parse_actor_failure_frame({"status": "actor-failed", "witness": claim})
+
     def test_actor_failure_closed_parser_refuses_unbounded_or_private_fields(self):
         witness = {
             "schema": "cigar.telemetry-overhead.actor-failure.v1",

@@ -101,9 +101,15 @@ execution. Its PROV check covers authored cardinality, rather than independent
 parsing. Task artifact joins do not authenticate the producer, target independence
 or external effects. Broker replay checks the producer's authored expected/observed
 consistency; it does not independently prove authority semantics or OS lifetime.
-Even empty rehashed expectation maps can satisfy the original broker comparison.
-The assessment reports these limitations explicitly. Broker replay imports the
-Unix `resource` module and is unsupported on Windows; it does not emulate a pass.
+The broker comparison rejects empty expectations, unknown refusal codes,
+missing fields and type mismatches. A well-formed expectation can still express
+the wrong policy for a given phase.
+The assessment reports these limitations explicitly. Broker replay now accepts
+the separate Windows x64 mixed study. An acceptance plan must bind the worker
+commit, the dedicated host declaration, the original full schedule, the frozen
+observer and the other producer sources. The Windows study must also identify
+an installed distribution. Use the [installed replay](context-sdk-0.15.0-windows-telemetry.md)
+to check that distribution and its fault results independently.
 
 The module is also available through
 `context_distribution_release.assess_feature_evidence(directory, registration_sha256)`.
