@@ -325,6 +325,8 @@ impl Runtime {
             "document_boundaries.v1",
             "source_batches.v1",
             "consume_ticket.v1",
+            "network_context_quarantine.v1",
+            "network_context_source_admission.v1",
             "storage_diagnostics.v1",
             "agent_capabilities.v1",
             "selection_policy.ranked.v1",
@@ -437,13 +439,13 @@ impl Drop for Runtime {
     }
 }
 
-pub(super) fn run() -> std::io::Result<()> {
+pub(super) fn run(network_context: bool) -> std::io::Result<()> {
     let mut input = std::io::stdin().lock();
     let mut output = std::io::stdout().lock();
     let Some(first) = host_frame(&mut input)? else {
         return Ok(());
     };
-    run_with_first(&mut input, &mut output, first, |_| Ok(()))
+    run_with_first(&mut input, &mut output, first, network_context, |_| Ok(()))
 }
 
 #[cfg(all(
@@ -458,18 +460,29 @@ pub(super) fn run_with_first(
     input: &mut impl BufRead,
     output: &mut impl Write,
     first: Vec<u8>,
+    network_context: bool,
     before_init: impl FnOnce(&HostCommand) -> std::io::Result<()>,
 ) -> std::io::Result<()> {
     let request = decode_host(&first).map_err(|_| unavailable())?;
     before_init(&request.command)?;
     let id = request.id;
-    let (runtime, hello) = match Runtime::start(request.command) {
+    let (runtime, mut hello) = match Runtime::start(request.command) {
         Ok(runtime) => runtime,
         Err(error) => {
             write_host(output, packet_error(id, error, false)?)?;
             return Ok(());
         }
     };
+    if !network_context {
+        hello
+            .get_mut("capabilities")
+            .and_then(Value::as_array_mut)
+            .ok_or_else(unavailable)?
+            .retain(|cap| {
+                !cap.as_str()
+                    .is_some_and(|name| name.starts_with("network_context_"))
+            });
+    }
     let encoded = encode(
         &Reply {
             protocol: BROKER_PROTOCOL.into(),
@@ -489,6 +502,22 @@ pub(super) fn run_with_first(
     )?;
     while let Some(frame) = host_frame(input)? {
         let request = decode_host(&frame).map_err(|_| unavailable())?;
+        if !network_context
+            && matches!(
+                request.command,
+                HostCommand::NetworkContextSubmit { .. }
+                    | HostCommand::NetworkContextStatus { .. }
+                    | HostCommand::NetworkContextReview { .. }
+                    | HostCommand::NetworkContextInstallSource { .. }
+                    | HostCommand::NetworkContextReadSource { .. }
+            )
+        {
+            write_host(
+                output,
+                packet_error(request.id, ErrorCode::AccessDenied, false)?,
+            )?;
+            continue;
+        }
         let close = matches!(request.command, HostCommand::Close {});
         write_host(output, runtime.call(request, frame.len())?)?;
         if close {
@@ -811,6 +840,10 @@ fn execute_host(
             broker.host_submit_network_context(package)?;
             Ok(Value::Null)
         }
+        HostCommand::NetworkContextStatus { package_id } => {
+            let review = broker.host_network_context_status(&package_id)?;
+            Ok(json!({"package_id":package_id,"review":review}))
+        }
         HostCommand::NetworkContextReview {
             package_id,
             decision,
@@ -818,6 +851,24 @@ fn execute_host(
         } => {
             broker.host_review_network_context(&package_id, &decision, reason.as_deref())?;
             Ok(Value::Null)
+        }
+        HostCommand::NetworkContextInstallSource {
+            package_id,
+            source,
+            expected,
+            documents,
+            provenance,
+        } => Ok(json!(broker.host_install_network_context_source(
+            &package_id,
+            &source,
+            &expected,
+            documents,
+            provenance,
+        )?)),
+        HostCommand::NetworkContextReadSource { package_id, source } => {
+            let (revision, documents) =
+                broker.host_read_network_context_source(&package_id, &source)?;
+            Ok(json!({"revision":revision,"documents":documents}))
         }
         HostCommand::Submission { ticket } => {
             let submission = broker.host_submission(&ticket, tokenizer)?;

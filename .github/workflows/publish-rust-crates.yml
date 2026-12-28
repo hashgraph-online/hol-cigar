@@ -130,6 +130,10 @@ jobs:
           manifest=crates/cigar-context/Cargo.toml
           sed -i -E "0,/^version = \"[^\"]+\"$/s//version = \"${VERSION}\"/" "$manifest"
           grep -qx "version = \"${VERSION}\"" "$manifest"
+          # The unpublished hook uses an exact path dependency on the same crate.
+          hook=crates/cigar-claude-hook/Cargo.toml
+          sed -i -E "/^hol-cigar = /s/version = \"=[^\"]+\"/version = \"=${VERSION}\"/" "$hook"
+          grep -Fq "hol-cigar = { version = \"=${VERSION}\"," "$hook"
           # Updates only this workspace's own entries in Cargo.lock.
           cargo update --workspace
           git diff --stat

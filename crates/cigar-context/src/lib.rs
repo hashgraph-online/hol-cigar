@@ -15,12 +15,14 @@ mod explain;
 mod graph;
 pub mod network;
 mod prompt;
+mod pytest_traceback;
 mod sections;
 mod sections_prose;
 mod select;
 mod snapshot;
 mod terms;
 mod tokenizer;
+pub mod tool_output;
 mod views;
 #[cfg(feature = "bpe")]
 #[path = "worker/mod.rs"]

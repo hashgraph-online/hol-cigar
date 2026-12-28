@@ -388,7 +388,7 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
 }
 
 #[test]
-fn network_context_review_is_journaled_and_restores_opaque_state() {
+fn network_context_review_and_source_are_journaled_and_restore_together() {
     for rows in [false, true] {
         round_trip_network_review(rows);
     }
@@ -421,11 +421,18 @@ fn round_trip_network_review(rows: bool) {
     };
 
     let (mut broker, mut persistence, _) = start();
+    let source = "network:durable-source";
+    let documents = vec![crate::Document::new(
+        "reviewed-context",
+        source,
+        "Reviewed context evidence",
+    )];
+    let source_digest = crate::network::network_context_source_digest(&documents).unwrap();
     let package = EncryptedNetworkContextPackage {
         schema_version: NETWORK_CONTEXT_PACKAGE_SCHEMA_V1.into(),
         package_id: "network-package".into(),
         network_id: "network:durable".into(),
-        source_digest: "a".repeat(64),
+        source_digest,
         revision: 1,
         disclosure_class: "summary".into(),
         expires_at: "2099-01-01T00:00:00Z".into(),
@@ -448,6 +455,26 @@ fn round_trip_network_review(rows: bool) {
         .host_review_network_context("network-package", "admit", None)
         .unwrap();
     persistence.commit(&broker, event, 0).unwrap();
+    let expected = broker.host_source_revision(source).unwrap();
+    let provenance = provenance();
+    let install = HostCommand::NetworkContextInstallSource {
+        package_id: "network-package".into(),
+        source: source.into(),
+        expected: expected.clone(),
+        documents: documents.clone(),
+        provenance: provenance.clone(),
+    };
+    let event = persistence.prepare(&broker, &install).unwrap().unwrap();
+    broker
+        .host_install_network_context_source(
+            "network-package",
+            source,
+            &expected,
+            documents,
+            provenance,
+        )
+        .unwrap();
+    persistence.commit(&broker, event, 0).unwrap();
     drop(persistence);
     drop(broker);
 
@@ -457,6 +484,15 @@ fn round_trip_network_review(rows: bool) {
     assert_eq!(records.len(), 1);
     assert_eq!(records[0].package.package_id, "network-package");
     assert_eq!(records[0].review, crate::NetworkContextReview::Admitted);
+    assert_eq!(
+        broker.host_network_context_status("network-package"),
+        Ok(&crate::NetworkContextReview::Admitted)
+    );
+    let (restored_revision, restored_documents) = broker
+        .host_read_network_context_source("network-package", source)
+        .unwrap();
+    assert_eq!(restored_revision.version, 1);
+    assert_eq!(restored_documents[0].text, "Reviewed context evidence");
 }
 
 #[test]

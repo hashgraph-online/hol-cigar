@@ -1785,7 +1785,9 @@ def _validate_command_metrics(
         or package_count <= 0
         or isinstance(collection_count, bool)
         or not isinstance(collection_count, int)
-        or collection_count != len(COVERAGE_COLLECTIONS)
+        # The independent properties workspace is an explicit execution in
+        # addition to the declared feature collections.
+        or collection_count != len(COVERAGE_COLLECTIONS) + 1
         or isinstance(property_executed, bool)
         or not isinstance(property_executed, int)
         or property_executed != 1
@@ -2356,6 +2358,52 @@ def _require_route_tool_authority(
         raise CommandPlaneError("reviewed tool authority is bound to another route")
 
 
+def _coverage_tool_binding(
+    root: Path, reviewed: dict[str, Any], executions: object
+) -> dict[str, object] | None:
+    identifiers = [
+        *(identifier for identifier, _ in _coverage_collection_commands(root)),
+        "report-json",
+        "report-lcov",
+    ]
+    fields = {
+        "id",
+        "command_sha256",
+        "stdout_bytes",
+        "stdout_sha256",
+        "stderr_bytes",
+        "stderr_sha256",
+    }
+    if (
+        not isinstance(executions, list)
+        or len(executions) != len(identifiers)
+        or any(
+            not isinstance(item, dict)
+            or set(item) != fields
+            or item["id"] != identifier
+            for item, identifier in zip(executions, identifiers)
+        )
+    ):
+        raise CommandPlaneError("coverage execution inventory differs from its plan")
+    binding = {
+        **reviewed,
+        "executions": [
+            {
+                **{key: value for key, value in item.items() if key != "id"},
+                "executable_sha256": reviewed["tools"]["cargo"],
+                "exit_code": 0,
+                "tool": "cargo",
+            }
+            for item in executions
+        ],
+    }
+    if reviewed["executions"] and reviewed["executions"] != binding["executions"]:
+        raise CommandPlaneError(
+            "coverage execution evidence differs from its tool binding"
+        )
+    return _reviewed_tool_authority(binding)
+
+
 def _receipt(
     *,
     root: Path,
@@ -2523,7 +2571,7 @@ def verify_record(
 ) -> dict[str, Any]:
     """Independently re-open and verify a published command receipt and attachment."""
 
-    _require_native_macos_arm64()
+    current_host = _require_native_macos_arm64()
     _require_clean_source(expected_source)
     source = source_binding(root)
     _require_clean_source(source)
@@ -2600,11 +2648,10 @@ def verify_record(
         or receipt.get("category") != "command-plane"
         or receipt.get("command") != expected_command
         or receipt.get("producer") != expected_producer
-        or receipt.get("tool_authority") != reviewed_tools
         or receipt.get("source") != source
         or receipt.get("source_descriptor_bound") is not False
         or receipt.get("source_archive_bound") is not False
-        or receipt.get("host") != _require_native_macos_arm64()
+        or receipt.get("host") != current_host
         or not isinstance(receipt.get("started_at"), str)
         or not receipt["started_at"]
         or not isinstance(receipt.get("finished_at"), str)
@@ -2628,6 +2675,15 @@ def verify_record(
     attachment_document = _load_canonical_document(
         attachment_payload, "xtask command attachment"
     )
+    if command_id == "test-coverage-verify" and reviewed_tools is not None:
+        coverage_details = attachment_document.get("details")
+        if not isinstance(coverage_details, dict):
+            raise CommandPlaneError("coverage attachment details are missing")
+        reviewed_tools = _coverage_tool_binding(
+            root, reviewed_tools, coverage_details.get("executions")
+        )
+    if receipt.get("tool_authority") != reviewed_tools:
+        raise CommandPlaneError("xtask command receipt tool authority differs")
     if attachment_relative is None:
         if set(attachment_document) != {
             "schema_version",
@@ -2772,6 +2828,8 @@ def _coverage_thresholds(root: Path) -> tuple[dict[str, float], str]:
     expected = {
         "coverage.line_percent": "line_percent",
         "coverage.branch_percent": "branch_percent",
+        "coverage.package_min_line_percent": "package_line_percent",
+        "coverage.package_min_branch_percent": "package_branch_percent",
     }
     thresholds: dict[str, float] = {}
     for metric_name, output_name in expected.items():
@@ -3451,10 +3509,13 @@ def _enforce_coverage_thresholds(
             percent = value.get("percent")
             if not isinstance(percent, (int, float)) or isinstance(percent, bool):
                 raise CommandPlaneError("coverage threshold metric is invalid")
-            if float(percent) < thresholds[threshold_name]:
+            threshold_key = threshold_name
+            if scope != "aggregate":
+                threshold_key = f"package_{threshold_name}"
+            if float(percent) < thresholds[threshold_key]:
                 raise CommandPlaneError(
                     f"{scope} {plural} coverage {float(percent):.6f}% is below "
-                    f"{thresholds[threshold_name]:.1f}%"
+                    f"{thresholds[threshold_key]:.1f}%"
                 )
 
 
@@ -4117,6 +4178,13 @@ def run_coverage(arguments: argparse.Namespace) -> dict[str, Any]:
                 "sha256": policy_sha256,
             },
         }
+        reviewed_binding = _reviewed_tool_authority_argument(
+            arguments.tool_authority_binding
+        )
+        if reviewed_binding is not None:
+            reviewed_binding = _coverage_tool_binding(
+                root, reviewed_binding, executions
+            )
     return publish_record(
         root=root,
         evidence_directory=arguments.evidence_dir,
@@ -4127,9 +4195,7 @@ def run_coverage(arguments: argparse.Namespace) -> dict[str, Any]:
         duration_ms=duration_ms,
         raw_metrics=metrics,
         raw_details=details,
-        tool_authority=_reviewed_tool_authority_argument(
-            arguments.tool_authority_binding
-        ),
+        tool_authority=reviewed_binding,
     )
 
 

@@ -13,3 +13,10 @@ Subagent handoffs require `CIGAR_CLAUDE_PLAN_ID`, `CIGAR_CLAUDE_HANDOFF_PROJECT_
 handoff and accepts it through the authenticated CLI identity. Only the resulting
 recipient-specific bundle is injected; a missing or rejected configuration produces the normal
 visible degraded marker.
+
+After a Bash tool call the hook may return `updatedToolOutput` with a compacted copy of the
+result. It removes only text with no information for the model: all-pass pytest progress dots
+(kept per file as `[N passed]`), the pytest banner's `platform`, `cachedir` and `plugins` lines,
+the padding of pytest section rules, and `index` lines in `git diff` file headers. Any line with a
+failure, error, skip or expected-failure mark is kept exactly. The compacted copy is computed from
+the hook payload alone and is never stored.
