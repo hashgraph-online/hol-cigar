@@ -124,6 +124,33 @@ class ReleaseAssessmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleaseError, "duplicate installed"):
             self.installed()
 
+    def test_only_signature_and_distribution_follow_assembly(self):
+        features = release.features
+        checks = [k for k in features.raw.PENDING if k != features.FINAL_ARTIFACT]
+        result = features.assembly_requirements(checks, {"study": True}, True)
+        self.assertEqual(result["pending_required_checks"], [features.FINAL_ARTIFACT])
+        self.assertTrue(result["feature_checks_for_assembly_passed"])
+        self.assertFalse(result["release_qualified"])
+        with self.assertRaisesRegex(ReleaseError, "premature"):
+            features.assembly_requirements(
+                [*checks, features.FINAL_ARTIFACT], {"study": True}, True
+            )
+        for check in checks:
+            remaining = [other for other in checks if other != check]
+            result = features.assembly_requirements(remaining, {"study": True}, True)
+            self.assertEqual(result["assembly_blockers"], [check])
+            self.assertFalse(result["feature_checks_for_assembly_passed"])
+        for studies, observed in (
+            ({"study": False}, True),
+            ({}, True),
+            ({"study": True}, False),
+        ):
+            self.assertFalse(
+                features.assembly_requirements(checks, studies, observed)[
+                    "feature_checks_for_assembly_passed"
+                ]
+            )
+
     def test_substituted_archive_or_provenance_fails(self):
         self.prov[0]["artifacts"] = {"worker": "different"}
         with self.assertRaisesRegex(ReleaseError, "matrix drift"):
@@ -236,6 +263,144 @@ class ReleaseAssessmentTests(unittest.TestCase):
         parts["clock"]["inputs_sha256"]["observations.jsonl"] = "8" * 64
         with self.assertRaisesRegex(ReleaseError, "same run"):
             release.features.join_endurance(parts, platform, "uninterrupted")
+
+    def windows_fixture(self):
+        features = release.features
+        self.comparison["source_archive"] = {"sha256": "d" * 64}
+        parts = self.run_parts(features.WINDOWS, "uninterrupted")
+        parts["memory"]["study"] = "windows-mixed"
+        parts["broker"]["total_cycles"] = 200
+        parts["broker"]["elapsed_seconds"] = parts["memory"]["elapsed_seconds"] = 86400
+        installed = {
+            "binding": {
+                "source_commit": self.comparison["source_commit"],
+                "tree": self.comparison["tree"],
+                "candidate_sha256": "a" * 64,
+                "target": features.WINDOWS,
+                "source_archive_sha256": "d" * 64,
+            },
+            "operations": {
+                "total_cycles": 200,
+                "maintenance": parts["broker"]["maintenance"],
+            },
+            "clocks": parts["clock"],
+            "memory": parts["memory"],
+            "diagnostic": False,
+            "windows_checks_passed": True,
+            "faults": {
+                "windows_matrix": True,
+                "disk_full": True,
+                "verified_stores": {
+                    "sqlite-checkpoint.v1": ["recovered"],
+                    "sqlite-rows.v1": ["recovered"],
+                },
+            },
+        }
+        return {"installed": installed, "broker": parts["broker"]}
+
+    def test_windows_replay_requires_full_schedule_and_both_ntfs_recoveries(self):
+        features = release.features
+        fixture = self.windows_fixture()
+        row = dict(
+            kind="windows",
+            id="win",
+            platform=features.WINDOWS,
+            raw_cell="windows",
+            reducer_result=fixture,
+        )
+        checks, _, numbers = features.study_results([row], self.comparison)
+        self.assertEqual(checks, [features.WINDOWS_CHECK])
+        self.assertEqual(numbers, {"win": True})
+        for key in ("disk_full", "windows_matrix"):
+            data = self.windows_fixture()
+            data["installed"]["faults"][key] = False
+            self.assertFalse(features.windows_result(data, self.comparison))
+        for mode in ("sqlite-rows.v1", "sqlite-checkpoint.v1"):
+            data = self.windows_fixture()
+            data["installed"]["faults"]["verified_stores"][mode] = ["source"]
+            self.assertFalse(features.windows_result(data, self.comparison))
+        for duration, diagnostic in ((86399, False), (86400, True)):
+            data = self.windows_fixture()
+            data["installed"]["diagnostic"] = diagnostic
+            data["broker"]["elapsed_seconds"] = data["installed"]["memory"][
+                "elapsed_seconds"
+            ] = duration
+            self.assertFalse(features.windows_result(data, self.comparison))
+
+    def test_windows_replay_rejects_spliced_distribution_and_operation_logs(self):
+        for name in (
+            "source_commit",
+            "tree",
+            "candidate_sha256",
+            "source_archive_sha256",
+            "target",
+        ):
+            data = self.windows_fixture()
+            data["installed"]["binding"][name] = "unrelated"
+            with self.assertRaisesRegex(ReleaseError, "another distribution"):
+                release.features.windows_result(data, self.comparison)
+        data = self.windows_fixture()
+        data["broker"]["total_cycles"] += 1
+        with self.assertRaisesRegex(ReleaseError, "operation replay differs"):
+            release.features.windows_result(data, self.comparison)
+
+    def test_telemetry_needs_all_paired_comparisons_and_matching_windows_bytes(self):
+        features = release.features
+        windows = self.windows_fixture()
+        binding = windows["installed"]["binding"]
+        binding.update(archives={"node": "e" * 64}, members_sha256={"node": "f" * 64})
+        common = dict(
+            binding={**binding, "target": features.DARWIN}, plan_sha256="9" * 64
+        )
+        estimates = [
+            dict(
+                mode=mode,
+                slot=slot,
+                operation=operation,
+                strictly_below_five_percent=True,
+            )
+            for mode in ("healthy", "outage")
+            for slot in range(12)
+            for operation in ("compile", "forget")
+        ]
+        study = dict(
+            **common,
+            kind="study",
+            cells=[{}] * 24,
+            paired_checks_passed=True,
+            numerics={"numerical_criteria_satisfied": True, "comparisons": estimates},
+        )
+        data = {"feasibility": dict(**common, kind="feasibility"), "study": study}
+        rows = [
+            dict(
+                kind=kind,
+                platform=platform,
+                id=kind,
+                raw_cell=kind,
+                reducer_result=result,
+            )
+            for kind, platform, result in (
+                ("windows", features.WINDOWS, windows),
+                ("telemetry", features.DARWIN, data),
+            )
+        ]
+        self.assertEqual(
+            features.study_results(rows, self.comparison)[0],
+            [features.WINDOWS_CHECK, features.TELEMETRY_CHECK],
+        )
+        estimates[-1]["strictly_below_five_percent"] = False
+        self.assertFalse(features.telemetry_result(data, self.comparison))
+        estimates[-1]["strictly_below_five_percent"] = True
+        old = estimates[-1]
+        estimates[-1] = estimates[0]
+        self.assertFalse(features.telemetry_result(data, self.comparison))
+        estimates[-1] = old
+        study["binding"]["candidate_sha256"] = "b" * 64
+        with self.assertRaisesRegex(ReleaseError, "different candidate"):
+            features.study_results(rows, self.comparison)
+        study["kind"] = "functional"
+        with self.assertRaisesRegex(ReleaseError, "unpaired"):
+            features.telemetry_result(data, self.comparison)
 
     def test_both_hosts_and_all_three_reducers_required(self):
         rows = []

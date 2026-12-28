@@ -3,9 +3,11 @@
 The release assessment tool recomputes selected dimensions from raw observations.
 It supports memory/cadence, clock consistency, retrieval and incremental
 durable-update metrics, reference application outputs, task outcomes and broker
-journals. It does not qualify a release. The release
-assembler continues to refuse 0.15.0 until every mandatory gate in the
-[release plan](../proposals/context-sdk-0.15.0-release-plan.md) can be verified.
+journals. It also replays installed Windows and telemetry studies. It does
+not qualify a release. The assembler checks the pre-signing requirements
+in the [release plan](../proposals/context-sdk-0.15.0-release-plan.md).
+The signing job verifies the resulting distribution before publication
+and on public readback.
 
 Run this administrative tool from a reviewed checkout with Python 3.12 or later:
 
@@ -30,7 +32,7 @@ Create `registration.json` in the evidence root. Its exact fields are:
 | --- | --- |
 | `schema` | `cigar.feature-replay-registration.v1` |
 | `candidate_commit` | Candidate's full 40-character Git commit |
-| `sources` | Every path in the tool's `DEPENDENCIES`, each mapped to its SHA-256 |
+| `sources` | Every path in the tool's `DEPENDENCIES`, plus `WINDOWS_DEPENDENCIES` for a Windows study and `TELEMETRY_DEPENDENCIES` for a telemetry study. Map each unique path to its SHA-256 |
 | `files` | Evidence-relative POSIX file paths mapped to their SHA-256 |
 | `identities` | Two to sixteen named artifact/commit/platform identities |
 | `studies` | Zero to thirty-two registered raw studies |
@@ -57,11 +59,47 @@ studies. Other supported kinds use `mixed` runtime.
 | `reference` | Original `fixture.json` and six outputs named `department-0.json`, `department-1.json`, `engineering-0.json`, `engineering-1.json`, `launch-0.json`, `launch-1.json`; maintained evaluator rechecks the original fixture, citations, review decisions, updates, denials and transfers |
 | `task` | Original `manifest.json`, its bound plan and every referenced input, attempt and output; runtime-specific candidate/control package, worker and executable hashes; maintained task evaluator retains the complete method, budget and runtime matrix |
 | `broker` | Original `plan.json` and `observations.jsonl`; maintained soak replay with registered producer sources, twelve clients and original limits; endurance plans also join `memory-plan.json` and the separate uninterrupted or recovery schedule |
+| `windows` | Windows x64 mixed study in `mixed/` and matching NTFS storage fault evidence in `faults/`, including every store, plan, fixture and harness |
+| `telemetry` | Darwin ARM64 feasibility and paired study, with `telemetry.json` and a self-contained `mirror/` of the original pinned files |
 
 Register every file in each study subtree, including raw files consumed indirectly
 by a reducer. Unknown summaries such as a registration-level `passed: true` are
 rejected. Bind registration bytes externally; a matching hash alone does not prove
 that registration preceded data collection or that investigators were independent.
+
+### Installed Windows and telemetry inputs
+
+Use the [installed study instructions](context-sdk-0.15.0-windows-telemetry.md).
+Both studies use `mixed` runtime and the same verified builder descriptor.
+The Windows directory must include `mixed/candidate.json`. Preserve empty
+directories when transferring the run. The verifier replays the full 24 hours,
+joins both journals to the operations and clock records, and independently
+reopens both SQLite formats including recovery after disk-full. A short run
+or a diagnostic using a different OS cannot meet the Windows requirement.
+
+For telemetry, record the original absolute Darwin paths in the following
+file under the registered study directory. Replace the example paths with
+the original catalog and controller references.
+
+```json
+{
+  "schema": "cigar.telemetry-inputs.v1",
+  "candidate": "/distribution/candidate.json",
+  "plan": "/registration/plan.json"
+}
+```
+
+Keep a byte-preserving copy of each referenced file below `mirror/`. For
+example, `/distribution/candidate.json` becomes `mirror/distribution/candidate.json`.
+Copy only the enrolled files, never an entire machine or credentials. Include
+the SDK members, providers, source pins, executable pins, host and baseline
+admissions, journals and observations. On macOS the Python launcher and
+Python.app can be distinct files. Keep both. Original paths and hashes remain
+in the receipts. No code from the mirror is executed. The verifier replays
+the baseline and all eight paired blocks, including every actor and the
+outage checks. Each of the 48 comparisons must be strictly below 5% overhead.
+Retain failed attempts and evidence of host reservation and clock custody
+for separate independent audit.
 
 ## Input limits and custody
 
@@ -145,10 +183,19 @@ checks require both hosts. Diagnostics, reused transcripts and short runs
 cannot qualify. Numerical retrieval or durable results still need independent
 input, rights, environment and recovery checks.
 
-The assembler reports the checks it could verify and lists the remainder.
-Any pending dimension or failed numerical study blocks creation of release
-files. A package-only assessment cannot authorize signing. Independent
-authority, host and clock custody, runtime comparisons, overload, Windows
-faults, retrieval and task preregistration, storage recovery, telemetry,
-withdrawal and final artifact verification still require evidence or
-additional validators. Do not use a manually edited receipt to close them.
+The assembler reports all 16 requirements. Any remaining `assembly_blockers`,
+absent registration or failed numerical study blocks output. The only
+post-assembly requirement is signed distribution verification. Both builds
+must still reproduce every archive before assembly. The retained assessment
+stays unsigned and cannot assert its own signature. The tag workflow verifies
+the assembled payloads, obtains signatures and uses `verify --verify-attestations`
+to check every signed file against the repository, workflow, tag and exact
+commit. Repeat signed verification on the public download. A package-only
+assessment cannot authorize signing.
+
+The hosted workflow has no registered study source yet. Support for independent
+authority, host and clock custody, matched runtime comparisons, overload,
+retrieval and task review, acknowledged storage recovery, withdrawal and
+preregistration is still incomplete. Those checks stay open even if the
+installed, endurance and numerical studies pass. Do not use a manually edited
+receipt to close them.

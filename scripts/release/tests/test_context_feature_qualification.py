@@ -703,6 +703,102 @@ class FeatureReplayTests(unittest.TestCase):
         with self.assertRaises(feature.FeatureEvidenceError):
             self.assess(value)
 
+    def test_windows_loader_uses_pinned_modules_and_restores_imports(self):
+        with self.assertRaises(feature.FeatureEvidenceError):
+            feature.load_sources(SOURCE_ROOT, self.sources, {"windows"})
+        pins = {
+            **self.sources,
+            **{
+                k: feature.digest(SOURCE_ROOT / k) for k in feature.WINDOWS_DEPENDENCIES
+            },
+        }
+        names = (
+            "endurance_clock_evidence",
+            "endurance_evidence",
+            "store_state_evidence",
+            "qualification_artifacts",
+        )
+        previous = [sys.modules.get(name) for name in names]
+        modules = feature.load_sources(SOURCE_ROOT, pins, {"windows"})
+        self.assertIs(modules["windows"].memory, modules["memory"])
+        self.assertIs(modules["windows"].clocks, modules["clock"])
+        self.assertIs(
+            modules["windows"].store_state_evidence, modules["store_state_evidence"]
+        )
+        self.assertIs(
+            modules["windows"].endurance_inputs,
+            modules["qualification_artifacts"].endurance_inputs,
+        )
+        self.assertEqual(previous, [sys.modules.get(name) for name in names])
+        pins["benchmarks/windows_endurance_replay.py"] = "0" * 64
+        with self.assertRaisesRegex(
+            feature.FeatureEvidenceError, "FeatureInventoryMismatch"
+        ):
+            feature.load_sources(SOURCE_ROOT, pins, {"windows"})
+
+    def test_windows_registration_rejects_an_unverified_descriptor(self):
+        value = self.register(("broker",))
+        study = value["studies"][0]
+        study["kind"] = "windows"
+        for identity in value["identities"].values():
+            identity["platform"] = memory.WINDOWS
+        value["identities"]["control"]["source_commit"] = assessment.CONTROL_COMMIT
+        value["files"][study["directory"] + "/mixed/candidate.json"] = "a" * 64
+        comparison = {
+            "source_commit": value["candidate_commit"],
+            "candidate_receipts_sha256": {"first": "b" * 64, "second": "c" * 64},
+        }
+        with self.assertRaisesRegex(ReleaseError, "verified candidate descriptor"):
+            assessment.bind_registration(value, comparison)
+
+    def test_telemetry_archive_retains_original_pins_and_cannot_read_outside(self):
+        pins = {
+            **self.sources,
+            **{
+                k: feature.digest(SOURCE_ROOT / k)
+                for k in feature.TELEMETRY_DEPENDENCIES + feature.WINDOWS_DEPENDENCIES
+            },
+        }
+        modules = feature.load_sources(SOURCE_ROOT, pins, {"windows", "telemetry"})
+        reader = modules["telemetry"]
+        self.assertIs(reader.numeric, modules["telemetry_overhead_reduce"])
+        self.assertIs(
+            reader.distribution, modules["qualification_artifacts"].distribution
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            mirror = Path(temp).resolve()
+            archived = mirror / "study.json"
+            archived.write_bytes(b"{}")
+            path = reader.observed_path("/study.json", mirror)
+            pin = {
+                "path": "/study.json",
+                "bytes": 2,
+                "sha256": feature.digest(archived),
+            }
+            self.assertEqual(reader.pinned(pin, path, mirror=mirror), {})
+            self.assertEqual(reader.pinned({**pin, "path": str(path)}, path), {})
+            with self.assertRaisesRegex(ValueError, "binding"):
+                reader.pinned({**pin, "path": str(path)}, path, mirror=mirror)
+            for name in (
+                "../study.json",
+                "//study.json",
+                "/../study.json",
+                "/a/./b",
+                "/a:b",
+                "/a\\b",
+            ):
+                with (
+                    self.subTest(name=name),
+                    self.assertRaisesRegex(ValueError, "noncanonical"),
+                ):
+                    reader.observed_path(name, mirror)
+            (mirror / "alias").symlink_to(archived)
+            with self.assertRaisesRegex(ValueError, "linked"):
+                reader.observed_path("/alias", mirror)
+            archived.write_bytes(b"[]")
+            with self.assertRaisesRegex(ValueError, "binding"):
+                reader.pinned(pin, path, mirror=mirror)
+
     def test_source_digest_drift(self):
         value = self.register()
         value["sources"][feature.DEPENDENCIES[3]] = "0" * 64

@@ -38,6 +38,29 @@ DEPENDENCIES = (
     "benchmarks/node_sdk_resources.mjs",
     "sdk/fixtures/reference-apps-v1.json",
 )
+WINDOWS_DEPENDENCIES = (
+    "benchmarks/qualification_artifacts.py",
+    "benchmarks/installed_storage_faults.py",
+    "benchmarks/store_state_evidence.py",
+    "benchmarks/windows_endurance_replay.py",
+    "tools/fixtures/installed-maintenance-v1.json",
+    "tools/installed_sdk_maintenance_node.mjs",
+)
+TELEMETRY_PRODUCERS = (
+    "telemetry_overhead.py",
+    "telemetry_overhead_actor.py",
+    "telemetry_overhead_actor.mjs",
+    "telemetry_overhead_meter.py",
+    "telemetry_overhead_meter.mjs",
+    "telemetry_overhead_support.py",
+    "telemetry_overhead_owner.py",
+    "telemetry_overhead_reduce.py",
+)
+TELEMETRY_DEPENDENCIES = (
+    "benchmarks/qualification_artifacts.py",
+    "benchmarks/telemetry_installed_replay.py",
+    *("benchmarks/" + name for name in TELEMETRY_PRODUCERS),
+)
 PLATFORMS = {
     "aarch64-apple-darwin",
     "x86_64-unknown-linux-gnu",
@@ -235,7 +258,14 @@ def contained_tree(root, name, inventory):
 
 
 def load_sources(source_root, pins, requested=()):
-    closed(pins, DEPENDENCIES)
+    windows = "windows" in requested
+    telemetry = "telemetry" in requested
+    expected = set(DEPENDENCIES)
+    if windows:
+        expected.update(WINDOWS_DEPENDENCIES)
+    if telemetry:
+        expected.update(TELEMETRY_DEPENDENCIES)
+    closed(pins, expected)
     verify_inventory(source_root, pins)
     require(digest(Path(__file__)) == pins[DEPENDENCIES[0]], "FeatureRunningSource")
     require(_LOAD_LOCK.acquire(blocking=False), "FeatureConcurrentSourceLoad")
@@ -248,6 +278,14 @@ def load_sources(source_root, pins, requested=()):
         "broker_load",
         "broker_faults",
     )
+    aliases = {}
+    if windows or telemetry:
+        aliases = {"memory": "endurance_evidence", "clock": "endurance_clock_evidence"}
+        local_names += (*aliases.values(), "qualification_artifacts")
+    if windows:
+        local_names += ("store_state_evidence",)
+    if telemetry:
+        local_names += ("telemetry_overhead_reduce",)
     absent = object()
     prior = {name: sys.modules.get(name, absent) for name in local_names}
     try:
@@ -260,7 +298,7 @@ def load_sources(source_root, pins, requested=()):
             ("reference", "benchmarks/reference_app_evidence.py"),
             ("task", "benchmarks/task_outcome_evidence.py"),
         ]
-        if "broker" in requested:
+        if "broker" in requested or windows:
             ordered.extend(
                 (name, "benchmarks/" + name + ".py")
                 for name in (
@@ -271,6 +309,27 @@ def load_sources(source_root, pins, requested=()):
                 )
             )
             ordered.append(("broker", "benchmarks/broker_soak.py"))
+        if windows or telemetry:
+            ordered.append(
+                ("qualification_artifacts", "benchmarks/qualification_artifacts.py")
+            )
+        if windows:
+            ordered.extend(
+                [
+                    ("store_state_evidence", "benchmarks/store_state_evidence.py"),
+                    ("windows", "benchmarks/windows_endurance_replay.py"),
+                ]
+            )
+        if telemetry:
+            ordered.extend(
+                [
+                    (
+                        "telemetry_overhead_reduce",
+                        "benchmarks/telemetry_overhead_reduce.py",
+                    ),
+                    ("telemetry", "benchmarks/telemetry_installed_replay.py"),
+                ]
+            )
         for kind, name in ordered:
             path = secure(source_root, name)
             body = read_bound(path, 4 * 1024 * 1024, True)
@@ -285,6 +344,8 @@ def load_sources(source_root, pins, requested=()):
                 sys.modules[kind] = module
             exec(compile(body, str(path), "exec"), module.__dict__)
             modules[kind] = module
+            if kind in aliases:
+                sys.modules[aliases[kind]] = module
     finally:
         sys.path[:] = original_path
         for name, previous in prior.items():
@@ -332,6 +393,57 @@ def bound_task_path(directory, record, registration, root):
     return path
 
 
+def replay_telemetry(root, directory, registration, modules, candidate, artifacts):
+    """Replay both original cohorts from an enrolled copy. No host path comes from the plan."""
+    reader = modules["telemetry"]
+    require(candidate["platform"] == reader.DARWIN, "FeatureTelemetryPlatform")
+    mirror = secure(directory, "mirror", True)
+    record = closed(
+        read_json(secure(directory, "telemetry.json")), {"schema", "candidate", "plan"}
+    )
+    require(record["schema"] == "cigar.telemetry-inputs.v1", "FeatureTelemetrySchema")
+    descriptor = reader.observed_path(record["candidate"], mirror)
+    path = reader.observed_path(record["plan"], mirror)
+    plan = read_json(path, 16 * 1024**2)
+
+    def pin(item):
+        return registration["files"][item.relative_to(root).as_posix()]
+
+    require(
+        plan["worker_sha256"] == artifacts["worker"]
+        and [archive["sha256"] for archive in plan["archives"]]
+        == [artifacts["python_archive"], artifacts["node_archive"]]
+        and pin(reader.observed_path(plan["python"]["canonical_target"], mirror))
+        == artifacts["python_executable"]
+        and pin(reader.observed_path(plan["node"]["executable"], mirror))
+        == artifacts["node_executable"],
+        "FeatureTelemetryArtifacts",
+    )
+    expected = {
+        str(Path(plan["source"]) / name): registration["sources"]["benchmarks/" + name]
+        for name in TELEMETRY_PRODUCERS
+    }
+    require(
+        len(plan["source_pins"]) == len(expected)
+        and {p["path"]: p["sha256"] for p in plan["source_pins"]} == expected,
+        "FeatureTelemetryProducers",
+    )
+    return {
+        mode: reader.review(
+            types.SimpleNamespace(
+                kind=mode,
+                plan=path,
+                plan_sha256=pin(path),
+                commit=candidate["source_commit"],
+                candidate=descriptor,
+                candidate_sha256=pin(descriptor),
+            ),
+            mirror=mirror,
+        )
+        for mode in ("feasibility", "study")
+    }
+
+
 def replay_study(root, study, registration, modules):
     closed(
         study, {"id", "cell", "kind", "directory", "runtime", "candidate", "control"}
@@ -346,7 +458,17 @@ def replay_study(root, study, registration, modules):
     )
     require(
         study["kind"]
-        in {"memory", "clock", "retrieval", "durable", "reference", "task", "broker"}
+        in {
+            "memory",
+            "clock",
+            "retrieval",
+            "durable",
+            "reference",
+            "task",
+            "broker",
+            "windows",
+            "telemetry",
+        }
         and study["runtime"] in {"python", "node", "mixed"},
         "FeatureStudyKind",
     )
@@ -371,7 +493,9 @@ def replay_study(root, study, registration, modules):
         kind in {"retrieval", "reference"} or study["runtime"] == "mixed",
         "FeatureRuntimeMatrix",
     )
-    if kind == "memory":
+    if kind == "telemetry":
+        result = replay_telemetry(root, directory, registration, modules, candidate, c)
+    elif kind == "memory":
         plan = read_json(directory / "memory-plan.json")
         require(
             plan["source_commit"] == candidate["source_commit"]
@@ -507,6 +631,9 @@ def replay_study(root, study, registration, modules):
             }
         )
     else:
+        if kind == "windows":
+            faults = secure(directory, "faults", True)
+            directory = secure(directory, "mixed", True)
         plan = read_json(directory / "plan.json")
         require(
             plan["schema"]
@@ -522,7 +649,7 @@ def replay_study(root, study, registration, modules):
             and plan["node_executable_sha256"] == c["node_executable"],
             "FeatureBrokerArtifacts",
         )
-        for name in modules[kind].HARNESSES:
+        for name in modules["broker"].HARNESSES:
             require(
                 plan["inputs"]["harness/" + name]
                 == registration["sources"]["benchmarks/" + name],
@@ -542,7 +669,7 @@ def replay_study(root, study, registration, modules):
         )
         if plan["schema"] == "cigar.broker-soak-plan.v1":
             require(
-                config == modules[kind].configuration(config["seconds"]),
+                config == modules["broker"].configuration(config["seconds"]),
                 "FeatureOriginalSoakConfiguration",
             )
         else:
@@ -559,7 +686,34 @@ def replay_study(root, study, registration, modules):
                 and all(memory_plan["artifacts"][k] == v for k, v in c.items()),
                 "FeatureBrokerMemoryJoin",
             )
-        result = modules[kind].replay(directory, plan)
+        result = modules["broker"].replay(directory, plan)
+        if kind == "windows":
+            require(
+                plan["schema"] == "cigar.broker-endurance-plan.v1"
+                and config["study"] == "windows-mixed"
+                and config["purpose"] == "acceptance"
+                and candidate["platform"] == modules["memory"].WINDOWS,
+                "FeatureWindowsStudy",
+            )
+
+            def pin(path):
+                return registration["files"][path.relative_to(root).as_posix()]
+
+            descriptor = directory / "candidate.json"
+            result = {
+                "broker": result,
+                "installed": modules["windows"].replay(
+                    types.SimpleNamespace(
+                        commit=candidate["source_commit"],
+                        candidate=descriptor,
+                        candidate_sha256=pin(descriptor),
+                        endurance=directory,
+                        plan_sha256=pin(directory / "plan.json"),
+                        faults=faults,
+                        fault_plan_sha256=pin(faults / "plan.json"),
+                    )
+                ),
+            }
         result.update(
             {
                 "authored_expected_observed_consistency_only": True,

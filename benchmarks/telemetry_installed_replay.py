@@ -18,13 +18,27 @@ UNITS = {"operations": "{operation}", "duration": "ms", "pending": "{operation}"
          "service.duration": "us", "queue.duration": "us"}
 
 
-def verify_pin(pin, path, limit=512 * MIB):
-    require(pin == {"path": str(path), "sha256": digest(path, limit), "bytes": path.stat().st_size},
+def observed_path(name, mirror):
+    """Reopen Darwin observations from a byte-preserving, enrolled copy on the reviewer host."""
+    if mirror is None:
+        return Path(name)
+    require(type(name) is str and name.startswith("/") and "\\" not in name and ":" not in name,
+            "noncanonical observation path")
+    parts = name[1:].split("/")
+    require(all(part not in ("", ".", "..") for part in parts), "noncanonical observation path")
+    path = mirror.joinpath(*parts)
+    require(path.is_relative_to(mirror) and path.resolve(strict=True) == path, "linked observation")
+    return path
+
+
+def verify_pin(pin, path, limit=512 * MIB, *, mirror=None):
+    original = str(path) if mirror is None else "/" + path.relative_to(mirror).as_posix()
+    require(pin == {"path": original, "sha256": digest(path, limit), "bytes": path.stat().st_size},
             "file binding differs")
 
 
-def pinned(pin, path, limit=4 * MIB):
-    verify_pin(pin, path, limit)
+def pinned(pin, path, limit=4 * MIB, *, mirror=None):
+    verify_pin(pin, path, limit, mirror=mirror)
     return read(path, limit)
 
 
@@ -97,11 +111,11 @@ def blocked_calls(measured, intervals):
     return count
 
 
-def actor_evidence(folder, mode, slot, count, acquired, receipt_pins, plan, pins, members):
+def actor_evidence(folder, mode, slot, count, acquired, receipt_pins, plan, pins, members, *, mirror=None):
     runtime = numeric.SLOTS[slot]
     directory = folder / f"slot-{slot:02d}"
-    measured = pinned(receipt_pins[slot], directory / "measurement-receipt.json")
-    final = pinned(receipt_pins[slot + 12], directory / "actor-receipt.json")
+    measured = pinned(receipt_pins[slot], directory / "measurement-receipt.json", mirror=mirror)
+    final = pinned(receipt_pins[slot + 12], directory / "actor-receipt.json", mirror=mirror)
     require(final["measurement_pin"] == receipt_pins[slot] and final["slot"] == slot and final["mode"] == mode
             and final["actor"]["pid"] == acquired["pid"] and final["cleanup_complete"] is True
             and final["treatment_contract_satisfied"] is True, "actor join failed")
@@ -111,7 +125,9 @@ def actor_evidence(folder, mode, slot, count, acquired, receipt_pins, plan, pins
     if runtime == "python":
         require(final["actor"]["birth"] == acquired["birth"] and final["actor"]["group"] == acquired["group"]
                 and final["optional_provider_loaded_in_actor"] is False, "wrong Python actor or provider import")
-        verify_pin(final["actor"]["executable"], Path(final["actor"]["executable"]["path"]))
+        # A macOS framework launcher can exec Python.app. Check both pins independently.
+        executable = final["actor"]["executable"]
+        verify_pin(executable, observed_path(executable["path"], mirror), mirror=mirror)
     intervals = measured["intervals"]
     require(len(intervals) == 2 * count, "missing intervals")
     end = 0
@@ -196,11 +212,11 @@ def actor_evidence(folder, mode, slot, count, acquired, receipt_pins, plan, pins
     return stats
 
 
-def review_cell(root, record, controller, index, plan, pins, seen):
+def review_cell(root, record, controller, index, plan, pins, seen, *, mirror=None):
     block, mode = record["block"], record["mode"]
     folder = root / f"block-{block}-{mode}"
-    owner = pinned(controller["owners"][index], root / f"owner-{block}-{mode}.json")
-    cell = pinned(controller["cell_pins"][index], folder / "cell-result.json")
+    owner = pinned(controller["owners"][index], root / f"owner-{block}-{mode}.json", mirror=mirror)
+    cell = pinned(controller["cell_pins"][index], folder / "cell-result.json", mirror=mirror)
     require(cell["block"] == block and cell["mode"] == mode and cell["start_at_ms"] == record["start_at_ms"]
             and cell["passed"] and cell["first_failure"] is None and not cell["cleanup_errors"]
             and len(cell["raw"]) == len(record["actors"]) == len(cell["terminals"]) == 12
@@ -227,15 +243,16 @@ def review_cell(root, record, controller, index, plan, pins, seen):
     for slot, claim in enumerate(acquired):
         actor, terminal = claim["actor"], cell["terminals"][slot]
         pid = actor["pid"]
+        expected = plan["python"]["canonical_target"] if numeric.SLOTS[slot] == "python" else plan["node"]["executable"]
         require(pid not in members and actor["group"] == native["group"] and terminal["pid"] == pid
                 and actor["birth"] == terminal["birth"] and terminal["returncode"] == 0 and terminal["streams_closed"]
-                and terminal["reader_joined"] and pins[actor["executable"]["path"]] == actor["executable"],
+                and terminal["reader_joined"] and pins[expected] == actor["executable"],
                 "actor identity or terminal differs")
         members[pid] = actor["birth"]
         ref = record["actors"][slot]
         path = root / f"block-{block}-{mode}-slot-{slot:02d}.json"
         raw_pin = cell["raw"][slot]
-        verify_pin(raw_pin, path, 16 * MIB)
+        verify_pin(raw_pin, path, 16 * MIB, mirror=mirror)
         require(ref == {"file": path.name, "bytes": raw_pin["bytes"], "sha256": raw_pin["sha256"]}, "raw pin drift")
         raw = numeric.load_bytes(path.read_bytes(), 16 * MIB)
         stats, _, errors = numeric.actor(raw, slot, plan["registration"]["expected_rendered_sha256"][slot],
@@ -243,7 +260,7 @@ def review_cell(root, record, controller, index, plan, pins, seen):
         require(not errors and stats["completed"] == len(raw["samples"]), "actor did not meet original gates")
         starts.append(numeric.number(raw["actual_start_ms"]))
         actors.append(actor_evidence(folder, mode, slot, stats["completed"], actor,
-                                    cell["receipts"], plan, pins, members))
+                                    cell["receipts"], plan, pins, members, mirror=mirror))
     require(max(starts) - min(starts) <= 100, "start skew")
     for parity in (0, 1):
         counts = [actor["cycles"] for actor in actors[parity::2]]
@@ -258,7 +275,8 @@ def review_cell(root, record, controller, index, plan, pins, seen):
         extra = entry["discovered_group_member"]
         pid = extra["pid"]
         require(extra["group"] == extra["session"] == native["group"], "helper outside owned session")
-        verify_pin(extra["executable"], Path(extra["executable"]["path"]))
+        executable = extra["executable"]
+        verify_pin(executable, observed_path(executable["path"], mirror), mirror=mirror)
         if pid in members:
             require(extra["birth"] == members[pid], "helper birth changed")
         else:
@@ -299,47 +317,49 @@ def study_numerics(root, manifest):
     return numeric.reduce_study(manifest, _load_actor=load)
 
 
-def review(args):
+def review(args, *, mirror=None):
     plan_path = args.plan
     plan = read(plan_path)
     require(digest(plan_path) == args.plan_sha256 and plan["schema"] == "cigar.telemetry-overhead.execution.v1"
             and inventory_hash(plan["registration"]) == REGISTRATION_SHA256, "unregistered plan or order")
-    catalog = pinned(plan["catalog_pin"], Path(plan["catalog_pin"]["path"]))
-    verify_pin(catalog["candidate"], args.candidate)
+    catalog = pinned(plan["catalog_pin"], observed_path(plan["catalog_pin"]["path"], mirror), mirror=mirror)
+    verify_pin(catalog["candidate"], args.candidate, mirror=mirror)
     require(catalog["source_commit"] == args.commit and catalog["pins"] == plan["inputs"]
             and catalog["archives"] == plan["archives"] and catalog["workers"] == plan["workers"]
             and all(catalog[lang] == plan[lang] for lang in ("python", "node")), "catalog differs")
     pins = {}
     for pin in plan["inputs"] + plan["source_pins"] + [plan["fixture"]]:
-        verify_pin(pin, Path(pin["path"]))
+        verify_pin(pin, observed_path(pin["path"], mirror), mirror=mirror)
         pins[pin["path"]] = pin
     require(plan["fixture"]["sha256"] == numeric.FIXTURE_SHA256 and digest(Path(numeric.__file__)) ==
             pins[str(Path(plan["source"]) / "telemetry_overhead_reduce.py")]["sha256"], "reducer or fixture changed")
     bindings, inventories = distribution(args.candidate, args.candidate_sha256, args.commit, DARWIN,
-        {lang: Path(archive["path"]) for lang, archive in zip(("python", "node"), plan["archives"], strict=True)},
-        {lang: Path(plan[lang]["sdk_root"]) for lang in ("python", "node")})
+        {lang: observed_path(archive["path"], mirror)
+         for lang, archive in zip(("python", "node"), plan["archives"], strict=True)},
+        {lang: observed_path(plan[lang]["sdk_root"], mirror) for lang in ("python", "node")})
     require(bindings["worker_sha256"] == plan["worker_sha256"]
             and all(pin["sha256"] == plan["worker_sha256"] for pin in plan["workers"]), "different worker")
     for lang, members in inventories.items():
         for name, checksum in members.items():
             require(pins[str(Path(plan[lang]["sdk_root"]) / name)]["sha256"] == checksum, "unpinned SDK member")
     mode = args.kind
-    root = Path(plan[mode + "_root"])
+    root = observed_path(plan[mode + "_root"], mirror)
     controller = read(root / "controller-result.json")
     require(controller["measurement_complete"] is (mode == "study")
             and controller["baseline_only"] is (mode == "feasibility")
             and controller["functional_only"] is (mode == "functional") and not (root / "failed-study.json").exists(),
             "incomplete or mislabeled run")
-    verify_pin(controller["plan"], plan_path)
+    verify_pin(controller["plan"], plan_path, mirror=mirror)
     name = "manifest" if mode == "study" else mode
-    manifest = pinned(controller["manifest"], root / (name + ".json"))
+    manifest = pinned(controller["manifest"], root / (name + ".json"), mirror=mirror)
     require(manifest["registration"] == plan["registration"]
             and manifest["schema"] == f"cigar.telemetry-overhead.{name}.v1", "manifest registration mismatch")
     expected = [(0, "disabled")] if mode == "feasibility" else [(0, "healthy"), (0, "outage")]
     if mode == "study":
         expected = [(i, m) for i, order in enumerate(numeric.treatment_order(17)) for m in order]
-        host = pinned(controller["host_admission"], Path(plan["host_admission"]))
-        baseline = pinned(controller["feasibility_admission"], Path(plan["feasibility_admission"]))
+        host = pinned(controller["host_admission"], observed_path(plan["host_admission"], mirror), mirror=mirror)
+        baseline = pinned(controller["feasibility_admission"],
+                          observed_path(plan["feasibility_admission"], mirror), mirror=mirror)
         require(host["schema"] == "cigar.telemetry-overhead.dedicated-host.v1"
                 and host["plan_sha256"] == args.plan_sha256 == baseline["plan_sha256"]
                 and host["reserved"] is True and host["suspend_allowed"] is False
@@ -352,7 +372,8 @@ def review(args):
     require([(r["block"], r["mode"]) for r in manifest["cells"]] == expected
             and len(controller["owners"]) == len(controller["cell_pins"]) == len(expected), "wrong treatment order")
     seen = set()
-    cells = [review_cell(root, row, controller, i, plan, pins, seen) for i, row in enumerate(manifest["cells"])]
+    cells = [review_cell(root, row, controller, i, plan, pins, seen, mirror=mirror)
+             for i, row in enumerate(manifest["cells"])]
     require(all(a["terminal_ns"] <= b["start_ns"] for a, b in pairwise(cells))
             and int(controller["original_start_ns"]) <= cells[0]["start_ns"]
             and cells[-1]["terminal_ns"] <= int(controller["original_end_ns"])

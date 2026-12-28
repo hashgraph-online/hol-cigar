@@ -649,10 +649,18 @@ def require_feature_release_qualification(
     pending = result["pending_required_checks"]
     failed = [key for key, passed in result["numerical_studies"].items() if not passed]
     require(
-        not pending and not failed and result["release_qualified"] is True,
+        directory is not None
+        and registration_sha256 is not None
+        and pending == [features.FINAL_ARTIFACT]
+        and set(result["completed_checks"])
+        == set(features.raw.PENDING) - {features.FINAL_ARTIFACT}
+        and not failed
+        and result["feature_checks_for_assembly_passed"] is True,
         f"CIGAR 0.15.0 feature qualification is unavailable for {comparison['source_commit']}. "
         f"Verified {len(result['completed_checks'])} feature checks. "
         f"Pending ({len(pending)}): {', '.join(pending)}. "
+        f"{len(result['assembly_blockers'])} checks remain before assembly. "
+        "Signed distribution verification follows assembly. "
         + (f"Failed numerical studies: {', '.join(failed)}. " if failed else "")
         + ("Missing raw study registration. " if directory is None else "")
         + "See docs/release/context-sdk-0.15.0-feature-evidence.md. "
@@ -1090,7 +1098,7 @@ def assemble(args) -> None:
     print(
         json.dumps(
             {
-                "status": "qualified; awaiting signed publication",
+                "status": "assembled; signed distribution verification pending",
                 "platforms": document["platforms"],
                 "installed_qualifications": len(qualifications),
             }
@@ -1279,6 +1287,10 @@ def main() -> None:
         (args.feature_evidence is None) == (args.registration_sha256 is None),
         "supply both --feature-evidence and --registration-sha256",
     )
+    require(
+        args.command == "verify" or not args.verify_attestations,
+        "attestation verification requires the verify command and signed payloads",
+    )
     if args.command == "package-evidence":
         require(
             args.feature_evidence is None,
@@ -1320,6 +1332,12 @@ def main() -> None:
                     "status": "verified",
                     "release": result["release"],
                     "signed": args.verify_attestations,
+                    "pending_required_checks": (
+                        [features.FINAL_ARTIFACT]
+                        if not args.verify_attestations
+                        and distribution.VERSION == "0.15.0"
+                        else []
+                    ),
                 }
             )
         )

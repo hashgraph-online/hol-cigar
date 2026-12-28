@@ -19,6 +19,11 @@ TARGETS = {
     "x86_64-pc-windows-msvc": "win32-x64",
 }
 REQUIRED_HOSTS = ("aarch64-apple-darwin", "x86_64-unknown-linux-gnu")
+WINDOWS = "x86_64-pc-windows-msvc"
+WINDOWS_CHECK = "Windows-storage-and-24h-mixed-load"
+TELEMETRY_CHECK = "telemetry-overhead-and-bounded-outage"
+DARWIN = "aarch64-apple-darwin"
+FINAL_ARTIFACT = "final-artifact-reproducibility-signatures-and-distribution"
 SCHEDULE = {
     "uninterrupted": (72 * 3600, 0, "72h-MacARM-and-Linux-uninterrupted"),
     "recovery": (24 * 3600, 23, "24h-MacARM-and-Linux-recovery-and-23-restarts"),
@@ -54,6 +59,14 @@ def bind_registration(record, comparison):
             "wrong feature candidate, platform or 0.14.0 control",
         )
         target = TARGETS[candidate["platform"]]
+        if study["kind"] == "windows":
+            descriptor = study["directory"] + "/mixed/candidate.json"
+            require(
+                candidate["platform"] == WINDOWS
+                and record["files"].get(descriptor)
+                in comparison["candidate_receipts_sha256"].values(),
+                "Windows study does not use a verified candidate descriptor",
+            )
         if study["kind"] in {"memory", "broker", "clock"}:
             # One root may have three reducers. Do not mix the same
             # observations under different candidate/control identities.
@@ -81,7 +94,11 @@ def bind_registration(record, comparison):
 
 def join_endurance(parts, platform, study):
     """Use projected and primary transcript identities, not operator cell names."""
-    seconds, replacements, _ = SCHEDULE[study]
+    if study == "windows-mixed":
+        require(platform == WINDOWS, "wrong Windows study platform")
+        seconds, replacements = 24 * 3600, 0
+    else:
+        seconds, replacements, _ = SCHEDULE[study]
     memory, clock, broker = (parts[k] for k in ("memory", "clock", "broker"))
     inputs = clock["inputs_sha256"]
     require(
@@ -112,12 +129,102 @@ def join_endurance(parts, platform, study):
     )
 
 
-def study_results(studies):
+def check_binding(binding, comparison, platform):
+    require(
+        binding["target"] == platform
+        and binding["candidate_sha256"]
+        in comparison["candidate_receipts_sha256"].values()
+        and binding["source_commit"] == comparison["source_commit"]
+        and binding["tree"] == comparison["tree"]
+        and binding["source_archive_sha256"] == comparison["source_archive"]["sha256"],
+        f"{platform} installed replay refers to another distribution",
+    )
+
+
+def windows_result(result, comparison):
+    """Join the independent operation and store replay to the source-bound broker journal."""
+    installed = result["installed"]
+    check_binding(installed["binding"], comparison, WINDOWS)
+    broker = result["broker"]
+    operations = installed["operations"]
+    require(
+        operations["total_cycles"] == broker["total_cycles"]
+        and operations["maintenance"] == broker["maintenance"],
+        "Windows operation replay differs from broker observations",
+    )
+    faults = installed["faults"]
+    return (
+        installed["diagnostic"] is False
+        and installed["windows_checks_passed"] is True
+        and faults["windows_matrix"] is True
+        and faults["disk_full"] is True
+        and set(faults["verified_stores"]) == {"sqlite-checkpoint.v1", "sqlite-rows.v1"}
+        and all("recovered" in stores for stores in faults["verified_stores"].values())
+        and join_endurance(
+            {
+                "memory": installed["memory"],
+                "clock": installed["clocks"],
+                "broker": broker,
+            },
+            WINDOWS,
+            "windows-mixed",
+        )
+    )
+
+
+def telemetry_result(result, comparison):
+    baseline, study = result["feasibility"], result["study"]
+    check_binding(study["binding"], comparison, DARWIN)
+    require(
+        baseline["kind"] == "feasibility"
+        and study["kind"] == "study"
+        and baseline["binding"] == study["binding"]
+        and baseline["plan_sha256"] == study["plan_sha256"],
+        "unpaired or mismatched telemetry cohorts",
+    )
+    estimates = study["numerics"]["comparisons"]
+    return (
+        study["paired_checks_passed"] is True
+        and study["numerics"]["numerical_criteria_satisfied"] is True
+        and len(study["cells"]) == 24
+        and len(estimates) == 48
+        and all(row["strictly_below_five_percent"] is True for row in estimates)
+        and {(row["mode"], row["slot"], row["operation"]) for row in estimates}
+        == {
+            (mode, slot, operation)
+            for mode in ("healthy", "outage")
+            for slot in range(12)
+            for operation in ("compile", "forget")
+        }
+    )
+
+
+def study_results(studies, comparison=None):
     groups = {}
     numerical = {}
+    completed = []
+    bindings = {}
     for row in studies:
         kind, platform, cell = row["kind"], row["platform"], row["raw_cell"]
         result = row["reducer_result"]
+        if kind == "windows":
+            require(
+                platform == WINDOWS and comparison is not None, "unbound Windows study"
+            )
+            passed = windows_result(result, comparison)
+            bindings[kind] = result["installed"]["binding"]
+            numerical[row["id"]] = passed
+            if passed:
+                completed.append(WINDOWS_CHECK)
+        if kind == "telemetry":
+            require(
+                platform == DARWIN and comparison is not None, "unbound telemetry study"
+            )
+            passed = telemetry_result(result, comparison)
+            bindings[kind] = result["study"]["binding"]
+            numerical[row["id"]] = passed
+            if passed:
+                completed.append(TELEMETRY_CHECK)
         if kind in {"memory", "clock", "broker"} and cell in SCHEDULE:
             group = groups.setdefault((platform, cell), {})
             require(kind not in group, "duplicate endurance input")
@@ -134,7 +241,14 @@ def study_results(studies):
                 and result["primary_matrix_complete"] is True
                 and result["numeric_gates_passed"] is True
             )
-    completed = []
+    if len(bindings) == 2:
+        left, right = bindings["windows"], bindings["telemetry"]
+        require(
+            left["candidate_sha256"] == right["candidate_sha256"]
+            and left["archives"]["node"] == right["archives"]["node"]
+            and left["members_sha256"]["node"] == right["members_sha256"]["node"],
+            "Windows and telemetry used different candidate or npm bytes",
+        )
     cells = []
     used = set()
     for study, (_, _, dimension) in SCHEDULE.items():
@@ -278,10 +392,36 @@ def installed_result(comparison, cells, provenance, targets, runtimes, journeys)
     }
 
 
+def assembly_requirements(completed, numerical, has_studies):
+    """The signed payload cannot contain its own signature or public readback."""
+    required = set(raw.PENDING)
+    require(
+        FINAL_ARTIFACT in required
+        and set(completed) < required
+        and len(set(completed)) == len(completed)
+        and FINAL_ARTIFACT not in completed,
+        "invalid or premature release check",
+    )
+    pending = [item for item in raw.PENDING if item not in completed]
+    blockers = [item for item in pending if item != FINAL_ARTIFACT]
+    return {
+        "completed_checks": completed,
+        "pending_required_checks": pending,
+        "assembly_blockers": blockers,
+        "feature_checks_for_assembly_passed": (
+            not blockers
+            and has_studies
+            and bool(numerical)
+            and all(value is True for value in numerical.values())
+        ),
+        "release_qualified": False,
+    }
+
+
 def assessment(comparison, installed, directory=None, registration_sha256=None):
     """Reduce observations here. Never read a supplied approval or assessment JSON."""
     studies = registered_studies(directory, registration_sha256, comparison)
-    completed, cells, numerical = study_results(studies)
+    completed, cells, numerical = study_results(studies, comparison)
     if installed is not None:
         require(
             installed["installations"] == 14
@@ -291,7 +431,6 @@ def assessment(comparison, installed, directory=None, registration_sha256=None):
             "incomplete package gate inputs",
         )
         completed.extend(INSTALLED_CHECKS)
-    pending = [item for item in raw.PENDING if item not in completed]
     return {
         "schema": "cigar.release-feature-assessment.v1",
         "source_commit": comparison["source_commit"],
@@ -301,7 +440,5 @@ def assessment(comparison, installed, directory=None, registration_sha256=None):
         "installed": installed,
         "endurance": cells,
         "numerical_studies": numerical,
-        "completed_checks": completed,
-        "pending_required_checks": pending,
-        "release_qualified": not pending and bool(studies) and all(numerical.values()),
+        **assembly_requirements(completed, numerical, bool(studies)),
     }
