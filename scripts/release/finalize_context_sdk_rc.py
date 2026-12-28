@@ -198,7 +198,9 @@ def main():
                     and isinstance(item.get("id"), str)
                     and re.fullmatch(r"[a-zA-Z0-9._-]{1,100}", item["id"])
                 ]
-                print("OSV match", json.dumps({**query, "ids": identifiers}), flush=True)
+                print(
+                    "OSV match", json.dumps({**query, "ids": identifiers}), flush=True
+                )
         raise SystemExit("Known advisories require review before local RC finalization")
     if binding is not None:
         context_sdk_inputs.require_unchanged(
