@@ -59,8 +59,9 @@ jobs:
           CIGAR_TOKEN_COUNTER_IMPLEMENTATION: ${{ runner.temp }}/counter-fixture/manifest.json
           CIGAR_TOKEN_COUNTER_OBSERVATIONS: ${{ runner.temp }}/counter-observations
         run: |
-          export CIGAR_TOKEN_COUNTER_PYTHON="$(command -v python)"
-          export CIGAR_RETRIEVAL_TEST_NODE="$(command -v node)"
+          CIGAR_TOKEN_COUNTER_PYTHON="$(command -v python)"
+          CIGAR_RETRIEVAL_TEST_NODE="$(command -v node)"
+          export CIGAR_TOKEN_COUNTER_PYTHON CIGAR_RETRIEVAL_TEST_NODE
           python -B -m unittest discover -v -s benchmarks -p 'test_*.py'
       - name: Validate Node telemetry measurement contracts
         if: runner.os != 'Windows'
@@ -122,7 +123,13 @@ jobs:
           corepack enable
           corepack pnpm install --frozen-lockfile --ignore-scripts --package-import-method=copy
           corepack pnpm --dir sdk/typescript run build
-          node --test sdk/typescript/dist/tests/*.test.js
+          # Keep unrelated files from competing with the loopback deadline tests
+          # on shared macOS runners. Keep the original per-call deadlines.
+          node_args=()
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            node_args+=(--test-concurrency=1)
+          fi
+          node --test "${node_args[@]}" sdk/typescript/dist/tests/*.test.js
           uv sync --project sdk/python --frozen
           uv run --project sdk/python --no-sync python -m pytest -q sdk/python/tests
       - name: Qualify independent mixed-client faults on the built SDKs

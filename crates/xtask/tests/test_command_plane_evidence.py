@@ -582,6 +582,21 @@ print("python39-helper-plane-ok")
         with self.assertRaisesRegex(evidence.CommandPlaneError, "new-shipped-feature"):
             evidence._validate_coverage_feature_plan(inventory)
 
+    def test_context_coverage_exercises_native_admission_off_and_on(self) -> None:
+        inventory = coverage_feature_inventory()
+        inventory["hol-cigar"]["features"] = {
+            "bpe": [], "broker-persistence": [], "native-initial-admission": []
+        }
+        evidence._validate_coverage_feature_plan(inventory)
+        commands = dict(evidence._coverage_collection_commands(ROOT))
+        default = commands["cigar-context-bpe-broker-persistence"]
+        admitted = commands["cigar-context-native-initial-admission"]
+        self.assertEqual(default[default.index("--features") + 1], "bpe,broker-persistence")
+        self.assertEqual(
+            admitted[admitted.index("--features") + 1],
+            "bpe,broker-persistence,native-initial-admission",
+        )
+
     def test_coverage_compositions_match_the_supported_lint_matrix(self) -> None:
         source = (ROOT / "crates/xtask/src/lib.rs").read_text(encoding="utf-8")
         block = source.split("const CLIPPY_PROFILES:", 1)[1].split("fn lint(", 1)[0]
