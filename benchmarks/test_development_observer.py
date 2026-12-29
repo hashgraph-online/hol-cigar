@@ -2,6 +2,7 @@
 from __future__ import annotations
 import ast
 import os
+import signal
 import subprocess
 from pathlib import Path
 import sys
@@ -122,6 +123,12 @@ class ObserverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ReadyIdentity'):
             self.make('bad-ready')
         self.assertNotIn('protocol-512', self.resources.identities)
+        role = [r for r in records(self.resources) if r.get('role') == 'protocol-512']
+        start, = [r for r in role if r['kind'] == 'start']
+        terminal, = [r for r in role if r['kind'] == 'terminal']
+        self.assertEqual(terminal['pid'], start['pid'])
+        self.assertEqual(terminal['birth_id'], start['birth_id'])
+        self.assertEqual(terminal['returncode'], -signal.SIGKILL)
 
     def test_boolean_serial_cannot_match_integer_zero(self):
         client = self.make('bool-serial')

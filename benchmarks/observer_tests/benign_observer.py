@@ -52,7 +52,10 @@ try:
         if mode == 'eof':
             frames.read(time.monotonic() + 5)
         elif mode == 'bad-ready':
-            pass
+            # Keep the original process observable until the parent rejects
+            # the identity and terminates it. An early exit races the sampler.
+            frames.read(time.monotonic() + 5)
+            raise AssertionError("Unexpected work after rejected identity")
         elif mode == 'overflow':
             os.set_blocking(sys.stdout.fileno(), True)
             raw = frames.read(time.monotonic() + 5)
