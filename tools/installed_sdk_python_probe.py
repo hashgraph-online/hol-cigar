@@ -15,8 +15,11 @@ from cigar_sdk.telemetry_isolation import IsolatedTelemetryExporter
 
 
 def main() -> None:
-    for name in ("prov", "ingestion", "telemetry", "telemetry_isolation", "examples.reference_apps"):
-        importlib.import_module("cigar_sdk." + name)
+    importlib.import_module("cigar_sdk.prov")
+    importlib.import_module("cigar_sdk.ingestion")
+    importlib.import_module("cigar_sdk.telemetry")
+    importlib.import_module("cigar_sdk.telemetry_isolation")
+    importlib.import_module("cigar_sdk.examples.reference_apps")
     package = importlib.import_module("cigar_sdk")
     filename = package.__file__
     if filename is None:

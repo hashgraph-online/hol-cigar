@@ -131,8 +131,8 @@ def create(
         for sql in subject.SCHEMAS[version].values():
             if sql is not None:
                 connection.execute(sql)
-        connection.execute(f"PRAGMA user_version={version}")
-        connection.execute(f"PRAGMA application_id={subject.APPLICATION_ID}")
+        connection.execute({1: "PRAGMA user_version=1", 3: "PRAGMA user_version=3"}[version])
+        connection.execute("PRAGMA application_id=0x43494742")
         if version == 1:
             envelope = {
                 "schema": "cigar.broker-checkpoint.v1",
@@ -143,7 +143,8 @@ def create(
             if envelope_transform:
                 body = envelope_transform(body)
             root = digest(body)
-            meta, journal, column = "broker_meta", "broker_journal", "checkpoint_digest"
+            insert_meta = "INSERT INTO broker_meta VALUES (1,?,?,?,?,?,?)"
+            insert_event = "INSERT INTO broker_journal (sequence,previous,digest,checkpoint_digest,event) VALUES (?,?,?,?,?)"
         else:
             relation = {
                 "schema": "cigar.broker-relation-row.v1",
@@ -184,7 +185,8 @@ def create(
                 b"cigar.sqlite-document-rows.v1\0"
                 + wire([digest(body), source_hashes, document_hashes])
             )
-            meta, journal, column = "row_meta", "row_journal", "root_digest"
+            insert_meta = "INSERT INTO row_meta VALUES (1,?,?,?,?,?,?)"
+            insert_event = "INSERT INTO row_journal (sequence,previous,digest,root_digest,event) VALUES (?,?,?,?,?)"
         event = wire(
             {"operation": "resume", "epoch": "a" * 64, "expected": {}, "resulting": {}}
         )
@@ -200,14 +202,8 @@ def create(
             + len(event).to_bytes(8, "big")
             + event
         )
-        connection.execute(
-            f"INSERT INTO {meta} VALUES (1,?,?,?,?,?,?)",
-            (sequence, anchor, previous, head, root, body),
-        )
-        connection.execute(
-            f"INSERT INTO {journal} (sequence,previous,digest,{column},event) VALUES (?,?,?,?,?)",
-            (sequence, previous, head, root, event),
-        )
+        connection.execute(insert_meta, (sequence, anchor, previous, head, root, body))
+        connection.execute(insert_event, (sequence, previous, head, root, event))
         connection.commit()
 
 

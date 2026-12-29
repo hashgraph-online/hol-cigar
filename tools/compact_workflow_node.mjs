@@ -103,7 +103,9 @@ class Actor{
     try{stdout=openSync(prefix+".stdout","wx",0o600);stderr=openSync(prefix+".stderr","wx",0o600);child=originalSpawn(value.snapshot_python,["-I","-B",value.control,"--protocol-gated",gate],{stdio:["pipe",stdout,stderr]});
       child.on("error",error=>{record.spawn_error_class=error.constructor.name;});ended=new Promise(resolve=>child.once("close",(code,signal)=>resolve({code,signal})));child.stdin.on("error",error=>{record.input_error_class=error.constructor.name;});
       const identity=this.resources.register(role,child,value.snapshot_runtime);record.pid=child.pid;publish(gate,{pid:child.pid,parent_pid:process.pid,identity,monitor_directory:this.resources.directory,role,completion_profile:"compact-copy-maintenance-resume.v4"});child.stdin.end(body);
-      const timeout=until===null?60000:Number(until-process.hrtime.bigint())/1e6;if(timeout<=0)throw new Error("DevelopmentProtocolDeadline");terminal=await bounded(ended,timeout);this.resources.terminal(role,child,terminal);Object.assign(record,{status:"terminal",terminal});
+      const timeout=until===null?60000:Number(until-process.hrtime.bigint())/1e6;if(timeout<=0)throw new Error("DevelopmentProtocolDeadline");terminal=await bounded(ended,timeout);this.resources.terminal(role,child,terminal);
+      record.status = "terminal";
+      record.terminal = terminal;
       if(terminal.code!==0||terminal.signal!==null||record.input_error_class||statSync(prefix+".stdout").size>4*1024**2||statSync(prefix+".stderr").size>128*1024)throw new Error("OriginalProtocolFailure");return JSON.parse(readFileSync(prefix+".stdout"));
     }finally{if(child&&terminal===null){child.kill("SIGKILL");try{terminal=await bounded(ended,5000);record.cleanup_terminal=terminal;if(this.resources.identities.has(role))this.resources.terminal(role,child,terminal);}catch(error){record.cleanup_pending=true;record.cleanup_error_class=error.constructor.name;}}if(stdout!==null)closeSync(stdout);if(stderr!==null)closeSync(stderr);}
   }
@@ -148,7 +150,17 @@ class Actor{
         if(terminal&&!terminalJoined)try{this.resources.terminal(role,child,terminal);terminalJoined=true;}catch(error){cleanupErrors.push({stage:"resource-terminal",error_class:error.constructor.name});}
         for(const stream of [child.stdin,child.stdout,child.stderr])try{stream.destroy();}catch(error){cleanupErrors.push({stage:"stream-close",error_class:error.constructor.name});}
         write(join(directory,"stdout"),Buffer.concat(stdout),65536);write(join(directory,"stderr"),Buffer.concat(stderr),65536);
-        Object.assign(witness,{identity,registered,closing,terminal,resource_terminal_joined:terminalJoined,stdout_observed_bytes:bytes,stderr_observed_bytes:errorBytes,io_errors:ioErrors,cleanup_errors:cleanupErrors,owned_terminal_observed:terminal!==null,cleanup_complete:terminal!==null&&terminalJoined&&cleanupErrors.length===0});
+        witness.identity = identity;
+        witness.registered = registered;
+        witness.closing = closing;
+        witness.terminal = terminal;
+        witness.resource_terminal_joined = terminalJoined;
+        witness.stdout_observed_bytes = bytes;
+        witness.stderr_observed_bytes = errorBytes;
+        witness.io_errors = ioErrors;
+        witness.cleanup_errors = cleanupErrors;
+        witness.owned_terminal_observed = terminal!==null;
+        witness.cleanup_complete = terminal!==null&&terminalJoined&&cleanupErrors.length===0;
         write(join(directory,"terminal.json"),encoded(witness),65536);
       }
       if(primary)throw primary;if(cleanupErrors.length)throw new Error("OriginalMaintenanceCleanupIncomplete");

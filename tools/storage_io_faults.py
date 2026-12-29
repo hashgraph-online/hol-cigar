@@ -66,7 +66,7 @@ serde = {{ version = "=1.0.228", features = ["derive"] }}
 serde_json = "=1.0.157"
 sha2 = "=0.11.0"
 rusqlite = {{ version = "=0.39.0", features = ["backup", "bundled", "limits"] }}
-rustix = {{ version = "=1.1.4", features = ["fs", "process"] }}
+rustix = {{ version = "=1.1.6", features = ["fs", "process"] }}
 tempfile = "=3.27.0"
 '''
     (output / "build/Cargo.toml").write_text(manifest)

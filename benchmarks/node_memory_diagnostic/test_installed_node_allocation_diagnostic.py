@@ -26,7 +26,7 @@ class PublicPreparationTests(unittest.TestCase):
             (self.root / name).write_text('public synthetic fixture\n')
 
     def test_prepare_complete_portable_helper_closure_without_children(self):
-        with patch.object(tool, 'exec', create=True, side_effect=AssertionError('ChildMustNotStart')):
+        with patch.object(tool._BundledCollector, 'exec_module', side_effect=AssertionError('ChildMustNotStart')):
             row = tool.prepare(**self.options)
         plan = json.loads(Path(row['path']).read_bytes())
         self.assertEqual(plan['phase_cycles'], [2, 2])
@@ -63,6 +63,21 @@ class PublicPreparationTests(unittest.TestCase):
         (self.options['output'] / 'allocation-actor.mjs').write_text('throw Error("tampered")')
         with patch('builtins.exec', side_effect=AssertionError('CollectorMustNotStart')), self.assertRaisesRegex(ValueError, 'DiagnosticPinDrift'):
             tool.execute(Path(row['path']), row['sha256'])
+
+    def test_plan_cannot_repin_an_altered_bundled_helper(self):
+        row = tool.prepare(**self.options)
+        path = Path(row["path"])
+        plan = json.loads(path.read_bytes())
+        helper = path.parent / "collect.py"
+        helper.write_text("# changed fixture\n")
+        for entry in plan["inputs"]:
+            if entry["path"] == str(helper):
+                entry.update(tool.pin(helper))
+        path.write_text(json.dumps(plan))
+        with patch.object(tool._BundledCollector, "exec_module") as start:
+            with self.assertRaisesRegex(ValueError, "BundledDiagnosticHelpersRequired"):
+                tool.execute(path, tool.pin(path)["sha256"])
+            start.assert_not_called()
 
     def test_invalid_bounds_refuse_before_output_creation(self):
         for value in ([True], [86401], []):

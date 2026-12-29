@@ -59,12 +59,17 @@ def reseal(database: Path, case: str, registered_at_ms: int) -> None:
             state["domain"] == "synthetic-freshness-fixture", "SyntheticDomainRequired"
         )
         version = detail["sqlite_schema"]
-        table, journal, column = (
-            ("broker_meta", "broker_journal", "checkpoint_digest")
-            if version == 1
-            else ("row_meta", "row_journal", "root_digest")
-        )
-        meta = connection.execute(f"SELECT * FROM {table}").fetchone()
+        if version == 1:
+            meta_query = "SELECT * FROM broker_meta"
+            event_query = "SELECT previous,event FROM broker_journal WHERE sequence=?"
+            update_journal = "UPDATE broker_journal SET digest=?,checkpoint_digest=? WHERE sequence=?"
+            update_meta = "UPDATE broker_meta SET head_digest=?,checkpoint_digest=?,checkpoint=? WHERE id=1"
+        else:
+            meta_query = "SELECT * FROM row_meta"
+            event_query = "SELECT previous,event FROM row_journal WHERE sequence=?"
+            update_journal = "UPDATE row_journal SET digest=?,root_digest=? WHERE sequence=?"
+            update_meta = "UPDATE row_meta SET head_digest=?,root_digest=?,relation=? WHERE id=1"
+        meta = connection.execute(meta_query).fetchone()
         body = meta[6]
         image = decode(body)
         source_capture = (
@@ -118,19 +123,10 @@ def reseal(database: Path, case: str, registered_at_ms: int) -> None:
                 )
             ]
             root = root_hash(body, sources, documents)
-        previous, event = connection.execute(
-            f"SELECT previous,event FROM {journal} WHERE sequence=?", (meta[1],)
-        ).fetchone()
+        previous, event = connection.execute(event_query, (meta[1],)).fetchone()
         head = receipt_hash(meta[1], previous, root, event)
-        connection.execute(
-            f"UPDATE {journal} SET digest=?,{column}=? WHERE sequence=?",
-            (head, root, meta[1]),
-        )
-        content = "checkpoint" if version == 1 else "relation"
-        connection.execute(
-            f"UPDATE {table} SET head_digest=?,{column}=?,{content}=? WHERE id=1",
-            (head, root, body),
-        )
+        connection.execute(update_journal, (head, root, meta[1]))
+        connection.execute(update_meta, (head, root, body))
         # Check all structural/hash invariants inside the transaction before commit.
         read_state(connection)
         connection.commit()

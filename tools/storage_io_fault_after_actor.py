@@ -213,12 +213,19 @@ def main() -> None:
         seal(directory, recovered_directory)
         database = recovered_directory / "broker.sqlite3"
         before_hash = digest(database)
-        table, column = ("broker_meta", "checkpoint_digest") if config["mode"] == "sqlite-checkpoint.v1" else ("row_meta", "root_digest")
+        if config["mode"] == "sqlite-checkpoint.v1":
+            table, column = "broker_meta", "checkpoint_digest"
+            read_digest = "SELECT checkpoint_digest FROM broker_meta WHERE id=1"
+            update_digest = "UPDATE broker_meta SET checkpoint_digest=? WHERE id=1"
+        else:
+            table, column = "row_meta", "root_digest"
+            read_digest = "SELECT root_digest FROM row_meta WHERE id=1"
+            update_digest = "UPDATE row_meta SET root_digest=? WHERE id=1"
         database_owner = sqlite3.connect(database)
         try:
-            old_digest = database_owner.execute("SELECT " + column + " FROM " + table + " WHERE id=1").fetchone()[0]
+            old_digest = database_owner.execute(read_digest).fetchone()[0]
             assert type(old_digest) is str and len(old_digest) == 64 and old_digest != config["corruption_digest"]
-            changed = database_owner.execute("UPDATE " + table + " SET " + column + " = ?", (config["corruption_digest"],))
+            changed = database_owner.execute(update_digest, (config["corruption_digest"],))
             assert changed.rowcount == 1
             database_owner.commit()
         finally:

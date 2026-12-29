@@ -203,7 +203,7 @@ def build(config: dict[str, Any], output: Path) -> None:
     if output.exists() or output.resolve().is_relative_to(repo):
         raise BuildError("ProtectedNewOutputRequired")
     tools = {key: check_binding(config[key]) for key in ("worker", "python", "node", "uv", "npm_cli")}
-    output.mkdir(parents=True)
+    output.mkdir(mode=0o700, parents=True)
     receipt: dict[str, Any] = {"schema": "cigar.development-archives.v1", "config": config, "commands": [],
                                "builder": binding(Path(__file__)),
                                "status": "running", "release_qualified": False}
@@ -214,9 +214,24 @@ def build(config: dict[str, Any], output: Path) -> None:
         runner.run("freeze", ["git", "archive", "--prefix=stage/", f"--output={output / 'source.tar'}", config["source_commit"],
                               "sdk/python", "sdk/typescript", "sdk/fixtures", "sdk/native-platforms.v1.json", *locks], repo)
         with tarfile.open(output / "source.tar") as archive:
-            if any(not (item.isfile() or item.isdir()) for item in archive.getmembers()):
-                raise BuildError("SourceSpecialMember")
-            archive.extractall(output, filter="data")
+            for member in archive:
+                parts = member.name.split("/")
+                if parts[0] != "stage" or any(
+                    part in ("", ".", "..") or "\\" in part for part in parts
+                ):
+                    raise BuildError("SourceMemberPath")
+                path = output.joinpath(*parts)
+                if member.isdir():
+                    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    continue
+                if not member.isfile():
+                    raise BuildError("SourceSpecialMember")
+                path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                reader = archive.extractfile(member)
+                if reader is None:
+                    raise BuildError("SourceMemberUnreadable")
+                with reader, path.open("xb") as writer:
+                    shutil.copyfileobj(reader, writer)
         stage = output / "stage"
         if any((repo / name).read_bytes() != (stage / name).read_bytes() for name in locks):
             raise BuildError("CurrentToolLockMismatch")

@@ -32,15 +32,26 @@ also includes a multi-stage, non-root container and a hardened systemd unit.
   Keep its checkpoint and lock files when upgrading or recovering the service;
   a nonempty effect store cannot initialize a new empty checkpoint safely.
 
-Image digest pinning, signing, SBOM/provenance attachment, and distribution
-qualification remain release-pipeline responsibilities in WP20-WP22.
+The Dockerfile and PostgreSQL services use pinned image digests. Update the
+PostgreSQL digest in all Compose profiles and the TLS migration harness together.
+The release pipeline still signs and qualifies the built image and attaches
+its SBOM and provenance.
+
+Before using `compose/development.yaml` or `compose/shared.yaml`, export
+`CIGAR_MINIO_SHA256` for the reviewed MinIO server image. The shared profile also
+requires `CIGAR_MC_SHA256` for the client. Use the 64 lowercase hexadecimal digits
+from each approved manifest digest, without the `sha256:` prefix. For an internal
+registry, set `CIGAR_MINIO_REPOSITORY` and `CIGAR_MC_REPOSITORY` to the repository
+paths without tags or digests. Compose refuses to start with absent digests.
+Check the resolved images with `docker compose -f compose/shared.yaml config --images`.
 
 The WP18 shared profile is under `shared`, `compose/shared.yaml`, and
 `kubernetes/shared`. It uses separate PostgreSQL migrator/runtime/backup/GC credentials, forced RLS,
 an encrypted S3-compatible CAS, TLS/OIDC, a one-shot migration Job, non-root replicas,
 bounded resources, disruption/autoscaling controls, default-deny networking, and OTLP/alert
 examples. The Kubernetes base contains intentionally invalid external endpoints and a local image
-name; operators must replace them and pin the exact release digest before applying it. The runtime
+name. The local placeholder disables pulls. Operators must replace the endpoints, pin the
+release image by digest and set its pull policy to `IfNotPresent` before applying it. The runtime
 pod never mounts the migrator credential.
 
 The development Compose profile generates a fresh, short-lived PostgreSQL CA and server key inside

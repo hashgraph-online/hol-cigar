@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 
-DEFAULT_IMAGE = "postgres:18.2-bookworm"
+DEFAULT_IMAGE = "postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0"
 READY_TIMEOUT_SECONDS = 90
 PORT_PATTERN = re.compile(r"^127\.0\.0\.1:(?P<port>[0-9]{1,5})$")
 

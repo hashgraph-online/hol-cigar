@@ -50,8 +50,22 @@ def build_node_candidate(output, commit, env):
     source = subprocess.check_output(
         ["git", "archive", "--format=tar", commit, "sdk/typescript"], cwd=ROOT
     )
+    workspace.mkdir(mode=0o700)
     with tarfile.open(fileobj=BytesIO(source)) as archive:
-        archive.extractall(workspace, filter="data")
+        for member in archive:
+            parts = member.name.split("/")
+            check(all(part not in ("", ".", "..") and "\\" not in part for part in parts),
+                  "Invalid SDK archive path")
+            check(parts[:2] == ["sdk", "typescript"] or (member.isdir() and parts == ["sdk"]),
+                  "Unexpected SDK archive member")
+            destination = workspace.joinpath(*parts)
+            if member.isdir():
+                destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+                continue
+            check(member.isfile(), "Only regular SDK files are allowed")
+            destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with archive.extractfile(member) as reader, destination.open("xb") as writer:
+                shutil.copyfileobj(reader, writer)
     project = workspace / "sdk/typescript"
     # pnpm's locked compiler shims resolve the workspace store using relative paths.
     for location in (Path("node_modules"), Path("sdk/typescript/node_modules")):

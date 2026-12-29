@@ -26,7 +26,7 @@ class LaunchTransportTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix="cigar-peer-", dir="/private/tmp" if os.sys.platform == "darwin" else "/tmp")
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name).resolve()
-        os.chmod(self.root, 0o700)
+        self.root.chmod(0o700)
         self.listener = transport.RootPeerTransport(self.root / "p.sock")
         self.addCleanup(self.listener.close)
         self.children: list[subprocess.Popen[bytes]] = []
@@ -183,12 +183,13 @@ class LaunchTransportTests(unittest.TestCase):
 
     def test_parent_mode_drift(self) -> None:
         _, expected = self.peer()
-        os.chmod(self.root, 0o755)
+        # Trigger mode drift without granting access to any additional user.
+        self.root.chmod(0o500)
         try:
             with self.assertRaisesRegex(ValueError, "RootPrivateSocketDirectoryRequired"):
                 self.listener.receive(expected, "a" * 64, original_deadline=time.monotonic() + 5)
         finally:
-            os.chmod(self.root, 0o700)
+            self.root.chmod(0o700)
 
     def test_no_half_close_original_deadline(self) -> None:
         child, expected = self.peer(half_close=False)

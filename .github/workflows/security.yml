@@ -23,6 +23,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
+  dependency-pins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Test lock validation and incomplete advisory responses
+        run: python3 -B -m unittest tools.quality.tests.test_dependency_pins
+      - name: Validate release and auxiliary dependency pins and query OSV
+        run: python3 -B -I tools/quality/dependency_pins.py --check-advisories
+
   linux-keyring-compatibility:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -39,6 +51,9 @@ jobs:
           test "$(cargo --version | awk '{print $2}')" = "1.92.0"
       - name: Install the isolated Secret Service test runtime
         run: sudo apt-get update && sudo apt-get install --yes gnome-keyring dbus-x11 libsecret-tools
+      - name: Verify private socket and provider identity checks
+        working-directory: benchmarks
+        run: python3 -B -m unittest test_provider_launch_transport test_provider_protocol_exchange
       - name: Test the crypto package and legacy credential compatibility
         run: |
           cargo test --locked -p cigar-crypto
@@ -78,6 +93,8 @@ jobs:
       - run: cargo install cargo-audit --version 0.22.1 --locked
       - run: cargo audit --deny warnings
       - run: cargo fetch --locked
+      - name: Verify the locked graph against the license inventory and distribution policy
+        run: python3 -B -m unittest scripts.release.tests.test_license_inventory tools.quality.tests.test_trivy_policy
       - name: Install pinned Trivy dependency scanner
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:

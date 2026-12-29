@@ -13,26 +13,81 @@ import durable_acceptance as acceptance
 import durable_acceptance_controller as controller
 
 NEW = 'type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value'
-HISTORICAL_RUNTIME_SOURCE = 'def runtime_sources() -> list[Path]:\n    from durable_acceptance import preparation_sources\n    acceptance_sources = preparation_sources()\n    root = Path(__file__).resolve().parent\n    pending = [root / name for name in (*acceptance_sources, *SOURCES)]\n    seen: set[Path] = set()\n    while pending:\n        path = pending.pop()\n        if path in seen:\n            continue\n        canonical(path)\n        seen.add(path)\n        if len(seen) > 128:\n            raise ValueError("ExecutionSourceClosureBound")\n        if path.suffix != ".py":\n            continue\n        tree = ast.parse(path.read_bytes())\n        names: set[str] = set()\n        for node in ast.walk(tree):\n            if isinstance(node, ast.Import):\n                names.update(alias.name.split(".")[0] + ".py" for alias in node.names)\n            elif isinstance(node, ast.ImportFrom) and node.module:\n                names.add(node.module.split(".")[0] + ".py")\n            elif isinstance(node, ast.Constant) and type(node.value) is str and node.value.endswith((".py", ".mjs")) and Path(node.value).name == node.value:\n                names.add(node.value)\n        pending.extend(root / name for name in names if (root / name).exists())\n    return sorted(seen)\n'
+# The historical control uses ordinary functions. Fixture contents are parsed as
+# syntax trees only, including when a test provides a custom source directory.
+def historical_runtime_sources() -> list[Path]:
+    acceptance_sources = acceptance.preparation_sources()
+    root = Path(controller.__file__).resolve().parent
+    pending = [root / name for name in (*acceptance_sources, *controller.SOURCES)]
+    seen: set[Path] = set()
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        controller.canonical(path)
+        seen.add(path)
+        if len(seen) > 128:
+            raise ValueError("ExecutionSourceClosureBound")
+        if path.suffix != ".py":
+            continue
+        tree = ast.parse(path.read_bytes())
+        names: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names.update(alias.name.split(".")[0] + ".py" for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.add(node.module.split(".")[0] + ".py")
+            elif isinstance(node, ast.Constant) and type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs")):
+                names.add(node.value)
+        pending.extend(root / name for name in names if (root / name).exists())
+    return sorted(seen)
 
-OLD = 'type(node.value) is str and Path(node.value).name == node.value and node.value.endswith((".py", ".mjs"))'
+def historical_source_names(initial: tuple[str, ...]) -> tuple[str, ...]:
+    root = acceptance.Path(acceptance.__file__).resolve().parent
+    pending, seen = list(initial), set()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        path = root / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
+            raise ValueError("BoundedPreparationSourceRequired")
+        seen.add(name)
+        if len(seen) > 128:
+            raise ValueError("PreparationSourceClosureBound")
+        if path.suffix != ".py":
+            continue
+        for node in ast.walk(ast.parse(path.read_bytes())):
+            if isinstance(node, ast.Import):
+                candidates = [alias.name.split(".")[0] + ".py" for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                candidates = [node.module.split(".")[0] + ".py"]
+            elif (isinstance(node, ast.Constant) and type(node.value) is str
+                  and acceptance.Path(node.value).name == node.value
+                  and node.value.endswith((".py", ".mjs"))):
+                candidates = [node.value]
+            else:
+                continue
+            pending.extend(candidate for candidate in candidates if (root / candidate).exists())
+    return tuple(sorted(seen))
 
 
 def extracted(function: Callable[..., Any], *, historical: bool, root: Path | None = None,
               path_factory: Callable[..., Any] | None = None) -> Callable[..., Any]:
-    source = HISTORICAL_RUNTIME_SOURCE if function is controller.runtime_sources else inspect.getsource(function)
-    if source.count(NEW) != 1:
+    if function is controller.runtime_sources:
+        return historical_runtime_sources if historical else controller.runtime_sources
+    if function is not acceptance.source_names or inspect.getsource(function).count(NEW) != 1:
         raise ValueError("ExactReviewedDiscoveryPredicateRequired")
-    if historical:
-        source = source.replace(NEW, OLD)
-    namespace = dict(function.__globals__)
-    namespace["ast"] = ast
-    if root is not None:
-        namespace["__file__"] = str(root / "collector.py")
-    if path_factory is not None:
-        namespace["Path"] = path_factory
-    exec(compile(source, inspect.getsourcefile(function) or "reviewed-discovery", "exec"), namespace)
-    return cast(Callable[..., Any], namespace[function.__name__])
+    selected = historical_source_names if historical else acceptance.source_names
+
+    def discover(initial: tuple[str, ...]) -> tuple[str, ...]:
+        filename = str(root / "collector.py") if root else acceptance.__file__
+        with patch.object(acceptance, "__file__", filename), patch.object(
+            acceptance, "Path", path_factory or Path
+        ):
+            return selected(initial)
+
+    return discover
 
 
 class SourceDiscoveryPredicateTests(unittest.TestCase):

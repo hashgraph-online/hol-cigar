@@ -151,13 +151,13 @@ class FreshnessTests(unittest.TestCase):
                     ],
                     expected,
                 )
-                table, column = (
-                    ("broker_meta", "checkpoint_digest")
+                update = (
+                    "UPDATE broker_meta SET checkpoint_digest=?"
                     if version == 1
-                    else ("row_meta", "root_digest")
+                    else "UPDATE row_meta SET root_digest=?"
                 )
                 with closing(sqlite3.connect(database)) as connection:
-                    connection.execute(f"UPDATE {table} SET {column}=?", ("0" * 64,))
+                    connection.execute(update, ("0" * 64,))
                     connection.commit()
                 refused = subject.evaluate(database, 160)
                 self.assertEqual(refused["status"], "error")

@@ -99,7 +99,7 @@ def register(args):
         for path in files:
             include(path, previous.get(path))
     for dist in ("api", "sdk"):
-        require((py_provider / f"opentelemetry_{dist}-1.44.0.dist-info/METADATA").is_file())
+        require((py_provider / f"opentelemetry_{dist}-1.45.2.dist-info/METADATA").is_file())
     for dist in ("sdk-metrics", "resources"):
         pkg = node_provider.parent / "node_modules/@opentelemetry" / dist / "package.json"
         require(read_json(pkg)["version"] == "2.11.0")

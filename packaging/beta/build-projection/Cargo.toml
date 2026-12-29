@@ -14,7 +14,7 @@ cigar-canon = { version = "=0.1.0", path = "crates/cigar-canon" }
 getrandom = { version = "=0.4.3" }
 rustix = { version = "=1.1.6", features = ["process"] }
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = { version = "=1.0.150" }
+serde_json = { version = "=1.0.157" }
 sha2 = { version = "=0.11.0" }
 toml = { version = "=1.1.2" }
 unicode-normalization = { version = "=0.1.25" }

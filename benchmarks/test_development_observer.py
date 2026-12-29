@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 from types import MethodType, SimpleNamespace
-from typing import Any, cast
+from typing import Any
 from unittest.mock import patch
 import unittest
 FIXTURES = Path(os.environ.get('CIGAR_OBSERVER_TEST_FIXTURES', str(Path(__file__).resolve().parent / 'observer_tests')))
@@ -199,12 +199,9 @@ class ObserverTests(unittest.TestCase):
         assert resources is not None
         self.resources = resources
         self.addCleanup(close_resources, resources)
-        tree = ast.parse((SOURCE_ROOT / 'compact_workflow_python.py').read_bytes())
-        node = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'protocol'))
-        namespace = {'Any': Any, 'cast': cast}
-        exec(compile(ast.Module(body=[node], type_ignores=[]), 'actual_actor_protocol', 'exec'), namespace)
+        from compact_workflow_python import Actor
         actor = SimpleNamespace(value=value, config_path=path, digest=sha, resources=resources, original_spawn=spawn_mode('bad-ready'), output=self.directory, result={'protocols': []})
-        protocol = MethodType(namespace['protocol'], actor)
+        protocol = MethodType(Actor.protocol, actor)
         with self.assertRaisesRegex(ValueError, 'ReadyIdentity'):
             protocol('state', {'applied': 0})
         with self.assertRaisesRegex(ValueError, 'StickyStartupFailure'):
@@ -247,11 +244,7 @@ class ObserverTests(unittest.TestCase):
                 Client({}, Path('/fixture'), '0' * 64, None, None, self.directory)
 
     def test_controller_profile_default_optin_and_unknown(self):
-        tree = ast.parse((SOURCE_ROOT / 'compact_workflow.py').read_bytes())
-        node = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'observer_case_config'))
-        namespace = {'Any': Any, 'sys': sys}
-        exec(compile(ast.Module(body=[node], type_ignores=[]), 'actual_controller_profile', 'exec'), namespace)
-        select = namespace['observer_case_config']
+        from compact_workflow import observer_case_config as select
         original = {'domain': 'fixture'}
         self.assertEqual(select({}, original), original)
         self.assertEqual(select({'observer_profile': PROFILE}, original), {**original, 'observer_profile': PROFILE})
@@ -335,12 +328,10 @@ class ObserverTests(unittest.TestCase):
         client.abort(deadline=time.monotonic() - 1)
         self.assertFalse(client.receipt["cleanup_complete"])
         tree = ast.parse((SOURCE_ROOT / "compact_workflow_python.py").read_bytes())
-        method = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "dispose_observer")
+        from compact_workflow_python import Actor
         self.assertTrue(any(isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "dispose_observer" for final in ast.walk(tree) if isinstance(final, ast.Try) for statement in final.finalbody for node in ast.walk(statement)))
-        namespace = {"time": time}
-        exec(compile(ast.Module(body=[method], type_ignores=[]), "actual_actor_disposal", "exec"), namespace)
         actor = SimpleNamespace(observer=client, result={"status": "error", "error_class": "OriginalWorkflowFailure"})
-        namespace["dispose_observer"](actor)
+        Actor.dispose_observer(actor)
         self.assertEqual(actor.result["status"], "error")
         self.assertEqual(actor.result["error_class"], "OriginalWorkflowFailure")
         self.assertEqual(client.failure, "SyntheticExhaustedCleanup")

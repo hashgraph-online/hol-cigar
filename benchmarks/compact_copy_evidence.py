@@ -197,7 +197,9 @@ def database(path: Path, mode: str, domain: str, expected: dict[str, Any], limit
         semantic = semantic_digest(state)
         deadline(at)
         proof = typed_cells(connection, mode, limits, at)
-        page, pages, free = (connection.execute("PRAGMA " + name).fetchone()[0] for name in ("page_size", "page_count", "freelist_count"))
+        page = connection.execute("PRAGMA page_size").fetchone()[0]
+        pages = connection.execute("PRAGMA page_count").fetchone()[0]
+        free = connection.execute("PRAGMA freelist_count").fetchone()[0]
         for value in (page, pages, free):
             store.uint(value)
         require(page == 4096 and 0 < pages and free <= pages, "PageStatistics")

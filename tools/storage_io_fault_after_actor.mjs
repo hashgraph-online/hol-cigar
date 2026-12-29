@@ -43,7 +43,11 @@ let old,noteRevision,connection,before,identity;
 const broker=await LocalContextBroker.create(config.domain,{workerPath:config.observed_helper,timeoutMs:5000,storageMode:config.mode,storage:{directory,max_journal_records:3}});
 try {old=await broker.sourceRevision("docs");noteRevision=await broker.sourceRevision("notes");assert.equal(old.version,"4");assert.equal(noteRevision.version,"2");connection=await broker.grant({id:"old-agent",allowed_sources:["docs","notes"],policy_revision:"fixture"});const client=new LocalContextClient(connection,{timeoutMs:5000});before=await client.compile({query:"evidence",required:[...priorDocs,...notes].map(doc=>doc.id)});contextBlocks(before,[...priorDocs,...notes]);identity=await broker.prepareSourceDelta("docs",old,config.upserts,config.removals,currentProv,{nonce:config.nonce});result.initial_mutation_attempts++;
   try {const ack=await broker.patchSourceChecked(identity,"docs",old,config.upserts,config.removals,currentProv);result.initial_outcome={status:"ack",receipt:ack};assert.equal(config.profile,"control");assert.equal(ack.revision.version,"5");}
-  catch(error) {assert.ok(error instanceof LocalBrokerError);result.initial_outcome={status:"error",code:error.code,dispatched:error.dispatched};assert.notEqual(config.profile,"control");assert.equal(error.dispatched,null);}Object.assign(result,{identity,old_revision:old,untouched_revision:noteRevision});}
+  catch(error) {assert.ok(error instanceof LocalBrokerError);result.initial_outcome={status:"error",code:error.code,dispatched:error.dispatched};assert.notEqual(config.profile,"control");assert.equal(error.dispatched,null);}
+  result.identity = identity;
+  result.old_revision = old;
+  result.untouched_revision = noteRevision;
+}
 finally {await closeObserved(broker,"observer","before-recovery");}
 let recoveredDirectory=directory;
 if(config.recovery_fixture==="corrupt-copy") {assert.equal(config.profile,"control");recoveredDirectory=join(output,"recovery-corrupt");seal(directory,recoveredDirectory);const database=join(recoveredDirectory,"broker.sqlite3"),beforeHash=digest(database);

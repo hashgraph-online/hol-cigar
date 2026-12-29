@@ -406,15 +406,13 @@ def verify_journal(
     for value in (anchor, head, root):
         hex64(value)
     require(anchor_sequence > 0 or anchor == ZERO, "JournalAnchor")
-    table, column = (
-        ("broker_journal", "checkpoint_digest")
+    journal_query = (
+        "SELECT sequence,previous,digest,checkpoint_digest,event FROM broker_journal ORDER BY sequence"
         if version == 1
-        else ("row_journal", "root_digest")
+        else "SELECT sequence,previous,digest,root_digest,event FROM row_journal ORDER BY sequence"
     )
     next_sequence, previous, last_root = anchor_sequence + 1, anchor, None
-    for current, parent, digest, event_root, body in connection.execute(
-        f"SELECT sequence,previous,digest,{column},event FROM {table} ORDER BY sequence"
-    ):
+    for current, parent, digest, event_root, body in connection.execute(journal_query):
         uint(current, sequence, next_sequence)
         require(current == next_sequence, "JournalSequence")
         for value in (parent, digest, event_root):
@@ -449,8 +447,12 @@ def read_state(connection: sqlite3.Connection) -> tuple[Any, dict[str, Any]]:
         connection.execute("PRAGMA quick_check(1)").fetchall() == [("ok",)],
         "SqliteQuickCheck",
     )
-    table = "broker_meta" if version == 1 else "row_meta"
-    rows = connection.execute(f"SELECT * FROM {table} LIMIT 2").fetchall()
+    meta_query = (
+        "SELECT * FROM broker_meta LIMIT 2"
+        if version == 1
+        else "SELECT * FROM row_meta LIMIT 2"
+    )
+    rows = connection.execute(meta_query).fetchall()
     require(len(rows) == 1, "MetaCount")
     meta = rows[0]
     journal_count = verify_journal(connection, version, meta)

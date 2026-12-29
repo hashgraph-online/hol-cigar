@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from importlib.abc import ExecutionLoader
+from types import ModuleType
 import json
 import os
 import signal
@@ -154,6 +156,24 @@ def prepare(*, output: Path, node: Path, python_sdk: Path, reference_sdk: Path,
     (output / 'plan.json').chmod(0o600)
     return pin(output / 'plan.json')
 
+class _BundledCollector(ExecutionLoader):
+    """Keep the exact verified bytes in memory, independent of the staged file."""
+
+    def __init__(self, directory: Path, helpers: dict[str, bytes]) -> None:
+        manifest = strict_json(Path(__file__).with_name("helpers.json").read_bytes())
+        observed = {name: {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+                    for name, body in helpers.items()}
+        require(observed == manifest, "BundledDiagnosticHelpersRequired")
+        self.path = str(directory / "collect.py")
+        self.source = helpers["collect.py"].decode("utf-8")
+
+    def get_filename(self, fullname: str) -> str:
+        return self.path
+
+    def get_source(self, fullname: str) -> str:
+        return self.source
+
+
 def execute(plan_path: Path, plan_sha256: str) -> int:
     plan = strict_json(read_pin({'path': str(plan_path), 'bytes': plan_path.stat().st_size, 'sha256': plan_sha256}, 1024 * 1024))
     require(plan['schema'] == 'cigar.public-node-memory-diagnostic.v1' and plan['cleanup_seconds'] == 5 and plan['forced_gc'] is False and plan['profiler'] is False and plan['release_qualified'] is False, 'RegisteredDiagnosticScopeRequired')
@@ -173,9 +193,11 @@ def execute(plan_path: Path, plan_sha256: str) -> int:
             require(name not in helpers, 'DuplicateDiagnosticHelper')
             helpers[name] = body
     require(set(helpers) == HELPERS and not (source / 'outer-result.json').exists() and not (source / 'result.json').exists(), 'UnconsumedDiagnosticRequired')
+    loader = _BundledCollector(source, helpers)
+    collector = ModuleType("__main__")
+    collector.__file__ = loader.path
     signal.alarm(0)
-    # Only the exact manifest-pinned bundled collector bytes execute; no unverified reread.
-    exec(compile(helpers['collect.py'], str(source / 'collect.py'), 'exec'), {'__file__': str(source / 'collect.py'), '__name__': '__main__'})  # noqa: S102
+    loader.exec_module(collector)
     signal.alarm(30)
     result = strict_json((source / 'result.json').read_bytes())
     require(result['passed'] is True and len(result['arms']) == 2, 'DiagnosticFailed')

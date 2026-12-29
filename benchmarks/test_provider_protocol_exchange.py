@@ -98,7 +98,7 @@ class ProtocolExchangeTests(unittest.TestCase):
         self.socket_directory = tempfile.TemporaryDirectory(prefix="cigar-role-", dir="/private/tmp" if os.sys.platform == "darwin" else "/tmp")
         self.addCleanup(self.socket_directory.cleanup)
         directory = Path(self.socket_directory.name).resolve()
-        os.chmod(directory, 0o700)
+        directory.chmod(0o700)
         self.server = transport.RootPeerTransport(directory / "p.sock")
         self.addCleanup(self.server.close)
         self.marker = self.base.root / "protocol-marker"

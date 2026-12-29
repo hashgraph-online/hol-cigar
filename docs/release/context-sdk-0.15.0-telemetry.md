@@ -226,7 +226,7 @@ version descriptor to the application Meter factory. The bridge also
 cannot determine whether the SDK accepted, dropped or delivered a measurement;
 `recorded` means all Meter API calls for that event returned successfully.
 
-Interop tests use development-only pinned OpenTelemetry Python SDK 1.44.0 and
+Interop tests use development-only pinned OpenTelemetry Python SDK 1.45.2 and
 JavaScript metrics SDK 2.11.0. Production dependencies remain unchanged.
 Tests use in-memory readers/exporters and synthetic context only; no external
 exporter or network collector is contacted.

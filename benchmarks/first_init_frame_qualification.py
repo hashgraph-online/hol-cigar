@@ -230,7 +230,7 @@ class FirstInitFrameQualification(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="cigar-init-", dir="/private/tmp" if sys.platform == "darwin" else "/tmp")
         self.addCleanup(temporary.cleanup)
         sockets = Path(temporary.name).resolve()
-        os.chmod(sockets, 0o700)
+        sockets.chmod(0o700)
         owner = SimpleNamespace(session=SimpleNamespace(socket_directory=sockets, inventories=registration["inventories"], failed=False),
                                 ledger=ledger, index=0, case_id=self.fixture.case, errors=[])
         routes: list[first.RootFirstInitFrame] = []

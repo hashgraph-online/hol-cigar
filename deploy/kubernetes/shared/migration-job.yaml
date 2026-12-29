@@ -41,6 +41,7 @@ spec:
       containers:
         - name: migrate
           image: cigar-daemon:wp18
+          imagePullPolicy: Never
           args: ["migrate", "--config", "/etc/cigar/cigard.toml"]
           securityContext:
             allowPrivilegeEscalation: false

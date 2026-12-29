@@ -22,7 +22,7 @@ SOURCE_PROFILE = {
     "signed_sqlite_sha256": "725383f1c9738cca0d10c7ed7dfc70e88bc9435be720cb271fa4912ebf0594b1",
     "candidate_rows_sha256": "9b3eaa43bfe7b1fcce19b568c7f887ee8987981b0b8aeaa2d313ab02cc04a048",
     "candidate_persistence_sha256": "7b126ab0484511e516c40adb0e391369b314ab3c93a1abc167f50bc874110b56",
-    "decoder_sha256": "28524f6054f152954e0ae3ab48ae15f55ecd78e089461119c24a3296f2d0be8a",
+    "decoder_sha256": "c580629fcdc0cc9e99178b2afb4728474bd8281e19ec11c8654e7f64e37d0477",
 }
 
 
@@ -106,17 +106,15 @@ def load_copy(
         projection = state_reader.permanent_projection(state)
         require(projection == expected, "IndependentStateMismatch")
         schema = metadata["sqlite_schema"]
-        meta_table, journal = (
-            ("broker_meta", "broker_journal")
-            if schema == 1
-            else ("row_meta", "row_journal")
-        )
-        meta = connection.execute(f"SELECT * FROM {meta_table}").fetchone()
+        if schema == 1:
+            meta_query = "SELECT * FROM broker_meta"
+            event_query = "SELECT previous,event FROM broker_journal WHERE sequence=?"
+        else:
+            meta_query = "SELECT * FROM row_meta"
+            event_query = "SELECT previous,event FROM row_journal WHERE sequence=?"
+        meta = connection.execute(meta_query).fetchone()
         assert meta is not None
-        row = connection.execute(
-            f"SELECT previous,event FROM {journal} WHERE sequence=?",
-            (metadata["sequence"],),
-        ).fetchone()
+        row = connection.execute(event_query, (metadata["sequence"],)).fetchone()
         require(row is not None, "NewestEventMissing")
         assert row is not None
         event_blob = state_reader.blob(row[1], 32768)

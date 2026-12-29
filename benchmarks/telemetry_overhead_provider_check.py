@@ -226,7 +226,7 @@ def main():
                 aggregate["resources"] and all(resource == before["resource"] for resource in aggregate["resources"])
             )
             row["source_step"] = "warmup-provider-version"
-            require(ready["provider_version"] == "1.44.0" and ready["network_exporter"] is False)
+            require(ready["provider_version"] == "1.45.2" and ready["network_exporter"] is False)
             row["source_step"] = "warmup-provider-origins"
             require(all(Path(path).is_relative_to(provider_root.resolve()) for path in ready["origins"].values()))
             row["source_step"] = "warmup-no-flight"

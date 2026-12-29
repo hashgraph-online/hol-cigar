@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import hashlib
+from importlib.abc import ExecutionLoader
 import types
 import threading
 import os
@@ -257,6 +258,21 @@ def contained_tree(root, name, inventory):
     return directory
 
 
+class _PinnedReplaySource(ExecutionLoader):
+    """Load only the verified snapshot, without reopening a path or reading pyc files."""
+
+    def __init__(self, path, body, expected_sha256):
+        require(hashlib.sha256(body).hexdigest() == expected_sha256, "FeatureExecutedSource")
+        self.path = str(path)
+        self.source = body.decode("utf-8")
+
+    def get_filename(self, fullname):
+        return self.path
+
+    def get_source(self, fullname):
+        return self.source
+
+
 def load_sources(source_root, pins, requested=()):
     windows = "windows" in requested
     telemetry = "telemetry" in requested
@@ -333,16 +349,14 @@ def load_sources(source_root, pins, requested=()):
         for kind, name in ordered:
             path = secure(source_root, name)
             body = read_bound(path, 4 * 1024 * 1024, True)
-            require(
-                hashlib.sha256(body).hexdigest() == pins[name], "FeatureExecutedSource"
-            )
+            loader = _PinnedReplaySource(path, body, pins[name])
             module = types.ModuleType(
                 kind if kind in local_names else "_cigar_feature_" + kind
             )
             module.__file__ = str(path)
             if kind in local_names:
                 sys.modules[kind] = module
-            exec(compile(body, str(path), "exec"), module.__dict__)
+            loader.exec_module(module)
             modules[kind] = module
             if kind in aliases:
                 sys.modules[aliases[kind]] = module

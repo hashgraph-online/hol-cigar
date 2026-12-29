@@ -49,7 +49,8 @@ try {
     result.initial_outcome={status:"ack",receipt:ack};assert.equal(config.profile,"control");assert.equal(ack.revision.version,"2");
   } catch(error) {assert.ok(error instanceof LocalBrokerError);result.initial_outcome={status:"error",code:error.code,dispatched:error.dispatched};
     assert.notEqual(config.profile,"control");assert.equal(error.dispatched,null);}
-  Object.assign(result,{identity,old_revision:old});
+  result.identity = identity;
+  result.old_revision = old;
 } finally {await broker.close();const witness=JSON.parse(readFileSync(join(config.output,"observer/family-start.json"),"utf8"));
   const family=["proxy","child"].map(prefix=>({pid:witness[prefix+"_pid"],birth:witness[prefix+"_birth"][1]}));await awaitGone(family);
   writeFileSync(join(config.output,"initial-family-terminal.json"),JSON.stringify({family,gone:true,before_snapshot_monotonic_ns:String(process.hrtime.bigint())}),{mode:0o600,flag:"wx"});seal("before-recovery");}
@@ -75,7 +76,12 @@ try {
   const context=await fresh.compile(request),actualBlocks=blocks(context,committed?updated:initial);
   if(!committed) assert.deepEqual(actualBlocks,oldBlocks);
   await fresh.revalidate(context.ticket);await fresh.forgetTicket(context.ticket);
-  Object.assign(result,{revision,proof,blocks:actualBlocks,provenance,recovery_worker:recoveryWorker,following_authorized_call:true});
+  result.revision = revision;
+  result.proof = proof;
+  result.blocks = actualBlocks;
+  result.provenance = provenance;
+  result.recovery_worker = recoveryWorker;
+  result.following_authorized_call = true;
 } finally {await recovered.close();await awaitGone(recoveryFamily);
   writeFileSync(join(config.output,"recovery-family-terminal.json"),JSON.stringify({family:recoveryFamily,gone:true,before_snapshot_monotonic_ns:String(process.hrtime.bigint())}),{mode:0o600,flag:"wx"});seal("after-recovery");}
 result.cleanup_complete=true;console.log(JSON.stringify(result));

@@ -33,7 +33,7 @@ cigar-agent-b-handoff = "cigar_sdk.examples.agent_b_handoff:main"
 
 [dependency-groups]
 prov-test = ["prov==3.2.2", "rdflib==7.6.0"]
-telemetry-test = ["opentelemetry-sdk==1.44.0"]
+telemetry-test = ["opentelemetry-sdk==1.45.2"]
 dev = [
   {include-group = "prov-test"},
   {include-group = "telemetry-test"},

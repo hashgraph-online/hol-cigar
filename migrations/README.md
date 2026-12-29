@@ -64,7 +64,7 @@ interval containing the running binary; an unknown suffix is never trusted and c
 closed.
 
 `python3 scripts/migrations/qualify_postgres_tls.py` runs the macOS live gate against an isolated
-PostgreSQL 18.2 container. It generates a fresh private CA and DNS-only `localhost` server
+PostgreSQL 18 container. It generates a fresh private CA and DNS-only `localhost` server
 certificate, requires TLS 1.3, rejects plaintext TCP, binds an ephemeral loopback port, and removes
 only its uniquely labelled container and temporary key directory. The real migrator is
 process-aborted at all 12 ledger-bootstrap, advisory-lock, per-sequence SQL/ledger, and commit
@@ -80,4 +80,4 @@ every caller-provided PostgreSQL `options` value and supplies a fixed
 `public,pg_catalog,pg_temp` search path, so a hostile DSN or role default cannot redirect migration
 objects. Wrong CA, wrong DNS identity, checksum tamper, unknown suffix, and incompatible downgrade
 cases all fail closed. The harness requires Docker, OpenSSL, Cargo nextest, and the local image
-`postgres:18.2-bookworm`; it does not pull or modify unrelated Docker resources.
+`postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0`. The harness never pulls the image.

@@ -306,7 +306,7 @@ EXPECTED_CONTRACT_SHA256 = {
 }
 
 EXPECTED_CARGO_RESOLUTION_SHA256 = (
-    "0e9b86d96acb3b5c093ccfe335a674182367fe1be4628ca1a847a80a8dedf832"
+    "2b4ec7aac08ea10c2e472f79b16f40bc8d9f641b526444dd422d2add9039fec6"
 )
 
 
@@ -384,10 +384,10 @@ def expected_cargo_resolution() -> dict[str, Any]:
         "component_count": 45,
         "dependency_edge_count": 66,
         "sbom_resolution_sha256": (
-            "0576436ea56e54a6214c149b38459369e87481f207c1cf7ecfda9f614cfa5db8"
+            "e619fd547376b64a9dce15c4ccbc928ed174b4b63d24cedc71fe8c9e94ce25c2"
         ),
         "metadata_resolution_sha256": (
-            "9547fa0f530c0414a885275b40b8044828e38c8513317684f7c9058b2e0fb39e"
+            "f8ea933e6a0be38f585f76ff986f98ffe727defd617f286801ec48302c210bd7"
         ),
     }
 

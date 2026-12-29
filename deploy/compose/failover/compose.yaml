@@ -4,7 +4,7 @@ name: cigar-wp18-failover
 # Compose environment-backed secrets; this file contains no password defaults.
 services:
   primary:
-    image: postgres:18.2-bookworm@sha256:120230d04218c2acb30d7bb427798bd6c5beb0ef225883132aad653ccad44bce
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     hostname: primary
     entrypoint: [/bin/bash, /usr/local/bin/failover-tls-entrypoint.sh]
     environment:
@@ -61,7 +61,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   standby:
-    image: postgres:18.2-bookworm@sha256:120230d04218c2acb30d7bb427798bd6c5beb0ef225883132aad653ccad44bce
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     hostname: standby
     entrypoint: [/usr/local/bin/standby-entrypoint.sh]
     command:
@@ -139,7 +139,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   client:
-    image: postgres:18.2-bookworm@sha256:120230d04218c2acb30d7bb427798bd6c5beb0ef225883132aad653ccad44bce
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     profiles: [operations]
     entrypoint: [/usr/local/bin/client-psql.sh]
     volumes:
@@ -152,7 +152,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   rejoin-primary:
-    image: postgres:18.2-bookworm@sha256:120230d04218c2acb30d7bb427798bd6c5beb0ef225883132aad653ccad44bce
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     profiles: [operations]
     entrypoint: [/usr/local/bin/rejoin-primary.sh]
     environment:
@@ -171,7 +171,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   physical-backup:
-    image: postgres:18.2-bookworm@sha256:120230d04218c2acb30d7bb427798bd6c5beb0ef225883132aad653ccad44bce
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     profiles: [operations]
     entrypoint: [/usr/local/bin/physical-backup.sh]
     environment:
@@ -185,7 +185,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   physical-restore:
-    image: postgres:18.2-bookworm@sha256:120230d04218c2acb30d7bb427798bd6c5beb0ef225883132aad653ccad44bce
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     profiles: [operations]
     entrypoint: [/usr/local/bin/physical-restore-entrypoint.sh]
     command:

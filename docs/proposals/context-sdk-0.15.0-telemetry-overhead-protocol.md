@@ -37,7 +37,7 @@ Use public `LocalTelemetryBuffer`, `IsolatedTelemetryExporter` and Meter-bridge
 interfaces. Register buffer capacity 256, batch size 64, interval 250 ms and
 watchdog 5,000 ms, matching documented defaults. The application-owned provider
 uses explicit bounded SDK/runtime resources and no host/identity detectors or
-network exporter. Verify the exact OpenTelemetry Python 1.44.0 and JavaScript
+network exporter. Verify the exact OpenTelemetry Python 1.45.2 and JavaScript
 2.11.0 provider distributions before and after execution. These are verification
 dependencies, not new base SDK dependencies.
 

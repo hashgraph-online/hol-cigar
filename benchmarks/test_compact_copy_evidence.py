@@ -97,7 +97,8 @@ def prepared(directory, version=1, event_transform=None):
     source_identity, output_identity = identity(source), identity(output)
     proof, semantic = reference_cells(source, version), reference_semantic(state)
     with closing(sqlite3.connect(source)) as connection:
-        pages, free = (connection.execute("PRAGMA " + name).fetchone()[0] for name in ("page_count", "freelist_count"))
+        pages = connection.execute("PRAGMA page_count").fetchone()[0]
+        free = connection.execute("PRAGMA freelist_count").fetchone()[0]
     mode = "sqlite-checkpoint.v1" if version == 1 else "sqlite-rows.v1"
     result = {"schema": "cigar.storage-compact-result.v1", "capability": "storage.compact-copy.v1",
               "mode": mode, "verified": True, "source_modified": False,

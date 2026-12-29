@@ -261,7 +261,8 @@ class NativeArchiveQualification(unittest.TestCase):
 
     def test_original_ordinary_writable_mode_refused(self) -> None:
         path, pin = self.ordinary_record(b'{"schema":"original"}\n')
-        os.chmod(path, 0o666)
+        # Exercise foreign write access inside the owner-only fixture directory.
+        path.chmod(0o620)
         with self.assertRaisesRegex(ValueError, "^ProtocolArchiveOriginalFileRequired$"):
             subject.read_ownership_record(pin, time.monotonic() + 5)
         self.publish("ordinary-refusal.json", {"pin": pin, "mode": path.stat().st_mode & 0o777, "code": "ProtocolArchiveOriginalFileRequired"})

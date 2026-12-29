@@ -663,7 +663,7 @@ class InstalledDependencyGroupsTests(unittest.TestCase):
                 root = Path(directory)
                 base = root / "sdk/python"
                 base.mkdir(parents=True)
-                project = '[dependency-groups]\nprov-test=["prov==3.2.2","rdflib==7.6.0"]\ntelemetry-test=["opentelemetry-sdk==1.44.0"]\n'
+                project = '[dependency-groups]\nprov-test=["prov==3.2.2","rdflib==7.6.0"]\ntelemetry-test=["opentelemetry-sdk==1.45.2"]\n'
                 lock = "".join(
                     "[[package]]\nname="
                     + json.dumps(name)
@@ -675,7 +675,7 @@ class InstalledDependencyGroupsTests(unittest.TestCase):
                         "hypothesis": "6.168.0",
                         "prov": "3.2.2",
                         "rdflib": "7.6.0",
-                        "opentelemetry-sdk": "1.44.0",
+                        "opentelemetry-sdk": "1.45.2",
                     }.items()
                 )
                 if fault == "missing-group":
@@ -701,7 +701,7 @@ class InstalledDependencyGroupsTests(unittest.TestCase):
         requirements = qualification.installed_test_dependencies(qualification.ROOT)
         self.assertIn("prov==3.2.2", requirements)
         self.assertIn("rdflib==7.6.0", requirements)
-        self.assertIn("opentelemetry-sdk==1.44.0", requirements)
+        self.assertIn("opentelemetry-sdk==1.45.2", requirements)
         self.assertTrue(any(value.startswith("pytest==") for value in requirements))
         self.assertTrue(any(value.startswith("hypothesis==") for value in requirements))
 
@@ -781,7 +781,7 @@ class InstalledNodeDependencyTests(unittest.TestCase):
                 root = Path(directory)
                 base = root / "sdk/python"
                 base.mkdir(parents=True)
-                project = '[dependency-groups]\nprov-test=["prov==3.2.2","rdflib==7.6.0"]\ntelemetry-test=["opentelemetry-sdk==1.44.0"]\n'
+                project = '[dependency-groups]\nprov-test=["prov==3.2.2","rdflib==7.6.0"]\ntelemetry-test=["opentelemetry-sdk==1.45.2"]\n'
                 if fault == "python-group":
                     project = '[project]\nname="fixture"\n'
                 (base / "pyproject.toml").write_text(project)
@@ -797,7 +797,7 @@ class InstalledNodeDependencyTests(unittest.TestCase):
                             "hypothesis": "6.168.0",
                             "prov": "3.2.2",
                             "rdflib": "7.6.0",
-                            "opentelemetry-sdk": "1.44.0",
+                            "opentelemetry-sdk": "1.45.2",
                         }.items()
                     )
                 )

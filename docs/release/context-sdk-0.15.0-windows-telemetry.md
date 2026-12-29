@@ -127,7 +127,7 @@ distribution, `COMMIT` to the resolved commit, `VOLUME` to the reserved evidence
 parent and `REG` to a new plan directory. `ORDER` identifies the archived
 `telemetry-overhead-order-reference-root01.json` and independent render
 reference. `PROVIDERS` identifies `telemetry-overhead-current-inputs-root04.json`
-with its verified Python 1.44.0 and JavaScript 2.11.0 provider trees. Resolve
+with its verified Python 1.45.2 and JavaScript 2.11.0 provider trees. Resolve
 those catalogs on the host before freezing. Only provider files from the old
 catalog are used. The SDKs and runtimes come from the new installation.
 

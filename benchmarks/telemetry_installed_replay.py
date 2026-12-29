@@ -168,7 +168,7 @@ def actor_evidence(folder, mode, slot, count, acquired, receipt_pins, plan, pins
     provider = read(directory / "provider-ready.json")
     require(provider == final["provider"] and provider["resource"] == descriptor
             and provider["network_exporter"] is False and provider["aggregate_history"] == "latest-only"
-            and provider["provider_version"] == ("1.44.0" if runtime == "python" else "2.11.0"), "provider differs")
+            and provider["provider_version"] == ("1.45.2" if runtime == "python" else "2.11.0"), "provider differs")
     if runtime == "python":
         origins(provider["origins"], plan[runtime]["provider_root"], pins)
         exporter = final["exporter_acquisition"]

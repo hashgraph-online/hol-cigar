@@ -97,23 +97,22 @@ def copied_pair(directory, schema):
     before = ledger.load_copy(
         before_path, closed_fixture.expectation(), closed_copy=True
     )
-    meta, journal = (
-        ("broker_meta", "broker_journal")
-        if schema == 1
-        else ("row_meta", "row_journal")
-    )
+    if schema == 1:
+        read_root = "SELECT sequence,checkpoint_digest FROM broker_meta"
+        read_event = "SELECT event FROM broker_journal"
+        update_meta = "UPDATE broker_meta SET anchor_digest=?,head_digest=?"
+        update_journal = "UPDATE broker_journal SET previous=?,digest=?"
+    else:
+        read_root = "SELECT sequence,root_digest FROM row_meta"
+        read_event = "SELECT event FROM row_journal"
+        update_meta = "UPDATE row_meta SET anchor_digest=?,head_digest=?"
+        update_journal = "UPDATE row_journal SET previous=?,digest=?"
     with closing(sqlite3.connect(after_path)) as connection, connection:
-        sequence, root = connection.execute(
-            f"SELECT sequence,{('checkpoint_digest' if schema == 1 else 'root_digest')} FROM {meta}"
-        ).fetchone()
-        body = connection.execute(f"SELECT event FROM {journal}").fetchone()[0]
+        sequence, root = connection.execute(read_root).fetchone()
+        body = connection.execute(read_event).fetchone()[0]
         head = decoder.receipt_hash(sequence, before.head, root, body)
-        connection.execute(
-            f"UPDATE {meta} SET anchor_digest=?,head_digest=?", (before.head, head)
-        )
-        connection.execute(
-            f"UPDATE {journal} SET previous=?,digest=?", (before.head, head)
-        )
+        connection.execute(update_meta, (before.head, head))
+        connection.execute(update_journal, (before.head, head))
     expected = closed_fixture.expectation()
     expected["state"]["sources"][0]["version"] = 2
     expected["state"]["documents"][0]["text"] = after_state["documents"][0]["text"]

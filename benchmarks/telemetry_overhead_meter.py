@@ -69,7 +69,7 @@ def create_meter(config, descriptor):
     from opentelemetry.sdk.metrics.export import MetricExporter, MetricExportResult, PeriodicExportingMetricReader
     from opentelemetry.sdk.resources import Resource
 
-    require(importlib.metadata.version("opentelemetry-sdk") == "1.44.0")
+    require(importlib.metadata.version("opentelemetry-sdk") == "1.45.2")
     origins = {
         name: str(Path(module.__file__).resolve())
         for name, module in tuple(sys.modules.items())
@@ -166,7 +166,7 @@ def create_meter(config, descriptor):
             "schema": "cigar.telemetry-overhead.provider.v1",
             "actor": own_identity(end_ns=int(config["work_end_ns"])),
             "resource": dict(descriptor),
-            "provider_version": "1.44.0",
+            "provider_version": "1.45.2",
             "origins": origins,
             "network_exporter": False,
             "aggregate_history": "latest-only",

@@ -778,7 +778,7 @@ class Contracts(unittest.TestCase):
             descriptor = {"sdk_language": "python", "sdk_version": "0.15.0", "runtime_version": "3.14.7"}
             with (
                 patch.dict("sys.modules", modules),
-                patch.object(meter.importlib.metadata, "version", return_value="1.44.0"),
+                patch.object(meter.importlib.metadata, "version", return_value="1.45.2"),
                 patch.object(meter, "own_identity", return_value={"pid": 1, "birth": "synthetic"}),
             ):
                 meter.create_meter(

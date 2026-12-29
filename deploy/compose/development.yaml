@@ -1,6 +1,6 @@
 services:
   workspace:
-    image: rust:1.92-bookworm
+    image: rust:1.92.0-bookworm@sha256:e90e846de4124376164ddfbaab4b0774c7bdeef5e738866295e5a90a34a307a2
     command: sleep infinity
     volumes:
       - ../..:/workspace
@@ -12,7 +12,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: postgres:18.2-bookworm
+    image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
     environment:
       POSTGRES_DB: cigar
       POSTGRES_USER: cigar
@@ -26,7 +26,7 @@ services:
       - "127.0.0.1:55432:5432"
 
   object-storage:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    image: "${CIGAR_MINIO_REPOSITORY:-minio/minio}@sha256:${CIGAR_MINIO_SHA256:?Set the approved MinIO server digest}"
     command: server /data --console-address :9001
     environment:
       MINIO_ROOT_USER: cigar-local
