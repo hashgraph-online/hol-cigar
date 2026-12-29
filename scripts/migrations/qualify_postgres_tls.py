@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
@@ -59,8 +61,10 @@ def _require_commands() -> None:
 
 
 def _write_private(path: Path, content: str, *, executable: bool = False) -> None:
-    path.write_text(content, encoding="utf-8")
-    path.chmod(stat.S_IRUSR | stat.S_IWUSR | (stat.S_IXUSR if executable else 0))
+    mode = stat.S_IRUSR | stat.S_IWUSR | (stat.S_IXUSR if executable else 0)
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        stream.write(content)
 
 
 def _generate_certificate_authority(directory: Path, stem: str, common_name: str) -> tuple[Path, Path]:
@@ -192,11 +196,14 @@ EOF
     return script
 
 
-def _wait_until_ready(container: str) -> None:
+def _wait_until_ready(container: str, client: subprocess.Popen[bytes]) -> None:
     deadline = time.monotonic() + READY_TIMEOUT_SECONDS
     while time.monotonic() < deadline:
+        if client.poll() is not None:
+            raise QualificationError("the disposable PostgreSQL server exited during startup")
+        # The image starts a socket-only server before it applies our TLS policy.
         result = _run(
-            ["docker", "exec", container, "pg_isready", "-U", "postgres", "-d", "postgres"],
+            ["docker", "exec", container, "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"],
             check=False,
         )
         if result.returncode == 0:
@@ -231,6 +238,84 @@ def _remove_owned_container(container: str, run_identity: str) -> None:
         _run(["docker", "rm", "--force", "--volumes", container], check=False)
 
 
+# Pass the one-time password on the attached container's stdin, never via a
+# bind mount, Docker configuration or a command argument. The image drops
+# privileges before invoking init scripts, so stage only its server identity.
+_BOOTSTRAP = """\
+IFS= read -r POSTGRES_PASSWORD
+test -n "$POSTGRES_PASSWORD"
+export POSTGRES_PASSWORD
+for name in server.key server.crt ca.crt; do
+    install -o postgres -g postgres -m 0600 "/cigar-input/$name" "/cigar-tls/$name"
+done
+install -o postgres -g postgres -m 0700 /cigar-input/001-cigar-tls.sh /docker-entrypoint-initdb.d/001-cigar-tls.sh
+exec /usr/local/bin/docker-entrypoint.sh postgres
+"""
+
+
+@contextmanager
+def _postgres(
+    image: str, container: str, run_identity: str, directory: Path, password: str
+) -> Iterator[int]:
+    mounts = []
+    for name in ("server.key", "server.crt", "ca.crt", "001-cigar-tls.sh"):
+        mounts.extend(
+            ["--mount", f"type=bind,src={directory / name},dst=/cigar-input/{name},readonly"]
+        )
+    client = None
+    try:
+        _run(
+            [
+                "docker",
+                "create",
+                "--interactive",
+                "--pull=never",
+                "--name",
+                container,
+                "--label",
+                "cigar.qualification=postgres-migrations",
+                "--label",
+                f"cigar.qualification.run={run_identity}",
+                "--env",
+                "POSTGRES_USER=postgres",
+                "--env",
+                "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=trust",
+                "--publish",
+                "127.0.0.1::5432",
+                "--tmpfs",
+                "/cigar-tls:rw,noexec,nosuid,nodev,mode=0755",
+                *mounts,
+                "--entrypoint",
+                "/bin/sh",
+                image,
+                "-ec",
+                _BOOTSTRAP,
+            ]
+        )
+        client = subprocess.Popen(
+            ["docker", "start", "--attach", "--interactive", container],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if client.stdin is None:
+            raise QualificationError("the private initialization pipe is unavailable")
+        with client.stdin:
+            client.stdin.write(password.encode("ascii") + b"\n")
+        _wait_until_ready(container, client)
+        yield _published_port(container)
+    finally:
+        try:
+            _remove_owned_container(container, run_identity)
+        finally:
+            if client is not None:
+                try:
+                    client.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    client.kill()
+                    client.wait()
+
+
 def qualify(repo_root: Path) -> None:
     if platform.system() != "Darwin":
         raise QualificationError("this qualification is currently defined only for macOS")
@@ -250,82 +335,51 @@ def qualify(repo_root: Path) -> None:
         ca_certificate, wrong_certificate, _server_certificate = _generate_tls_material(
             temporary_root
         )
-        init_script = _write_postgres_init(temporary_root)
+        _write_postgres_init(temporary_root)
         password = secrets.token_urlsafe(36)
-        environment_file = temporary_root / "postgres.env"
-        _write_private(
-            environment_file,
-            f"POSTGRES_USER=postgres\nPOSTGRES_PASSWORD={password}\n"
-            "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=trust\n",
-        )
-        _run(
-            [
-                "docker",
-                "run",
-                "--detach",
-                "--pull=never",
-                "--name",
-                container,
-                "--label",
-                "cigar.qualification=postgres-migrations",
-                "--label",
-                f"cigar.qualification.run={run_identity}",
-                "--env-file",
-                str(environment_file),
-                "--publish",
-                "127.0.0.1::5432",
-                "--mount",
-                f"type=bind,src={temporary_root},dst=/cigar-tls,readonly",
-                "--mount",
-                f"type=bind,src={init_script},dst=/docker-entrypoint-initdb.d/001-cigar-tls.sh,readonly",
-                image,
-            ]
-        )
-        _wait_until_ready(container)
-        port = _published_port(container)
-        encoded_password = quote(password, safe="")
-        test_environment = os.environ.copy()
-        test_environment.update(
-            {
-                "CIGAR_TEST_POSTGRES_TLS_ADMIN_URL": (
-                    f"postgresql://postgres:{encoded_password}@localhost:{port}/postgres"
-                ),
-                "CIGAR_TEST_POSTGRES_TLS_IP_ADMIN_URL": (
-                    f"postgresql://postgres:{encoded_password}@127.0.0.1:{port}/postgres"
-                ),
-                "CIGAR_TEST_POSTGRES_TLS_SERVER_NAME": "localhost",
-                "CIGAR_TEST_POSTGRES_TLS_CA_PATH": str(ca_certificate),
-                "CIGAR_TEST_POSTGRES_TLS_WRONG_CA_PATH": str(wrong_certificate),
-                "CIGAR_REQUIRE_LIVE_POSTGRES_MIGRATIONS": "1",
-            }
-        )
-        _run(
-            [
-                "cargo",
-                "nextest",
-                "run",
-                "--locked",
-                "--config-file",
-                ".config/nextest.toml",
-                "--user-config-file",
-                "none",
-                "-P",
-                "macos-qualification",
-                "--no-tests",
-                "fail",
-                "-p",
-                "cigar-store",
-                "--features",
-                "migration-fault-injection",
-                "--test",
-                "postgres_migration_tls",
-            ],
-            cwd=repo_root,
-            env=test_environment,
-            capture=False,
-        )
+        with _postgres(image, container, run_identity, temporary_root, password) as port:
+            encoded_password = quote(password, safe="")
+            test_environment = os.environ.copy()
+            test_environment.update(
+                {
+                    "CIGAR_TEST_POSTGRES_TLS_ADMIN_URL": (
+                        f"postgresql://postgres:{encoded_password}@localhost:{port}/postgres"
+                    ),
+                    "CIGAR_TEST_POSTGRES_TLS_IP_ADMIN_URL": (
+                        f"postgresql://postgres:{encoded_password}@127.0.0.1:{port}/postgres"
+                    ),
+                    "CIGAR_TEST_POSTGRES_TLS_SERVER_NAME": "localhost",
+                    "CIGAR_TEST_POSTGRES_TLS_CA_PATH": str(ca_certificate),
+                    "CIGAR_TEST_POSTGRES_TLS_WRONG_CA_PATH": str(wrong_certificate),
+                    "CIGAR_REQUIRE_LIVE_POSTGRES_MIGRATIONS": "1",
+                }
+            )
+            _run(
+                [
+                    "cargo",
+                    "nextest",
+                    "run",
+                    "--locked",
+                    "--config-file",
+                    ".config/nextest.toml",
+                    "--user-config-file",
+                    "none",
+                    "-P",
+                    "macos-qualification",
+                    "--no-tests",
+                    "fail",
+                    "-p",
+                    "cigar-store",
+                    "--features",
+                    "migration-fault-injection",
+                    "--test",
+                    "postgres_migration_tls",
+                ],
+                cwd=repo_root,
+                env=test_environment,
+                capture=False,
+            )
     finally:
-        _remove_owned_container(container, run_identity)
         shutil.rmtree(temporary_root, ignore_errors=True)
 
 

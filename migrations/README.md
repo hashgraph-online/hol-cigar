@@ -81,3 +81,8 @@ every caller-provided PostgreSQL `options` value and supplies a fixed
 objects. Wrong CA, wrong DNS identity, checksum tamper, unknown suffix, and incompatible downgrade
 cases all fail closed. The harness requires Docker, OpenSSL, Cargo nextest, and the local image
 `postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0`. The harness never pulls the image.
+It passes a fresh database password to the container over standard input and to
+the Rust tests through their process environment. Only the server certificate,
+server key, CA certificate and initialization script are mounted read-only.
+The CA signing key stays on the host. The Linux CI smoke test exercises this
+startup and authentication path independently of the macOS migration gate.

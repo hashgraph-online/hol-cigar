@@ -35,6 +35,23 @@ jobs:
       - name: Validate release and auxiliary dependency pins and query OSV
         run: python3 -B -I tools/quality/dependency_pins.py --check-advisories
 
+  postgres-bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare the pinned PostgreSQL image
+        run: |
+          image="$(python3 -B -c 'from scripts.migrations.qualify_postgres_tls import DEFAULT_IMAGE; print(DEFAULT_IMAGE)')"
+          [[ "${image}" =~ ^postgres:18-bookworm@sha256:[0-9a-f]{64}$ ]]
+          docker pull "${image}"
+      - name: Verify bootstrap isolation, password authentication and TLS
+        env:
+          CIGAR_TEST_POSTGRES_BOOTSTRAP: "1"
+        run: python3 -B -m unittest -v scripts.migrations.test_qualify_postgres_tls
+
   provider-identity:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
