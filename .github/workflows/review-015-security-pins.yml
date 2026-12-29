@@ -1,0 +1,96 @@
+name: Review CIGAR 0.15.0 security pins
+
+on:
+  pull_request:
+    paths: [".github/workflows/review-015-security-pins.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-review:
+    if: github.event.pull_request.number == 52 && github.head_ref == 'release/0.15.0' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [".", "fuzz", "tests/properties", "benches/cigarbench/local_scale_driver", "benches/honey-efficiency/driver", "benches/reliability/compile_driver"]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Resolve advisory upgrades with the pinned Cargo and report proposed lock changes
+        shell: bash
+        env:
+          PACKAGE_ROOT: ${{ matrix.workspace }}
+        run: |
+          set -euo pipefail
+          test "$(cargo --version | awk '{print $2}')" = "1.92.0"
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, tomllib
+          from pathlib import Path
+          path = Path(os.environ["PACKAGE_ROOT"])
+          lock = path / "Cargo.lock"
+          before = lock.read_bytes()
+          manifest = Path("Cargo.toml")
+          old = manifest.read_text()
+          assert old.count('version = "=36.0.24"') == 2
+          manifest.write_text(old.replace('version = "=36.0.24"', 'version = "=36.0.25"'))
+          subprocess.run(["cargo","update","--manifest-path",str(path / "Cargo.toml"),"-p","zbus","--precise","6.9.0"],check=True)
+          def packages(data):
+              return {(r["name"],r["version"]): r for r in tomllib.loads(data.decode())["package"]}
+          prev, next_set = packages(before), packages(lock.read_bytes())
+          assert ("zbus","6.9.0") in next_set
+          assert not {("wasmtime","36.0.24"),("zbus","6.2.1")} & next_set.keys()
+          print("Review lock:",lock,hashlib.sha256(before).hexdigest(),hashlib.sha256(lock.read_bytes()).hexdigest(),flush=True)
+          for key, value in next_set.items():
+              if prev.get(key) != value:
+                  print("New record:",json.dumps(value,separators=(",",":")))
+          print("Previous records:",json.dumps(sorted(prev.keys()-next_set.keys())),flush=True)
+          if path == Path("."):
+              subprocess.run(["cargo","fetch","--locked"],check=True)
+              from sys import path as imports
+              imports.insert(0,"scripts/release")
+              import generate_license_inventory as inventory
+              policy = inventory.load_json(Path("packaging/licenses/third-party-policy.v1.json"))
+              for row in inventory._cargo(Path.cwd()):
+                  if (row["name"],row["version"]) in prev:
+                      continue
+                  row["policy_status"]=inventory._status(row["license_expression"],set(policy["accepted_expressions"]),set(policy["review_required"]))
+                  print("License record:",json.dumps(row,separators=(",",":")))
+          PY
+  rules-review:
+    if: github.event.pull_request.number == 52 && github.head_ref == 'release/0.15.0' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Compare canonical Semgrep rule digests without executing unreviewed rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime, urllib.request
+          from tools.quality import semgrep_policy as policy
+          conf = policy.load_policy()
+          src = conf["upstream_ruleset"]
+          for _ in range(2):
+              req = urllib.request.Request(src["url"],headers={"User-Agent":"cigar-semgrep-policy/1"})
+              with urllib.request.urlopen(req,timeout=45) as res:
+                  assert res.geturl()==src["url"]
+                  raw = res.read(policy.MAX_RULESET_BYTES+1)
+              assert len(raw)<=policy.MAX_RULESET_BYTES
+              data = policy.canonicalize_upstream_ruleset(raw,src)
+              rule, = conf["rule_exceptions"]
+              anchor = ('- id: '+rule["rule_id"]+'\n').encode()
+              start = data.index(anchor)
+              pos = data.index(b"  patterns:\n", start)
+              addition = ('  paths:\n    exclude:\n    - /'+rule["path"]+'\n').encode()
+              rendered = data[:pos]+addition+data[pos:]
+              conf["effective_ruleset"]={"bytes":len(rendered),"sha256":policy.sha256_bytes(rendered)}
+              assert policy.apply_exact_exceptions(data,conf) == rendered
+              print("Review digests:",len(data),policy.sha256_bytes(data),len(rendered),policy.sha256_bytes(rendered),src["rule_count"],datetime.datetime.now(datetime.UTC).isoformat())
+          PY
