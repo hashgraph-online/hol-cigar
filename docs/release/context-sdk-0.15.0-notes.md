@@ -1,7 +1,36 @@
-# CIGAR 0.15.0 candidate release notes
+# CIGAR 0.15.0 Context SDK
 
-Status: unreleased development candidate. Local SDK and native core source
-identities are 0.15.0. Fresh Darwin ARM64 development packages with a 0.15.0
+## Distribution scope and limitations
+
+The December 29, 2026 decision limits 0.15.0 qualification to the installed
+Context SDK distribution. Assembly requires two matching builds of all eleven
+archives, seven platforms at both runtime settings, installed permission and
+provenance checks, three example workflows, coverage, legacy compatibility,
+dependency inventories and an advisory check. The generated measurements at
+the end of the assembled notes identify the tested source and configurations.
+Check the signed manifest and public readback before relying on a published
+artifact. A branch build alone is unsigned.
+
+The release defers twelve additional studies or independent reviews. The
+manifest lists them under `qualification_scope.deferred_feature_checks`.
+They remain unverified. In particular, the release makes no claim of
+
+- sustained 72-hour operation, a memory plateau, the separate 24-hour
+  recovery schedule, Windows sustained load and storage faults, or an
+  independent audit of clocks and process lifetimes
+- faster calls or lower memory use than 0.14.0, fairness under overload,
+  cheaper durable writes, complete acknowledged recovery, or telemetry
+  overhead below 5% during normal operation and exporter outages
+- better retrieval or task outcomes on unseen data, independent study
+  registration, or complete independent replay of API authority, source
+  changes and withdrawal across the proposed workload matrix.
+
+Verify permissions, backups and recovery against your workload before
+deployment. The earlier unfamiliar-developer trial exception remains separate.
+
+## Runtime support
+
+SDK and native core source identities are 0.15.0. Darwin ARM64 development packages with a 0.15.0
 worker pass offline installation, six reference-app journeys and four maintenance
 cases; see [installed development evidence](context-sdk-0.15.0-installed-development.md).
 Those development measurements used earlier builds. The signed 0.14.2 source
@@ -15,7 +44,7 @@ Employee identity, connector permissions and external action approval remain
 the responsibility of the application or deployment using CIGAR. Honey is
 optional.
 
-## Offline installation from the candidate archives
+## Offline installation from the distribution archives
 
 Start in an empty consumer directory, outside the source checkout. Stage the
 target's 0.15.0 wheel, a compatible protobuf wheel, `hol-org-cigar-0.15.0.tgz`
@@ -68,12 +97,11 @@ on the single-target development packages built from
 
 After all 14 offline cells pass, CI writes `context-verified-package-evidence` with the source-bound comparison,
 the platform/runtime matrix, CycloneDX and SPDX inventories, the independently parsed PROV
-results, and these notes with observed token ranges for the fixture workload. The
-Windows endurance and telemetry gates each require a separate passing measurement.
+results, and these notes with observed token ranges for the fixture workload.
 
 ## Changes in 0.15.0
 
-The candidate adds the following capabilities:
+The SDK adds the following capabilities.
 
 - Opt-in rank-preserving context selection, dependency-aware budget preflight
   and authorized selection diagnostics. Legacy selection remains the default.
@@ -96,15 +124,6 @@ The candidate adds the following capabilities:
 - Paired document-assistant, issue-memory and three-broker/six-agent examples.
   See [reference applications](context-sdk-0.15.0-reference-apps.md).
 
-Local source and development-package checks are recorded in the
-[execution tracker](context-sdk-0.15.0-execution.md). Current evidence does not
-establish the planned memory bound, retrieval gain, durable-update performance
-gain, final seven-target artifact qualification, or required uninterrupted and
-recovery endurance. The unfamiliar-developer trial is waived by the maintainer
-for this release; automated clean-install application checks remain required.
-
-Before shipping, freeze the 0.15.0 package/native/runtime identities and verify
-the complete [release plan](../proposals/context-sdk-0.15.0-release-plan.md)
-against those exact bytes. Replace this candidate status with the independently
-verified measurements and supported-platform matrix only after those gates
-pass. Preserve signed 0.14.0 controls and every failed qualification attempt.
+The [execution tracker](context-sdk-0.15.0-execution.md) records development
+checks. The [release plan](../proposals/context-sdk-0.15.0-release-plan.md)
+keeps the original study targets and the separate distribution decision.

@@ -68,6 +68,25 @@ claim. The soak's fixed 12 cycles/second was an offered load, not maximum capaci
 
 ## Recommended release commitments
 
+### December 29, 2026 decision for the 0.15.0 SDK distribution
+
+The requested exception applies to the twelve remaining study requirements
+because previous builds had never satisfied them. None of the fourteen
+release-branch workflow runs through `04cc6f31` passed assembly. The published
+[0.14.0](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.14.0)
+and [0.14.2](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.14.2)
+SDK distributions disclosed unfinished studies or unmet performance goals.
+
+For 0.15.0 only, the [distribution scope](../release/context-sdk-0.15.0-notes.md#distribution-scope-and-limitations)
+takes precedence over the broader pre-assembly requirements below. The
+[verifier](../../scripts/release/context_release_assessment.py) lists the twelve
+deferrals individually. Retain all original thresholds and failed attempts.
+The decision does not establish the three proposed headline improvements.
+The original full-plan assessment remains available for independent studies.
+Every package, authority regression, compatibility, advisory, provenance,
+signature and readback check in the distribution workflow remains required.
+Do not extend this decision to another version.
+
 ### Maintainer exception for 0.15.0 — October 7, 2026
 
 The maintainer explicitly instructed **“skip that requirement for this release”**

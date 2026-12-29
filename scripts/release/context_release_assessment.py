@@ -34,10 +34,61 @@ INSTALLED_CHECKS = (
     "three-clean-installed-apps-positive-and-negative",
 )
 
+# December 29 scope decision for the 0.15.0 SDK distribution. This list is
+# intentionally independent of PENDING. A new requirement must block assembly.
+SDK_015_DEFERRED = (
+    "authority-evidence-and-API-raw-replay",
+    "72h-MacARM-and-Linux-uninterrupted",
+    "24h-MacARM-and-Linux-recovery-and-23-restarts",
+    "Windows-storage-and-24h-mixed-load",
+    "OS-lifetime-and-independent-clock-suspend-custody",
+    "matched-014-runtime-eight-paired-cohorts-and-latency-RSS-nonregression",
+    "fairness-and-overload-progress",
+    "retrieval-independent-rights-exposure-power-budget-citation-closure",
+    "durable-independent-trace-artifact-environment-and-acknowledged-recovery",
+    "telemetry-overhead-and-bounded-outage",
+    "delta-ingestion-authority-and-withdrawal",
+    "preregistration-time-and-independence",
+)
+
 
 def require(value, message):
     if not value:
         raise ReleaseError(message)
+
+
+def sdk_015_scope():
+    return {
+        "schema": "cigar.context-sdk-distribution-scope.v1",
+        "version": "0.15.0",
+        "scope": "installed-sdk-distribution",
+        "decision_date": "2026-12-29",
+        "verified_feature_checks": list(INSTALLED_CHECKS),
+        "deferred_feature_checks": list(SDK_015_DEFERRED),
+        "full_feature_qualification": False,
+        "signed_verification_required": True,
+    }
+
+
+def assess_sdk_015(comparison, installed):
+    """Apply the distribution decision only to a fresh, package-only replay."""
+    result = assessment(comparison, installed)
+    require(
+        comparison["status"] == "identical"
+        and comparison["independent_builds"] == 2
+        and len(comparison["artifacts"]) == 11
+        and set(comparison["candidate_receipts_sha256"]) == {"first", "second"}
+        and result["completed_checks"] == list(INSTALLED_CHECKS)
+        and result["registration_sha256"] is None
+        and not result["numerical_studies"]
+        and sorted(result["assembly_blockers"]) == sorted(SDK_015_DEFERRED)
+        and sorted(result["pending_required_checks"])
+        == sorted((*SDK_015_DEFERRED, FINAL_ARTIFACT))
+        and result["release_qualified"] is False,
+        "0.15.0 SDK scope requires all installed checks and exactly the documented deferrals",
+    )
+    # Preserve every full-plan result, including its twelve original blockers.
+    return {**result, "qualification_scope": sdk_015_scope()}
 
 
 def bind_registration(record, comparison):

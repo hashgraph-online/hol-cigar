@@ -669,6 +669,36 @@ def require_feature_release_qualification(
     return result
 
 
+def distribution_decision(comparison, installed, directory, registration_sha256):
+    """Use the 0.15.0 package scope only when no external study was supplied."""
+    if (
+        distribution.VERSION == PROFILE.version == "0.15.0"
+        and directory is None
+        and registration_sha256 is None
+    ):
+        result = features.assess_sdk_015(comparison, installed)
+        print(json.dumps(result, sort_keys=True, allow_nan=False), flush=True)
+        return result
+    # A supplied study must pass the original requirements. A failed or partial
+    # registration must never fall back to the narrower SDK decision.
+    return require_feature_release_qualification(
+        comparison, installed, directory, registration_sha256
+    )
+
+
+def check_release_decision(document, recorded, decision, notes, reviewed_notes):
+    require(
+        canonical_json_bytes(document.get("qualification_scope"))
+        == canonical_json_bytes(decision.get("qualification_scope"))
+        and notes == reviewed_notes,
+        "release scope or published notes differ from the verified package evidence",
+    )
+    require(
+        recorded == canonical_json_bytes(decision),
+        "retained feature decision differs from fresh replay",
+    )
+
+
 def installed_evidence(root: Path, candidate: dict):
     for key in candidate["platforms"]:
         for runtime in RUNTIMES:
@@ -962,6 +992,7 @@ def package_review_inputs(directory: Path):
 
 def assemble(args) -> None:
     review = {}
+    scope = None
     if distribution.VERSION == "0.15.0":
         if getattr(args, "qualifications", None) is None:
             require_feature_release_qualification()
@@ -984,9 +1015,10 @@ def assemble(args) -> None:
             args.run_id,
             lambda reports: distribution_sboms(args.first, candidate, reports),
         )
-        decision = require_feature_release_qualification(
+        decision = distribution_decision(
             comparison, installed, args.feature_evidence, args.registration_sha256
         )
+        scope = decision.get("qualification_scope")
         review["release-assessment.json"] = canonical_json_bytes(decision)
     # Preserve the older public SDK compatibility suite, then bind its SDK code
     # to the exact code packaged here (native workers have their own full matrix).
@@ -1062,7 +1094,10 @@ def assemble(args) -> None:
                     archive.addfile(item, io.BytesIO(content))
     (output / "sbom.cdx.json").write_bytes(canonical_json_bytes(sbom))
     (output / "sbom.spdx.json").write_bytes(canonical_json_bytes(spdx))
-    shutil.copyfile(ROOT / PROFILE.notes, output / "RELEASE_NOTES.md")
+    if review:
+        (output / "RELEASE_NOTES.md").write_bytes(review["RELEASE_NOTES.md"])
+    else:
+        shutil.copyfile(ROOT / PROFILE.notes, output / "RELEASE_NOTES.md")
     document = {
         "schema": PROFILE.schema,
         "release": PROFILE.version,
@@ -1081,6 +1116,8 @@ def assemble(args) -> None:
             "Windows firewall evidence covers external outbound traffic; Windows loopback denial is not claimed.",
         ],
     }
+    if scope is not None:
+        document["qualification_scope"] = scope
     (output / PROFILE.manifest).write_bytes(canonical_json_bytes(document))
     (output / "SHA256SUMS").write_text(
         "".join(
@@ -1115,8 +1152,20 @@ def verify(
     feature_evidence: Path | None = None,
     registration_sha256: str | None = None,
 ) -> dict:
-    if feature_evidence is None or registration_sha256 is None:
-        require_feature_release_qualification()
+    require(
+        (feature_evidence is None) == (registration_sha256 is None),
+        "feature evidence and registration digest must be supplied together",
+    )
+    if distribution.VERSION == "0.15.0" and feature_evidence is None:
+        # Old manifests lack the scoped decision. Do not infer it from a version.
+        manifest = directory / PROFILE.manifest
+        require(
+            manifest.is_file()
+            and not manifest.is_symlink()
+            and canonical_json_bytes(load_json(manifest).get("qualification_scope"))
+            == canonical_json_bytes(features.sdk_015_scope()),
+            "0.15.0 requires its explicit SDK scope. The legacy installed compatibility matrix cannot qualify this scope.",
+        )
     document = legacy.verify(directory, commit, attestations, manifest_sha256, PROFILE)
     require(
         document["platforms"] == sorted(context_platforms.platforms())
@@ -1238,12 +1287,15 @@ def verify(
         installed = check_package_documents(
             review, comparison, first, records(), run_id, lambda _: (rebuilt, spdx)
         )
-        decision = require_feature_release_qualification(
+        decision = distribution_decision(
             comparison, installed, feature_evidence, registration_sha256
         )
-        require(
-            recorded == canonical_json_bytes(decision),
-            "retained feature decision differs from fresh replay",
+        check_release_decision(
+            document,
+            recorded,
+            decision,
+            (directory / "RELEASE_NOTES.md").read_bytes(),
+            review["RELEASE_NOTES.md"],
         )
     advisory = raw_json(retained, "advisories.json")
     require(
@@ -1332,6 +1384,7 @@ def main() -> None:
                     "status": "verified",
                     "release": result["release"],
                     "signed": args.verify_attestations,
+                    "qualification_scope": result.get("qualification_scope"),
                     "pending_required_checks": (
                         [features.FINAL_ARTIFACT]
                         if not args.verify_attestations

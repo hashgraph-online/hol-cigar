@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import runpy
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -26,8 +27,7 @@ class FeatureReleaseBoundaryTests(unittest.TestCase):
             mock.patch.object(release, "advisories") as queried,
             mock.patch.object(Path, "mkdir") as created,
         ):
-            # Intentionally omit all assembly fields: no candidate or output
-            # access is allowed before independent feature qualification exists.
+            # No candidate or output access before the required package inputs exist.
             with self.assertRaisesRegex(
                 ReleaseError, "feature qualification is unavailable"
             ):
@@ -59,6 +59,9 @@ class ReleaseAssessmentTests(unittest.TestCase):
 
     def setUp(self):
         self.comparison = {
+            "status": "identical",
+            "independent_builds": 2,
+            "artifacts": {f"archive-{i}": {} for i in range(11)},
             "source_commit": "1" * 40,
             "tree": "2" * 40,
             "candidate_receipts_sha256": {"first": "a" * 64, "second": "b" * 64},
@@ -123,6 +126,164 @@ class ReleaseAssessmentTests(unittest.TestCase):
         self.cells.append(self.cells[0])
         with self.assertRaisesRegex(ReleaseError, "duplicate installed"):
             self.installed()
+
+    def sdk_decision(self):
+        with mock.patch("builtins.print"):
+            return release.distribution_decision(
+                self.comparison, self.installed(), None, None
+            )
+
+    def test_sdk_scope_preserves_full_assessment_and_exact_deferrals(self):
+        measured = release.features.assessment(self.comparison, self.installed())
+        decision = self.sdk_decision()
+        scope = decision.pop("qualification_scope")
+        self.assertEqual(decision, measured)
+        self.assertFalse(decision["release_qualified"])
+        self.assertFalse(scope["full_feature_qualification"])
+        self.assertTrue(scope["signed_verification_required"])
+        self.assertEqual(scope["version"], "0.15.0")
+        self.assertEqual(scope["verified_feature_checks"], measured["completed_checks"])
+        self.assertEqual(len(scope["deferred_feature_checks"]), 12)
+        self.assertCountEqual(
+            scope["deferred_feature_checks"], measured["assembly_blockers"]
+        )
+        self.assertNotIn(
+            release.features.FINAL_ARTIFACT, scope["deferred_feature_checks"]
+        )
+        self.assertTrue(
+            set(scope["deferred_feature_checks"]).isdisjoint(
+                scope["verified_feature_checks"]
+            )
+        )
+
+    def test_sdk_scope_never_defers_new_requirements_or_incomplete_installs(self):
+        raw = release.features.raw
+        with mock.patch.object(
+            raw, "PENDING", raw.PENDING + ("future-required-check",)
+        ):
+            with self.assertRaisesRegex(ReleaseError, "documented deferrals"):
+                self.sdk_decision()
+        with self.assertRaisesRegex(ReleaseError, "installed checks"):
+            release.distribution_decision(self.comparison, None, None, None)
+        with self.assertRaisesRegex(ReleaseError, "incomplete package"):
+            release.distribution_decision(
+                self.comparison, {**self.installed(), "reference_runs": 83}, None, None
+            )
+        for key, value in (
+            ("independent_builds", 1),
+            ("status", "different"),
+            ("artifacts", {}),
+        ):
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(ReleaseError, "SDK scope"),
+            ):
+                release.distribution_decision(
+                    {**self.comparison, key: value}, self.installed(), None, None
+                )
+
+    def test_sdk_scope_not_inherited_by_other_versions(self):
+        with (
+            mock.patch.object(distribution, "VERSION", "0.14.2"),
+            mock.patch.object(release.features, "assess_sdk_015") as applied,
+        ):
+            self.assertIsNone(self.sdk_decision())
+            applied.assert_not_called()
+
+    def test_bad_or_partial_raw_evidence_never_falls_back_to_sdk_scope(self):
+        for location, pin in ((None, "a" * 64), (Path("missing"), None)):
+            with self.assertRaisesRegex(ReleaseError, "supplied together"):
+                release.distribution_decision(
+                    self.comparison, self.installed(), location, pin
+                )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "registration.json").write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "FeatureRegistrationBinding"):
+                release.distribution_decision(
+                    self.comparison, self.installed(), root, "a" * 64
+                )
+        failed = [
+            {
+                "id": "bad",
+                "kind": "retrieval",
+                "platform": "linux",
+                "raw_cell": "retrieval",
+                "reducer_result": {
+                    "purpose": "held-out",
+                    "numerical_gates_passed": False,
+                },
+            }
+        ]
+        with (
+            mock.patch.object(
+                release.features, "registered_studies", return_value=failed
+            ),
+            mock.patch("builtins.print"),
+        ):
+            with self.assertRaisesRegex(ReleaseError, "Failed numerical studies: bad"):
+                release.distribution_decision(
+                    self.comparison, self.installed(), Path("test"), "a" * 64
+                )
+
+    def test_scoped_readback_rejects_altered_scope_notes_or_attestation_claims(self):
+        result = self.sdk_decision()
+        scoped = {"qualification_scope": result["qualification_scope"]}
+        recorded = canonical_json_bytes(result)
+        notes = b"Scope and measured token ranges"
+        release.check_release_decision(scoped, recorded, result, notes, notes)
+        for field, value in (
+            ("deferred_feature_checks", []),
+            ("signed_verification_required", False),
+            ("full_feature_qualification", True),
+            ("version", "0.15.1"),
+            ("full_feature_qualification", 0),
+        ):
+            edited = copy.deepcopy(scoped)
+            edited["qualification_scope"][field] = value
+            with (
+                self.subTest(field=field),
+                self.assertRaisesRegex(ReleaseError, "release scope"),
+            ):
+                release.check_release_decision(edited, recorded, result, notes, notes)
+        with self.assertRaisesRegex(ReleaseError, "published notes"):
+            release.check_release_decision(
+                scoped, recorded, result, b"unlimited", notes
+            )
+        with self.assertRaisesRegex(ReleaseError, "retained feature"):
+            release.check_release_decision(
+                scoped,
+                canonical_json_bytes({**result, "release_qualified": True}),
+                result,
+                notes,
+                notes,
+            )
+
+    def test_manifest_scope_does_not_replace_archive_or_signature_verification(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(
+                release.legacy,
+                "verify",
+                side_effect=ReleaseError("archive verification"),
+            ) as verify,
+        ):
+            path = Path(tmp)
+            manifest = path / release.PROFILE.manifest
+            manifest.write_bytes(b'{"release":"0.15.0"}')
+            with self.assertRaisesRegex(ReleaseError, "explicit SDK scope"):
+                release.verify(path, "1" * 40, True, "a" * 64)
+            verify.assert_not_called()
+            manifest.write_bytes(
+                canonical_json_bytes(
+                    {"qualification_scope": release.features.sdk_015_scope()}
+                )
+            )
+            with self.assertRaisesRegex(ReleaseError, "archive verification"):
+                release.verify(path, "1" * 40, True, "a" * 64)
+            verify.assert_called_once_with(
+                path, "1" * 40, True, "a" * 64, release.PROFILE
+            )
 
     def test_only_signature_and_distribution_follow_assembly(self):
         features = release.features

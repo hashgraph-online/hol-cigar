@@ -4,8 +4,8 @@ The release assessment tool recomputes selected dimensions from raw observations
 It supports memory/cadence, clock consistency, retrieval and incremental
 durable-update metrics, reference application outputs, task outcomes and broker
 journals. It also replays installed Windows and telemetry studies. It does
-not qualify a release. The assembler checks the pre-signing requirements
-in the [release plan](../proposals/context-sdk-0.15.0-release-plan.md).
+not qualify a release. The [December 29 scope decision](../proposals/context-sdk-0.15.0-release-plan.md#december-29-2026-decision-for-the-0150-sdk-distribution)
+separates the installed SDK distribution from the full research plan.
 The signing job verifies the resulting distribution before publication
 and on public readback.
 
@@ -183,15 +183,27 @@ checks require both hosts. Diagnostics, reused transcripts and short runs
 cannot qualify. Numerical retrieval or durable results still need independent
 input, rights, environment and recovery checks.
 
-The assembler reports all 16 requirements. Any remaining `assembly_blockers`,
-absent registration or failed numerical study blocks output. The only
-post-assembly requirement is signed distribution verification. Both builds
+The assessment still reports all 16 requirements. With registered studies,
+any remaining `assembly_blockers` or failed numerical study blocks output.
+Supplying only one argument or failing replay never selects a fallback.
+
+For the **0.15.0 installed SDK distribution only**, assembly without external
+studies requires the three installed checks and exactly the twelve documented
+deferrals. Any new requirement blocks this path. The original assessment
+retains its full-plan blockers and `release_qualified: false`. Assembly adds
+the scope decision separately to the manifest and retained assessment. On
+readback the verifier reconstructs that decision from the same sources and
+installed logs and compares the published notes with the measured review.
+Changing a scope field, omitting an installed check or substituting older
+evidence fails verification.
+
+The post-assembly requirement is signed distribution verification. Both builds
 must still reproduce every archive before assembly. The retained assessment
 stays unsigned and cannot assert its own signature. The tag workflow verifies
 the assembled payloads, obtains signatures and uses `verify --verify-attestations`
 to check every signed file against the repository, workflow, tag and exact
-commit. Repeat signed verification on the public download. A package-only
-assessment cannot authorize signing.
+commit. Repeat signed verification on the public download. Only the protected
+tag workflow can sign the distribution.
 
 The hosted workflow has no registered study source yet. Support for independent
 authority, host and clock custody, matched runtime comparisons, overload,
