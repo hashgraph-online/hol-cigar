@@ -406,6 +406,33 @@ def scanner_version(executable: str) -> str:
     return process.stdout.strip().splitlines()[0]
 
 
+def scan_error_summary(error: object) -> str:
+    """Report diagnostic locations without printing code or scanner messages."""
+    item = error if isinstance(error, dict) else {}
+    spans = item.get("spans")
+    first = spans[0] if isinstance(spans, list) and spans else {}
+    span = first if isinstance(first, dict) else {}
+    start = span.get("start", item.get("start"))
+    line = start.get("line") if isinstance(start, dict) else None
+    path = item.get("path") or span.get("file")
+    kind = item.get("type")
+    if isinstance(kind, list) and kind:
+        kind = kind[0]
+    location = ""
+    if (
+        isinstance(path, str)
+        and re.fullmatch(r"[A-Za-z0-9_./@+-]{1,300}", path)
+        and not path.startswith("/")
+        and ".." not in Path(path).parts
+    ):
+        location = f" in {path}"
+        if type(line) is int and line > 0:
+            location += f" at line {line}"
+    if not isinstance(kind, str) or not re.fullmatch(r"[A-Za-z0-9_ -]{1,64}", kind):
+        kind = "unclassified error"
+    return f"Semgrep reported {kind}{location}"
+
+
 def scan(
     repository: Path,
     ruleset: Path,
@@ -517,6 +544,14 @@ def scan(
         },
     }
     atomic_write(receipt, canonical_json_bytes(evidence))
+    if not passed:
+        print(
+            f"Semgrep returned {process.returncode} with {len(results)} findings "
+            f"and {len(errors)} scan errors.",
+            file=sys.stderr,
+        )
+        for error in errors[:20]:
+            print(scan_error_summary(error), file=sys.stderr)
     return passed
 
 

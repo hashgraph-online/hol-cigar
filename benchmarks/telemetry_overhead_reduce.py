@@ -18,6 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 from statistics import median
 
+_REDUCTION_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError)
 SCHEMA = "cigar.telemetry-overhead.raw.v1"
 MODES = ("disabled", "healthy", "outage")
 OPERATIONS = ("compile", "forget")
@@ -510,7 +511,7 @@ def main() -> int:
         finally:
             os.close(fd)
         return 0 if report["numerical_criteria_satisfied"] else 1
-    except OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError:
+    except _REDUCTION_ERRORS:
         print("telemetry overhead reduction refused", file=sys.stderr)
         return 2
     finally:

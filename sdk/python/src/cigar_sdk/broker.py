@@ -69,6 +69,7 @@ from cigar_sdk.context_types import (
 from cigar_sdk.local_runtime import LOCAL_CONTEXT_CORE_VERSION, LocalContextError
 from cigar_sdk.telemetry import LocalTelemetryBuffer
 
+_REQUEST_ENCODING_ERRORS = (ValueError, TypeError, UnicodeError, RecursionError)
 _PROTOCOL = "cigar.context-broker.v1"
 _MAX_FRAME = 2 * 1024 * 1024
 _MAX_RESPONSE = 8 * 1024 * 1024
@@ -972,7 +973,7 @@ class LocalContextClient:
                 )
             except FrameEncodingError as error:
                 raise LocalBrokerError(error.code) from None
-            except ValueError, TypeError, UnicodeError, RecursionError:
+            except _REQUEST_ENCODING_ERRORS:
                 raise LocalBrokerError("InvalidInput") from None
         finally:
             self._slots.release()

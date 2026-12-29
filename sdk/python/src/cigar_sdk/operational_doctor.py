@@ -13,6 +13,7 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Literal, Never, overload
 
+_METADATA_ERRORS = (ValueError, UnicodeError, RecursionError)
 _TARGETS = {
     "darwin-arm64": "aarch64-apple-darwin",
     "darwin-x64": "x86_64-apple-darwin",
@@ -154,7 +155,7 @@ def _json(path: str) -> dict[str, object]:
         )
     except InspectionError:
         raise
-    except ValueError, UnicodeError, RecursionError:
+    except _METADATA_ERRORS:
         _fail("DoctorMetadata")
     if type(value) is not dict or len(value) > 32:
         _fail("DoctorMetadata")

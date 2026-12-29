@@ -12,6 +12,7 @@ from cigar_sdk.broker_types import LocalBrokerSourceProvenance
 from cigar_sdk.context import LocalContextError
 from cigar_sdk.context_types import LocalDocument
 
+_JSONL_ERRORS = (ValueError, TypeError, RecursionError)
 _MAX_BYTES = 1024 * 1024
 _MAX_DOCUMENTS = 4096
 _ID = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
@@ -149,7 +150,7 @@ def prepare_jsonl(
             _text_bytes(content)
             if start + content.count("\n") > 2**53 - 1:
                 raise ValueError("overflow")
-        except ValueError, TypeError, RecursionError:
+        except _JSONL_ERRORS:
             raise LocalContextError("InvalidInput") from None
         seen.add(identifier)
         documents.append({"id": identifier, "source": source, "start_line": start, "text": content})

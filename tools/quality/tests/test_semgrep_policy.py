@@ -25,6 +25,26 @@ class SemgrepPolicyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.policy = semgrep_policy.load_policy()
 
+    def test_scan_error_summary_omits_source_and_untrusted_log_content(self) -> None:
+        diagnostic = {
+            "type": ["PartialParsing", [{"text": "private input"}]],
+            "spans": [{"file": "tools/example.py", "start": {"line": 42}}],
+            "message": "diagnostic with private input",
+        }
+        self.assertEqual(
+            semgrep_policy.scan_error_summary(diagnostic),
+            "Semgrep reported PartialParsing in tools/example.py at line 42",
+        )
+        for path in ("/private/input", "../outside", "file\n::warning::message"):
+            self.assertEqual(
+                semgrep_policy.scan_error_summary({**diagnostic, "path": path}),
+                "Semgrep reported PartialParsing",
+            )
+        self.assertEqual(
+            semgrep_policy.scan_error_summary(None),
+            "Semgrep reported unclassified error",
+        )
+
     def test_policy_pins_scanner_upstream_and_effective_ruleset(self) -> None:
         self.assertEqual(
             self.policy["scanner"], {"name": "semgrep", "version": "1.168.0"}

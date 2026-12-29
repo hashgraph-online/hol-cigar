@@ -21,6 +21,7 @@ from typing import Any
 
 from cigar_sdk.telemetry import LocalTelemetryBuffer, OpenTelemetryBridge, validate_batch
 
+_FRAME_ERRORS = (ValueError, UnicodeError, RecursionError)
 _PROTOCOL = "cigar.telemetry-transport.v1"
 _MAX_FRAME = 512 * 1024
 _MAX = 2**53 - 1
@@ -44,7 +45,7 @@ def _decode(frame: bytes, limit: int = _MAX_FRAME) -> Any:
         raise ValueError("InvalidTelemetryFrame")
     try:
         return json.loads(frame.decode("utf-8"), object_pairs_hook=_pairs)
-    except ValueError, UnicodeError, RecursionError:
+    except _FRAME_ERRORS:
         raise ValueError("InvalidTelemetryFrame") from None
 
 

@@ -14,6 +14,8 @@ from typing import Any, cast
 
 from cigar_sdk.local_runtime import LocalContextError, resolve_local_worker
 
+_CAPABILITY_ERRORS = (ValueError, TypeError, UnicodeError, RecursionError)
+_REPLY_ERRORS = (ValueError, KeyError, TypeError, UnicodeError, RecursionError)
 _BOUND = 65_536
 _MODES = ("sqlite-checkpoint.v1", "sqlite-rows.v1")
 _OPERATIONS = ("verify", "backup", "restore", "migrate-to-rows", "compact-copy")
@@ -350,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
                 _compact_capability(_execute(binary, b"", args.timeout, "--broker-compact-capabilities"))
             except _Failure as failure:
                 raise _Failure(failure.code, started=False, stopped=failure.stopped) from None
-            except ValueError, TypeError, UnicodeError, RecursionError:
+            except _CAPABILITY_ERRORS:
                 raise _Failure("Transport", started=False) from None
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -368,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
                     max_proof_bytes=request["max_proof_bytes"],
                     max_database_bytes=min(bounds.get("max_database_bytes", 256 * 1024**2), 2 * 1024**3),
                 )
-        except ValueError, KeyError, TypeError, UnicodeError, RecursionError:
+        except _REPLY_ERRORS:
             raise _Failure("Transport", started=True) from None
         print(
             json.dumps(

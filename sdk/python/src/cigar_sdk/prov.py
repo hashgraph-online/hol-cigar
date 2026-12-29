@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from .broker import LocalContextBroker, LocalContextClient
     from .broker_types import LocalBrokerContext
 
+_PROV_INPUT_ERRORS = (UnicodeError, TypeError, ValueError, RecursionError, json.JSONDecodeError)
 PROFILE = "cigar.prov.v1"
 PREFIXES = {
     "prov": "http://www.w3.org/ns/prov#",
@@ -467,7 +468,7 @@ def parse_json(payload: str | bytes, *, expected_domain: str) -> dict[str, Any]:
         _validate(document, expected_domain)
     except ProvError:
         raise
-    except UnicodeError, TypeError, ValueError, RecursionError, json.JSONDecodeError:
+    except _PROV_INPUT_ERRORS:
         raise ProvError("InvalidProvInput") from None
     return dict(document)
 
