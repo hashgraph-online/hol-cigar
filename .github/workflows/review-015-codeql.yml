@@ -1,0 +1,23 @@
+name: review-015-codeql
+
+on:
+  push:
+    branches: [release/0.15.0]
+    paths: [.github/workflows/review-015-codeql.yml]
+
+permissions:
+  checks: read
+
+jobs:
+  read-check:
+    if: github.repository == 'hashgraph-online/hol-cigar'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Identify the CodeQL rule and source location on the candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash --noprofile --norc -euo pipefail {0}
+        run: |
+          gh api --hostname github.com repos/hashgraph-online/hol-cigar/check-runs/162748949725/annotations \
+            --jq '.[] | {path,start_line,end_line,title,annotation_level}'
