@@ -8,6 +8,7 @@ use rusqlite::ffi;
 use std::collections::BTreeMap;
 use std::ffi::{c_char, c_int, c_void};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicPtr, Ordering};
 
 struct Entry {
     original: ffi::sqlite3_io_methods,
@@ -41,16 +42,23 @@ static STATE: Mutex<State> = Mutex::new(State {
     injected: 0,
     delegation: None,
 });
-static mut ORIGINAL_VFS: *mut ffi::sqlite3_vfs = std::ptr::null_mut();
+// SQLite keeps the original VFS registered for the lifetime of this test child.
+static ORIGINAL_VFS: AtomicPtr<ffi::sqlite3_vfs> = AtomicPtr::new(std::ptr::null_mut());
 
 /// Install in an isolated child before opening SQLite. Leaked VFS lifetime is
 /// exactly the child lifetime; at most one registration is allowed.
 pub fn install() {
     unsafe {
-        assert!(ORIGINAL_VFS.is_null(), "VFS installation must be once");
         let original = ffi::sqlite3_vfs_find(std::ptr::null());
         assert!(!original.is_null());
-        ORIGINAL_VFS = original;
+        ORIGINAL_VFS
+            .compare_exchange(
+                std::ptr::null_mut(),
+                original,
+                Ordering::Release,
+                Ordering::Relaxed,
+            )
+            .expect("VFS installation must be once");
         let mut wrapper = Box::new(*original);
         wrapper.zName = c"cigar-explicit-io-fault-test".as_ptr();
         wrapper.xOpen = Some(open);
@@ -63,14 +71,16 @@ pub fn install() {
 
 /// Arm only after the last successful baseline commit. One error, no retry.
 pub fn arm(phase: &'static str) {
-    assert!([
-        "off",
-        "partial-journal-write",
-        "partial-database-write",
-        "post-journal-sync",
-        "post-database-sync"
-    ]
-    .contains(&phase));
+    assert!(
+        [
+            "off",
+            "partial-journal-write",
+            "partial-database-write",
+            "post-journal-sync",
+            "post-database-sync"
+        ]
+        .contains(&phase)
+    );
     let mut state = STATE.lock().unwrap();
     state.phase = phase;
     state.armed = true;
@@ -95,13 +105,19 @@ unsafe extern "C" fn open(
     out: *mut c_int,
 ) -> c_int {
     unsafe {
-        let original = ORIGINAL_VFS;
+        let original = ORIGINAL_VFS.load(Ordering::Acquire);
+        if original.is_null() || file.is_null() {
+            return ffi::SQLITE_IOERR;
+        }
         let Some(delegate) = (*original).xOpen else {
             return ffi::SQLITE_IOERR;
         };
         let result = delegate(original, name, file, flags, out);
-        if result != ffi::SQLITE_OK || (*file).pMethods.is_null() {
+        if result != ffi::SQLITE_OK {
             return result;
+        }
+        if (*file).pMethods.is_null() {
+            return ffi::SQLITE_IOERR;
         }
         let original_pointer = (*file).pMethods as usize;
         let methods = *(*file).pMethods;
@@ -132,6 +148,27 @@ unsafe extern "C" fn open(
     }
 }
 
+#[cfg(test)]
+#[test]
+fn open_before_installation_fails_closed() {
+    // The registered integration harness installs the VFS in its own process.
+    assert!(ORIGINAL_VFS.load(Ordering::Acquire).is_null());
+    let mut file = ffi::sqlite3_file {
+        pMethods: std::ptr::null(),
+    };
+    let result = unsafe {
+        open(
+            std::ptr::null_mut(),
+            std::ptr::null(),
+            &mut file,
+            0,
+            std::ptr::null_mut(),
+        )
+    };
+    assert_eq!(result, ffi::SQLITE_IOERR);
+    assert!(file.pMethods.is_null());
+}
+
 fn decision(
     file: *mut ffi::sqlite3_file,
     sync: bool,
@@ -141,17 +178,9 @@ fn decision(
     let entry = state.entries.get(&(file as usize))?;
     let methods = entry.original;
     let index = if entry.flags & ffi::SQLITE_OPEN_MAIN_DB != 0 {
-        if sync {
-            3
-        } else {
-            1
-        }
+        if sync { 3 } else { 1 }
     } else if entry.flags & ffi::SQLITE_OPEN_MAIN_JOURNAL != 0 {
-        if sync {
-            2
-        } else {
-            0
-        }
+        if sync { 2 } else { 0 }
     } else {
         return Some((methods, false));
     };

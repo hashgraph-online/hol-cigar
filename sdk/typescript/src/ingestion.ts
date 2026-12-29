@@ -70,26 +70,55 @@ export async function prepareText(broker: LocalContextBroker, document: LocalDoc
 
 /** Strict flat record parser rejects duplicate keys rather than JSON.parse last-key-wins. */
 function record(raw: string): { id: string; text: string; start_line: number } {
-  // JSONL profile permits only a flat object with string/string/number fields.
-  const token = /[ \t\r]*(?:([{}:,])|("(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")|(-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?))/gy;
+  // Advance a single cursor. Only decode a complete, bounded JSON string and
+  // never pass a parser diagnostic containing the input back to the caller.
   let offset = 0;
-  const next = (): string => {
-    token.lastIndex = offset; const match = token.exec(raw);
-    if (!match) invalid(); offset = token.lastIndex;
-    return match[1] ?? match[2] ?? match[3]!;
+  const whitespace = (): void => {
+    while (raw[offset] === " " || raw[offset] === "\t" || raw[offset] === "\r") offset++;
   };
-  if (next() !== "{") invalid();
+  const expect = (symbol: string): void => {
+    whitespace();
+    if (raw[offset] !== symbol) invalid();
+    offset++;
+  };
+  const stringValue = (): string => {
+    whitespace();
+    const start = offset;
+    if (raw[offset++] !== '"') invalid();
+    while (offset < raw.length) {
+      const current = raw[offset++];
+      if (current === "\\") {
+        offset++; // The following character cannot terminate this string.
+      } else if (current === '"') {
+        try {
+          return JSON.parse(raw.slice(start, offset)) as string;
+        } catch {
+          invalid();
+        }
+      }
+    }
+    return invalid();
+  };
+  const lineNumber = (): number => {
+    whitespace();
+    const start = offset;
+    while (offset < raw.length && raw.charCodeAt(offset) >= 48 && raw.charCodeAt(offset) <= 57) offset++;
+    if (offset === start || raw[start] === "0") invalid();
+    const value = Number(raw.slice(start, offset));
+    if (!line(value)) invalid();
+    return value;
+  };
+  expect("{");
   const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (let count = 0; count < 3; count++) {
-    const keyToken = next(); if (!keyToken.startsWith('"')) invalid();
-    const key = JSON.parse(keyToken) as string;
-    if (Object.hasOwn(result, key) || !["id", "text", "start_line"].includes(key) || next() !== ":") invalid();
-    const value = next();
-    if (key === "start_line" ? value.startsWith('"') || !/^[0-9]+$/.test(value) : !value.startsWith('"')) invalid();
-    result[key] = JSON.parse(value) as unknown;
-    if (next() !== (count === 2 ? "}" : ",")) invalid();
+    const key = stringValue();
+    if (Object.hasOwn(result, key) || !["id", "text", "start_line"].includes(key)) invalid();
+    expect(":");
+    result[key] = key === "start_line" ? lineNumber() : stringValue();
+    expect(count === 2 ? "}" : ",");
   }
-  if (!/^[ \t\r]*$/.test(raw.slice(offset))) invalid();
+  whitespace();
+  if (offset !== raw.length) invalid();
   if (typeof result.id !== "string" || typeof result.text !== "string" || typeof result.start_line !== "number") invalid();
   return { id: result.id, text: result.text, start_line: result.start_line };
 }

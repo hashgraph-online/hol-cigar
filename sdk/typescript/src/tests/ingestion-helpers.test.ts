@@ -52,6 +52,31 @@ for (const [index,text] of [
   assert.throws(()=>prepareJsonl(text,{source:"docs",provenance}),
     (error:unknown)=>error instanceof LocalContextError && !error.message.includes("private") && !error.message.includes("admin"));
 });
+test("JSONL accepts long whitespace, escaped delimiters and reordered fields", () => {
+  const text = 'quoted "value" \\ and λ\n'.repeat(4096);
+  const raw = "\t".repeat(32768) + '{"te\\u0078t":' + JSON.stringify(text) +
+    ',\t"start_line":7,"id":"ok"}\t\r\n';
+  assert.deepEqual(prepareJsonl(raw, {source:"docs",provenance}).documents,
+    [{text, start_line:7, id:"ok", source:"docs"}]);
+});
+test("JSONL rejects incomplete escapes, ambiguous keys and noncanonical numbers safely", () => {
+  const prefix = '{"id":"row","text":"private';
+  for (const raw of [
+    "\t".repeat(65536) + "?",
+    prefix + '\\"'.repeat(65536),
+    prefix + "\\",
+    prefix + '\\u00xz","start_line":1}',
+    prefix + '\\q","start_line":1}',
+    prefix + '\t","start_line":1}',
+    prefix + '","\\u0069d":"duplicate"}',
+    ...["01","0","-1","1.0","1e1","+1",'"3"',""].map(n => prefix + '","start_line":' + n + '}'),
+    prefix + '","start_line":1} extra',
+  ]) {
+    assert.throws(() => prepareJsonl(raw,{source:"docs",provenance}),
+      (err:unknown) => err instanceof LocalContextError && err.code === "InvalidInput" &&
+        !err.message.includes("private"));
+  }
+});
 test("host freshness boundaries and rollback remain explicit",()=>{
   assert.deepEqual([9,10,29,30].map((now)=>freshness(provenance,now)),["unknown","fresh","fresh","expired"]);
   assert.equal(freshness({...provenance,valid_until_ms:null},20),"unknown");

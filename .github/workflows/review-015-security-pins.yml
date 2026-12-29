@@ -8,89 +8,133 @@ permissions:
   contents: read
 
 jobs:
-  cargo-review:
+  package-pins:
     if: github.event.pull_request.number == 52 && github.head_ref == 'release/0.15.0' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        workspace: [".", "fuzz", "tests/properties", "benches/cigarbench/local_scale_driver", "benches/honey-efficiency/driver", "benches/reliability/compile_driver"]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - name: Resolve advisory upgrades with the pinned Cargo and report proposed lock changes
+      - name: Check public dependency pins and OSV coverage across all tracked lockfiles
         shell: bash
-        env:
-          PACKAGE_ROOT: ${{ matrix.workspace }}
         run: |
-          set -euo pipefail
-          test "$(cargo --version | awk '{print $2}')" = "1.92.0"
           python3 - <<'PY'
-          import hashlib, json, os, subprocess, tomllib
-          from pathlib import Path
-          path = Path(os.environ["PACKAGE_ROOT"])
-          lock = path / "Cargo.lock"
-          before = lock.read_bytes()
-          manifest = Path("Cargo.toml")
-          old = manifest.read_text()
-          assert old.count('version = "=36.0.24"') == 2
-          manifest.write_text(old.replace('version = "=36.0.24"', 'version = "=36.0.25"'))
-          subprocess.run(["cargo","update","--manifest-path",str(path / "Cargo.toml"),"-p","zbus","--precise","6.9.0"],check=True)
-          def packages(data):
-              return {(r["name"],r["version"]): r for r in tomllib.loads(data.decode())["package"]}
-          prev, next_set = packages(before), packages(lock.read_bytes())
-          assert ("zbus","6.9.0") in next_set
-          assert not {("wasmtime","36.0.24"),("zbus","6.2.1")} & next_set.keys()
-          print("Review lock:",lock,hashlib.sha256(before).hexdigest(),hashlib.sha256(lock.read_bytes()).hexdigest(),flush=True)
-          for key, value in next_set.items():
-              if prev.get(key) != value:
-                  print("New record:",json.dumps(value,separators=(",",":")))
-          print("Previous records:",json.dumps(sorted(prev.keys()-next_set.keys())),flush=True)
-          if path == Path("."):
-              subprocess.run(["cargo","fetch","--locked"],check=True)
-              from sys import path as imports
-              imports.insert(0,"scripts/release")
-              import generate_license_inventory as inventory
-              policy = inventory.load_json(Path("packaging/licenses/third-party-policy.v1.json"))
-              for row in inventory._cargo(Path.cwd()):
-                  if (row["name"],row["version"]) in prev:
-                      continue
-                  row["policy_status"]=inventory._status(row["license_expression"],set(policy["accepted_expressions"]),set(policy["review_required"]))
-                  print("License record:",json.dumps(row,separators=(",",":")))
+          import base64, collections, hashlib, json, pathlib, re, subprocess, tomllib
+
+          packages = collections.defaultdict(list)
+          def add(ecosystem, name, version, source):
+              if not re.fullmatch(r"[\w@./+-]+", name) or not re.fullmatch(r"[v0-9][\w.+-]*", version):
+                  raise ValueError("Invalid public package identifier")
+              packages[ecosystem, name, version].append(source)
+
+          def tracked(*patterns):
+              return subprocess.check_output(["git", "ls-files", *patterns], text=True).splitlines()
+
+          def require(ok, path):
+              if not ok:
+                  raise ValueError(f"Invalid or incomplete dependency pin in {path}")
+
+          def digest(text, size):
+              return len(base64.b64decode(text, validate=True)) == size
+
+          for filename in tracked("*Cargo.lock", "*uv.lock", "*go.sum", "*pnpm-lock.yaml"):
+              path = pathlib.Path(filename)
+              data = path.read_bytes()
+              print("Inventory:", filename, hashlib.sha256(data).hexdigest())
+              if path.name == "Cargo.lock":
+                  for item in tomllib.loads(data.decode())["package"]:
+                      if "source" not in item:
+                          continue
+                      require(item["source"] == "registry+https://github.com/rust-lang/crates.io-index", filename)
+                      require(re.fullmatch("[a-f0-9]{64}", item.get("checksum","")), filename)
+                      add("crates.io", item["name"], item["version"], filename)
+              elif path.name == "uv.lock":
+                  for item in tomllib.loads(data.decode())["package"]:
+                      if item["source"] in ({"editable":"."}, {"virtual":"."}):
+                          continue
+                      require(item["source"] == {"registry":"https://pypi.org/simple"}, filename)
+                      files = item.get("wheels", []) + ([item["sdist"]] if "sdist" in item else [])
+                      require(files and all(re.fullmatch(r"sha256:[0-9a-f]{64}", f.get("hash","")) and
+                                            f["url"].startswith("https://files.pythonhosted.org/") for f in files), filename)
+                      add("PyPI", item["name"], item["version"], filename)
+              elif path.name == "go.sum":
+                  modules = set()
+                  for row in data.decode().splitlines():
+                      name, version, checksum = row.split()
+                      require(checksum.startswith("h1:") and digest(checksum[3:],32), filename)
+                      if not version.endswith("/go.mod"):
+                          modules.add((name, version))
+                          add("Go", name, version[1:], filename)
+                  module = path.with_name("go.mod").read_text()
+                  for name, version in re.findall(r"^(?:require |\s+)(\S+) (v\S+)", module, re.M):
+                      if name=="github.com/CIGAR/cigar/sdk/go" and "replace "+name+" => ../../../sdk/go" in module:
+                          continue
+                      require((name,version) in modules, filename)
+              else:
+                  require(data.startswith(b"lockfileVersion: '9.0'"), filename)
+                  body = data.decode().split("\npackages:\n",1)[1].split("\nsnapshots:\n",1)[0]
+                  blocks = re.split(r"^  (?=\S)",body, flags=re.M)
+                  require(len(blocks)>1 and not blocks[0].strip(), filename)
+                  for block in blocks[1:]:
+                      header = block.splitlines()[0]
+                      require(header.endswith(":"), filename)
+                      key = header[:-1].strip("'")
+                      name, version = key.rsplit("@",1)
+                      hashes = re.findall(r"^    resolution: \{integrity: sha512-([A-Za-z0-9+/=]+)\}$",block,re.M)
+                      require(len(hashes)==1 and digest(hashes[0],64) and block.count("resolution:")==1,filename)
+                      add("npm", name, version, filename)
+                  for manifest in tracked("*package.json"):
+                      pkg = json.loads(pathlib.Path(manifest).read_text())
+                      for section in ("dependencies","devDependencies","optionalDependencies"):
+                          for name, version in pkg.get(section,{}).items():
+                              require(("npm",name,version) in packages,manifest)
+          actions = 0
+          for workflow in tracked(".github/workflows/*.yml",".github/workflows/*.yaml",".github/actions/*/action.yml"):
+              for row in pathlib.Path(workflow).read_text().splitlines():
+                  match = re.match(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)",row)
+                  if match and not match[1].startswith("./"):
+                      require(re.fullmatch(r"[\w./-]+@[a-f0-9]{40}",match[1]),workflow)
+                      actions += 1
+          print("Action pins:",actions)
+          print("Distinct package versions:",dict(collections.Counter(k[0] for k in packages)),len(packages))
+          import urllib.request
+          keys = sorted(packages)
+          findings = []
+          for idx in range(0,len(keys),100):
+              part = keys[idx:idx+100]
+              body = {"queries":[{"package":{"ecosystem":eco,"name":name},"version":version}
+                                 for eco,name,version in part]}
+              request = urllib.request.Request("https://api.osv.dev/v1/querybatch",json.dumps(body).encode(),{"Content-Type":"application/json"})
+              with urllib.request.urlopen(request, timeout=90) as response:
+                  require(response.geturl()=="https://api.osv.dev/v1/querybatch","response URL")
+                  result=json.load(response)["results"]
+              for key,row in zip(part,result,strict=True):
+                  require(isinstance(row,dict) and not set(row)-{"vulns"} and isinstance(row.get("vulns",[]),list),"OSV result")
+                  if row.get("vulns"):
+                      findings.append((key,packages[key],[r["id"] for r in row["vulns"]]))
+          for finding in findings:
+              print("Advisory:",json.dumps(finding))
+          print("OSV checked:",len(keys),"with findings:",len(findings))
+          if findings:
+              raise SystemExit(1)
           PY
-  rules-review:
+  container-pins:
     if: github.event.pull_request.number == 52 && github.head_ref == 'release/0.15.0' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          persist-credentials: false
-      - name: Compare canonical Semgrep rule digests without executing unreviewed rules
+      - name: Review multi-platform image digests without running any containers
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import datetime, urllib.request
-          from tools.quality import semgrep_policy as policy
-          conf = policy.load_policy()
-          src = conf["upstream_ruleset"]
-          for _ in range(2):
-              req = urllib.request.Request(src["url"],headers={"User-Agent":"cigar-semgrep-policy/1"})
-              with urllib.request.urlopen(req,timeout=45) as res:
-                  assert res.geturl()==src["url"]
-                  raw = res.read(policy.MAX_RULESET_BYTES+1)
-              assert len(raw)<=policy.MAX_RULESET_BYTES
-              data = policy.canonicalize_upstream_ruleset(raw,src)
-              rule, = conf["rule_exceptions"]
-              anchor = ('- id: '+rule["rule_id"]+'\n').encode()
-              start = data.index(anchor)
-              pos = data.index(b"  patterns:\n", start)
-              addition = ('  paths:\n    exclude:\n    - /'+rule["path"]+'\n').encode()
-              rendered = data[:pos]+addition+data[pos:]
-              conf["effective_ruleset"]={"bytes":len(rendered),"sha256":policy.sha256_bytes(rendered)}
-              assert policy.apply_exact_exceptions(data,conf) == rendered
-              print("Review digests:",len(data),policy.sha256_bytes(data),len(rendered),policy.sha256_bytes(rendered),src["rule_count"],datetime.datetime.now(datetime.UTC).isoformat())
-          PY
+          status=0
+          for ref in rust:1.92.0-bookworm gcr.io/distroless/cc-debian12:nonroot minio/minio:RELEASE.2025-09-07T16-13-09Z minio/mc:RELEASE.2025-08-13T08-35-41Z postgres:18.2-bookworm docker/dockerfile:1.7; do
+            echo "Reference $ref"
+            if docker buildx imagetools inspect "$ref" >"$RUNNER_TEMP/manifest"; then
+              head -n 4 "$RUNNER_TEMP/manifest"
+            else
+              status=1
+            fi
+          done
+          exit "$status"
