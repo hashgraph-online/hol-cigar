@@ -16,87 +16,46 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
-        with:
-          go-version: "1.26.12"
-          cache: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: "3.14.7"
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
-        with:
-          version: "0.12.18"
-          enable-cache: false
-      - name: Review exact Go and Python telemetry updates
-        shell: bash
-        env:
-          GOWORK: "off"
-          GOTOOLCHAIN: local
-        run: |
-          set -euo pipefail
-          for dir in sdk/go demos/sdk-clients/go-workflow; do
-            go -C "$dir" get go.opentelemetry.io/otel@v1.47.0 go.opentelemetry.io/otel/sdk@v1.47.0 go.opentelemetry.io/otel/sdk/metric@v1.47.0
-            go -C "$dir" mod tidy
-            go -C "$dir" mod verify
-            go -C "$dir" list -m all | grep '^go.opentelemetry.io/'
-          done
-          sed -i 's/opentelemetry-sdk==1.44.0/opentelemetry-sdk==1.45.2/' sdk/python/pyproject.toml
-          uv lock --project sdk/python
-          uv lock --project sdk/python --check
-      - name: Resolve the auxiliary Cargo locks and verify the beta license payloads
-        if: always()
+      - name: Compare locked Cargo beta graph and license inventory before and after the update
         shell: bash
         run: |
           set -euo pipefail
           test "$(cargo --version | awk '{print $2}')" = "1.92.0"
-          sed -i 's/=1.1.4"/=1.1.6"/' benchmarks/root_local_crypto_helper/Cargo.toml
-          for dir in benchmarks/root_local_crypto_helper fuzz benches/cigarbench/local_scale_driver benches/honey-efficiency/driver benches/reliability/compile_driver; do
-            cargo update --manifest-path "$dir/Cargo.toml" -p curve25519-dalek --precise 5.1.0
-          done
-          cargo update --manifest-path demos/sdk-clients/rust-workflow/Cargo.toml -p url --precise 2.5.9
           base=packaging/beta/build-projection
           for name in cigar-cli cigar-canon; do
             mkdir -p "$base/crates/$name"
             cp "$base/$name.Cargo.toml" "$base/crates/$name/Cargo.toml"
             cp -R "crates/$name/src" "$base/crates/$name/src"
           done
-          sed -i 's/=1.0.150"/=1.0.157"/' "$base/Cargo.toml"
-          cargo update --manifest-path "$base/Cargo.toml" -p serde_json --precise 1.0.157
-          cargo fetch --manifest-path "$base/Cargo.toml" --locked
-          for file in LICENSE-APACHE LICENSE-MIT; do
-            cmp "packaging/licenses/beta-third-party-license-files/serde_json-1.0.150/$file" "$HOME"/.cargo/registry/src/index.crates.io-*/serde_json-1.0.157/"$file"
-          done
-      - name: Record package manager deltas and exact output digests for review
-        if: always()
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import difflib,hashlib,json,pathlib,subprocess
-          allowed={"Cargo.lock","uv.lock","go.mod","go.sum"}
-          for name in subprocess.check_output(["git","diff","--name-only"],text=True).splitlines():
-              target=pathlib.Path(name)
-              if target.name not in allowed:
-                  continue
-              src=subprocess.check_output(["git","show","HEAD:"+name])
-              dst=target.read_bytes()
-              print("Lock digest:",name,hashlib.sha256(src).hexdigest(),hashlib.sha256(dst).hexdigest())
-              for line in difflib.unified_diff(src.decode().splitlines(),dst.decode().splitlines(),lineterm=""):
-                  print("Change:",json.dumps(line))
-          PY
-  container-pins:
-    if: github.event.pull_request.number == 52 && github.head_ref == 'release/0.15.0' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - name: Check registry manifests for the upstream project images
-        shell: bash
-        run: |
-          set -euo pipefail
-          for ref in quay.io/minio/minio:RELEASE.2025-10-15T17-29-55Z quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z postgres:18-bookworm; do
-            echo "Reference $ref"
-            if docker buildx imagetools inspect "$ref" >"$RUNNER_TEMP/manifest"; then
-              head -n 4 "$RUNNER_TEMP/manifest"
-            else
-              echo "No verified digest for $ref"
+          mkdir -p "$base/packaging/beta/build-projection"
+          for version in 1.0.150 1.0.157; do
+            if [ "$version" = 1.0.157 ]; then
+              sed -i 's/=1.0.150"/=1.0.157"/' "$base/Cargo.toml"
+              cargo update --manifest-path "$base/Cargo.toml" -p serde_json --precise 1.0.157
             fi
+            cp "$base/Cargo.lock" "$base/packaging/beta/build-projection/Cargo.lock"
+            cargo metadata --manifest-path "$base/crates/cigar-cli/Cargo.toml" --locked --format-version 1 --filter-platform x86_64-unknown-linux-gnu --no-default-features --features beta-embedded > "$RUNNER_TEMP/graph.json"
+            python3 -I -B - "$base" "$RUNNER_TEMP/graph.json" "$version" <<'PY'
+          from pathlib import Path
+          import json, sys
+          root, graph, version = sys.argv[1:]
+          sys.path.insert(0, str(Path.cwd()))
+          from scripts.release.tests import test_beta_artifacts as t
+          b = t.beta_artifacts
+          records = []
+          comps, deps = b._cargo_components(json.loads(Path(graph).read_text()), root=Path(root).resolve(), enforce_pinned=False, resolution_output=records)
+          sbom = dict(components=comps, dependencies=deps)
+          metadata = dict(sbom, resolution=records)
+          print("Version",version)
+          for name, obj in (("sbom", sbom), ("metadata", metadata)):
+              print(name, b.sha256_bytes(b.canonical_json_bytes(obj)))
+          obj = next(c for c in vars(t).values() if isinstance(c,type) and hasattr(c,"pinned_cargo_graph"))()
+          expected_comps, expected_deps = obj.pinned_cargo_graph()
+          expected_records = json.loads(Path("packaging/beta/cargo-resolution.v1.json").read_text())["resolution"]
+          for kind, old, actual in (("component", expected_comps, comps), ("edge", expected_deps, deps), ("resolution", expected_records, records)):
+              print(kind, len(old), len(actual))
+              for before, after in zip(old, actual, strict=True):
+                  if before != after:
+                      print("Resolved",kind,json.dumps(after,sort_keys=True))
+          PY
           done
