@@ -72,7 +72,8 @@ class Actor{
           else await target.close();
           const terminal=await bounded(record.closed,5000);
           const joined=record.child.stdin.destroyed&&record.child.stdout.destroyed;
-          Object.assign(witness,{terminal,original_streams_closed:joined});
+          witness.terminal = terminal;
+          witness.original_streams_closed = joined;
           if(gracefulRequested&&(terminal.code!==0||terminal.signal!==null||!joined))throw new Error("OriginalPublicGracefulCleanupRequired");
           closed=true;actor.resources.terminal(record.role,record.child,terminal);witness.status="closed";
         }catch(error){primary??=error;witness.cleanup_error_class=error.constructor.name;}
@@ -85,7 +86,8 @@ class Actor{
     if(!this.observer)return;
     try{await this.observer.close();}
     catch(error){
-      Object.assign(this.result,{status:"error",observer_cleanup_error_class:error.constructor.name});
+      this.result.status = "error";
+      this.result.observer_cleanup_error_class = error.constructor.name;
       this.result.observer_cleanup_before_final_disposal={...this.observer.receipt};
       try{await this.observer.abort(process.hrtime.bigint()+5000000000n);}
       catch(disposalError){this.result.observer_final_disposal_error_class=disposalError.constructor.name;}
@@ -191,8 +193,17 @@ try{
   pending=await new Authority(owner,adapted,document,"small",(await actor.mutation(37)).provenance,"restore").prepare();actor.gracefulRole="native-maintenance";await owner.close();owner=null;
   actor.result.snapshots.push(await actor.protocol("capture",{store:"output",label:"final-closed",applied:38,sequence:45}));await actor.maintenance("verify","compacted",null,cli);await actor.maintenance("backup","compacted","backup",cli);await actor.maintenance("verify","backup",null,cli);await actor.maintenance("restore","backup","restored",cli);
   await actor.maintenance("verify","restored",null,cli);
-  const beforeRestore=await actor.protocol("capture",{store:"restored",label:"restored-before-activation",applied:38,sequence:45});actor.result.snapshots.push(beforeRestore);actor.result.restore_activation_check=await actor.protocol("restore-activation",{identity:beforeRestore.source_before.database});Object.assign(options.storage,{directory:join(value.output,"restored"),create_directory:false});owner=await adapted.LocalContextBroker.create(value.domain,options);actor.result.restore_authority=await pending.check(owner);if(JSON.stringify(await owner.sourceDeltaReceipt(finalIdentity))!==JSON.stringify(finalReceipt)||(await owner.sourceDeltaReceipt(identity)).status!=="unknown")throw new Error("RestoreCheckedReceiptChanged");
+  const beforeRestore=await actor.protocol("capture",{store:"restored",label:"restored-before-activation",applied:38,sequence:45});actor.result.snapshots.push(beforeRestore);actor.result.restore_activation_check=await actor.protocol("restore-activation",{identity:beforeRestore.source_before.database});
+  options.storage.directory = join(value.output, "restored");
+  options.storage.create_directory = false;
+  owner=await adapted.LocalContextBroker.create(value.domain,options);actor.result.restore_authority=await pending.check(owner);if(JSON.stringify(await owner.sourceDeltaReceipt(finalIdentity))!==JSON.stringify(finalReceipt)||(await owner.sourceDeltaReceipt(identity)).status!=="unknown")throw new Error("RestoreCheckedReceiptChanged");
   actor.result.snapshots.push(await actor.protocol("capture",{store:"restored",label:"restored-after-resume",applied:38,sequence:46}));actor.gracefulRole="native-final";await owner.close();owner=null;await actor.maintenance("verify","restored-final",null,cli);actor.result.snapshots.push(await actor.protocol("capture",{store:"restored",label:"restored-final-closed",applied:38,sequence:46}));actor.result.status="verified-development-workflow";
-}catch(error){Object.assign(actor.result,{status:"error",error_class:error.constructor.name,error_code:error.code??null,error_stage:error.workflow_stage??null,error_message:String(error.message??error).slice(0,4096)});const diagnostic=Buffer.from(String(error.stack??error));actor.result.primary_traceback_truncated=diagnostic.length>65536;try{write(join(value.output,"primary-failure-traceback.log"),diagnostic.subarray(0,65536),65536);}catch(secondary){actor.result.primary_traceback_record_error_class=secondary.constructor.name;}}
+}catch(error){
+  actor.result.status = "error";
+  actor.result.error_class = error.constructor.name;
+  actor.result.error_code = error.code ?? null;
+  actor.result.error_stage = error.workflow_stage ?? null;
+  actor.result.error_message = String(error.message ?? error).slice(0, 4096);
+  const diagnostic=Buffer.from(String(error.stack??error));actor.result.primary_traceback_truncated=diagnostic.length>65536;try{write(join(value.output,"primary-failure-traceback.log"),diagnostic.subarray(0,65536),65536);}catch(secondary){actor.result.primary_traceback_record_error_class=secondary.constructor.name;}}
 finally{childProcess.spawn=originalSpawn;syncBuiltinESMExports();if(owner)try{actor.gracefulRole=null;await owner.close();}catch(error){actor.result.cleanup_error_class=error.constructor.name;actor.result.status="error";}await actor.disposeObserver();actor.result.resources=await actor.resources.close();try{for(const record of [...value.sources,...value.sdk_inventory])checkedBinding(record);}catch(error){actor.result.status="error";actor.result.final_input_error_class=error.constructor.name;}write(join(value.output,"actor-result.json"),encoded(actor.result));}
 console.log(JSON.stringify(actor.result));process.exitCode=actor.result.status==="verified-development-workflow"?0:1;

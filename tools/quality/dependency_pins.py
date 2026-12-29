@@ -3,18 +3,19 @@
 Offline by default. --check-advisories sends only public package coordinates
 to OSV. This supplements frozen installs, native audits and workflow linting.
 """
+
 from __future__ import annotations
 
 import argparse
 import base64
 from collections import Counter, defaultdict
 import hashlib
-import http.client
 import json
 from pathlib import Path
 import re
 import subprocess
 import tomllib
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 Coordinate = tuple[str, str, str]
 CARGO_REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
@@ -68,7 +69,12 @@ def go(data, path):
     modules = set()
     for row in data.splitlines():
         name, version, checksum = row.split()
-        require(version.startswith("v") and checksum.startswith("h1:") and digest(checksum[3:], 32), path)
+        require(
+            version.startswith("v")
+            and checksum.startswith("h1:")
+            and digest(checksum[3:], 32),
+            path,
+        )
         if not version.endswith("/go.mod"):
             modules.add((name, version))
             yield "Go", name, version[1:]
@@ -78,7 +84,11 @@ def go(data, path):
     for line in module.splitlines():
         row = line.partition("//")[0].strip()
         if row.startswith("replace"):
-            require(row == local and manifest == Path("demos/sdk-clients/go-workflow/go.mod"), manifest)
+            require(
+                row == local
+                and manifest == Path("demos/sdk-clients/go-workflow/go.mod"),
+                manifest,
+            )
         fields = row.removeprefix("require ").split()
         if len(fields) == 2 and fields[1].startswith("v"):
             if fields == [LOCAL_GO, "v0.0.0"] and local in module.splitlines():
@@ -97,8 +107,13 @@ def pnpm(data, path):
         header = block.splitlines()[0]
         require(header.endswith(":"), path)
         name, version = header[:-1].strip("'").rsplit("@", 1)
-        hashes = re.findall(r"^    resolution: \{integrity: sha512-([A-Za-z0-9+/=]+)\}$", block, re.M)
-        require(len(hashes) == block.count("resolution:") == 1 and digest(hashes[0], 64), path)
+        hashes = re.findall(
+            r"^    resolution: \{integrity: sha512-([A-Za-z0-9+/=]+)\}$", block, re.M
+        )
+        require(
+            len(hashes) == block.count("resolution:") == 1 and digest(hashes[0], 64),
+            path,
+        )
         yield "npm", name, version
 
 
@@ -117,8 +132,13 @@ def action_pins(data, path):
 def inventory(paths):
     packages = defaultdict(set)
     actions = locks = 0
-    parsers = {"Cargo.lock": cargo, "uv.lock": python_lock, "go.sum": go,
-               "pnpm-lock.yaml": pnpm, "pyproject.toml": python_manifest}
+    parsers = {
+        "Cargo.lock": cargo,
+        "uv.lock": python_lock,
+        "go.sum": go,
+        "pnpm-lock.yaml": pnpm,
+        "pyproject.toml": python_manifest,
+    }
     for path in sorted(paths):
         if path.name == "go.mod":
             require(path.with_name("go.sum") in paths, path)
@@ -133,7 +153,8 @@ def inventory(paths):
                 require(re.fullmatch(r"[0-9][\w.+-]*", version, re.ASCII), path)
                 packages[eco, name, version].add(str(path))
         elif path.suffix in (".yml", ".yaml") and path.parts[:2] in (
-            (".github", "workflows"), (".github", "actions")
+            (".github", "workflows"),
+            (".github", "actions"),
         ):
             actions += action_pins(path.read_text(encoding="utf-8"), path)
     for path in sorted(paths):
@@ -153,26 +174,36 @@ def inventory(paths):
     return packages
 
 
+class NoRedirect(HTTPRedirectHandler):
+    """Only OSV may receive the batch of dependency names."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def query(batch):
-    payload = {"queries": [{"package": {"ecosystem": eco, "name": name}, "version": version}
-                           for eco, name, version in batch]}
-    connection = http.client.HTTPSConnection("api.osv.dev", timeout=60)
-    try:
-        connection.request("POST", "/v1/querybatch", json.dumps(payload),
-                           {"Content-Type": "application/json"})
-        response = connection.getresponse()
+    payload = {
+        "queries": [
+            {"package": {"ecosystem": eco, "name": name}, "version": version}
+            for eco, name, version in batch
+        ]
+    }
+    request = Request(
+        "https://api.osv.dev/v1/querybatch",
+        json.dumps(payload).encode("utf-8"),
+        {"Content-Type": "application/json"},
+    )
+    with build_opener(NoRedirect).open(request, timeout=60) as response:
         if response.status != 200:
             raise RuntimeError(f"OSV lookup failed with HTTP {response.status}")
         return json.load(response)["results"]
-    finally:
-        connection.close()
 
 
 def check_advisories(packages):
     keys = sorted(packages)
     findings = 0
     for start in range(0, len(keys), 100):
-        batch = keys[start:start + 100]
+        batch = keys[start : start + 100]
         for key, result in zip(batch, query(batch), strict=True):
             if not isinstance(result, dict) or set(result) - {"vulns"}:
                 raise ValueError("Incomplete OSV result")

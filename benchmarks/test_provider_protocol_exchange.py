@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import selectors
 import subprocess
@@ -168,7 +169,16 @@ class ProtocolExchangeTests(unittest.TestCase):
 
     def test_original_nested_protocol_signed_before_input(self) -> None:
         result = self.run_original()
-        self.assertTrue(result["complete"])
+        if not result["complete"]:
+            # Report bounded diagnostic codes only. Never log the command,
+            # process identity, registration, signature or work payload.
+            errors = [str(result["primary_error"]), *map(str, self.errors)]
+            stderr = self.base.root / "nested-protocol-output" / "stderr.log"
+            if stderr.is_file():
+                with stderr.open("rb") as stream:
+                    errors.extend(stream.read(8192).decode("utf-8", "replace").splitlines()[-1:])
+            codes = [s for s in errors if re.fullmatch(r"[A-Za-z]+(?:: ?[A-Za-z]+)?", s[:128]) and len(s) <= 128]
+            self.fail(f"Protocol did not complete. Release count {len(self.fixture.ledger.records)}, codes {codes}")
         self.assertEqual(self.marker.read_text(), "work")
         self.assertFalse(self.errors)
         record = self.fixture.ledger.records[-1]

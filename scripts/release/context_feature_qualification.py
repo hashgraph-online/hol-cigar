@@ -262,7 +262,9 @@ class _PinnedReplaySource(ExecutionLoader):
     """Load only the verified snapshot, without reopening a path or reading pyc files."""
 
     def __init__(self, path, body, expected_sha256):
-        require(hashlib.sha256(body).hexdigest() == expected_sha256, "FeatureExecutedSource")
+        require(
+            hashlib.sha256(body).hexdigest() == expected_sha256, "FeatureExecutedSource"
+        )
         self.path = str(path)
         self.source = body.decode("utf-8")
 
