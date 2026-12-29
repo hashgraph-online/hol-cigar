@@ -44,7 +44,7 @@ jobs:
           b = t.beta_artifacts
           records = []
           comps, deps = b._cargo_components(json.loads(Path(graph).read_text()), root=Path(root).resolve(), enforce_pinned=False, resolution_output=records)
-          sbom = dict(components=comps, dependencies=deps)
+          sbom = dict(components=list(comps), dependencies=list(deps))
           metadata = dict(sbom, resolution=records)
           print("Version",version)
           for name, obj in (("sbom", sbom), ("metadata", metadata)):
