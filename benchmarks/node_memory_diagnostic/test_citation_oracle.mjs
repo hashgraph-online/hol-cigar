@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {documentDigest,validCitation} from "./helpers/citation_oracle.mjs";
+const d={"id": "doc-1", "source": "fixture", "text": "Evidence.", "start_line": 1};
+const expected="3bcf4650dbdf3c92818fef62bfa235501d2faca4dab72265e239c853ba610dce";
+assert.equal(documentDigest(d),expected);
+const c={document_digest:expected,start_line:1,end_line:1};
+assert.equal(validCitation(d,c),true);
+for(const changed of [{...c,document_digest:"0".repeat(64)},{...c,start_line:2},{...c,end_line:2}])assert.equal(validCitation(d,changed),false);
+assert.throws(()=>documentDigest({...d,text:"two\nlines"}),/RegisteredAsciiFixtureRequired/);
+console.log("citation oracle: golden vector and four refusals passed");

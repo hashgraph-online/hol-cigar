@@ -1,5 +1,7 @@
 # CIGAR: local context graphs
 
+This 0.15.0 candidate incorporates the signed 0.14.2 runtime. The registry pins below identify the published baseline. Use the candidate checkout and its matching worker to exercise 0.15.0.
+
 No HOL account, API key, service, daemon, database or model provider is needed for the local graph.
 
 - Node.js >=24.22.1 <25 ESM: install @hol-org/cigar@0.14.2; import { LocalContextGraph, getLocalContextCapabilities } from "@hol-org/cigar/context".

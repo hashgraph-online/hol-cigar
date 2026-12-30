@@ -218,8 +218,20 @@ impl ContextGraph {
         policy: &AnswerPolicy,
         tokenizer: &impl TokenCounter,
     ) -> Result<AnswerAssessment, ContextError> {
+        self.check_answer_selection(&request.clone().into(), draft, reviews, policy, tokenizer)
+    }
+
+    /// Check an answer against an explicitly versioned selection request.
+    pub fn check_answer_selection(
+        &self,
+        request: &crate::ContextSelectionRequest,
+        draft: &AnswerDraft,
+        reviews: &[ClaimReview],
+        policy: &AnswerPolicy,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<AnswerAssessment, ContextError> {
         let (keys, review_map) = prepare_reviews(draft, reviews, policy)?;
-        let snapshot = self.compile(request, tokenizer)?;
+        let snapshot = self.compile_selection(request, tokenizer)?;
         self.assess_snapshot(&snapshot, draft, reviews, policy, (keys, review_map))
     }
 

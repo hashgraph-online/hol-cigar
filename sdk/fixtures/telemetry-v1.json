@@ -1,0 +1,16 @@
+{
+  "observations": [
+    {"operation":"compile","outcome":"ok","dispatch":"completed","total_ms":1.5,"queue_us":10,"service_us":20,"pending":0},
+    {"operation":"compile","outcome":"Busy","dispatch":"not_sent","total_ms":0,"queue_us":null,"service_us":null,"pending":4},
+    {"operation":"PRIVATE_QUERY","outcome":"PRIVATE_ERROR","dispatch":"unknown","total_ms":10,"queue_us":null,"service_us":null,"pending":1}
+  ],
+  "batch": {
+    "schema":"cigar.operation-telemetry.v1",
+    "events":[
+      {"sequence":1,"operation":"compile","outcome":"success","dispatch":"completed","total_ms":1.5,"queue_us":10,"service_us":20,"pending":0},
+      {"sequence":2,"operation":"compile","outcome":"overloaded","dispatch":"not_sent","total_ms":0,"queue_us":null,"service_us":null,"pending":4},
+      {"sequence":3,"operation":"other","outcome":"other","dispatch":"unknown","total_ms":10,"queue_us":null,"service_us":null,"pending":1}
+    ],
+    "dropped":0
+  }
+}

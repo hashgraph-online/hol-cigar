@@ -4,14 +4,18 @@ Local context graphs, exact token budgets, source citations and reviewed answers
 Node.js applications. **No HOL service, account, API key, daemon or database is required.**
 CIGAR owns a Rust graph in a persistent local worker process.
 
+This checkout builds the unreleased 0.15.0 candidate. The signed 0.14.2 release
+is the compatibility baseline. The installation example below applies after
+0.15.0 publication. Candidate qualification is tracked in the [release notes](../../docs/release/context-sdk-0.15.0-notes.md).
+
 The broker supports independent agent processes. See the
 [broker guide](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/sdk/LOCAL_BROKER_GUIDE.md)
 for host/client authority, provenance, reviews and failure semantics.
 Qualification applies to the exact artifacts named in the signed release receipts.
 
-## 0.14.2 local Context SDK
+## 0.15.0 local Context SDK
 
-This patch reduces exact-token initialization and SDK transport overhead and adds
+The 0.14.2 baseline reduces exact-token initialization and SDK transport overhead and adds
 atomic, owner-bound single-use ticket consumption. It preserves existing SDK
 operations, exact budgets, citations, authorization, freshness checks, work limits,
 persistence and context ABI/protocol v1. Compilation limits, Python HTTP deadlines
@@ -20,16 +24,16 @@ and the patched Node runtime floor from 0.14.1 remain in place. See the
 
 ## Install and check
 
-Version 0.14.2 supports ESM on Node.js `>=24.22.1 <25`:
+Version 0.15.0 supports ESM on Node.js `>=24.22.1 <25`:
 
 ```text
-npm install --save-exact @hol-org/cigar@0.14.2
+npm install --save-exact @hol-org/cigar@0.15.0
 npx --no-install cigar-context doctor
 npx --no-install cigar-context demo
 ```
 
-Exact archive hashes and qualification receipts accompany the
-[GitHub release](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.14.2).
+Exact archive hashes and qualification receipts will accompany the
+[0.15.0 release](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.15.0).
 The release retains canonical-CBOR union decoding, bounded worker hashing and
 seven native build targets. HUMIDOR adoption and broader task qualification remain open.
 
@@ -41,6 +45,12 @@ and its independent replay apply to those named macOS ARM64 artifacts, not a new
 citations, cache reuse, trusted fixture reviews, source updates and stale-review
 rejection. Add `--json` for machine-readable results. Both run without a model provider.
 The package has no install script and downloads no worker at runtime.
+
+The 0.15 development candidate adds `cigar-store` for explicit offline
+verification, backup, restore and checkpoint-to-row migration. For example,
+`npx --no-install cigar-store verify --domain project --source /absolute/closed/store`.
+Stop the owner first; copies require new destinations and separate activation.
+See [the packaged broker guide](BROKER_GUIDE.md#offline-store-maintenance-015-development-candidate).
 
 ## Five agents sharing one graph
 
@@ -112,7 +122,7 @@ installed tests, independent build comparison and offline qualification. Browser
 edge runtimes that prohibit subprocesses, and
 CommonJS are outside this package's runtime contract. On an unsupported platform,
 an explicitly supplied, trusted absolute `workerPath` can select a worker built from
-the matching Rust 0.14.2 source. There is no install script, runtime download, PATH
+the matching Rust 0.15.0 source. There is no install script, runtime download, PATH
 lookup, shell, or implicit file ingestion. The worker is a persistent subprocess, not a native
 Node addon or sandbox; it inherits your environment and OS privileges. Bundled bytes are checked
 against their package manifest, not independently authenticated. Reuse a graph to amortize
@@ -164,6 +174,13 @@ there is no matching bundled target; `WorkerIntegrity` requires reinstalling ver
 bytes. These errors do not indicate missing HOL services. For a deliberately supplied
 matching worker, use `LocalContextGraph.create("project", {workerPath: "/absolute/path"})`
 or `cigar-context doctor --worker /absolute/path`.
+
+The 0.15 development branch also provides a file-only operational mode:
+`doctor --operational --read-only --json`, with explicit worker, manifest and
+platform arguments. Add `--store-size` with a private store and its storage mode
+to report bounded logical file lengths. It opens no database and does not verify
+live readiness or allocated disk usage. See the
+[store-size diagnostic guide](../../docs/operational-doctor-storage-size.md).
 
 The installed package includes `AGENT_GUIDE.md`, `BROKER_GUIDE.md`,
 `SELECTION_EXPLANATIONS.md`, `SYNTAX_INGESTION.md` and `llms.txt`. The

@@ -1,0 +1,9 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {combinedExecutionSchema,combinedProfile,storageOptions,storageContract} from "./durable_acceptance_checkpoint_contract.mjs";
+const checkpoint=2097152,database=6291456;
+const original={schema:combinedExecutionSchema,schedule_profile:combinedProfile,store_max_checkpoint_bytes:checkpoint,store_max_database_bytes:database,compactor:{max_checkpoint_bytes:checkpoint}};
+test("combined SDK pair equals exact compactor checkpoint",()=>{assert.deepEqual(storageOptions(original),{max_checkpoint_bytes:checkpoint,max_database_bytes:database});assert.equal(storageContract(original).max_checkpoint_bytes,checkpoint);});
+test("combined absent or wrong scalar compactor checkpoint refuses",()=>{for(const value of [true,checkpoint-1,String(checkpoint),null,undefined])assert.throws(()=>storageOptions({...original,compactor:{max_checkpoint_bytes:value}}),/RegisteredCompactorCheckpointJoinRequired/);assert.throws(()=>storageOptions({...original,compactor:null}),/RegisteredCompactorCheckpointJoinRequired/);});
+test("combined profile and native database minimum are exact",()=>{assert.throws(()=>storageOptions({...original,schedule_profile:"checkpoint-maintenance-resume.v2"}),/CombinedCheckpointCompactionProfileRequired/);assert.throws(()=>storageOptions({...original,store_max_database_bytes:2*checkpoint+65535}),/RegisteredCheckpointDatabaseCompatibilityRequired/);});
+test("legacy compact defaults cannot silently gain explicit checkpoint",()=>{const legacy={schema:"cigar.acceptance-execution-registration.v5",store_max_database_bytes:database};assert.deepEqual(storageOptions(legacy),{max_database_bytes:database});assert.equal(storageContract(legacy),null);assert.throws(()=>storageOptions({...legacy,store_max_checkpoint_bytes:checkpoint}),/LegacyCheckpointOverrideRefused/);});

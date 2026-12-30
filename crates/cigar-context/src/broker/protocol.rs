@@ -10,8 +10,8 @@ use super::{
     SourceRevision, SourceTransaction,
 };
 use crate::{
-    AnswerDraft, AnswerPolicy, ClaimReview, ContextError, ContextRequest, Document, EdgeKind,
-    GraphLimits, TokenCacheLimits,
+    AnswerDraft, AnswerPolicy, ClaimReview, ContextError, Document, EdgeKind, GraphLimits,
+    TokenCacheLimits,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -159,6 +159,25 @@ pub enum HostCommand {
         #[serde(default)]
         storage: Option<super::BrokerStorageOptions>,
     },
+    /// Explicit source-row store initialization; legacy Init never migrates or changes mode.
+    InitRows {
+        /// Host-owned privacy domain.
+        domain: String,
+        /// Native graph/cache limits.
+        #[serde(default)]
+        graph: GraphOptions,
+        /// Broker retention limits.
+        #[serde(default)]
+        retention: BrokerLimits,
+        /// Queue limits.
+        #[serde(default)]
+        queues: QueueLimits,
+        /// Transport limits.
+        #[serde(default)]
+        transport: TransportLimits,
+        /// Required explicit protected store; no memory fallback.
+        storage: super::BrokerStorageOptions,
+    },
     /// Issue/replace one agent's authority and queue allowance.
     Grant {
         /// Host-owned view, lease and resource bounds.
@@ -187,6 +206,56 @@ pub enum HostCommand {
         documents: Vec<Document>,
         /// Host-declared acquisition and derivation records.
         provenance: SourceProvenance,
+    },
+    /// Revision-checked host-only document delta; unchanged documents remain admitted.
+    PatchSource {
+        /// Exact source locator.
+        source: String,
+        /// Expected current epoch/version.
+        expected: SourceRevision,
+        /// Named inserted/replaced documents.
+        documents: Vec<Document>,
+        /// Existing document IDs to withdraw; disjoint from documents.
+        removed: Vec<String>,
+        /// Complete current host provenance, validated like replacement.
+        provenance: SourceProvenance,
+    },
+    /// Normalize/bind a host delta without mutation or admission authority.
+    IdentifySourceDelta {
+        /// Source locator and exact current revision.
+        source: String,
+        /// Source CAS precondition.
+        expected: SourceRevision,
+        /// Named upserts.
+        documents: Vec<Document>,
+        /// Named deletions.
+        removed: Vec<String>,
+        /// Complete host provenance.
+        provenance: SourceProvenance,
+        /// Caller-generated 256-bit hexadecimal nonce.
+        nonce: String,
+    },
+    /// Apply a content-bound delta once; look up its receipt explicitly after uncertainty.
+    PatchSourceChecked {
+        /// Prepared request identity; different normalized content fails before mutation.
+        identity: super::SourceDeltaIdentity,
+        /// Source locator.
+        source: String,
+        /// Source CAS precondition.
+        expected: SourceRevision,
+        /// Named upserts.
+        documents: Vec<Document>,
+        /// Named deletions.
+        removed: Vec<String>,
+        /// Complete host provenance.
+        provenance: SourceProvenance,
+        /// Receipt retention, 1..=300000 milliseconds; journal pressure may prune sooner.
+        receipt_lifetime_ms: u64,
+    },
+    /// Query retained proof only; absence/expiry/pressure produces unknown, never guessed success.
+    SourceDeltaReceipt {
+        /// Content-bound request identity.
+        identity: super::SourceDeltaIdentity,
     },
     /// Start a private bounded replacement without changing the live graph.
     BeginSourceReplace {
@@ -359,16 +428,41 @@ pub enum HostCommand {
     },
     /// Gracefully terminate the explicit broker, invalidating all agent clients.
     Close {},
+    /// Read bounded content-free persistence phase diagnostics on the private host port.
+    StorageDiagnostics {},
+    /// Read fixed-cardinality aggregate transport/queue/retention accounting; host only.
+    PressureDiagnostics {},
 }
 
 /// The entire model-facing surface. No grant, source-admission, reviewer or root-operation variant.
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AgentCommand {
+    /// Content-free capability negotiation under current grant authority.
+    Capabilities {},
     /// Compile within the server-selected view. Caller `allowed` only narrows it.
     Compile {
         /// Ordinary context request; caller policy cannot override the host's policy.
-        request: ContextRequest,
+        request: crate::ContextRequest,
+    },
+    /// Explicit independently versioned selection policy, requiring negotiated support.
+    CompileSelection {
+        /// Legacy query fields plus the chosen selection policy.
+        request: crate::ContextSelectionRequest,
+    },
+    /// Atomic readable-scope revision check and ranked ticket admission.
+    CompileRankedChecked {
+        /// Exact ranked request; legacy policy is rejected explicitly.
+        request: crate::ContextSelectionRequest,
+        /// Complete authorized readable source set and exact revision/epoch.
+        expected: BTreeMap<String, SourceRevision>,
+    },
+    /// Read an exact mandatory token minimum without retaining a context/ticket.
+    PreflightBudget {
+        /// Exact scoped request; optional roots are not admitted by preflight.
+        request: crate::ContextSelectionRequest,
+        /// Explicit model/answer/tool allocation supplied by the application.
+        budget: crate::ModelBudget,
     },
     /// Revalidate a current own ticket.
     Revalidate {
@@ -383,6 +477,11 @@ pub enum AgentCommand {
     /// Revalidate and explain only the caller's selected evidence; no arbitrary graph query.
     Explain {
         /// Own current ticket ID.
+        ticket: String,
+    },
+    /// Current own-ticket ranked dispositions; denied/unknown roots are suppressed.
+    ExplainRanked {
+        /// Own current ranked ticket ID.
         ticket: String,
     },
     /// Resolve an exact selected node only after current authority validation.
@@ -690,6 +789,8 @@ mod tests {
             json!({"op":"set_edge"}),
             json!({"op":"check_answer"}),
             json!({"op":"close"}),
+            json!({"op":"pressure_diagnostics"}),
+            json!({"op":"source_delta_receipt", "identity":{}}),
             json!({"op":"compile", "request":{}, "view":"root"}),
             json!({"op":"submit_answer", "ticket":"own", "draft":{"snapshot_id":"0".repeat(64),"claims":[],"abstain":true},"reviews":[]}),
         ] {

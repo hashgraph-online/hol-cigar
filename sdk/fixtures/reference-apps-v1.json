@@ -1,0 +1,31 @@
+{
+  "schema": "cigar.reference-app-fixtures.v1",
+  "department": {
+    "documents": [
+      {"id": "leave", "source": "handbook", "text": "Employees receive 20 days of annual leave.", "start_line": 12},
+      {"id": "exception", "source": "handbook", "text": "Contractors receive no paid annual leave.", "start_line": 18},
+      {"id": "payroll", "source": "payroll", "text": "SYNTHETIC_PRIVATE_PAYROLL: payment day is Friday.", "start_line": 3},
+      {"id": "expired", "source": "obsolete", "text": "Employees receive 10 days of annual leave.", "start_line": 7}
+    ],
+    "replacement": {"id": "leave", "source": "handbook", "text": "Employees receive 22 days of annual leave.", "start_line": 12},
+    "accepted_claim": "Employees receive 20 days of annual leave."
+  },
+  "engineering": {
+    "documents": [
+      {"id": "src/retry.ts", "source": "code", "text": "export const retryLimit = 3;", "start_line": 40},
+      {"id": "docs/retry.md", "source": "docs", "text": "Use at most three attempts. Reuse the operation identity.", "start_line": 9},
+      {"id": "docs/change.md", "source": "docs", "text": "Proposed change: raise the limit to four attempts.", "start_line": 14}
+    ],
+    "replacement": {"id": "src/retry.ts", "source": "code", "text": "export const retryLimit = 4;", "start_line": 40},
+    "accepted_claim": "The current retry limit is three attempts."
+  },
+  "launch": {
+    "departments": ["engineering", "product", "marketing"],
+    "documents": [
+      {"id": "engineering-ready", "source": "engineering", "text": "Synthetic build 7 passed the release checklist.", "start_line": 1},
+      {"id": "product-ready", "source": "product", "text": "Synthetic build 7 is approved for the demo launch.", "start_line": 1},
+      {"id": "marketing-ready", "source": "marketing", "text": "Synthetic build 7 has a reviewed launch announcement.", "start_line": 1}
+    ],
+    "policy": {"id": "review-policy", "source": "policy", "text": "Require independent host review before accepting evidence.", "start_line": 1}
+  }
+}

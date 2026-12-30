@@ -81,6 +81,7 @@ spec:
       containers:
         - name: cigard
           image: cigar-daemon:wp18
+          imagePullPolicy: Never
           args: ["serve", "--config", "/etc/cigar/cigard.toml"]
           ports:
             - { name: https, containerPort: 7443, protocol: TCP }

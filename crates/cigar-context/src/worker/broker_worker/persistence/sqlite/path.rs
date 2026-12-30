@@ -13,6 +13,20 @@ pub(super) struct PrivatePath {
 
 impl PrivatePath {
     pub(super) fn prepare(options: &BrokerStorageOptions) -> Result<(Self, bool), BrokerError> {
+        Self::prepare_kind(options, false)
+    }
+
+    pub(super) fn existing(options: &BrokerStorageOptions) -> Result<Self, BrokerError> {
+        if options.create_directory {
+            return Err(BrokerError::InvalidInput);
+        }
+        Self::prepare_kind(options, true).map(|(path, _)| path)
+    }
+
+    fn prepare_kind(
+        options: &BrokerStorageOptions,
+        existing_only: bool,
+    ) -> Result<(Self, bool), BrokerError> {
         if options.create_directory {
             let parent = options
                 .directory
@@ -49,6 +63,9 @@ impl PrivatePath {
                 false
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                if existing_only {
+                    return Err(BrokerError::Unavailable);
+                }
                 OpenOptions::new()
                     .read(true)
                     .write(true)

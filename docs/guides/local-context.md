@@ -24,7 +24,7 @@ inspect the diagnostic's platform and error code. Reinstall the matching distrib
 or explicitly supply a trusted matching worker. Do not infer that HOL services or
 credentials are required from either error. Never silently fall back to a server.
 
-The 0.14.2 native matrix is macOS ARM64/x64, Linux x64/ARM64 on glibc or musl, and
+The signed 0.14.2 baseline and the 0.15.0 candidate declare the same seven targets. The native matrix is macOS ARM64/x64, Linux x64/ARM64 on glibc or musl, and
 Windows x64. The npm archive includes platform workers; each Python wheel includes
 one platform worker. A source installation needs an explicit matching worker.
 The installed matrix and independent build comparison remain release gates.
@@ -153,7 +153,7 @@ No HOL services are needed for the local shared-view example in either SDK.
 
 ### Sharing one worker across agent processes
 
-The 0.14 candidate supplies `LocalContextBroker` and `LocalContextClient` in both
+Both releases supply `LocalContextBroker` and `LocalContextClient` in both
 SDKs. One trusted host owns the graph, admits evidence and creates source-scoped,
 expiring grants. Five or twelve independent agents can each use a restricted
 client over authenticated loopback. They do not need separate graph indexes or

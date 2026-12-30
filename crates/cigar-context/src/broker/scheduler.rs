@@ -395,6 +395,29 @@ impl<T> BrokerScheduler<T> {
                 .sum::<usize>()
     }
 
+    /// Fixed-cardinality aggregate queue accounting for the private host only.
+    /// Does not prune grants, dequeue work or expose lane/agent names.
+    #[must_use]
+    pub fn host_pressure(&self) -> BTreeMap<&'static str, usize> {
+        BTreeMap::from([
+            ("lanes", self.lanes.len()),
+            ("host_jobs", self.host.len()),
+            ("host_bytes", self.host_bytes),
+            (
+                "agent_jobs",
+                self.lanes.values().map(|lane| lane.jobs.len()).sum(),
+            ),
+            (
+                "agent_bytes",
+                self.lanes.values().map(|lane| lane.bytes).sum(),
+            ),
+            ("host_job_limit", self.limits.max_host_jobs),
+            ("host_byte_limit", self.limits.max_host_bytes),
+            ("agent_job_limit", self.limits.max_agent_jobs),
+            ("agent_byte_limit", self.limits.max_agent_bytes),
+        ])
+    }
+
     /// Whether dispatch would find no work.
     #[must_use]
     pub fn is_empty(&self) -> bool {
@@ -521,6 +544,26 @@ mod tests {
                 60_000,
             )
             .unwrap();
+    }
+
+    #[test]
+    fn pressure_snapshot_is_aggregate_read_only_and_has_no_lane_names() {
+        let mut queue = queue();
+        register(&mut queue, 1);
+        queue
+            .enqueue_agent(&credential(1), "private-payload", 17, 30_000)
+            .unwrap();
+        queue.enqueue_host("host-payload", 9, 30_000).unwrap();
+        let before = queue.host_pressure();
+        assert_eq!(before["agent_jobs"], 1);
+        assert_eq!(before["agent_bytes"], 17);
+        assert_eq!(before["host_jobs"], 1);
+        assert_eq!(before["host_bytes"], 9);
+        assert_eq!(queue.host_pressure(), before);
+        assert_eq!(queue.len(), 2);
+        let encoded = serde_json::to_string(&before).unwrap();
+        assert!(!encoded.contains("agent-1") && !encoded.contains("payload"));
+        assert_eq!(before.len(), 9);
     }
 
     #[test]

@@ -40,7 +40,11 @@ pub use network::{
 };
 pub use prompt::ContextPrompt;
 pub use sections::{MAX_SECTIONS, Section, SectionKind, Sections, sections};
-pub use select::{ContextRequest, ExcerptMode, SelectionStats};
+pub use select::{
+    BudgetPreflight, ContextRequest, ContextSelectionRequest, ExcerptMode, ModelBudget,
+    RankedCandidateDisposition, RankedDisposition, RankedExplanation, SelectionPolicy,
+    SelectionStats,
+};
 pub use snapshot::{Citation, ContextDelta, ContextSnapshot, EvidenceBlock};
 #[cfg(feature = "bpe")]
 pub use tokenizer::O200kTokenizer;

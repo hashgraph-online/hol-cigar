@@ -4,14 +4,18 @@ Local context graphs, exact token budgets, source citations and reviewed answers
 Python applications. **No HOL service, account, API key, daemon or database is required.**
 CIGAR owns a Rust graph in a persistent local worker process.
 
+This checkout builds the unreleased 0.15.0 candidate. The signed 0.14.2 release
+is the compatibility baseline. The installation example below applies after
+0.15.0 publication. Candidate qualification is tracked in the [release notes](../../docs/release/context-sdk-0.15.0-notes.md).
+
 The broker supports independent agent processes. See the
 [broker guide](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/sdk/LOCAL_BROKER_GUIDE.md)
 for host/client authority, provenance, reviews and failure semantics.
 Qualification applies to the exact artifacts named in the signed release receipts.
 
-## 0.14.2 local Context SDK
+## 0.15.0 local Context SDK
 
-This patch reduces exact-token initialization and Python worker transport overhead
+The 0.14.2 baseline reduces exact-token initialization and Python worker transport overhead
 and adds atomic, owner-bound single-use ticket consumption. It preserves existing
 SDK operations, exact budgets, citations, authorization, freshness checks, work
 limits, persistence and context ABI/protocol v1. Python HTTP deadlines and the
@@ -20,11 +24,11 @@ patched Node runtime floor from 0.14.1 remain in place. See the
 
 ## Install and check
 
-Version 0.14.2 targets Python `>=3.14 <3.15`. The distribution is `hol-cigar`;
+Version 0.15.0 targets Python `>=3.14 <3.15`. The distribution is `hol-cigar`;
 the Python import is `cigar_sdk`. The corresponding npm package is `@hol-org/cigar`.
 
 ```sh
-python3.14 -m pip install --upgrade 'hol-cigar==0.14.2'
+python3.14 -m pip install --upgrade 'hol-cigar==0.15.0'
 python3.14 -m cigar_sdk.local_cli doctor
 python3.14 -m cigar_sdk.local_cli demo
 python3.14 -m cigar_sdk.examples.shared_views
@@ -33,12 +37,18 @@ python3.14 -m cigar_sdk.examples.shared_views
 Pip selects the matching wheel for your supported platform. Seven native targets
 are included. Each native wheel bundles its worker; no Rust compiler or separate
 worker installation is required. Exact archive hashes and qualification receipts
-accompany the [GitHub release](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.14.2).
+will accompany the [0.15.0 release](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.15.0).
 See the [changelog](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/sdk/python/CHANGELOG.md)
 for migration details. The supported
 protobuf requirement is `>=6.33.5,<8`, qualified at minimum/current versions.
 The environment also gets a `cigar-context` command. `doctor` verifies a real local
 compile; `demo` runs the complete workflow. Add `--json` for machine-readable results.
+
+The 0.15 development candidate adds `cigar-store` for explicit offline
+verification, backup, restore and checkpoint-to-row migration. For example,
+`python -m cigar_sdk.store_cli verify --domain project --source /absolute/closed/store`.
+Stop the owner first; copies require new destinations and separate activation.
+See [the packaged broker guide](BROKER_GUIDE.md#offline-store-maintenance-015-development-candidate).
 
 The [historical 0.14.0 24-hour soak](https://github.com/hashgraph-online/hol-cigar/blob/v0.14.2/docs/release/context-sdk-0.14.0-soak.md)
 and its independent replay apply to those named macOS ARM64 artifacts, not a new
@@ -177,15 +187,16 @@ pool where possible. `close()` is idempotent and preserves ordinary primary erro
 If OS cleanup fails, `cleanup_complete` remains false and another close retries.
 
 The native inventory covers macOS ARM64/x64, Linux glibc/musl ARM64/x64 and
-Windows x64. Installed tests and independent archive comparison pass for this
-inventory. The macOS ARM64 24-hour soak passed; downstream application qualification
-remains open. Use the receipt for your exact archive to identify completed checks.
+Windows x64. For the released 0.14.0 artifacts, installed tests and independent
+archive comparison passed for this inventory, and the macOS ARM64 24-hour soak
+passed. Those receipts do not qualify 0.15.0. Use the receipt for your exact archive
+to identify completed checks.
 
 Building a wheel from the portable source distribution without native staging
 requires explicit `CIGAR_ALLOW_PORTABLE_WHEEL=1`. This also applies to intentional
 `pip install --no-binary hol-cigar` source installs. These builds retain all SDK APIs,
 but local graphs require an **explicit trusted absolute** `worker_path`. Build it from the matching
-0.14.2 Rust source using Rust 1.92+:
+Rust source in this checkout using Rust 1.92 or later.
 
 ```sh
 cargo build --locked --release -p hol-cigar --features bpe,broker-persistence --bin cigar-context-worker
@@ -227,6 +238,13 @@ also compiles synthetic context and verifies it. Missing/unexecutable workers re
 worker bytes report `WorkerIntegrity`. These errors do not mean HOL services are missing.
 An explicitly supplied matching worker can be checked with
 `python -m cigar_sdk.local_cli doctor --worker /absolute/path`.
+
+The 0.15 development branch also provides a file-only operational mode:
+`doctor --operational --read-only --json`, with explicit worker, manifest and
+platform arguments. Add `--store-size` with a private store and its storage mode
+to report bounded logical file lengths. It opens no database and does not verify
+live readiness or allocated disk usage. See the
+[store-size diagnostic guide](../../docs/operational-doctor-storage-size.md).
 
 The installed `cigar_sdk` package includes `AGENT_GUIDE.md`, `BROKER_GUIDE.md`,
 `SELECTION_EXPLANATIONS.md`, `SYNTAX_INGESTION.md` and `llms.txt`. The

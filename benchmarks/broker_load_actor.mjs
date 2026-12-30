@@ -1,7 +1,9 @@
 // Independent Node consumer. Grant material enters only through private stdin.
 import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
 import {isAbsolute} from "node:path";
 import {pathToFileURL} from "node:url";
+import {resourceSample} from "./node_resources.mjs";
 
 const [sdkFile]=process.argv.slice(2);
 if (!sdkFile || !isAbsolute(sdkFile) || process.argv.length!==3) throw new Error("explicit compiled SDK required");
@@ -55,6 +57,9 @@ async function observed(operation) {
 class Actor {
   constructor(config) {
     this.timeout=config.call_timeout_ms;
+    this.resourceProfile=config.resource_diagnostic_profile??null;
+    if (this.resourceProfile!==null && this.resourceProfile!=="cigar.mixed-memory.transport-observed.v1")
+      throw new Error("InvalidSdkResourceProfile");
     this.client=this.connect(config.connection);
     this.request=config.request;
     this.expected=new Map(config.required_documents.map(document=>[document.id,document]));
@@ -62,7 +67,8 @@ class Actor {
     this.retained=new Map();
     this.contexts=new Map();
   }
-  connect(config) {return new LocalContextClient(LocalBrokerConnection.fromConfig(config),{timeoutMs:this.timeout,maxPending:4});}
+  connect(config) {return new LocalContextClient(LocalBrokerConnection.fromConfig(config),{
+    timeoutMs:this.timeout,maxPending:4,...(this.resourceProfile===null?{}:{transportDiagnostics:true})});}
   async compile() {
     const context=await this.client.compile(this.request);
     try {return [context,checkContext(context,this.expected,this.count,this.request.max_tokens)];}
@@ -99,6 +105,24 @@ class Actor {
   }
   async command(command) {
     switch(command.op) {
+      case "resources_diagnostic": {
+        const {nodeResourceDiagnostic}=await import("./node_sdk_resources.mjs");
+        return nodeResourceDiagnostic(this.client, {tickets:this.retained.size,contexts:this.contexts.size,
+          rendered_bytes:[...this.contexts.values()].reduce(
+            (total,context)=>total+Buffer.byteLength(context.rendered),0)},this.resourceProfile);
+      }
+      case "resources_gc": {
+        if (!this.gcDiagnostics) {
+          const {NaturalGcDiagnostics}=await import("./node_gc_resources.mjs");
+          this.gcDiagnostics=new NaturalGcDiagnostics();
+        }
+        const result=await this.command({op:"resources"});
+        result.resources.natural_gc=this.gcDiagnostics.snapshot();
+        return result;
+      }
+      case "resources": return {status:"ok",resources:resourceSample({tickets:this.retained.size,
+        contexts:this.contexts.size,rendered_bytes:[...this.contexts.values()].reduce(
+          (total,context)=>total+Buffer.byteLength(context.rendered),0)})};
       case "verify_documents": {
         const documents=command.documents,digests=[];
         if(!Array.isArray(documents) || !documents.length || documents.length>4096) throw new Error("unregistered verification size");
@@ -120,6 +144,29 @@ class Actor {
           [,forget]=await observed(()=>this.client.forgetTicket(context.ticket));
         }
         return {status:"ok",compile,forget,rendered_sha256};
+      }
+      case "prepare_transport_control": {
+        const slot="diagnostic-transport-control";
+        if(this.retained.has(slot) || this.contexts.has(slot)) throw new Error("transport control already retained");
+        const [context,digest]=await this.compile();
+        this.retained.set(slot,context.ticket);
+        this.contexts.set(slot,context);
+        return {status:"ok",rendered_sha256:digest,rendered_bytes:Buffer.byteLength(context.rendered)};
+      }
+      case "transport_control_cycle": {
+        const ticket=this.retained.get("diagnostic-transport-control");
+        if(ticket===undefined) throw new Error("transport control not prepared");
+        const [,first]=await observed(()=>this.client.revalidate(ticket));
+        // A failed first RPC is never retried or replaced by the second call.
+        const second=first.status==="ok" ? (await observed(()=>this.client.revalidate(ticket)))[1] : null;
+        return {status:"ok",first,second};
+      }
+      case "release_transport_control": {
+        const slot="diagnostic-transport-control",ticket=this.retained.get(slot);
+        if(ticket===undefined) throw new Error("transport control not prepared");
+        const [,release]=await observed(()=>this.client.forgetTicket(ticket));
+        if(release.status==="ok") {this.retained.delete(slot);this.contexts.delete(slot);}
+        return {status:"ok",release};
       }
       case "warmup": {
         for(let i=0;i<command.cycles;i++) {const [context]=await this.compile(); await this.client.forgetTicket(context.ticket);}
@@ -180,7 +227,8 @@ try {
   const input=commands(),first=await input.next();
   if (!first.done) {
     const actor=new Actor(first.value);
-    await emit({status:"ready",pid:process.pid,runtime:"node",version:process.version});
+    const identity=first.value.verify_installation ? {sdk_sha256:hash(readFileSync(sdkFile))} : {};
+    await emit({status:"ready",pid:process.pid,runtime:"node",version:process.version,...identity});
     for await (const command of input) {
       if(command.op==="close") {await emit({status:"closed"}); break;}
       let response;

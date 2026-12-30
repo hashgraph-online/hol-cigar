@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -18,6 +19,7 @@ from typing import TYPE_CHECKING, Any, Self, cast
 if TYPE_CHECKING:
     import queue
 
+    from cigar_sdk.broker_types import LocalBudgetPreflight, LocalModelBudget, LocalRankedExplanation
     from cigar_sdk.context_types import (
         LocalAnswerAssessment,
         LocalAnswerDraft,
@@ -33,6 +35,7 @@ if TYPE_CHECKING:
         LocalDocument,
         LocalEdgeKind,
         LocalGraphStats,
+        LocalRankedContextRequest,
         LocalSelectionExplanation,
         LocalSourceUpdate,
         LocalViewAssessment,
@@ -42,6 +45,7 @@ if TYPE_CHECKING:
         LocalViewSpec,
     )
 
+import cigar_sdk.native_admission as _native_admission
 from cigar_sdk.local_runtime import (
     LOCAL_CONTEXT_CORE_VERSION as LOCAL_CONTEXT_CORE_VERSION,
 )
@@ -80,6 +84,7 @@ _WIRE_NAMES = (
     "LocalContextLimits",
     "LocalContextPrompt",
     "LocalContextRequest",
+    "LocalRankedContextRequest",
     "LocalContextResult",
     "LocalContextSnapshot",
     "LocalDocument",
@@ -103,11 +108,15 @@ class _ExchangeFull(Exception):
     pass
 
 
+_BROKER_WIRE_NAMES = ("LocalBudgetPreflight", "LocalModelBudget", "LocalRankedExplanation")
+
+
 def _load_wire_types() -> dict[str, Any]:
-    from cigar_sdk import context_types
+    from cigar_sdk import broker_types, context_types
 
     # A fixed allowlist preserves runtime type exports and annotation identities.
     wire_types = {name: getattr(context_types, name) for name in _WIRE_NAMES}
+    wire_types.update({name: getattr(broker_types, name) for name in _BROKER_WIRE_NAMES})
     globals().update(wire_types)
     return wire_types
 
@@ -118,13 +127,21 @@ def __getattr__(name: str) -> Any:
 
         globals()["queue"] = queue
         return queue
-    if name not in _WIRE_NAMES:
+    if name not in _WIRE_NAMES and name not in _BROKER_WIRE_NAMES:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     return _load_wire_types()[name]
 
 
 def __dir__() -> list[str]:
-    return sorted(set(globals()) | set(_WIRE_NAMES) | {"queue"})
+    return sorted(set(globals()) | set(_WIRE_NAMES) | set(_BROKER_WIRE_NAMES) | {"queue"})
+
+
+class _WorkerTransportError(LocalContextError):
+    """Internal transfer witness; not part of the graph error API."""
+
+    def __init__(self, code: str, dispatched: bool | None) -> None:
+        super().__init__(code)
+        self.dispatched = dispatched
 
 
 class _WorkerChannel:
@@ -133,26 +150,43 @@ class _WorkerChannel:
     Owns process/PID/deadline/cleanup behavior; subclasses select only the reply codec.
     """
 
+    # Broker graceful close and native admission need a portable I/O owner.
+    _allow_direct_io = False
+
     def __init__(
         self,
         worker_path: str | Path | None,
         timeout: float,
         arguments: tuple[str, ...],
+        native_admission: _native_admission.NativeAdmissionOptions | None = None,
     ) -> None:
-        if not math.isfinite(timeout) or timeout <= 0 or timeout > threading.TIMEOUT_MAX:
+        if type(timeout) not in (int, float) or not 0 < timeout <= threading.TIMEOUT_MAX or not math.isfinite(timeout):
             raise LocalContextError("InvalidInput")
         self._owner_pid = os.getpid()
         binary = resolve_local_worker(worker_path) if worker_path is not None else _bundled_worker()
         self._timeout = timeout
         self._closed = False
+        self._closing = False
+        self._grace_done = threading.Event()
+        self._grace_started = False
+        self._grace_error: BaseException | None = None
+        self._grace_frame: bytes | None = None
+        self._grace_transfer_started = False
+        self._response_deadline = float("inf")
+        self._io_cleanup_errors: list[str] = []
+        self._io_streams_closed = False
+        self._grace_cleanup_errors: list[str] = []
         self._cleanup_complete = False
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self._close_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        self._response: queue.Queue[bytes | _WorkerTransportError | None] | None = None
+        self._transfer_started = False
         self._next_id = 0
-        self._direct_io = _DIRECT_IO
-        self._jobs: queue.Queue[tuple[bytes, queue.Queue[bytes | None]] | None] | None = None
-        self._make_response: Callable[[], queue.Queue[bytes | None]] | None = None
+        self._direct_io = self._allow_direct_io and native_admission is None and _DIRECT_IO
+        self._jobs: queue.Queue[tuple[bytes, queue.Queue[bytes | _WorkerTransportError | None]] | None] | None = None
+        self._make_response: Callable[[], queue.Queue[bytes | _WorkerTransportError | None]] | None = None
         self._queue_empty: type[Exception] = _ExchangeTimeout
         self._queue_full: type[Exception] = _ExchangeFull
         if not self._direct_io:
@@ -162,34 +196,64 @@ class _WorkerChannel:
             self._make_response = lambda: queue.Queue(maxsize=1)
             self._queue_empty, self._queue_full = queue.Empty, queue.Full
         self._thread = threading.Thread(target=self._exchange_loop, name="cigar-context-stdio", daemon=True)
+        self._native_attempt: _native_admission.Attempt | None = None
+        self._native_initial_deadline: float | None = None
+        native_window = None
+        spawn_arguments = [str(binary), *arguments]
+        if native_admission is not None:
+            native_window, spawn_arguments, self._native_initial_deadline = _native_admission.prepare(
+                native_admission, Path(binary), arguments
+            )
         try:
             self._process = subprocess.Popen(
-                [str(binary), *arguments],
+                spawn_arguments,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL if native_admission is None else subprocess.PIPE,
                 shell=False,
                 close_fds=True,
             )
         except OSError:
             raise LocalContextError("WorkerUnavailable") from None
         try:
+            if native_admission is not None and native_window is not None:
+                self._native_initial_deadline, self._native_attempt = _native_admission.admit(
+                    self._process, native_admission, native_window, self._native_initial_deadline or 0
+                )
             if self._direct_io:
                 assert self._process.stdin is not None and self._process.stdout is not None
                 os.set_blocking(self._process.stdin.fileno(), False)
                 os.set_blocking(self._process.stdout.fileno(), False)
             else:
                 self._thread.start()
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            try:
+                if native_admission is None:
+                    self.close()
+                else:
+                    deadline = getattr(primary, "native_admission_cleanup_deadline", None)
+                    if deadline is None:
+                        deadline = time.monotonic() + 5.0
+                    self._abort_cleanup(deadline)
+                    _native_admission.finish_failure(self._process, primary)
+            except BaseException as secondary:
+                cast(Any, primary).native_admission_cleanup_error = type(secondary).__name__
             raise
 
-    def _exchange(self, frame: bytes, deadline: float) -> bytes | None:
+    def _exchange(self, frame: bytes, deadline: float) -> bytes | _WorkerTransportError | None:
         if not self._direct_io:
             assert self._jobs is not None and self._make_response is not None
             response = self._make_response()
             try:
-                self._jobs.put_nowait((frame, response))
+                with self._state_lock:
+                    if self._closed:
+                        raise _WorkerTransportError("Closed", False)
+                    if time.monotonic() >= deadline:
+                        raise _WorkerTransportError("Timeout", False)
+                    self._response = response
+                    self._response_deadline = deadline
+                    self._transfer_started = False
+                    self._jobs.put_nowait((frame, response))
                 return response.get(timeout=max(0.0, min(self._timeout, deadline - time.monotonic())))
             except self._queue_full:
                 raise _ExchangeFull from None
@@ -279,24 +343,80 @@ class _WorkerChannel:
                     job = jobs.get(timeout=0.1)
                 except self._queue_empty:
                     continue
-                if job is None or self._stop.is_set():
+                if job is None:
                     break
                 frame, response = job
+                with self._state_lock:
+                    if self._closed:
+                        break
+                    if self._native_initial_deadline is not None:
+                        self._response_deadline = min(self._response_deadline, self._native_initial_deadline)
+                        self._native_initial_deadline = None
+                    if time.monotonic() >= self._response_deadline:
+                        response.put_nowait(_WorkerTransportError("Timeout", False))
+                        continue
+                    if frame == self._grace_frame:
+                        self._grace_transfer_started = True
+                    # Synchronize permission to attempt a write with close. Once
+                    # granted, delivery is uncertain even if the write fails.
+                    self._transfer_started = True
+                first_native_input = self._native_attempt is not None and not self._native_attempt.writes[-1].get(
+                    "sdk_init", False
+                )
+                attempt: dict[str, Any] | None = None
+                if first_native_input and self._native_attempt is not None:
+                    attempt = {
+                        "sdk_init": True,
+                        "bytes": len(frame),
+                        "sha256": hashlib.sha256(frame).hexdigest(),
+                        "started_ns": str(time.monotonic_ns()),
+                        "accepted_bytes": None,
+                        "flushed": False,
+                    }
+                    self._native_attempt.writes.append(attempt)
                 try:
-                    stdin.write(frame)
+                    accepted = stdin.write(frame)
+                    if attempt is not None:
+                        attempt["accepted_bytes"] = accepted
                     stdin.flush()
+                    if attempt is not None and self._native_attempt is not None:
+                        attempt["flushed"] = True
+                        attempt["finished_ns"] = str(time.monotonic_ns())
+                        self._native_attempt.publish("first-init-attempt.json", _native_admission.canonical(attempt))
+                        self._native_attempt.init_recorded = True
                     value = stdout.readline(_MAX_RESPONSE + 1)
-                    response.put_nowait(value)
-                except (OSError, ValueError):  # fmt: skip
-                    response.put_nowait(None)
+                    if frame == self._grace_frame and stdout.read(1):
+                        value = b""  # Close must end the original stream, without an extra frame.
+                    with self._state_lock:
+                        if response.empty():
+                            response.put_nowait(value)
+                except (OSError, ValueError) as primary:  # fmt: skip
+                    if (
+                        attempt is not None
+                        and self._native_attempt is not None
+                        and not self._native_attempt.init_recorded
+                    ):
+                        attempt["finished_ns"] = str(time.monotonic_ns())
+                        attempt["error_class"] = type(primary).__name__
+                        try:
+                            self._native_attempt.publish(
+                                "first-init-attempt.json", _native_admission.canonical(attempt)
+                            )
+                            self._native_attempt.init_recorded = True
+                        except BaseException as secondary:
+                            self._native_attempt.publication_errors.append(type(secondary).__name__)
+                    with self._state_lock:
+                        if response.empty():
+                            response.put_nowait(None)
         finally:
             # Only the I/O owner closes buffered streams: another thread could
             # block indefinitely acquiring their internal locks during a write.
             for pipe in (stdin, stdout):
                 try:
                     pipe.close()
-                except (OSError, ValueError):  # fmt: skip
-                    pass
+                except (OSError, ValueError) as error:  # fmt: skip
+                    self._io_cleanup_errors.append(type(error).__name__)
+            self._io_streams_closed = all(getattr(pipe, "closed", False) is True for pipe in (stdin, stdout))
 
     def _ensure_process_owner(self) -> None:
         # Check before touching inherited locks, queues, pipes or the Popen object.
@@ -306,8 +426,25 @@ class _WorkerChannel:
     def _call(self, command: dict[str, Any]) -> Any:
         self._ensure_process_owner()
         deadline = time.monotonic() + self._timeout
+        with self._state_lock:
+            if self._closed or self._closing:
+                raise _WorkerTransportError("Closed", False)
         if not self._lock.acquire(timeout=self._timeout):
+            with self._state_lock:
+                if self._closed or self._closing:
+                    raise _WorkerTransportError("Closed", False)
             raise LocalContextError("Busy")
+        try:
+            with self._state_lock:
+                if self._closed or self._closing:
+                    raise _WorkerTransportError("Closed", False)
+            return self._exchange_command_locked(command, deadline)
+        finally:
+            self._lock.release()
+
+    def _exchange_command_locked(
+        self, command: dict[str, Any], deadline: float, *, abort_on_failure: bool = True
+    ) -> Any:
         try:
             if self._closed:
                 raise LocalContextError("Closed")
@@ -324,15 +461,19 @@ class _WorkerChannel:
                 ).encode("utf-8")
             except (ValueError, TypeError, UnicodeError, RecursionError):  # fmt: skip
                 raise LocalContextError("InvalidInput") from None
+            if command == {"op": "close"} and self._closing:
+                self._grace_frame = frame
             if len(frame) > _MAX_FRAME:
                 raise LocalContextError("LimitExceeded")
             try:
                 value = self._exchange(frame, deadline)
             except _ExchangeFull:
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Transport") from None
             except _ExchangeTimeout:
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Timeout") from None
             except LocalContextError:
                 # A lease-lock Busy response occurs before any I/O dispatch.
@@ -345,16 +486,93 @@ class _WorkerChannel:
                 except BaseException:
                     pass
                 raise
+            if isinstance(value, _WorkerTransportError):
+                raise value
             if not value or len(value) > _MAX_RESPONSE or not value.endswith(b"\n"):
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Transport")
             try:
                 return self._decode_reply(self._load_reply(value), self._next_id)
             except (ValueError, TypeError, KeyError, RecursionError):  # fmt: skip
-                self.close()
+                if abort_on_failure:
+                    self.close()
                 raise LocalContextError("Transport") from None
         finally:
-            self._lock.release()
+            with self._state_lock:
+                self._response = None
+
+    def _close_gracefully(self, timeout_seconds: float) -> None:
+        """Broker-only close command; admission latch never holds the cleanup lock."""
+        self._ensure_process_owner()
+        if (
+            type(timeout_seconds) not in (int, float)
+            or not 0 < timeout_seconds <= 60
+            or not math.isfinite(timeout_seconds)
+        ):
+            raise LocalContextError("InvalidInput")
+        deadline = time.monotonic() + timeout_seconds
+        with self._state_lock:
+            leader = not self._grace_started
+            if leader:
+                if self._closed:
+                    raise _WorkerTransportError("Closed", False)
+                self._grace_started = True
+                self._closing = True
+        if not leader:
+            if not self._grace_done.wait(timeout=max(0.0, deadline - time.monotonic())):
+                raise _WorkerTransportError("Timeout", None)
+            if self._grace_error is not None:
+                raise self._grace_error
+            return
+        acquired = False
+        try:
+            acquired = self._lock.acquire(timeout=max(0.0, deadline - time.monotonic()))
+            if not acquired:
+                raise _WorkerTransportError("Timeout", False)
+            if self._closed:
+                raise _WorkerTransportError("Closed", False)
+            if self._exchange_command_locked({"op": "close"}, deadline, abort_on_failure=False) is not None:
+                raise _WorkerTransportError("Transport", None)
+            with self._state_lock:
+                self._closed = True
+                self._stop.set()
+            assert self._jobs is not None  # Graceful close uses the broker I/O owner.
+            self._jobs.put_nowait(None)
+            self._process.wait(timeout=max(0.0, deadline - time.monotonic()))
+            self._thread.join(timeout=max(0.0, deadline - time.monotonic()))
+            native_streams_closed = True
+            if self._native_attempt is not None:
+                native_streams_closed = _native_admission.finish_channel(self._process, self._native_attempt, deadline)
+                self._native_attempt = None
+            self._cleanup_complete = (
+                native_streams_closed
+                and self._process.returncode == 0
+                and not self._thread.is_alive()
+                and self._io_streams_closed
+            )
+            if not self._cleanup_complete or self._io_cleanup_errors or not self._io_streams_closed:
+                raise _WorkerTransportError("Transport", None)
+        except BaseException as error:
+            if isinstance(error, subprocess.TimeoutExpired):
+                error = _WorkerTransportError("Timeout", None if self._grace_transfer_started else False)
+            elif (
+                isinstance(error, LocalContextError)
+                and not isinstance(error, _WorkerTransportError)
+                and error.code in {"Transport", "Timeout"}
+            ):
+                error = _WorkerTransportError(error.code, None if self._grace_transfer_started else False)
+            elif isinstance(error, OSError):
+                error = _WorkerTransportError("Transport", None if self._grace_transfer_started else False)
+            self._grace_error = error
+            # Active-call failure can invoke close while still holding _lock.
+            # We never hold _close_lock during drain or exchange.
+            self._abort_cleanup(time.monotonic() + 5.0)
+            raise error
+        finally:
+            if acquired:
+                self._lock.release()
+            self._grace_done.set()
 
     def _load_reply(self, value: bytes) -> Any:
         return json.loads(value)
@@ -385,13 +603,31 @@ class _WorkerChannel:
         If OS-level failures prevent completion, ``cleanup_complete`` stays false
         and another close() retries. Never operates on an inherited instance.
         """
+        self._abort_cleanup()
+
+    def _abort_cleanup(self, deadline: float | None = None) -> None:
         self._ensure_process_owner()
-        with self._close_lock:
+        if deadline is None and self._native_attempt is not None:
+            deadline = self._native_attempt.cleanup_deadline()
+        if deadline is None:
+            self._close_lock.acquire()
+        elif not self._close_lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
+            self._grace_cleanup_errors.append("CleanupLockTimeout")
+            return
+        try:
             if self._cleanup_complete:
                 return
-            self._closed = True
-            self._stop.set()
-            deadline = time.monotonic() + 5.0
+            with self._state_lock:
+                self._closed = True
+                self._stop.set()
+                # A completed reply already queued wins over shutdown. Otherwise
+                # wake the caller without waiting for its full request deadline.
+                if self._response is not None and self._response.empty():
+                    self._response.put_nowait(
+                        _WorkerTransportError("Closed", None if self._transfer_started else False)
+                    )
+            if deadline is None:
+                deadline = time.monotonic() + 5.0
             try:
                 self._process.kill()
             except OSError:
@@ -406,29 +642,45 @@ class _WorkerChannel:
                 # Popen's timed wait polling while the process is still exiting.
                 # Both operations retain the same single cleanup deadline.
                 self._thread.join(timeout=max(0.0, deadline - time.monotonic()))
-            else:
-                # Direct I/O never uses buffered stream locks. This also covers
-                # thread creation failure before a portable I/O owner starts.
+            try:
+                self._process.wait(timeout=max(0.0, deadline - time.monotonic()))
+            except OSError, subprocess.TimeoutExpired:
+                pass
+            try:
+                reaped = self._process.poll() is not None
+            except OSError:
+                reaped = False
+            if reaped and not self._thread.is_alive():
+                # The original process is reaped and the I/O owner has stopped.
+                # Retry failed pipe cleanup here, never while its buffers are owned.
                 for pipe in (self._process.stdin, self._process.stdout):
-                    if pipe is None:
+                    if pipe is None or getattr(pipe, "closed", False) is True:
                         continue
                     try:
                         pipe.close()
                     except (OSError, ValueError):  # fmt: skip
                         pass
-            try:
-                self._process.wait(timeout=max(0.0, deadline - time.monotonic()))
-            except OSError, subprocess.TimeoutExpired:
-                # Keep reaping retryable; cleanup must not replace the API error.
-                pass
-            try:
-                self._cleanup_complete = self._process.poll() is not None and not self._thread.is_alive()
-            except OSError:
-                self._cleanup_complete = False
+            self._io_streams_closed = all(
+                pipe is None or getattr(pipe, "closed", False) is True
+                for pipe in (self._process.stdin, self._process.stdout)
+            )
+            native_streams_closed = True
+            if self._native_attempt is not None and reaped and not self._thread.is_alive():
+                native_streams_closed = _native_admission.finish_channel(self._process, self._native_attempt, deadline)
+                if native_streams_closed:
+                    self._native_attempt = None
+            self._cleanup_complete = (
+                reaped and not self._thread.is_alive() and self._io_streams_closed and native_streams_closed
+            )
+        finally:
+            self._close_lock.release()
 
     @property
     def cleanup_complete(self) -> bool:
-        """Whether close has reaped the worker and joined its I/O thread."""
+        """Whether cleanup reaped the worker, joined I/O and closed its pipes.
+
+        This does not prove a close acknowledgement or graceful worker exit.
+        """
         self._ensure_process_owner()
         return self._cleanup_complete
 
@@ -452,6 +704,8 @@ class LocalContextGraph(_WorkerChannel):
     Instances belong to the creating process; create a new graph after fork().
     """
 
+    _allow_direct_io = True
+
     def __init__(
         self,
         domain: str,
@@ -460,7 +714,37 @@ class LocalContextGraph(_WorkerChannel):
         worker_path: str | Path | None = None,
         timeout: float = 30.0,
     ) -> None:
-        super().__init__(worker_path, timeout, ())
+        self._initialize(domain, limits=limits, worker_path=worker_path, timeout=timeout, native_admission=None)
+
+    @classmethod
+    def create_with_native_admission(
+        cls,
+        domain: str,
+        *,
+        native_admission: _native_admission.NativeAdmissionOptions,
+        limits: LocalContextLimits | None = None,
+        worker_path: str | Path | None = None,
+        timeout: float = 30.0,
+    ) -> Self:
+        """Create a graph through an explicit, independently registered native admission."""
+        if type(native_admission) is not dict:
+            raise LocalContextError("InvalidInput")
+        graph = cls.__new__(cls)
+        graph._initialize(
+            domain, limits=limits, worker_path=worker_path, timeout=timeout, native_admission=native_admission
+        )
+        return graph
+
+    def _initialize(
+        self,
+        domain: str,
+        *,
+        limits: LocalContextLimits | None,
+        worker_path: str | Path | None,
+        timeout: float,
+        native_admission: _native_admission.NativeAdmissionOptions | None,
+    ) -> None:
+        super().__init__(worker_path, timeout, (), native_admission)
         try:
             hello = self._call({"op": "init", "domain": domain, "limits": limits or {}})
             if (
@@ -479,6 +763,22 @@ class LocalContextGraph(_WorkerChannel):
         except BaseException:
             self.close()
             raise
+
+    def _call(self, command: dict[str, Any]) -> Any:
+        observation_feature = (
+            "budget_preflight.v1"
+            if command.get("op") in {"preflight_budget", "preflight_view_budget"}
+            else "ranked_explanation.v1"
+            if command.get("op") in {"explain_ranked", "explain_ranked_view"}
+            else None
+        )
+        if observation_feature is not None and observation_feature not in self.capabilities()["features"]:
+            raise LocalContextError("IncompatibleWorker")
+        request = command.get("request")
+        if isinstance(request, dict) and request.get("selection_policy") == "ranked":
+            if "selection_policy.ranked.v1" not in self.capabilities()["features"]:
+                raise LocalContextError("IncompatibleWorker")
+        return super()._call(command)
 
     def upsert(self, document: LocalDocument) -> bool:
         return cast(bool, self._call({"op": "upsert", "document": document}))
@@ -546,6 +846,20 @@ class LocalContextGraph(_WorkerChannel):
         self._require_explanation()
         return cast(
             "LocalSelectionExplanation", self._call({"op": "explain", "request": request, "snapshot": snapshot})
+        )
+
+    def preflight_budget(self, request: LocalContextRequest, budget: LocalModelBudget) -> LocalBudgetPreflight:
+        """Observe exact mandatory rendered tokens without retaining a context."""
+        return cast(
+            "LocalBudgetPreflight", self._call({"op": "preflight_budget", "request": request, "budget": budget})
+        )
+
+    def explain_ranked(
+        self, request: LocalRankedContextRequest, snapshot: LocalContextSnapshot
+    ) -> LocalRankedExplanation:
+        """Observe known authorized supplied roots for an exact current ranked snapshot."""
+        return cast(
+            "LocalRankedExplanation", self._call({"op": "explain_ranked", "request": request, "snapshot": snapshot})
         )
 
     def chunks(self, document: LocalDocument, max_lines: int, overlap_lines: int = 0) -> list[LocalDocument]:
@@ -644,6 +958,22 @@ class LocalContextView:
             self._graph._view_call({"op": "explain_view", "view": self._handle, "context": context}),
         )
 
+    def preflight_budget(self, request: LocalContextRequest, budget: LocalModelBudget) -> LocalBudgetPreflight:
+        """Observe mandatory rendering in this current authorized view without a context."""
+        return cast(
+            "LocalBudgetPreflight",
+            self._graph._view_call(
+                {"op": "preflight_view_budget", "view": self._handle, "request": request, "budget": budget}
+            ),
+        )
+
+    def explain_ranked(self, context: LocalViewContext) -> LocalRankedExplanation:
+        """Observe supplied ranked roots only after current whole-view revalidation."""
+        return cast(
+            "LocalRankedExplanation",
+            self._graph._view_call({"op": "explain_ranked_view", "view": self._handle, "context": context}),
+        )
+
     def replace_source(self, source: str, documents: list[LocalDocument]) -> LocalSourceUpdate:
         """Atomically replace a writable source. Cross-source document ID collisions are denied."""
         return cast(
@@ -707,4 +1037,6 @@ _defer_wire_annotations()
 
 # Preserve the module's historical star-import surface while keeping fixed wire
 # names lazy for ordinary explicit imports and data calls.
-__all__ = sorted({name for name in globals() if not name.startswith("_")} | set(_WIRE_NAMES) | {"queue"})
+__all__ = sorted(
+    {name for name in globals() if not name.startswith("_")} | set(_WIRE_NAMES) | set(_BROKER_WIRE_NAMES) | {"queue"}
+)

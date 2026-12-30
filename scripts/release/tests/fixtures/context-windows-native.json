@@ -1,0 +1,98 @@
+{
+  "scope": "Expected 0.15.0 native admission and observation test results on Windows",
+  "skipped": [
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_pinned_descriptors_require_an_unchanged_regular_file",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_helper_preserves_bytes_and_refuses_to_replace_receipts",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_failed_helper_retains_bounded_output_and_joins_original_child[nonzero]",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_failed_helper_retains_bounded_output_and_joins_original_child[overflow]",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_failed_admission_reaps_child_and_publishes_only_the_primary_error",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_pipe_write_preserves_attempt_and_timeout_progress",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_first_init_is_recorded_exactly_once_and_graceful_close_is_terminal",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_expired_handoff_proves_no_initial_dispatch",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_conflicting_init_receipt_never_retries_or_overwrites",
+      "reason": "POSIX native observation profile"
+    },
+    {
+      "classname": "tests.test_native_observation",
+      "name": "test_linux_observation_binds_one_process",
+      "reason": "requires POSIX file descriptors"
+    },
+    {
+      "classname": "tests.test_native_observation",
+      "name": "test_darwin_observation_reads_only_argc_and_checks_identity",
+      "reason": "requires POSIX file descriptors"
+    }
+  ],
+  "portable_passed": [
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_identity_and_record_codec_are_strict"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_unsupported_admission_refuses_before_open_or_spawn"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent[--graph]"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_prepare_pinned_window_rejects_wrong_worker_mode_and_parent[--broker]"
+    },
+    {
+      "classname": "tests.test_native_lifecycle",
+      "name": "test_secondary_cleanup_error_does_not_mask_handoff_failure"
+    },
+    {
+      "classname": "tests.test_native_observation",
+      "name": "test_linux_stat_handles_parentheses_and_rejects_invalid_samples"
+    },
+    {
+      "classname": "tests.test_native_observation",
+      "name": "test_linux_observer_refuses_invalid_frames"
+    },
+    {
+      "classname": "tests.test_native_observation",
+      "name": "test_darwin_rejects_missing_or_unbounded_fields"
+    },
+    {
+      "classname": "tests.test_native_observation",
+      "name": "test_unsupported_profile_and_invalid_pids_fail_before_os_reads"
+    }
+  ]
+}

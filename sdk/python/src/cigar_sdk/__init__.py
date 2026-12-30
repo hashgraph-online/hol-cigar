@@ -23,12 +23,18 @@ if TYPE_CHECKING:
         LocalBrokerExecutionHandoff,
         LocalBrokerExecutionReview,
         LocalBrokerLimits,
+        LocalBrokerNegotiatedConnectionConfig,
         LocalBrokerProposal,
         LocalBrokerProposalAdmitted,
         LocalBrokerProposalPending,
         LocalBrokerProposalRejected,
         LocalBrokerProposalStatus,
         LocalBrokerQueueLimits,
+        LocalBrokerSourceDeltaAdmitted,
+        LocalBrokerSourceDeltaIdentity,
+        LocalBrokerSourceDeltaProof,
+        LocalBrokerSourceDeltaStatus,
+        LocalBrokerSourceDeltaUnknown,
         LocalBrokerSourceDependency,
         LocalBrokerSourceProvenance,
         LocalBrokerSourceReceipt,
@@ -40,6 +46,7 @@ if TYPE_CHECKING:
         LocalBrokerTransportLimits,
     )
     from cigar_sdk.client import AsyncCigarClient, BearerTokenProvider, CigarClient
+    from cigar_sdk.concurrency import bounded_map
     from cigar_sdk.context import (
         LOCAL_CONTEXT_CORE_VERSION,
         LOCAL_CONTEXT_PROTOCOL,
@@ -74,6 +81,7 @@ if TYPE_CHECKING:
         LocalEdgeKind,
         LocalEvidenceBlock,
         LocalGraphStats,
+        LocalRankedContextRequest,
         LocalSelectionExplanation,
         LocalSelectionSignal,
         LocalSelectionStats,
@@ -131,6 +139,7 @@ CONTEXT_ABI: Final = "cigar.context.v1"
 _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
     name: (module, None if name == "models" else name)
     for module, names in (
+        ("cigar_sdk.concurrency", "bounded_map"),
         (
             "cigar_sdk.context_types",
             "LocalSelectionExplanation LocalSelectionSignal LocalSelectionStep",
@@ -146,11 +155,14 @@ _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
         (
             "cigar_sdk.broker_types",
             "LocalBrokerAgentLimits LocalBrokerAgentQueueLimits LocalBrokerCapabilities "
-            "LocalBrokerConnectionConfig LocalBrokerContext LocalBrokerExecutionBinding "
+            "LocalBrokerNegotiatedConnectionConfig LocalBrokerConnectionConfig LocalBrokerContext "
+            "LocalBrokerExecutionBinding "
             "LocalBrokerExecutionHandoff LocalBrokerExecutionReview LocalBrokerLimits LocalBrokerProposal "
             "LocalBrokerProposalAdmitted LocalBrokerProposalPending LocalBrokerProposalRejected "
             "LocalBrokerProposalStatus LocalBrokerQueueLimits LocalBrokerSourceDependency "
             "LocalBrokerSourceProvenance LocalBrokerSourceReceipt LocalBrokerSourceRevision "
+            "LocalBrokerSourceDeltaIdentity LocalBrokerSourceDeltaProof LocalBrokerSourceDeltaStatus "
+            "LocalBrokerSourceDeltaAdmitted LocalBrokerSourceDeltaUnknown "
             "LocalBrokerSourceTransaction LocalBrokerStorageOptions LocalBrokerStorageStatus "
             "LocalBrokerSubmission LocalBrokerTransportLimits",
         ),
@@ -175,7 +187,8 @@ _EXPORTS: Final[dict[str, tuple[str, str | None]]] = {
             "cigar_sdk.context_types",
             "LocalAnswerAssessment LocalAnswerClaim LocalAnswerDraft LocalAnswerPolicy LocalCitation "
             "LocalClaimAssessment LocalClaimReview LocalContextDelta LocalContextLimits LocalContextPrompt "
-            "LocalContextRequest LocalContextResult LocalContextSnapshot LocalDocument LocalEdgeKind "
+            "LocalContextRequest LocalRankedContextRequest LocalContextResult LocalContextSnapshot "
+            "LocalDocument LocalEdgeKind "
             "LocalEvidenceBlock LocalGraphStats LocalSelectionStats LocalSourceUpdate LocalTokenCacheStats",
         ),
         (
@@ -251,12 +264,18 @@ __all__ = [
     "LocalBrokerExecutionHandoff",
     "LocalBrokerExecutionReview",
     "LocalBrokerLimits",
+    "LocalBrokerNegotiatedConnectionConfig",
     "LocalBrokerProposal",
     "LocalBrokerProposalAdmitted",
     "LocalBrokerProposalPending",
     "LocalBrokerProposalRejected",
     "LocalBrokerProposalStatus",
     "LocalBrokerQueueLimits",
+    "LocalBrokerSourceDeltaAdmitted",
+    "LocalBrokerSourceDeltaIdentity",
+    "LocalBrokerSourceDeltaProof",
+    "LocalBrokerSourceDeltaStatus",
+    "LocalBrokerSourceDeltaUnknown",
     "LocalBrokerSourceDependency",
     "LocalBrokerSourceProvenance",
     "LocalBrokerSourceReceipt",
@@ -285,6 +304,7 @@ __all__ = [
     "LocalEdgeKind",
     "LocalEvidenceBlock",
     "LocalGraphStats",
+    "LocalRankedContextRequest",
     "LocalSelectionExplanation",
     "LocalSelectionSignal",
     "LocalSelectionStats",
@@ -319,6 +339,7 @@ __all__ = [
     "WorkflowSessionError",
     "WorkflowSessionErrorCode",
     "apply_context_delta",
+    "bounded_map",
     "bundle_id",
     "create_idempotency_key",
     "delta_digest",

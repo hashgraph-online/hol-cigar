@@ -1,0 +1,18 @@
+{
+  "schema": "cigar.installed-maintenance-fixture.v1",
+  "domain": "installed-maintenance",
+  "initial": {"id": "installed-fact", "source": "docs", "text": "Initial installed control.", "start_line": 11},
+  "updated": {"id": "installed-fact", "source": "docs", "text": "Updated installed control.\r\nCafé evidence.\n", "start_line": 11},
+  "provenance": {"authority": "synthetic-installed-fixture", "upstream_revision": "one", "observed_at_ms": 1, "valid_until_ms": null, "origin": "host", "derived_from": []},
+  "expectation": {
+    "schema": "cigar.store-state-expectation.v1",
+    "profile": "permanent-evidence.v1",
+    "state": {
+      "domain": "installed-maintenance",
+      "sources": [{"source": "docs", "version": 2, "provenance": {"authority": "synthetic-installed-fixture", "upstream_revision": "one", "observed_at_ms": 1, "valid_until_ms": null, "origin": "host", "derived_from": []}}],
+      "documents": [{"id": "installed-fact", "source": "docs", "text": "Updated installed control.\r\nCafé evidence.\n", "start_line": 11}],
+      "edges": {},
+      "edge_owners": {}
+    }
+  }
+}

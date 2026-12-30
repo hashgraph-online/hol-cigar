@@ -25,6 +25,7 @@ export type LocalContextLimits = Readonly<{
 export type LocalContextRequest = Readonly<{
   query?: string; max_tokens?: number; reserve_tokens?: number; required?: readonly string[];
   allowed?: readonly string[] | null; semantic_candidates?: readonly string[]; policy_revision?: string;
+  selection_policy?: "legacy" | "ranked";
   max_candidates?: number; max_blocks?: number; graph_depth?: number; evidence_per_term?: number;
   excerpt_mode?: "full" | "query_windows";
 }>;

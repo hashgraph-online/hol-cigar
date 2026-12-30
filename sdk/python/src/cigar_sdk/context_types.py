@@ -1,6 +1,6 @@
 """Typed wire values for the local Rust graph (separate from the frozen remote ABI)."""
 
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal, NotRequired, Required, TypedDict
 
 LocalEdgeKind = Literal["requires", "contradicts", "supports", "related"]
 
@@ -86,6 +86,17 @@ class LocalContextRequest(TypedDict, total=False):
     graph_depth: int
     evidence_per_term: int
     excerpt_mode: Literal["full", "query_windows"]
+
+
+class LocalRankedContextRequest(LocalContextRequest, total=False):
+    """Explicit selection-policy request; the historical base schema stays unchanged.
+
+    ``ranked`` requires negotiated worker support. ``legacy`` explicitly selects
+    the original policy for controlled comparisons. TypedDict is a static schema,
+    not runtime authorization or validation.
+    """
+
+    selection_policy: Required[Literal["legacy", "ranked"]]
 
 
 class LocalCitation(TypedDict):

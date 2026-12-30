@@ -15,6 +15,12 @@ from pathlib import Path
 from release_lib import reject_evidence_directory
 import context_sdk_inputs
 from context_sdk_cases import build_cases
+from qualify_context_distribution import (
+    PYTHON_REVIEW_DATES,
+    installed_test_dependencies,
+    node_test_worker,
+    python_test_worker,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -154,13 +160,20 @@ def main():
         json.dumps(expected, ensure_ascii=False) + "\n"
     )
     consumer_results = {}
-    locked = tomllib.loads((ROOT / "sdk/python/uv.lock").read_text())
-    test_dependencies = [
-        f"{item['name']}=={item['version']}"
-        for item in locked["package"]
-        if item["name"] in {"pytest", "hypothesis"}
-    ]
+    feature_candidate = staged["python"] == "0.15.0"
+    if feature_candidate:
+        test_dependencies = [*installed_test_dependencies(ROOT), *PYTHON_REVIEW_DATES]
+    else:
+        locked = tomllib.loads((ROOT / "sdk/python/uv.lock").read_text())
+        test_dependencies = [
+            f"{item['name']}=={item['version']}"
+            for item in locked["package"]
+            if item["name"] in {"pytest", "hypothesis"}
+        ]
     policy = json.loads((ROOT / "sdk/context-toolchain.v1.json").read_bytes())
+    candidate_worker = (
+        args.release / "native/darwin-arm64/cigar-context-worker"
+    ).absolute()
     for kind, archive in [("wheel", wheel), ("sdist", sdist)]:
         venv = out / f"{kind}-venv"
         run(f"{kind}-venv", [args.uv, "venv", "--python", sys.executable, venv])
@@ -178,15 +191,11 @@ def main():
             ],
             extra={"CIGAR_ALLOW_PORTABLE_WHEEL": "1"} if kind == "sdist" else {},
         )
-        extra = (
-            {}
-            if kind == "wheel"
-            else {
-                "CIGAR_TEST_WORKER": str(
-                    args.release / "native/darwin-arm64/cigar-context-worker"
-                )
-            }
-        )
+        extra = {"CIGAR_TEST_WORKER": str(candidate_worker)} if kind == "sdist" else {}
+        if feature_candidate:
+            extra["CIGAR_TEST_WORKER"] = str(
+                python_test_worker(kind, venv, "darwin-arm64", candidate_worker)
+            )
         run(
             f"{kind}-test-tools",
             [args.uv, "pip", "install", "--python", python, *test_dependencies],
@@ -253,6 +262,15 @@ def main():
     run(
         "npm-installed-tests",
         ["node", "--test", *sorted((test_copy / "dist/tests").glob("*.test.js"))],
+        extra={
+            "CIGAR_TEST_WORKER": str(
+                node_test_worker(test_copy, "darwin-arm64", candidate_worker)
+            ),
+            "CIGAR_PROV_FIXTURES": str(out / "fixtures"),
+            "CIGAR_TEST_OTEL_PACKAGE": str(ROOT / "sdk/typescript/package.json"),
+        }
+        if feature_candidate
+        else {},
     )
     for name, consumer in consumer_results.items():
         assert len(consumer["results"]) == len(expected)

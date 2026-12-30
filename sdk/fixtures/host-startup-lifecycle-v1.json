@@ -1,0 +1,143 @@
+[
+  {
+    "capabilities": {
+      "protocol": "cigar.context-broker.v1",
+      "core_version": "0.15.0",
+      "epoch": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host": "127.0.0.1",
+      "port": 12345,
+      "tokenizer": "o200k_base.synthetic",
+      "max_frame_bytes": 2097152,
+      "max_response_bytes": 8388608,
+      "host_max_frame_bytes": 33554432,
+      "host_max_response_bytes": 67108864,
+      "execution": "single-owner-fair-dispatch",
+      "requires_hol_services": false,
+      "capabilities": [
+        "mutual_grant_proof.v1",
+        "pressure_diagnostics.v1",
+        "storage_diagnostics.v1",
+        "storage.sqlite-rows.v1"
+      ],
+      "transport_limits": {
+        "max_connections": 1,
+        "max_connections_per_agent": 1,
+        "max_inbound_bytes": 1,
+        "max_outbound_bytes": 1,
+        "frame_timeout_ms": 1,
+        "write_timeout_ms": 1,
+        "response_timeout_ms": 1
+      },
+      "storage": {
+        "mode": "sqlite-checkpoint.v1",
+        "restored": true
+      }
+    },
+    "expected": {
+      "cached_handshake": 1,
+      "core_version_match": 1,
+      "startup_restored": 1,
+      "observed_epoch_transitions": 0,
+      "storage_mode_memory": 0,
+      "storage_mode_checkpoint": 1,
+      "storage_mode_rows": 0,
+      "capability_pressure": 1,
+      "capability_storage": 1,
+      "capability_rows": 1
+    }
+  },
+  {
+    "capabilities": {
+      "protocol": "cigar.context-broker.v1",
+      "core_version": "0.15.0",
+      "epoch": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host": "127.0.0.1",
+      "port": 12345,
+      "tokenizer": "o200k_base.synthetic",
+      "max_frame_bytes": 2097152,
+      "max_response_bytes": 8388608,
+      "host_max_frame_bytes": 33554432,
+      "host_max_response_bytes": 67108864,
+      "execution": "single-owner-fair-dispatch",
+      "requires_hol_services": false,
+      "capabilities": [
+        "mutual_grant_proof.v1",
+        "pressure_diagnostics.v1",
+        "storage_diagnostics.v1",
+        "storage.sqlite-rows.v1"
+      ],
+      "transport_limits": {
+        "max_connections": 1,
+        "max_connections_per_agent": 1,
+        "max_inbound_bytes": 1,
+        "max_outbound_bytes": 1,
+        "frame_timeout_ms": 1,
+        "write_timeout_ms": 1,
+        "response_timeout_ms": 1
+      },
+      "storage": {
+        "mode": "sqlite-rows.v1",
+        "restored": false
+      }
+    },
+    "expected": {
+      "cached_handshake": 1,
+      "core_version_match": 1,
+      "startup_restored": 0,
+      "observed_epoch_transitions": 0,
+      "storage_mode_memory": 0,
+      "storage_mode_checkpoint": 0,
+      "storage_mode_rows": 1,
+      "capability_pressure": 1,
+      "capability_storage": 1,
+      "capability_rows": 1
+    }
+  },
+  {
+    "capabilities": {
+      "protocol": "cigar.context-broker.v1",
+      "core_version": "0.14.0",
+      "epoch": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host": "127.0.0.1",
+      "port": 12345,
+      "tokenizer": "o200k_base.synthetic",
+      "max_frame_bytes": 2097152,
+      "max_response_bytes": 8388608,
+      "host_max_frame_bytes": 33554432,
+      "host_max_response_bytes": 67108864,
+      "execution": "single-owner-fair-dispatch",
+      "requires_hol_services": false,
+      "capabilities": [
+        "mutual_grant_proof.v1",
+        "pressure_diagnostics.v1",
+        "storage_diagnostics.v1",
+        "storage.sqlite-rows.v1"
+      ],
+      "transport_limits": {
+        "max_connections": 1,
+        "max_connections_per_agent": 1,
+        "max_inbound_bytes": 1,
+        "max_outbound_bytes": 1,
+        "frame_timeout_ms": 1,
+        "write_timeout_ms": 1,
+        "response_timeout_ms": 1
+      },
+      "storage": {
+        "mode": "memory",
+        "restored": false
+      }
+    },
+    "expected": {
+      "cached_handshake": 1,
+      "core_version_match": 0,
+      "startup_restored": 0,
+      "observed_epoch_transitions": 0,
+      "storage_mode_memory": 1,
+      "storage_mode_checkpoint": 0,
+      "storage_mode_rows": 0,
+      "capability_pressure": 1,
+      "capability_storage": 1,
+      "capability_rows": 1
+    }
+  }
+]

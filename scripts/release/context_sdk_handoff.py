@@ -51,9 +51,16 @@ def require(condition: bool, message: str) -> None:
 
 
 def artifact_names(version: str) -> set[str]:
-    if version in {"0.10.1", "0.11.0", "0.12.0", "0.14.0", "0.14.1", "0.14.2"}:
-        # Source archives built from this tree carry the crates.io package name.
-        crate = "hol-cigar" if version == "0.14.2" else "cigar-context"
+    if version in {
+        "0.10.1",
+        "0.11.0",
+        "0.12.0",
+        "0.14.0",
+        "0.14.1",
+        "0.14.2",
+        "0.15.0",
+    }:
+        crate = "hol-cigar" if version in {"0.14.2", "0.15.0"} else "cigar-context"
         return {
             f"{crate}-{version}.crate",
             f"hol-org-cigar-{version}.tgz",
@@ -63,7 +70,7 @@ def artifact_names(version: str) -> set[str]:
     match = RELEASE.fullmatch(version)
     require(
         match is not None,
-        "expected release must be an explicit 0.10.0 rc/beta prerelease or 0.10.1/0.11.0/0.12.0/0.14.0/0.14.1/0.14.2",
+        "expected release must be an explicit 0.10.0 rc/beta prerelease or 0.10.1/0.11.0/0.12.0/0.14.0/0.14.1/0.14.2/0.15.0",
     )
     channel, number = match.groups()
     python = f"0.10.0{'rc' if channel == 'rc' else 'b'}{number}"

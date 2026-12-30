@@ -2,7 +2,8 @@
 
 use super::*;
 use crate::{
-    AnswerClaim, AnswerDecision, ClaimIssue, ClaimVerdict, ContextViewSpec, Utf8ByteCounter,
+    AnswerClaim, AnswerDecision, ClaimIssue, ClaimVerdict, ContextError, ContextViewSpec,
+    Utf8ByteCounter,
 };
 
 pub(super) fn broker() -> ContextBroker {
@@ -55,11 +56,575 @@ pub(super) fn ingest(
         .unwrap()
 }
 
+#[test]
+fn document_delta_is_atomic_owned_revision_checked_and_equivalent_to_replacement() {
+    let mut patched = broker();
+    let mut replaced = broker();
+    let initial = vec![
+        Document::new("a", "docs", "one"),
+        Document::new("b", "docs", "two"),
+        Document::new("c", "docs", "three"),
+    ];
+    for value in [&mut patched, &mut replaced] {
+        let expected = value.host_source_revision("docs").unwrap();
+        value
+            .host_replace_source("docs", &expected, initial.clone(), provenance("v1"))
+            .unwrap();
+    }
+    let expected = patched.host_source_revision("docs").unwrap();
+    let unchanged = patched.graph.documents.get("c").unwrap().clone();
+    let receipt = patched
+        .host_patch_source(
+            "docs",
+            &expected,
+            vec![
+                Document::new("a", "docs", "new"),
+                Document::new("d", "docs", "four"),
+            ],
+            vec!["b".into()],
+            provenance("v2"),
+        )
+        .unwrap();
+    assert_eq!(
+        (receipt.inserted, receipt.replaced, receipt.removed),
+        (1, 1, 1)
+    );
+    assert!(std::sync::Arc::ptr_eq(
+        &unchanged,
+        patched.graph.documents.get("c").unwrap()
+    ));
+    let expected_other = replaced.host_source_revision("docs").unwrap();
+    replaced
+        .host_replace_source(
+            "docs",
+            &expected_other,
+            vec![
+                Document::new("a", "docs", "new"),
+                Document::new("c", "docs", "three"),
+                Document::new("d", "docs", "four"),
+            ],
+            provenance("v2"),
+        )
+        .unwrap();
+    assert_eq!(patched.graph.len(), replaced.graph.len());
+    assert_eq!(patched.graph.sources, replaced.graph.sources);
+    for (id, node) in &patched.graph.documents {
+        assert_eq!(node.document, replaced.graph.documents[id].document);
+    }
+    assert!(matches!(
+        patched.host_patch_source("docs", &expected, Vec::new(), Vec::new(), provenance("v2")),
+        Err(BrokerError::Conflict)
+    ));
+    let current = patched.host_source_revision("docs").unwrap();
+    for (upserts, removed) in [
+        (vec![Document::new("a", "docs", "bad")], vec!["a".into()]),
+        (Vec::new(), vec!["missing".into()]),
+        (vec![Document::new("a", "other", "bad")], Vec::new()),
+        (Vec::new(), vec!["a".into(), "a".into()]),
+    ] {
+        assert!(
+            patched
+                .host_patch_source("docs", &current, upserts, removed, provenance("bad"))
+                .is_err()
+        );
+        assert_eq!(patched.host_source_revision("docs").unwrap(), current);
+        assert_eq!(patched.graph.documents["a"].document.text, "new");
+    }
+    let unchanged = patched
+        .host_patch_source(
+            "docs",
+            &current,
+            vec![Document::new("a", "docs", "new")],
+            Vec::new(),
+            provenance("v2"),
+        )
+        .unwrap();
+    assert_eq!(unchanged.revision, current);
+    let metadata = patched
+        .host_patch_source("docs", &current, Vec::new(), Vec::new(), provenance("v3"))
+        .unwrap();
+    assert_eq!(metadata.revision.version, current.version + 1);
+}
+
 fn request() -> ContextRequest {
     ContextRequest {
         query: "meaningful evidence".into(),
         ..ContextRequest::default()
     }
+}
+
+#[test]
+fn external_ranks_require_complete_atomic_readable_source_revisions() {
+    let mut broker = broker();
+    ingest(&mut broker, "docs", "root", "original authorized evidence");
+    let credential = broker
+        .host_grant(spec("retriever", &["docs", "empty-source"], &[]))
+        .unwrap();
+    let request = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            query: "evidence".into(),
+            semantic_candidates: vec!["root".into()],
+            ..ContextRequest::default()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let expected = BTreeMap::from([
+        (
+            "docs".into(),
+            broker.source_revision(&credential, "docs").unwrap(),
+        ),
+        (
+            "empty-source".into(),
+            broker.source_revision(&credential, "empty-source").unwrap(),
+        ),
+    ]);
+    let ticket = broker
+        .compile_ranked_checked(&credential, &request, &expected, &Utf8ByteCounter)
+        .unwrap();
+    broker
+        .revalidate(&credential, &ticket.ticket, &Utf8ByteCounter)
+        .unwrap();
+    for name in ["PRIVATE_SOURCE", "unknown"] {
+        let mut wrong = expected.clone();
+        wrong.insert(name.into(), expected["docs"].clone());
+        assert_eq!(
+            broker
+                .compile_ranked_checked(&credential, &request, &wrong, &Utf8ByteCounter)
+                .err()
+                .unwrap(),
+            BrokerError::AccessDenied
+        );
+    }
+    let mut incomplete = expected.clone();
+    incomplete.remove("empty-source");
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &request, &incomplete, &Utf8ByteCounter)
+            .err()
+            .unwrap(),
+        BrokerError::AccessDenied
+    );
+    let before = broker.host_pressure();
+    ingest(&mut broker, "docs", "root", "new authorized evidence");
+    let after = broker.host_pressure();
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &request, &expected, &Utf8ByteCounter)
+            .err()
+            .unwrap(),
+        BrokerError::Conflict
+    );
+    assert_eq!(broker.host_pressure(), after);
+    assert_eq!(before["tickets"], after["tickets"]);
+    let mut fresh = expected.clone();
+    fresh.insert(
+        "docs".into(),
+        broker.source_revision(&credential, "docs").unwrap(),
+    );
+    let mut wrong_epoch = fresh.clone();
+    wrong_epoch.get_mut("docs").unwrap().epoch = "0".repeat(64);
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &request, &wrong_epoch, &Utf8ByteCounter)
+            .err()
+            .unwrap(),
+        BrokerError::Conflict
+    );
+    let current = broker
+        .compile_ranked_checked(&credential, &request, &fresh, &Utf8ByteCounter)
+        .unwrap();
+    broker
+        .revalidate(&credential, &current.ticket, &Utf8ByteCounter)
+        .unwrap();
+    let legacy = crate::ContextSelectionRequest {
+        request: request.request.clone(),
+        selection_policy: crate::SelectionPolicy::Legacy,
+    };
+    assert_eq!(
+        broker
+            .compile_ranked_checked(&credential, &legacy, &fresh, &Utf8ByteCounter)
+            .err()
+            .unwrap(),
+        BrokerError::InvalidInput
+    );
+}
+
+#[test]
+fn ranked_dispositions_preserve_coalesced_citations_and_suppress_private_candidates() {
+    let mut broker = broker();
+    ingest(&mut broker, "docs", "first", "exact original evidence");
+    ingest(&mut broker, "docs-two", "same", "exact original evidence");
+    ingest(
+        &mut broker,
+        "large",
+        "too-large",
+        &"oversized evidence ".repeat(200),
+    );
+    ingest(&mut broker, "needs", "missing-closure", "visible root");
+    ingest(&mut broker, "private", "PRIVATE_ID", "SECRET evidence");
+    broker
+        .graph
+        .link("missing-closure", "PRIVATE_ID", EdgeKind::Requires)
+        .unwrap();
+    let request = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            query: "evidence".into(),
+            semantic_candidates: vec![
+                "first".into(),
+                "same".into(),
+                "too-large".into(),
+                "missing-closure".into(),
+                "PRIVATE_ID".into(),
+                "unknown".into(),
+            ],
+            allowed: Some(BTreeSet::from([
+                "first".into(),
+                "same".into(),
+                "too-large".into(),
+                "missing-closure".into(),
+            ])),
+            max_tokens: 512,
+            max_blocks: 1,
+            ..ContextRequest::default()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let snapshot = broker
+        .graph
+        .compile_selection(&request, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(snapshot.blocks().len(), 1);
+    assert_eq!(snapshot.blocks()[0].citations.len(), 2);
+    let report = broker
+        .graph
+        .explain_ranked(&request, &snapshot, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        report
+            .candidates
+            .iter()
+            .map(|c| (c.root_id.as_str(), c.disposition))
+            .collect::<Vec<_>>(),
+        vec![
+            ("first", crate::RankedDisposition::Selected),
+            ("same", crate::RankedDisposition::Selected),
+            ("too-large", crate::RankedDisposition::Budget),
+            (
+                "missing-closure",
+                crate::RankedDisposition::MissingDependency
+            ),
+        ]
+    );
+    let bytes = serde_json::to_string(&report).unwrap();
+    assert!(
+        !bytes.contains("PRIVATE_ID") && !bytes.contains("unknown") && !bytes.contains("SECRET")
+    );
+    let mut other = request.clone();
+    other.request.semantic_candidates.retain(|id| id != "same");
+    let substituted = broker
+        .graph
+        .compile_selection(&other, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        broker
+            .graph
+            .explain_ranked(&request, &substituted, &Utf8ByteCounter)
+            .unwrap_err(),
+        ContextError::BaseMismatch
+    );
+    let mut duplicate = request.clone();
+    duplicate.request.semantic_candidates.push("first".into());
+    assert_eq!(
+        broker
+            .graph
+            .compile_selection(&duplicate, &Utf8ByteCounter)
+            .unwrap_err(),
+        ContextError::InvalidInput
+    );
+    let credential = broker
+        .host_grant(spec(
+            "rank-reader",
+            &["docs", "docs-two", "large", "needs"],
+            &[],
+        ))
+        .unwrap();
+    let compiled = broker
+        .compile_selection(&credential, &request, &Utf8ByteCounter)
+        .unwrap();
+    let first_report = broker
+        .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(first_report.candidates.len(), 4);
+    ingest(
+        &mut broker,
+        "unrelated-private",
+        "private-two",
+        "unseen changed bytes",
+    );
+    let after = broker
+        .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        first_report.selection.snapshot_id,
+        after.selection.snapshot_id
+    );
+    assert_ne!(
+        first_report.selection.checked_graph_revision,
+        after.selection.checked_graph_revision
+    );
+    let legacy = broker
+        .compile(
+            &credential,
+            &ContextRequest {
+                query: "evidence".into(),
+                ..ContextRequest::default()
+            },
+            &Utf8ByteCounter,
+        )
+        .unwrap();
+    assert_eq!(
+        broker
+            .explain_ranked(&credential, &legacy.ticket, &Utf8ByteCounter)
+            .unwrap_err(),
+        BrokerError::Context(ContextError::InvalidInput)
+    );
+    ingest(&mut broker, "docs", "first", "new authorized revision");
+    assert_eq!(
+        broker
+            .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+            .unwrap_err(),
+        BrokerError::Stale
+    );
+    assert!(broker.host_revoke("rank-reader"));
+    assert_eq!(
+        broker
+            .explain_ranked(&credential, &compiled.ticket, &Utf8ByteCounter)
+            .unwrap_err(),
+        BrokerError::AccessDenied
+    );
+    broker
+        .graph
+        .link("first", "same", EdgeKind::Requires)
+        .unwrap();
+    let limited = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            query: "evidence".into(),
+            semantic_candidates: vec!["first".into()],
+            allowed: Some(BTreeSet::from(["first".into(), "same".into()])),
+            max_candidates: 1,
+            max_blocks: 1,
+            ..ContextRequest::default()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let empty = broker
+        .graph
+        .compile_selection(&limited, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        broker
+            .graph
+            .explain_ranked(&limited, &empty, &Utf8ByteCounter)
+            .unwrap()
+            .candidates[0]
+            .disposition,
+        crate::RankedDisposition::CandidateLimit
+    );
+    let mut required = request.clone();
+    required.request.max_blocks = 2;
+    required.request.required.insert("first".into());
+    let mandatory = broker
+        .graph
+        .compile_selection(&required, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        broker
+            .graph
+            .explain_ranked(&required, &mandatory, &Utf8ByteCounter)
+            .unwrap()
+            .candidates[0]
+            .disposition,
+        crate::RankedDisposition::Covered
+    );
+}
+
+#[test]
+fn budget_preflight_computes_exact_closure_minimum_without_ticket_or_admission_promise() {
+    let mut broker = broker();
+    ingest(
+        &mut broker,
+        "root-source",
+        "root",
+        "meaningful evidence root",
+    );
+    ingest(
+        &mut broker,
+        "dependency-source",
+        "dependency",
+        "full hard dependency",
+    );
+    let expected = BTreeMap::from([(
+        "root-source".into(),
+        broker.host_source_revision("root-source").unwrap(),
+    )]);
+    broker
+        .host_set_edge("root", "dependency", EdgeKind::Requires, true, &expected)
+        .unwrap();
+    let mut grant = spec("reader", &["root-source", "dependency-source"], &[]);
+    grant.limits.max_tickets = 1;
+    let credential = broker.host_grant(grant).unwrap();
+    let mut requested = crate::ContextSelectionRequest {
+        request: ContextRequest {
+            required: BTreeSet::from(["root".into()]),
+            reserve_tokens: 20,
+            ..request()
+        },
+        selection_policy: crate::SelectionPolicy::Ranked,
+    };
+    let mut budget = crate::ModelBudget {
+        model_allowance: 4096,
+        answer_reserve: 100,
+        tool_reserve: 50,
+    };
+    let before = broker.host_pressure();
+    let report = broker
+        .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+        .unwrap();
+    assert!(report.required_fits && !report.admission_checked);
+    assert_eq!(report.required_closure_blocks, 2);
+    assert_eq!(
+        report.minimum_context_allowance,
+        report.required_closure_tokens + 20
+    );
+    assert_eq!(
+        report.minimum_model_allowance,
+        report.required_closure_tokens + 170
+    );
+    assert_eq!(broker.host_pressure(), before);
+    budget.model_allowance = report.minimum_model_allowance - 1;
+    assert!(
+        !broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    budget.model_allowance += 1;
+    assert!(
+        broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    requested.max_blocks = 1;
+    let blocked = broker
+        .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+        .unwrap();
+    assert!(!blocked.block_limit_satisfied && !blocked.required_fits);
+    assert_eq!(
+        blocked.required_closure_tokens,
+        report.required_closure_tokens
+    );
+    requested.max_blocks = 16;
+    requested.max_tokens = report.minimum_context_allowance - 1;
+    assert!(
+        !broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    assert!(matches!(
+        broker.compile_selection(&credential, &requested, &Utf8ByteCounter),
+        Err(BrokerError::Context(ContextError::BudgetUnsatisfiable))
+    ));
+    requested.max_tokens += 1;
+    let compiled = broker
+        .compile_selection(&credential, &requested, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(
+        compiled.context.snapshot().stats().rendered_tokens,
+        report.required_closure_tokens
+    );
+    // Current ticket capacity is exhausted, but preflight reports evidence size without creating
+    // authority or falsely claiming capacity is reserved.
+    assert!(
+        broker
+            .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+            .unwrap()
+            .required_fits
+    );
+    assert!(matches!(
+        broker.compile_selection(&credential, &requested, &Utf8ByteCounter),
+        Err(BrokerError::Quota)
+    ));
+}
+
+#[test]
+fn budget_preflight_does_not_reveal_denied_or_unknown_required_ids() {
+    let mut broker = broker();
+    ingest(&mut broker, "shared", "allowed", "public evidence");
+    ingest(&mut broker, "private", "PRIVATE_ID", "SECRET evidence");
+    let credential = broker.host_grant(spec("reader", &["shared"], &[])).unwrap();
+    let budget = crate::ModelBudget {
+        model_allowance: 4096,
+        answer_reserve: 0,
+        tool_reserve: 0,
+    };
+    for id in ["PRIVATE_ID", "UNKNOWN_ID"] {
+        let requested = ContextRequest {
+            required: BTreeSet::from([id.into()]),
+            ..request()
+        }
+        .into();
+        assert!(matches!(
+            broker.preflight_budget(&credential, &requested, budget, &Utf8ByteCounter),
+            Err(BrokerError::Context(ContextError::RequiredUnavailable))
+        ));
+    }
+    let requested = request().into();
+    let report = broker
+        .preflight_budget(&credential, &requested, budget, &Utf8ByteCounter)
+        .unwrap();
+    assert_eq!(report.required_closure_tokens, 0);
+    assert_eq!(report.minimum_context_allowance, 1);
+    assert_eq!(broker.host_pressure()["tickets"], 0);
+}
+
+#[test]
+fn pressure_snapshot_tracks_retention_without_private_labels_or_authority() {
+    let mut broker = broker();
+    ingest(
+        &mut broker,
+        "private-source",
+        "PRIVATE_ID",
+        "meaningful SECRET evidence",
+    );
+    let credential = broker
+        .host_grant(spec("private-agent", &["private-source"], &[]))
+        .unwrap();
+    let context = compile(&mut broker, &credential);
+    let before = broker.host_pressure();
+    assert_eq!(before["grants"], 1);
+    assert_eq!(before["sources"], 1);
+    assert_eq!(before["tickets"], 1);
+    assert!(before["ticket_bytes"] > 0 && before["source_bytes"] > 0);
+    assert_eq!(broker.host_pressure(), before);
+    let encoded = serde_json::to_string(&before).unwrap();
+    for private in [
+        "private-source",
+        "private-agent",
+        "PRIVATE_ID",
+        "SECRET",
+        &credential.secret,
+        &context.ticket,
+    ] {
+        assert!(!encoded.contains(private));
+    }
+    assert_eq!(before.len(), 12);
+    broker.forget_ticket(&credential, &context.ticket).unwrap();
+    let after = broker.host_pressure();
+    assert_eq!(after["tickets"], 0);
+    assert_eq!(after["ticket_bytes"], 0);
+    assert_eq!(after["source_bytes"], before["source_bytes"]);
 }
 
 #[test]

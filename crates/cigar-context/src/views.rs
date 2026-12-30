@@ -1,8 +1,8 @@
 //! Host-scoped views over one graph/index. No scheduler, authentication service or new effect journal.
 use crate::{
     AnswerAssessment, AnswerDraft, AnswerPolicy, ClaimReview, ContextError, ContextGraph,
-    ContextRequest, ContextSnapshot, Document, SelectionExplanation, SelectionStep, SourceUpdate,
-    TokenCounter, digest,
+    ContextRequest, ContextSelectionRequest, ContextSnapshot, Document, SelectionExplanation,
+    SelectionStep, SourceUpdate, TokenCounter, digest,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -44,7 +44,7 @@ pub struct ContextViewHandle {
 pub struct ContextView {
     id: String,
     view: ContextViewHandle,
-    request: ContextRequest,
+    request: ContextSelectionRequest,
     scope_id: String,
     snapshot: ContextSnapshot,
 }
@@ -173,6 +173,47 @@ impl ContextViews {
         tokenizer: &impl TokenCounter,
         authority: Option<&str>,
     ) -> Result<ContextView, ContextError> {
+        self.compile_selection_bound(graph, handle, &request.clone().into(), tokenizer, authority)
+    }
+
+    /// Compile with an explicitly negotiated selection policy and unchanged scope authority.
+    pub fn compile_selection(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        request: &ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<ContextView, ContextError> {
+        self.compile_selection_bound(graph, handle, request, tokenizer, None)
+    }
+
+    /// Observe exact mandatory rendering in the current authorized view, without a snapshot/ticket.
+    pub fn preflight_budget(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        request: &ContextSelectionRequest,
+        budget: crate::ModelBudget,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::BudgetPreflight, ContextError> {
+        let entry = self.entry(handle)?;
+        let authorized = authorized_nodes(graph, &entry.spec);
+        let scope = scope_id(graph, entry, &authorized)?;
+        let scoped = ContextSelectionRequest {
+            request: scoped_request(request, &scope, &authorized),
+            selection_policy: request.selection_policy,
+        };
+        graph.preflight_budget(&scoped, budget, tokenizer)
+    }
+
+    pub(crate) fn compile_selection_bound(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        request: &ContextSelectionRequest,
+        tokenizer: &impl TokenCounter,
+        authority: Option<&str>,
+    ) -> Result<ContextView, ContextError> {
         self.compile_traced(graph, handle, request, tokenizer, authority, None)
     }
 
@@ -181,7 +222,7 @@ impl ContextViews {
         &self,
         graph: &ContextGraph,
         handle: &ContextViewHandle,
-        request: &ContextRequest,
+        request: &ContextSelectionRequest,
         tokenizer: &impl TokenCounter,
         authority: Option<&str>,
         trace: Option<&mut Vec<SelectionStep>>,
@@ -192,7 +233,10 @@ impl ContextViews {
         if let Some(authority) = authority {
             scope_id = digest("cigar.context-view-authority.v1", &(&scope_id, authority))?;
         }
-        let scoped = scoped_request(request, &scope_id, &authorized);
+        let scoped = ContextSelectionRequest {
+            request: scoped_request(request, &scope_id, &authorized),
+            selection_policy: request.selection_policy,
+        };
         let snapshot = graph.compile_traced(&scoped, tokenizer, trace)?;
         let mut context = ContextView {
             id: String::new(),
@@ -310,6 +354,47 @@ impl ContextViews {
             tokenizer,
             steps,
         )
+    }
+
+    /// Explain authorized supplied ranked roots after current whole-scope validation.
+    pub fn explain_ranked(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        context: &ContextView,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::RankedExplanation, ContextError> {
+        self.explain_ranked_bound(graph, handle, context, tokenizer, None)
+    }
+
+    pub(crate) fn explain_ranked_bound(
+        &self,
+        graph: &ContextGraph,
+        handle: &ContextViewHandle,
+        context: &ContextView,
+        tokenizer: &impl TokenCounter,
+        authority: Option<&str>,
+    ) -> Result<crate::RankedExplanation, ContextError> {
+        self.revalidate_bound(graph, handle, context, tokenizer, authority)?;
+        let entry = self.entry(handle)?;
+        let authorized = authorized_nodes(graph, &entry.spec);
+        let scoped = ContextSelectionRequest {
+            request: scoped_request(&context.request, &context.scope_id, &authorized),
+            selection_policy: context.request.selection_policy,
+        };
+        // Full snapshots include graph revision; allowed out-of-scope writes can
+        // preserve the original view evidence. Revalidation above verifies that
+        // evidence before observing the current exact selector replay.
+        let current = graph.compile_selection(&scoped, tokenizer)?;
+        let mut report = graph.explain_ranked(&scoped, &current, tokenizer)?;
+        report.selection = SelectionExplanation::new(
+            &context.snapshot,
+            &context.request,
+            graph.revision(),
+            tokenizer,
+            report.selection.steps,
+        )?;
+        Ok(report)
     }
 
     #[allow(clippy::too_many_arguments)] // Current-state checks plus an optional trace observer.

@@ -4,18 +4,40 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from cigar_sdk.context import LocalContextError, LocalContextGraph, get_local_context_capabilities
 from cigar_sdk.examples.local_workflow import run_local_workflow
 
 
 def main(argv: list[str] | None = None) -> int:
+    operational_args = sys.argv[1:] if argv is None else argv
+    if "--operational" in operational_args:
+        from cigar_sdk.operational_doctor import operational_main
+        return operational_main(operational_args)
     parser = argparse.ArgumentParser(prog="cigar-context", description=__doc__)
     parser.add_argument("command", choices=["doctor", "demo"])
     parser.add_argument("--json", action="store_true", help="emit a machine-readable result")
     parser.add_argument("--worker", help="explicit absolute trusted matching worker executable")
+    parser.add_argument(
+        "--read-only", action="store_true", help="doctor: inspect files/platform without starting a worker"
+    )
     args = parser.parse_args(argv)
+    if args.read_only and args.command != "doctor":
+        parser.error("--read-only is available only for doctor")
     capabilities = get_local_context_capabilities(worker_path=args.worker)
+    if args.read_only:
+        report: dict[str, object] = {
+            "schema": "cigar.local-diagnostics.v2",
+            "status": "inspected" if capabilities["worker_available"] else "unavailable",
+            "mode": "read-only",
+            "capabilities": capabilities,
+            "worker_handshake_verified": False,
+            "compile_verified": False,
+            "storage_opened": False,
+        }
+        print(json.dumps(report, indent=None if args.json else 2))
+        return 0 if capabilities["worker_available"] else 1
     try:
         if args.command == "demo":
             print(json.dumps(run_local_workflow(worker_path=args.worker), indent=None if args.json else 2))

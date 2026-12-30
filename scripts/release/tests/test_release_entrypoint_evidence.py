@@ -71,7 +71,27 @@ class SourceOnlyEntrypointTests(unittest.TestCase):
             ("post_beta_profile.py", "check", "--root", str(ROOT)),
             ("check_context_version.py",),
             ("check_python_coverage.py", "/tmp/not-opened-coverage.json"),
+            (
+                "prepare_benchmark_counter.py",
+                "/tmp/not-opened-counter.whl",
+                "/tmp/not-created-counter",
+            ),
+            ("prepare_benchmark_crypto.py", "/tmp/not-created-crypto"),
             ("context_dependency_evidence.py", "python"),
+            (
+                "context_feature_qualification.py",
+                "--evidence",
+                "/tmp/not-opened-replay-input",
+                "--registration-sha256",
+                "0" * 64,
+            ),
+            (
+                "context_node_test_inputs.py",
+                "--archive-directory",
+                "/tmp/not-opened-node-archives",
+                "--output",
+                "/tmp/not-created-node-inputs",
+            ),
             (
                 "context_native_sources.py",
                 "--sources",

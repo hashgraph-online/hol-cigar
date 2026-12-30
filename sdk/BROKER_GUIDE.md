@@ -353,6 +353,60 @@ forget remains available for cleanup. A lost acknowledgement has an unknown outc
 neither SDK retries or emulates consumption using two calls. Continue to use the
 host-only reviewed execution-handoff path for external effects.
 
+### Node transport diagnostics (0.15 development candidate)
+
+Enable per-client transport accounting when investigating client resource growth:
+
+```ts
+const client = new LocalContextClient(connection, {transportDiagnostics: true});
+await client.sourceRevision("docs");
+const resources = client.transportDiagnostics();
+```
+
+`transportDiagnostics()` returns the separate `cigar.client-transport-ownership.v1`
+schema. Existing `diagnostics()` retains its shape. Accounting is disabled by
+default; a disabled snapshot contains only the schema and `enabled: false`.
+Enabled snapshots contain counts for registered sockets, timers, abort listeners,
+event handlers and write callbacks, with current and peak counts. They contain
+no query text, source IDs, credentials or socket addresses.
+
+Socket counts fall when the actual `close` event is observed. A resolved call or
+`destroy()` alone does not prove socket closure, so a snapshot taken immediately
+after a call may still contain registrations awaiting close. The observer retains
+scalar counts without a collection of historical socket objects.
+
+At most 128 concurrently observed sockets are covered. If a socket is omitted,
+`coverage_complete` stays false for that client, `active` and `peak` become null,
+and `tracked_active` and `tracked_peak` remain explicit lower bounds. Counter
+saturation also marks coverage incomplete. Create a fresh client for a fresh
+observation period; replacing a client does not establish that the old client or
+its resources have been collected.
+
+These counts cover resources registered by this individual client. Assess process
+memory and OS resources separately. Passing transport controls does not establish
+a memory plateau, a leak cause, or the required endurance qualification.
+
+For an orderly offline-maintenance boundary, the broker now offers Python
+`broker.close_gracefully(timeout_seconds=5.0)` and Node
+`await broker.closeGracefully({timeoutMs: 5000})`. The finite bound covers draining
+host calls, one close command, its acknowledgement, the original worker's
+successful exit and stream cleanup. New and queued host calls refuse without
+being sent once closing begins. Concurrent graceful callers share one attempt;
+each follower has its own bounded wait and cannot cancel that attempt. A failed
+attempt is retained and never resends the close command. Failure after transfer
+leaves the close outcome uncertain; cleanup does not establish rollback.
+On failure, best-effort abort cleanup has an additional budget of at most five
+seconds beyond the requested graceful deadline. Cleanup may remain incomplete;
+an explicit `close()` remains available to retry cleanup. Python
+`cleanup_complete` reports process, I/O-thread and pipe cleanup, and does not
+prove a close acknowledgement or successful graceful exit.
+
+Existing `close()`, context-manager exit and `await using` remain abortive cleanup.
+A successful graceful terminal is not a closed-file, compaction or recovery proof:
+offline tools still enforce their store/sidecar checks. These new APIs are under
+source and native correctness qualification; no release or platform qualification
+is implied by this development documentation.
+
 This is a same-host application boundary. It does not encrypt traffic or sandbox
 code with access to host memory, pipes or credentials. Separate unrelated hostile
 tenants using OS/container isolation and distinct brokers. HUMIDOR owns model
@@ -371,6 +425,26 @@ only its final component with private permissions; its parent must already exist
 Existing directories are validated without rewriting permissions. Unix requires
 mode 0700. Windows requires a protected owner-only DACL with inheritance for
 SQLite sidecars; ordinary temporary directories do not meet that contract.
+
+On Unix, **every directory ancestor in both the lexical and canonical path** must
+belong to the calling OS user or root. Non-sticky group- or world-writable
+ancestors are refused, and the final store directory must belong to the caller
+with mode 0700. Running as root beneath another user's home does not satisfy this
+contract. Choose an application-data location owned by the same OS user as the
+broker, with trusted ancestors; do not loosen permissions to bypass a refusal.
+
+For an existing store directory, the installed `cigar-context` operational doctor
+can inspect this metadata without starting a worker or reading database contents.
+Set `WORKER`, `MANIFEST`, `PLATFORM` and `STORE` to the trusted installed worker,
+its matching manifest, the supported platform key and the existing absolute store
+path, then run:
+
+```sh
+cigar-context doctor --operational --read-only --json --worker "$WORKER" --manifest "$MANIFEST" --platform "$PLATFORM" --store "$STORE" --storage-mode sqlite-checkpoint.v1
+```
+
+An unavailable result with `DoctorAncestry` means the ancestor ownership or
+writability checks failed; it is not an integrity diagnosis of the database.
 
 ```python
 with LocalContextBroker(
@@ -416,3 +490,69 @@ store with an older valid copy. Use a protected local filesystem and a trustwort
 host clock. Withdrawal removes current evidence but does not promise physical
 erasure from storage devices or backups. An existing empty or malformed store
 requires host investigation; it is never automatically replaced by an empty graph.
+
+## Offline store maintenance (0.15 development candidate)
+
+Both SDK packages provide a separate `cigar-store` operator command. It accepts
+an explicit operation, domain and absolute store paths. Stop the broker owner
+first. Verification opens a closed store without resuming it; copies are written
+only to a new protected directory whose parent already exists. The source domain
+and format must match the store. The legacy checkpoint format remains the default;
+row storage and migration are explicit opt-ins.
+
+```sh
+cigar-store verify --domain project --source /srv/cigar/closed
+cigar-store backup --domain project --source /srv/cigar/closed --destination /srv/cigar/backup-001
+cigar-store restore --domain project --source /srv/cigar/backup-001 --destination /srv/cigar/restored-001
+cigar-store migrate-to-rows --domain project --source /srv/cigar/backup-001 --destination /srv/cigar/rows-001
+```
+
+Python also supports `python -m cigar_sdk.store_cli`; Node consumers can use
+`npx --no-install cigar-store`. For an existing row store add
+`--mode sqlite-rows.v1` to verify, backup and restore. Migration accepts only a
+checkpoint backup. Preserve the original frozen backup so rollback remains
+possible. Do not run maintenance against an active owner or discard crash
+sidecars to make verification pass.
+
+The tool reverifies bundled worker bytes before launch. `--worker` selects an
+absolute caller-trusted executable. The worker deadline defaults to 30 seconds;
+`--timeout` accepts a finite positive duration up to 300 seconds. Optional
+`--max-checkpoint-bytes`, `--max-database-bytes` and `--max-journal-records`
+apply the same bounds to source verification and output creation. The receipt
+bound is 1..4096. Both CLIs check effective byte limits before resolving or
+launching a worker: checkpoint bytes must be 1 KiB..512 MiB, database bytes at
+most 2 GiB and at least twice checkpoint bytes plus 65,536. Omitted limits use
+64 MiB checkpoint and 256 MiB database defaults for this check; only submitted
+limits are included in the request. Invalid combinations return `InvalidInput`
+with `output_state: not_started`. Native validation remains in place.
+Increasing a bound cannot recover journal records already pruned.
+
+Output is a fixed JSON report without source text, paths, credentials or worker
+stderr. Exit 0 requires a successful worker exit and the exact verified native
+reply. `activated: false` means the tool has not started a broker on the output.
+After verification, activation is a separate explicit broker construction using
+the correct domain and `storage_mode`/`storageMode`. Reissue grants and compile
+fresh context; no old credential, ticket, proposal, review, staging transaction
+or execution binding becomes usable through maintenance.
+
+Exit 1 reports an operation failure. Before dispatch, `output_state: not_started`
+means no maintenance request was sent. After dispatch, a timeout, malformed reply,
+output overflow or uncertain worker failure reports `unverified_possible` and
+`retry: reconcile_output`; `source_modified` is null when no trustworthy reply
+establishes its value. Retain and inspect any possible output. The tool never
+retries, deletes an output, replaces an existing destination or activates it.
+`worker_stopped: false` requires operator investigation of cleanup. Invalid
+command syntax exits 2 with usage guidance. The subprocess uses bounded response
+pipes and an environment allowlist; it does not inherit model credentials.
+
+Same-format copies preserve retained checked-delta reconciliation proof while
+activation establishes a fresh epoch. Historical proof grants no new CAS
+authority. Checkpoint-to-row migration preserves evidence but does not preserve
+the old receipt journal: a missing proof is `unknown`, never inferred success or
+permission to replay a mutation. Reconcile the authoritative upstream intent
+when proof is unavailable. Native manifests are unsigned, and checksums do not
+establish authenticated provenance, encryption or power-loss durability.
+
+These are development candidate tools. macOS ARM64 source-bound Python and Node
+checks cover both formats and migration; final packaged/platform execution and
+the full 0.15 release qualification remain separate required gates.

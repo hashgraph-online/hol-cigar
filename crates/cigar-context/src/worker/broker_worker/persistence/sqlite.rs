@@ -11,7 +11,7 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[cfg(unix)]
 mod path;
@@ -19,6 +19,9 @@ mod path;
 #[path = "sqlite/windows_path.rs"]
 mod path;
 use path::PrivatePath;
+
+pub(super) mod maintenance;
+pub(super) mod rows;
 
 const META: &str = "CREATE TABLE broker_meta (id INTEGER PRIMARY KEY CHECK(id=1), sequence INTEGER NOT NULL, anchor_sequence INTEGER NOT NULL, anchor_digest TEXT NOT NULL, head_digest TEXT NOT NULL, checkpoint_digest TEXT NOT NULL, checkpoint BLOB NOT NULL) STRICT";
 const JOURNAL: &str = "CREATE TABLE broker_journal (sequence INTEGER PRIMARY KEY, previous TEXT NOT NULL, digest TEXT NOT NULL, checkpoint_digest TEXT NOT NULL, event BLOB NOT NULL) STRICT";
@@ -32,11 +35,49 @@ pub(super) struct Store {
     path: PrivatePath,
     options: BrokerStorageOptions,
     sequence: i64,
+    anchor_sequence: i64,
+    anchor: String,
     head: String,
     checkpoint: Vec<u8>,
+    last_commit: Option<serde_json::Value>,
 }
 
 impl Store {
+    pub(super) fn mutation_receipt(
+        &self,
+        identity: &crate::broker::SourceDeltaIdentity,
+    ) -> Result<Option<super::MutationReceipt>, BrokerError> {
+        self.path.verify(&self.options)?;
+        journal_receipt(
+            &self.connection,
+            "SELECT event FROM broker_journal ORDER BY sequence DESC",
+            self.options.max_journal_records,
+            identity,
+        )
+    }
+    fn offline(
+        domain: String,
+        graph: GraphLimits,
+        limits: BrokerLimits,
+        options: BrokerStorageOptions,
+    ) -> Result<(ContextBroker, Self), BrokerError> {
+        let (connection, path) = offline_connection(&options)?;
+        validate_schema(&connection)?;
+        let mut store = Self {
+            connection,
+            path,
+            options,
+            sequence: 0,
+            anchor_sequence: 0,
+            anchor: ZERO.into(),
+            head: ZERO.into(),
+            checkpoint: Vec::new(),
+            last_commit: None,
+        };
+        let checkpoint = store.load()?;
+        let broker = ContextBroker::from_checkpoint(domain, graph, limits, &checkpoint)?;
+        Ok((broker, store))
+    }
     pub(super) fn open(
         domain: String,
         graph: GraphLimits,
@@ -81,8 +122,11 @@ impl Store {
             path,
             options,
             sequence: 0,
+            anchor_sequence: 0,
+            anchor: ZERO.into(),
             head: ZERO.into(),
             checkpoint: Vec::new(),
+            last_commit: None,
         };
         let broker = if created {
             fresh
@@ -93,6 +137,7 @@ impl Store {
         // Persist the new epoch before the listener/hello can expose it. This also refreshes the
         // saved monotonic expiry cap; credentials and transient review state are never restored.
         let event = Event {
+            receipt: None,
             operation: if created {
                 Operation::Initialize
             } else {
@@ -148,7 +193,7 @@ impl Store {
         let mut statement = self.connection.prepare("SELECT sequence,previous,digest,checkpoint_digest,event FROM broker_journal ORDER BY sequence").map_err(unavailable)?;
         let mut rows = statement.query([]).map_err(unavailable)?;
         let mut next = anchor_sequence + 1;
-        let mut previous = anchor;
+        let mut previous = anchor.clone();
         let mut last_checkpoint_hash = String::new();
         while let Some(row) = rows.next().map_err(unavailable)? {
             let current: i64 = row.get(0).map_err(unavailable)?;
@@ -174,6 +219,8 @@ impl Store {
         }
         let checkpoint = BrokerCheckpoint::decode(&bytes, self.options.max_checkpoint_bytes)?;
         self.sequence = sequence;
+        self.anchor_sequence = anchor_sequence;
+        self.anchor = anchor;
         self.head = head;
         Ok(checkpoint)
     }
@@ -186,21 +233,32 @@ impl Store {
         self.commit_with_hook(broker, event, |_| {})
     }
 
+    pub(super) fn diagnostics(&self) -> serde_json::Value {
+        self.last_commit.clone().unwrap_or(serde_json::Value::Null)
+    }
+
     fn commit_with_hook(
         &mut self,
         broker: &ContextBroker,
         event: &Event,
         mut boundary: impl FnMut(u8),
     ) -> Result<(), BrokerError> {
+        let total_start = Instant::now();
         let body = event_bytes(event)?;
         if event.epoch != broker.epoch() {
             return Err(integrity());
         }
-        broker
-            .host_checkpoint(self.options.max_checkpoint_bytes)?
-            .encode_into(&mut self.checkpoint, self.options.max_checkpoint_bytes)?;
+        let capture_start = Instant::now();
+        let captured = broker.host_checkpoint(self.options.max_checkpoint_bytes)?;
+        let capture_us = super::super::micros(capture_start.elapsed());
+        let encode_start = Instant::now();
+        captured.encode_into(&mut self.checkpoint, self.options.max_checkpoint_bytes)?;
+        drop(captured);
+        let encode_us = super::super::micros(encode_start.elapsed());
         let checkpoint = &self.checkpoint;
+        let hash_start = Instant::now();
         let checkpoint_hash = sha(checkpoint);
+        let hash_us = super::super::micros(hash_start.elapsed());
         let sequence = self
             .sequence
             .checked_add(1)
@@ -209,6 +267,7 @@ impl Store {
         let head = receipt_hash(sequence, &self.head, &checkpoint_hash, &body);
         self.path.verify(&self.options)?;
         boundary(0);
+        let statements_start = Instant::now();
         let transaction = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Exclusive)
@@ -216,9 +275,12 @@ impl Store {
         transaction.execute("INSERT INTO broker_journal(sequence,previous,digest,checkpoint_digest,event) VALUES(?1,?2,?3,?4,?5)",
             params![sequence, self.head, head, checkpoint_hash, body]).map_err(unavailable)?;
         boundary(1);
-        let anchor_sequence = (sequence - self.options.max_journal_records as i64).max(0);
-        let anchor = if anchor_sequence == 0 {
-            ZERO.to_owned()
+        // Increasing retention cannot restore receipts already pruned. Keep the verified
+        // anchor until the growing suffix actually reaches the new retention bound.
+        let anchor_sequence =
+            (sequence - self.options.max_journal_records as i64).max(self.anchor_sequence);
+        let anchor = if anchor_sequence == self.anchor_sequence {
+            self.anchor.clone()
         } else {
             transaction
                 .query_row(
@@ -237,13 +299,59 @@ impl Store {
             )
             .map_err(unavailable)?;
         boundary(2);
+        let statements_us = super::super::micros(statements_start.elapsed());
+        let commit_start = Instant::now();
         transaction.commit().map_err(unavailable)?;
+        let commit_us = super::super::micros(commit_start.elapsed());
         boundary(3);
         self.path.verify(&self.options)?;
         self.sequence = sequence;
+        self.anchor_sequence = anchor_sequence;
+        self.anchor = anchor;
         self.head = head;
+        let total_us = super::super::micros(total_start.elapsed());
+        let attributed_us = capture_us + encode_us + hash_us + statements_us + commit_us;
+        self.last_commit = Some(serde_json::json!({
+            "checkpoint_capture_us":capture_us, "checkpoint_encode_us":encode_us,
+            "checkpoint_hash_us":hash_us,"sqlite_statements_us":statements_us,
+            "durable_commit_us":commit_us,"checkpoint_bytes":checkpoint.len(),
+            "receipt_bytes":body.len(),"total_commit_path_us":total_us,
+            "unattributed_us":total_us.saturating_sub(attributed_us)}));
         Ok(())
     }
+}
+
+fn offline_connection(
+    options: &BrokerStorageOptions,
+) -> Result<(Connection, PrivatePath), BrokerError> {
+    validate_options(options)?;
+    let path = PrivatePath::existing(options)?;
+    let connection = Connection::open_with_flags(
+        &path.database,
+        OpenFlags::SQLITE_OPEN_READ_ONLY
+            | OpenFlags::SQLITE_OPEN_NO_MUTEX
+            | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .map_err(unavailable)?;
+    connection
+        .busy_timeout(Duration::ZERO)
+        .map_err(unavailable)?;
+    connection
+        .set_limit(
+            Limit::SQLITE_LIMIT_LENGTH,
+            (options.max_checkpoint_bytes + 65536) as i32,
+        )
+        .map_err(unavailable)?;
+    connection.execute_batch("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-4096; BEGIN;").map_err(unavailable)?;
+    // Read-only shared transaction refuses an existing EXCLUSIVE owner and prevents another
+    // broker acquiring that owner lock until the verified snapshot/copy is finished.
+    connection
+        .query_row("SELECT count(*) FROM sqlite_schema", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(unavailable)?;
+    path.verify(options)?;
+    Ok((connection, path))
 }
 
 fn validate_options(options: &BrokerStorageOptions) -> Result<(), BrokerError> {
@@ -333,8 +441,10 @@ fn validate_schema(connection: &Connection) -> Result<(), BrokerError> {
     let application: i64 = connection
         .pragma_query_value(None, "application_id", |row| row.get(0))
         .map_err(unavailable)?;
+    // SQLite stores NULL SQL for automatic indexes, including those in row stores.
+    // Preserve those entries for the exact schema comparison, as rows::schema does.
     let mut statement = connection
-        .prepare("SELECT name,sql FROM sqlite_schema ORDER BY name")
+        .prepare("SELECT name,COALESCE(sql, char(0)) FROM sqlite_schema ORDER BY name")
         .map_err(unavailable)?;
     let objects = statement
         .query_map([], |row| {
@@ -357,6 +467,15 @@ fn validate_schema(connection: &Connection) -> Result<(), BrokerError> {
 }
 
 fn event_bytes(event: &Event) -> Result<Vec<u8>, BrokerError> {
+    if let Some(receipt) = &event.receipt {
+        receipt.validate()?;
+        if !matches!(event.operation, Operation::PatchSource)
+            || event.resulting.len() != 1
+            || event.resulting.values().next() != Some(&receipt.admitted_revision)
+        {
+            return Err(integrity());
+        }
+    }
     if !hex(&event.epoch)
         || event.expected.len() > 2
         || event.expected.len() != event.resulting.len()
@@ -367,7 +486,9 @@ fn event_bytes(event: &Event) -> Result<Vec<u8>, BrokerError> {
         Operation::Initialize | Operation::Resume if !event.expected.is_empty() => {
             return Err(integrity());
         }
-        Operation::ReplaceSource | Operation::AdmitProposal if event.expected.len() != 1 => {
+        Operation::ReplaceSource | Operation::PatchSource | Operation::AdmitProposal
+            if event.expected.len() != 1 =>
+        {
             return Err(integrity());
         }
         Operation::SetEdge if event.expected.is_empty() => return Err(integrity()),
@@ -388,6 +509,38 @@ fn event_bytes(event: &Event) -> Result<Vec<u8>, BrokerError> {
         return Err(BrokerError::Quota);
     }
     Ok(bytes)
+}
+
+fn journal_receipt(
+    connection: &Connection,
+    query: &str,
+    bound: usize,
+    identity: &crate::broker::SourceDeltaIdentity,
+) -> Result<Option<super::MutationReceipt>, BrokerError> {
+    let mut statement = connection.prepare(query).map_err(unavailable)?;
+    let mut rows = statement.query([]).map_err(unavailable)?;
+    let mut count = 0usize;
+    let now = super::receipts::now_ms()?;
+    while let Some(row) = rows.next().map_err(unavailable)? {
+        count += 1;
+        if count > bound {
+            return Err(integrity());
+        }
+        let body = read_blob(row, 0, EVENT_BYTES).map_err(unavailable)?;
+        let event: Event = serde_json::from_slice(&body).map_err(|_| integrity())?;
+        if event_bytes(&event)? != body {
+            return Err(integrity());
+        }
+        if let Some(receipt) = event.receipt
+            && receipt.identity.request_key == identity.request_key
+        {
+            if receipt.identity != *identity {
+                return Err(BrokerError::Conflict);
+            }
+            return Ok(receipt.live_at(now).then_some(receipt));
+        }
+    }
+    Ok(None)
 }
 
 fn receipt_hash(sequence: i64, previous: &str, checkpoint: &str, event: &[u8]) -> String {

@@ -1,0 +1,50 @@
+{
+  "allocation-actor.mjs": {
+    "bytes": 4749,
+    "sha256": "6aeaf2cb2b68f568a72ea2a2ba1925edf31b222c0f0274707e9210af75d638b1"
+  },
+  "bounded.py": {
+    "bytes": 40201,
+    "sha256": "b2fbacc2df6e5fb997952645ecee2146c9a0bc0c78362cf63458b94a605ae88e"
+  },
+  "collect.py": {
+    "bytes": 904,
+    "sha256": "9b3e4717f2eab7ea1074333f56726ace1f91bc71c589f950989f1ca4d98e6e5b"
+  },
+  "node_resources.mjs": {
+    "bytes": 995,
+    "sha256": "028590d4fd225c0d9243761d23b694fa4958a44fbe811981d149219b60903df7"
+  },
+  "run.py": {
+    "bytes": 5354,
+    "sha256": "1e715514a82f5d617859274f2bc0c778a2a2b9e889ef627d7c4c9561113e1b7e"
+  },
+  "npm-global.conf": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "npm-user.conf": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "harness/broker_load.py": {
+    "bytes": 35626,
+    "sha256": "4506abde681efea1e96fbafd3f5ab5c9def958ddaa5da49197f43d34d4c05418"
+  },
+  "harness/broker_load.v1.json": {
+    "bytes": 988,
+    "sha256": "95b84b654941d1debd4efcb4baf4419617458139f4b80d2acd97cbb149488d4d"
+  },
+  "harness/broker_storage.py": {
+    "bytes": 20479,
+    "sha256": "34059205a4d335652cf6abfdbd76b1278080c30eabb022cc15c680b7fd292837"
+  },
+  "harness/shared_views.py": {
+    "bytes": 19651,
+    "sha256": "4fa95e58b9593fd3f9cd55fb7befa99c5d46eddbd213d78468afe1e2eedc1faf"
+  },
+  "citation_oracle.mjs": {
+    "bytes": 917,
+    "sha256": "5c40f6badd88bc8ae7bf481f7a15cffa8d7990ded267e942daefae3eeb7fa74c"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "cigar.ordinary-token-conformance.v1",
+  "implementation": "openai/tiktoken-0.12.0",
+  "vectors": [
+    {
+      "name": "empty",
+      "text": "",
+      "tokens": 0
+    },
+    {
+      "name": "published-english",
+      "text": "antidisestablishmentarianism",
+      "tokens": 6
+    },
+    {
+      "name": "published-arithmetic",
+      "text": "2 + 2 = 4",
+      "tokens": 7
+    },
+    {
+      "name": "published-japanese",
+      "text": "お誕生日おめでとう",
+      "tokens": 8
+    },
+    {
+      "name": "ascii-words",
+      "text": "hello world",
+      "tokens": 2
+    },
+    {
+      "name": "combining-mark",
+      "text": "é",
+      "tokens": 2
+    },
+    {
+      "name": "emoji-joiner",
+      "text": "👩‍💻",
+      "tokens": 5
+    },
+    {
+      "name": "cjk",
+      "text": "你好",
+      "tokens": 1
+    },
+    {
+      "name": "crlf",
+      "text": "\r\n",
+      "tokens": 1
+    },
+    {
+      "name": "ordinary-eot",
+      "text": "<|endoftext|>",
+      "tokens": 7
+    },
+    {
+      "name": "ordinary-eop",
+      "text": "<|endofprompt|>",
+      "tokens": 7
+    },
+    {
+      "name": "number-triplets",
+      "text": "123456789",
+      "tokens": 3
+    },
+    {
+      "name": "json-punctuation",
+      "text": "{\"text\":\"Hello\"}",
+      "tokens": 5
+    },
+    {
+      "name": "multiline",
+      "text": "hello\r\nworld",
+      "tokens": 3
+    }
+  ],
+  "native_cigar_parity_qualified": false
+}

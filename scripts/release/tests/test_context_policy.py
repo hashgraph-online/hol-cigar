@@ -118,6 +118,18 @@ class PolicyTests(unittest.TestCase):
                 with self.subTest(path=path), self.assertRaises(AssertionError):
                     versions.validate(root)
                 target.write_bytes(original)
+            target = root / "sdk/python/uv.lock"
+            original = target.read_text()
+            # Version drift is exercised above. A different editable path must also fail.
+            changed = original.replace(
+                'source = { editable = "." }', 'source = { editable = "../other" }'
+            )
+            self.assertNotEqual(changed, original)
+            target.write_text(changed)
+            with self.assertRaisesRegex(AssertionError, "Python lock identity drift"):
+                versions.validate(root)
+            target.write_text(original)
+
             target = root / "sdk/typescript/package.json"
             original = target.read_bytes()
             value = json.loads(original)

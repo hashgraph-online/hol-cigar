@@ -1,0 +1,28 @@
+// Independent native custom-message verification; diagnostic only.
+import {createHash, createPublicKey, verify} from 'node:crypto';
+const capsulePrefix='data:text/javascript;base64,';
+if(!['darwin','linux'].includes(process.platform)||!import.meta.url.startsWith(capsulePrefix))throw Error('OriginalNativeReplayCapsuleRequired');
+if(!Buffer.isBuffer(globalThis.__cigar_root_packet))throw Error('OriginalCapsulePacket');
+const rawInput=globalThis.__cigar_root_packet;
+delete globalThis.__cigar_root_packet;
+if(rawInput.length>65536)throw Error('NativeReplayInputBound');
+if(!rawInput.every(byte=>byte===10||(byte>=32&&byte<=126)))throw Error('NativeReplayAsciiRequired');
+const input=rawInput.toString('ascii');
+const packet=JSON.parse(input);
+const keys=['schema','public_spki','key_sha256','signature','message_base64','message_sha256'];
+if(!packet||Object.getPrototypeOf(packet)!==Object.prototype||Object.keys(packet).sort().join('|')!==keys.sort().join('|')||packet.schema!=='cigar.native-signature-replay.v1')throw Error('ClosedNativeReplayRequired');
+if(!packet||Object.getPrototypeOf(packet)!==Object.prototype||!Object.values(packet).every(value=>typeof value==='string'))throw Error('NativeReplayScalarTypes');
+const ordered=Object.fromEntries(Object.keys(packet).sort().map(key=>[key,packet[key]]));
+if(!Buffer.from(JSON.stringify(ordered)+'\n','ascii').equals(rawInput))throw Error('NativeReplayCanonicalRequired');
+if(!(/^[0-9a-f]{64}$/).test(packet.key_sha256)||!(/^[0-9a-f]{64}$/).test(packet.message_sha256))throw Error('NativeReplayDigestRequired');
+const hash=body=>createHash('sha256').update(body).digest('hex');
+const keyBytes=Buffer.from(packet.public_spki,'base64');
+if(keyBytes.toString('base64')!==packet.public_spki||hash(keyBytes)!==packet.key_sha256||keyBytes.length!==44||keyBytes.subarray(0,12).toString('hex')!=='302a300506032b6570032100')throw Error('PinnedEd25519KeyRequired');
+if(typeof packet.signature!=='string'||!(/^[0-9a-f]{128}$/).test(packet.signature)||typeof packet.message_base64!=='string')throw Error('NativeReplayEncodingRequired');
+const message=Buffer.from(packet.message_base64,'base64');
+if(message.length===0||message.length>65536||message.toString('base64')!==packet.message_base64)throw Error('NativeReplayEncodingRequired');
+if(!message.every(byte=>byte===10||(byte>=32&&byte<=126)))throw Error('NativeReplayEncodingRequired');
+if(hash(message)!==packet.message_sha256)throw Error('NativeMessageBindingRequired');
+const key=createPublicKey({key:keyBytes,format:'der',type:'spki'});
+if(key.asymmetricKeyType!=='ed25519'||!verify(null,message,key,Buffer.from(packet.signature,'hex')))throw Error('InvalidOriginalNativeSignature');
+process.stdout.write(JSON.stringify({acceptance_enabled:false,key_sha256:packet.key_sha256,message_sha256:packet.message_sha256,schema:'cigar.native-signature-verified.v1'})+'\n');

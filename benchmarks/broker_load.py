@@ -104,7 +104,9 @@ def child_environment(python_sdk):
 
 
 class Consumer:
-    def __init__(self, runtime, node, node_sdk, python_sdk, initial):
+    def __init__(
+        self, runtime, node, node_sdk, python_sdk, initial, *, stderr_sink=None
+    ):
         command = (
             [sys.executable, str(Path(__file__).with_name("broker_load_actor.py"))]
             if runtime == "python"
@@ -118,7 +120,7 @@ class Consumer:
             command,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL if stderr_sink is None else stderr_sink,
             env=child_environment(python_sdk),
         )
         self.replies = queue.Queue(maxsize=1)
@@ -773,6 +775,7 @@ def run(args):
         "broker_load.py",
         "broker_load_actor.py",
         "broker_load_actor.mjs",
+        "node_resources.mjs",
         "broker_faults.py",
         "broker_load.v1.json",
         "broker_storage.py",

@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from broker_soak import Journal, check_cycle, configuration, replay
+from broker_soak import Journal, check_cycle, check_events, configuration, replay
 from broker_storage import encoded
 
 
@@ -142,6 +142,20 @@ class SoakEvidenceTests(unittest.TestCase):
         event["checks"][0]["observed"]["status"] = "error"
         with self.assertRaisesRegex(ValueError, "maintenance check"):
             self.replay_rows(rows)
+
+    def test_incomplete_or_type_confused_maintenance_expectations_fail(self):
+        refusal = {"status": "error", "code": "Stale", "dispatched": True}
+        check_events([dict(check(), expected=refusal, observed=refusal)])
+        for expected, observed in (
+            ({}, {"status": "foreign"}),
+            ({"status": "error"}, refusal),
+            (refusal, dict(refusal, dispatched=1)),
+            (dict(refusal, code="foreign"), dict(refusal, code="foreign")),
+            ({"status": "ok", "documents": 1}, {"status": "ok", "documents": True}),
+            ({"status": "ok", "sdk_sha256": None}, {"status": "ok"}),
+        ):
+            with self.subTest(expected=expected), self.assertRaises(ValueError):
+                check_events([dict(check(), expected=expected, observed=observed)])
 
     def test_unpaired_or_reordered_maintenance_fails(self):
         rows = transcript()

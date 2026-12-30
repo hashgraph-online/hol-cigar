@@ -167,6 +167,30 @@ impl PrivateStorageDirectory {
         Ok((file, identity, created))
     }
 
+    /// Open an existing private regular file read-only; never create, truncate or follow reparse
+    /// points. The retained no-delete-sharing handle pins its checked storage identity.
+    pub fn open_existing_file(&self, name: &str) -> io::Result<(File, StorageFileIdentity)> {
+        self.verify()?;
+        let path = self.leaf(name)?;
+        let wide = null_terminated(path.as_os_str());
+        // SAFETY: the owned NUL-terminated path lives through the call. OPEN_EXISTING is
+        // read-only and cannot create/truncate; owned_file wraps one successful handle.
+        let handle = unsafe {
+            CreateFileW(
+                wide.as_ptr(),
+                GENERIC_READ | READ_CONTROL,
+                FILE_SHARE_READ | FILE_SHARE_WRITE,
+                std::ptr::null(),
+                OPEN_EXISTING,
+                FILE_FLAG_OPEN_REPARSE_POINT,
+                null_mut(),
+            )
+        };
+        let file = owned_file(handle)?;
+        let identity = self.validate_file(&file)?;
+        Ok((file, identity))
+    }
+
     /// Inspect a regular single-link sidecar or database without following a reparse point.
     /// A sidecar may inherit the directory's sole owner ACE; broad/conditional ACLs are rejected.
     pub fn inspect_file(&self, name: &str) -> io::Result<(StorageFileIdentity, u64)> {

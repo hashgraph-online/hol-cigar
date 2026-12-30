@@ -97,7 +97,7 @@ def _manifest(source: Path, *, enable_v5: bool) -> str:
         f'cigar-protocol = {{ path = "{source / "crates/cigar-protocol"}" }}',
         f'cigar-store = {{ path = "{source / "crates/cigar-store"}" }}',
         'serde = { version = "=1.0.228", features = ["derive"] }',
-        'serde_json = "=1.0.150"',
+        'serde_json = "=1.0.157"',
     ]
     return "\n".join(
         [

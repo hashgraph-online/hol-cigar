@@ -14,6 +14,7 @@ from email.parser import BytesParser
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -33,6 +34,7 @@ from release_lib import (
     canonical_json_bytes,
     load_json,
     reject_evidence_directory,
+    sha256_file,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,10 +95,13 @@ def artifact_names(platform_ids: set[str]) -> set[str]:
     }
 
 
-def archive_files(path: Path) -> dict[str, bytes]:
+def archive_files(
+    path: Path, *, modes: dict[str, int] | None = None
+) -> dict[str, bytes]:
     """Inspect bounded regular members without extracting attacker-chosen paths."""
     result = {}
     total = 0
+    require(modes is None or not modes, "archive mode output must start empty")
 
     def add(name: str, size: int, read) -> None:
         nonlocal total
@@ -129,6 +134,8 @@ def archive_files(path: Path) -> dict[str, bytes]:
                 mode = member.external_attr >> 16
                 require(not stat.S_ISLNK(mode), "wheel contains a link")
                 add(member.filename, member.file_size, lambda m=member: archive.read(m))
+                if modes is not None:
+                    modes[member.filename] = stat.S_IMODE(mode)
     else:
         with tarfile.open(path, "r:gz") as archive:
             members = archive.getmembers()
@@ -147,7 +154,247 @@ def archive_files(path: Path) -> dict[str, bytes]:
                     member.size,
                     lambda m=member: archive.extractfile(m).read(MAX_FILE + 1),
                 )
+                if modes is not None:
+                    modes[member.name] = stat.S_IMODE(member.mode)
     return result
+
+
+def validate_native_command_check(row: dict, *, streaming_required: bool) -> None:
+    """A zero leader exit cannot override failed streaming ownership/capture."""
+    require(
+        type(row) is dict
+        and type(row.get("name")) is str
+        and type(row.get("exit_code")) is int
+        and row["exit_code"] == 0,
+        "native build checks are incomplete",
+    )
+    streaming = {
+        "captured_bytes",
+        "capture_limits",
+        "primary_error",
+        "cleanup_errors",
+        "command_timeout_seconds",
+        "cleanup_seconds",
+        "work_end_seconds",
+        "first_failure_end_seconds",
+        "cleanup_complete",
+        "inherited_process_group",
+    }
+    present = streaming.intersection(row)
+    if not present:
+        require(not streaming_required, "native streaming receipt is missing")
+        return  # Historical diagnostic only; never final release qualification.
+    require(present == streaming, "native streaming receipt is incomplete")
+    require(
+        row["primary_error"] is None
+        and type(row["cleanup_errors"]) is list
+        and not row["cleanup_errors"]
+        and row["cleanup_complete"] is True
+        and row["inherited_process_group"] is True
+        and row["first_failure_end_seconds"] is None,
+        "native streaming command failed or cleanup is incomplete",
+    )
+    captured, limits = row["captured_bytes"], row["capture_limits"]
+    require(
+        type(captured) is list
+        and type(limits) is list
+        and len(captured) == len(limits) == 2
+        and all(type(value) is int for value in captured + limits)
+        and limits == [4 * 1024 * 1024, 4 * 1024 * 1024]
+        and all(0 <= size <= limit for size, limit in zip(captured, limits)),
+        "native streaming capture bounds are invalid",
+    )
+    require(
+        type(row["command_timeout_seconds"]) in (int, float)
+        and row["command_timeout_seconds"] == 1800
+        and type(row["cleanup_seconds"]) in (int, float)
+        and row["cleanup_seconds"] == 5
+        and type(row["work_end_seconds"]) in (int, float)
+        and math.isfinite(row["work_end_seconds"])
+        and row["work_end_seconds"] > 0
+        and type(row.get("elapsed_seconds")) in (int, float)
+        and math.isfinite(row["elapsed_seconds"])
+        and 0 <= row["elapsed_seconds"] <= row["command_timeout_seconds"],
+        "native streaming command timing is invalid",
+    )
+
+
+def validate_offline_package_source(
+    directory: Path, report: dict, platform_id: str, *, diagnostic: bool
+) -> None:
+    """Bind the optional adapter check to the producer's offline source receipt.
+
+    Vendor rows are bounded provenance, not independent proof of registry
+    publication or replay of a remote vendor tree. The packaged adapter itself
+    is checked against the retained genuine source archive.
+    """
+    import tomllib
+    from pathlib import PureWindowsPath
+
+    names = ("package-source.json", "package-source.toml")
+    require(
+        all(name in report["files"] for name in names),
+        "offline package source metadata is missing",
+    )
+    for name in names:
+        require(
+            file_record(directory / name) == report["files"][name],
+            "offline package source metadata hash mismatch",
+        )
+
+    def pairs(values):
+        result = {}
+        for name, value in values:
+            require(name not in result, "duplicate offline package source field")
+            result[name] = value
+        return result
+
+    try:
+        receipt = json.loads(
+            (directory / names[0]).read_bytes(), object_pairs_hook=pairs
+        )
+        config = tomllib.loads((directory / names[1]).read_text(encoding="utf-8"))
+    except (ValueError, UnicodeError, tomllib.TOMLDecodeError) as error:
+        raise ReleaseError("malformed offline package source metadata") from error
+    require(
+        type(receipt) is dict
+        and set(receipt)
+        == {
+            "schema",
+            "vendor_input",
+            "vendor_files",
+            "adapter_archive",
+            "adapter_archive_sha256",
+            "adapter_files",
+            "registry_publication_proven",
+        },
+        "offline package source schema mismatch",
+    )
+    require(
+        receipt["schema"] == "cigar.offline-package-source.v1"
+        and receipt["registry_publication_proven"] is False,
+        "offline package source authority mismatch",
+    )
+
+    def relative(name):
+        return (
+            type(name) is str
+            and bool(name)
+            and not name.startswith("/")
+            and ":" not in name
+            and "\\" not in name
+            and all(part not in ("", ".", "..") for part in name.split("/"))
+        )
+
+    def sha(value):
+        return (
+            type(value) is str
+            and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value)
+        )
+
+    vendor = receipt["vendor_files"]
+    require(
+        type(vendor) is dict and len(vendor) <= 100000,
+        "offline package vendor inventory bound",
+    )
+    total = 0
+    for name, row in vendor.items():
+        require(
+            relative(name)
+            and type(row) is dict
+            and set(row) == {"bytes", "sha256"}
+            and type(row["bytes"]) is int
+            and 0 <= row["bytes"] <= MAX_FILE
+            and sha(row["sha256"]),
+            "offline package vendor row is invalid",
+        )
+        total += row["bytes"]
+    require(total <= 2 * 1024**3, "offline package vendor total bound")
+    adapter = context_native_sources.ADAPTER
+    version = SOURCE_VERSIONS[adapter]
+    archive_name = f"{adapter}-{version}.crate"
+    archive = directory / "source" / archive_name
+    require(
+        f"source/{archive_name}" in report["files"]
+        and file_record(archive) == report["files"][f"source/{archive_name}"]
+        and sha(receipt["adapter_archive_sha256"])
+        and file_record(archive)["sha256"] == receipt["adapter_archive_sha256"],
+        "offline packaged adapter archive mismatch",
+    )
+    members = context_native_sources.read_archive(archive, f"{adapter}-{version}")
+    expected = {
+        name: hashlib.sha256(body).hexdigest() for name, body in members.items()
+    }
+    require(
+        receipt["adapter_files"] == expected and ".cargo-checksum.json" not in members,
+        "offline packaged adapter file inventory mismatch",
+    )
+    try:
+        package = tomllib.loads(members["Cargo.toml"].decode("utf-8"))["package"]
+    except (KeyError, ValueError, UnicodeError) as error:
+        raise ReleaseError("offline packaged adapter manifest is invalid") from error
+    require(
+        package.get("name") == adapter and package.get("version") == version,
+        "offline packaged adapter identity mismatch",
+    )
+    path_type = PureWindowsPath if platform_id == "win32-x64" else PurePosixPath
+    require(
+        type(receipt["vendor_input"]) is str
+        and path_type(receipt["vendor_input"]).is_absolute()
+        and type(receipt["adapter_archive"]) is str
+        and path_type(receipt["adapter_archive"]).is_absolute()
+        and path_type(receipt["adapter_archive"]).name == archive_name,
+        "offline package producer path mismatch",
+    )
+    rows = {row["name"]: row for row in report["checks"]}
+    require(
+        "package-adapter" in rows and "package" in rows,
+        "offline package checks are incomplete",
+    )
+    adapter_args = rows["package-adapter"].get("argv")
+    context_args = rows["package"].get("argv")
+    require(
+        type(adapter_args) is list
+        and type(context_args) is list
+        and all(type(a) is str for a in adapter_args + context_args)
+        and bool(adapter_args)
+        and bool(context_args),
+        "offline package command schema mismatch",
+    )
+    dirty = (
+        ["--allow-dirty"]
+        if diagnostic and adapter_args[-1:] == ["--allow-dirty"]
+        else []
+    )
+    require(
+        adapter_args[1:]
+        == ["package", "--locked", "--no-verify", "--offline", "-p", adapter] + dirty,
+        "offline adapter package command mismatch",
+    )
+    require(
+        len(context_args) == 9 + len(dirty)
+        and context_args[0] == adapter_args[0]
+        and context_args[1:5] == ["package", "--locked", "--no-verify", "--offline"]
+        and context_args[5] == "--config"
+        and context_args[7:] == ["-p", context_native_sources.CONTEXT] + dirty,
+        "offline context package command mismatch",
+    )
+    config_path = path_type(context_args[6])
+    require(
+        config_path.is_absolute()
+        and config_path.name == "package-source.toml"
+        and config
+        == {
+            "source": {
+                "crates-io": {"replace-with": "native-package-source"},
+                "native-package-source": {
+                    "directory": str(config_path.parent / "package-vendor")
+                },
+            }
+        },
+        "offline package source replacement mismatch",
+    )
 
 
 def validate_native(
@@ -186,6 +433,26 @@ def validate_native(
             binding.get("clean") is True and recorded_source == binding,
             "native worker source binding mismatch",
         )
+    checks = report["checks"]
+    require(type(checks) is list, "native build checks are incomplete")
+    current_builder = file_record(ROOT / "scripts/release/build_context_worker.py")[
+        "sha256"
+    ]
+    streaming_required = (
+        not diagnostic
+        or recorded_source["files"].get("scripts/release/build_context_worker.py")
+        == current_builder
+    )
+    for row in checks:
+        validate_native_command_check(row, streaming_required=streaming_required)
+    offline = any(row["name"] == "package-adapter" for row in checks) or any(
+        name in report["files"]
+        for name in ("package-source.json", "package-source.toml")
+    )
+    if offline:
+        validate_offline_package_source(
+            directory, report, platform_id, diagnostic=diagnostic
+        )
     required = {
         "cargo-version",
         "rustc-version",
@@ -197,6 +464,8 @@ def validate_native(
         "worker-compile",
         "dependencies",
     }
+    if offline:
+        required.add("package-adapter")
     if platform_id == "win32-x64" and (
         not diagnostic
         or any(row["name"] == "linker-version" for row in report["checks"])
@@ -211,7 +480,6 @@ def validate_native(
         row["name"] == "stalled-worker-build" for row in report["checks"]
     ):
         required.add("stalled-worker-build")
-    checks = report["checks"]
     require(
         {row["name"] for row in checks} == required
         and len(checks) == len(required)
@@ -227,7 +495,20 @@ def validate_native(
         )
         require(file_record(directory / name) == record, "native receipt file mismatch")
     for row in checks:
-        for stream in ("stdout", "stderr"):
+        if "captured_bytes" in row:
+            receipt_path = f"logs/{row['name']}.receipt.json"
+            require(
+                receipt_path in report["files"]
+                and load_json(directory / receipt_path) == row,
+                "native streaming receipt differs from aggregate check",
+            )
+        for index, stream in enumerate(("stdout", "stderr")):
+            record = file_record(directory / f"logs/{row['name']}.{stream}")
+            if "captured_bytes" in row:
+                require(
+                    record["bytes"] == row["captured_bytes"][index],
+                    "native streaming captured log length mismatch",
+                )
             require(
                 file_record(directory / f"logs/{row['name']}.{stream}")["sha256"]
                 == row[f"{stream}_sha256"],
@@ -269,6 +550,140 @@ def validate_native(
     return report
 
 
+def verify_npm_contract(npm: dict[str, bytes]) -> None:
+    """Pure current public package contract; not worker/build/runtime qualification."""
+    package = json.loads(npm["package/package.json"])
+    require(
+        package["name"] == "@hol-org/cigar" and package["version"] == VERSION,
+        "npm identity mismatch",
+    )
+    require(package["license"] == "Apache-2.0", "npm license metadata mismatch")
+    require(
+        package["publishConfig"]
+        == {
+            "access": "public",
+            "registry": "https://registry.npmjs.org/",
+            "tag": npm_publication_tag(VERSION, IDENTITY["channel"]),
+            "executableFiles": [
+                f"native/{key}/{value['executable']}"
+                for key, value in context_platforms.platforms().items()
+            ],
+        },
+        "npm publication target mismatch",
+    )
+    require(
+        package["engines"]["node"] == ">=24.22.1 <25" and package["type"] == "module",
+        "npm runtime contract mismatch",
+    )
+    require(
+        package["dependencies"] == {"@bufbuild/protobuf": "2.12.1"},
+        "npm runtime dependencies changed",
+    )
+    require(
+        not {"preinstall", "install", "postinstall"} & package["scripts"].keys(),
+        "npm must not download workers on install",
+    )
+    require(
+        package["bin"]
+        == {
+            "cigar-context": "./dist/local-cli.js",
+            "cigar-store": "./dist/store-cli.js",
+        },
+        "npm diagnostic entrypoint missing",
+    )
+    expected_exports = {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js",
+        },
+        "./context": {
+            "types": "./dist/context-api.d.ts",
+            "import": "./dist/context-api.js",
+        },
+        "./prov": {
+            "types": "./dist/prov.d.ts",
+            "import": "./dist/prov.js",
+        },
+        "./ingestion": {
+            "types": "./dist/ingestion.d.ts",
+            "import": "./dist/ingestion.js",
+        },
+        "./retrieval": {
+            "types": "./dist/retrieval.d.ts",
+            "import": "./dist/retrieval.js",
+        },
+        "./telemetry": {
+            "types": "./dist/telemetry.d.ts",
+            "import": "./dist/telemetry.js",
+        },
+        "./telemetry/host": {
+            "types": "./dist/host-operational-telemetry.d.ts",
+            "import": "./dist/host-operational-telemetry.js",
+        },
+        "./telemetry/startup": {
+            "types": "./dist/host-startup-lifecycle.d.ts",
+            "import": "./dist/host-startup-lifecycle.js",
+        },
+        "./telemetry/isolation": {
+            "types": "./dist/telemetry-isolation.d.ts",
+            "import": "./dist/telemetry-isolation.js",
+        },
+        "./examples/shared-views": {
+            "types": "./dist/examples/shared-views.d.ts",
+            "import": "./dist/examples/shared-views.js",
+        },
+        "./examples/reference-apps": {
+            "types": "./dist/examples/reference-apps.d.ts",
+            "import": "./dist/examples/reference-apps.js",
+        },
+        "./examples/local-workflow": {
+            "types": "./dist/examples/local-workflow.d.ts",
+            "import": "./dist/examples/local-workflow.js",
+        },
+        "./doctor/operational": {
+            "types": "./dist/operational-doctor.d.ts",
+            "import": "./dist/operational-doctor.js",
+        },
+    }
+    require(package["exports"] == expected_exports, "npm public exports changed")
+    for entry in expected_exports.values():
+        for target in entry.values():
+            require(
+                "package/" + target.removeprefix("./") in npm,
+                "npm export target missing",
+            )
+    for name in (
+        "README.md",
+        "AGENT_GUIDE.md",
+        "BROKER_GUIDE.md",
+        "SELECTION_EXPLANATIONS.md",
+        "SYNTAX_INGESTION.md",
+        "llms.txt",
+        "LICENSE",
+        "NOTICE",
+        "dist/local-cli.js",
+        "dist/store-cli.js",
+    ):
+        require(
+            bool(npm.get("package/" + name)),
+            "npm standalone documentation or diagnostic missing",
+        )
+    require(
+        not any(name.startswith("package/dist/tests/") for name in npm),
+        "source tests leaked into npm package",
+    )
+    for name, content in npm.items():
+        if name.endswith(".js.map"):
+            source_map = json.loads(content)
+            require(
+                len(source_map["sources"]) == len(source_map["sourcesContent"])
+                and all(
+                    isinstance(value, str) for value in source_map["sourcesContent"]
+                ),
+                "npm source map is not self-contained",
+            )
+
+
 def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
     platforms = context_platforms.platforms()
     require(
@@ -277,7 +692,7 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
     )
     closure, _, _, _ = context_native_sources.inspect(artifacts, SOURCE_VERSIONS)
 
-    def worker_files(files: dict, prefix: str, expected: set[str]) -> None:
+    def worker_files(files: dict, modes: dict, prefix: str, expected: set[str]) -> None:
         actual = {
             name[len(prefix) :].split("/")[0]
             for name in files
@@ -288,6 +703,16 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
             "package is missing a worker or contains an unexpected platform",
         )
         for key in expected:
+            executable = f"{prefix}{key}/{platforms[key]['executable']}"
+            require(
+                executable in files and executable in modes,
+                "packaged worker or mode missing",
+            )
+            if not key.startswith("win32-"):
+                require(
+                    modes[executable] & stat.S_IXUSR,
+                    "packaged POSIX worker lacks owner execute",
+                )
             manifest = json.loads(files[f"{prefix}{key}/manifest.json"])
             require(
                 manifest == workers[key]["worker"],
@@ -310,81 +735,16 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
                 "packaged native source closure differs from distributed archives",
             )
 
-    npm = archive_files(artifacts / f"hol-org-cigar-{VERSION}.tgz")
-    package = json.loads(npm["package/package.json"])
-    require(
-        package["name"] == "@hol-org/cigar" and package["version"] == VERSION,
-        "npm identity mismatch",
-    )
-    require(
-        package["publishConfig"]
-        == {
-            "access": "public",
-            "registry": "https://registry.npmjs.org/",
-            "tag": npm_publication_tag(VERSION, IDENTITY["channel"]),
-        },
-        "npm publication target mismatch",
-    )
-    require(
-        package["engines"]["node"] == ">=24.22.1 <25" and package["type"] == "module",
-        "npm runtime contract mismatch",
-    )
-    require(
-        package["dependencies"] == {"@bufbuild/protobuf": "2.12.1"},
-        "npm runtime dependencies changed",
-    )
-    require(
-        not {"preinstall", "install", "postinstall"} & package["scripts"].keys(),
-        "npm must not download workers on install",
-    )
-    require(
-        package["bin"] == {"cigar-context": "./dist/local-cli.js"},
-        "npm diagnostic entrypoint missing",
-    )
-    for export in (
-        ".",
-        "./context",
-        "./examples/local-workflow",
-        "./examples/shared-views",
-    ):
-        for target in package["exports"][export].values():
-            require(
-                "package/" + target.removeprefix("./") in npm,
-                "npm export target missing",
-            )
-    for name in (
-        "README.md",
-        "AGENT_GUIDE.md",
-        "BROKER_GUIDE.md",
-        "SELECTION_EXPLANATIONS.md",
-        "SYNTAX_INGESTION.md",
-        "llms.txt",
-        "LICENSE",
-        "NOTICE",
-        "dist/local-cli.js",
-    ):
-        require(
-            bool(npm.get("package/" + name)),
-            "npm standalone documentation or diagnostic missing",
-        )
-    require(
-        not any(name.startswith("package/dist/tests/") for name in npm),
-        "source tests leaked into npm package",
-    )
-    for name, content in npm.items():
-        if name.endswith(".js.map"):
-            source_map = json.loads(content)
-            require(
-                len(source_map["sources"]) == len(source_map["sourcesContent"])
-                and all(
-                    isinstance(value, str) for value in source_map["sourcesContent"]
-                ),
-                "npm source map is not self-contained",
-            )
-    worker_files(npm, "package/native/", set(workers))
+    npm_modes = {}
+    npm = archive_files(artifacts / f"hol-org-cigar-{VERSION}.tgz", modes=npm_modes)
+    verify_npm_contract(npm)
+    worker_files(npm, npm_modes, "package/native/", set(workers))
     for key in workers:
         tag = "py3-none-" + platforms[key]["wheel_tag"]
-        wheel = archive_files(artifacts / f"hol_cigar-{PYTHON_VERSION}-{tag}.whl")
+        wheel_modes = {}
+        wheel = archive_files(
+            artifacts / f"hol_cigar-{PYTHON_VERSION}-{tag}.whl", modes=wheel_modes
+        )
         info = f"hol_cigar-{PYTHON_VERSION}.dist-info/"
         metadata = BytesParser().parsebytes(wheel[info + "METADATA"])
         require(
@@ -454,7 +814,7 @@ def verify_packages(artifacts: Path, workers: dict[str, dict]) -> dict:
                     checksum == "sha256=" + value and size == str(len(wheel[name])),
                     "wheel RECORD hash mismatch",
                 )
-        worker_files(wheel, "cigar_sdk/_native/", {key})
+        worker_files(wheel, wheel_modes, "cigar_sdk/_native/", {key})
     sdist = archive_files(artifacts / f"hol_cigar-{PYTHON_VERSION}.tar.gz")
     require(
         not any("/_native/" in name for name in sdist),
@@ -714,6 +1074,15 @@ def build(args) -> None:
         "checks": runner.checks,
         **verification,
     }
+    if not diagnostic:
+        with (output / context_sdk_inputs.SOURCE_ARCHIVE).open("xb") as archive:
+            source = context_sdk_inputs.committed_source(
+                ROOT, binding["commit"], archive
+            )
+        require(
+            all(binding.get(key) == value for key, value in source.items()),
+            "CHECK-002 archive changed during the SDK build",
+        )
     (output / "candidate.json").write_bytes(canonical_json_bytes(report))
     print(
         json.dumps(
@@ -741,6 +1110,18 @@ def verify_candidate(directory: Path, *, release: bool = True) -> dict:
         require(
             set(report["platforms"]) == context_platforms.platforms().keys(),
             "complete native matrix required",
+        )
+        binding = report["source_binding"]
+        source = context_sdk_inputs.verify_committed_source(
+            ROOT, binding, binding["commit"]
+        )
+        archive = directory / context_sdk_inputs.SOURCE_ARCHIVE
+        require(
+            archive.is_file()
+            and not archive.is_symlink()
+            and archive.stat().st_size == source["source_archive"]["bytes"]
+            and sha256_file(archive) == source["source_archive"]["sha256"],
+            "CHECK-002 retained Git source archive differs",
         )
     actual = verify_packages(directory / "artifacts", report["workers"])
     require(
@@ -798,7 +1179,11 @@ def main() -> None:
             and args.commit is not None,
             "comparison requires two candidate directories and their exact commit",
         )
-        print(json.dumps(compare_candidates(args.first, args.second, args.commit)))
+        comparison = compare_candidates(args.first, args.second, args.commit)
+        if args.output is not None:
+            with args.output.open("xb") as stream:
+                stream.write(canonical_json_bytes(comparison))
+        print(json.dumps(comparison))
     else:
         require(args.directory is not None, "verify requires a candidate directory")
         report = verify_candidate(args.directory, release=not args.allow_diagnostic)
@@ -813,12 +1198,30 @@ def main() -> None:
         )
 
 
+def platform_artifacts(candidate: dict, platform: str) -> dict[str, str]:
+    """Identify the archives and the actual bundled executable for one installed host."""
+    artifacts = {
+        name: candidate["artifacts"][name]["sha256"]
+        for name in sorted(artifact_names({platform}))
+    }
+    executable = context_platforms.platforms()[platform]["executable"]
+    artifacts[f"native/{platform}/{executable}"] = candidate["workers"][platform][
+        "worker"
+    ]["sha256"]
+    return artifacts
+
+
 def compare_candidates(first: Path, second: Path, commit: str) -> dict:
     require(
         first.resolve() != second.resolve(),
         "two distinct candidate directories required",
     )
-    left, right = verify_candidate(first), verify_candidate(second)
+    return compare_verified_builds(
+        verify_candidate(first), verify_candidate(second), commit
+    )
+
+
+def compare_verified_builds(left: dict, right: dict, commit: str) -> dict:
     require(
         left["builder"] == "first" and right["builder"] == "second",
         "candidate builder identities differ",
@@ -839,15 +1242,32 @@ def compare_candidates(first: Path, second: Path, commit: str) -> dict:
         "independent native worker bytes differ",
     )
     require(
+        left["platforms"]
+        == right["platforms"]
+        == sorted(context_platforms.platforms()),
+        "independent builds must cover the complete platform matrix",
+    )
+    require(
         left["workers"].get("win32-x64", {}).get("linker")
         == right["workers"].get("win32-x64", {}).get("linker"),
         "independent Windows linker identities differ",
     )
+    binding = left["source_binding"]
     return {
         "schema": "cigar.context-distribution-comparison.v1",
         "status": "identical",
         "release_ready": False,
         "source_commit": commit,
+        "tree": binding["tree"],
+        "source_archive": binding["source_archive"],
+        "contract": binding["contract"],
+        "candidate_receipts_sha256": {
+            row["builder"]: hashlib.sha256(canonical_json_bytes(row)).hexdigest()
+            for row in (left, right)
+        },
+        "platform_artifacts": {
+            key: platform_artifacts(left, key) for key in left["platforms"]
+        },
         "platforms": left["platforms"],
         "artifacts": left["artifacts"],
         "independent_builds": 2,

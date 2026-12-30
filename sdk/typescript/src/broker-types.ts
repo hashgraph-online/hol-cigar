@@ -1,4 +1,36 @@
-import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContextLimits, LocalDocument, LocalViewAssessment, LocalViewContext } from "./context-types.js";
+import type {NativeAdmissionOptions} from "./native-admission.js";
+import type { LocalAnswerDraft, LocalAnswerPolicy, LocalClaimReview, LocalContextLimits, LocalDocument, LocalSelectionExplanation, LocalViewAssessment, LocalViewContext } from "./context-types.js";
+
+export interface LocalRankedCandidateDisposition {
+  readonly root_id:string;
+  readonly disposition:"selected"|"covered"|"missing_dependency"|"candidate_limit"|"budget";
+}
+export interface LocalRankedExplanation {
+  readonly schema:"cigar.ranked-explanation.v1";
+  readonly selection:LocalSelectionExplanation;
+  readonly candidates:readonly LocalRankedCandidateDisposition[];
+}
+
+export interface LocalBrokerPressureCounter {
+  readonly limit: number; readonly used: number; readonly peak: number; readonly denied: number;
+}
+export interface LocalModelBudget {
+  readonly model_allowance: number; readonly answer_reserve?: number; readonly tool_reserve?: number;
+}
+export interface LocalBudgetPreflight {
+  readonly schema: "cigar.budget-preflight.v1"; readonly tokenizer:string;
+  readonly model_allowance:number; readonly answer_reserve:number; readonly tool_reserve:number; readonly other_reserve:number;
+  readonly evidence_allowance:number; readonly required_closure_tokens:number; readonly required_closure_blocks:number;
+  readonly minimum_context_allowance:number; readonly minimum_model_allowance:number;
+  readonly block_limit_satisfied:boolean; readonly required_fits:boolean; readonly admission_checked:false;
+}
+/** Private aggregate host accounting; logical retained bytes, not process RSS. */
+export interface LocalBrokerPressureDiagnostics {
+  readonly schema: "cigar.pressure-diagnostics.v1";
+  readonly transport: Readonly<Record<string, LocalBrokerPressureCounter>>;
+  readonly queue: Readonly<Record<string, number>>;
+  readonly retained: Readonly<Record<string, number>>;
+}
 
 export type LocalBrokerLimits = Readonly<Partial<{
   max_agents: number; max_sources: number; max_tickets: number; max_proposals: number;
@@ -21,19 +53,41 @@ export type LocalBrokerAgentQueueLimits = Readonly<Partial<{max_jobs: number; ma
 export type LocalBrokerStorageOptions = Readonly<{
   directory: string; create_directory?: boolean; max_checkpoint_bytes?: number; max_database_bytes?: number; max_journal_records?: number;
 }>;
-export type LocalBrokerStorageStatus = Readonly<{mode: "memory" | "sqlite-checkpoint.v1"; restored: boolean}>;
+export type LocalBrokerStorageStatus = Readonly<{mode: "memory" | "sqlite-checkpoint.v1" | "sqlite-rows.v1"; restored: boolean}>;
+/** Logical payload bytes, not physical disk writes. Durability time includes SQLite sync. */
+export type LocalBrokerStorageDiagnostics = Readonly<{
+  schema: "cigar.storage-diagnostics.v1"; mode: "memory" | "sqlite-checkpoint.v1" | "sqlite-rows.v1";
+  mutation_and_index_us: number;
+  last_commit: Readonly<{checkpoint_capture_us: number; checkpoint_encode_us: number;
+    checkpoint_hash_us: number; sqlite_statements_us: number; durable_commit_us: number;
+    checkpoint_bytes: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us: number}> |
+    Readonly<{row_encode_and_hash_us: number; sqlite_statements_us: number; durable_commit_us: number;
+      application_bytes: number; source_rows_updated: number; document_rows_updated: number; receipt_bytes: number; total_commit_path_us: number; unattributed_us?: number}> | null;
+}>;
 export type LocalBrokerOptions = Readonly<{
+  /** POSIX development-only ROOT admission, default absent. */
+  nativeAdmission?: NativeAdmissionOptions;
   workerPath?: string; timeoutMs?: number; maxPending?: number;
   graph?: LocalContextLimits; retention?: LocalBrokerLimits; queues?: LocalBrokerQueueLimits;
   transport?: LocalBrokerTransportLimits;
   storage?: LocalBrokerStorageOptions;
+  storageMode?: "sqlite-checkpoint.v1" | "sqlite-rows.v1";
 }>;
 /** Sensitive export for protected IPC. Never log or put in argv/environment. */
 export type LocalBrokerConnectionConfig = Readonly<{
   schema: "cigar.broker-client.v1"; host: "127.0.0.1"; port: number; epoch: string; secret: string;
 }>;
+/** Opt-in protected IPC host declaration; not remotely authenticated feature proof. */
+export type LocalBrokerNegotiatedConnectionConfig = Readonly<{
+  schema: "cigar.broker-client.v2"; host: "127.0.0.1"; port: number; epoch: string; secret: string;
+  agent_capabilities_supported: boolean | null;
+}>;
 /** Canonical decimal string preserves every native u64 revision. */
 export type LocalBrokerSourceRevision = Readonly<{epoch: string; version: string}>;
+export type LocalBrokerSourceDeltaIdentity = Readonly<{request_key: string; nonce: string; payload_sha256: string}>;
+export type LocalBrokerSourceDeltaProof = Readonly<{identity: LocalBrokerSourceDeltaIdentity; admitted_revision: LocalBrokerSourceRevision; recorded_at_ms: number; expires_at_ms: number}>;
+export type LocalBrokerSourceDeltaStatus = Readonly<{schema: "cigar.source-delta-receipt.v1"; status: "unknown"}> |
+  Readonly<{schema: "cigar.source-delta-receipt.v1"; status: "admitted"; receipt: LocalBrokerSourceDeltaProof}>;
 /** Opaque, expiring host staging handle; neither evidence nor agent/execution authority. */
 export type LocalBrokerSourceTransaction = Readonly<{epoch: string; id: string}>;
 export type LocalBrokerSourceDependency = Readonly<{source: string; revision: LocalBrokerSourceRevision}>;

@@ -18,18 +18,17 @@ import sys
 import threading
 import time
 
-from cigar_sdk import LocalBrokerConnection, LocalBrokerError, LocalContextClient
 import cigar_sdk.broker as broker_module
-
+from cigar_sdk import LocalBrokerConnection, LocalBrokerError, LocalContextClient
 
 LIMIT = 4 * 1024 * 1024
 original_result = broker_module._result
 reply_timing = threading.local()
 
 
-def timed_result(reply, request_id):
+def timed_result(reply, request_id, *args, **kwargs):
     try:
-        result = original_result(reply, request_id)
+        result = original_result(reply, request_id, *args, **kwargs)
     except LocalBrokerError:
         reply_timing.value = reply["timing"]
         raise
@@ -170,7 +169,7 @@ class Actor:
                 if value is not None:
                     context, digest = value
                     _, forget_observation = observed(
-                        lambda: self.client.forget_ticket(context["ticket"])
+                        lambda context=context: self.client.forget_ticket(context["ticket"])
                     )
                 with lock:
                     samples.append(
@@ -398,12 +397,17 @@ def main():
     if config is None:
         return
     actor = Actor(config)
+    identity = {}
+    if config.get("verify_installation"):
+        with open(broker_module.__file__, "rb") as module:
+            identity["sdk_sha256"] = hashlib.file_digest(module, "sha256").hexdigest()
     emit(
         {
             "status": "ready",
             "pid": os.getpid(),
             "runtime": "python",
             "version": platform.python_version(),
+            **identity,
         }
     )
     while (command := receive()) is not None:

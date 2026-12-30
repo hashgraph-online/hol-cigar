@@ -11,11 +11,13 @@ pub use types::*;
 pub mod authentication;
 mod execution;
 mod ingestion;
+mod mutations;
 pub mod protocol;
 mod recovery;
 pub mod scheduler;
 pub use execution::{ExecutionBinding, ExecutionHandoff, ExecutionReview};
 pub use ingestion::SourceTransaction;
+pub use mutations::SourceDeltaIdentity;
 pub use recovery::BrokerCheckpoint;
 
 use crate::{
@@ -92,6 +94,38 @@ pub struct ContextBroker {
 }
 
 impl ContextBroker {
+    /// Read aggregate retained-object accounting on the private host surface.
+    /// No names, scopes, text, tickets, keys or authority material are returned.
+    #[must_use]
+    pub fn host_pressure(&self) -> BTreeMap<&'static str, usize> {
+        BTreeMap::from([
+            ("grants", self.grants.len()),
+            ("sources", self.sources.len()),
+            ("tickets", self.tickets.len()),
+            ("proposals", self.proposals.len()),
+            ("staged_sources", self.staged_sources.len()),
+            ("edge_endpoints", self.edge_nodes.len()),
+            (
+                "ticket_bytes",
+                self.tickets.values().map(|value| value.bytes).sum(),
+            ),
+            (
+                "proposal_bytes",
+                self.proposals.values().map(|value| value.bytes).sum(),
+            ),
+            ("staged_bytes", self.staged_bytes()),
+            (
+                "source_bytes",
+                self.sources.values().map(|value| value.bytes).sum(),
+            ),
+            (
+                "edge_bytes",
+                self.edge_nodes.values().map(|value| value.bytes).sum(),
+            ),
+            ("retained_limit", self.limits.max_retained_bytes),
+        ])
+    }
+
     /// Start an empty host-owned authority with explicit graph and retention bounds.
     pub fn new(
         domain: impl Into<String>,
@@ -134,6 +168,21 @@ impl ContextBroker {
     #[must_use]
     pub fn epoch(&self) -> &str {
         &self.epoch
+    }
+
+    /// Return only protocol feature names, rechecking current grant authority.
+    pub fn client_capabilities(
+        &self,
+        credential: &BrokerCredential,
+    ) -> Result<&'static [&'static str], BrokerError> {
+        self.authorize(credential)?;
+        Ok(&[
+            "selection_policy.ranked.v1",
+            "budget_preflight.v1",
+            "ranked_explanation.v1",
+            "compile_ranked_checked.v1",
+            "consume_ticket.v1",
+        ])
     }
 
     /// Define/replace one agent. A successful replacement removes all prior tickets/proposals.
@@ -236,6 +285,59 @@ impl ContextBroker {
         // Graph replacement validates/indexes before mutation. Nothing fallible follows it.
         let changed = metadata_changed || update.inserted + update.replaced + update.removed > 0;
         if changed {
+            self.sources.insert(
+                source.to_owned(),
+                SourceRecord {
+                    version,
+                    provenance,
+                    bytes,
+                    expires,
+                },
+            );
+        }
+        Ok(SourceReceipt {
+            revision: self.revision(source),
+            inserted: update.inserted,
+            replaced: update.replaced,
+            removed: update.removed,
+            unchanged: update.unchanged,
+        })
+    }
+
+    /// Host-only document delta with exact source CAS and ordinary provenance validation.
+    /// Deletes cannot be combined with upserts of the same ID or cross source ownership.
+    pub fn host_patch_source(
+        &mut self,
+        source: &str,
+        expected: &SourceRevision,
+        documents: Vec<Document>,
+        removed: Vec<String>,
+        provenance: SourceProvenance,
+    ) -> Result<SourceReceipt, BrokerError> {
+        valid_source(source)?;
+        if self.revision(source) != *expected {
+            return Err(BrokerError::Conflict);
+        }
+        if !self.sources.contains_key(source) && self.sources.len() >= self.limits.max_sources {
+            return Err(BrokerError::Quota);
+        }
+        self.validate_document_owners(source, &documents)?;
+        let (bytes, expires) = self.validate_provenance(source, &provenance)?;
+        let previous = self.sources.get(source);
+        let total_bytes = self
+            .sources
+            .values()
+            .map(|record| record.bytes)
+            .sum::<usize>();
+        if total_bytes - previous.map_or(0, |record| record.bytes) + bytes
+            > self.limits.max_provenance_bytes
+        {
+            return Err(BrokerError::Quota);
+        }
+        let metadata_changed = previous.is_none_or(|record| record.provenance != provenance);
+        let version = expected.version.checked_add(1).ok_or(BrokerError::Quota)?;
+        let update = self.graph.patch_source(source, documents, removed)?;
+        if metadata_changed || update.inserted + update.replaced + update.removed > 0 {
             self.sources.insert(
                 source.to_owned(),
                 SourceRecord {
@@ -359,11 +461,63 @@ impl ContextBroker {
         Ok(self.revision(source))
     }
 
+    /// Observe mandatory token requirements under current scope, without retaining a ticket.
+    pub fn preflight_budget(
+        &self,
+        credential: &BrokerCredential,
+        request: &crate::ContextSelectionRequest,
+        budget: crate::ModelBudget,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::BudgetPreflight, BrokerError> {
+        let (_, grant) = self.authorize(credential)?;
+        if request.max_tokens > grant.spec.limits.max_tokens {
+            return Err(BrokerError::Quota);
+        }
+        self.validate_scope(grant)?;
+        Ok(self
+            .views
+            .preflight_budget(&self.graph, &grant.handle, request, budget, tokenizer)?)
+    }
+
     /// Compile the server-owned view, with a bounded owner-bound ticket for later revalidation.
     pub fn compile(
         &mut self,
         credential: &BrokerCredential,
         request: &ContextRequest,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<BrokerContext, BrokerError> {
+        self.compile_selection(credential, &request.clone().into(), tokenizer)
+    }
+
+    /// Admit ranked roots only when every readable source matches the retriever's revision set.
+    pub fn compile_ranked_checked(
+        &mut self,
+        credential: &BrokerCredential,
+        request: &crate::ContextSelectionRequest,
+        expected: &BTreeMap<String, SourceRevision>,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<BrokerContext, BrokerError> {
+        if request.selection_policy != crate::SelectionPolicy::Ranked {
+            return Err(BrokerError::InvalidInput);
+        }
+        let (_, grant) = self.authorize(credential)?;
+        self.validate_scope(grant)?;
+        if expected.keys().cloned().collect::<BTreeSet<_>>() != grant.spec.view.allowed_sources {
+            return Err(BrokerError::AccessDenied);
+        }
+        if expected != &self.scope_versions(grant) {
+            return Err(BrokerError::Conflict);
+        }
+        // Exclusive &mut access and one scheduler execution span the revision
+        // check, exact selection and current-version ticket capture.
+        self.compile_selection(credential, request, tokenizer)
+    }
+
+    /// Compile an independently negotiated selection policy with current broker authority.
+    pub fn compile_selection(
+        &mut self,
+        credential: &BrokerCredential,
+        request: &crate::ContextSelectionRequest,
         tokenizer: &impl TokenCounter,
     ) -> Result<BrokerContext, BrokerError> {
         self.prune();
@@ -385,7 +539,7 @@ impl ContextBroker {
             "cigar.broker-source-authority.v1",
             &(&self.epoch, &versions),
         )?;
-        let context = self.views.compile_bound(
+        let context = self.views.compile_selection_bound(
             &self.graph,
             &grant.handle,
             request,
@@ -467,6 +621,24 @@ impl ContextBroker {
         let (owner, _) = self.authorize(credential)?;
         let (ticket, grant, authority) = self.ticket_authority(&owner, ticket)?;
         Ok(self.views.explain_bound(
+            &self.graph,
+            &grant.handle,
+            &ticket.context,
+            tokenizer,
+            Some(&authority),
+        )?)
+    }
+
+    /// Observe supplied ranked-root dispositions after current own-ticket validation.
+    pub fn explain_ranked(
+        &self,
+        credential: &BrokerCredential,
+        ticket: &str,
+        tokenizer: &impl TokenCounter,
+    ) -> Result<crate::RankedExplanation, BrokerError> {
+        let (owner, _) = self.authorize(credential)?;
+        let (ticket, grant, authority) = self.ticket_authority(&owner, ticket)?;
+        Ok(self.views.explain_ranked_bound(
             &self.graph,
             &grant.handle,
             &ticket.context,

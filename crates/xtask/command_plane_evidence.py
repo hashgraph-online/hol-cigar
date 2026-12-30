@@ -583,6 +583,19 @@ COVERAGE_COLLECTIONS: tuple[dict[str, object], ...] = (
         "features": ("bpe", "broker-persistence"),
     },
     {
+        "id": "cigar-context-native-initial-admission",
+        "scope": "hol-cigar",
+        "arguments": (
+            "--package",
+            "hol-cigar",
+            "--features",
+            "bpe,broker-persistence,native-initial-admission",
+            "--all-targets",
+        ),
+        "default_features": True,
+        "features": ("bpe", "broker-persistence", "native-initial-admission"),
+    },
+    {
         "id": "cigar-cli-migration-fault-injection",
         "scope": "cigar-cli",
         "arguments": (
@@ -619,6 +632,7 @@ COVERAGE_FEATURE_ONLY_COLLECTIONS = frozenset(
         "cigar-store-fault-injection",
         "cigar-retrieval-experimental-profiles",
         "cigar-context-bpe-broker-persistence",
+        "cigar-context-native-initial-admission",
         "cigar-cli-migration-fault-injection",
         "cigar-daemon-optional-features",
     }

@@ -20,9 +20,60 @@ use std::time::{Duration, Instant};
 mod persistence;
 use persistence::Persistence;
 
+/// One bounded offline maintenance request on private stdio. Never starts an agent listener.
+pub(super) fn maintenance() -> std::io::Result<()> {
+    offline_request(false)
+}
+
+pub(super) fn compact_copy() -> std::io::Result<()> {
+    offline_request(true)
+}
+
+pub(super) fn compact_capabilities() -> std::io::Result<()> {
+    serde_json::to_writer(
+        std::io::stdout().lock(),
+        &json!({"schema":"cigar.storage-compact-capabilities.v1","capability":"storage.compact-copy.v1","supported":cfg!(all(feature="broker-persistence", any(unix,windows)))}),
+    )?;
+    Ok(())
+}
+
+fn offline_request(compact: bool) -> std::io::Result<()> {
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(65537)
+        .read_to_end(&mut bytes)?;
+    offline_frame(compact, bytes)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn compact_frame(bytes: Vec<u8>) -> std::io::Result<()> {
+    offline_frame(true, bytes)
+}
+
+fn offline_frame(compact: bool, bytes: Vec<u8>) -> std::io::Result<()> {
+    let outcome = if bytes.len() > 65536 {
+        Err(BrokerError::Quota)
+    } else if compact {
+        Persistence::compact_copy(&bytes)
+    } else {
+        Persistence::maintenance(&bytes)
+    };
+    let reply = match outcome {
+        Ok(result) => json!({"ok":true,"result":result}),
+        Err(error) => {
+            json!({"ok":false,"error":format!("{:?}",ErrorCode::from(error)),"source_modified":false,"output_state":"unverified_possible","retry":"reconcile_output"})
+        }
+    };
+    serde_json::to_writer(std::io::stdout().lock(), &reply)?;
+    Ok(())
+}
+
 struct Budget {
     limit: usize,
     used: AtomicUsize,
+    peak: AtomicUsize,
+    denied: AtomicUsize,
 }
 
 impl Budget {
@@ -30,23 +81,38 @@ impl Budget {
         Arc::new(Self {
             limit,
             used: AtomicUsize::new(0),
+            peak: AtomicUsize::new(0),
+            denied: AtomicUsize::new(0),
         })
     }
 
     fn reserve(self: &Arc<Self>, bytes: usize) -> Option<Reservation> {
-        // An explicit compare-exchange loop: `fetch_update` is deprecated on
-        // newer toolchains, and its replacement is not available on the Rust
-        // versions this crate supports.
+        // Keep the reservation and the diagnostics tied to the same successful CAS.
         let mut used = self.used.load(Ordering::Acquire);
         loop {
-            let total = used
-                .checked_add(bytes)
-                .filter(|total| *total <= self.limit)?;
+            let Some(total) = used.checked_add(bytes).filter(|total| *total <= self.limit) else {
+                let mut count = self.denied.load(Ordering::Relaxed);
+                while count < 9_007_199_254_740_991 {
+                    match self.denied.compare_exchange_weak(
+                        count,
+                        count + 1,
+                        Ordering::Relaxed,
+                        Ordering::Relaxed,
+                    ) {
+                        Ok(_) => break,
+                        Err(current) => count = current,
+                    }
+                }
+                return None;
+            };
             match self
                 .used
                 .compare_exchange_weak(used, total, Ordering::AcqRel, Ordering::Acquire)
             {
-                Ok(_) => break,
+                Ok(_) => {
+                    self.peak.fetch_max(total, Ordering::Relaxed);
+                    break;
+                }
                 Err(current) => used = current,
             }
         }
@@ -54,6 +120,11 @@ impl Budget {
             budget: Arc::clone(self),
             bytes,
         })
+    }
+
+    fn diagnostics(&self) -> Value {
+        json!({"limit":self.limit,"used":self.used.load(Ordering::Acquire),
+            "peak":self.peak.load(Ordering::Relaxed),"denied":self.denied.load(Ordering::Relaxed)})
     }
 }
 
@@ -192,24 +263,48 @@ struct Runtime {
 
 impl Runtime {
     fn start(command: HostCommand) -> Result<(Self, Value), ErrorCode> {
-        let HostCommand::Init {
-            domain,
-            graph,
-            retention,
-            queues,
-            transport,
-            storage,
-        } = command
-        else {
-            return Err(ErrorCode::InvalidInput);
+        let (domain, graph, retention, queues, transport, storage, rows) = match command {
+            HostCommand::Init {
+                domain,
+                graph,
+                retention,
+                queues,
+                transport,
+                storage,
+            } => (domain, graph, retention, queues, transport, storage, false),
+            HostCommand::InitRows {
+                domain,
+                graph,
+                retention,
+                queues,
+                transport,
+                storage,
+            } => (
+                domain,
+                graph,
+                retention,
+                queues,
+                transport,
+                Some(storage),
+                true,
+            ),
+            _ => return Err(ErrorCode::InvalidInput),
         };
         transport.validate().map_err(ErrorCode::from)?;
         if retention.max_agents != queues.max_agents {
             return Err(ErrorCode::InvalidInput);
         }
-        let (broker, persistence, restored) =
+        let (broker, persistence, restored) = if rows {
+            Persistence::open_rows(
+                domain,
+                graph.graph_limits(),
+                retention,
+                storage.ok_or(ErrorCode::InvalidInput)?,
+            )
+        } else {
             Persistence::open(domain, graph.graph_limits(), retention, storage)
-                .map_err(ErrorCode::from)?;
+        }
+        .map_err(ErrorCode::from)?;
         let tokenizer = O200kTokenizer::with_cache_limits(graph.cache_limits())
             .map_err(|error| ErrorCode::from(BrokerError::from(error)))?;
         let scheduler = BrokerScheduler::new(broker.epoch(), queues).map_err(ErrorCode::from)?;
@@ -217,6 +312,41 @@ impl Runtime {
         let listener =
             TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| ErrorCode::Unavailable)?;
         let address = listener.local_addr().map_err(|_| ErrorCode::Unavailable)?;
+        let capabilities: Vec<_> = [
+            "broker_scopes.v1",
+            "source_cas.v1",
+            "proposal_admission.v1",
+            "provenance_freshness.v1",
+            "exact_answer_review.v1",
+            "fair_admission.v1",
+            "mutual_grant_proof.v1",
+            "execution_handoff.v1",
+            "selection_explanation.v1",
+            "document_boundaries.v1",
+            "source_batches.v1",
+            "consume_ticket.v1",
+            "network_context_quarantine.v1",
+            "network_context_source_admission.v1",
+            "storage_diagnostics.v1",
+            "agent_capabilities.v1",
+            "selection_policy.ranked.v1",
+            "source_delta.v1",
+            "source_delta_receipts.v1",
+            "pressure_diagnostics.v1",
+            "budget_preflight.v1",
+            "ranked_explanation.v1",
+            "compile_ranked_checked.v1",
+        ]
+        .into_iter()
+        .chain(
+            std::iter::once("storage.sqlite-rows.v1")
+                .filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows)))),
+        )
+        .chain(
+            std::iter::once("storage.compact-copy.v1")
+                .filter(|_| cfg!(all(feature = "broker-persistence", any(unix, windows)))),
+        )
+        .collect();
         let hello = json!({
             "protocol": BROKER_PROTOCOL, "core_version": env!("CARGO_PKG_VERSION"),
             "epoch": broker.epoch(), "host": "127.0.0.1", "port": address.port(),
@@ -224,13 +354,9 @@ impl Runtime {
             "max_response_bytes": MAX_AGENT_RESPONSE,
             "host_max_frame_bytes": MAX_HOST_FRAME, "host_max_response_bytes": MAX_HOST_RESPONSE,
             "execution": "single-owner-fair-dispatch", "requires_hol_services": false,
-            "capabilities": ["broker_scopes.v1", "source_cas.v1", "proposal_admission.v1",
-                "provenance_freshness.v1", "exact_answer_review.v1", "fair_admission.v1",
-                "mutual_grant_proof.v1", "execution_handoff.v1", "selection_explanation.v1", "document_boundaries.v1",
-                "source_batches.v1", "consume_ticket.v1", "network_context_quarantine.v1",
-                "network_context_source_admission.v1"],
+            "capabilities": capabilities,
             "transport_limits": transport,
-            "storage": {"mode": if persistence.active() { "sqlite-checkpoint.v1" } else { "memory" },
+            "storage": {"mode": persistence.mode(),
                 "restored": restored},
         });
         let shared = Arc::new(Shared {
@@ -319,12 +445,31 @@ pub(super) fn run(network_context: bool) -> std::io::Result<()> {
     let Some(first) = host_frame(&mut input)? else {
         return Ok(());
     };
+    run_with_first(&mut input, &mut output, first, network_context, |_| Ok(()))
+}
+
+#[cfg(all(
+    feature = "native-initial-admission",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub(super) fn admitted_frame_limit() -> usize {
+    MAX_HOST_FRAME
+}
+
+pub(super) fn run_with_first(
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+    first: Vec<u8>,
+    network_context: bool,
+    before_init: impl FnOnce(&HostCommand) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let request = decode_host(&first).map_err(|_| unavailable())?;
+    before_init(&request.command)?;
     let id = request.id;
     let (runtime, mut hello) = match Runtime::start(request.command) {
         Ok(runtime) => runtime,
         Err(error) => {
-            write_host(&mut output, packet_error(id, error, false)?)?;
+            write_host(output, packet_error(id, error, false)?)?;
             return Ok(());
         }
     };
@@ -349,13 +494,13 @@ pub(super) fn run(network_context: bool) -> std::io::Result<()> {
     )
     .map_err(|_| unavailable())?;
     write_host(
-        &mut output,
+        output,
         Packet {
             bytes: encoded,
             _reservation: None,
         },
     )?;
-    while let Some(frame) = host_frame(&mut input)? {
+    while let Some(frame) = host_frame(input)? {
         let request = decode_host(&frame).map_err(|_| unavailable())?;
         if !network_context
             && matches!(
@@ -368,13 +513,13 @@ pub(super) fn run(network_context: bool) -> std::io::Result<()> {
             )
         {
             write_host(
-                &mut output,
+                output,
                 packet_error(request.id, ErrorCode::AccessDenied, false)?,
             )?;
             continue;
         }
         let close = matches!(request.command, HostCommand::Close {});
-        write_host(&mut output, runtime.call(request, frame.len())?)?;
+        write_host(output, runtime.call(request, frame.len())?)?;
         if close {
             break;
         }
@@ -477,18 +622,24 @@ fn own(
         let result = match pending {
             Err(error) => Err(error),
             Ok(event) => {
+                let mutation_start = Instant::now();
                 let result = match job.work {
-                    Work::Host(request) => {
-                        execute_host(&mut broker, &tokenizer, shared, request.command)
-                    }
+                    Work::Host(request) => match request.command {
+                        HostCommand::StorageDiagnostics {} => Ok(persistence.diagnostics()),
+                        HostCommand::SourceDeltaReceipt { identity } => {
+                            persistence.source_delta_receipt(&broker, &identity)
+                        }
+                        command => execute_host(&mut broker, &tokenizer, shared, command),
+                    },
                     Work::Agent {
                         credential,
                         request,
                     } => execute_agent(&mut broker, &tokenizer, &credential, request),
                 };
+                let mutation_us = micros(mutation_start.elapsed());
                 if result.is_ok()
                     && let Some(event) = event
-                    && persistence.commit(&broker, event).is_err()
+                    && persistence.commit(&broker, event, mutation_us).is_err()
                 {
                     // Mutation outcome is uncertain. Drop this reply and stop all authority;
                     // a dispatched storage failure cannot be reported as a safe-to-retry error.
@@ -534,7 +685,17 @@ fn execute_host(
     command: HostCommand,
 ) -> Result<Value, BrokerError> {
     match command {
-        HostCommand::Init { .. } => Err(BrokerError::InvalidInput),
+        HostCommand::Init { .. }
+        | HostCommand::InitRows { .. }
+        | HostCommand::StorageDiagnostics {}
+        | HostCommand::SourceDeltaReceipt { .. } => Err(BrokerError::InvalidInput),
+        HostCommand::PressureDiagnostics {} => {
+            let queue = shared.queue.lock().map_err(|_| BrokerError::Unavailable)?;
+            Ok(json!({"schema":"cigar.pressure-diagnostics.v1",
+                "transport":{"connections":shared.connections.diagnostics(),
+                    "inbound_bytes":shared.incoming.diagnostics(),"outbound_bytes":shared.outgoing.diagnostics()},
+                "queue":queue.host_pressure(),"retained":broker.host_pressure()}))
+        }
         HostCommand::Grant {
             spec,
             queue: limits,
@@ -594,6 +755,38 @@ fn execute_host(
             lease_ms,
         } => Ok(json!(broker.host_begin_source_replace(
             &source, &expected, provenance, lease_ms
+        )?)),
+        HostCommand::IdentifySourceDelta {
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+            nonce,
+        } => Ok(json!(broker.host_source_delta_identity(
+            &source,
+            &expected,
+            &documents,
+            &removed,
+            &provenance,
+            &nonce
+        )?)),
+        HostCommand::PatchSourceChecked {
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+            ..
+        }
+        | HostCommand::PatchSource {
+            source,
+            expected,
+            documents,
+            removed,
+            provenance,
+        } => Ok(json!(broker.host_patch_source(
+            &source, &expected, documents, removed, provenance
         )?)),
         HostCommand::AppendSourceDocuments {
             transaction,
@@ -722,9 +915,20 @@ fn execute_agent(
     request: AgentRequest,
 ) -> Result<Value, BrokerError> {
     match request.command {
+        AgentCommand::Capabilities {} => Ok(json!({"schema":"cigar.agent-capabilities.v1",
+            "capabilities":broker.client_capabilities(credential)?})),
         AgentCommand::Compile { request } => {
             Ok(json!(broker.compile(credential, &request, tokenizer)?))
         }
+        AgentCommand::CompileSelection { request } => Ok(json!(
+            broker.compile_selection(credential, &request, tokenizer)?
+        )),
+        AgentCommand::CompileRankedChecked { request, expected } => Ok(json!(
+            broker.compile_ranked_checked(credential, &request, &expected, tokenizer)?
+        )),
+        AgentCommand::PreflightBudget { request, budget } => Ok(json!(
+            broker.preflight_budget(credential, &request, budget, tokenizer)?
+        )),
         AgentCommand::Revalidate { ticket } => {
             broker.revalidate(credential, &ticket, tokenizer)?;
             Ok(Value::Null)
@@ -736,6 +940,9 @@ fn execute_agent(
         AgentCommand::Explain { ticket } => {
             Ok(json!(broker.explain(credential, &ticket, tokenizer)?))
         }
+        AgentCommand::ExplainRanked { ticket } => Ok(json!(
+            broker.explain_ranked(credential, &ticket, tokenizer)?
+        )),
         AgentCommand::Citations { ticket, node_id } => Ok(json!(
             broker.citations(credential, &ticket, &node_id, tokenizer)?
         )),
@@ -968,4 +1175,36 @@ fn send_packet(stream: &mut TcpStream, shared: &Shared, packet: Packet) -> std::
     writer.write_all(&length.to_be_bytes())?;
     writer.write_all(&packet.bytes)?;
     writer.flush()
+}
+
+#[cfg(test)]
+mod pressure_tests {
+    #![allow(clippy::indexing_slicing)]
+    use super::*;
+
+    #[test]
+    fn transport_accounting_denials_peak_and_release_are_bounded() {
+        let budget = Budget::new(10);
+        let first = budget.reserve(6);
+        assert!(first.is_some());
+        assert!(budget.reserve(5).is_none());
+        let second = budget.reserve(4);
+        assert!(second.is_some());
+        assert_eq!(
+            budget.diagnostics(),
+            json!({"limit":10,"used":10,"peak":10,"denied":1})
+        );
+        drop(first);
+        assert_eq!(budget.diagnostics()["used"], 4);
+        drop(second);
+        assert_eq!(
+            budget.diagnostics(),
+            json!({"limit":10,"used":0,"peak":10,"denied":1})
+        );
+        budget
+            .denied
+            .store(9_007_199_254_740_991, Ordering::Relaxed);
+        assert!(budget.reserve(11).is_none());
+        assert_eq!(budget.diagnostics()["denied"], 9_007_199_254_740_991_u64);
+    }
 }

@@ -1,6 +1,7 @@
 """Installed-wheel/sdist cross-language oracle consumer. No source-tree SDK imports."""
 
 import json
+import platform
 import sys
 from pathlib import Path
 
@@ -27,6 +28,7 @@ print(
         {
             "exports": cigar_sdk.__all__,
             "module": cigar_sdk.__file__,
+            "python": platform.python_version(),
             "results": results,
         },
         ensure_ascii=False,

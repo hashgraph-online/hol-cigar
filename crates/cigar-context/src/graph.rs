@@ -510,6 +510,100 @@ impl ContextGraph {
         Ok(result)
     }
 
+    /// Atomically update named documents without copying the unchanged source image.
+    /// Deletes must name existing documents owned by this source. Edges remain fail-closed.
+    pub fn patch_source(
+        &mut self,
+        source: &str,
+        documents: Vec<Document>,
+        removed: Vec<String>,
+    ) -> Result<SourceUpdate, ContextError> {
+        if source.is_empty()
+            || source.len() > 2048
+            || source.chars().any(char::is_control)
+            || documents.len() > self.limits.max_documents
+            || removed.len() > self.limits.max_documents
+        {
+            return Err(ContextError::InvalidInput);
+        }
+        let mut staged = Self::new(self.domain.clone(), self.limits)?;
+        let mut touched = BTreeSet::new();
+        let mut result = SourceUpdate::default();
+        let mut added_bytes = 0usize;
+        let mut removed_bytes = 0usize;
+        let mut replacements = Vec::new();
+        for id in &removed {
+            if !touched.insert(id.clone()) {
+                return Err(ContextError::InvalidInput);
+            }
+            let old = self.documents.get(id).ok_or(ContextError::InvalidInput)?;
+            if old.document.source != source {
+                return Err(ContextError::InvalidInput);
+            }
+            removed_bytes = removed_bytes
+                .checked_add(old.document.text.len())
+                .ok_or(ContextError::LimitExceeded)?;
+            result.removed += 1;
+        }
+        for document in documents {
+            if document.source != source || !touched.insert(document.id.clone()) {
+                return Err(ContextError::InvalidInput);
+            }
+            match self.documents.get(&document.id) {
+                Some(old) if old.document.source != source => {
+                    return Err(ContextError::InvalidInput);
+                }
+                Some(old) if old.document == document => {
+                    result.unchanged += 1;
+                    continue;
+                }
+                Some(old) => {
+                    removed_bytes = removed_bytes
+                        .checked_add(old.document.text.len())
+                        .ok_or(ContextError::LimitExceeded)?;
+                    result.replaced += 1;
+                    replacements.push(document.id.clone());
+                }
+                None => result.inserted += 1,
+            }
+            added_bytes = added_bytes
+                .checked_add(document.text.len())
+                .ok_or(ContextError::LimitExceeded)?;
+            staged.upsert(document)?;
+        }
+        if result.inserted + result.replaced + result.removed == 0 {
+            result.revision = self.revision;
+            return Ok(result);
+        }
+        let bytes = self
+            .bytes
+            .checked_sub(removed_bytes)
+            .and_then(|value| value.checked_add(added_bytes))
+            .ok_or(ContextError::LimitExceeded)?;
+        let count = self
+            .len()
+            .checked_sub(result.removed)
+            .and_then(|value| value.checked_add(result.inserted))
+            .ok_or(ContextError::LimitExceeded)?;
+        if bytes > self.limits.max_total_bytes || count > self.limits.max_documents {
+            return Err(ContextError::LimitExceeded);
+        }
+        result.revision = self
+            .revision
+            .checked_add(1)
+            .ok_or(ContextError::LimitExceeded)?;
+        for id in removed.into_iter().chain(replacements) {
+            self.unindex(&id);
+        }
+        drop(staged.slots);
+        for (_, node) in staged.documents {
+            self.index(Arc::unwrap_or_clone(node));
+        }
+        self.bytes = bytes;
+        self.revision = result.revision;
+        Ok(result)
+    }
+
     /// Withdraws a document. Incoming hard edges remain so dependents fail closed until repaired.
     pub fn remove(&mut self, id: &str) -> Result<bool, ContextError> {
         let Some(value) = self.documents.get(id) else {

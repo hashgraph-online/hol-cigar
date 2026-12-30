@@ -25,6 +25,26 @@ class SemgrepPolicyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.policy = semgrep_policy.load_policy()
 
+    def test_scan_error_summary_omits_source_and_untrusted_log_content(self) -> None:
+        diagnostic = {
+            "type": ["PartialParsing", [{"text": "private input"}]],
+            "spans": [{"file": "tools/example.py", "start": {"line": 42}}],
+            "message": "diagnostic with private input",
+        }
+        self.assertEqual(
+            semgrep_policy.scan_error_summary(diagnostic),
+            "Semgrep reported PartialParsing in tools/example.py at line 42",
+        )
+        for path in ("/private/input", "../outside", "file\n::warning::message"):
+            self.assertEqual(
+                semgrep_policy.scan_error_summary({**diagnostic, "path": path}),
+                "Semgrep reported PartialParsing",
+            )
+        self.assertEqual(
+            semgrep_policy.scan_error_summary(None),
+            "Semgrep reported unclassified error",
+        )
+
     def test_policy_pins_scanner_upstream_and_effective_ruleset(self) -> None:
         self.assertEqual(
             self.policy["scanner"], {"name": "semgrep", "version": "1.168.0"}
@@ -33,11 +53,11 @@ class SemgrepPolicyTests(unittest.TestCase):
             self.policy["upstream_ruleset"],
             {
                 "canonical": {
-                    "bytes": 2521194,
-                    "sha256": "ff137bb507ca3ad76c135af989f81e62ec35e4169d69883f0ddc34957a6c0bb4",
+                    "bytes": 2521211,
+                    "sha256": "d5c2cc718a123b22bba08c745401d3805b417c1c027de31d3e8c833a1c3854fc",
                 },
                 "canonicalization": "cigar.semgrep-rule-block-order.v1",
-                "retrieved_utc": "2026-12-12T01:47:59Z",
+                "retrieved_utc": "2026-12-29T18:23:37Z",
                 "rule_count": 1074,
                 "url": "https://semgrep.dev/c/p/default",
             },
@@ -45,8 +65,8 @@ class SemgrepPolicyTests(unittest.TestCase):
         self.assertEqual(
             self.policy["effective_ruleset"],
             {
-                "bytes": 2521270,
-                "sha256": "f45ea3f2d8dafcf1d591b7e53373bd8915060e95c6d13949f9e20def6e130898",
+                "bytes": 2521287,
+                "sha256": "ce6180a168b05c6b1abf4d41a1c3998a756c6d6b0630ef8712d07d9f86ab2192",
             },
         )
         self.assertFalse(self.policy["scan"]["use_git_ignore"])

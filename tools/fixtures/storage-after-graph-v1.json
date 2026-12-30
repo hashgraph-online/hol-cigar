@@ -1,0 +1,45 @@
+{
+  "schema": "cigar.storage-after-graph-fixture.v1",
+  "domain": "after-fault-fixture",
+  "nonce": "7777777777777777777777777777777777777777777777777777777777777777",
+  "prior_documents": [
+    {"id": "fact", "source": "docs", "text": "Old control. Café evidence.\r\nsecond line", "start_line": 27},
+    {"id": "obsolete", "source": "docs", "text": "Historical support evidence.", "start_line": 41}
+  ],
+  "current_documents": [
+    {"id": "fact", "source": "docs", "text": "New control. Café evidence.\r\nsecond line", "start_line": 27},
+    {"id": "inserted", "source": "docs", "text": "Newly ingested evidence.", "start_line": 91}
+  ],
+  "notes_documents": [
+    {"id": "ref", "source": "notes", "text": "Independent required evidence.", "start_line": 55},
+    {"id": "counter", "source": "notes", "text": "Independent counterevidence.", "start_line": 73}
+  ],
+  "upserts": [
+    {"id": "fact", "source": "docs", "text": "New control. Café evidence.\r\nsecond line", "start_line": 27},
+    {"id": "inserted", "source": "docs", "text": "Newly ingested evidence.", "start_line": 91}
+  ],
+  "removals": ["obsolete"],
+  "prior_provenance": {"authority": "synthetic-after-fault-docs", "upstream_revision": "one", "observed_at_ms": 1, "valid_until_ms": null, "origin": "host", "derived_from": []},
+  "current_provenance": {"authority": "synthetic-after-fault-docs", "upstream_revision": "two", "observed_at_ms": 1, "valid_until_ms": null, "origin": "host", "derived_from": []},
+  "notes_provenance": {"authority": "synthetic-after-fault-notes", "upstream_revision": "one", "observed_at_ms": 1, "valid_until_ms": null, "origin": "host", "derived_from": []},
+  "seed_edges": [
+    {"from": "fact", "to": "ref", "kind": "requires", "sources": ["docs"]},
+    {"from": "obsolete", "to": "ref", "kind": "supports", "sources": ["docs"]},
+    {"from": "fact", "to": "counter", "kind": "contradicts", "sources": ["docs", "notes"]}
+  ],
+  "prior_versions": {"docs": 4, "notes": 2},
+  "current_versions": {"docs": 5, "notes": 2},
+  "expected_edges": {
+    "counter": [["contradicts", "fact"]],
+    "fact": [["requires", "ref"], ["contradicts", "counter"]],
+    "obsolete": [["supports", "ref"]]
+  },
+  "expected_edge_owners": {"counter": "notes", "fact": "docs", "obsolete": "docs", "ref": "notes"},
+  "recovery_policy": {
+    "natural_allowed_states": ["exact-prior", "exact-current", "refused"],
+    "corrupt_copy_required_state": "refused",
+    "restored_baseline_required_state": "exact-prior",
+    "unknown_proof_authorizes_retry": false,
+    "withdrawn_soft_edge_and_ownership_tombstone_retained": true
+  }
+}

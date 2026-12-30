@@ -366,6 +366,21 @@ same-user substitution after validation is rejected before those changed bytes a
 workspace. Protected storage alone does not bind the site to candidate bytes, a source revision, or
 the final documentation deployment; those qualifications remain separate release gates.
 
+The native context worker builder accepts `--offline-package-vendor` for an
+explicit, independently verified Cargo directory-source input. Use this when
+the offline vendor closure lacks the unpublished `cigar-windows-ipc` package.
+The builder packages that adapter first, copies the vendor input into a fresh
+bounded output directory, and resolves the context archive against the exact
+adapter archive checksum with `--locked --offline`. It rejects symlinks,
+untrusted directory permissions, special files and oversized inputs. The input
+vendor directory, source manifests, source lockfile and produced archives stay
+unchanged. `package-source.json` records copied file hashes and the adapter
+archive checksum; both that receipt and the generated Cargo source configuration
+are included in the build report. The caller must supply the verified vendor
+closure and enforce the native builder's existing process, storage and no-egress
+controls. A successful packaging regression does not qualify a native binary or
+an installed distribution.
+
 Candidate flow:
 
 1. Run `python3 scripts/release/validate_metadata.py --release`, then build every entry in
@@ -410,3 +425,37 @@ The OCI contract validates the outer OCI 1.0 layout and bounded decompressed lay
 checks both Linux architectures, descriptor and diff-ID bindings, non-root runtime identity, safe
 paths/types/modes/ownership, line endings, and the built-in secret/developer-path patterns. Approved
 final-image vulnerability, malware, and endpoint scans remain separate mandatory release evidence.
+
+
+### Installed context-distribution test inputs
+
+`qualify_context_distribution.py prepare` requires an explicit
+`--node-test-dependency-manifest`. Mandatory Python PROV and telemetry test roots
+come from the committed dependency groups and `uv.lock`. The Node test inputs
+remain separate from SDK production dependencies.
+
+For previously acquired local tarballs, generate the authenticated manifest
+without network or npm execution:
+
+```text
+python scripts/release/context_node_test_inputs.py --archive-directory /absolute/owned/node-tarballs --output /absolute/new/node-test-inputs
+python scripts/release/qualify_context_distribution.py prepare --candidate /absolute/candidate --output /absolute/new/installed --platform linux-x64-gnu --runtime current --uv /absolute/uv --npm /absolute/npm --node-test-dependency-manifest /absolute/new/node-test-inputs/manifest.json
+```
+
+The archive directory must contain the six standard npm-pack filenames selected
+from the committed pnpm lock. The generator checks exact versions, lock SHA512
+integrity, archive SHA256/size and package identity before exclusively publishing
+`manifest.json`. Acquisition is an explicit, separate online phase:
+
+```text
+python scripts/release/context_node_test_inputs.py --acquire --output /absolute/new/node-test-inputs --npm /absolute/npm
+```
+
+This invokes one maintained Runner command with all six exact npm-pack specs,
+empty owned npm configs and ignored package scripts. It authenticates the result
+before publication. CI routes this manifest into both native-host and Linux
+container prepare calls. Offline installed execution still uses the original
+OS network-denial policy; acquisition success is not installed qualification.
+Local qualification must use its registered finite owner/Runner adapter,
+resource limits and source closure. The standard Runner's 900-second command
+bound is not an autonomous descendant-cleanup or memory-quota claim.

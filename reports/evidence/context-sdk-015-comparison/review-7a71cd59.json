@@ -1,0 +1,305 @@
+{
+  "contract": "CHECK-001",
+  "review": "7A71CD59-10A7-478D-B70A-0EA222939187",
+  "status": "passed",
+  "scope": "Signed 0.14.2 wheel and npm installation, local 0.15.0 source candidate, and the public Node entry in the supplied checkout on darwin-arm64.",
+  "tested_source": {
+    "commit": "de92966fc4344dd4ba9a44c5ec3f8e5ca7939c1f",
+    "tree": "41942fee2c71cd997ec754f67300baa2de3551c5",
+    "git_archive_tar_sha256": "e571dee28b119b82cbded1fe4b08561d687330997451e2d1d56579fff83edd03",
+    "integration_merge": "c88393494e7aaaa296611d01185de1cdb20992d9",
+    "merge_parents": [
+      "3f6b8e28cc93fa1e8442a407474e71b42999c427",
+      "4637083e5ac1774bfe057d59a8642eca6f29391c"
+    ],
+    "candidate_release_worker_sha256": "9ff19c555ae330f70bad9746c62d614cccfa4afa851741c5e2412c7fb77950ee"
+  },
+  "signed_baseline": {
+    "source": "4637083e5ac1774bfe057d59a8642eca6f29391c",
+    "attested_manifest_sha256": "517fcd49a0cd21ed3b50ce43b46076f2e65e2173766ce1a2ab2e7c0f2cd64ad8",
+    "checked_distribution_files": {
+      "hol_cigar-0.14.2-py3-none-macosx_11_0_arm64.whl": "5b4b1bf3a2003090fa3be022d4c9cf1b99ffb15122e0b340e940ddaa838c3a76",
+      "hol-org-cigar-0.14.2.tgz": "de2592ded66f0d41f6def384fe8269c346e24a963d553f5a9aba827d5f038660",
+      "qualification-evidence.tar.gz": "9c04802ae06a08b58e46635e827bd0a26bb090cc3470efb80f521ca43cc72652"
+    },
+    "original_attestation_receipt": "check-001.json"
+  },
+  "parity": {
+    "combinations_per_cohort": [
+      "signed Python wheel",
+      "signed npm package",
+      "candidate Python SDK",
+      "fresh candidate Node package"
+    ],
+    "cohorts": {
+      "current": {
+        "python": "3.14.7",
+        "node": "v24.22.1",
+        "matched_results_per_sdk_release": 172,
+        "exact_snapshots_and_token_counts": 155,
+        "refusals": {
+          "RequiredUnavailable": 7,
+          "BudgetUnsatisfiable": 10
+        },
+        "signed_oracle_sha256": "c7199b769ddb46d132283a968b23638ec4eb8b4e3a17be392946bb065a7ae01e",
+        "receipt": "current/parity.json"
+      },
+      "minimum": {
+        "python": "3.14.0",
+        "node": "v24.22.1",
+        "matched_results_per_sdk_release": 172,
+        "exact_snapshots_and_token_counts": 155,
+        "refusals": {
+          "RequiredUnavailable": 7,
+          "BudgetUnsatisfiable": 10
+        },
+        "signed_oracle_sha256": "c7199b769ddb46d132283a968b23638ec4eb8b4e3a17be392946bb065a7ae01e",
+        "receipt": "minimum/parity.json"
+      }
+    },
+    "total_sdk_results_across_cohorts": 1376
+  },
+  "runtime_policy": {
+    "python": ">=3.14,<3.15",
+    "node_esm": ">=24.22.1 <25",
+    "native_targets": [
+      "darwin-arm64",
+      "darwin-x64",
+      "linux-arm64-gnu",
+      "linux-arm64-musl",
+      "linux-x64-gnu",
+      "linux-x64-musl",
+      "win32-x64"
+    ],
+    "executed_platform": "darwin-arm64",
+    "node_boundary_tests": [
+      "minimum and newer runtime within engine",
+      "outside package engine runtime rejected"
+    ]
+  },
+  "supplied_node_entry": {
+    "import": "@hol-org/cigar/context",
+    "original_entry": {
+      "node": "v24.22.1",
+      "package_version": "0.15.0",
+      "core_version": "0.14.0",
+      "consume_ticket": "undefined",
+      "module": "/Users/construct/Documents/projects/cigar-project/CIGAR/hol-cigar-0.15.0/sdk/typescript/dist/context-api.js"
+    },
+    "original_failures": {
+      "IncompatibleWorker": 172
+    },
+    "rebuilt_entry": {
+      "module": "/Users/construct/Documents/projects/cigar-project/CIGAR/hol-cigar-0.15.0/sdk/typescript/dist/context-api.js",
+      "core_version": "0.15.0",
+      "consume_ticket": true
+    },
+    "additional_matched_cases": 172,
+    "cohort_build_files_verified": 425,
+    "cohort_file_manifest_sha256": "3ad98e63f632f7355c35d1332a80510f52c7a3d3fb6f3f84517dfc10986aba52",
+    "committed_non_test_js_files_matched_in_supplied_checkout": 49,
+    "raw": [
+      "before-release-entry.json",
+      "before-node-corpus.json",
+      "release-node-corpus.json"
+    ]
+  },
+  "live_tickets": {
+    "other_owner": "AccessDenied",
+    "two_simultaneous_owner_attempts": {
+      "consumed": 1,
+      "AccessDenied": 1
+    },
+    "changed_evidence": "Stale",
+    "public_api_tests": {
+      "signed_node": "signed-node-ticket.xml",
+      "signed_python": "signed-python-ticket.xml",
+      "candidate_node": [
+        "entry-and-ticket.xml",
+        "release-node-parallel.xml"
+      ],
+      "candidate_python": [
+        "python-current.xml",
+        "python-minimum.xml"
+      ]
+    },
+    "baseline_worker": "bundled",
+    "candidate_worker_sha256": "9ff19c555ae330f70bad9746c62d614cccfa4afa851741c5e2412c7fb77950ee",
+    "restricted_environment_observations": {
+      "loopback": {
+        "bound": false,
+        "errno": "EPERM"
+      },
+      "python": {
+        "started": false,
+        "error": "Unavailable",
+        "dispatched": false
+      },
+      "node": {
+        "started": false,
+        "error": "Unavailable",
+        "dispatched": false
+      }
+    }
+  },
+  "timeout_regression": {
+    "old_test": "before-slow-entry.xml",
+    "old_error": "ENOENT: no such file or directory, open '/var/folders/my/j33kf_w12wvf2hzwyynqj1ym0000gn/T/cigar-store-fault-entered-SxLto3/entered'",
+    "startup_delay_ms": 1500,
+    "delay_fixture": "slow-fixture-startup.cjs",
+    "corrected_test": "entry-and-ticket.xml",
+    "checks": [
+      "worker read the request before the one-second command clock advanced",
+      "worker PID had exited",
+      "worker_stopped true; output_state unverified_possible; retry reconcile_output"
+    ],
+    "default_parallel_runs": [
+      "candidate-node-parallel.xml",
+      "release-node-parallel.xml"
+    ]
+  },
+  "passing_junit": {
+    "candidate-node-parallel.xml": {
+      "passed_testcases": 476,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "ticket consumption is owner-bound, single-use and rejects stale context",
+        "unknown timeout stops worker and preserves output uncertainty",
+        "queued calls are serialized, bounded, and reject after close",
+        "connection serialization is redacted and routing accepts only literal loopback",
+        "minimum and newer runtime within engine",
+        "outside package engine runtime rejected"
+      ],
+      "node_runner_passed_including_parents": 480
+    },
+    "release-node-parallel.xml": {
+      "passed_testcases": 476,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "ticket consumption is owner-bound, single-use and rejects stale context",
+        "unknown timeout stops worker and preserves output uncertainty",
+        "queued calls are serialized, bounded, and reject after close",
+        "connection serialization is redacted and routing accepts only literal loopback",
+        "minimum and newer runtime within engine",
+        "outside package engine runtime rejected"
+      ],
+      "node_runner_passed_including_parents": 480
+    },
+    "python-current.xml": {
+      "passed_testcases": 888,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+        "test_serializes_threads_and_closes_idempotently",
+        "test_connection_export_is_explicit_redacted_and_literal_loopback_only"
+      ],
+      "additional_passing_subtests": 209
+    },
+    "python-minimum.xml": {
+      "passed_testcases": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "test_consume_ticket_is_atomic_single_use_and_owner_bound",
+        "test_serializes_threads_and_closes_idempotently",
+        "test_connection_export_is_explicit_redacted_and_literal_loopback_only"
+      ]
+    },
+    "entry-and-ticket.xml": {
+      "passed_testcases": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "ticket consumption is owner-bound, single-use and rejects stale context",
+        "unknown timeout stops worker and preserves output uncertainty"
+      ],
+      "node_runner_passed_including_parents": 2
+    },
+    "signed-node-ticket.xml": {
+      "passed_testcases": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "ticket consumption is owner-bound, single-use and rejects stale context"
+      ],
+      "node_runner_passed_including_parents": 1
+    },
+    "signed-python-ticket.xml": {
+      "passed_testcases": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": [
+        "test_consume_ticket_is_atomic_single_use_and_owner_bound"
+      ]
+    },
+    "release-harness-canonical-temp.xml": {
+      "passed_testcases": 93,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_cases": []
+    }
+  },
+  "release_harness_environment": {
+    "initial_report": "release-harness.xml",
+    "failures": 5,
+    "reason": "The default macOS /var temporary path has a symlink ancestor.",
+    "rerun_tmpdir": "/private/tmp",
+    "passing_report": "release-harness-canonical-temp.xml"
+  },
+  "limits": [
+    "The parity builds used the committed SDK and matching explicit native worker. Final 0.15.0 installation across all seven native targets is open.",
+    "Ticket races and graph tests used authenticated same-host loopback. Production tenant isolation and encrypted cross-host deployments have separate verification owners.",
+    "Endurance and independent retrieval and answer-quality measurements remain open."
+  ],
+  "raw_directory": "releases/cigar-0.15.0-comparison-CHECK-001/review-7a71cd59",
+  "raw_sha256": {
+    "before-node-corpus.json": "ed28d0aabd7ef2a1702f05305102e7d6913faa047b4a2b47986e9b871ffb5119",
+    "before-node-ticket.xml": "f395271ab4ddd0211253bf9f146039f5c028030f14951f0616d035f574a921aa",
+    "before-python-ticket.xml": "120c73e69550b8aea894e37508cd05794cb4d37929a2fd134af71d3e902150f3",
+    "before-release-entry.json": "89a03947767467c70af31746333889f4ad8faf166d574b11b3f3856783b31e93",
+    "before-slow-entry.xml": "c85abd79ee0eeaa1e0a59a91dbc138d1e5d9c7e05b9fa9a60fac099bbf06af05",
+    "candidate-node-parallel.xml": "a94ed2cd59a91ea35a4e6db91db570265015951546a593d16381ffb3cc059c9d",
+    "current/cases.json": "f57e4d286f8cb75249a1b4dc12405c8b9c565f0212c64aa5d312a3c4b82b5a9f",
+    "current/node-0.14.2.json": "c5def1cfbe22cecc830335dd715b915f55e91968fb4e61d64b03eb5b1ba1039a",
+    "current/node-0.15.0.json": "fc5695699d4a216291fe6ba6f26425c081654db3184be3d5cdf21984f9602711",
+    "current/node-dist-sha256.json": "3ad98e63f632f7355c35d1332a80510f52c7a3d3fb6f3f84517dfc10986aba52",
+    "current/parity.json": "9144a2e80a7b237a471a15c84897fa797d0aae399e8669ec9dc0495dee236fd6",
+    "current/python-0.14.2.json": "7999db14d8dc69beaacd4d349b3d2c3de5b251a9b761b9a0f75b2d811af63eb6",
+    "current/python-0.15.0.json": "33d61fbe940695f72e0c8d5c747b317c60d8003b513319dc654fb1d8f95ed138",
+    "entry-and-ticket.xml": "0b4affb07d919af56751c105d982507109399a93a495c50b96b4751185fde29a",
+    "minimum/cases.json": "f57e4d286f8cb75249a1b4dc12405c8b9c565f0212c64aa5d312a3c4b82b5a9f",
+    "minimum/node-0.14.2.json": "c5def1cfbe22cecc830335dd715b915f55e91968fb4e61d64b03eb5b1ba1039a",
+    "minimum/node-0.15.0.json": "ddd45837ff5964ed8923b11f4147c22fc99b9c248ce066e17ef71aeeeefb1fc9",
+    "minimum/node-dist-sha256.json": "3ad98e63f632f7355c35d1332a80510f52c7a3d3fb6f3f84517dfc10986aba52",
+    "minimum/parity.json": "b1a2637ddd645e160a130d177d0f6ffebd63e4729c9686141b06f7d9ca6b7bbf",
+    "minimum/python-0.14.2.json": "c2ad9bb3040c2db6477c6ce7c357f38deff3153de004650af0396506e7c67c13",
+    "minimum/python-0.15.0.json": "8d5856efeed25923eef988ce8d7ef59d29971ce6396df2ae72bdf92b0cfaceb9",
+    "python-current.xml": "b9540d08c5fac4a35221b738d7c4512c63f864545899729986ff09704abb1e09",
+    "python-minimum.xml": "3e24793ad37244caac0176bb0dea4b93b42775011642c8b3af3e8b4c7dc753a9",
+    "release-harness-canonical-temp.xml": "4eb8d0f45a99ad760f1299f54a83364871966bd68fba8fb6c95759dae3d38f90",
+    "release-harness.xml": "93b64e184b3c6159ee27257f5632f3fefc4abf41ca909541c5a79c8ee1f8e6f3",
+    "release-node-corpus.json": "1bd66f1c350379828b8d25e4620880af3a39b3d47492effffe1719f5f1e828a0",
+    "release-node-parallel.xml": "1d65b729d6cd91497d33239d742a641fa4b3a4e73630e5f3b731449f8a411b0b",
+    "restricted-startup.json": "fd2483d3ec79bf7f2732f567ec9da0ae659b55fe90a8f8987bcfeb84e8a9f9f8",
+    "signed-node-ticket.xml": "9f02e1701e974add4b3d12343f39fd9dbcb8b59d3e23fa85afb6b67a2fd3c318",
+    "signed-python-ticket.xml": "29653f81387a8944e318b90be830c1540e216e40095602ed7230ebab3ac7c9cf",
+    "slow-fixture-startup.cjs": "7bf02884e4eaf948d36900b120535d136d762f8972cffd55f59682b8a3e13749"
+  },
+  "portable_evidence": {
+    "file": "review-7a71cd59.tar.gz",
+    "members": 31,
+    "bytes": 268344,
+    "sha256": "3753cfd7e37b0f696048c192c66d6418c10bfe517273c50ac45588d2796511d8"
+  }
+}

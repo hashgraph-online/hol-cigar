@@ -32,8 +32,26 @@ impl TestDirectory {
         &self.path
     }
 }
+pub(super) fn private_tempdir() -> TempDir {
+    #[cfg(unix)]
+    let directory = tempfile::Builder::new()
+        .permissions(fs::Permissions::from_mode(0o700))
+        .tempdir();
+    #[cfg(windows)]
+    let directory = tempfile::tempdir();
+    directory.unwrap()
+}
+
+#[cfg(unix)]
+#[test]
+fn fixture_parent_is_owner_private() {
+    let parent = private_tempdir();
+    let mode = parent.path().metadata().unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o700);
+}
+
 fn private_directory() -> TestDirectory {
-    let parent = tempfile::tempdir().unwrap();
+    let parent = private_tempdir();
     let path = parent.path().join("store");
     #[cfg(unix)]
     fs::DirBuilder::new().mode(0o700).create(&path).unwrap();
@@ -85,6 +103,7 @@ fn change(broker: &mut ContextBroker, text: &str) -> Event {
         )
         .unwrap();
     Event {
+        receipt: None,
         operation: Operation::ReplaceSource,
         epoch: broker.epoch().into(),
         expected: BTreeMap::from([("docs".into(), expected)]),
@@ -104,6 +123,109 @@ fn grant(broker: &mut ContextBroker) -> crate::broker::BrokerCredential {
             lease_ms: 60_000,
         })
         .unwrap()
+}
+
+#[test]
+fn growing_retention_preserves_pruned_anchor_and_resumes_pruning_at_new_bound() {
+    use super::super::Persistence;
+    for rows in [false, true] {
+        let directory = private_directory();
+        let mut opts = options(&directory);
+        let start = |opts: BrokerStorageOptions| {
+            if rows {
+                Persistence::open_rows(
+                    "durable-test".into(),
+                    GraphLimits::default(),
+                    BrokerLimits::default(),
+                    opts,
+                )
+            } else {
+                Persistence::open(
+                    "durable-test".into(),
+                    GraphLimits::default(),
+                    BrokerLimits::default(),
+                    Some(opts),
+                )
+            }
+        };
+        let (mut broker, mut store, _) = start(opts.clone()).unwrap();
+        for index in 0..8 {
+            let event = change(&mut broker, &format!("evidence {index}"));
+            store.commit(&broker, event, 0).unwrap();
+        }
+        let old_epoch = broker.epoch().to_owned();
+        drop(store);
+        let state = || {
+            let connection = Connection::open_with_flags(
+                directory.path().join("broker.sqlite3"),
+                OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )
+            .unwrap();
+            let (meta, journal) = if rows {
+                ("row_meta", "row_journal")
+            } else {
+                ("broker_meta", "broker_journal")
+            };
+            let (sequence, anchor, digest): (i64, i64, String) = connection
+                .query_row(
+                    &format!("SELECT sequence,anchor_sequence,anchor_digest FROM {meta}"),
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .unwrap();
+            let count: i64 = connection
+                .query_row(&format!("SELECT count(*) FROM {journal}"), [], |row| {
+                    row.get(0)
+                })
+                .unwrap();
+            (sequence, anchor, digest, count)
+        };
+        let initial = state();
+        assert_eq!((initial.0, initial.1, initial.3), (9, 6, 3));
+        opts.max_journal_records = 7;
+        let (mut broker, mut store, restored) = start(opts.clone()).unwrap();
+        assert!(restored);
+        assert_ne!(broker.epoch(), old_epoch);
+        drop(store);
+        let grown = state();
+        assert_eq!((grown.0, grown.1, grown.3), (10, 6, 4));
+        assert_eq!(grown.2, initial.2);
+        let (broker_again, reopened, _) = start(opts.clone()).unwrap();
+        broker = broker_again;
+        store = reopened;
+        for index in 8..12 {
+            let event = change(&mut broker, &format!("evidence {index}"));
+            store.commit(&broker, event, 0).unwrap();
+        }
+        drop(store);
+        let bounded = state();
+        assert_eq!((bounded.0, bounded.1, bounded.3), (15, 8, 7));
+        let (mut broker, store, _) = start(opts.clone()).unwrap();
+        assert_eq!(broker.host_source_revision("docs").unwrap().version, 12);
+        let credential = grant(&mut broker);
+        assert!(
+            broker
+                .compile(
+                    &credential,
+                    &ContextRequest {
+                        query: "evidence".into(),
+                        ..ContextRequest::default()
+                    },
+                    &Utf8ByteCounter
+                )
+                .unwrap()
+                .rendered
+                .contains("evidence 11")
+        );
+        drop(store);
+        let before = fs::read(directory.path().join("broker.sqlite3")).unwrap();
+        opts.max_journal_records = 2;
+        assert!(start(opts).is_err());
+        assert_eq!(
+            before,
+            fs::read(directory.path().join("broker.sqlite3")).unwrap()
+        );
+    }
 }
 
 #[cfg(windows)]
@@ -154,7 +276,7 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
     };
     let (mut broker, mut persistence, _) = start();
     let original = change(&mut broker, "old committed evidence");
-    persistence.commit(&broker, original).unwrap();
+    persistence.commit(&broker, original, 0).unwrap();
     let source = broker.host_source_revision("docs").unwrap();
     let begin = HostCommand::BeginSourceReplace {
         source: "docs".into(),
@@ -235,7 +357,7 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
         .unwrap()
         .unwrap();
     let receipt = broker.host_commit_source_replace(&transaction).unwrap();
-    persistence.commit(&broker, event).unwrap();
+    persistence.commit(&broker, event, 0).unwrap();
     let after: i64 = persistence
         .store
         .as_ref()
@@ -267,6 +389,12 @@ fn source_batches_write_one_committed_image_and_restore_no_pending_staging() {
 
 #[test]
 fn network_context_review_and_source_are_journaled_and_restore_together() {
+    for rows in [false, true] {
+        round_trip_network_review(rows);
+    }
+}
+
+fn round_trip_network_review(rows: bool) {
     use super::super::Persistence;
     use crate::broker::protocol::HostCommand;
     use crate::{EncryptedNetworkContextPackage, NETWORK_CONTEXT_PACKAGE_SCHEMA_V1};
@@ -274,6 +402,15 @@ fn network_context_review_and_source_are_journaled_and_restore_together() {
     let directory = private_directory();
     let opts = options(&directory);
     let start = || {
+        if rows {
+            return Persistence::open_rows(
+                "durable-network-context".into(),
+                GraphLimits::default(),
+                BrokerLimits::default(),
+                opts.clone(),
+            )
+            .unwrap();
+        }
         Persistence::open(
             "durable-network-context".into(),
             GraphLimits::default(),
@@ -307,7 +444,7 @@ fn network_context_review_and_source_are_journaled_and_restore_together() {
     };
     let event = persistence.prepare(&broker, &submit).unwrap().unwrap();
     broker.host_submit_network_context(package).unwrap();
-    persistence.commit(&broker, event).unwrap();
+    persistence.commit(&broker, event, 0).unwrap();
     let review = HostCommand::NetworkContextReview {
         package_id: "network-package".into(),
         decision: "admit".into(),
@@ -317,7 +454,7 @@ fn network_context_review_and_source_are_journaled_and_restore_together() {
     broker
         .host_review_network_context("network-package", "admit", None)
         .unwrap();
-    persistence.commit(&broker, event).unwrap();
+    persistence.commit(&broker, event, 0).unwrap();
     let expected = broker.host_source_revision(source).unwrap();
     let provenance = provenance();
     let install = HostCommand::NetworkContextInstallSource {
@@ -337,7 +474,7 @@ fn network_context_review_and_source_are_journaled_and_restore_together() {
             provenance,
         )
         .unwrap();
-    persistence.commit(&broker, event).unwrap();
+    persistence.commit(&broker, event, 0).unwrap();
     drop(persistence);
     drop(broker);
 
@@ -360,7 +497,7 @@ fn network_context_review_and_source_are_journaled_and_restore_together() {
 
 #[test]
 fn private_directory_creation_is_explicit_and_never_creates_missing_parents() {
-    let parent = tempfile::tempdir().unwrap();
+    let parent = private_tempdir();
     let directory = parent.path().join("store");
     let mut options = BrokerStorageOptions::new(&directory);
     assert!(open(options.clone()).is_err());
@@ -526,6 +663,23 @@ fn crash_child() {
 }
 
 #[test]
+fn checkpoint_verification_reports_row_format_as_integrity_mismatch() {
+    let directory = private_directory();
+    let opts = options(&directory);
+    let domain = "durable-test";
+    let graph = GraphLimits::default();
+    let limits = BrokerLimits::default();
+    drop(rows::Rows::open(domain.into(), graph, limits, opts.clone()).unwrap());
+    let file = directory.path().join("broker.sqlite3");
+    let original = fs::read(&file).unwrap();
+
+    let result = Store::offline(domain.into(), graph, limits, opts.clone());
+    assert_eq!(result.err(), Some(integrity()));
+    assert_eq!(open(opts).err(), Some(integrity()));
+    assert_eq!(fs::read(file).unwrap(), original);
+}
+
+#[test]
 fn corruption_and_unknown_schema_are_rejected_without_reset() {
     for sql in [
         "UPDATE broker_meta SET checkpoint=x'00'",
@@ -605,6 +759,7 @@ fn maximum_escaped_source_locators_fit_durable_relation_receipts() {
             )
             .unwrap();
         let event = Event {
+            receipt: None,
             operation: Operation::ReplaceSource,
             epoch: broker.epoch().into(),
             expected: BTreeMap::from([(source.clone(), before)]),
@@ -629,6 +784,7 @@ fn maximum_escaped_source_locators_fit_durable_relation_receipts() {
         )
         .unwrap();
     let event = Event {
+        receipt: None,
         operation: Operation::SetEdge,
         epoch: broker.epoch().into(),
         expected,
