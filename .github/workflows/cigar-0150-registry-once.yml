@@ -11,40 +11,53 @@ defaults:
   run:
     shell: bash --noprofile --norc -euo pipefail {0}
 jobs:
-  check:
-    if: github.repository == 'hashgraph-online/hol-cigar' && github.ref == 'refs/heads/ci/cigar-0150-registry-21b4ecad' && github.run_attempt == 1
+  distribution-check:
+    if: github.repository == 'hashgraph-online/hol-cigar' && github.ref == 'refs/heads/ci/cigar-0150-registry-21b4ecad' && github.run_attempt == 1 && github.event.before == '92ce0af49b1dcfeb4322309747c508af4dcce02b'
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 12
     permissions:
       contents: read
       actions: read
     steps:
-      - name: Check exact commit and existing publication workflows
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: 21b4ecad68b47a9cfe093dff4b108e6a7c7bfb11
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.14.7"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.22.1"
+      - name: Verify the merged source and workflow run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/hashgraph-online/hol-cigar/commits/main --jq .sha)" = "21b4ecad68b47a9cfe093dff4b108e6a7c7bfb11"
-          test "$(gh api repos/hashgraph-online/hol-cigar/commits/21b4ecad68b47a9cfe093dff4b108e6a7c7bfb11 --jq .commit.tree.sha)" = "f1dae3e2031295866c52c737c352e5eb4d41ad78"
-          for workflow in context-sdk-release.yml publish-hol-cigar.yml stage-hol-cigar-npm.yml context-registry-readback.yml; do
-            state="$(gh api "repos/hashgraph-online/hol-cigar/actions/workflows/${workflow}" --jq .state)"
-            echo "${workflow} ${state}"
-            test "${state}" = active
-          done
-      - name: Verify npm and PyPI targets are available
+          test "$(git rev-parse HEAD)" = "21b4ecad68b47a9cfe093dff4b108e6a7c7bfb11"
+          test "$(gh api repos/hashgraph-online/hol-cigar/actions/runs/53036662269 --jq 'select(.conclusion == "success" and .head_branch == "main" and .event == "push" and .path == ".github/workflows/npm-sdk-readiness.yml") | .head_sha')" = "21b4ecad68b47a9cfe093dff4b108e6a7c7bfb11"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53036662269
+          name: context-sdk-release-release
+          path: ${{ runner.temp }}/candidate
+      - name: Recheck the unsigned build, installed checks and current advisories
         run: |
-          python3 -I -B - <<'PY'
-          import json, urllib.request
-          def read(url):
-              with urllib.request.urlopen(url,timeout=35) as response:
-                  return json.load(response)
-          pypi=read("https://pypi.org/pypi/hol-cigar/json")
-          npm=read("https://registry.npmjs.org/@hol-org%2Fcigar")
-          print("PyPI hol-cigar latest",pypi['info']['version'],"0.15.0 present",'0.15.0' in pypi['releases'])
-          print("npm @hol-org/cigar dist-tags",npm['dist-tags'],"0.15.0 present",'0.15.0' in npm['versions'])
-          if pypi["info"]["name"]!="hol-cigar" or npm["name"]!="@hol-org/cigar":
-              raise SystemExit("Unexpected package identity")
-          if "0.15.0" in pypi["releases"] or "0.15.0" in npm["versions"]:
-              raise SystemExit("A target version is occupied")
-          if pypi["info"]["version"]!="0.14.2" or npm["dist-tags"]["latest"]!="0.14.0":
-              raise SystemExit("Unexpected current release. Check before progressing.")
-          PY
+          python3 scripts/release/context_sdk_release.py verify --check-advisories \
+            --directory "${RUNNER_TEMP}/candidate" --commit "21b4ecad68b47a9cfe093dff4b108e6a7c7bfb11"
+          cd "${RUNNER_TEMP}/candidate" || exit 1
+          sha256sum hol_cigar-0.15.0*.whl hol_cigar-0.15.0.tar.gz hol-org-cigar-0.15.0.tgz release-manifest.json
+      - name: Validate all PyPI archives with Twine
+        run: |
+          cd "${RUNNER_TEMP}/candidate" || exit 1
+          wheels=(hol_cigar-0.15.0-*.whl)
+          test "${#wheels[@]}" = 7
+          python3 -m pip install --disable-pip-version-check --no-input twine==7.0.0
+          python3 -m twine check --strict "${wheels[@]}" hol_cigar-0.15.0.tar.gz
+      - name: Run npm staging in dry-run mode with no publishing credentials
+        run: |
+          cd "${RUNNER_TEMP}/candidate" || exit 1
+          test -f hol-org-cigar-0.15.0.tgz
+          npm install --global --ignore-scripts npm@12.0.2
+          test "$(npm --version)" = "12.0.2"
+          npm stage publish --dry-run --ignore-scripts --access public --tag latest ./hol-org-cigar-0.15.0.tgz
