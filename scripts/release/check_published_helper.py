@@ -7,6 +7,7 @@ crates.io copy of the same version lacks a function that hol-cigar calls.
 
 from __future__ import annotations
 
+import argparse
 import io
 import sys
 import tarfile
@@ -14,6 +15,8 @@ import tomllib
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+from release_lib import ReleaseError, reject_evidence_directory
 
 ROOT = Path(__file__).resolve().parents[2]
 CRATE = "hol-cigar-windows-ipc"
@@ -48,6 +51,19 @@ def changed(local: dict[str, bytes], published: dict[str, bytes]) -> list[str]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--evidence-dir",
+        type=Path,
+        help="reserved; this check does not emit release evidence",
+    )
+    try:
+        reject_evidence_directory(
+            parser.parse_args().evidence_dir, "published helper check"
+        )
+    except ReleaseError as error:
+        print(f"published helper check: {error}", file=sys.stderr)
+        return 1
     crate = ROOT / "crates/cigar-windows-ipc"
     version = tomllib.loads((crate / "Cargo.toml").read_text())["package"]["version"]
     url = f"https://static.crates.io/crates/{CRATE}/{CRATE}-{version}.crate"

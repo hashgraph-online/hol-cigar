@@ -70,6 +70,7 @@ class SourceOnlyEntrypointTests(unittest.TestCase):
             ("product_version.py", "check", "--root", str(ROOT)),
             ("post_beta_profile.py", "check", "--root", str(ROOT)),
             ("check_context_version.py",),
+            ("check_published_helper.py",),
             ("check_python_coverage.py", "/tmp/not-opened-coverage.json"),
             (
                 "prepare_benchmark_counter.py",
