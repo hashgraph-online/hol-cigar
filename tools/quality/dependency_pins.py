@@ -31,8 +31,28 @@ def digest(value, size):
     return len(base64.b64decode(value, validate=True)) == size
 
 
+def check_zruntime_split(packages, path):
+    """Restrict the cargo-deny compatibility entry to the two known edges."""
+    versions = {p["version"] for p in packages if p["name"] == "zruntime"}
+    if len(versions) < 2:
+        return
+    consumers = {
+        (p["name"], dep)
+        for p in packages
+        for dep in p.get("dependencies", [])
+        if dep == "zruntime" or dep.startswith("zruntime ")
+    }
+    if versions != {"0.2.5", "0.3.0"} or consumers != {
+        ("secret-service", "zruntime 0.2.5"),
+        ("zbus", "zruntime 0.3.0"),
+    }:
+        raise ValueError(f"Unreviewed zruntime compatibility split in {path}")
+
+
 def cargo(data, path):
-    for item in tomllib.loads(data)["package"]:
+    packages = tomllib.loads(data)["package"]
+    check_zruntime_split(packages, path)
+    for item in packages:
         if "source" not in item:  # Local workspace or patched path
             continue
         require(item["source"] == CARGO_REGISTRY, path)

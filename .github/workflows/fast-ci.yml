@@ -85,6 +85,11 @@ jobs:
             "${canonical_temp}/cigar-fast-source-target" \
             >>"${GITHUB_ENV}"
 
+      - name: Test command approvals and receipt verification
+        run: |
+          python3 -B -m unittest tools.quality.tests.test_ci_tool_authority
+          /usr/bin/python3 -B -m unittest discover -s crates/xtask/tests -p 'test_command_plane_evidence.py'
+
       - name: Prepare private source-quality tool inputs
         uses: ./.github/actions/setup-xtask-authority
         with:
@@ -443,6 +448,32 @@ jobs:
             "${canonical_temp}/cigar-main-matrix-evidence" \
             >>"${GITHUB_ENV}"
 
+      - name: Prepare private merge-matrix tool inputs
+        uses: ./.github/actions/setup-xtask-authority
+        with:
+          lane: merge-matrices
+
+      - name: Stage the Docker and Kubernetes clients for tool review
+        run: |
+          umask 077
+          tools="${CIGAR_CI_TOOL_ROOT}/matrix-bin"
+          mkdir -m 0700 "${tools}"
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location \
+            --output "${tools}/docker.tgz" \
+            https://download.docker.com/mac/static/stable/aarch64/docker-29.10.2.tgz
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location \
+            --output "${tools}/kubectl" \
+            https://dl.k8s.io/release/v1.38.0/bin/darwin/arm64/kubectl
+          printf '%s  %s\n' \
+            'd014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6' "${tools}/docker.tgz" \
+            '6a684d35df8804a63611144380b918cbcc0874a316f0c41917fbb1c167b2b978' "${tools}/kubectl" \
+            | /usr/bin/shasum -a 256 --check
+          tar -xzOf "${tools}/docker.tgz" docker/docker > "${tools}/docker"
+          chmod 0500 "${tools}/docker" "${tools}/kubectl"
+          # Use private single-link copies instead of Homebrew aliases or system hardlinks.
+          install -m 0500 /usr/bin/shasum /usr/bin/openssl "${tools}/"
+          printf '%s\n' "${tools}" >> "${GITHUB_PATH}"
+
       - name: Install pinned matrix tools
         run: |
           cargo install cargo-nextest --version 0.9.140 --locked
@@ -466,8 +497,15 @@ jobs:
           printf 'CIGAR_TEST_WORKER=%s\n' "${CARGO_TARGET_DIR}/release/cigar-context-worker" >>"${GITHUB_ENV}"
           printf 'CIGAR_TEST_STALLED_WORKER=%s\n' "${RUNNER_TEMP}/cigar-stalled-worker" >>"${GITHUB_ENV}"
 
+      - name: Collect merge-matrix tool review proposal
+        uses: ./.github/actions/collect-xtask-authority
+        with:
+          lane: merge-matrices
+
       - name: Run all native non-fuzz non-soak merge matrices offline
+        id: matrices
         env:
+          CIGAR_CI_TOOL_APPROVAL: ${{ vars.CIGAR_CI_MERGE_MATRICES_APPROVAL }}
           CARGO_NET_OFFLINE: "true"
           GONOSUMDB: "*"
           GOPROXY: "off"
@@ -479,14 +517,15 @@ jobs:
           evidence_parent="${CIGAR_MAIN_EVIDENCE_PARENT}"
           test ! -e "${evidence_parent}"
           mkdir -m 0700 "${evidence_parent}"
-          cargo xtask --evidence-dir "${evidence_parent}/compatibility" test compatibility
-          cargo xtask --evidence-dir "${evidence_parent}/integration" test integration
-          cargo xtask --evidence-dir "${evidence_parent}/e2e" test e2e
-          cargo xtask --evidence-dir "${evidence_parent}/security" test security
-          cargo xtask --evidence-dir "${evidence_parent}/offline" test offline
-          cargo xtask --evidence-dir "${evidence_parent}/models" test models
-          cargo xtask --evidence-dir "${evidence_parent}/chaos" test chaos
-          cargo xtask --evidence-dir "${evidence_parent}/migrations" test migrations
+          for suite in compatibility integration e2e security offline models chaos migrations; do
+            python3 -B -I tools/quality/ci_tool_authority.py run \
+              --lane merge-matrices --root "${CIGAR_CI_TOOL_ROOT}" \
+              --command-id "test-${suite}" --evidence-dir "${evidence_parent}/${suite}"
+            if [[ "${suite}" == "compatibility" ]]; then
+              printf 'receipts=true\n' >> "${GITHUB_OUTPUT}"
+            fi
+          done
+          unset CIGAR_CI_TOOL_APPROVAL
           python3 tools/quality/run_matrix.py \
             --matrix tests/installation/matrix-v1.json \
             --profile local \
@@ -496,7 +535,7 @@ jobs:
             --output result.json
 
       - name: Preserve content-free merge-matrix receipts
-        if: ${{ always() }}
+        if: ${{ always() && (steps.matrices.outcome == 'success' || steps.matrices.outputs.receipts == 'true') }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos-main-matrix-receipts

@@ -23,7 +23,9 @@ REAL_OBSERVED_TOOL = MODULE.observed_tool
 NODE_PLUGIN = MODULE.NODE_PLUGIN
 
 
-class CiToolAuthorityTests(unittest.TestCase):
+class CiAuthorityFixture(unittest.TestCase):
+    lane = "source-quality"
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.native_fixture = tempfile.TemporaryDirectory(
@@ -52,7 +54,6 @@ class CiToolAuthorityTests(unittest.TestCase):
         self.base = Path(self.temporary.name).resolve(strict=True)
         self.base.chmod(0o700)
         self.root = self.base / "authority"
-        self.lane = "source-quality"
         actions = []
         for name in ("github-env", "github-path"):
             path = self.base / name
@@ -137,6 +138,8 @@ class CiToolAuthorityTests(unittest.TestCase):
             os.environ, {"CIGAR_CI_TOOL_APPROVAL": json.dumps(document)}
         )
 
+
+class CiToolAuthorityTests(CiAuthorityFixture):
     def test_prepare_creates_private_external_roots_without_overriding_shell_home(
         self,
     ) -> None:
@@ -530,6 +533,87 @@ class CiToolAuthorityTests(unittest.TestCase):
                 with self.assertRaises(MODULE.authority.ToolAuthorityError):
                     MODULE.verify(self.args("verify"))
                 verify_record.assert_not_called()
+
+
+class MergeMatrixAuthorityTests(CiAuthorityFixture):
+    lane = "merge-matrices"
+
+    def test_each_merge_command_uses_its_own_manifest_and_actual_report(self) -> None:
+        suites = (
+            "compatibility",
+            "integration",
+            "e2e",
+            "security",
+            "offline",
+            "models",
+            "chaos",
+            "migrations",
+        )
+        document = self.proposal()["approval_candidate"]
+        self.assertEqual(set(document["routes"]), {f"test-{suite}" for suite in suites})
+        with self.approved(document):
+            for suite in suites:
+                command = f"test-{suite}"
+                args = self.args("run", command)
+                args.evidence_dir /= suite
+                with (
+                    self.subTest(command=command),
+                    mock.patch.object(MODULE.subprocess, "run") as execute,
+                ):
+                    MODULE.run(args)
+                    launch, reopen = execute.call_args_list
+                    self.assertEqual(launch.args[0][-2:], ["test", suite])
+                    self.assertIn(command, reopen.args[0])
+                    target = self.root / f"{command}.approved-authority.json"
+                    payload = target.read_bytes()
+                    digest = hashlib.sha256(payload).hexdigest()
+                    selectors = [launch.kwargs["env"][key] for key in MODULE.SELECTORS]
+                    self.assertEqual(selectors, [str(target), digest])
+                    self.assertNotIn("CIGAR_CI_TOOL_APPROVAL", launch.kwargs["env"])
+                    binding = {
+                        "command_id": command,
+                        "review_status": "operator-reviewed",
+                        "manifest": {"bytes": len(payload), "sha256": digest},
+                        "tools": {
+                            name: self.tools[name]["sha256"]
+                            for name in MODULE.authority.ROUTE_TOOLS[command]
+                        },
+                        "executions": [{"tool": "python3"}],
+                    }
+                    folder = args.evidence_dir / "command-plane"
+                    folder.mkdir(parents=True, mode=0o700)
+                    MODULE.write_new(
+                        folder / f"{command}.receipt.json", {"tool_authority": binding}
+                    )
+                    args.action = "verify"
+                    with mock.patch.object(
+                        MODULE, "verify_record", return_value={}
+                    ) as verify:
+                        MODULE.verify(args)
+                        report = "migration" if suite == "migrations" else suite
+                        self.assertEqual(
+                            verify.call_args.kwargs["attachment_relative"],
+                            f"quality/{report}-matrix-result.v1.json",
+                        )
+
+    def test_review_cannot_be_missing_incomplete_or_reused_across_lanes(self) -> None:
+        proposal = self.proposal()
+        incomplete = copy.deepcopy(proposal["approval_candidate"])
+        del incomplete["routes"]["test-security"]
+        wrong_lane = dict(proposal["approval_candidate"], lane="source-quality")
+        for payload in (
+            "",
+            json.dumps(proposal),
+            json.dumps(incomplete),
+            json.dumps(wrong_lane),
+        ):
+            with (
+                mock.patch.dict(os.environ, {"CIGAR_CI_TOOL_APPROVAL": payload}),
+                mock.patch.object(MODULE.subprocess, "run") as execute,
+                self.assertRaises(MODULE.authority.ToolAuthorityError),
+            ):
+                MODULE.run(self.args("run", "test-compatibility"))
+            execute.assert_not_called()
 
 
 if __name__ == "__main__":

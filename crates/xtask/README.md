@@ -163,7 +163,8 @@ blocker rather than release evidence.
 
 ### Hosted macOS CI bootstrap contract
 
-The guarded `fast-ci.yml` source-quality and `security.yml` dependency-policy/coverage jobs use
+The guarded `fast-ci.yml` source-quality and merge-matrix jobs and the `security.yml`
+dependency-policy and coverage jobs use
 `tools/quality/ci_tool_authority.py`. The shared setup action creates eight private cache roots
 outside the checkout and hydrates the pinned Rust toolchain there. Existing locked hydration steps
 populate these roots before collection. The generation route explicitly includes Node because
@@ -200,8 +201,9 @@ over between commits. Tool-byte, tool-path or runner-family changes require a ne
 never satisfy this bootstrap contract. Omitting `CIGAR_XTASK_TOOL_INPUTS`, using an authority for a
 different route, or supplying a stale/wrong digest always blocks execution.
 
-Collection publishes `xtask-tool-review-source-quality`, `xtask-tool-review-dependency-policy`
-and `xtask-tool-review-coverage` artifacts. Each contains canonical observed tool manifests,
+Collection publishes `xtask-tool-review-source-quality`, `xtask-tool-review-dependency-policy`,
+`xtask-tool-review-coverage` and `xtask-tool-review-merge-matrices` artifacts.
+Each contains canonical observed tool manifests,
 source-bound authority proposals and `proposal.json` (the observed source, runner image and
 authority digests are recorded under `observed` for the reviewer). Its `approval_status` is always
 `unapproved-observation`; collection exports no execution selector and cannot turn a missing
@@ -218,6 +220,15 @@ repository Actions variable:
 | `source-quality` | `CIGAR_CI_SOURCE_QUALITY_APPROVAL` |
 | `dependency-policy` | `CIGAR_CI_DEPENDENCY_POLICY_APPROVAL` |
 | `coverage` | `CIGAR_CI_COVERAGE_APPROVAL` |
+| `merge-matrices` | `CIGAR_CI_MERGE_MATRICES_APPROVAL` |
+
+The merge job runs on pushes to `main`. Its first run collects the proposal even if
+the approval variable is empty. Review all eight routes, including the pinned Docker
+and Kubernetes clients used in the chaos and migration tool lists. The job stages
+the clients without starting a daemon or connecting to a cluster. After independent
+review, store the reviewed JSON in the variable and rerun the failed job. Each command
+uses its own manifest and the verifier reopens that suite's report under `quality/`.
+The installation matrix runs separately after all eight receipts pass.
 
 The JSON schema is `cigar.ci-xtask-approval.v2`, with exactly `schema_version`, `lane`, `runner`
 and `routes`. `runner` names the runner family (`image_os`, `system`, `architecture`), not the
