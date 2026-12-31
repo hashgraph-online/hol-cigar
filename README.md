@@ -30,33 +30,64 @@ connect to a CIGAR server you choose.
 
 ## Install CIGAR
 
+**CIGAR 0.15.0 is available for [Rust](https://crates.io/crates/hol-cigar/0.15.0).**
+The signed GitHub release, PyPI wheels and npm package for 0.15.0 are still pending.
+The commands below use published versions. The Python and TypeScript guides in this
+checkout also describe the [upcoming SDK changes](#release-history).
+
 | Language | Package | Install |
 | --- | --- | --- |
-| Rust | [`hol-cigar`](https://crates.io/crates/hol-cigar) | `cargo add hol-cigar` |
+| Rust | [`hol-cigar`](https://crates.io/crates/hol-cigar) | `cargo add hol-cigar@0.15.0 --features bpe` |
 | Python 3.14 | [`hol-cigar`](https://pypi.org/project/hol-cigar/) | `python3.14 -m pip install --upgrade 'hol-cigar==0.14.2'` |
 | Node.js `>=24.22.1 <25` | [`@hol-org/cigar`](https://www.npmjs.com/package/@hol-org/cigar) | `npm install --save-exact @hol-org/cigar@0.14.0` |
 
 ### Rust
 
+The `bpe` feature enables exact o200k_base token counts. To use it with Cargo, run
+the command above or add this dependency to `Cargo.toml`.
+
 ```toml
 [dependencies]
-hol-cigar = "0.14.2"
+hol-cigar = { version = "0.15.0", features = ["bpe"] }
 ```
+
+Suppose a coding agent has 512 tokens and needs both a retry rule and the API contract
+it depends on. Reserving 128 tokens for the answer and 64 for tools leaves 320 for
+evidence. In 0.15.0, `preflight_budget` checks whether both documents and their citations
+fit before the agent compiles the context. Try this in `src/main.rs`.
 
 ```rust
-use hol_cigar::{ContextGraph, ContextRequest, Document, EdgeKind, GraphLimits, Utf8ByteCounter};
+use hol_cigar::{
+    ContextGraph, ContextRequest, Document, EdgeKind, GraphLimits, ModelBudget, O200kTokenizer,
+};
 
-let mut graph = ContextGraph::new("my-project", GraphLimits::default())?;
-graph.upsert(Document::new("retry", "src/retry.rs", "Retry only idempotent operations."))?;
-graph.upsert(Document::new("contract", "docs/api.md", "A retry must keep the original operation ID."))?;
-graph.link("retry", "contract", EdgeKind::Requires)?;
-let request = ContextRequest { query: "idempotent retry".into(), max_tokens: 2000, ..ContextRequest::default() };
-let snapshot = graph.compile(&request, &Utf8ByteCounter)?;
-println!("{}", snapshot.render());
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut graph = ContextGraph::new("my-project", GraphLimits::default())?;
+    graph.upsert(Document::new("retry", "src/retry.rs", "Retry only idempotent operations."))?;
+    graph.upsert(Document::new("contract", "docs/api.md", "Keep the original operation ID."))?;
+    graph.link("retry", "contract", EdgeKind::Requires)?;
+
+    let tokenizer = O200kTokenizer::new()?;
+    let budget = ModelBudget { model_allowance: 512, answer_reserve: 128, tool_reserve: 64 };
+    let request = ContextRequest {
+        query: "idempotent retry".into(),
+        required: ["retry".into()].into(),
+        max_tokens: 320,
+        ..ContextRequest::default()
+    }.into();
+    let report = graph.preflight_budget(&request, budget, &tokenizer)?;
+    if !report.required_fits {
+        return Err("Required evidence exceeds the budget".into());
+    }
+    println!("{}", graph.compile_selection(&request, &tokenizer)?.render());
+    Ok(())
+}
 ```
 
-Enable the `bpe` feature for exact o200k_base token counts. The [crate guide](crates/cigar-context/README.md)
-covers budgets, citations, scoped views, answer review and hosting the worker in your own process.
+Run `cargo run` to see both cited documents. Set `max_tokens` to `1` to see the budget
+error. The preflight checks the budget once. The `max_tokens` limit enforces it when
+you compile. See the [crate guide](crates/cigar-context/README.md) for scoped views,
+answer review and worker hosting.
 
 ### Python
 
@@ -200,11 +231,23 @@ TypeScript/Node.js (`@hol-org/cigar` on npm). Go SDK source is in `sdk/go`.
 
 ### Is CIGAR production-ready?
 
-CIGAR is alpha software. The local context SDKs are published and tested on seven platforms; the
-separate Honey runtime profile is unsupported evaluation software that is not production-qualified,
-signed, or notarized. See [current status](#current-status).
+CIGAR is alpha software. The [signed 0.14.2 release](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.14.2)
+lists the tested SDK archives and platforms for that version. The separate Honey runtime
+profile is unsupported evaluation software. See [current status](#current-status).
 
 ## Release History
+
+### 0.15.0 — check the budget before compiling context
+
+The [Rust example](#rust) shows how to check required evidence and its dependencies.
+You can also opt into [ranked selection](docs/release/context-sdk-0.15.0-retrieval-tools.md)
+to preserve the order supplied by a retriever. Existing requests keep their selection defaults.
+
+The Python and Node.js candidates add [revision checks for source updates](docs/release/context-sdk-0.15.0-source-deltas.md)
+so a stale edit cannot overwrite newer work. They also add [offline backup, restore and verification](docs/release/context-sdk-0.15.0-store-cli.md).
+Try the [document assistant, issue memory and multi-agent examples](docs/release/context-sdk-0.15.0-reference-apps.md)
+with matching candidate builds. The [release notes](docs/release/context-sdk-0.15.0-notes.md)
+describe the twelve deferred studies and reviews, including long-running recovery and retrieval quality.
 
 ### 0.14.2: faster exact token counting
 
@@ -274,20 +317,27 @@ security-certification, or universal performance claims. See the
 | Property | Value |
 |---|---|
 | Project | [HOL.org](https://hol.org) alpha project |
-| Local context SDKs | Rust `hol-cigar`, Python `hol-cigar`, npm `@hol-org/cigar` |
+| Rust | [`hol-cigar` 0.15.0](https://crates.io/crates/hol-cigar/0.15.0) published |
+| Python and Node.js | [`hol-cigar` 0.14.2 on PyPI and `@hol-org/cigar` 0.14.0 on npm](#install-cigar) · 0.15.0 pending |
+| Signed GitHub release | [v0.14.2](https://github.com/hashgraph-online/hol-cigar/releases/tag/v0.14.2) · v0.15.0 pending |
 | Context ABI | `cigar.context.v1` |
 | Honey runtime profile | `0.9.4` candidate, `aarch64-apple-darwin`, unsupported evaluation software |
 | Production qualification | False |
 | Signing and notarization | Not included for Honey |
 
-Machine-readable authorities take precedence over prose:
+The [Rust workflow](.github/workflows/publish-rust-crates.yml) publishes new crate
+versions on merge to `main`. The [SDK workflow](.github/workflows/context-sdk-release.yml)
+requires the public version tag to sign the GitHub release. PyPI and npm have separate
+publication steps.
 
-- [`packaging/product-version.v1.json`](packaging/product-version.v1.json): version and publication state;
-- [`packaging/honey/capability-profile.v1.json`](packaging/honey/capability-profile.v1.json): selected capabilities and platform;
-- [`packaging/honey/artifact-matrix.v1.json`](packaging/honey/artifact-matrix.v1.json): exact artifact inventory;
-- [`packaging/honey/release-requirements.v1.json`](packaging/honey/release-requirements.v1.json): mandatory gates and prohibited claims;
+The following files take precedence over this summary for Honey and SDK packaging requirements.
+
+- [`packaging/product-version.v1.json`](packaging/product-version.v1.json) records the Honey version and publication state.
+- [`packaging/honey/capability-profile.v1.json`](packaging/honey/capability-profile.v1.json) lists the selected capabilities and platform.
+- [`packaging/honey/artifact-matrix.v1.json`](packaging/honey/artifact-matrix.v1.json) lists the exact artifacts.
+- [`packaging/honey/release-requirements.v1.json`](packaging/honey/release-requirements.v1.json) defines mandatory checks and prohibited claims.
 - [`packaging/pypi/release-profile.v1.json`](packaging/pypi/release-profile.v1.json) and
-  [`packaging/npm/release-profile.v1.json`](packaging/npm/release-profile.v1.json): package identities and qualification gates.
+  [`packaging/npm/release-profile.v1.json`](packaging/npm/release-profile.v1.json) define package identities and qualification checks.
 
 Progress toward the broader CIGAR v1 design is tracked in
 [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) against [`prd.md`](prd.md). Code presence

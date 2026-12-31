@@ -33,7 +33,7 @@ Install it from crates.io as `hol-cigar` and import it as `hol_cigar`:
 
 ```toml
 [dependencies]
-hol-cigar = { version = "0.14.2", features = ["bpe"] }
+hol-cigar = { version = "0.15.0", features = ["bpe"] }
 ```
 
 | Feature | Adds |
