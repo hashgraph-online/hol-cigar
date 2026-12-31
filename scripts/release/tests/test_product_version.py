@@ -53,6 +53,8 @@ EXPECTED_MANAGED_PATHS = {
     "crates/cigar-space/release.json",
     "crates/cigar-store/release.json",
     "crates/cigar-testkit/release.json",
+    "crates/cigar-context/Cargo.toml",
+    "crates/cigar-windows-ipc/Cargo.toml",
     "crates/cigar-windows-ipc/release.json",
     "demos/sdk-clients/rust-workflow/Cargo.lock",
     "demos/README.md",
@@ -283,6 +285,51 @@ class ProductVersionTests(unittest.TestCase):
             for relative in EXCLUDED_FIXTURES
         }
         self.assertEqual(after, before)
+
+    def _check_helper(self) -> None:
+        """Run the real checks over the helper's own references only."""
+        version = str(self._manifest()["version"])
+        abi = str(self._manifest()["context_abi"])
+        record = product_version.WINDOWS_HELPER_RECORD
+        records = {record: product_version.RELEASE_RECORDS[record]}
+        with (
+            mock.patch.object(product_version, "TOML_PACKAGE_VERSIONS", {}),
+            mock.patch.object(product_version, "UV_LOCK_BINDINGS", {}),
+            mock.patch.object(product_version, "RELEASE_RECORDS", records),
+        ):
+            product_version._update_windows_helper_consumer(self.fixture, write=False)
+            product_version._update_toml_manifests(self.fixture, version, write=False)
+            product_version._update_locks(self.fixture, version, write=False)
+            product_version._update_release_records(
+                self.fixture, version, abi, write=False
+            )
+
+    def test_windows_helper_keeps_its_own_version(self) -> None:
+        helper = product_version.windows_helper_version(self.fixture)
+        self.assertNotEqual(helper, self._manifest()["version"])
+        self._check_helper()
+
+    def test_check_rejects_a_stale_windows_helper_reference(self) -> None:
+        helper = product_version.windows_helper_version(self.fixture)
+        for relative, before, after in (
+            ("crates/cigar-context/Cargo.toml", f'"={helper}"', '"=0.0.1"'),
+            ("crates/cigar-daemon/Cargo.toml", f'"={helper}"', '"=0.0.1"'),
+            ("crates/cigar-windows-ipc/release.json", f'"{helper}"', '"0.0.1"'),
+            (
+                "Cargo.lock",
+                f'name = "hol-cigar-windows-ipc"\nversion = "{helper}"',
+                'name = "hol-cigar-windows-ipc"\nversion = "0.0.1"',
+            ),
+        ):
+            with self.subTest(relative=relative):
+                self._check_helper()
+                path = self.fixture / relative
+                original = path.read_text(encoding="utf-8")
+                self.assertEqual(original.count(before), 1)
+                path.write_text(original.replace(before, after), encoding="utf-8")
+                with self.assertRaises(product_version.VersionError):
+                    self._check_helper()
+                path.write_text(original, encoding="utf-8")
 
     def test_check_rejects_managed_drift(self) -> None:
         path = self.fixture / "sdk/typescript/package.json"

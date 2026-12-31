@@ -1446,7 +1446,7 @@ dependencies = [
 
 [[package]]
 name = "hol-cigar-windows-ipc"
-version = "0.9.4"
+version = "0.9.5"
 dependencies = [
  "tokio",
  "windows-sys 0.61.2",
