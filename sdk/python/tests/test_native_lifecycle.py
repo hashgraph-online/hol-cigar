@@ -247,7 +247,16 @@ def test_failed_helper_retains_bounded_output_and_joins_original_child(records, 
 def test_failed_admission_reaps_child_and_publishes_only_the_primary_error(records, monkeypatch):
     end = time.monotonic() + 5
     config = {"records": str(records)}
-    cmd = [sys.executable, "-I", "-c", "import sys;sys.stderr.write('diagnostic');print('{}')"]
+    # The channel can kill the child as soon as it sees the malformed reply.
+    # Flush the diagnostic first, then keep the child alive for the cleanup test.
+    script = (
+        "import sys\n"
+        "sys.stderr.write('diagnostic')\n"
+        "sys.stderr.flush()\n"
+        "print('{}', flush=True)\n"
+        "sys.stdin.buffer.read()\n"
+    )
+    cmd = [sys.executable, "-I", "-c", script]
     monkeypatch.setattr(admission, "prepare", lambda *_: ({}, cmd, end))
     with pytest.raises(ValueError, match="ClosedNativeAdmissionRecord") as caught:
         _WorkerChannel(Path(sys.executable).resolve(), 3, (), config)
@@ -258,6 +267,8 @@ def test_failed_admission_reaps_child_and_publishes_only_the_primary_error(recor
     assert not receipt["handed_off"] and not receipt["release_qualified"]
     assert (records / "native-ready-ack.bin").read_bytes() == b"{}\n"
     assert (records / "native-stderr.bin").read_bytes() == b"diagnostic"
+    assert state.stderr_thread is not None and not state.stderr_thread.is_alive()
+    assert not state.publication_errors
 
 
 @posix

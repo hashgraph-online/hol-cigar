@@ -85,6 +85,11 @@ jobs:
             "${canonical_temp}/cigar-fast-source-target" \
             >>"${GITHUB_ENV}"
 
+      - name: Test command approvals and receipt verification
+        run: |
+          python3 -B -m unittest tools.quality.tests.test_ci_tool_authority
+          /usr/bin/python3 -B -m unittest discover -s crates/xtask/tests -p 'test_command_plane_evidence.py'
+
       - name: Prepare private source-quality tool inputs
         uses: ./.github/actions/setup-xtask-authority
         with:
