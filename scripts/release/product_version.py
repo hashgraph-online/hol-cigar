@@ -78,6 +78,14 @@ ROOT_DEPENDENCIES = (
     "cigar-store",
     "cigar-sdk",
 )
+# The Windows helper is published for downstream builds on its own version, so
+# a source change can ship without moving the product version. Its manifest is
+# the authority; every pin, lock entry and release record must match it.
+WINDOWS_HELPER = "hol-cigar-windows-ipc"
+WINDOWS_HELPER_MANIFEST = "crates/cigar-windows-ipc/Cargo.toml"
+WINDOWS_HELPER_RECORD = "crates/cigar-windows-ipc/release.json"
+WINDOWS_HELPER_CONSUMER = "crates/cigar-context/Cargo.toml"
+
 CARGO_DEPENDENCY_BINDINGS: dict[str, tuple[str, ...]] = {
     "Cargo.toml": ROOT_DEPENDENCIES,
     "conformance/runner/Cargo.toml": ("cigar-daemon",),
@@ -781,6 +789,8 @@ def managed_paths() -> tuple[str, ...]:
         *RELEASE_RECORDS,
         *JSON_VERSION_FIELDS,
         *TOML_PACKAGE_VERSIONS,
+        WINDOWS_HELPER_MANIFEST,
+        WINDOWS_HELPER_CONSUMER,
         *CONTRACT_BINDINGS,
         *TEXT_VERSION_BINDINGS,
         *PYTHON_TEXT_VERSION_BINDINGS,
@@ -847,6 +857,38 @@ def _replace_dependency_pin(text: str, name: str, version: str) -> str:
     return result
 
 
+def windows_helper_version(root: Path) -> str:
+    package = _toml_section(_read_toml(root / WINDOWS_HELPER_MANIFEST), "package")
+    version = package.get("version")
+    if (
+        package.get("name") != WINDOWS_HELPER
+        or not isinstance(version, str)
+        or SEMVER.fullmatch(version) is None
+    ):
+        raise VersionError(f"package identity drift in {WINDOWS_HELPER_MANIFEST}")
+    return version
+
+
+def _update_windows_helper_consumer(root: Path, *, write: bool) -> None:
+    path = root / WINDOWS_HELPER_CONSUMER
+    version = windows_helper_version(root)
+    if write:
+        text = path.read_text(encoding="utf-8")
+        _write(path, _replace_dependency_pin(text, WINDOWS_HELPER, version))
+        return
+    document = _read_toml(path)
+    try:
+        pin = document["target"]["cfg(windows)"]["dependencies"][WINDOWS_HELPER]
+        actual = pin["version"]
+    except (KeyError, TypeError):
+        actual = None
+    if actual != f"={version}":
+        raise VersionError(
+            "internal dependency version drift: "
+            f"{WINDOWS_HELPER_CONSUMER}:{WINDOWS_HELPER}"
+        )
+
+
 def _update_toml_manifests(root: Path, version: str, *, write: bool) -> None:
     for relative, (section_name, expected_name) in TOML_PACKAGE_VERSIONS.items():
         path = root / relative
@@ -903,9 +945,12 @@ def _update_toml_manifests(root: Path, version: str, *, write: bool) -> None:
                 raise VersionError(
                     f"exact internal dependency binding missing: {relative}:{name}"
                 )
+            desired = (
+                windows_helper_version(root) if name == WINDOWS_HELPER else version
+            )
             if write:
-                text = _replace_dependency_pin(text, name, version)
-            elif value["version"] != f"={version}":
+                text = _replace_dependency_pin(text, name, desired)
+            elif value["version"] != f"={desired}":
                 raise VersionError(
                     f"internal dependency version drift: {relative}:{name}"
                 )
@@ -946,7 +991,12 @@ def _update_locks(root: Path, version: str, *, write: bool) -> None:
     for relative, names in CARGO_LOCK_BINDINGS.items():
         path = root / relative
         text = path.read_text(encoding="utf-8")
-        generated = _replace_lock_package_versions(text, names, version)
+        product_names = [name for name in names if name != WINDOWS_HELPER]
+        generated = _replace_lock_package_versions(text, product_names, version)
+        if WINDOWS_HELPER in names:
+            generated = _replace_lock_package_versions(
+                generated, (WINDOWS_HELPER,), windows_helper_version(root)
+            )
         if write:
             _write(path, generated)
         elif generated != text:
@@ -994,12 +1044,17 @@ def _update_release_records(root: Path, version: str, abi: str, *, write: bool) 
             or document.get("name") != name
         ):
             raise VersionError(f"release record identity drift in {relative}")
+        desired = (
+            windows_helper_version(root)
+            if relative == WINDOWS_HELPER_RECORD
+            else version
+        )
         if write:
             text = path.read_text(encoding="utf-8")
-            text = _replace_json_string_field(text, "version", version)
+            text = _replace_json_string_field(text, "version", desired)
             text = _replace_json_string_field(text, "context_abi", abi)
             _write(path, text)
-        elif document.get("version") != version or document.get("context_abi") != abi:
+        elif document.get("version") != desired or document.get("context_abi") != abi:
             raise VersionError(f"release record version/ABI drift in {relative}")
 
 
@@ -1425,6 +1480,7 @@ def generate(root: Path) -> None:
     version = manifest["version"]
     abi = manifest["context_abi"]
     _update_toml_manifests(root, version, write=True)
+    _update_windows_helper_consumer(root, write=True)
     _update_locks(root, version, write=True)
     _update_release_records(root, version, abi, write=True)
     _update_json_package_versions(root, version, write=True)
@@ -1443,6 +1499,7 @@ def check(root: Path) -> None:
     version = manifest["version"]
     abi = manifest["context_abi"]
     _update_toml_manifests(root, version, write=False)
+    _update_windows_helper_consumer(root, write=False)
     _update_locks(root, version, write=False)
     _update_release_records(root, version, abi, write=False)
     _update_json_package_versions(root, version, write=False)

@@ -163,6 +163,11 @@ jobs:
           CIGAR_TEST_NODE="$(command -v node)"
           export CIGAR_TEST_PYTHON CIGAR_TEST_NODE
           cargo test --locked -p cigar-daemon --lib checked_context_sdk_honey_terminal_outcomes -- --ignored --nocapture --test-threads=1
+      - name: Require a new version when the published Windows helper's source changed
+        if: runner.os == 'Linux'
+        run: |
+          python -m unittest scripts.release.tests.test_product_version -k windows_helper
+          python scripts/release/check_published_helper.py
       - name: Verify the standalone packages
         run: cargo package --locked -p hol-cigar-windows-ipc -p hol-cigar --features hol-cigar/bpe,hol-cigar/broker-persistence
 

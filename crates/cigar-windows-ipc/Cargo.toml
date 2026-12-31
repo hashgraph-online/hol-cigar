@@ -1,7 +1,7 @@
 [package]
 name = "hol-cigar-windows-ipc"
 description = "Audited Windows local IPC and credential ACL adapter for CIGAR"
-version.workspace = true
+version = "0.9.5"
 edition.workspace = true
 rust-version = "1.89"
 license.workspace = true
