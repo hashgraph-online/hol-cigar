@@ -35,6 +35,18 @@ from command_plane_evidence import verify_record  # noqa: E402
 
 APPROVAL_SCHEMA = "cigar.ci-xtask-approval.v2"
 PROPOSAL_SCHEMA = "cigar.ci-xtask-review-proposal.v1"
+# Matrix commands attach their actual quality reports instead of the default
+# command-plane raw file. Keep the paths bound to the same route as xtask.
+MATRIX_REPORTS = {
+    "test-compatibility": "quality/compatibility-matrix-result.v1.json",
+    "test-integration": "quality/integration-matrix-result.v1.json",
+    "test-e2e": "quality/e2e-matrix-result.v1.json",
+    "test-security": "quality/security-matrix-result.v1.json",
+    "test-offline": "quality/offline-matrix-result.v1.json",
+    "test-models": "quality/models-matrix-result.v1.json",
+    "test-chaos": "quality/chaos-matrix-result.v1.json",
+    "test-migrations": "quality/migration-matrix-result.v1.json",
+}
 LANES = {
     "source-quality": (
         "format-check",
@@ -45,6 +57,7 @@ LANES = {
     ),
     "dependency-policy": ("lint",),
     "coverage": ("test-coverage-verify",),
+    "merge-matrices": tuple(MATRIX_REPORTS),
 }
 COMMANDS = {
     "format-check": ("fmt", "--check"),
@@ -53,6 +66,7 @@ COMMANDS = {
     "lint": ("lint",),
     "docs-check": ("docs", "--check"),
     "test-coverage-verify": ("test", "coverage", "--verify"),
+    **{route: ("test", route.removeprefix("test-")) for route in MATRIX_REPORTS},
 }
 SELECTORS = ("CIGAR_XTASK_TOOL_INPUTS", "CIGAR_XTASK_TOOL_INPUTS_SHA256")
 RUST_LAUNCHERS = (
@@ -577,7 +591,7 @@ def verify(arguments: argparse.Namespace) -> dict[str, Any]:
         evidence_directory=arguments.evidence_dir,
         command_id=arguments.command_id,
         expected_source=authority.source_binding(ROOT),
-        attachment_relative=None,
+        attachment_relative=MATRIX_REPORTS.get(arguments.command_id),
         tool_authority=binding,
     )
     write_new(
