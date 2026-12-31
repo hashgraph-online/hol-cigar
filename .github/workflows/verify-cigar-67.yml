@@ -1,0 +1,48 @@
+name: Verify Cargo license delta and paused deadline
+on:
+  push:
+    branches: [ci/verify-cigar-67]
+    paths: [.github/workflows/verify-cigar-67.yml]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: cargo fetch --locked
+      - name: Recompute affected Cargo license entries and compare the complete closure
+        run: |
+          python3 -I -B - <<'PY'
+          import sys, json, pathlib
+          root=pathlib.Path.cwd()
+          sys.path.insert(0,str(root/'scripts/release'))
+          import generate_license_inventory as gen
+          policy=gen.load_json(root/'packaging/licenses/third-party-policy.v1.json')
+          committed=gen.load_json(root/'packaging/licenses/third-party-inventory.v1.json')
+          locked={item["purl"]:item for item in gen._cargo(root)}
+          old={item["purl"]:item for item in committed["components"] if item["ecosystem"] in ("cargo", "generic")}
+          for purl in sorted(old.keys()-locked.keys()):
+              print("Removed",purl)
+          for purl,item in sorted(locked.items()):
+              item["policy_status"]=gen._status(item["license_expression"],set(policy["accepted_expressions"]),set(policy["review_required"]))
+              if old.get(purl)!=item:
+                  print("Generated", json.dumps(item,sort_keys=True))
+          PY
+  deadline:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-protoc
+      - name: Exercise the deadline with a real blocking constructor
+        run: |
+          cargo test --locked -p cigar-daemon --lib auth::tests::
+          for attempt in {1..20}; do
+            cargo test --locked -q -p cigar-daemon --lib auth::tests::blocking_refresh_constructor_times_out_once_and_opens_permanent_circuit -- --exact
+          done

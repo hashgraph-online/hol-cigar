@@ -990,12 +990,17 @@ mod tests {
 
     struct BlockingConstructorRefresh {
         calls: Arc<AtomicUsize>,
+        entered: std::sync::mpsc::Sender<std::sync::mpsc::Sender<()>>,
     }
 
     impl JwksRefresh for BlockingConstructorRefresh {
         fn refresh(&self, _request: JwksRefreshRequest) -> JwksRefreshFuture {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            std::thread::sleep(Duration::from_millis(100));
+            let (release, wait) = std::sync::mpsc::channel();
+            if self.entered.send(release).is_ok() {
+                // Bound cleanup even if the test fails before releasing the constructor.
+                let _ = wait.recv_timeout(Duration::from_secs(5));
+            }
             Box::pin(async {
                 Err(AuthenticationError::new(
                     AuthenticationErrorCode::KeySetUnavailable,
@@ -1355,17 +1360,19 @@ mod tests {
         Ok(())
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[tokio::test(start_paused = true)]
     async fn blocking_refresh_constructor_times_out_once_and_opens_permanent_circuit()
     -> Result<(), Box<dyn std::error::Error>> {
         let secret = generate_ed25519_secret()?;
         let mut bounded = settings();
         bounded.jwks_refresh_timeout_ms = 20;
         let calls = Arc::new(AtomicUsize::new(0));
+        let (entered, started) = std::sync::mpsc::channel();
         let authenticator = OidcAuthenticator::new(
             bounded,
             Arc::new(BlockingConstructorRefresh {
                 calls: Arc::clone(&calls),
+                entered,
             }),
         );
         let candidate = token(
@@ -1373,7 +1380,25 @@ mod tests {
             json!({"alg": "EdDSA", "kid": "key-1"}),
             valid_claims(),
         )?;
-        let started = Instant::now();
+        // Start the real blocking provider before advancing Tokio's deadline clock.
+        // The two real-time waits are deadlock guards, independent of the 20 ms budget.
+        let clock = tokio::time::Instant::now();
+        let mut request = Box::pin(authenticator.authenticate(&candidate, None, None, 1_000));
+        assert!(poll_fn(|cx| Poll::Ready(request.as_mut().poll(cx).is_pending())).await);
+        let release = started.recv_timeout(Duration::from_secs(5))?;
+        tokio::time::advance(Duration::from_millis(19)).await;
+        assert!(poll_fn(|cx| Poll::Ready(request.as_mut().poll(cx).is_pending())).await);
+        tokio::time::advance(Duration::from_millis(2)).await;
+        assert_eq!(
+            request.await.err().map(|error| error.code()),
+            Some(AuthenticationErrorCode::KeySetUnavailable)
+        );
+        assert_eq!(clock.elapsed(), Duration::from_millis(21));
+        release.send(())?;
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+
+        // A temporary failure cooldown would have elapsed by the next request.
+        tokio::time::advance(Duration::from_millis(21)).await;
         assert_eq!(
             authenticator
                 .authenticate(&candidate, None, None, 1_000)
@@ -1382,20 +1407,7 @@ mod tests {
                 .map(|error| error.code()),
             Some(AuthenticationErrorCode::KeySetUnavailable)
         );
-        assert!(started.elapsed() < Duration::from_millis(75));
-        // A constructor still queued when the deadline expires is the one admitted attempt; the
-        // permanent circuit must reject a second attempt without invoking the provider again.
-        let attempts_after_timeout = calls.load(Ordering::SeqCst);
-        assert!(attempts_after_timeout <= 1);
-        assert_eq!(
-            authenticator
-                .authenticate(&candidate, None, None, 1_000)
-                .await
-                .err()
-                .map(|error| error.code()),
-            Some(AuthenticationErrorCode::KeySetUnavailable)
-        );
-        assert_eq!(calls.load(Ordering::SeqCst), attempts_after_timeout);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
         Ok(())
     }
 
