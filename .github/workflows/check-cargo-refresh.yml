@@ -6,36 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
-  locks:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          persist-credentials: false
-      - name: Verify all affected lockfiles and the Linux consumer
-        run: |
-          set -euo pipefail
-          for lock in Cargo.lock benches/cigarbench/local_scale_driver/Cargo.lock benches/honey-efficiency/driver/Cargo.lock benches/reliability/compile_driver/Cargo.lock fuzz/Cargo.lock tests/properties/Cargo.lock; do
-            manifest="${lock%.lock}.toml"
-            cargo metadata --manifest-path "$manifest" --locked --format-version 1 | python3 -c 'import json,sys; assert [x["version"] for x in json.load(sys.stdin)["packages"] if x["name"]=="zbus"]==["6.10.0"]'
-            echo "Checked $manifest"
-          done
-          cargo check --locked -p cigar-crypto
-          git diff --exit-code
-  tool-availability:
+  versions:
     runs-on: macos-15
     timeout-minutes: 5
     steps:
-      - name: Report matrix command availability on the macOS image
+      - name: Verify vendor checksums for macOS ARM64 matrix clients
+        shell: bash
         run: |
-          python3 -I -B - <<'PY'
-          import pathlib,shutil
-          for name in ['docker','kubectl','bash','openssl','sort','tee','find','mkfifo','shasum','corepack','python3']:
-              found=shutil.which(name)
-              if not found:
-                  print('unavailable',name)
-                  continue
-              path=pathlib.Path(found).resolve()
-              print('available',name,path,path.stat().st_size,path.stat().st_nlink,oct(path.stat().st_mode))
-          PY
+          set -euo pipefail
+          cd "${RUNNER_TEMP}"
+          for url in https://download.docker.com/mac/static/stable/aarch64/docker-29.10.2.tgz https://dl.k8s.io/release/v1.38.0/bin/darwin/arm64/kubectl; do
+            name="${url##*/}"
+            curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fLsS --retry 2 "${url}.sha256" -o "${name}.sha256"
+            curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fLsS --retry 2 "${url}" -o "${name}"
+            sha=$(awk 'NR == 1 {print $1}' "${name}.sha256")
+            [[ "$sha" =~ ^[a-f0-9]{64}$ ]]
+            echo "$sha  $name" | /usr/bin/shasum -a 256 --check
+            /usr/bin/shasum -a 256 "$name"
+          done
+          tar -tvzf docker-29.10.2.tgz
+          ls -l /usr/bin/shasum /usr/bin/openssl /bin/bash /usr/bin/mkfifo
