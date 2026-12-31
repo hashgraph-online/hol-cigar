@@ -1,0 +1,26 @@
+name: CIGAR SDK 0.15.0 registry operations
+on:
+  push:
+    branches: ['ci/cigar-0150-registry-21b4ecad']
+    paths: ['.github/workflows/cigar-0150-registry-once.yml']
+permissions: {}
+concurrency:
+  group: cigar-0150-registry-21b4ecad
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+jobs:
+  npm-annotations:
+    if: github.repository == 'hashgraph-online/hol-cigar' && github.ref == 'refs/heads/ci/cigar-0150-registry-21b4ecad' && github.run_attempt == 1 && github.event.before == '88a34233ae53893a0ee33ab8d29945ed84af4154'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      checks: read
+      contents: read
+    steps:
+      - name: Read GitHub deployment errors for the npm v0.15.0 job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/hashgraph-online/hol-cigar/check-runs/164246402810/annotations --jq '.[] | {title, message, annotation_level}'
