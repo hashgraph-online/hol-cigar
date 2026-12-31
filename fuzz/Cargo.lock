@@ -3256,7 +3256,7 @@ dependencies = [
  "serde",
  "sha2 0.11.0",
  "zbus",
- "zruntime",
+ "zruntime 0.2.5",
 ]
 
 [[package]]
@@ -5151,9 +5151,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "6.9.0"
+version = "6.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e4adc72f1c326825fe21d3f56b348c70f0c300910f33154204b9b661f0803142"
+checksum = "864b30029321e952c93213b115aa6d5f66380f0ae60d2b754acabcf5917cec74"
 dependencies = [
  "async-trait",
  "bitflags",
@@ -5172,7 +5172,7 @@ dependencies = [
  "zbus_utils",
  "zcheapstr",
  "zocket",
- "zruntime",
+ "zruntime 0.3.0",
 ]
 
 [[package]]
@@ -5330,6 +5330,18 @@ dependencies = [
  "libc",
  "tracing",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "zruntime"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1b214ddfea2e1470ce2df7c276e778b459c2b5421da8d5164e30b19ebb8d3a9b"
+dependencies = [
+ "futures-core",
+ "futures-io",
+ "libc",
+ "windows-sys 0.101.0",
  "zocket",
 ]
 

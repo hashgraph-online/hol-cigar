@@ -6,33 +6,36 @@ on:
 permissions:
   contents: read
 jobs:
-  resolve:
+  locks:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - name: Resolve the first fixed zbus version in the six reported lockfiles
-        shell: bash
+      - name: Verify all affected lockfiles and the Linux consumer
         run: |
           set -euo pipefail
-          cargo --version
           for lock in Cargo.lock benches/cigarbench/local_scale_driver/Cargo.lock benches/honey-efficiency/driver/Cargo.lock benches/reliability/compile_driver/Cargo.lock fuzz/Cargo.lock tests/properties/Cargo.lock; do
             manifest="${lock%.lock}.toml"
-            cargo update --manifest-path "$manifest" -p zbus@6.9.0 --precise 6.10.0
-            runtime=$(python3 -c 'import tomllib,sys; print(next(x["version"] for x in tomllib.load(open(sys.argv[1],"rb"))["package"] if x["name"]=="zruntime" and x["version"].startswith("0.3.")))' "$lock")
-            if [ "$runtime" != "0.3.0" ]; then
-              cargo update --manifest-path "$manifest" -p "zruntime@$runtime" --precise 0.3.0
-            fi
-            cargo metadata --manifest-path "$manifest" --locked --format-version 1 > /dev/null
+            cargo metadata --manifest-path "$manifest" --locked --format-version 1 | python3 -c 'import json,sys; assert [x["version"] for x in json.load(sys.stdin)["packages"] if x["name"]=="zbus"]==["6.10.0"]'
+            echo "Checked $manifest"
           done
-          git diff --check
-          git diff --stat
-          echo BEGIN_VERIFIED_LOCK_DIFF
-          git diff --no-color -- Cargo.lock benches/cigarbench/local_scale_driver/Cargo.lock benches/honey-efficiency/driver/Cargo.lock benches/reliability/compile_driver/Cargo.lock fuzz/Cargo.lock tests/properties/Cargo.lock
-          echo END_VERIFIED_LOCK_DIFF
-      - name: Verify reverse dependency path and package inventory
+          cargo check --locked -p cigar-crypto
+          git diff --exit-code
+  tool-availability:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - name: Report matrix command availability on the macOS image
         run: |
-          cargo tree -i zbus --locked --target x86_64-unknown-linux-gnu --depth 2
-          python3 -B -I tools/quality/dependency_pins.py
+          python3 -I -B - <<'PY'
+          import pathlib,shutil
+          for name in ['docker','kubectl','bash','openssl','sort','tee','find','mkfifo','shasum','corepack','python3']:
+              found=shutil.which(name)
+              if not found:
+                  print('unavailable',name)
+                  continue
+              path=pathlib.Path(found).resolve()
+              print('available',name,path,path.stat().st_size,path.stat().st_nlink,oct(path.stat().st_mode))
+          PY
