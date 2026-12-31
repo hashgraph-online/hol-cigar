@@ -27,6 +27,25 @@ class PinTests(unittest.TestCase):
             [("crates.io", "example", "1.0.0")],
         )
 
+    def test_zruntime_compatibility_is_limited_to_the_two_reviewed_edges(self):
+        packages = [
+            {"name": "zruntime", "version": "0.2.5"},
+            {"name": "zruntime", "version": "0.3.0"},
+            {"name": "secret-service", "dependencies": ["zruntime 0.2.5"]},
+            {"name": "zbus", "dependencies": ["zruntime 0.3.0"]},
+        ]
+        pins.check_zruntime_split(packages, "Cargo.lock")
+        for extra in (
+            {"name": "zruntime", "version": "0.4.0"},
+            {"name": "other", "dependencies": ["zruntime 0.2.5"]},
+            {"name": "zbus", "dependencies": ["zruntime 0.2.5"]},
+        ):
+            with (
+                self.subTest(extra=extra),
+                self.assertRaisesRegex(ValueError, "zruntime"),
+            ):
+                pins.check_zruntime_split([*packages, extra], "Cargo.lock")
+
     def test_python_checks_every_distribution(self):
         entry = (
             '[[package]]\nname="example"\nversion="1.0"\n'
