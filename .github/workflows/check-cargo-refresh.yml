@@ -1,0 +1,38 @@
+name: Check main Cargo fix
+on:
+  push:
+    branches: [fix/main-ci-20261231]
+    paths: [.github/workflows/check-cargo-refresh.yml]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Resolve the first fixed zbus version in the six reported lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo --version
+          for lock in Cargo.lock benches/cigarbench/local_scale_driver/Cargo.lock benches/honey-efficiency/driver/Cargo.lock benches/reliability/compile_driver/Cargo.lock fuzz/Cargo.lock tests/properties/Cargo.lock; do
+            manifest="${lock%.lock}.toml"
+            cargo update --manifest-path "$manifest" -p zbus@6.9.0 --precise 6.10.0
+            runtime=$(python3 -c 'import tomllib,sys; print(next(x["version"] for x in tomllib.load(open(sys.argv[1],"rb"))["package"] if x["name"]=="zruntime" and x["version"].startswith("0.3.")))' "$lock")
+            if [ "$runtime" != "0.3.0" ]; then
+              cargo update --manifest-path "$manifest" -p "zruntime@$runtime" --precise 0.3.0
+            fi
+            cargo metadata --manifest-path "$manifest" --locked --format-version 1 > /dev/null
+          done
+          git diff --check
+          git diff --stat
+          echo BEGIN_VERIFIED_LOCK_DIFF
+          git diff --no-color -- Cargo.lock benches/cigarbench/local_scale_driver/Cargo.lock benches/honey-efficiency/driver/Cargo.lock benches/reliability/compile_driver/Cargo.lock fuzz/Cargo.lock tests/properties/Cargo.lock
+          echo END_VERIFIED_LOCK_DIFF
+      - name: Verify reverse dependency path and package inventory
+        run: |
+          cargo tree -i zbus --locked --target x86_64-unknown-linux-gnu --depth 2
+          python3 -B -I tools/quality/dependency_pins.py
