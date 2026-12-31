@@ -69,7 +69,8 @@ def main() -> int:
     url = f"https://static.crates.io/crates/{CRATE}/{CRATE}-{version}.crate"
     request = urllib.request.Request(url, headers={"User-Agent": "hol-cigar-ci"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+        # The scheme and host are fixed; only the version from our manifest varies.
+        with urllib.request.urlopen(request, timeout=30) as response:  # fmt: skip # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             archive = response.read(MAX_BYTES)
     except urllib.error.HTTPError as error:
         # The static host answers 403 or 404 for a version that does not exist.
