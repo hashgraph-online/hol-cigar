@@ -119,7 +119,7 @@ release evidence bundle.
 sanitizer cohort for native Apple-silicon macOS. The checked manifest requires
 `nightly-2026-07-13` (rustc 1.99.0-nightly, commit
 `77cf889bc178ddb44d6a1c78e5a820b5abb31d8d`, LLVM 22.1.8) and Homebrew clang
-22.1.8 at `/opt/homebrew/opt/llvm/bin/clang`. TSan builds an instrumented Rust
+22.1.8 at `/opt/homebrew/opt/llvm@22/bin/clang`. TSan builds an instrumented Rust
 standard library with `-Zbuild-std`; ASan also instruments native C dependencies
 with the matching clang. Commands, environment, exact test selectors, runtime
 dylibs, source inventory, toolchain, and results are bound into a canonical

@@ -574,6 +574,8 @@ print("python39-helper-plane-ok")
         self.assertIn("--json", json_report)
         self.assertIn("--summary-only", json_report)
         self.assertIn("--lcov", lcov_report)
+        for report in (json_report, lcov_report):
+            self.assertEqual(report[report.index("--failure-mode") + 1], "all")
 
     def test_coverage_feature_plan_rejects_an_uncovered_feature(self) -> None:
         inventory = coverage_feature_inventory()

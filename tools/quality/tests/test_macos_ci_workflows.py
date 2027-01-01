@@ -228,8 +228,11 @@ class MacosCiWorkflowPolicyTests(unittest.TestCase):
         self.assertIn("runs-on: macos-15", sanitizer)
         self.assertIn("timeout-minutes: 240", sanitizer)
         self.assertIn("nightly-2026-07-13-aarch64-apple-darwin", sanitizer)
-        self.assertIn('test "$(brew list --versions llvm)" = "llvm 22.1.8"', sanitizer)
+        self.assertIn(
+            'test "$(brew list --versions llvm@22)" = "llvm@22 22.1.8"', sanitizer
+        )
         self.assertIn("| grep -Fx 'rust-src'", sanitizer)
+        self.assertIn('launchers="$(brew --prefix rustup)/libexec/bin"', sanitizer)
         for command in ("verify-manifest", "run --receipt", "verify-receipt --receipt"):
             self.assertIn(f"production_sanitizers.py {command}", sanitizer)
         self.assertIn("--lane production-sanitizers", sanitizer)
