@@ -447,6 +447,12 @@ jobs:
             --toolchain nightly-2026-07-13-aarch64-apple-darwin \
             --installed \
             | grep -Fx 'rust-src'
+          # Homebrew wraps each Rustup proxy in its own script. Use the single
+          # executable behind them so every launcher has one identity.
+          launchers="$(brew --prefix rustup)/libexec/bin"
+          test "$(realpath "${launchers}/cargo")" = "$(realpath "${launchers}/rustup")"
+          test "$(realpath "${launchers}/rustc")" = "$(realpath "${launchers}/rustup")"
+          printf '%s\n' "${launchers}" >>"${GITHUB_PATH}"
 
       - name: Hydrate both locked Cargo workspaces
         run: |
