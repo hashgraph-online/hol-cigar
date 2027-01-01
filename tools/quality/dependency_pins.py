@@ -42,9 +42,9 @@ def check_zruntime_split(packages, path):
         for dep in p.get("dependencies", [])
         if dep == "zruntime" or dep.startswith("zruntime ")
     }
-    if versions != {"0.2.5", "0.3.0"} or consumers != {
+    if versions != {"0.2.5", "0.3.1"} or consumers != {
         ("secret-service", "zruntime 0.2.5"),
-        ("zbus", "zruntime 0.3.0"),
+        ("zbus", "zruntime 0.3.1"),
     }:
         raise ValueError(f"Unreviewed zruntime compatibility split in {path}")
 
