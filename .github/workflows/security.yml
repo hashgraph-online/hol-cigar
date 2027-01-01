@@ -435,14 +435,14 @@ jobs:
           rustup toolchain install nightly-2026-07-13-aarch64-apple-darwin \
             --profile minimal \
             --component rust-src
-          if ! brew list --versions llvm >/dev/null 2>&1; then
-            brew install llvm
+          if ! brew list --versions llvm@22 >/dev/null 2>&1; then
+            brew install llvm@22
           fi
-          test "$(brew list --versions llvm)" = "llvm 22.1.8"
+          test "$(brew list --versions llvm@22)" = "llvm@22 22.1.8"
           test "$(rustc +nightly-2026-07-13 --version | awk '{print $2}')" = "1.99.0-nightly"
           test "$(rustc +nightly-2026-07-13 --version --verbose | awk '/^commit-hash:/ {print $2}')" = "77cf889bc178ddb44d6a1c78e5a820b5abb31d8d"
           test "$(rustc +nightly-2026-07-13 --version --verbose | awk '/^LLVM version:/ {print $3}')" = "22.1.8"
-          test "$(/opt/homebrew/opt/llvm/bin/clang --version | sed -n '1s/ (.*//p')" = "Homebrew clang version 22.1.8"
+          test "$(/opt/homebrew/opt/llvm@22/bin/clang --version | sed -n '1s/ (.*//p')" = "Homebrew clang version 22.1.8"
           rustup component list \
             --toolchain nightly-2026-07-13-aarch64-apple-darwin \
             --installed \
@@ -570,6 +570,9 @@ jobs:
         run: |
           cargo install cargo-nextest --version 0.9.140 --locked
           test "$(cargo nextest --version | awk 'NR == 1 {print $2}')" = "0.9.140"
+
+      - name: Install the pinned protocol compiler
+        uses: ./.github/actions/setup-protoc
 
       - name: Hydrate both locked Cargo workspaces
         run: |

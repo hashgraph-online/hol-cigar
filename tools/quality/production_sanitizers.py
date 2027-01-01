@@ -312,7 +312,7 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
         toolchain["native_cc"], {"path", "version_prefix"}, "native clang binding"
     )
     if native_cc != {
-        "path": "/opt/homebrew/opt/llvm/bin/clang",
+        "path": "/opt/homebrew/opt/llvm@22/bin/clang",
         "version_prefix": "Homebrew clang version 22.1.8",
     }:
         raise QualificationError(

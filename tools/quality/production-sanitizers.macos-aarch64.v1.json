@@ -18,7 +18,7 @@
       "rustc-aarch64-apple-darwin"
     ],
     "native_cc": {
-      "path": "/opt/homebrew/opt/llvm/bin/clang",
+      "path": "/opt/homebrew/opt/llvm@22/bin/clang",
       "version_prefix": "Homebrew clang version 22.1.8"
     }
   },
@@ -360,7 +360,7 @@
         "CARGO_NET_OFFLINE": "true",
         "CARGO_TARGET_DIR": "/private/tmp/cigar-production-sanitizers-v1/asan-workspace",
         "CARGO_TERM_COLOR": "never",
-        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm/bin/clang",
+        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm@22/bin/clang",
         "CFLAGS_aarch64_apple_darwin": "-fsanitize=address -fno-omit-frame-pointer -mmacosx-version-min=11.0",
         "NO_COLOR": "1",
         "RUSTFLAGS": "-Zsanitizer=address -Cdebuginfo=1",
@@ -409,7 +409,7 @@
         "CARGO_NET_OFFLINE": "true",
         "CARGO_TARGET_DIR": "/private/tmp/cigar-production-sanitizers-v1/asan-workspace",
         "CARGO_TERM_COLOR": "never",
-        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm/bin/clang",
+        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm@22/bin/clang",
         "CFLAGS_aarch64_apple_darwin": "-fsanitize=address -fno-omit-frame-pointer -mmacosx-version-min=11.0",
         "NO_COLOR": "1",
         "RUSTFLAGS": "-Zsanitizer=address -Cdebuginfo=1",
@@ -454,7 +454,7 @@
         "CARGO_NET_OFFLINE": "true",
         "CARGO_TARGET_DIR": "/private/tmp/cigar-production-sanitizers-v1/asan-workspace",
         "CARGO_TERM_COLOR": "never",
-        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm/bin/clang",
+        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm@22/bin/clang",
         "CFLAGS_aarch64_apple_darwin": "-fsanitize=address -fno-omit-frame-pointer -mmacosx-version-min=11.0",
         "NO_COLOR": "1",
         "RUSTFLAGS": "-Zsanitizer=address -Cdebuginfo=1",
@@ -501,7 +501,7 @@
         "CARGO_NET_OFFLINE": "true",
         "CARGO_TARGET_DIR": "/private/tmp/cigar-production-sanitizers-v1/asan-workspace",
         "CARGO_TERM_COLOR": "never",
-        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm/bin/clang",
+        "CC_aarch64_apple_darwin": "/opt/homebrew/opt/llvm@22/bin/clang",
         "CFLAGS_aarch64_apple_darwin": "-fsanitize=address -fno-omit-frame-pointer -mmacosx-version-min=11.0",
         "NO_COLOR": "1",
         "RUSTFLAGS": "-Zsanitizer=address -Cdebuginfo=1",
