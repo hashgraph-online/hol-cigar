@@ -30,9 +30,9 @@ class PinTests(unittest.TestCase):
     def test_zruntime_compatibility_is_limited_to_the_two_reviewed_edges(self):
         packages = [
             {"name": "zruntime", "version": "0.2.5"},
-            {"name": "zruntime", "version": "0.3.0"},
+            {"name": "zruntime", "version": "0.3.1"},
             {"name": "secret-service", "dependencies": ["zruntime 0.2.5"]},
-            {"name": "zbus", "dependencies": ["zruntime 0.3.0"]},
+            {"name": "zbus", "dependencies": ["zruntime 0.3.1"]},
         ]
         pins.check_zruntime_split(packages, "Cargo.lock")
         for extra in (
