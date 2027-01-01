@@ -2945,6 +2945,11 @@ def _coverage_report_command(output: Path, report_format: str) -> list[str]:
         "--offline",
         f"--{report_format}",
         *(["--summary-only"] if report_format == "json" else []),
+        # A test that stops its child process can leave that child's profile
+        # half written. Skip unreadable profiles: the lost counts can only lower
+        # coverage, and the thresholds still apply.
+        "--failure-mode",
+        "all",
         "--output-path",
         os.fspath(output),
     ]
